@@ -64,6 +64,8 @@ export interface ModalShellProps {
   describedBy?: string;
   className?: string;
   testId?: string;
+  /** Takes the focus as it appears. See `useModalAccessibility`. */
+  focusNow?: boolean;
 }
 
 export function ModalShell({
@@ -85,8 +87,9 @@ export function ModalShell({
   describedBy,
   className,
   testId,
+  focusNow,
 }: Readonly<ModalShellProps>) {
-  const { dialogRef, onBackdropMouseDown } = useModalAccessibility<HTMLElement>(open, onClose);
+  const { dialogRef, onBackdropMouseDown } = useModalAccessibility<HTMLElement>(open, onClose, { focusNow });
   const inside = useInsideModal();
 
   if (!open) return null;

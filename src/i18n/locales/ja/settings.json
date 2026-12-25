@@ -2835,6 +2835,14 @@
       "previousTab": {
         "label": "前のタブ",
         "description": "前に開いているファイルに切り替えます。"
+      },
+      "openActions": {
+        "label": "アクションメニュー",
+        "description": "アクションとスニペットの一覧を開きます。入力して検索できます。"
+      },
+      "runLastAction": {
+        "label": "前回のアクションを再実行",
+        "description": "最後に実行したものを同じ設定で実行します。"
       }
     },
     "application": {

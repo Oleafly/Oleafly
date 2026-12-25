@@ -97,7 +97,9 @@
     "copyName": "Kopiuj nazwę polecenia",
     "changeShortcut": "Zmień skrót klawiaturowy",
     "back": "Wstecz",
-    "searchChoices": "Szukaj"
+    "searchChoices": "Szukaj",
+    "insert": "Wstaw",
+    "runOnceHint": "Zacznij od >, aby uruchomić polecenie"
   },
   "commands": {
     "addCitation": {
@@ -1288,7 +1290,7 @@
       "shortcuts": "Skróty klawiaturowe",
       "research": "Badania",
       "logs": "Dzienniki",
-      "snippets": "Fragmenty"
+      "snippets": "Automatyzacja"
     },
     "search": {
       "empty": "Brak pasujących ustawień",
@@ -1307,7 +1309,7 @@
         "shortcuts": "skróty klawiszowe, skróty, klawisze, klawiatura",
         "research": "badania zadania budżet powiadomienia nie usypiaj eksperymenty uruchomienia research tasks",
         "logs": "dziennik, dzienniki, logi, błędy, ostrzeżenia, awarie, kompilacje, diagnostyka, rozwiązywanie problemów, eksport dzienników, app.log, debugowanie, log, logs",
-        "snippets": "wyzwalacze, szablony, Fast math, rozwijanie podczas pisania, Tab, lista autouzupełniania, menu ukośnika, skróty @, fragmenty VS Code, snippety, snippets, import, pakiety"
+        "snippets": "fragmenty, akcje, polecenia użytkownika, makra, programy, skrypty, uruchom, pasek narzędzi, skrót, xindy, makeglossaries, Texmaker, TeXstudio, wyzwalacze, szablony, Fast math, rozwijanie podczas pisania, Tab, lista autouzupełniania, menu ukośnika, skróty @, fragmenty VS Code, snippety, snippets, import, pakiety"
       },
       "label": "Szukaj w ustawieniach",
       "results_one": "{{count}} sekcja pasuje",
@@ -2016,5 +2018,19 @@
     "terminal": "Terminal",
     "assistant": "Asystent AI",
     "notifications": "Powiadomienia"
+  },
+  "actions": {
+    "label": "Akcje",
+    "running": "Akcje, jedna działa",
+    "showOutput": "Pokaż wynik akcji",
+    "runLast": "Uruchom ostatnią akcję ponownie",
+    "newAction": "Nowa akcja",
+    "importActions": "Importuj akcje z innego edytora",
+    "manage": "Zarządzaj akcjami",
+    "searchActions": "Uruchom akcję",
+    "searchSnippets": "Wstaw fragment",
+    "log": "Dziennik akcji",
+    "files": "Otwórz plik",
+    "stop": "Zatrzymaj {{name}}"
   }
 }

@@ -1,0 +1,526 @@
+{
+  "app": {
+    "recompile": "Skompiluj ponownie",
+    "recompileFromScratch": "Skompiluj od zera",
+    "saveAll": "Zapisz wszystkie pliki",
+    "showPdf": "Pokaż PDF",
+    "goToPdf": "Przejdź do kursora w PDF",
+    "openPdf": "Otwórz PDF w innej aplikacji",
+    "showLog": "Pokaż dziennik kompilacji",
+    "formatDocument": "Formatuj otwarty plik",
+    "saveVersion": "Zapisz wersję"
+  },
+  "step": {
+    "script": "Skrypt {{language}}",
+    "snippet": "Wstaw {{name}}",
+    "action": "Uruchom {{name}}",
+    "assistant": "Zapytaj asystenta"
+  },
+  "groups": {
+    "mine": "Moje akcje",
+    "project": "Ten projekt"
+  },
+  "menu": {
+    "title": "Akcje",
+    "search": "Szukaj akcji i fragmentów",
+    "searchSnippets": "Szukaj fragmentów",
+    "restricted": "Programy są wyłączone w tym folderze",
+    "edit": "Edytuj {{name}}",
+    "back": "Wróć do akcji",
+    "runAgain": "Uruchom {{name}} ponownie",
+    "snippets": "Fragmenty",
+    "insertSnippet": "Wstaw fragment",
+    "empty": "Nie znaleziono akcji",
+    "noSnippets": "Nie znaleziono fragmentów",
+    "create": "Nowa akcja",
+    "manage": "Zarządzaj"
+  },
+  "run": {
+    "stop": "Zatrzymaj",
+    "again": "Uruchom ponownie",
+    "alreadyRunning": "Akcja „{{name}}” już działa.",
+    "noSteps": "Akcja „{{name}}” nie ma jeszcze kroków.",
+    "selectFirst": "Najpierw zaznacz tekst. Akcja „{{name}}” działa na zaznaczeniu.",
+    "waitsForReview": "Akcja „{{name}}” jest nowa lub została zmieniona, więc nie uruchomiła się sama.",
+    "review": "Sprawdź",
+    "nothingYet": "Nie uruchomiono jeszcze żadnej akcji.",
+    "notRemembered": "Oleafly nie mógł zapisać Twojej odpowiedzi, więc następnym razem zapyta ponownie.",
+    "compileFailed": "Dokument się nie skompilował.",
+    "compileDidNotRun": "Kompilacja się nie odbyła.",
+    "fileMissing": "Plik {{file}} nie istnieje, więc ten krok nie był potrzebny.",
+    "fileSame": "Plik {{file}} nie zmienił się od ostatniego uruchomienia.",
+    "noOutputFile": "Ten krok zapisuje wynik do pliku, ale plik nie ma nazwy.",
+    "noOpenFile": "W edytorze nie jest otwarty żaden plik.",
+    "tookTooLong_one": "Akcja działała ponad {{count}} minutę bez nadzoru, więc Oleafly ją zatrzymał.",
+    "tookTooLong_few": "Akcja działała ponad {{count}} minuty bez nadzoru, więc Oleafly ją zatrzymał.",
+    "tookTooLong_many": "Akcja działała ponad {{count}} minut bez nadzoru, więc Oleafly ją zatrzymał.",
+    "tookTooLong_other": "Akcja działała ponad {{count}} minuty bez nadzoru, więc Oleafly ją zatrzymał.",
+    "started": "Uruchomiono. Oleafly nie czeka na zamknięcie.",
+    "endedBySystem": "Coś zakończyło program.",
+    "exitCode": "Zakończono z kodem wyjścia {{code}}.",
+    "tooMuchOutput": "Program wypisał zbyt dużo, aby można było to tu wykorzystać.",
+    "printedNothing": "Program nic nie wypisał.",
+    "savedTo": "Zapisano w pliku {{file}}.",
+    "copied": "Skopiowano do schowka.",
+    "replaced": "Zastąpiono zaznaczony tekst.",
+    "inserted": "Wstawiono w miejscu kursora.",
+    "textChanged": "Zaznaczony tekst zmienił się w trakcie działania, więc wynik jest tutaj.",
+    "noPlace": "Plik, w którym uruchomiono akcję, nie jest już otwarty w edytorze, więc wynik jest tutaj.",
+    "inTerminal": "Działa w terminalu.",
+    "snippetFailed": "Oleafly nie mógł wstawić fragmentu. Najpierw umieść kursor w edytorze.",
+    "noAssistant": "Asystent nie jest jeszcze skonfigurowany.",
+    "notFormatted": "Oleafly nie mógł sformatować tego pliku.",
+    "missingAction": "Oleafly nie może tu uruchomić akcji „{{name}}”. Została usunięta albo uruchamia samą siebie."
+  },
+  "ask": {
+    "title": "Uruchomić {{name}}?",
+    "whyProject": "Ta akcja przyszła razem z projektem. Może na tym komputerze robić wszystko to co Ty, więc najpierw przeczytaj polecenia.",
+    "whyChanged": "Te polecenia są nowe lub zmieniły się od Twojej ostatniej zgody.",
+    "whyAlways": "Oleafly pyta przed każdym uruchomieniem. Możesz to zmienić w ustawieniach automatyzacji.",
+    "whyConfirm": "Ta akcja pyta za każdym razem.",
+    "whyValues": "Wartość staje się tu częścią kodu, więc sprawdź, jak wygląda tym razem.",
+    "inFolder": "w folderze {{folder}}",
+    "inProject": "w folderze projektu",
+    "remember": "Nie pytaj ponownie, dopóki polecenia się nie zmienią",
+    "missing": "Wybierz coś dla: {{name}}.",
+    "run": "Uruchom",
+    "file": "Plik",
+    "image": "Obraz",
+    "label": "Etykieta",
+    "cite": "Cytowanie",
+    "choice": "Opcja",
+    "text": "Wartość",
+    "typeToSearch": "Pisz, aby szukać",
+    "nothingFound": "Nic nie znaleziono"
+  },
+  "trust": {
+    "title": "{{name}} wymaga zaufanego folderu",
+    "body": "Ten folder ma ograniczenia, więc Oleafly nie uruchamia w nim programów. Akcje, które tylko wstawiają fragmenty lub używają poleceń Oleafly, nadal działają."
+  },
+  "result": {
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "copyFailed": "Oleafly nie mógł tego skopiować."
+  },
+  "output": {
+    "title": "Wynik akcji",
+    "runs": "Uruchomienia",
+    "show": "Pokaż wynik",
+    "hide": "Ukryj",
+    "terminal": "Pokaż terminal",
+    "copy": "Kopiuj wynik",
+    "clear": "Wyczyść listę",
+    "ask": "Zapytaj asystenta o ten błąd",
+    "askPrompt": "Moja akcja „{{name}}” się nie powiodła. Oto co wypisała. Powiedz mi, co poszło nie tak i jak to naprawić.\n\n{{output}}",
+    "empty": "Uruchom akcję, a jej wynik pojawi się tutaj",
+    "seconds": "{{value}} s",
+    "minutes": "{{minutes}} min {{seconds}} s",
+    "stepOf": "Krok {{step}} z {{total}}",
+    "finished": "Zakończono w {{duration}}",
+    "failedAt": "Niepowodzenie w kroku {{step}}",
+    "stopped": "Zatrzymano",
+    "skippedStep": "Pominięto",
+    "skipped": "Tutaj pominięto {{size}} wyniku",
+    "earlierLines_one": "Pominięto {{count}} wcześniejszy wiersz",
+    "earlierLines_few": "Pominięto {{count}} wcześniejsze wiersze",
+    "earlierLines_many": "Pominięto {{count}} wcześniejszych wierszy",
+    "earlierLines_other": "Pominięto {{count}} wcześniejszego wiersza"
+  },
+  "problems": {
+    "empty": "Ten krok nie ma polecenia.",
+    "quote": "Cudzysłów został otwarty, ale nie zamknięty.",
+    "variable": "Oleafly nie zna wartości {{name}}.",
+    "noFiles": "Żaden plik w projekcie nie pasuje do {{pattern}}.",
+    "tooLong": "Powstaje więcej tekstu, niż program może przyjąć przy uruchomieniu.",
+    "json": "nie jest poprawnym plikiem JSON, więc Oleafly zachowuje akcje odczytane wcześniej.",
+    "notActions": "nie zawiera listy akcji.",
+    "tooMany": "zawiera ponad 500 akcji. Używanych jest tylko pierwszych 500.",
+    "badAction": "zawiera akcję, której nie można odczytać: {{name}}.",
+    "duplicate": "zawiera dwie akcje z tym samym id. Druga, {{name}}, jest pomijana.",
+    "fileBroken": "Plik {{file}} zawiera błąd. Najpierw go popraw, żeby nic nie zginęło."
+  },
+  "settings": {
+    "snippetsTab": "Fragmenty",
+    "actionsTab": "Akcje",
+    "library": "Twoje akcje",
+    "groups": "Grupy",
+    "all": "Wszystkie akcje",
+    "yours": "Twoje",
+    "packs": "Pakiety",
+    "shared": "Ten projekt",
+    "useGroup": "Używaj: {{name}}",
+    "import": "Importuj z innego edytora",
+    "search": "Szukaj nazwy lub polecenia",
+    "language": "Język",
+    "everyLanguage": "Wszystkie języki",
+    "name": "Nazwa",
+    "steps": "Kroki",
+    "shortcut": "Skrót",
+    "options": "Opcje",
+    "none": "Nie ma tu jeszcze akcji",
+    "shown": "{{shown}} z {{total}}",
+    "changed": "Zmieniona",
+    "restore": "Przywróć: {{name}}",
+    "pin": "Przypnij do paska narzędzi edytora",
+    "unpin": "Odepnij od paska narzędzi edytora",
+    "run": "Uruchom {{name}}",
+    "problems": "Niektóre pliki akcji wymagają poprawek",
+    "ask": "Pytaj przed uruchomieniem",
+    "askAbout": "Przed pierwszym uruchomieniem akcji z projektu lub z importu Oleafly zawsze pokazuje jej polecenia",
+    "askChanged": "Nowe lub zmienione",
+    "askAlways": "Za każdym razem",
+    "projectHint": "Zapisz akcję w tym projekcie, aby ją udostępnić. Trafi do pliku {{file}} w folderze projektu.",
+    "projectHas": "Ten projekt udostępnia akcje w pliku {{file}}. Widzi je każdy, kto go otworzy, a każda osoba wyraża zgodę na polecenia na swoim komputerze."
+  },
+  "triggers": {
+    "manual": {
+      "label": "Tylko gdy ją uruchomię",
+      "about": "Z menu, skrótem, z palety poleceń lub z menu ukośnika"
+    },
+    "beforeCompile": {
+      "label": "Przed kompilacją",
+      "about": "Po naciśnięciu Skompiluj ponownie. Kompilacja na nią czeka. Kompilacje automatyczne jej nie uruchamiają."
+    },
+    "afterCompile": {
+      "label": "Po kompilacji",
+      "about": "Gdy uruchomiona przez Ciebie kompilacja się powiedzie. Kompilacje automatyczne jej nie uruchamiają."
+    },
+    "onSave": {
+      "label": "Przy zapisie",
+      "about": "Gdy samodzielnie zapiszesz plik. Autozapis jej nie uruchamia."
+    },
+    "onOpen": {
+      "label": "Przy otwarciu projektu",
+      "about": "Raz przy każdym otwarciu pasującego projektu"
+    }
+  },
+  "folders": {
+    "project": "W folderze projektu",
+    "file": "W folderze otwartego pliku",
+    "build": "W folderze kompilacji"
+  },
+  "inputs": {
+    "none": "Nic",
+    "selection": "Zaznaczony tekst",
+    "file": "Otwarty plik"
+  },
+  "outputs": {
+    "log": "Wynik akcji",
+    "popup": "Małe okno",
+    "replace": "Zastępuje zaznaczenie",
+    "insert": "Wstawiany przy kursorze",
+    "file": "Plik",
+    "clipboard": "Schowek",
+    "terminal": "Działa w terminalu",
+    "none": "Nigdzie, błędy widoczne"
+  },
+  "kinds": {
+    "program": {
+      "label": "Program",
+      "about": "makeglossaries, latexdiff, pandoc lub cokolwiek innego na tym komputerze"
+    },
+    "script": {
+      "label": "Skrypt",
+      "about": "Python, Bash, PowerShell, JavaScript lub R, zapisany razem z akcją"
+    },
+    "app": {
+      "label": "Polecenie Oleafly",
+      "about": "Kompilacja, zapis, pokazanie PDF i więcej"
+    },
+    "snippet": {
+      "label": "Fragment",
+      "about": "Jeden z Twoich fragmentów wraz z polami"
+    },
+    "action": {
+      "label": "Inna akcja",
+      "about": "Jej kroki wykonają się tutaj"
+    },
+    "assistant": {
+      "label": "Zapytaj asystenta",
+      "about": "Wysyła prompt, w razie potrzeby z zaznaczonym tekstem"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "Plik główny",
+    "MAIN_NAME": "Plik główny bez rozszerzenia",
+    "OPEN_FILE": "Otwarty plik",
+    "OPEN_NAME": "Otwarty plik bez rozszerzenia",
+    "PDF_FILE": "Skompilowany PDF",
+    "BUILD_FOLDER": "Folder kompilacji",
+    "BUILD_NAME": "Nazwa pliku kompilacji",
+    "LINE": "Numer wiersza",
+    "COLUMN": "Numer kolumny",
+    "WORD": "Słowo przy kursorze",
+    "SELECTION": "Zaznaczony tekst",
+    "CURRENT_DATE": "Dzisiejsza data",
+    "PROJECT_FOLDER": "Folder projektu",
+    "PROJECT_NAME": "Nazwa projektu"
+  },
+  "chips": {
+    "text": "Zapytaj: {{value}}",
+    "choice": "Zapytaj: {{options}}",
+    "file": "Zapytaj o plik",
+    "image": "Zapytaj o obraz",
+    "label": "Zapytaj o etykietę",
+    "cite": "Zapytaj o cytowanie",
+    "files": "Każdy {{pattern}}"
+  },
+  "insert": {
+    "button": "Wstaw",
+    "groups": {
+      "document": "Dokument",
+      "build": "Pliki kompilacji",
+      "editor": "Edytor",
+      "project": "Projekt",
+      "ask": "Zapytaj przed uruchomieniem"
+    },
+    "text": {
+      "label": "Zapytaj o wartość",
+      "about": "Pole do wpisania"
+    },
+    "choice": {
+      "label": "Poproś o wybór",
+      "about": "Kilka opcji"
+    },
+    "file": {
+      "label": "Zapytaj o plik",
+      "about": "Z tego projektu"
+    },
+    "label": {
+      "label": "Zapytaj o etykietę",
+      "about": "Z tego projektu"
+    },
+    "cite": {
+      "label": "Zapytaj o cytowanie",
+      "about": "Z Twojej bibliografii"
+    },
+    "files": {
+      "label": "Wszystkie pasujące pliki",
+      "about": "Na przykład każdy plik .tex"
+    }
+  },
+  "keys": {
+    "set": "Ustaw skrót",
+    "press": "Naciśnij klawisze",
+    "remove": "Usuń skrót",
+    "needsModifier": "Użyj klawisza funkcyjnego albo przytrzymaj Ctrl, Cmd lub Alt i Shift z innym klawiszem.",
+    "reserved": "Te klawisze są potrzebne systemowi lub edytorowi.",
+    "usedByAction": "{{name}} też używa tych klawiszy. Pierwszeństwo mają Twoje akcje, a potem ta wyżej na liście."
+  },
+  "editor": {
+    "name": "Nazwa",
+    "nameHint": "Kompilacja ze słownikiem",
+    "nameMissing": "Nadaj akcji nazwę.",
+    "changeIcon": "Zmień ikonę",
+    "iconNumber": "Ikona {{number}}",
+    "group": "Grupa",
+    "newGroup": "Nowa grupa",
+    "newGroupName": "Nazwa nowej grupy",
+    "inProject": "Udostępniona w tym projekcie",
+    "showsIn": "Projekty",
+    "everyProject": "Wszystkie",
+    "stepsAbout": "Wykonują się od góry do dołu i zatrzymują na pierwszym błędzie",
+    "asText": "Pokaż jako tekst",
+    "addStep": "Dodaj krok",
+    "stepOptions": "Opcje kroku",
+    "commandOf": "Polecenie kroku {{step}}",
+    "commandHint": "makeglossaries, latexdiff lub wklej polecenie",
+    "promptOf": "Prompt kroku {{step}}",
+    "promptHint": "Skróć to do 150 słów i zachowaj wszystkie liczby",
+    "scriptOf": "Skrypt kroku {{step}}",
+    "scriptLanguage": "Język skryptu",
+    "arguments": "Argumenty",
+    "argumentsHint": "Wartości przekazywane skryptowi. Czyta on też OLEAFLY_MAIN_FILE i pozostałe.",
+    "reads": "Czyta",
+    "output": "Wynik",
+    "fileName": "Nazwa pliku",
+    "runsIn": "Gdzie działa",
+    "keepGoing": "Kontynuuj po błędzie",
+    "keepsGoing": "Kontynuuje po błędzie",
+    "detached": "Nie czekaj na zamknięcie",
+    "doesNotWait": "Nie czeka",
+    "perSystem": "Inaczej w innym systemie",
+    "commandOn": "Polecenie dla {{system}}",
+    "sameCommand": "Polecenie powyżej",
+    "onlyIf": "Tylko gdy ten plik się zmienił",
+    "moveUp": "Przenieś w górę",
+    "moveDown": "Przenieś w dół",
+    "duplicate": "Duplikuj",
+    "deleteStep": "Usuń krok",
+    "convert": "Przekształć",
+    "legacy_one": "To zapis dla programu Texmaker lub TeXstudio. W Oleafly powstanie z tego {{count}} krok ze ścieżkami w folderze kompilacji.",
+    "legacy_few": "To zapis dla programu Texmaker lub TeXstudio. W Oleafly powstaną z tego {{count}} kroki ze ścieżkami w folderze kompilacji.",
+    "legacy_many": "To zapis dla programu Texmaker lub TeXstudio. W Oleafly powstanie z tego {{count}} kroków ze ścieżkami w folderze kompilacji.",
+    "legacy_other": "To zapis dla programu Texmaker lub TeXstudio. W Oleafly powstanie z tego {{count}} kroku ze ścieżkami w folderze kompilacji.",
+    "redirect": "To zapisuje wynik do pliku. Krok może to zrobić sam, bez powłoki shell.",
+    "saveToFile": "Zapisz w {{file}}",
+    "chained": "Każde polecenie może być osobnym krokiem, więc widać, które zawiodło.",
+    "split_one": "Podziel na {{count}} krok",
+    "split_few": "Podziel na {{count}} kroki",
+    "split_many": "Podziel na {{count}} kroków",
+    "split_other": "Podziel na {{count}} kroku",
+    "shell": "Programy uruchamiają się bez powłoki shell, więc nazwa pliku nie może wykonać kodu. Potoki i $( ) wymagają kroku skryptowego.",
+    "makeScript": "Zrób z tego skrypt",
+    "notFound": "Na tym komputerze nie ma {{program}}.",
+    "valueAsCode": "Wartość staje się tu częścią kodu. Bezpieczniejszy jest krok skryptowy z argumentami. Oleafly pyta przed każdym uruchomieniem.",
+    "questions": "Pytania zadawane na początku",
+    "questionLabel": "Etykieta pytania {{number}}",
+    "startsAs": "Wartość początkowa: {{value}}",
+    "runs": "Uruchamia się",
+    "asksFirst": "Akcje zadające pytanie nie mogą uruchamiać się same. Usuń pytanie albo uruchamiaj je ręcznie.",
+    "pinAbout": "Pokazuje jej ikonę obok przycisków formatowania",
+    "confirm": "Potwierdzaj za każdym razem",
+    "confirmAbout": "Dla rzeczy, których nie można cofnąć, takich jak publikowanie",
+    "slash": "Menu ukośnika",
+    "slashAbout": "Wpisz w edytorze / i to słowo, aby ją uruchomić",
+    "sharedKeys": "Udostępnione akcje nie mają skrótu",
+    "sharedAbout": "Udostępnione akcje nie mogą mieć skrótów, uruchamiać się same ani zmieniać paska narzędzi. Każdy widzi polecenia przed pierwszym uruchomieniem na swoim komputerze.",
+    "lastRun": "Ostatnie uruchomienie",
+    "runNow": "Uruchom teraz",
+    "restore": "Przywróć",
+    "saved": "Zapisano: {{name}}",
+    "copyName": "{{name}} (kopia)",
+    "deleted": "Usunięto: {{name}}",
+    "undo": "Cofnij",
+    "deleteTitle": "Usunąć „{{name}}”?",
+    "deleteAbout": "Zaraz potem można to cofnąć.",
+    "leaveTitle": "Wyjść bez zapisywania?",
+    "leaveAbout": "Zmiany w akcji „{{name}}” zostaną utracone.",
+    "discard": "Wyjdź",
+    "fixText": "Najpierw popraw wiersze oznaczone poniżej.",
+    "tooLong": "To za dużo na jedną akcję. Mieści do 50 kroków, a skrypt do 64 000 znaków.",
+    "otherHome": "Jeden krok uruchamia akcję z innego miejsca. Udostępnione akcje mogą uruchamiać tylko udostępnione, a własne tylko własne."
+  },
+  "recipe": {
+    "label": "Kroki jako tekst",
+    "hint": "Jeden krok w wierszu. Wklej polecenie z TeXstudio albo wpisz @, aby użyć poleceń Oleafly.",
+    "legacy": "To zapis dla programu Texmaker lub TeXstudio. Oleafly może go przepisać ze ścieżkami w folderze kompilacji.",
+    "line": "Wiersz {{line}}: {{problem}}",
+    "legend": {
+      "command": "polecenie Oleafly",
+      "variable": "wartość lub pytanie",
+      "output": "dokąd trafia wynik",
+      "input": "co czyta",
+      "guard": "tylko po zmianie",
+      "folder": "gdzie działa",
+      "keepGoing": "na początku: dalej po błędzie",
+      "detached": "na końcu: bez czekania"
+    },
+    "words": {
+      "snippet": "Wstaw fragment po nazwie",
+      "run": "Uruchom inną akcję",
+      "assistant": "Wyślij prompt"
+    },
+    "problems": {
+      "openScript": "Ten skrypt nie ma końca. Zamknij go za pomocą ```",
+      "scriptLanguage": "{{language}} nie jest językiem skryptów. Użyj python, shell, powershell, node lub r.",
+      "unknownSnippet": "Żaden fragment nie nazywa się {{name}}.",
+      "unknownAction": "Żadna akcja nie nazywa się {{name}}.",
+      "unknownCommand": "Oleafly nie ma polecenia @{{name}}.",
+      "looseSystem": "Wiersz dla {{system}} musi być pod poleceniem.",
+      "comment": "Kroki nie przechowują komentarzy. Usuń ten wiersz."
+    }
+  },
+  "import": {
+    "title": "Import z innego edytora",
+    "about": "Przenieś polecenia, znaczniki i makra utworzone w Texmaker, TeXstudio lub VS Code.",
+    "from": "Z {{name}}",
+    "looking": "Szukanie Twoich edytorów",
+    "noneFound": "Oleafly nie znalazł na tym komputerze poleceń z innego edytora.",
+    "items_one": "{{count}} element",
+    "items_few": "{{count}} elementy",
+    "items_many": "{{count}} elementów",
+    "items_other": "{{count}} elementu",
+    "action": "Akcja",
+    "snippet": "Fragment",
+    "missing": "Nie zainstalowano",
+    "cannot": "Skryptów napisanych dla innego edytora nie można przekształcić",
+    "note": "Polecenia stają się akcjami, a znaczniki fragmentami. Każde polecenie zobaczysz przed pierwszym uruchomieniem.",
+    "confirm_one": "Importuj {{count}} element",
+    "confirm_few": "Importuj {{count}} elementy",
+    "confirm_many": "Importuj {{count}} elementów",
+    "confirm_other": "Importuj {{count}} elementu",
+    "imported": "Zaimportowano: {{actions}} i {{snippets}}",
+    "countActions_one": "{{count}} akcja",
+    "countActions_few": "{{count}} akcje",
+    "countActions_many": "{{count}} akcji",
+    "countActions_other": "{{count}} akcji",
+    "countSnippets_one": "{{count}} fragment",
+    "countSnippets_few": "{{count}} fragmenty",
+    "countSnippets_many": "{{count}} fragmentów",
+    "countSnippets_other": "{{count}} fragmentu",
+    "done_one": "Zaimportowano {{count}} akcję",
+    "done_few": "Zaimportowano {{count}} akcje",
+    "done_many": "Zaimportowano {{count}} akcji",
+    "done_other": "Zaimportowano {{count}} akcji",
+    "dropTitle": "Upuść plik tutaj",
+    "dropHint": "Plik akcji Oleafly, makro TeXstudio albo texstudio.ini lub texmaker.ini",
+    "nothing": "Oleafly nie znalazł w pliku {{file}} niczego do zaimportowania.",
+    "unknownFile": "Oleafly nie może odczytać pliku {{file}}. Wybierz plik .json, .ini lub .txsMacro.",
+    "tooLarge": "Plik {{file}} jest za duży."
+  },
+  "packs": {
+    "build": {
+      "name": "Kompilacja",
+      "about": "Dodatkowe przebiegi indeksu i bibliografii oraz kompilacje z opcjami"
+    },
+    "check": {
+      "name": "Sprawdzanie",
+      "about": "Liczba słów, kontrola stylu i porządkowanie"
+    },
+    "share": {
+      "name": "Udostępnianie",
+      "about": "Oznaczone zmiany, mniejsze pliki PDF, pliki Word i archiwa"
+    },
+    "questions": {
+      "language": "Język",
+      "version": "Wersja",
+      "compareWith": "Porównaj z",
+      "quality": "Jakość",
+      "resolution": "Rozdzielczość",
+      "wordFile": "Plik Word",
+      "savedAs": "Nazwa nowego pliku"
+    },
+    "actions": {
+      "glossaries": "Kompiluj z makeglossaries",
+      "xindy": "Indeks z xindy",
+      "bibtex8": "Bibliografia z BibTeX8",
+      "typstVersion": "Skompiluj wersję",
+      "quartoAll": "Renderuj wszystkie formaty",
+      "calepinAgain": "Uruchom ponownie wszystkie bloki",
+      "wordCount": "Liczba słów z TeXcount",
+      "chktex": "Sprawdź za pomocą ChkTeX",
+      "tidySelection": "Uporządkuj zaznaczenie",
+      "sortLines": "Posortuj zaznaczone wiersze",
+      "typstHeadings": "Wypisz nagłówki",
+      "tidyTable": "Wyrównaj tabelę",
+      "vale": "Sprawdź tekst za pomocą Vale",
+      "latexdiff": "PDF ze zmianami",
+      "latexpand": "Jeden plik do wysłania",
+      "shrinkPdf": "Zmniejsz PDF",
+      "openPdf": "Otwórz PDF w innej aplikacji",
+      "typstPages": "Eksportuj strony jako PNG",
+      "typstArchive": "PDF/A do archiwum",
+      "word": "Eksportuj do Word",
+      "slides": "Slajdy z reveal.js",
+      "reviewedWord": "Wczytaj zrecenzowany plik Word",
+      "quartoPublish": "Opublikuj w GitHub Pages",
+      "calepinScript": "Sam kod, dla studentów"
+    }
+  },
+  "palette": {
+    "edit": "Edytuj",
+    "lastOutput": "Pokaż ostatni wynik",
+    "copyCommands": "Kopiuj polecenia",
+    "delete": "Usuń",
+    "copyText": "Kopiuj tekst",
+    "log": "Dziennik akcji",
+    "running": "Działa",
+    "worked": "Udane",
+    "failed": "Nieudane",
+    "files": "Pliki",
+    "once": "Polecenie",
+    "runOnce": "Uruchom {{command}}",
+    "saveAs": "Zapisz jako akcję"
+  }
+}

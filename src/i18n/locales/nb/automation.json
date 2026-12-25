@@ -1,0 +1,508 @@
+{
+  "app": {
+    "recompile": "Kompiler på nytt",
+    "recompileFromScratch": "Kompiler helt fra bunnen av",
+    "saveAll": "Lagre alle filer",
+    "showPdf": "Vis PDF-en",
+    "goToPdf": "Gå til markøren i PDF-en",
+    "openPdf": "Åpne PDF-en i en annen app",
+    "showLog": "Vis kompileringsloggen",
+    "formatDocument": "Formater den åpne filen",
+    "saveVersion": "Lagre en versjon"
+  },
+  "step": {
+    "script": "{{language}}-skript",
+    "snippet": "Sett inn {{name}}",
+    "action": "Kjør {{name}}",
+    "assistant": "Spør assistenten"
+  },
+  "groups": {
+    "mine": "Mine handlinger",
+    "project": "Dette prosjektet"
+  },
+  "menu": {
+    "title": "Handlinger",
+    "search": "Søk etter handlinger og kodebiter",
+    "searchSnippets": "Søk etter kodebiter",
+    "restricted": "Programmer er slått av i denne mappen",
+    "edit": "Rediger {{name}}",
+    "back": "Tilbake til handlinger",
+    "runAgain": "Kjør {{name}} igjen",
+    "snippets": "Kodebiter",
+    "insertSnippet": "Sett inn en kodebit",
+    "empty": "Fant ingen handlinger",
+    "noSnippets": "Fant ingen kodebiter",
+    "create": "Ny handling",
+    "manage": "Administrer"
+  },
+  "run": {
+    "stop": "Stopp",
+    "again": "Kjør igjen",
+    "alreadyRunning": "{{name}} kjører allerede.",
+    "noSteps": "{{name}} har ingen trinn ennå.",
+    "selectFirst": "Merk litt tekst først. {{name}} virker på det merkede.",
+    "waitsForReview": "{{name}} er ny eller endret, så den ble ikke kjørt av seg selv.",
+    "review": "Se gjennom",
+    "nothingYet": "Du har ikke kjørt noen handling ennå.",
+    "notRemembered": "Oleafly kunne ikke lagre svaret ditt, så du blir spurt igjen neste gang.",
+    "compileFailed": "Dokumentet kunne ikke kompileres.",
+    "compileDidNotRun": "Kompileringen ble ikke kjørt.",
+    "fileMissing": "{{file}} finnes ikke, så dette trinnet trengtes ikke.",
+    "fileSame": "{{file}} er ikke endret siden forrige kjøring.",
+    "noOutputFile": "Dette trinnet lagrer utdataene i en fil, men filen har ikke noe navn.",
+    "noOpenFile": "Ingen fil er åpen i editoren.",
+    "tookTooLong_one": "Den kjørte i mer enn {{count}} minutt uten at noen fulgte med, så Oleafly stoppet den.",
+    "tookTooLong_other": "Den kjørte i mer enn {{count}} minutter uten at noen fulgte med, så Oleafly stoppet den.",
+    "started": "Startet. Oleafly venter ikke på at den lukkes.",
+    "endedBySystem": "Noe avsluttet programmet.",
+    "exitCode": "Avsluttet med avslutningskode {{code}}.",
+    "tooMuchOutput": "Programmet skrev ut for mye til at det kan brukes her.",
+    "printedNothing": "Programmet skrev ikke ut noe.",
+    "savedTo": "Lagret i {{file}}.",
+    "copied": "Kopiert til utklippstavlen.",
+    "replaced": "Den merkede teksten ble erstattet.",
+    "inserted": "Satt inn ved markøren.",
+    "textChanged": "Den merkede teksten ble endret mens dette kjørte, så resultatet vises her i stedet.",
+    "noPlace": "Filen den startet i, er ikke lenger åpen i editoren, så resultatet vises her i stedet.",
+    "inTerminal": "Kjører i terminalen.",
+    "snippetFailed": "Oleafly kunne ikke sette inn kodebiten. Plasser markøren i editoren først.",
+    "noAssistant": "Assistenten er ikke satt opp ennå.",
+    "notFormatted": "Oleafly kunne ikke formatere denne filen.",
+    "missingAction": "Oleafly kan ikke kjøre {{name}} her. Handlingen er slettet eller kjører seg selv."
+  },
+  "ask": {
+    "title": "Kjøre {{name}}?",
+    "whyProject": "Denne handlingen fulgte med prosjektet. Den kan gjøre alt du kan gjøre på denne datamaskinen, så les kommandoene først.",
+    "whyChanged": "Disse kommandoene er nye eller endret siden sist du godtok dem.",
+    "whyAlways": "Oleafly spør før hver kjøring. Du kan endre det i innstillingene for Automatisering.",
+    "whyConfirm": "Denne handlingen spør hver gang.",
+    "whyValues": "Her blir en verdi en del av koden, så sjekk hvordan den ser ut denne gangen.",
+    "inFolder": "i {{folder}}",
+    "inProject": "i prosjektmappen",
+    "remember": "Ikke spør igjen før kommandoene endres",
+    "missing": "Velg noe for {{name}}.",
+    "run": "Kjør",
+    "file": "Fil",
+    "image": "Bilde",
+    "label": "Etikett",
+    "cite": "Sitering",
+    "choice": "Alternativ",
+    "text": "Verdi",
+    "typeToSearch": "Skriv for å søke",
+    "nothingFound": "Fant ingenting"
+  },
+  "trust": {
+    "title": "{{name}} krever en klarert mappe",
+    "body": "Denne mappen er begrenset, så Oleafly starter ikke programmer i den. Handlinger som bare setter inn kodebiter eller bruker Oleaflys egne kommandoer, virker fortsatt."
+  },
+  "result": {
+    "copy": "Kopier",
+    "copied": "Kopiert",
+    "copyFailed": "Oleafly kunne ikke kopiere det."
+  },
+  "output": {
+    "title": "Utdata fra handling",
+    "runs": "Kjøringer",
+    "show": "Vis utdata",
+    "hide": "Skjul",
+    "terminal": "Vis terminalen",
+    "copy": "Kopier utdataene",
+    "clear": "Tøm listen",
+    "ask": "Spør assistenten om denne feilen",
+    "askPrompt": "Handlingen min «{{name}}» mislyktes. Dette skrev den ut. Forklar hva som gikk galt og hvordan jeg kan rette det.\n\n{{output}}",
+    "empty": "Kjør en handling, så vises utdataene her",
+    "seconds": "{{value}} s",
+    "minutes": "{{minutes}} min {{seconds}} s",
+    "stepOf": "Trinn {{step}} av {{total}}",
+    "finished": "Fullført på {{duration}}",
+    "failedAt": "Mislyktes i trinn {{step}}",
+    "stopped": "Stoppet",
+    "skippedStep": "Hoppet over",
+    "skipped": "{{size}} med utdata er utelatt her",
+    "earlierLines_one": "{{count}} tidligere linje utelatt",
+    "earlierLines_other": "{{count}} tidligere linjer utelatt"
+  },
+  "problems": {
+    "empty": "Dette trinnet har ingen kommando.",
+    "quote": "Et anførselstegn åpnes, men lukkes aldri.",
+    "variable": "Oleafly kjenner ikke verdien {{name}}.",
+    "noFiles": "Ingen filer i prosjektet passer med {{pattern}}.",
+    "tooLong": "Dette gir mer tekst enn et program kan ta imot ved oppstart.",
+    "json": "er ikke gyldig JSON, så Oleafly beholder handlingene som ble lest før.",
+    "notActions": "inneholder ikke en liste med handlinger.",
+    "tooMany": "inneholder mer enn 500 handlinger. Bare de første 500 brukes.",
+    "badAction": "har en handling som ikke kan leses: {{name}}.",
+    "duplicate": "har to handlinger med samme id. Den andre, {{name}}, utelates.",
+    "fileBroken": "{{file}} har en feil. Rett den først, så ingenting går tapt."
+  },
+  "settings": {
+    "snippetsTab": "Kodebiter",
+    "actionsTab": "Handlinger",
+    "library": "Handlingene dine",
+    "groups": "Grupper",
+    "all": "Alle handlinger",
+    "yours": "Dine",
+    "packs": "Pakker",
+    "shared": "Dette prosjektet",
+    "useGroup": "Bruk {{name}}",
+    "import": "Importer fra en annen editor",
+    "search": "Søk i navn eller kommando",
+    "language": "Språk",
+    "everyLanguage": "Alle språk",
+    "name": "Navn",
+    "steps": "Trinn",
+    "shortcut": "Hurtigtast",
+    "options": "Valg",
+    "none": "Ingen handlinger her ennå",
+    "shown": "{{shown}} av {{total}}",
+    "changed": "Endret",
+    "restore": "Gjenopprett {{name}}",
+    "pin": "Fest til verktøylinjen i editoren",
+    "unpin": "Fjern fra verktøylinjen i editoren",
+    "run": "Kjør {{name}}",
+    "problems": "Noen handlingsfiler må rettes",
+    "ask": "Spør før kjøring",
+    "askAbout": "Oleafly viser deg alltid kommandoene i en handling fra et prosjekt eller en import før første kjøring",
+    "askChanged": "Ny eller endret",
+    "askAlways": "Hver gang",
+    "projectHint": "Lagre en handling i dette prosjektet for å dele den. Den legges i {{file}} i prosjektmappen.",
+    "projectHas": "Dette prosjektet deler handlinger i {{file}}. Alle som åpner det, ser dem, og hver person godtar kommandoene på sin egen datamaskin."
+  },
+  "triggers": {
+    "manual": {
+      "label": "Bare når jeg starter den",
+      "about": "Fra menyen, hurtigtasten, kommandopaletten eller skråstrekmenyen"
+    },
+    "beforeCompile": {
+      "label": "Før jeg kompilerer",
+      "about": "Når du trykker Kompiler på nytt. Kompileringen venter på den. Automatiske kompileringer starter den ikke."
+    },
+    "afterCompile": {
+      "label": "Etter at jeg kompilerer",
+      "about": "Når en kompilering du startet, har lyktes. Automatiske kompileringer starter den ikke."
+    },
+    "onSave": {
+      "label": "Når jeg lagrer",
+      "about": "Når du lagrer en fil selv. Autolagring starter den ikke."
+    },
+    "onOpen": {
+      "label": "Når et prosjekt åpnes",
+      "about": "Én gang, hver gang du åpner et prosjekt den passer for"
+    }
+  },
+  "folders": {
+    "project": "I prosjektmappen",
+    "file": "I mappen til den åpne filen",
+    "build": "I byggemappen"
+  },
+  "inputs": {
+    "none": "Ingenting",
+    "selection": "Den merkede teksten",
+    "file": "Den åpne filen"
+  },
+  "outputs": {
+    "log": "Utdata fra handling",
+    "popup": "Et lite vindu",
+    "replace": "Erstatter det merkede",
+    "insert": "Settes inn ved markøren",
+    "file": "En fil",
+    "clipboard": "Utklippstavlen",
+    "terminal": "Kjører i terminalen",
+    "none": "Ingen steder, feil vises likevel"
+  },
+  "kinds": {
+    "program": {
+      "label": "Program",
+      "about": "makeglossaries, latexdiff, pandoc eller noe annet på denne datamaskinen"
+    },
+    "script": {
+      "label": "Skript",
+      "about": "Python, Bash, PowerShell, JavaScript eller R, lagret med handlingen"
+    },
+    "app": {
+      "label": "Oleafly-kommando",
+      "about": "Kompiler på nytt, lagre, vis PDF-en og mer"
+    },
+    "snippet": {
+      "label": "Kodebit",
+      "about": "En av kodebitene dine, med feltene"
+    },
+    "action": {
+      "label": "En annen handling",
+      "about": "Trinnene i den kjøres her"
+    },
+    "assistant": {
+      "label": "Spør assistenten",
+      "about": "Send en ledetekst, gjerne med den merkede teksten"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "Hovedfil",
+    "MAIN_NAME": "Hovedfil uten filtype",
+    "OPEN_FILE": "Åpen fil",
+    "OPEN_NAME": "Åpen fil uten filtype",
+    "PDF_FILE": "Kompilert PDF",
+    "BUILD_FOLDER": "Byggemappe",
+    "BUILD_NAME": "Navn på byggefilen",
+    "LINE": "Linjenummer",
+    "COLUMN": "Kolonnenummer",
+    "WORD": "Ordet ved markøren",
+    "SELECTION": "Merket tekst",
+    "CURRENT_DATE": "Dagens dato",
+    "PROJECT_FOLDER": "Prosjektmappe",
+    "PROJECT_NAME": "Prosjektnavn"
+  },
+  "chips": {
+    "text": "Spør: {{value}}",
+    "choice": "Spør: {{options}}",
+    "file": "Spør om en fil",
+    "image": "Spør om et bilde",
+    "label": "Spør om en etikett",
+    "cite": "Spør om en sitering",
+    "files": "Hver {{pattern}}"
+  },
+  "insert": {
+    "button": "Sett inn",
+    "groups": {
+      "document": "Dokument",
+      "build": "Byggefiler",
+      "editor": "Editor",
+      "project": "Prosjekt",
+      "ask": "Spør før kjøring"
+    },
+    "text": {
+      "label": "Spør om en verdi",
+      "about": "Et felt å skrive i"
+    },
+    "choice": {
+      "label": "Be om et valg",
+      "about": "Noen få alternativer"
+    },
+    "file": {
+      "label": "Spør om en fil",
+      "about": "Fra dette prosjektet"
+    },
+    "label": {
+      "label": "Spør om en etikett",
+      "about": "Fra dette prosjektet"
+    },
+    "cite": {
+      "label": "Spør om en sitering",
+      "about": "Fra litteraturlisten din"
+    },
+    "files": {
+      "label": "Alle filer som passer",
+      "about": "For eksempel hver .tex-fil"
+    }
+  },
+  "keys": {
+    "set": "Angi en hurtigtast",
+    "press": "Trykk tastene",
+    "remove": "Fjern hurtigtasten",
+    "needsModifier": "Bruk en funksjonstast, eller hold inne Ctrl, Cmd eller Alt og Shift sammen med en annen tast.",
+    "reserved": "Systemet eller editoren trenger de tastene.",
+    "usedByAction": "{{name}} bruker også disse tastene. Dine egne handlinger går først, deretter den som står høyest i listen."
+  },
+  "editor": {
+    "name": "Navn",
+    "nameHint": "Bygg med ordlister",
+    "nameMissing": "Gi handlingen et navn.",
+    "changeIcon": "Bytt ikon",
+    "iconNumber": "Ikon {{number}}",
+    "group": "Gruppe",
+    "newGroup": "Ny gruppe",
+    "newGroupName": "Navn på den nye gruppen",
+    "inProject": "Delt med dette prosjektet",
+    "showsIn": "Vises i",
+    "everyProject": "Alle prosjekter",
+    "stepsAbout": "De kjøres ovenfra og ned og stopper ved første feil",
+    "asText": "Vis som tekst",
+    "addStep": "Legg til et trinn",
+    "stepOptions": "Valg for trinnet",
+    "commandOf": "Kommando i trinn {{step}}",
+    "commandHint": "makeglossaries, latexdiff eller lim inn en kommando",
+    "promptOf": "Ledetekst i trinn {{step}}",
+    "promptHint": "Kort dette ned til 150 ord og behold alle tall",
+    "scriptOf": "Skript i trinn {{step}}",
+    "scriptLanguage": "Skriptspråk",
+    "arguments": "Argumenter",
+    "argumentsHint": "Verdiene skriptet får. Det leser også OLEAFLY_MAIN_FILE og de andre.",
+    "reads": "Leser",
+    "output": "Utdata",
+    "fileName": "Filnavn",
+    "runsIn": "Hvor den kjøres",
+    "keepGoing": "Fortsett hvis det mislykkes",
+    "keepsGoing": "Fortsetter hvis det mislykkes",
+    "detached": "Ikke vent på at den lukkes",
+    "doesNotWait": "Venter ikke",
+    "perSystem": "Annerledes på et annet system",
+    "commandOn": "Kommando på {{system}}",
+    "sameCommand": "Kommandoen over",
+    "onlyIf": "Bare hvis denne filen er endret",
+    "moveUp": "Flytt opp",
+    "moveDown": "Flytt ned",
+    "duplicate": "Dupliser",
+    "deleteStep": "Slett trinnet",
+    "convert": "Konverter",
+    "legacy_one": "Dette er skrevet for Texmaker eller TeXstudio. I Oleafly blir det {{count}} trinn, med stier i byggemappen.",
+    "legacy_other": "Dette er skrevet for Texmaker eller TeXstudio. I Oleafly blir det {{count}} trinn, med stier i byggemappen.",
+    "redirect": "Dette lagrer utdataene i en fil. Trinnet kan gjøre det selv, uten et shell.",
+    "saveToFile": "Lagre i {{file}}",
+    "chained": "Hver kommando kan være et eget trinn, så du ser hvilken som mislyktes.",
+    "split_one": "Del opp i {{count}} trinn",
+    "split_other": "Del opp i {{count}} trinn",
+    "shell": "Programmer startes uten et shell, så et filnavn kan ikke kjøre kode. Rør og $( ) krever et skripttrinn.",
+    "makeScript": "Gjør det til et skript",
+    "notFound": "{{program}} finnes ikke på denne datamaskinen.",
+    "valueAsCode": "Her blir en verdi en del av koden. Et skripttrinn med argumenter er tryggere. Oleafly spør før hver kjøring.",
+    "questions": "Spørsmål den stiller først",
+    "questionLabel": "Tekst til spørsmål {{number}}",
+    "startsAs": "Starter som {{value}}",
+    "runs": "Kjøres",
+    "asksFirst": "Handlinger som stiller et spørsmål, kan ikke kjøre av seg selv. Ta ut spørsmålet, eller start den selv.",
+    "pinAbout": "Viser ikonet ved siden av formateringsknappene",
+    "confirm": "Bekreft hver gang",
+    "confirmAbout": "For ting du ikke kan angre, som publisering",
+    "slash": "Skråstrekmeny",
+    "slashAbout": "Skriv / og dette ordet i editoren for å kjøre den",
+    "sharedKeys": "Delte handlinger har ingen hurtigtast",
+    "sharedAbout": "Delte handlinger kan ikke ha hurtigtaster, kjøre av seg selv eller endre verktøylinjen. Alle ser kommandoene før første kjøring på sin egen datamaskin.",
+    "lastRun": "Forrige kjøring",
+    "runNow": "Kjør nå",
+    "restore": "Gjenopprett",
+    "saved": "Lagret {{name}}",
+    "copyName": "{{name}} (kopi)",
+    "deleted": "Slettet {{name}}",
+    "undo": "Angre",
+    "deleteTitle": "Slette {{name}}?",
+    "deleteAbout": "Du kan angre rett etterpå.",
+    "leaveTitle": "Gå ut uten å lagre?",
+    "leaveAbout": "Endringene dine i {{name}} går tapt.",
+    "discard": "Gå ut",
+    "fixText": "Rett linjene som er merket nedenfor, først.",
+    "tooLong": "Dette er for mye for én handling. Den rommer opptil 50 trinn, og et skript opptil 64 000 tegn.",
+    "otherHome": "Et trinn kjører en handling fra et annet sted. Delte handlinger kan bare kjøre delte, og dine egne bare dine egne."
+  },
+  "recipe": {
+    "label": "Trinn som tekst",
+    "hint": "Ett trinn per linje. Lim inn en kommando fra TeXstudio, eller skriv @ for Oleafly-kommandoer.",
+    "legacy": "Dette er skrevet for Texmaker eller TeXstudio. Oleafly kan skrive det om, med stier i byggemappen.",
+    "line": "Linje {{line}}: {{problem}}",
+    "legend": {
+      "command": "Oleafly-kommando",
+      "variable": "verdi eller spørsmål",
+      "output": "hvor utdataene havner",
+      "input": "hva den leser",
+      "guard": "bare hvis endret",
+      "folder": "hvor den kjøres",
+      "keepGoing": "først, for å fortsette etter en feil",
+      "detached": "sist, for ikke å vente"
+    },
+    "words": {
+      "snippet": "Sett inn en kodebit etter navn",
+      "run": "Kjør en annen handling",
+      "assistant": "Send en ledetekst"
+    },
+    "problems": {
+      "openScript": "Dette skriptet slutter aldri. Lukk det med ```",
+      "scriptLanguage": "{{language}} er ikke et skriptspråk. Bruk python, shell, powershell, node eller r.",
+      "unknownSnippet": "Ingen kodebit heter {{name}}.",
+      "unknownAction": "Ingen handling heter {{name}}.",
+      "unknownCommand": "Oleafly har ingen kommando @{{name}}.",
+      "looseSystem": "En linje for {{system}} må stå under en kommando.",
+      "comment": "Trinn kan ikke ta vare på kommentarer. Fjern denne linjen."
+    }
+  },
+  "import": {
+    "title": "Importer fra en annen editor",
+    "about": "Ta med kommandoene, taggene og makroene du har laget i Texmaker, TeXstudio eller VS Code.",
+    "from": "Fra {{name}}",
+    "looking": "Leter etter editorene dine",
+    "noneFound": "Oleafly fant ingen kommandoer fra en annen editor på denne datamaskinen.",
+    "items_one": "{{count}} element",
+    "items_other": "{{count}} elementer",
+    "action": "Handling",
+    "snippet": "Kodebit",
+    "missing": "Ikke installert",
+    "cannot": "Skript skrevet for en annen editor kan ikke konverteres",
+    "note": "Kommandoer blir til handlinger og tagger til kodebiter. Du ser hver kommando før den kjøres første gang.",
+    "confirm_one": "Importer {{count}} element",
+    "confirm_other": "Importer {{count}} elementer",
+    "imported": "Importerte {{actions}} og {{snippets}}",
+    "countActions_one": "{{count}} handling",
+    "countActions_other": "{{count}} handlinger",
+    "countSnippets_one": "{{count}} kodebit",
+    "countSnippets_other": "{{count}} kodebiter",
+    "done_one": "Importerte {{count}} handling",
+    "done_other": "Importerte {{count}} handlinger",
+    "dropTitle": "Slipp en fil her",
+    "dropHint": "En handlingsfil fra Oleafly, en TeXstudio-makro, eller en texstudio.ini eller texmaker.ini",
+    "nothing": "Oleafly fant ingenting å importere i {{file}}.",
+    "unknownFile": "Oleafly kan ikke lese {{file}}. Velg en .json-, .ini- eller .txsMacro-fil.",
+    "tooLarge": "{{file}} er for stor."
+  },
+  "packs": {
+    "build": {
+      "name": "Bygging",
+      "about": "Ekstra kjøringer for stikkordregister og litteraturliste, og bygging med valg"
+    },
+    "check": {
+      "name": "Kontroll",
+      "about": "Ordtelling, stilsjekk og opprydding"
+    },
+    "share": {
+      "name": "Deling",
+      "about": "Merkede endringer, mindre PDF-er, Word-filer og arkiver"
+    },
+    "questions": {
+      "language": "Språk",
+      "version": "Versjon",
+      "compareWith": "Sammenlign med",
+      "quality": "Kvalitet",
+      "resolution": "Oppløsning",
+      "wordFile": "Word-fil",
+      "savedAs": "Navn på den nye filen"
+    },
+    "actions": {
+      "glossaries": "Bygg med makeglossaries",
+      "xindy": "Register med xindy",
+      "bibtex8": "Litteraturliste med BibTeX8",
+      "typstVersion": "Bygg en versjon",
+      "quartoAll": "Gjengi alle formater",
+      "calepinAgain": "Kjør alle kodeblokker på nytt",
+      "wordCount": "Ordtelling med TeXcount",
+      "chktex": "Sjekk med ChkTeX",
+      "tidySelection": "Rydd opp i det merkede",
+      "sortLines": "Sorter de merkede linjene",
+      "typstHeadings": "List opp overskriftene",
+      "tidyTable": "Juster tabellen",
+      "vale": "Sjekk teksten med Vale",
+      "latexdiff": "PDF med endringer",
+      "latexpand": "Én fil til innsending",
+      "shrinkPdf": "Komprimer PDF-en",
+      "openPdf": "Åpne PDF-en i en annen app",
+      "typstPages": "Eksporter sidene som PNG",
+      "typstArchive": "PDF/A til arkivet",
+      "word": "Eksporter til Word",
+      "slides": "Lysbilder med reveal.js",
+      "reviewedWord": "Les en gjennomgått Word-fil",
+      "quartoPublish": "Publiser til GitHub Pages",
+      "calepinScript": "Bare koden, til studenter"
+    }
+  },
+  "palette": {
+    "edit": "Rediger",
+    "lastOutput": "Vis siste utdata",
+    "copyCommands": "Kopier kommandoene",
+    "delete": "Slett",
+    "copyText": "Kopier teksten",
+    "log": "Handlingslogg",
+    "running": "Kjører",
+    "worked": "Lyktes",
+    "failed": "Mislyktes",
+    "files": "Filer",
+    "once": "Kommando",
+    "runOnce": "Kjør {{command}}",
+    "saveAs": "Lagre som handling"
+  }
+}

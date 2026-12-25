@@ -94,7 +94,9 @@
     "copyName": "复制命令名称",
     "changeShortcut": "更改键盘快捷键",
     "back": "返回",
-    "searchChoices": "搜索"
+    "searchChoices": "搜索",
+    "insert": "插入",
+    "runOnceHint": "以 > 开头即可运行命令"
   },
   "commands": {
     "addCitation": {
@@ -1240,7 +1242,7 @@
       "shortcuts": "键盘快捷键",
       "research": "研究",
       "logs": "日志",
-      "snippets": "代码片段"
+      "snippets": "自动化"
     },
     "search": {
       "empty": "没有匹配的设置",
@@ -1259,7 +1261,7 @@
         "shortcuts": "按键绑定，快捷键，热键，按键，键盘",
         "research": "研究 任务 预算 通知 保持唤醒 实验 运行 research tasks",
         "logs": "日志，错误，警告，崩溃，构建，诊断，故障排查，导出日志，调试，log，logs，app.log",
-        "snippets": "触发词，模板，Fast math，输入时展开，Tab，补全列表，斜杠菜单，@ 快捷方式，VS Code 代码片段，导入，片段包"
+        "snippets": "代码片段，操作，用户命令，宏，程序，脚本，运行，工具栏，快捷键，xindy，makeglossaries，Texmaker，TeXstudio，触发词，模板，Fast math，输入时展开，Tab，补全列表，斜杠菜单，@ 快捷方式，VS Code 代码片段，导入，片段包"
       },
       "label": "搜索设置",
       "results_other": "{{count}} 个分区匹配"
@@ -1908,5 +1910,19 @@
     "terminal": "终端",
     "assistant": "AI 助手",
     "notifications": "通知"
+  },
+  "actions": {
+    "label": "操作",
+    "running": "操作，有一个正在运行",
+    "showOutput": "显示操作输出",
+    "runLast": "再次运行上一个操作",
+    "newAction": "新建操作",
+    "importActions": "从其他编辑器导入操作",
+    "manage": "管理操作",
+    "searchActions": "运行操作",
+    "searchSnippets": "插入代码片段",
+    "log": "操作日志",
+    "files": "打开文件",
+    "stop": "停止 {{name}}"
   }
 }

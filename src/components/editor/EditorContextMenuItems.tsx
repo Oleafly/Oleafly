@@ -71,6 +71,7 @@ import { engineSyncsPath, sourceLanguageForPath } from "@/lib/document-engine";
 import { saveEquationAsPng, saveEquationAsSvg } from "@/features/equation-export";
 import { convertLatexMathAtSelection } from "./convert-latex-math";
 import type { MarkdownTarget } from "./markdown-model";
+import { ActionsSubmenu } from "@/features/actions/ActionsSubmenu";
 import { openSaveSnippet } from "@/features/snippets/save-dialog";
 import { useTableImportStore } from "@/store/table-import";
 import { useStyleRuleDialogStore } from "@/store/style-rule-dialog";
@@ -215,6 +216,7 @@ function EditMenuItems() {
       <ContextMenuItem data-testid="context-save-snippet" disabled={!selected} onClick={() => openSaveSnippet()}>
         <Braces className="mr-2 size-4" /> {t(($) => $.shell.snippets.saveAsSnippet)}
       </ContextMenuItem>
+      <ActionsSubmenu />
       <CommentMenuItem />
       <ContextMenuSeparator />
       <ClipboardMenuItems />

@@ -1,0 +1,77 @@
+{
+  "build": [
+    {
+      "id": "glossaries",
+      "icon": "book",
+      "languages": ["latex"],
+      "steps": [{ "app": "recompile" }, { "run": "makeglossaries ${BUILD_NAME}", "in": "build", "onlyIf": "${BUILD_FOLDER}/${BUILD_NAME}.aux" }, { "app": "recompile" }]
+    },
+    {
+      "id": "xindy",
+      "icon": "list",
+      "languages": ["latex"],
+      "ask": ["language"],
+      "steps": [
+        { "app": "recompile" },
+        { "run": "texindy -C utf8 -L ${1|english,german-din,french,spanish-modern,italian,portuguese,polish,russian|} ${BUILD_NAME}.idx", "in": "build" },
+        { "app": "recompile" }
+      ]
+    },
+    {
+      "id": "bibtex8",
+      "icon": "quote",
+      "languages": ["latex"],
+      "steps": [{ "app": "recompile" }, { "run": "bibtex8 --wolfgang ${BUILD_NAME}", "in": "build" }, { "app": "recompile" }]
+    },
+    {
+      "id": "typstVersion",
+      "icon": "package",
+      "languages": ["typst"],
+      "ask": ["version"],
+      "steps": [{ "app": "save-all" }, { "run": "typst compile --root . --input version=${1|draft,review,final|} ${MAIN_FILE} ${MAIN_NAME}-${1}.pdf" }]
+    },
+    { "id": "quartoAll", "icon": "package", "languages": ["quarto"], "steps": [{ "app": "save-all" }, { "run": "quarto render ${MAIN_FILE}" }] },
+    { "id": "calepinAgain", "icon": "package", "languages": ["calepin"], "steps": [{ "app": "save-all" }, { "run": "calepin compile ${MAIN_FILE} --force --strict" }, { "app": "recompile" }] }
+  ],
+  "check": [
+    { "id": "wordCount", "icon": "hash", "languages": ["latex"], "slash": "count", "steps": [{ "app": "save-all" }, { "run": "texcount -inc -total -utf8 ${MAIN_FILE}", "output": "popup" }] },
+    { "id": "chktex", "icon": "check", "languages": ["latex"], "slash": "check", "steps": [{ "app": "save-all" }, { "run": "chktex -q -v0 -n 1 ${OPEN_FILE}", "keepGoing": true }] },
+    { "id": "tidySelection", "icon": "align", "languages": ["latex"], "steps": [{ "run": "latexindent -g=/dev/null -", "on": { "windows": "latexindent -g=NUL -" }, "reads": "selection", "output": "replace" }] },
+    {
+      "id": "sortLines",
+      "icon": "sort",
+      "steps": [{ "script": "python", "code": "import sys\n\nlines = sys.stdin.read().splitlines()\nprint(\"\\n\".join(sorted(lines, key=str.casefold)))\n", "reads": "selection", "output": "replace" }]
+    },
+    { "id": "typstHeadings", "icon": "list", "languages": ["typst"], "steps": [{ "app": "save-all" }, { "run": "typst eval --root . --in ${MAIN_FILE} \"query(heading).map(it => it.body)\"", "output": "popup" }] },
+    { "id": "tidyTable", "icon": "table", "languages": ["markdown", "quarto"], "steps": [{ "run": "pandoc -f markdown -t markdown-simple_tables-multiline_tables-grid_tables --wrap=preserve", "reads": "selection", "output": "replace" }] },
+    { "id": "vale", "icon": "check", "languages": ["latex", "markdown", "quarto"], "steps": [{ "app": "save-all" }, { "run": "vale --output=line ${OPEN_FILE}", "keepGoing": true }] }
+  ],
+  "share": [
+    { "id": "latexdiff", "icon": "compare", "languages": ["latex"], "ask": ["compareWith"], "steps": [{ "app": "save-all" }, { "run": "latexdiff-vc --git --flatten --pdf --force -r ${1:HEAD~1} ${MAIN_FILE}" }] },
+    {
+      "id": "latexpand",
+      "icon": "file",
+      "languages": ["latex"],
+      "steps": [{ "app": "recompile" }, { "run": "latexpand --empty-comments --expand-bbl ${BUILD_FOLDER}/${BUILD_NAME}.bbl -o ${MAIN_NAME}-flat.tex ${MAIN_FILE}" }]
+    },
+    {
+      "id": "shrinkPdf",
+      "icon": "shrink",
+      "ask": ["quality"],
+      "steps": [
+        {
+          "run": "gs -sDEVICE=pdfwrite -dPDFSETTINGS=/${1|ebook,printer,screen|} -dNOPAUSE -dBATCH -dQUIET -sOutputFile=${MAIN_NAME}-small.pdf ${PDF_FILE}",
+          "on": { "windows": "rungs -sDEVICE=pdfwrite -dPDFSETTINGS=/${1|ebook,printer,screen|} -dNOPAUSE -dBATCH -dQUIET -sOutputFile=${MAIN_NAME}-small.pdf ${PDF_FILE}" }
+        }
+      ]
+    },
+    { "id": "openPdf", "icon": "external", "steps": [{ "app": "open-pdf" }] },
+    { "id": "typstPages", "icon": "image", "languages": ["typst"], "ask": ["resolution"], "steps": [{ "app": "save-all" }, { "run": "typst compile --root . --format png --ppi ${1|144,300,600|} ${MAIN_FILE} ${MAIN_NAME}-page-{0p}.png" }] },
+    { "id": "typstArchive", "icon": "book", "languages": ["typst"], "steps": [{ "app": "save-all" }, { "run": "typst compile --root . --pdf-standard a-2b ${MAIN_FILE} ${MAIN_NAME}-archive.pdf" }] },
+    { "id": "word", "icon": "file", "languages": ["latex", "markdown"], "steps": [{ "app": "save-all" }, { "run": "pandoc ${MAIN_FILE} --citeproc -o ${MAIN_NAME}.docx" }] },
+    { "id": "slides", "icon": "slides", "languages": ["markdown"], "steps": [{ "app": "save-all" }, { "run": "pandoc ${MAIN_FILE} -t revealjs -s --citeproc -o ${MAIN_NAME}-slides.html" }] },
+    { "id": "reviewedWord", "icon": "compare", "languages": ["markdown"], "ask": ["wordFile", "savedAs"], "steps": [{ "run": "pandoc ${1@file} --track-changes=all --extract-media=media -t markdown-simple_tables-multiline_tables-grid_tables -o ${2:reviewed}.md" }] },
+    { "id": "quartoPublish", "icon": "globe", "languages": ["quarto"], "confirm": true, "steps": [{ "app": "save-all" }, { "run": "quarto publish gh-pages --no-prompt --no-browser" }] },
+    { "id": "calepinScript", "icon": "file", "languages": ["calepin"], "steps": [{ "app": "save-all" }, { "run": "calepin compile ${MAIN_FILE} --format script" }] }
+  ]
+}

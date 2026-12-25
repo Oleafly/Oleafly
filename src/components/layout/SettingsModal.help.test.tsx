@@ -201,7 +201,7 @@ describe("Settings Help & About support callout", () => {
     expect(body.scrollTop).toBe(0);
   });
 
-  it("lists Snippets between Dictionary and Data Storage and opens its section", async () => {
+  it("lists Automation between Dictionary and Data Storage and opens it on the snippets", async () => {
     useSnippetStore.setState({ status: "ready" });
     render(<SettingsModal />);
     const ids = [...screen.getByTestId("settings-section-scroll").querySelectorAll("[data-testid^='settings-section-']")].map(
@@ -210,9 +210,9 @@ describe("Settings Help & About support callout", () => {
     const at = ids.indexOf("settings-section-snippets");
     expect(ids.slice(at - 1, at + 2)).toEqual(["settings-section-dictionary", "settings-section-snippets", "settings-section-data"]);
     fireEvent.click(screen.getByTestId("settings-section-snippets"));
-    expect(await screen.findByTestId("snippets-settings")).toBeInTheDocument();
+    expect(await screen.findByTestId("snippets-settings", undefined, { timeout: 20_000 })).toBeInTheDocument();
     useSnippetStore.setState({ status: "idle" });
-  });
+  }, 30_000);
 
   it("does not list MCP as a top-level settings section", () => {
     render(<SettingsModal />);

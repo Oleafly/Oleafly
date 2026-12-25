@@ -94,7 +94,9 @@
     "copyName": "명령 이름 복사",
     "changeShortcut": "키보드 단축키 변경",
     "back": "뒤로",
-    "searchChoices": "검색"
+    "searchChoices": "검색",
+    "insert": "삽입",
+    "runOnceHint": "명령을 실행하려면 >로 시작하세요"
   },
   "commands": {
     "addCitation": {
@@ -1240,7 +1242,7 @@
       "shortcuts": "키보드 단축키",
       "research": "연구",
       "logs": "로그",
-      "snippets": "스니펫"
+      "snippets": "자동화"
     },
     "search": {
       "empty": "일치하는 설정이 없습니다",
@@ -1259,7 +1261,7 @@
         "shortcuts": "키 바인딩, 단축키, 핫키, 키, 키보드",
         "research": "연구 작업 예산 알림 깨어 있음 실험 실행 research tasks",
         "logs": "로그, 오류, 경고, 충돌, 빌드, 진단, 문제 해결, 로그 내보내기, 디버그, log, logs, app.log",
-        "snippets": "트리거, 템플릿, Fast math, 입력하는 대로 확장, Tab, 자동 완성 목록, 슬래시 메뉴, @ 단축키, VS Code 스니펫, 가져오기, 팩"
+        "snippets": "스니펫, 동작, 사용자 명령, 매크로, 프로그램, 스크립트, 실행, 도구 모음, 단축키, xindy, makeglossaries, Texmaker, TeXstudio, 트리거, 템플릿, Fast math, 입력하는 대로 확장, Tab, 자동 완성 목록, 슬래시 메뉴, @ 단축키, VS Code 스니펫, 가져오기, 팩"
       },
       "label": "설정 검색",
       "results_other": "섹션 {{count}}개가 일치합니다"
@@ -1908,5 +1910,19 @@
     "terminal": "터미널",
     "assistant": "AI 어시스턴트",
     "notifications": "알림"
+  },
+  "actions": {
+    "label": "동작",
+    "running": "동작, 하나 실행 중",
+    "showOutput": "동작 출력 보기",
+    "runLast": "마지막 동작 다시 실행",
+    "newAction": "새 동작",
+    "importActions": "다른 편집기에서 동작 가져오기",
+    "manage": "동작 관리",
+    "searchActions": "동작 실행",
+    "searchSnippets": "스니펫 삽입",
+    "log": "동작 로그",
+    "files": "파일 열기",
+    "stop": "{{name}} 중지"
   }
 }

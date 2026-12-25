@@ -1,0 +1,499 @@
+{
+  "app": {
+    "recompile": "다시 컴파일",
+    "recompileFromScratch": "처음부터 다시 컴파일",
+    "saveAll": "모든 파일 저장",
+    "showPdf": "PDF 보기",
+    "goToPdf": "PDF에서 커서 위치로 이동",
+    "openPdf": "다른 앱에서 PDF 열기",
+    "showLog": "컴파일 로그 보기",
+    "formatDocument": "열린 파일 서식 정리",
+    "saveVersion": "버전 저장"
+  },
+  "step": {
+    "script": "{{language}} 스크립트",
+    "snippet": "{{name}} 삽입",
+    "action": "{{name}} 실행",
+    "assistant": "어시스턴트에게 요청"
+  },
+  "groups": {
+    "mine": "내 동작",
+    "project": "이 프로젝트"
+  },
+  "menu": {
+    "title": "동작",
+    "search": "동작 및 스니펫 검색",
+    "searchSnippets": "스니펫 검색",
+    "restricted": "이 폴더에서는 프로그램이 꺼져 있습니다",
+    "edit": "{{name}} 편집",
+    "back": "동작 목록으로",
+    "runAgain": "{{name}} 다시 실행",
+    "snippets": "스니펫",
+    "insertSnippet": "스니펫 삽입",
+    "empty": "동작을 찾지 못했습니다",
+    "noSnippets": "스니펫을 찾지 못했습니다",
+    "create": "새 동작",
+    "manage": "관리"
+  },
+  "run": {
+    "stop": "중지",
+    "again": "다시 실행",
+    "alreadyRunning": "{{name}}은(는) 이미 실행 중입니다.",
+    "noSteps": "{{name}}에는 아직 단계가 없습니다.",
+    "selectFirst": "먼저 텍스트를 선택하세요. {{name}}은(는) 선택 영역에 작동합니다.",
+    "waitsForReview": "{{name}}은(는) 새로 추가되었거나 변경되어 자동으로 실행하지 않았습니다.",
+    "review": "검토",
+    "nothingYet": "아직 실행한 동작이 없습니다.",
+    "notRemembered": "Oleafly가 응답을 저장하지 못해 다음에 다시 묻습니다.",
+    "compileFailed": "문서가 컴파일되지 않았습니다.",
+    "compileDidNotRun": "컴파일이 실행되지 않았습니다.",
+    "fileMissing": "{{file}}이(가) 없어 이 단계는 필요하지 않았습니다.",
+    "fileSame": "{{file}}은(는) 마지막 실행 이후 바뀌지 않았습니다.",
+    "noOutputFile": "이 단계는 출력을 파일에 저장하지만 파일 이름이 없습니다.",
+    "noOpenFile": "편집기에 열린 파일이 없습니다.",
+    "tookTooLong_other": "지켜보는 사람 없이 {{count}}분 넘게 실행되어 Oleafly가 중지했습니다.",
+    "started": "시작했습니다. Oleafly는 종료를 기다리지 않습니다.",
+    "endedBySystem": "외부 요인으로 프로그램이 종료되었습니다.",
+    "exitCode": "종료 코드 {{code}}(으)로 끝났습니다.",
+    "tooMuchOutput": "프로그램 출력이 너무 많아 여기에서 사용할 수 없습니다.",
+    "printedNothing": "프로그램이 아무것도 출력하지 않았습니다.",
+    "savedTo": "{{file}}에 저장했습니다.",
+    "copied": "클립보드에 복사했습니다.",
+    "replaced": "선택한 텍스트를 바꿨습니다.",
+    "inserted": "커서 위치에 삽입했습니다.",
+    "textChanged": "실행 중에 선택한 텍스트가 바뀌어 결과를 여기에 표시합니다.",
+    "noPlace": "실행을 시작한 파일이 더 이상 편집기에 열려 있지 않아 결과를 여기에 표시합니다.",
+    "inTerminal": "터미널에서 실행됩니다.",
+    "snippetFailed": "Oleafly가 스니펫을 삽입하지 못했습니다. 먼저 편집기에 커서를 두세요.",
+    "noAssistant": "어시스턴트가 아직 설정되지 않았습니다.",
+    "notFormatted": "Oleafly가 이 파일의 서식을 정리하지 못했습니다.",
+    "missingAction": "Oleafly가 여기서 {{name}}을(를) 실행할 수 없습니다. 삭제되었거나 자기 자신을 실행합니다."
+  },
+  "ask": {
+    "title": "{{name}}을(를) 실행할까요?",
+    "whyProject": "이 동작은 프로젝트에 포함되어 있었습니다. 이 컴퓨터에서 사용자가 할 수 있는 모든 일을 할 수 있으므로 먼저 명령을 읽어 보세요.",
+    "whyChanged": "새 명령이거나 마지막으로 동의한 이후 변경된 명령입니다.",
+    "whyAlways": "Oleafly는 실행할 때마다 묻습니다. 자동화 설정에서 바꿀 수 있습니다.",
+    "whyConfirm": "이 동작은 매번 묻습니다.",
+    "whyValues": "여기서는 값이 코드의 일부가 되므로 이번 내용을 확인하세요.",
+    "inFolder": "위치: {{folder}}",
+    "inProject": "위치: 프로젝트 폴더",
+    "remember": "명령이 바뀌기 전까지 다시 묻지 않기",
+    "missing": "{{name}}에 사용할 항목을 선택하세요.",
+    "run": "실행",
+    "file": "파일",
+    "image": "이미지",
+    "label": "레이블",
+    "cite": "인용",
+    "choice": "옵션",
+    "text": "값",
+    "typeToSearch": "입력해서 검색",
+    "nothingFound": "찾은 항목이 없습니다"
+  },
+  "trust": {
+    "title": "{{name}}에는 신뢰하는 폴더가 필요합니다",
+    "body": "이 폴더는 제한되어 있어 Oleafly가 프로그램을 시작하지 않습니다. 스니펫만 삽입하거나 Oleafly 자체 명령만 사용하는 동작은 계속 작동합니다."
+  },
+  "result": {
+    "copy": "복사",
+    "copied": "복사됨",
+    "copyFailed": "Oleafly가 복사하지 못했습니다."
+  },
+  "output": {
+    "title": "동작 출력",
+    "runs": "실행 기록",
+    "show": "출력 보기",
+    "hide": "숨기기",
+    "terminal": "터미널 보기",
+    "copy": "출력 복사",
+    "clear": "목록 지우기",
+    "ask": "이 오류를 어시스턴트에게 묻기",
+    "askPrompt": "내 동작 \"{{name}}\"이(가) 실패했습니다. 다음은 출력 내용입니다. 무엇이 잘못되었고 어떻게 고치는지 알려 주세요.\n\n{{output}}",
+    "empty": "동작을 실행하면 출력이 여기에 표시됩니다",
+    "seconds": "{{value}}초",
+    "minutes": "{{minutes}}분 {{seconds}}초",
+    "stepOf": "{{total}}단계 중 {{step}}단계",
+    "finished": "{{duration}} 만에 완료",
+    "failedAt": "{{step}}단계에서 실패",
+    "stopped": "중지됨",
+    "skippedStep": "건너뜀",
+    "skipped": "여기서 출력 {{size}}이(가) 생략되었습니다",
+    "earlierLines_other": "이전 줄 {{count}}개 생략"
+  },
+  "problems": {
+    "empty": "이 단계에는 명령이 없습니다.",
+    "quote": "따옴표가 닫히지 않았습니다.",
+    "variable": "Oleafly가 값 {{name}}을(를) 알 수 없습니다.",
+    "noFiles": "프로젝트에 {{pattern}}과(와) 일치하는 파일이 없습니다.",
+    "tooLong": "프로그램이 시작할 때 받을 수 있는 것보다 텍스트가 깁니다.",
+    "json": "은(는) 올바른 JSON이 아니므로 Oleafly는 이전에 읽은 동작을 유지합니다.",
+    "notActions": "에 동작 목록이 없습니다.",
+    "tooMany": "에 동작이 500개 넘게 있습니다. 처음 500개만 사용합니다.",
+    "badAction": "에 읽을 수 없는 동작이 있습니다: {{name}}.",
+    "duplicate": "에 ID가 같은 동작이 두 개 있습니다. 두 번째인 {{name}}은(는) 제외합니다.",
+    "fileBroken": "{{file}}에 오류가 있습니다. 내용이 사라지지 않도록 먼저 고치세요."
+  },
+  "settings": {
+    "snippetsTab": "스니펫",
+    "actionsTab": "동작",
+    "library": "내 동작",
+    "groups": "그룹",
+    "all": "모든 동작",
+    "yours": "내 컬렉션",
+    "packs": "팩",
+    "shared": "이 프로젝트",
+    "useGroup": "{{name}} 사용",
+    "import": "다른 편집기에서 가져오기",
+    "search": "이름 또는 명령 검색",
+    "language": "언어",
+    "everyLanguage": "모든 언어",
+    "name": "이름",
+    "steps": "단계",
+    "shortcut": "단축키",
+    "options": "옵션",
+    "none": "아직 동작이 없습니다",
+    "shown": "{{total}}개 중 {{shown}}개",
+    "changed": "변경됨",
+    "restore": "{{name}} 복원",
+    "pin": "편집기 도구 모음에 고정",
+    "unpin": "편집기 도구 모음에서 제거",
+    "run": "{{name}} 실행",
+    "problems": "수정이 필요한 동작 파일이 있습니다",
+    "ask": "실행 전에 묻기",
+    "askAbout": "프로젝트나 가져오기로 추가된 동작은 첫 실행 전에 Oleafly가 항상 명령을 보여 줍니다",
+    "askChanged": "새로 추가되거나 변경될 때",
+    "askAlways": "매번",
+    "projectHint": "동작을 이 프로젝트에 저장하면 공유됩니다. 프로젝트 폴더의 {{file}}에 저장됩니다.",
+    "projectHas": "이 프로젝트는 {{file}}로 동작을 공유합니다. 프로젝트를 여는 모든 사람에게 보이며, 각자 자신의 컴퓨터에서 명령에 동의합니다."
+  },
+  "triggers": {
+    "manual": {
+      "label": "직접 시작할 때만",
+      "about": "메뉴, 단축키, 명령 팔레트 또는 슬래시 메뉴에서"
+    },
+    "beforeCompile": {
+      "label": "컴파일 전",
+      "about": "'다시 컴파일'을 누를 때 실행됩니다. 컴파일은 끝날 때까지 기다립니다. 자동 컴파일에서는 실행되지 않습니다."
+    },
+    "afterCompile": {
+      "label": "컴파일 후",
+      "about": "직접 시작한 컴파일이 성공하면 실행됩니다. 자동 컴파일에서는 실행되지 않습니다."
+    },
+    "onSave": {
+      "label": "저장할 때",
+      "about": "파일을 직접 저장할 때 실행됩니다. 자동 저장에서는 실행되지 않습니다."
+    },
+    "onOpen": {
+      "label": "프로젝트를 열 때",
+      "about": "해당하는 프로젝트를 열 때마다 한 번"
+    }
+  },
+  "folders": {
+    "project": "프로젝트 폴더에서",
+    "file": "열린 파일의 폴더에서",
+    "build": "빌드 폴더에서"
+  },
+  "inputs": {
+    "none": "없음",
+    "selection": "선택한 텍스트",
+    "file": "열린 파일"
+  },
+  "outputs": {
+    "log": "동작 출력",
+    "popup": "작은 창",
+    "replace": "선택 영역 바꾸기",
+    "insert": "커서 위치에 삽입",
+    "file": "파일",
+    "clipboard": "클립보드",
+    "terminal": "터미널에서 실행",
+    "none": "출력 없음, 오류는 표시"
+  },
+  "kinds": {
+    "program": {
+      "label": "프로그램",
+      "about": "makeglossaries, latexdiff, pandoc 등 이 컴퓨터의 프로그램"
+    },
+    "script": {
+      "label": "스크립트",
+      "about": "Python, Bash, PowerShell, JavaScript 또는 R, 동작과 함께 저장"
+    },
+    "app": {
+      "label": "Oleafly 명령",
+      "about": "다시 컴파일, 저장, PDF 보기 등"
+    },
+    "snippet": {
+      "label": "스니펫",
+      "about": "필드를 포함한 내 스니펫"
+    },
+    "action": {
+      "label": "다른 동작",
+      "about": "그 동작의 단계를 여기서 실행"
+    },
+    "assistant": {
+      "label": "어시스턴트에게 요청",
+      "about": "프롬프트 보내기, 원하면 선택한 텍스트 포함"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "주 파일",
+    "MAIN_NAME": "주 파일(확장자 제외)",
+    "OPEN_FILE": "열린 파일",
+    "OPEN_NAME": "열린 파일(확장자 제외)",
+    "PDF_FILE": "컴파일된 PDF",
+    "BUILD_FOLDER": "빌드 폴더",
+    "BUILD_NAME": "빌드 파일 이름",
+    "LINE": "줄 번호",
+    "COLUMN": "열 번호",
+    "WORD": "커서 위치의 단어",
+    "SELECTION": "선택한 텍스트",
+    "CURRENT_DATE": "오늘 날짜",
+    "PROJECT_FOLDER": "프로젝트 폴더",
+    "PROJECT_NAME": "프로젝트 이름"
+  },
+  "chips": {
+    "text": "묻기: {{value}}",
+    "choice": "묻기: {{options}}",
+    "file": "파일 묻기",
+    "image": "이미지 묻기",
+    "label": "레이블 묻기",
+    "cite": "인용 묻기",
+    "files": "각 {{pattern}}"
+  },
+  "insert": {
+    "button": "삽입",
+    "groups": {
+      "document": "문서",
+      "build": "빌드 파일",
+      "editor": "편집기",
+      "project": "프로젝트",
+      "ask": "실행 전에 묻기"
+    },
+    "text": {
+      "label": "값 묻기",
+      "about": "입력란"
+    },
+    "choice": {
+      "label": "선택하도록 묻기",
+      "about": "몇 가지 옵션"
+    },
+    "file": {
+      "label": "파일 묻기",
+      "about": "이 프로젝트에서"
+    },
+    "label": {
+      "label": "레이블 묻기",
+      "about": "이 프로젝트에서"
+    },
+    "cite": {
+      "label": "인용 묻기",
+      "about": "내 참고문헌에서"
+    },
+    "files": {
+      "label": "일치하는 모든 파일",
+      "about": "예: 각 .tex 파일"
+    }
+  },
+  "keys": {
+    "set": "단축키 설정",
+    "press": "키를 누르세요",
+    "remove": "단축키 제거",
+    "needsModifier": "기능 키를 사용하거나, Ctrl, Cmd 또는 Alt와 Shift를 누른 채 다른 키를 누르세요.",
+    "reserved": "시스템이나 편집기에서 필요한 키입니다.",
+    "usedByAction": "{{name}}도 이 키를 사용합니다. 직접 만든 동작이 우선하고, 그다음은 목록에서 위에 있는 동작입니다."
+  },
+  "editor": {
+    "name": "이름",
+    "nameHint": "용어집 포함 빌드",
+    "nameMissing": "동작 이름을 입력하세요.",
+    "changeIcon": "아이콘 변경",
+    "iconNumber": "아이콘 {{number}}",
+    "group": "그룹",
+    "newGroup": "새 그룹",
+    "newGroupName": "새 그룹 이름",
+    "inProject": "이 프로젝트와 공유",
+    "showsIn": "표시 위치",
+    "everyProject": "모든 프로젝트",
+    "stepsAbout": "위에서 아래로 실행하며 첫 오류에서 멈춥니다",
+    "asText": "텍스트로 보기",
+    "addStep": "단계 추가",
+    "stepOptions": "단계 옵션",
+    "commandOf": "{{step}}단계 명령",
+    "commandHint": "makeglossaries, latexdiff 또는 명령 붙여넣기",
+    "promptOf": "{{step}}단계 프롬프트",
+    "promptHint": "숫자는 모두 남기고 150단어로 줄이기",
+    "scriptOf": "{{step}}단계 스크립트",
+    "scriptLanguage": "스크립트 언어",
+    "arguments": "인수",
+    "argumentsHint": "스크립트가 받는 값입니다. OLEAFLY_MAIN_FILE 등의 변수도 읽을 수 있습니다.",
+    "reads": "입력",
+    "output": "출력",
+    "fileName": "파일 이름",
+    "runsIn": "실행 위치",
+    "keepGoing": "실패해도 계속",
+    "keepsGoing": "실패해도 계속함",
+    "detached": "종료를 기다리지 않기",
+    "doesNotWait": "기다리지 않음",
+    "perSystem": "다른 시스템에서는 다르게",
+    "commandOn": "{{system}}용 명령",
+    "sameCommand": "위 명령과 동일",
+    "onlyIf": "이 파일이 바뀐 경우에만",
+    "moveUp": "위로 이동",
+    "moveDown": "아래로 이동",
+    "duplicate": "복제",
+    "deleteStep": "단계 삭제",
+    "convert": "변환",
+    "legacy_other": "Texmaker 또는 TeXstudio용으로 작성된 내용입니다. Oleafly에서는 빌드 폴더 경로를 사용하는 {{count}}개 단계가 됩니다.",
+    "redirect": "출력을 파일에 저장하는 명령입니다. shell 없이 단계에서 직접 할 수 있습니다.",
+    "saveToFile": "{{file}}에 저장",
+    "chained": "각 명령을 별도 단계로 만들면 어느 것이 실패했는지 알 수 있습니다.",
+    "split_other": "{{count}}개 단계로 나누기",
+    "shell": "프로그램은 shell 없이 시작되므로 파일 이름이 코드를 실행할 수 없습니다. 파이프와 $( )에는 스크립트 단계가 필요합니다.",
+    "makeScript": "스크립트로 만들기",
+    "notFound": "이 컴퓨터에 {{program}}이(가) 없습니다.",
+    "valueAsCode": "여기서는 값이 코드의 일부가 됩니다. 인수를 사용하는 스크립트 단계가 더 안전합니다. Oleafly는 실행할 때마다 묻습니다.",
+    "questions": "먼저 묻는 질문",
+    "questionLabel": "질문 {{number}}의 레이블",
+    "startsAs": "초깃값: {{value}}",
+    "runs": "실행 시점",
+    "asksFirst": "질문이 있는 동작은 자동으로 실행할 수 없습니다. 질문을 빼거나 직접 시작하세요.",
+    "pinAbout": "서식 버튼 옆에 아이콘을 표시합니다",
+    "confirm": "매번 확인",
+    "confirmAbout": "게시처럼 되돌릴 수 없는 작업용",
+    "slash": "슬래시 메뉴",
+    "slashAbout": "편집기에서 /와 이 단어를 입력하면 실행됩니다",
+    "sharedKeys": "공유 동작에는 단축키가 없습니다",
+    "sharedAbout": "공유 동작은 단축키를 지정하거나, 자동으로 실행되거나, 도구 모음을 바꿀 수 없습니다. 누구나 자신의 컴퓨터에서 처음 실행하기 전에 명령을 확인합니다.",
+    "lastRun": "마지막 실행",
+    "runNow": "지금 실행",
+    "restore": "복원",
+    "saved": "{{name}}을(를) 저장했습니다",
+    "copyName": "{{name}} 사본",
+    "deleted": "{{name}}을(를) 삭제했습니다",
+    "undo": "실행 취소",
+    "deleteTitle": "{{name}}을(를) 삭제할까요?",
+    "deleteAbout": "삭제 직후에는 되돌릴 수 있습니다.",
+    "leaveTitle": "저장하지 않고 나갈까요?",
+    "leaveAbout": "{{name}}의 변경 사항이 사라집니다.",
+    "discard": "나가기",
+    "fixText": "먼저 아래에 표시된 줄을 고치세요.",
+    "tooLong": "동작 하나에 담기에는 너무 많습니다. 단계는 50개까지, 스크립트는 64,000자까지입니다.",
+    "otherHome": "다른 곳에 있는 동작을 실행하는 단계가 있습니다. 공유 동작은 공유 동작만, 내 동작은 내 동작만 실행할 수 있습니다."
+  },
+  "recipe": {
+    "label": "텍스트로 보는 단계",
+    "hint": "한 줄에 한 단계입니다. TeXstudio의 명령을 붙여넣거나 @를 입력해 Oleafly 명령을 사용하세요.",
+    "legacy": "Texmaker 또는 TeXstudio용으로 작성된 내용입니다. Oleafly가 빌드 폴더 경로를 사용하도록 다시 작성할 수 있습니다.",
+    "line": "{{line}}번째 줄: {{problem}}",
+    "legend": {
+      "command": "Oleafly 명령",
+      "variable": "값 또는 질문",
+      "output": "출력 위치",
+      "input": "읽을 내용",
+      "guard": "바뀐 경우에만",
+      "folder": "실행 위치",
+      "keepGoing": "맨 앞: 오류 후에도 계속",
+      "detached": "맨 뒤: 기다리지 않음"
+    },
+    "words": {
+      "snippet": "이름으로 스니펫 삽입",
+      "run": "다른 동작 실행",
+      "assistant": "프롬프트 보내기"
+    },
+    "problems": {
+      "openScript": "이 스크립트가 끝나지 않았습니다. ```로 닫으세요",
+      "scriptLanguage": "{{language}}은(는) 스크립트 언어가 아닙니다. python, shell, powershell, node 또는 r을 사용하세요.",
+      "unknownSnippet": "이름이 {{name}}인 스니펫이 없습니다.",
+      "unknownAction": "이름이 {{name}}인 동작이 없습니다.",
+      "unknownCommand": "Oleafly에는 @{{name}} 명령이 없습니다.",
+      "looseSystem": "{{system}}용 줄은 명령 아래에 있어야 합니다.",
+      "comment": "단계에는 주석을 남길 수 없습니다. 이 줄을 지우세요."
+    }
+  },
+  "import": {
+    "title": "다른 편집기에서 가져오기",
+    "about": "Texmaker, TeXstudio 또는 VS Code에서 만든 명령, 태그, 매크로를 가져옵니다.",
+    "from": "{{name}}에서",
+    "looking": "편집기를 찾는 중",
+    "noneFound": "Oleafly가 이 컴퓨터에서 다른 편집기의 명령을 찾지 못했습니다.",
+    "items_other": "항목 {{count}}개",
+    "action": "동작",
+    "snippet": "스니펫",
+    "missing": "설치되지 않음",
+    "cannot": "다른 편집기용으로 작성된 스크립트는 변환할 수 없습니다",
+    "note": "명령은 동작이 되고 태그는 스니펫이 됩니다. 각 명령은 처음 실행하기 전에 확인할 수 있습니다.",
+    "confirm_other": "항목 {{count}}개 가져오기",
+    "imported": "{{actions}}와 {{snippets}}를 가져왔습니다",
+    "countActions_other": "동작 {{count}}개",
+    "countSnippets_other": "스니펫 {{count}}개",
+    "done_other": "동작 {{count}}개를 가져왔습니다",
+    "dropTitle": "여기에 파일을 놓으세요",
+    "dropHint": "Oleafly 동작 파일, TeXstudio 매크로, texstudio.ini 또는 texmaker.ini",
+    "nothing": "Oleafly가 {{file}}에서 가져올 항목을 찾지 못했습니다.",
+    "unknownFile": "Oleafly가 {{file}}을(를) 읽을 수 없습니다. .json, .ini 또는 .txsMacro 파일을 선택하세요.",
+    "tooLarge": "{{file}}이(가) 너무 큽니다."
+  },
+  "packs": {
+    "build": {
+      "name": "빌드",
+      "about": "추가 색인 및 참고문헌 실행, 옵션을 지정한 빌드"
+    },
+    "check": {
+      "name": "검사",
+      "about": "단어 수, 문체 검사, 정리"
+    },
+    "share": {
+      "name": "공유",
+      "about": "변경 표시, 작은 PDF, Word 파일, 압축 파일"
+    },
+    "questions": {
+      "language": "언어",
+      "version": "버전",
+      "compareWith": "비교 대상",
+      "quality": "품질",
+      "resolution": "해상도",
+      "wordFile": "Word 파일",
+      "savedAs": "새 파일 이름"
+    },
+    "actions": {
+      "glossaries": "makeglossaries로 빌드",
+      "xindy": "xindy로 색인 만들기",
+      "bibtex8": "BibTeX8로 참고문헌 만들기",
+      "typstVersion": "특정 버전 빌드",
+      "quartoAll": "모든 형식 렌더링",
+      "calepinAgain": "모든 청크 다시 실행",
+      "wordCount": "TeXcount로 단어 수 세기",
+      "chktex": "ChkTeX로 검사",
+      "tidySelection": "선택 영역 정리",
+      "sortLines": "선택한 줄 정렬",
+      "typstHeadings": "제목 목록 보기",
+      "tidyTable": "표 줄 맞춤",
+      "vale": "Vale로 문장 검사",
+      "latexdiff": "변경 사항 PDF",
+      "latexpand": "제출용 단일 파일",
+      "shrinkPdf": "PDF 용량 줄이기",
+      "openPdf": "다른 앱에서 PDF 열기",
+      "typstPages": "페이지를 PNG로 내보내기",
+      "typstArchive": "보관용 PDF/A",
+      "word": "Word로 내보내기",
+      "slides": "reveal.js 슬라이드",
+      "reviewedWord": "검토된 Word 파일 읽기",
+      "quartoPublish": "GitHub Pages에 게시",
+      "calepinScript": "학생용 코드만"
+    }
+  },
+  "palette": {
+    "edit": "편집",
+    "lastOutput": "마지막 출력 보기",
+    "copyCommands": "명령 복사",
+    "delete": "삭제",
+    "copyText": "텍스트 복사",
+    "log": "동작 로그",
+    "running": "실행 중",
+    "worked": "성공",
+    "failed": "실패",
+    "files": "파일",
+    "once": "명령",
+    "runOnce": "{{command}} 실행",
+    "saveAs": "동작으로 저장"
+  }
+}

@@ -2883,6 +2883,14 @@
       "previousTab": {
         "label": "Scheda precedente",
         "description": "Passa al file aperto precedente."
+      },
+      "openActions": {
+        "label": "Menu delle azioni",
+        "description": "Apri l'elenco di azioni e frammenti. Scrivi per cercarvi."
+      },
+      "runLastAction": {
+        "label": "Ripeti l'ultima azione",
+        "description": "Esegui l'ultima cosa eseguita, con le stesse impostazioni."
       }
     },
     "application": {

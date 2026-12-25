@@ -352,7 +352,9 @@ the right it shows a slash command or a shortcut as small keycaps
 (`CommandKeys`), a check on the current choice, or a chevron when the row
 opens a list. `CommandFooter` is the bar under the list. The context goes on
 the left, and the Enter action and the other actions go on the right, each
-with its keys. A palette command that opens a list of choices, such as Change
+with its keys. The command palette draws its first rows at once and the rest
+just after, and a search shows the best 50 matches, so typing stays quick. A
+palette command that opens a list of choices, such as Change
 editor theme, passes `choices` in its registry entry and doesn't build its own
 picker.
 
@@ -1126,7 +1128,8 @@ MCP client's approval strip or "Subagent needs approval", go in a
 `FloatingDock` from `ui/floating-dock.tsx`. There is one per window. It keeps
 them 1rem from the edges, above the page and any full-window tool, and stacks
 them upward 0.5rem apart so two cards never cover each other. Each card sets
-its own width and stays inside the window.
+its own width and stays inside the window. Toasts share that corner and move up
+by the height of the dock.
 
 Hover help is a `Tooltip` from `ui/tooltip.tsx`, never the native `title`
 attribute. It renders into the body and stays inside the window. Its `keys`
@@ -1198,7 +1201,10 @@ inside a `ModalShell`, `DialogContent` draws its backdrop and panel at the
 `data-modal-initial-focus`, else to its first text field, else to the panel
 itself. It never starts on a button or an info icon, so no dialog opens with a
 button in the focus colour or a tooltip already showing. Tab moves on to the
-first control. When a
+first control. The question before an action runs is the one exception: it is
+made for the keyboard, so its Run button has the focus when there is nothing to
+fill in. It passes `focusNow`, which moves the focus in the same moment the
+dialog appears, so a key pressed early can't reach the document behind it. When a
 `Dialog` closes, focus goes back to the control that opened it. A
 `DropdownMenu` inside a `ModalShell` is non-modal unless it passes `modal`.
 A modal menu marks everything outside it `aria-hidden`, and WebKit then

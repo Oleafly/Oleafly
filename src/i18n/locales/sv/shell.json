@@ -95,7 +95,9 @@
     "copyName": "Kopiera kommandonamn",
     "changeShortcut": "Ändra kortkommando",
     "back": "Tillbaka",
-    "searchChoices": "Sök"
+    "searchChoices": "Sök",
+    "insert": "Infoga",
+    "runOnceHint": "Börja med > för att köra ett kommando"
   },
   "commands": {
     "addCitation": {
@@ -1256,7 +1258,7 @@
       "shortcuts": "Kortkommandon",
       "research": "Forskning",
       "logs": "Loggar",
-      "snippets": "Kodsnuttar"
+      "snippets": "Automatisering"
     },
     "search": {
       "empty": "Inga inställningar matchar",
@@ -1275,7 +1277,7 @@
         "shortcuts": "kortkommandon, snabbtangenter, tangentbindningar, tangenter, tangentbord",
         "research": "forskning uppgifter budget aviseringar håll vaken experiment körningar",
         "logs": "logg, loggar, log, logs, fel, varningar, krascher, byggen, diagnostik, felsökning, exportera loggar, app.log, debug",
-        "snippets": "utlösare, mallar, Fast math, infoga medan du skriver, Tab, kompletteringslista, snedstrecksmeny, @-genvägar, kodsnuttar från VS Code, snippets, importera, paket"
+        "snippets": "kodsnuttar, snippets, åtgärder, användarkommandon, makron, program, skript, kör, verktygsfält, kortkommando, xindy, makeglossaries, Texmaker, TeXstudio, utlösare, mallar, Fast math, infoga medan du skriver, Tab, kompletteringslista, snedstrecksmeny, @-genvägar, kodsnuttar från VS Code, importera, paket"
       },
       "label": "Sök i inställningar",
       "results_one": "{{count}} avsnitt matchar",
@@ -1944,5 +1946,19 @@
     "terminal": "Terminal",
     "assistant": "AI-assistent",
     "notifications": "Aviseringar"
+  },
+  "actions": {
+    "label": "Åtgärder",
+    "running": "Åtgärder, en körs",
+    "showOutput": "Visa utdata från åtgärder",
+    "runLast": "Kör senaste åtgärden igen",
+    "newAction": "Ny åtgärd",
+    "importActions": "Importera åtgärder från en annan redigerare",
+    "manage": "Hantera åtgärder",
+    "searchActions": "Kör en åtgärd",
+    "searchSnippets": "Infoga en kodsnutt",
+    "log": "Åtgärdslogg",
+    "files": "Öppna en fil",
+    "stop": "Stoppa {{name}}"
   }
 }

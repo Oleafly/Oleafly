@@ -2835,6 +2835,14 @@
       "previousTab": {
         "label": "上一个标签页",
         "description": "切换到上一个打开的文件。"
+      },
+      "openActions": {
+        "label": "操作菜单",
+        "description": "打开操作和代码片段列表。输入即可搜索。"
+      },
+      "runLastAction": {
+        "label": "再次运行上一个操作",
+        "description": "使用相同设置运行上次运行的内容。"
       }
     },
     "application": {

@@ -11,6 +11,7 @@ import { ToolbarDivider, ToolbarOverflow } from "@/components/ui/toolbar-overflo
 import { editorRedo, editorUndo, getEditorView } from "@/components/editor/cm/controller";
 import { editorSelectionRevision, editorSelectionTyped, subscribeEditorSelection } from "@/components/editor/cm/cursor-signal";
 import { useEditorHistory } from "@/components/editor/history-signal";
+import { usePinnedActions } from "@/features/actions/pinned";
 import { noteCommentSurface, onNoteCommentSurfaces, useCollabRichTextLock } from "@/lib/collab-live-bridge";
 import { requestLiveNoteComment, showCommentsTab, useCommentsRail } from "@/components/collab/comments-rail";
 import { useActiveFileReadOnly } from "@/lib/read-only-files";
@@ -157,6 +158,8 @@ export function MarkdownToolbar({
     return controls.markdownRow(controls.sourceTarget(getEditorView), sourceState ?? controls.RESTING_STATE, t);
   }, [controls, editor, sourceState, t, visualState, wysiwyg]);
 
+  const pinned = usePinnedActions();
+  const allControls = useMemo(() => [...row, ...pinned], [pinned, row]);
   const history = useEditorHistory(wysiwyg);
   const commentSurface = useVisualCommentSurface(wysiwyg);
 
@@ -184,7 +187,7 @@ export function MarkdownToolbar({
         <ToolbarDivider />
 
         <fieldset disabled={readOnly} className="contents">
-          <ToolbarOverflow controls={row} separated label={t(($) => $.editor.toolbar.moreOptions)} />
+          <ToolbarOverflow controls={allControls} separated label={t(($) => $.editor.toolbar.moreOptions)} />
         </fieldset>
 
         <div className="ml-auto flex shrink-0 items-center gap-0.5">

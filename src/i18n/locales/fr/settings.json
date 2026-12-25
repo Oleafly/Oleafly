@@ -2883,6 +2883,14 @@
       "previousTab": {
         "label": "Onglet précédent",
         "description": "Passer au fichier ouvert précédent."
+      },
+      "openActions": {
+        "label": "Menu des actions",
+        "description": "Ouvrir la liste des actions et des extraits. Tapez pour y rechercher."
+      },
+      "runLastAction": {
+        "label": "Relancer la dernière action",
+        "description": "Relancer ce que vous avez exécuté en dernier, avec les mêmes réglages."
       }
     },
     "application": {

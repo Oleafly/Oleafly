@@ -144,6 +144,8 @@ as a terminal shortcut and an editor key, can share a key.
 | Copy relative path | Command-Shift-Option-C | Ctrl-Shift-Alt-C |
 | Show in file manager | Command-Option-R | Shift-Alt-R (Windows), Ctrl-Alt-R (Linux) |
 | Next tab, Previous tab | unbound | unbound |
+| Actions menu | F9 | F9 |
+| Run the last action again | Shift-F9 | Shift-F9 |
 | Focus next part | F6 | F6 |
 | Focus previous part | Shift-F6 | Shift-F6 |
 

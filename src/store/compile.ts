@@ -60,6 +60,7 @@ import {
   TEX_SETUP_CODES,
   texSetupReason,
 } from "@/lib/compile-error-codes";
+import { compileHooks, compileHooksActive } from "@/lib/compile-hooks";
 import {
   locationErrorAvailability,
   projectFolderAvailable,
@@ -2418,6 +2419,9 @@ function finishCompileAttempt(args: {
   }
 }
 
+/** What runs before a compile the user starts. A second press waits for the same work. */
+let preparing: Promise<void> | null = null;
+
 export const useCompileStore = create<CompileState>((set, get) => ({
   status: "idle",
   phase: "idle",
@@ -2555,6 +2559,13 @@ export const useCompileStore = create<CompileState>((set, get) => ({
 
   recompile: async (options) => {
     const origin = options?.origin ?? "explicit";
+    if (origin === "explicit" && compileHooksActive()) {
+      preparing ??=
+        compileHooks.before?.()?.finally(() => {
+          preparing = null;
+        }) ?? null;
+      if (preparing) await preparing;
+    }
     if (activeCompileIntent !== null || get().status === "compiling") {
       queueRerun(origin);
       return undefined;
@@ -2725,7 +2736,9 @@ export const useCompileStore = create<CompileState>((set, get) => ({
         applyStoppedCompile(set, identityStale);
         return result;
       }
-      return await applyCompileResult(applyContext, result);
+      const applied = await applyCompileResult(applyContext, result);
+      if (origin === "explicit") compileHooks.after?.(applied?.ok === true);
+      return applied;
     } catch (e) {
       if (reportLocationError(projectId, e)) pauseCompileForMissingFolder(applyContext, e);
       else handleCompileException(applyContext, e);

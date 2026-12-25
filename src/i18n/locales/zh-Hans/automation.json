@@ -1,0 +1,499 @@
+{
+  "app": {
+    "recompile": "重新编译",
+    "recompileFromScratch": "从头重新编译",
+    "saveAll": "保存所有文件",
+    "showPdf": "显示 PDF",
+    "goToPdf": "在 PDF 中定位光标",
+    "openPdf": "在其他应用中打开 PDF",
+    "showLog": "显示编译日志",
+    "formatDocument": "格式化当前文件",
+    "saveVersion": "保存版本"
+  },
+  "step": {
+    "script": "{{language}} 脚本",
+    "snippet": "插入 {{name}}",
+    "action": "运行 {{name}}",
+    "assistant": "询问助手"
+  },
+  "groups": {
+    "mine": "我的操作",
+    "project": "此项目"
+  },
+  "menu": {
+    "title": "操作",
+    "search": "搜索操作和代码片段",
+    "searchSnippets": "搜索代码片段",
+    "restricted": "此文件夹中已停用程序",
+    "edit": "编辑 {{name}}",
+    "back": "返回操作列表",
+    "runAgain": "再次运行 {{name}}",
+    "snippets": "代码片段",
+    "insertSnippet": "插入代码片段",
+    "empty": "未找到操作",
+    "noSnippets": "未找到代码片段",
+    "create": "新建操作",
+    "manage": "管理"
+  },
+  "run": {
+    "stop": "停止",
+    "again": "再次运行",
+    "alreadyRunning": "{{name}} 正在运行中。",
+    "noSteps": "{{name}} 还没有步骤。",
+    "selectFirst": "请先选择一些文本。{{name}} 作用于选区。",
+    "waitsForReview": "{{name}} 是新操作或已更改，因此没有自动运行。",
+    "review": "查看",
+    "nothingYet": "你还没有运行过任何操作。",
+    "notRemembered": "Oleafly 无法保存你的回答，下次还会询问。",
+    "compileFailed": "文档编译失败。",
+    "compileDidNotRun": "编译没有运行。",
+    "fileMissing": "{{file}} 不存在，因此无需执行此步骤。",
+    "fileSame": "{{file}} 自上次运行后没有变化。",
+    "noOutputFile": "此步骤将输出保存到文件，但没有指定文件名。",
+    "noOpenFile": "编辑器中没有打开的文件。",
+    "tookTooLong_other": "它在无人查看的情况下运行了超过 {{count}} 分钟，因此 Oleafly 已将其停止。",
+    "started": "已启动。Oleafly 不会等待它关闭。",
+    "endedBySystem": "程序被外部终止。",
+    "exitCode": "已结束，退出码为 {{code}}。",
+    "tooMuchOutput": "程序输出的内容过多，无法在此使用。",
+    "printedNothing": "程序没有任何输出。",
+    "savedTo": "已保存到 {{file}}。",
+    "copied": "已复制到剪贴板。",
+    "replaced": "已替换所选文本。",
+    "inserted": "已插入到光标处。",
+    "textChanged": "运行期间所选文本发生了变化，因此结果显示在这里。",
+    "noPlace": "启动时所在的文件已不在编辑器中打开，因此结果显示在这里。",
+    "inTerminal": "在终端中运行。",
+    "snippetFailed": "Oleafly 无法插入代码片段。请先将光标放到编辑器中。",
+    "noAssistant": "助手尚未设置。",
+    "notFormatted": "Oleafly 无法格式化此文件。",
+    "missingAction": "Oleafly 无法在此运行 {{name}}。它已被删除，或者会运行自身。"
+  },
+  "ask": {
+    "title": "要运行 {{name}} 吗？",
+    "whyProject": "此操作来自该项目。它能做你在这台电脑上能做的任何事，请先阅读命令。",
+    "whyChanged": "这些命令是新的，或在你上次同意后已更改。",
+    "whyAlways": "Oleafly 每次运行前都会询问。你可以在自动化设置中更改。",
+    "whyConfirm": "此操作每次都会询问。",
+    "whyValues": "这里有一个值会成为代码的一部分，请确认这次的内容。",
+    "inFolder": "位于 {{folder}}",
+    "inProject": "位于项目文件夹",
+    "remember": "命令更改前不再询问",
+    "missing": "请为 {{name}} 选择内容。",
+    "run": "运行",
+    "file": "文件",
+    "image": "图片",
+    "label": "标签",
+    "cite": "引用",
+    "choice": "选项",
+    "text": "值",
+    "typeToSearch": "输入以搜索",
+    "nothingFound": "未找到任何内容"
+  },
+  "trust": {
+    "title": "{{name}} 需要受信任的文件夹",
+    "body": "此文件夹处于受限状态，因此 Oleafly 不会在其中启动程序。仅插入代码片段或使用 Oleafly 自身命令的操作仍然可用。"
+  },
+  "result": {
+    "copy": "复制",
+    "copied": "已复制",
+    "copyFailed": "Oleafly 无法复制该内容。"
+  },
+  "output": {
+    "title": "操作输出",
+    "runs": "运行记录",
+    "show": "显示输出",
+    "hide": "隐藏",
+    "terminal": "显示终端",
+    "copy": "复制输出",
+    "clear": "清除列表",
+    "ask": "就此错误询问助手",
+    "askPrompt": "我的操作“{{name}}”运行失败。以下是它的输出。请告诉我哪里出错了以及如何修复。\n\n{{output}}",
+    "empty": "运行操作后，输出会显示在这里",
+    "seconds": "{{value}} 秒",
+    "minutes": "{{minutes}} 分 {{seconds}} 秒",
+    "stepOf": "第 {{step}} 步，共 {{total}} 步",
+    "finished": "用时 {{duration}} 完成",
+    "failedAt": "第 {{step}} 步失败",
+    "stopped": "已停止",
+    "skippedStep": "已跳过",
+    "skipped": "此处省略了 {{size}} 输出",
+    "earlierLines_other": "省略了之前的 {{count}} 行"
+  },
+  "problems": {
+    "empty": "此步骤没有命令。",
+    "quote": "有引号未闭合。",
+    "variable": "Oleafly 无法识别值 {{name}}。",
+    "noFiles": "项目中没有与 {{pattern}} 匹配的文件。",
+    "tooLong": "填入后的文本超过了程序启动时能接受的长度。",
+    "json": "不是有效的 JSON，因此 Oleafly 保留之前读取的操作。",
+    "notActions": "中没有操作列表。",
+    "tooMany": "包含超过 500 个操作。仅使用前 500 个。",
+    "badAction": "中有一个无法读取的操作：{{name}}。",
+    "duplicate": "中有两个操作使用相同的 ID。第二个（{{name}}）已忽略。",
+    "fileBroken": "{{file}} 中有错误。请先修正，以免丢失内容。"
+  },
+  "settings": {
+    "snippetsTab": "代码片段",
+    "actionsTab": "操作",
+    "library": "你的操作",
+    "groups": "分组",
+    "all": "所有操作",
+    "yours": "我的",
+    "packs": "操作包",
+    "shared": "此项目",
+    "useGroup": "使用 {{name}}",
+    "import": "从其他编辑器导入",
+    "search": "搜索名称或命令",
+    "language": "语言",
+    "everyLanguage": "所有语言",
+    "name": "名称",
+    "steps": "步骤",
+    "shortcut": "快捷键",
+    "options": "选项",
+    "none": "这里还没有操作",
+    "shown": "{{shown}} / {{total}} 个",
+    "changed": "已更改",
+    "restore": "恢复 {{name}}",
+    "pin": "固定到编辑器工具栏",
+    "unpin": "从编辑器工具栏移除",
+    "run": "运行 {{name}}",
+    "problems": "部分操作文件需要修复",
+    "ask": "运行前询问",
+    "askAbout": "对于来自项目或导入的操作，Oleafly 总会在首次运行前向你显示其命令",
+    "askChanged": "新增或更改时",
+    "askAlways": "每次",
+    "projectHint": "将操作保存到此项目即可共享。它会写入项目文件夹中的 {{file}}。",
+    "projectHas": "此项目在 {{file}} 中共享操作。打开项目的每个人都能看到它们，并需在各自的电脑上同意运行这些命令。"
+  },
+  "triggers": {
+    "manual": {
+      "label": "仅手动启动",
+      "about": "通过菜单、快捷键、命令面板或斜杠菜单"
+    },
+    "beforeCompile": {
+      "label": "编译前",
+      "about": "按下“重新编译”时运行。编译会等待它完成。自动编译不会触发。"
+    },
+    "afterCompile": {
+      "label": "编译后",
+      "about": "你启动的编译成功后运行。自动编译不会触发。"
+    },
+    "onSave": {
+      "label": "保存时",
+      "about": "你手动保存文件时运行。自动保存不会触发。"
+    },
+    "onOpen": {
+      "label": "打开项目时",
+      "about": "每次打开适用的项目时运行一次"
+    }
+  },
+  "folders": {
+    "project": "在项目文件夹中",
+    "file": "在当前文件所在文件夹中",
+    "build": "在构建文件夹中"
+  },
+  "inputs": {
+    "none": "无",
+    "selection": "所选文本",
+    "file": "当前文件"
+  },
+  "outputs": {
+    "log": "操作输出",
+    "popup": "小窗口",
+    "replace": "替换选区",
+    "insert": "插入到光标处",
+    "file": "文件",
+    "clipboard": "剪贴板",
+    "terminal": "在终端中运行",
+    "none": "不输出，仍显示错误"
+  },
+  "kinds": {
+    "program": {
+      "label": "程序",
+      "about": "makeglossaries、latexdiff、pandoc 或这台电脑上的其他程序"
+    },
+    "script": {
+      "label": "脚本",
+      "about": "Python、Bash、PowerShell、JavaScript 或 R，随操作一起保存"
+    },
+    "app": {
+      "label": "Oleafly 命令",
+      "about": "重新编译、保存、显示 PDF 等"
+    },
+    "snippet": {
+      "label": "代码片段",
+      "about": "你的某个代码片段，包括其字段"
+    },
+    "action": {
+      "label": "其他操作",
+      "about": "在此运行它的步骤"
+    },
+    "assistant": {
+      "label": "询问助手",
+      "about": "发送提示词，可附带所选文本"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "主文件",
+    "MAIN_NAME": "主文件（不含扩展名）",
+    "OPEN_FILE": "当前文件",
+    "OPEN_NAME": "当前文件（不含扩展名）",
+    "PDF_FILE": "编译出的 PDF",
+    "BUILD_FOLDER": "构建文件夹",
+    "BUILD_NAME": "构建文件名",
+    "LINE": "行号",
+    "COLUMN": "列号",
+    "WORD": "光标处的单词",
+    "SELECTION": "所选文本",
+    "CURRENT_DATE": "今天的日期",
+    "PROJECT_FOLDER": "项目文件夹",
+    "PROJECT_NAME": "项目名称"
+  },
+  "chips": {
+    "text": "询问：{{value}}",
+    "choice": "询问：{{options}}",
+    "file": "询问文件",
+    "image": "询问图片",
+    "label": "询问标签",
+    "cite": "询问引用",
+    "files": "每个 {{pattern}}"
+  },
+  "insert": {
+    "button": "插入",
+    "groups": {
+      "document": "文档",
+      "build": "构建文件",
+      "editor": "编辑器",
+      "project": "项目",
+      "ask": "运行前询问"
+    },
+    "text": {
+      "label": "询问一个值",
+      "about": "可输入的文本框"
+    },
+    "choice": {
+      "label": "询问以供选择",
+      "about": "几个选项"
+    },
+    "file": {
+      "label": "询问文件",
+      "about": "来自此项目"
+    },
+    "label": {
+      "label": "询问标签",
+      "about": "来自此项目"
+    },
+    "cite": {
+      "label": "询问引用",
+      "about": "来自你的参考文献"
+    },
+    "files": {
+      "label": "所有匹配的文件",
+      "about": "例如每个 .tex 文件"
+    }
+  },
+  "keys": {
+    "set": "设置快捷键",
+    "press": "请按键",
+    "remove": "移除快捷键",
+    "needsModifier": "请使用功能键，或按住 Ctrl、Cmd，或同时按住 Alt 和 Shift，再按其他键。",
+    "reserved": "系统或编辑器需要使用这些按键。",
+    "usedByAction": "{{name}} 也使用这些按键。你自己的操作优先，其次按列表中靠前者优先。"
+  },
+  "editor": {
+    "name": "名称",
+    "nameHint": "带术语表构建",
+    "nameMissing": "请为操作命名。",
+    "changeIcon": "更换图标",
+    "iconNumber": "图标 {{number}}",
+    "group": "分组",
+    "newGroup": "新建分组",
+    "newGroupName": "新分组的名称",
+    "inProject": "与此项目共享",
+    "showsIn": "显示于",
+    "everyProject": "所有项目",
+    "stepsAbout": "从上到下依次运行，遇到第一个错误即停止",
+    "asText": "以文本显示",
+    "addStep": "添加步骤",
+    "stepOptions": "步骤选项",
+    "commandOf": "第 {{step}} 步的命令",
+    "commandHint": "makeglossaries、latexdiff，或粘贴一条命令",
+    "promptOf": "第 {{step}} 步的提示词",
+    "promptHint": "将这段缩减到 150 词，并保留所有数字",
+    "scriptOf": "第 {{step}} 步的脚本",
+    "scriptLanguage": "脚本语言",
+    "arguments": "参数",
+    "argumentsHint": "脚本接收的值。它还可以读取 OLEAFLY_MAIN_FILE 等变量。",
+    "reads": "读取",
+    "output": "输出",
+    "fileName": "文件名",
+    "runsIn": "运行位置",
+    "keepGoing": "失败时继续",
+    "keepsGoing": "失败时继续",
+    "detached": "不等待它关闭",
+    "doesNotWait": "不等待",
+    "perSystem": "在其他系统上使用不同命令",
+    "commandOn": "{{system}} 上的命令",
+    "sameCommand": "与上面的命令相同",
+    "onlyIf": "仅当此文件有变化时",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "duplicate": "创建副本",
+    "deleteStep": "删除步骤",
+    "convert": "转换",
+    "legacy_other": "这是为 Texmaker 或 TeXstudio 编写的。在 Oleafly 中会变为 {{count}} 个步骤，路径位于构建文件夹。",
+    "redirect": "这会将输出保存到文件。步骤本身即可完成，无需 shell。",
+    "saveToFile": "保存到 {{file}}",
+    "chained": "每条命令可以单独作为一个步骤，这样你能看出是哪一条失败了。",
+    "split_other": "拆分为 {{count}} 个步骤",
+    "shell": "程序不经 shell 启动，因此文件名无法执行代码。管道和 $( ) 需要使用脚本步骤。",
+    "makeScript": "改为脚本",
+    "notFound": "这台电脑上没有 {{program}}。",
+    "valueAsCode": "这里有一个值会成为代码的一部分。使用带参数的脚本步骤更安全。Oleafly 每次运行前都会询问。",
+    "questions": "运行前询问的问题",
+    "questionLabel": "问题 {{number}} 的标签",
+    "startsAs": "初始值为 {{value}}",
+    "runs": "运行时机",
+    "asksFirst": "会提问的操作无法自动运行。请删除问题，或手动启动。",
+    "pinAbout": "在格式按钮旁显示其图标",
+    "confirm": "每次都确认",
+    "confirmAbout": "用于无法撤销的操作，例如发布",
+    "slash": "斜杠菜单",
+    "slashAbout": "在编辑器中输入 / 和这个词即可运行",
+    "sharedKeys": "共享操作没有快捷键",
+    "sharedAbout": "共享操作不能设置快捷键、自动运行或更改工具栏。每个人在自己的电脑上首次运行前都会看到命令。",
+    "lastRun": "上次运行",
+    "runNow": "立即运行",
+    "restore": "恢复",
+    "saved": "已保存 {{name}}",
+    "copyName": "{{name}} 副本",
+    "deleted": "已删除 {{name}}",
+    "undo": "撤销",
+    "deleteTitle": "要删除 {{name}} 吗？",
+    "deleteAbout": "删除后可以立即撤销。",
+    "leaveTitle": "不保存就离开吗？",
+    "leaveAbout": "你对 {{name}} 的更改将会丢失。",
+    "discard": "离开",
+    "fixText": "请先修复下面标出的行。",
+    "tooLong": "一个操作放不下这么多内容。最多 50 个步骤，脚本最多 64,000 个字符。",
+    "otherHome": "有一个步骤运行了别处的操作。共享操作只能运行共享操作，你自己的操作只能运行你自己的操作。"
+  },
+  "recipe": {
+    "label": "以文本编辑步骤",
+    "hint": "每行一个步骤。粘贴 TeXstudio 中的命令，或输入 @ 使用 Oleafly 命令。",
+    "legacy": "这是为 Texmaker 或 TeXstudio 编写的。Oleafly 可以改写它，路径位于构建文件夹。",
+    "line": "第 {{line}} 行：{{problem}}",
+    "legend": {
+      "command": "Oleafly 命令",
+      "variable": "值或问题",
+      "output": "输出去向",
+      "input": "读取内容",
+      "guard": "仅在有变化时",
+      "folder": "运行位置",
+      "keepGoing": "放在开头，出错后继续",
+      "detached": "放在末尾，不等待"
+    },
+    "words": {
+      "snippet": "按名称插入代码片段",
+      "run": "运行其他操作",
+      "assistant": "发送提示词"
+    },
+    "problems": {
+      "openScript": "此脚本没有结束。请用 ``` 结束它",
+      "scriptLanguage": "{{language}} 不是脚本语言。请使用 python、shell、powershell、node 或 r。",
+      "unknownSnippet": "没有名为 {{name}} 的代码片段。",
+      "unknownAction": "没有名为 {{name}} 的操作。",
+      "unknownCommand": "Oleafly 没有 @{{name}} 命令。",
+      "looseSystem": "针对 {{system}} 的行应写在某条命令之下。",
+      "comment": "步骤无法保留注释。请删除这一行。"
+    }
+  },
+  "import": {
+    "title": "从其他编辑器导入",
+    "about": "导入你在 Texmaker、TeXstudio 或 VS Code 中创建的命令、标签和宏。",
+    "from": "来自 {{name}}",
+    "looking": "正在查找你的编辑器",
+    "noneFound": "Oleafly 在这台电脑上未找到其他编辑器的命令。",
+    "items_other": "{{count}} 项",
+    "action": "操作",
+    "snippet": "代码片段",
+    "missing": "未安装",
+    "cannot": "为其他编辑器编写的脚本无法转换",
+    "note": "命令会变成操作，标签会变成代码片段。每条命令在首次运行前都会让你查看。",
+    "confirm_other": "导入 {{count}} 项",
+    "imported": "已导入 {{actions}}和 {{snippets}}",
+    "countActions_other": "{{count}} 个操作",
+    "countSnippets_other": "{{count}} 个代码片段",
+    "done_other": "已导入 {{count}} 个操作",
+    "dropTitle": "将文件拖放到这里",
+    "dropHint": "Oleafly 操作文件、TeXstudio 宏，或 texstudio.ini 或 texmaker.ini",
+    "nothing": "Oleafly 在 {{file}} 中未找到可导入的内容。",
+    "unknownFile": "Oleafly 无法读取 {{file}}。请选择 .json、.ini 或 .txsMacro 文件。",
+    "tooLarge": "{{file}} 过大。"
+  },
+  "packs": {
+    "build": {
+      "name": "构建",
+      "about": "额外的索引和参考文献运行，以及带选项的构建"
+    },
+    "check": {
+      "name": "检查",
+      "about": "字数统计、文风检查和整理"
+    },
+    "share": {
+      "name": "分享",
+      "about": "修订标记、更小的 PDF、Word 文件和归档"
+    },
+    "questions": {
+      "language": "语言",
+      "version": "版本",
+      "compareWith": "比较对象",
+      "quality": "质量",
+      "resolution": "分辨率",
+      "wordFile": "Word 文件",
+      "savedAs": "新文件的名称"
+    },
+    "actions": {
+      "glossaries": "使用 makeglossaries 构建",
+      "xindy": "使用 xindy 生成索引",
+      "bibtex8": "使用 BibTeX8 生成参考文献",
+      "typstVersion": "构建一个版本",
+      "quartoAll": "渲染所有格式",
+      "calepinAgain": "重新运行所有代码块",
+      "wordCount": "使用 TeXcount 统计字数",
+      "chktex": "使用 ChkTeX 检查",
+      "tidySelection": "整理选区",
+      "sortLines": "对所选行排序",
+      "typstHeadings": "列出标题",
+      "tidyTable": "对齐表格",
+      "vale": "使用 Vale 检查文字",
+      "latexdiff": "修订对比 PDF",
+      "latexpand": "合并为单个投稿文件",
+      "shrinkPdf": "压缩 PDF",
+      "openPdf": "在其他应用中打开 PDF",
+      "typstPages": "将页面导出为 PNG",
+      "typstArchive": "用于归档的 PDF/A",
+      "word": "导出为 Word",
+      "slides": "使用 reveal.js 制作幻灯片",
+      "reviewedWord": "读取审阅过的 Word 文件",
+      "quartoPublish": "发布到 GitHub Pages",
+      "calepinScript": "仅代码，供学生使用"
+    }
+  },
+  "palette": {
+    "edit": "编辑",
+    "lastOutput": "显示上次输出",
+    "copyCommands": "复制命令",
+    "delete": "删除",
+    "copyText": "复制文本",
+    "log": "操作日志",
+    "running": "运行中",
+    "worked": "成功",
+    "failed": "失败",
+    "files": "文件",
+    "once": "命令",
+    "runOnce": "运行 {{command}}",
+    "saveAs": "保存为操作"
+  }
+}

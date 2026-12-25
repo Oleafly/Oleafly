@@ -299,7 +299,8 @@
     "broad_folder": "Oleafly kan niet heel {{name}} vertrouwen. Kies een kleinere map.",
     "declined": "De map is niet vertrouwd.",
     "unavailable": "Oleafly kon niet controleren of deze map wordt vertrouwd.",
-    "notebook": "Vertrouw deze map om met Quarto of Calepin te compileren."
+    "notebook": "Vertrouw deze map om met Quarto of Calepin te compileren.",
+    "actions": "Vertrouw deze map om programma's vanuit acties uit te voeren."
   },
   "open_folder": {
     "not_absolute": "Gebruik het volledige pad naar de map.",
@@ -694,5 +695,20 @@
     "no_commits": "De Git-repository van dit project heeft nog geen commits. Commit je bestanden één keer en probeer het opnieuw, of kies Eigen kopie.",
     "too_large": "Dit project is te groot voor een eigen werkruimte. Een chatwerkruimte kan maximaal {{files}} bestanden en {{gigabytes}} GB bevatten.",
     "missing": "De werkruimte van deze chat bestaat niet meer. Mogelijk is hij weggegooid."
+  },
+  "actions": {
+    "program_not_found": "Oleafly kan {{program}} niet vinden op deze computer.",
+    "powershell_script": "{{program}} is een PowerShell-script. Voer het uit met een scriptstap, of start het met powershell -File.",
+    "not_a_program": "{{program}} is geen programma dat gestart kan worden.",
+    "interpreter_missing": "Dit script heeft {{program}} nodig, dat niet op deze computer staat.",
+    "start_failed": "{{program}} is niet gestart.",
+    "folder_missing": "De map waarin deze stap loopt, bestaat niet.",
+    "invalid_step": "Deze stap kan niet worden uitgevoerd zoals hij is geschreven.",
+    "script_file": "Oleafly kon het script niet naar een tijdelijk bestand schrijven.",
+    "already_running": "Deze actie wordt al uitgevoerd.",
+    "window": "Acties lopen alleen vanuit een projectvenster.",
+    "no_pdf": "Er is nog geen gecompileerde PDF.",
+    "open_pdf_failed": "Oleafly kon de PDF niet in een andere app openen.",
+    "interrupted": "Deze stap is onverwacht beëindigd."
   }
 }

@@ -1,0 +1,499 @@
+{
+  "app": {
+    "recompile": "再コンパイル",
+    "recompileFromScratch": "最初から再コンパイル",
+    "saveAll": "すべてのファイルを保存",
+    "showPdf": "PDF を表示",
+    "goToPdf": "PDF のカーソル位置へ移動",
+    "openPdf": "PDF を別のアプリで開く",
+    "showLog": "コンパイルログを表示",
+    "formatDocument": "開いているファイルを整形",
+    "saveVersion": "バージョンを保存"
+  },
+  "step": {
+    "script": "{{language}} スクリプト",
+    "snippet": "{{name}} を挿入",
+    "action": "{{name}} を実行",
+    "assistant": "アシスタントに依頼"
+  },
+  "groups": {
+    "mine": "マイアクション",
+    "project": "このプロジェクト"
+  },
+  "menu": {
+    "title": "アクション",
+    "search": "アクションとスニペットを検索",
+    "searchSnippets": "スニペットを検索",
+    "restricted": "このフォルダではプログラムが無効です",
+    "edit": "{{name}} を編集",
+    "back": "アクション一覧に戻る",
+    "runAgain": "{{name}} を再実行",
+    "snippets": "スニペット",
+    "insertSnippet": "スニペットを挿入",
+    "empty": "アクションが見つかりません",
+    "noSnippets": "スニペットが見つかりません",
+    "create": "新しいアクション",
+    "manage": "管理"
+  },
+  "run": {
+    "stop": "停止",
+    "again": "再実行",
+    "alreadyRunning": "{{name}} はすでに実行中です。",
+    "noSteps": "{{name}} にはまだステップがありません。",
+    "selectFirst": "先にテキストを選択してください。{{name}} は選択範囲に対して実行します。",
+    "waitsForReview": "{{name}} は新規または変更されたため、自動では実行しませんでした。",
+    "review": "確認",
+    "nothingYet": "まだアクションを実行していません。",
+    "notRemembered": "Oleafly は回答を保存できなかったため、次回もう一度確認します。",
+    "compileFailed": "文書をコンパイルできませんでした。",
+    "compileDidNotRun": "コンパイルは実行されませんでした。",
+    "fileMissing": "{{file}} が存在しないため、このステップは不要でした。",
+    "fileSame": "{{file}} は前回の実行から変更されていません。",
+    "noOutputFile": "このステップは出力をファイルに保存しますが、ファイル名がありません。",
+    "noOpenFile": "エディタで開いているファイルがありません。",
+    "tookTooLong_other": "誰も見ていない状態で {{count}} 分を超えて実行されたため、Oleafly が停止しました。",
+    "started": "起動しました。Oleafly は終了を待ちません。",
+    "endedBySystem": "プログラムが外部から終了されました。",
+    "exitCode": "終了コード {{code}} で終了しました。",
+    "tooMuchOutput": "プログラムの出力が多すぎるため、ここでは使えません。",
+    "printedNothing": "プログラムは何も出力しませんでした。",
+    "savedTo": "{{file}} に保存しました。",
+    "copied": "クリップボードにコピーしました。",
+    "replaced": "選択したテキストを置き換えました。",
+    "inserted": "カーソル位置に挿入しました。",
+    "textChanged": "実行中に選択テキストが変更されたため、結果はここに表示します。",
+    "noPlace": "実行を始めたファイルがエディタで開かれていないため、結果はここに表示します。",
+    "inTerminal": "ターミナルで実行します。",
+    "snippetFailed": "Oleafly はスニペットを挿入できませんでした。先にエディタにカーソルを置いてください。",
+    "noAssistant": "アシスタントはまだ設定されていません。",
+    "notFormatted": "Oleafly はこのファイルを整形できませんでした。",
+    "missingAction": "Oleafly はここで {{name}} を実行できません。削除されたか、自分自身を実行しています。"
+  },
+  "ask": {
+    "title": "{{name}} を実行しますか？",
+    "whyProject": "このアクションはプロジェクトに含まれていたものです。このコンピュータであなたにできることは何でもできるため、先にコマンドを確認してください。",
+    "whyChanged": "これらのコマンドは新しいか、前回同意した後に変更されています。",
+    "whyAlways": "Oleafly は実行のたびに確認します。自動化の設定で変更できます。",
+    "whyConfirm": "このアクションは毎回確認します。",
+    "whyValues": "ここでは値がコードの一部になるため、今回の内容を確認してください。",
+    "inFolder": "{{folder}} 内",
+    "inProject": "プロジェクトフォルダ内",
+    "remember": "コマンドが変わるまで確認しない",
+    "missing": "{{name}} の内容を選んでください。",
+    "run": "実行",
+    "file": "ファイル",
+    "image": "画像",
+    "label": "ラベル",
+    "cite": "引用",
+    "choice": "選択肢",
+    "text": "値",
+    "typeToSearch": "入力して検索",
+    "nothingFound": "何も見つかりません"
+  },
+  "trust": {
+    "title": "{{name}} には信頼されたフォルダが必要です",
+    "body": "このフォルダは制限されているため、Oleafly はプログラムを起動しません。スニペットの挿入や Oleafly のコマンドだけを使うアクションは引き続き実行できます。"
+  },
+  "result": {
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "copyFailed": "Oleafly はコピーできませんでした。"
+  },
+  "output": {
+    "title": "アクションの出力",
+    "runs": "実行履歴",
+    "show": "出力を表示",
+    "hide": "隠す",
+    "terminal": "ターミナルを表示",
+    "copy": "出力をコピー",
+    "clear": "一覧を消去",
+    "ask": "このエラーをアシスタントに聞く",
+    "askPrompt": "アクション「{{name}}」が失敗しました。出力は次のとおりです。何が問題なのか、どう直せばよいかを教えてください。\n\n{{output}}",
+    "empty": "アクションを実行すると、出力がここに表示されます",
+    "seconds": "{{value}} 秒",
+    "minutes": "{{minutes}} 分 {{seconds}} 秒",
+    "stepOf": "ステップ {{step}}/{{total}}",
+    "finished": "{{duration}} で完了しました",
+    "failedAt": "ステップ {{step}} で失敗しました",
+    "stopped": "停止しました",
+    "skippedStep": "スキップ",
+    "skipped": "ここで {{size}} の出力を省略しました",
+    "earlierLines_other": "これより前の {{count}} 行を省略しました"
+  },
+  "problems": {
+    "empty": "このステップにはコマンドがありません。",
+    "quote": "引用符が閉じられていません。",
+    "variable": "Oleafly は値 {{name}} を認識できません。",
+    "noFiles": "プロジェクトに {{pattern}} に一致するファイルはありません。",
+    "tooLong": "プログラムの起動時に渡せる長さを超えています。",
+    "json": "は有効な JSON ではないため、Oleafly は以前に読み込んだアクションを使い続けます。",
+    "notActions": "にはアクションの一覧がありません。",
+    "tooMany": "には 500 件を超えるアクションがあります。最初の 500 件だけを使います。",
+    "badAction": "に読み込めないアクションがあります: {{name}}。",
+    "duplicate": "に同じ ID のアクションが 2 つあります。2 つ目の {{name}} は除外します。",
+    "fileBroken": "{{file}} に誤りがあります。内容が失われないよう、先に直してください。"
+  },
+  "settings": {
+    "snippetsTab": "スニペット",
+    "actionsTab": "アクション",
+    "library": "自分のアクション",
+    "groups": "グループ",
+    "all": "すべてのアクション",
+    "yours": "自分のもの",
+    "packs": "パック",
+    "shared": "このプロジェクト",
+    "useGroup": "{{name}} を使う",
+    "import": "別のエディタから読み込む",
+    "search": "名前またはコマンドで検索",
+    "language": "言語",
+    "everyLanguage": "すべての言語",
+    "name": "名前",
+    "steps": "ステップ",
+    "shortcut": "ショートカット",
+    "options": "オプション",
+    "none": "アクションはまだありません",
+    "shown": "{{shown}} / {{total}} 件",
+    "changed": "変更済み",
+    "restore": "{{name}} を復元",
+    "pin": "エディタのツールバーに固定",
+    "unpin": "エディタのツールバーから外す",
+    "run": "{{name}} を実行",
+    "problems": "修正が必要なアクションファイルがあります",
+    "ask": "実行前に確認",
+    "askAbout": "プロジェクトや読み込みで追加されたアクションは、Oleafly が初回の実行前に必ずコマンドを表示します",
+    "askChanged": "新規・変更時",
+    "askAlways": "毎回",
+    "projectHint": "アクションをこのプロジェクトに保存すると共有できます。プロジェクトフォルダの {{file}} に保存されます。",
+    "projectHas": "このプロジェクトは {{file}} でアクションを共有しています。開いた人全員に表示され、各自が自分のコンピュータでコマンドに同意します。"
+  },
+  "triggers": {
+    "manual": {
+      "label": "手動で実行するときのみ",
+      "about": "メニュー、ショートカット、コマンドパレット、スラッシュメニューから"
+    },
+    "beforeCompile": {
+      "label": "コンパイル前",
+      "about": "「再コンパイル」を押したときに実行し、終わるまでコンパイルを待ちます。自動コンパイルでは実行しません。"
+    },
+    "afterCompile": {
+      "label": "コンパイル後",
+      "about": "自分で開始したコンパイルが成功したときに実行します。自動コンパイルでは実行しません。"
+    },
+    "onSave": {
+      "label": "保存時",
+      "about": "自分でファイルを保存したときに実行します。自動保存では実行しません。"
+    },
+    "onOpen": {
+      "label": "プロジェクトを開いたとき",
+      "about": "対象のプロジェクトを開くたびに 1 回実行します"
+    }
+  },
+  "folders": {
+    "project": "プロジェクトフォルダ内",
+    "file": "開いているファイルのフォルダ内",
+    "build": "ビルドフォルダ内"
+  },
+  "inputs": {
+    "none": "なし",
+    "selection": "選択したテキスト",
+    "file": "開いているファイル"
+  },
+  "outputs": {
+    "log": "アクションの出力",
+    "popup": "小さなウィンドウ",
+    "replace": "選択範囲を置換",
+    "insert": "カーソル位置に挿入",
+    "file": "ファイル",
+    "clipboard": "クリップボード",
+    "terminal": "ターミナルで実行",
+    "none": "出力しない（エラーは表示）"
+  },
+  "kinds": {
+    "program": {
+      "label": "プログラム",
+      "about": "makeglossaries、latexdiff、pandoc など、このコンピュータ上のプログラム"
+    },
+    "script": {
+      "label": "スクリプト",
+      "about": "Python、Bash、PowerShell、JavaScript、R。アクションと一緒に保存"
+    },
+    "app": {
+      "label": "Oleafly コマンド",
+      "about": "再コンパイル、保存、PDF の表示など"
+    },
+    "snippet": {
+      "label": "スニペット",
+      "about": "自分のスニペットをフィールド付きで挿入"
+    },
+    "action": {
+      "label": "別のアクション",
+      "about": "そのステップをここで実行"
+    },
+    "assistant": {
+      "label": "アシスタントに依頼",
+      "about": "プロンプトを送信。選択したテキストも添付可能"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "メインファイル",
+    "MAIN_NAME": "メインファイル（拡張子なし）",
+    "OPEN_FILE": "開いているファイル",
+    "OPEN_NAME": "開いているファイル（拡張子なし）",
+    "PDF_FILE": "コンパイル済みの PDF",
+    "BUILD_FOLDER": "ビルドフォルダ",
+    "BUILD_NAME": "ビルドファイル名",
+    "LINE": "行番号",
+    "COLUMN": "列番号",
+    "WORD": "カーソル位置の単語",
+    "SELECTION": "選択したテキスト",
+    "CURRENT_DATE": "今日の日付",
+    "PROJECT_FOLDER": "プロジェクトフォルダ",
+    "PROJECT_NAME": "プロジェクト名"
+  },
+  "chips": {
+    "text": "入力: {{value}}",
+    "choice": "選択: {{options}}",
+    "file": "ファイルを指定",
+    "image": "画像を指定",
+    "label": "ラベルを指定",
+    "cite": "引用を指定",
+    "files": "各 {{pattern}}"
+  },
+  "insert": {
+    "button": "挿入",
+    "groups": {
+      "document": "文書",
+      "build": "ビルドファイル",
+      "editor": "エディタ",
+      "project": "プロジェクト",
+      "ask": "実行前に確認"
+    },
+    "text": {
+      "label": "値を尋ねる",
+      "about": "入力欄"
+    },
+    "choice": {
+      "label": "選択肢を尋ねる",
+      "about": "いくつかの選択肢"
+    },
+    "file": {
+      "label": "ファイルを尋ねる",
+      "about": "このプロジェクトから"
+    },
+    "label": {
+      "label": "ラベルを尋ねる",
+      "about": "このプロジェクトから"
+    },
+    "cite": {
+      "label": "引用を尋ねる",
+      "about": "参考文献から"
+    },
+    "files": {
+      "label": "一致するすべてのファイル",
+      "about": "例: すべての .tex ファイル"
+    }
+  },
+  "keys": {
+    "set": "ショートカットを設定",
+    "press": "キーを押してください",
+    "remove": "ショートカットを削除",
+    "needsModifier": "ファンクションキーを使うか、Ctrl、Cmd、または Alt と Shift を押しながら別のキーを押してください。",
+    "reserved": "このキーはシステムまたはエディタが使用します。",
+    "usedByAction": "{{name}} も同じキーを使っています。自分のアクションが優先され、次に一覧で上にあるものが優先されます。"
+  },
+  "editor": {
+    "name": "名前",
+    "nameHint": "用語集付きでビルド",
+    "nameMissing": "アクションに名前を付けてください。",
+    "changeIcon": "アイコンを変更",
+    "iconNumber": "アイコン {{number}}",
+    "group": "グループ",
+    "newGroup": "新しいグループ",
+    "newGroupName": "新しいグループの名前",
+    "inProject": "このプロジェクトで共有",
+    "showsIn": "表示する言語",
+    "everyProject": "すべてのプロジェクト",
+    "stepsAbout": "上から順に実行し、最初のエラーで停止します",
+    "asText": "テキストで表示",
+    "addStep": "ステップを追加",
+    "stepOptions": "ステップのオプション",
+    "commandOf": "ステップ {{step}} のコマンド",
+    "commandHint": "makeglossaries、latexdiff、またはコマンドを貼り付け",
+    "promptOf": "ステップ {{step}} のプロンプト",
+    "promptHint": "数値をすべて残したまま 150 語に短くする",
+    "scriptOf": "ステップ {{step}} のスクリプト",
+    "scriptLanguage": "スクリプト言語",
+    "arguments": "引数",
+    "argumentsHint": "スクリプトに渡す値です。OLEAFLY_MAIN_FILE などの変数も読み取れます。",
+    "reads": "入力",
+    "output": "出力",
+    "fileName": "ファイル名",
+    "runsIn": "実行場所",
+    "keepGoing": "失敗しても続行",
+    "keepsGoing": "失敗しても続行します",
+    "detached": "終了を待たない",
+    "doesNotWait": "待ちません",
+    "perSystem": "別のシステムでは異なるコマンドを使う",
+    "commandOn": "{{system}} のコマンド",
+    "sameCommand": "上のコマンドと同じ",
+    "onlyIf": "このファイルが変更された場合のみ",
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動",
+    "duplicate": "複製",
+    "deleteStep": "ステップを削除",
+    "convert": "変換する",
+    "legacy_other": "これは Texmaker または TeXstudio 向けの記述です。Oleafly では {{count}} 個のステップになり、パスはビルドフォルダを指します。",
+    "redirect": "これは出力をファイルに保存します。ステップ自体でできるため、shell は不要です。",
+    "saveToFile": "{{file}} に保存",
+    "chained": "各コマンドを別々のステップにすると、どれが失敗したか分かります。",
+    "split_other": "{{count}} 個のステップに分割",
+    "shell": "プログラムは shell を介さずに起動するため、ファイル名でコードが実行されることはありません。パイプや $( ) にはスクリプトのステップが必要です。",
+    "makeScript": "スクリプトにする",
+    "notFound": "{{program}} はこのコンピュータにありません。",
+    "valueAsCode": "ここでは値がコードの一部になります。引数を使うスクリプトのステップのほうが安全です。Oleafly は実行のたびに確認します。",
+    "questions": "実行前に尋ねる項目",
+    "questionLabel": "質問 {{number}} のラベル",
+    "startsAs": "初期値: {{value}}",
+    "runs": "実行するタイミング",
+    "asksFirst": "質問のあるアクションは自動で実行できません。質問を削除するか、手動で実行してください。",
+    "pinAbout": "書式ボタンの横にアイコンを表示します",
+    "confirm": "毎回確認する",
+    "confirmAbout": "公開など、元に戻せない操作向け",
+    "slash": "スラッシュメニュー",
+    "slashAbout": "エディタで / とこの語を入力すると実行します",
+    "sharedKeys": "共有アクションにはショートカットがありません",
+    "sharedAbout": "共有アクションは、ショートカットの割り当て、自動実行、ツールバーの変更ができません。各自のコンピュータで初回の実行前にコマンドが表示されます。",
+    "lastRun": "前回の実行",
+    "runNow": "今すぐ実行",
+    "restore": "復元",
+    "saved": "{{name}} を保存しました",
+    "copyName": "{{name}} のコピー",
+    "deleted": "{{name}} を削除しました",
+    "undo": "元に戻す",
+    "deleteTitle": "{{name}} を削除しますか？",
+    "deleteAbout": "削除した直後なら元に戻せます。",
+    "leaveTitle": "保存せずに移動しますか？",
+    "leaveAbout": "{{name}} の変更は失われます。",
+    "discard": "移動する",
+    "fixText": "先に下で示された行を修正してください。",
+    "tooLong": "1 つのアクションには多すぎます。ステップは 50 個まで、スクリプトは 64,000 文字までです。",
+    "otherHome": "別の場所にあるアクションを実行するステップがあります。共有アクションから実行できるのは共有アクションだけ、自分のアクションから実行できるのは自分のアクションだけです。"
+  },
+  "recipe": {
+    "label": "テキスト形式のステップ",
+    "hint": "1 行に 1 ステップです。TeXstudio のコマンドを貼り付けるか、@ を入力して Oleafly コマンドを使います。",
+    "legacy": "これは Texmaker または TeXstudio 向けの記述です。Oleafly は、ビルドフォルダのパスを使う形に書き換えられます。",
+    "line": "{{line}} 行目: {{problem}}",
+    "legend": {
+      "command": "Oleafly コマンド",
+      "variable": "値または質問",
+      "output": "出力先",
+      "input": "読み取る内容",
+      "guard": "変更時のみ",
+      "folder": "実行場所",
+      "keepGoing": "先頭に置くとエラー後も続行",
+      "detached": "末尾に置くと待たない"
+    },
+    "words": {
+      "snippet": "名前を指定してスニペットを挿入",
+      "run": "別のアクションを実行",
+      "assistant": "プロンプトを送信"
+    },
+    "problems": {
+      "openScript": "このスクリプトは終わっていません。``` で閉じてください",
+      "scriptLanguage": "{{language}} はスクリプト言語ではありません。python、shell、powershell、node、r のいずれかを使ってください。",
+      "unknownSnippet": "{{name}} という名前のスニペットはありません。",
+      "unknownAction": "{{name}} という名前のアクションはありません。",
+      "unknownCommand": "Oleafly に @{{name}} というコマンドはありません。",
+      "looseSystem": "{{system}} 用の行はコマンドの下に置いてください。",
+      "comment": "ステップにはコメントを残せません。この行を削除してください。"
+    }
+  },
+  "import": {
+    "title": "別のエディタから読み込む",
+    "about": "Texmaker、TeXstudio、VS Code で作ったコマンド、タグ、マクロを取り込みます。",
+    "from": "{{name}} から",
+    "looking": "エディタを探しています",
+    "noneFound": "Oleafly は、このコンピュータで別のエディタのコマンドを見つけられませんでした。",
+    "items_other": "{{count}} 件",
+    "action": "アクション",
+    "snippet": "スニペット",
+    "missing": "未インストール",
+    "cannot": "別のエディタ向けに書かれたスクリプトは変換できません",
+    "note": "コマンドはアクションに、タグはスニペットになります。各コマンドは初回の実行前に表示されます。",
+    "confirm_other": "{{count}} 件を読み込む",
+    "imported": "{{actions}}と {{snippets}}を読み込みました",
+    "countActions_other": "{{count}} 個のアクション",
+    "countSnippets_other": "{{count}} 個のスニペット",
+    "done_other": "{{count}} 個のアクションを読み込みました",
+    "dropTitle": "ここにファイルをドロップ",
+    "dropHint": "Oleafly のアクションファイル、TeXstudio のマクロ、texstudio.ini または texmaker.ini",
+    "nothing": "Oleafly は {{file}} に読み込めるものを見つけられませんでした。",
+    "unknownFile": "Oleafly は {{file}} を読み取れません。.json、.ini、.txsMacro のいずれかのファイルを選んでください。",
+    "tooLarge": "{{file}} は大きすぎます。"
+  },
+  "packs": {
+    "build": {
+      "name": "ビルド",
+      "about": "追加の索引・参考文献の処理と、オプション付きのビルド"
+    },
+    "check": {
+      "name": "チェック",
+      "about": "単語数の集計、文体チェック、整形"
+    },
+    "share": {
+      "name": "共有",
+      "about": "変更箇所の表示、小さい PDF、Word ファイル、アーカイブ"
+    },
+    "questions": {
+      "language": "言語",
+      "version": "バージョン",
+      "compareWith": "比較対象",
+      "quality": "品質",
+      "resolution": "解像度",
+      "wordFile": "Word ファイル",
+      "savedAs": "新しいファイルの名前"
+    },
+    "actions": {
+      "glossaries": "makeglossaries でビルド",
+      "xindy": "xindy で索引を作成",
+      "bibtex8": "BibTeX8 で参考文献を作成",
+      "typstVersion": "特定の版をビルド",
+      "quartoAll": "すべての形式でレンダリング",
+      "calepinAgain": "すべてのチャンクを再実行",
+      "wordCount": "TeXcount で単語数を集計",
+      "chktex": "ChkTeX でチェック",
+      "tidySelection": "選択範囲を整える",
+      "sortLines": "選択した行を並べ替え",
+      "typstHeadings": "見出しを一覧表示",
+      "tidyTable": "表の列をそろえる",
+      "vale": "Vale で文章をチェック",
+      "latexdiff": "変更箇所を示す PDF",
+      "latexpand": "投稿用に 1 ファイルにまとめる",
+      "shrinkPdf": "PDF を圧縮",
+      "openPdf": "PDF を別のアプリで開く",
+      "typstPages": "ページを PNG で書き出す",
+      "typstArchive": "保存用の PDF/A",
+      "word": "Word に書き出す",
+      "slides": "reveal.js のスライド",
+      "reviewedWord": "レビュー済みの Word ファイルを読み込む",
+      "quartoPublish": "GitHub Pages に公開",
+      "calepinScript": "学生向けのコードのみ"
+    }
+  },
+  "palette": {
+    "edit": "編集",
+    "lastOutput": "前回の出力を表示",
+    "copyCommands": "コマンドをコピー",
+    "delete": "削除",
+    "copyText": "テキストをコピー",
+    "log": "アクションログ",
+    "running": "実行中",
+    "worked": "成功",
+    "failed": "失敗",
+    "files": "ファイル",
+    "once": "コマンド",
+    "runOnce": "{{command}} を実行",
+    "saveAs": "アクションとして保存"
+  }
+}

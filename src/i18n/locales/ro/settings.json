@@ -2883,6 +2883,14 @@
       "previousTab": {
         "label": "Fila anterioară",
         "description": "Treci la fișierul deschis anterior."
+      },
+      "openActions": {
+        "label": "Meniul de acțiuni",
+        "description": "Deschide lista de acțiuni și fragmente. Scrie ca să cauți în ea."
+      },
+      "runLastAction": {
+        "label": "Repetă ultima acțiune",
+        "description": "Rulează ce ai rulat ultima dată, cu aceleași setări."
       }
     },
     "application": {

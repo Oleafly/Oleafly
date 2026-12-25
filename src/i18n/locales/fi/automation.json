@@ -1,0 +1,508 @@
+{
+  "app": {
+    "recompile": "Käännä uudelleen",
+    "recompileFromScratch": "Käännä alusta asti",
+    "saveAll": "Tallenna kaikki tiedostot",
+    "showPdf": "Näytä PDF",
+    "goToPdf": "Siirry kohdistimen kohtaan PDF:ssä",
+    "openPdf": "Avaa PDF toisessa sovelluksessa",
+    "showLog": "Näytä käännösloki",
+    "formatDocument": "Muotoile avoin tiedosto",
+    "saveVersion": "Tallenna versio"
+  },
+  "step": {
+    "script": "{{language}}-skripti",
+    "snippet": "Lisää {{name}}",
+    "action": "Suorita {{name}}",
+    "assistant": "Kysy avustajalta"
+  },
+  "groups": {
+    "mine": "Omat toiminnot",
+    "project": "Tämä projekti"
+  },
+  "menu": {
+    "title": "Toiminnot",
+    "search": "Hae toimintoja ja katkelmia",
+    "searchSnippets": "Hae katkelmia",
+    "restricted": "Ohjelmat ovat pois käytöstä tässä kansiossa",
+    "edit": "Muokkaa: {{name}}",
+    "back": "Takaisin toimintoihin",
+    "runAgain": "Suorita {{name}} uudelleen",
+    "snippets": "Katkelmat",
+    "insertSnippet": "Lisää katkelma",
+    "empty": "Toimintoja ei löytynyt",
+    "noSnippets": "Katkelmia ei löytynyt",
+    "create": "Uusi toiminto",
+    "manage": "Hallitse"
+  },
+  "run": {
+    "stop": "Pysäytä",
+    "again": "Suorita uudelleen",
+    "alreadyRunning": "{{name}} on jo käynnissä.",
+    "noSteps": "Toiminnossa {{name}} ei ole vielä vaiheita.",
+    "selectFirst": "Valitse ensin tekstiä. {{name}} käsittelee valintaa.",
+    "waitsForReview": "{{name}} on uusi tai muuttunut, joten sitä ei suoritettu automaattisesti.",
+    "review": "Tarkista",
+    "nothingYet": "Et ole vielä suorittanut yhtään toimintoa.",
+    "notRemembered": "Oleafly ei voinut tallentaa vastaustasi, joten se kysyy ensi kerralla uudelleen.",
+    "compileFailed": "Asiakirjan kääntäminen epäonnistui.",
+    "compileDidNotRun": "Käännöstä ei suoritettu.",
+    "fileMissing": "Tiedostoa {{file}} ei ole, joten tätä vaihetta ei tarvittu.",
+    "fileSame": "Tiedosto {{file}} ei ole muuttunut viime suorituksen jälkeen.",
+    "noOutputFile": "Tämä vaihe tallentaa tulosteen tiedostoon, mutta tiedostolla ei ole nimeä.",
+    "noOpenFile": "Editorissa ei ole avointa tiedostoa.",
+    "tookTooLong_one": "Se oli käynnissä yli {{count}} minuutin kenenkään seuraamatta, joten Oleafly pysäytti sen.",
+    "tookTooLong_other": "Se oli käynnissä yli {{count}} minuuttia kenenkään seuraamatta, joten Oleafly pysäytti sen.",
+    "started": "Käynnistetty. Oleafly ei odota, että se suljetaan.",
+    "endedBySystem": "Jokin lopetti ohjelman.",
+    "exitCode": "Päättyi poistumiskoodilla {{code}}.",
+    "tooMuchOutput": "Ohjelma tulosti liikaa, jotta sitä voisi käyttää tässä.",
+    "printedNothing": "Ohjelma ei tulostanut mitään.",
+    "savedTo": "Tallennettu tiedostoon {{file}}.",
+    "copied": "Kopioitu leikepöydälle.",
+    "replaced": "Valittu teksti korvattiin.",
+    "inserted": "Lisätty kohdistimen kohtaan.",
+    "textChanged": "Valittu teksti muuttui suorituksen aikana, joten tulos näkyy tässä.",
+    "noPlace": "Tiedosto, josta suoritus alkoi, ei ole enää auki editorissa, joten tulos näkyy tässä.",
+    "inTerminal": "Suoritetaan päätteessä.",
+    "snippetFailed": "Oleafly ei voinut lisätä katkelmaa. Vie kohdistin ensin editoriin.",
+    "noAssistant": "Avustajaa ei ole vielä otettu käyttöön.",
+    "notFormatted": "Oleafly ei voinut muotoilla tätä tiedostoa.",
+    "missingAction": "Oleafly ei voi suorittaa toimintoa {{name}} tässä. Se on poistettu tai suorittaa itsensä."
+  },
+  "ask": {
+    "title": "Suoritetaanko {{name}}?",
+    "whyProject": "Tämä toiminto tuli projektin mukana. Se voi tehdä tällä tietokoneella kaiken, mitä sinäkin voit, joten lue komennot ensin.",
+    "whyChanged": "Nämä komennot ovat uusia tai muuttuneet sen jälkeen, kun viimeksi hyväksyit ne.",
+    "whyAlways": "Oleafly kysyy ennen jokaista suoritusta. Voit muuttaa tätä automaation asetuksissa.",
+    "whyConfirm": "Tämä toiminto kysyy joka kerta.",
+    "whyValues": "Tässä arvosta tulee osa koodia, joten tarkista tällä kertaa, miltä se näyttää.",
+    "inFolder": "kansiossa {{folder}}",
+    "inProject": "projektikansiossa",
+    "remember": "Älä kysy uudelleen, ennen kuin komennot muuttuvat",
+    "missing": "Valitse jotain kohtaan {{name}}.",
+    "run": "Suorita",
+    "file": "Tiedosto",
+    "image": "Kuva",
+    "label": "Label",
+    "cite": "Viittaus",
+    "choice": "Vaihtoehto",
+    "text": "Arvo",
+    "typeToSearch": "Hae kirjoittamalla",
+    "nothingFound": "Mitään ei löytynyt"
+  },
+  "trust": {
+    "title": "{{name}} vaatii luotetun kansion",
+    "body": "Tämä kansio on rajoitettu, joten Oleafly ei käynnistä siinä ohjelmia. Toiminnot, jotka vain lisäävät katkelmia tai käyttävät Oleaflyn omia komentoja, toimivat silti."
+  },
+  "result": {
+    "copy": "Kopioi",
+    "copied": "Kopioitu",
+    "copyFailed": "Oleafly ei voinut kopioida sitä."
+  },
+  "output": {
+    "title": "Toiminnon tuloste",
+    "runs": "Suoritukset",
+    "show": "Näytä tuloste",
+    "hide": "Piilota",
+    "terminal": "Näytä pääte",
+    "copy": "Kopioi tuloste",
+    "clear": "Tyhjennä luettelo",
+    "ask": "Kysy avustajalta tästä virheestä",
+    "askPrompt": "Toimintoni \"{{name}}\" epäonnistui. Tämä on sen tuloste. Kerro, mikä meni vikaan ja miten korjaan sen.\n\n{{output}}",
+    "empty": "Suorita toiminto, niin sen tuloste näkyy tässä",
+    "seconds": "{{value}} s",
+    "minutes": "{{minutes}} min {{seconds}} s",
+    "stepOf": "Vaihe {{step}}/{{total}}",
+    "finished": "Valmis, kesto {{duration}}",
+    "failedAt": "Epäonnistui vaiheessa {{step}}",
+    "stopped": "Pysäytetty",
+    "skippedStep": "Ohitettu",
+    "skipped": "Tästä jätettiin pois {{size}} tulostetta",
+    "earlierLines_one": "{{count}} aiempi rivi jätetty pois",
+    "earlierLines_other": "{{count}} aiempaa riviä jätetty pois"
+  },
+  "problems": {
+    "empty": "Tässä vaiheessa ei ole komentoa.",
+    "quote": "Lainausmerkki avataan, mutta sitä ei suljeta.",
+    "variable": "Oleafly ei tunne arvoa {{name}}.",
+    "noFiles": "Yksikään projektin tiedosto ei vastaa mallia {{pattern}}.",
+    "tooLong": "Tästä tulee enemmän tekstiä kuin ohjelma voi ottaa vastaan käynnistyessään.",
+    "json": "ei ole kelvollista JSONia, joten Oleafly säilyttää aiemmin lukemansa toiminnot.",
+    "notActions": "ei sisällä toimintoluetteloa.",
+    "tooMany": "sisältää yli 500 toimintoa. Vain ensimmäiset 500 ovat käytössä.",
+    "badAction": "sisältää toiminnon, jota ei voi lukea: {{name}}.",
+    "duplicate": "sisältää kaksi toimintoa, joilla on sama tunnus. Jälkimmäinen, {{name}}, jätetään pois.",
+    "fileBroken": "Tiedostossa {{file}} on virhe. Korjaa se ensin, jotta mitään ei katoa."
+  },
+  "settings": {
+    "snippetsTab": "Katkelmat",
+    "actionsTab": "Toiminnot",
+    "library": "Omat toimintosi",
+    "groups": "Ryhmät",
+    "all": "Kaikki toiminnot",
+    "yours": "Omat",
+    "packs": "Paketit",
+    "shared": "Tämä projekti",
+    "useGroup": "Käytä ryhmää {{name}}",
+    "import": "Tuo toisesta editorista",
+    "search": "Hae nimellä tai komennolla",
+    "language": "Kieli",
+    "everyLanguage": "Kaikki kielet",
+    "name": "Nimi",
+    "steps": "Vaiheet",
+    "shortcut": "Pikanäppäin",
+    "options": "Asetukset",
+    "none": "Täällä ei ole vielä toimintoja",
+    "shown": "{{shown}}/{{total}}",
+    "changed": "Muutettu",
+    "restore": "Palauta {{name}}",
+    "pin": "Kiinnitä editorin työkaluriville",
+    "unpin": "Poista editorin työkaluriviltä",
+    "run": "Suorita {{name}}",
+    "problems": "Jotkin toimintotiedostot on korjattava",
+    "ask": "Kysy ennen suorittamista",
+    "askAbout": "Oleafly näyttää aina projektista tai tuonnista tulleen toiminnon komennot ennen ensimmäistä suoritusta",
+    "askChanged": "Uudet tai muuttuneet",
+    "askAlways": "Joka kerta",
+    "projectHint": "Jaa toiminto tallentamalla se tähän projektiin. Se tallennetaan projektikansion tiedostoon {{file}}.",
+    "projectHas": "Tämä projekti jakaa toimintoja tiedostossa {{file}}. Kaikki projektin avaajat näkevät ne, ja jokainen hyväksyy komennot omalla tietokoneellaan."
+  },
+  "triggers": {
+    "manual": {
+      "label": "Vain kun käynnistän",
+      "about": "Valikosta, pikanäppäimellä, komentopaletista tai kauttaviivavalikosta"
+    },
+    "beforeCompile": {
+      "label": "Ennen kääntämistä",
+      "about": "Kun painat Käännä uudelleen. Käännös odottaa sitä. Automaattiset käännökset eivät käynnistä sitä."
+    },
+    "afterCompile": {
+      "label": "Kääntämisen jälkeen",
+      "about": "Kun käynnistämäsi käännös on onnistunut. Automaattiset käännökset eivät käynnistä sitä."
+    },
+    "onSave": {
+      "label": "Kun tallennan",
+      "about": "Kun tallennat tiedoston itse. Automaattinen tallennus ei käynnistä sitä."
+    },
+    "onOpen": {
+      "label": "Kun projekti avataan",
+      "about": "Kerran joka kerta, kun avaat sopivan projektin"
+    }
+  },
+  "folders": {
+    "project": "Projektikansiossa",
+    "file": "Avoimen tiedoston kansiossa",
+    "build": "Koontikansiossa"
+  },
+  "inputs": {
+    "none": "Ei mitään",
+    "selection": "Valittu teksti",
+    "file": "Avoin tiedosto"
+  },
+  "outputs": {
+    "log": "Toiminnon tuloste",
+    "popup": "Pieni ikkuna",
+    "replace": "Korvaa valinnan",
+    "insert": "Lisätään kohdistimeen",
+    "file": "Tiedosto",
+    "clipboard": "Leikepöytä",
+    "terminal": "Suoritetaan päätteessä",
+    "none": "Ei minnekään, virheet näkyvät"
+  },
+  "kinds": {
+    "program": {
+      "label": "Ohjelma",
+      "about": "makeglossaries, latexdiff, pandoc tai mikä tahansa muu tämän tietokoneen ohjelma"
+    },
+    "script": {
+      "label": "Skripti",
+      "about": "Python, Bash, PowerShell, JavaScript tai R, tallennetaan toiminnon mukana"
+    },
+    "app": {
+      "label": "Oleafly-komento",
+      "about": "Käännä, tallenna, näytä PDF ja muuta"
+    },
+    "snippet": {
+      "label": "Katkelma",
+      "about": "Jokin katkelmistasi kenttineen"
+    },
+    "action": {
+      "label": "Toinen toiminto",
+      "about": "Sen vaiheet suoritetaan tässä"
+    },
+    "assistant": {
+      "label": "Kysy avustajalta",
+      "about": "Lähetä kehote, halutessasi valitun tekstin kanssa"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "Päätiedosto",
+    "MAIN_NAME": "Päätiedosto ilman päätettä",
+    "OPEN_FILE": "Avoin tiedosto",
+    "OPEN_NAME": "Avoin tiedosto ilman päätettä",
+    "PDF_FILE": "Käännetty PDF",
+    "BUILD_FOLDER": "Koontikansio",
+    "BUILD_NAME": "Koontitiedoston nimi",
+    "LINE": "Rivinumero",
+    "COLUMN": "Sarakenumero",
+    "WORD": "Sana kohdistimen kohdalla",
+    "SELECTION": "Valittu teksti",
+    "CURRENT_DATE": "Tämä päivä",
+    "PROJECT_FOLDER": "Projektikansio",
+    "PROJECT_NAME": "Projektin nimi"
+  },
+  "chips": {
+    "text": "Kysy: {{value}}",
+    "choice": "Kysy: {{options}}",
+    "file": "Kysy tiedosto",
+    "image": "Kysy kuva",
+    "label": "Kysy label",
+    "cite": "Kysy viittaus",
+    "files": "Jokainen {{pattern}}"
+  },
+  "insert": {
+    "button": "Lisää",
+    "groups": {
+      "document": "Asiakirja",
+      "build": "Koontitiedostot",
+      "editor": "Editori",
+      "project": "Projekti",
+      "ask": "Kysy ennen suorittamista"
+    },
+    "text": {
+      "label": "Kysy arvo",
+      "about": "Kenttä, johon kirjoitetaan"
+    },
+    "choice": {
+      "label": "Pyydä valitsemaan",
+      "about": "Muutama vaihtoehto"
+    },
+    "file": {
+      "label": "Kysy tiedosto",
+      "about": "Tästä projektista"
+    },
+    "label": {
+      "label": "Kysy label",
+      "about": "Tästä projektista"
+    },
+    "cite": {
+      "label": "Kysy viittaus",
+      "about": "Lähdeluettelostasi"
+    },
+    "files": {
+      "label": "Kaikki vastaavat tiedostot",
+      "about": "Esimerkiksi jokainen .tex-tiedosto"
+    }
+  },
+  "keys": {
+    "set": "Aseta pikanäppäin",
+    "press": "Paina näppäimiä",
+    "remove": "Poista pikanäppäin",
+    "needsModifier": "Käytä toimintonäppäintä tai pidä Ctrl, Cmd tai Alt ja Shift painettuna toisen näppäimen kanssa.",
+    "reserved": "Järjestelmä tai editori tarvitsee nämä näppäimet.",
+    "usedByAction": "Myös {{name}} käyttää näitä näppäimiä. Omat toimintosi ovat etusijalla, sitten luettelossa ylempänä oleva."
+  },
+  "editor": {
+    "name": "Nimi",
+    "nameHint": "Käännä sanastojen kanssa",
+    "nameMissing": "Anna toiminnolle nimi.",
+    "changeIcon": "Vaihda kuvake",
+    "iconNumber": "Kuvake {{number}}",
+    "group": "Ryhmä",
+    "newGroup": "Uusi ryhmä",
+    "newGroupName": "Uuden ryhmän nimi",
+    "inProject": "Jaettu tämän projektin kanssa",
+    "showsIn": "Näkyy",
+    "everyProject": "Kaikissa projekteissa",
+    "stepsAbout": "Vaiheet suoritetaan ylhäältä alas, ja suoritus pysähtyy ensimmäiseen virheeseen",
+    "asText": "Näytä tekstinä",
+    "addStep": "Lisää vaihe",
+    "stepOptions": "Vaiheen asetukset",
+    "commandOf": "Vaiheen {{step}} komento",
+    "commandHint": "makeglossaries, latexdiff tai liitä komento",
+    "promptOf": "Vaiheen {{step}} kehote",
+    "promptHint": "Lyhennä tämä 150 sanaan ja säilytä kaikki luvut",
+    "scriptOf": "Vaiheen {{step}} skripti",
+    "scriptLanguage": "Skriptikieli",
+    "arguments": "Argumentit",
+    "argumentsHint": "Arvot, jotka skripti saa. Se lukee myös muuttujan OLEAFLY_MAIN_FILE ja muut.",
+    "reads": "Lukee",
+    "output": "Tuloste",
+    "fileName": "Tiedostonimi",
+    "runsIn": "Suorituspaikka",
+    "keepGoing": "Jatka, jos epäonnistuu",
+    "keepsGoing": "Jatkaa, jos epäonnistuu",
+    "detached": "Älä odota sulkemista",
+    "doesNotWait": "Ei odota",
+    "perSystem": "Eri toisessa järjestelmässä",
+    "commandOn": "Komento järjestelmässä {{system}}",
+    "sameCommand": "Yllä oleva komento",
+    "onlyIf": "Vain jos tämä tiedosto muuttui",
+    "moveUp": "Siirrä ylös",
+    "moveDown": "Siirrä alas",
+    "duplicate": "Monista",
+    "deleteStep": "Poista vaihe",
+    "convert": "Muunna",
+    "legacy_one": "Tämä on kirjoitettu Texmakerille tai TeXstudiolle. Oleaflyssa siitä tulee {{count}} vaihe, jonka polut ovat koontikansiossa.",
+    "legacy_other": "Tämä on kirjoitettu Texmakerille tai TeXstudiolle. Oleaflyssa siitä tulee {{count}} vaihetta, joiden polut ovat koontikansiossa.",
+    "redirect": "Tämä tallentaa tulosteen tiedostoon. Vaihe voi tehdä sen itse ilman shell-tulkkia.",
+    "saveToFile": "Tallenna tiedostoon {{file}}",
+    "chained": "Jokainen komento voi olla oma vaiheensa, jolloin näet, mikä epäonnistui.",
+    "split_one": "Jaa {{count}} vaiheeseen",
+    "split_other": "Jaa {{count}} vaiheeseen",
+    "shell": "Ohjelmat käynnistetään ilman shell-tulkkia, joten tiedostonimi ei voi suorittaa koodia. Putket ja $( ) vaativat skriptivaiheen.",
+    "makeScript": "Tee siitä skripti",
+    "notFound": "Ohjelmaa {{program}} ei ole tällä tietokoneella.",
+    "valueAsCode": "Tässä arvosta tulee osa koodia. Argumentteja käyttävä skriptivaihe on turvallisempi. Oleafly kysyy ennen jokaista suoritusta.",
+    "questions": "Ensin kysyttävät kysymykset",
+    "questionLabel": "Kysymyksen {{number}} otsikko",
+    "startsAs": "Aluksi {{value}}",
+    "runs": "Suoritetaan",
+    "asksFirst": "Kysymyksen esittäviä toimintoja ei voi suorittaa automaattisesti. Poista kysymys tai käynnistä toiminto itse.",
+    "pinAbout": "Näyttää kuvakkeen muotoilupainikkeiden vieressä",
+    "confirm": "Vahvista joka kerta",
+    "confirmAbout": "Asioihin, joita ei voi kumota, kuten julkaisemiseen",
+    "slash": "Kauttaviivavalikko",
+    "slashAbout": "Suorita kirjoittamalla editoriin / ja tämä sana",
+    "sharedKeys": "Jaetuilla toiminnoilla ei ole pikanäppäintä",
+    "sharedAbout": "Jaetut toiminnot eivät voi käyttää pikanäppäimiä, käynnistyä itsestään tai muuttaa työkaluriviä. Jokainen näkee komennot ennen ensimmäistä suoritusta omalla tietokoneellaan.",
+    "lastRun": "Viime suoritus",
+    "runNow": "Suorita nyt",
+    "restore": "Palauta",
+    "saved": "{{name}} tallennettu",
+    "copyName": "{{name}} (kopio)",
+    "deleted": "{{name}} poistettu",
+    "undo": "Kumoa",
+    "deleteTitle": "Poistetaanko {{name}}?",
+    "deleteAbout": "Voit kumota poiston heti sen jälkeen.",
+    "leaveTitle": "Poistutaanko tallentamatta?",
+    "leaveAbout": "Kohteen {{name}} muutokset menetetään.",
+    "discard": "Poistu",
+    "fixText": "Korjaa ensin alla merkityt rivit.",
+    "tooLong": "Tämä on liikaa yhdelle toiminnolle. Siihen mahtuu enintään 50 vaihetta ja skriptiin enintään 64 000 merkkiä.",
+    "otherHome": "Yksi vaihe suorittaa toiminnon toisesta paikasta. Jaetut toiminnot voivat suorittaa vain jaettuja ja omat vain omia."
+  },
+  "recipe": {
+    "label": "Vaiheet tekstinä",
+    "hint": "Yksi vaihe riviä kohden. Liitä komento TeXstudiosta tai kirjoita @ nähdäksesi Oleaflyn komennot.",
+    "legacy": "Tämä on kirjoitettu Texmakerille tai TeXstudiolle. Oleafly voi kirjoittaa sen uudelleen niin, että polut ovat koontikansiossa.",
+    "line": "Rivi {{line}}: {{problem}}",
+    "legend": {
+      "command": "Oleafly-komento",
+      "variable": "arvo tai kysymys",
+      "output": "minne tuloste menee",
+      "input": "mitä se lukee",
+      "guard": "vain jos muuttunut",
+      "folder": "missä se suoritetaan",
+      "keepGoing": "ensimmäiseksi, jatkaa virheen jälkeen",
+      "detached": "viimeiseksi, ei odota"
+    },
+    "words": {
+      "snippet": "Lisää katkelma nimellä",
+      "run": "Suorita toinen toiminto",
+      "assistant": "Lähetä kehote"
+    },
+    "problems": {
+      "openScript": "Tämä skripti ei pääty. Sulje se merkeillä ```",
+      "scriptLanguage": "{{language}} ei ole skriptikieli. Käytä python, shell, powershell, node tai r.",
+      "unknownSnippet": "Katkelmaa nimeltä {{name}} ei ole.",
+      "unknownAction": "Toimintoa nimeltä {{name}} ei ole.",
+      "unknownCommand": "Oleaflyssa ei ole komentoa @{{name}}.",
+      "looseSystem": "Järjestelmän {{system}} rivin kuuluu olla komennon alla.",
+      "comment": "Vaiheet eivät säilytä kommentteja. Poista tämä rivi."
+    }
+  },
+  "import": {
+    "title": "Tuo toisesta editorista",
+    "about": "Tuo komennot, tagit ja makrot, jotka olet tehnyt Texmakerissa, TeXstudiossa tai VS Codessa.",
+    "from": "Lähde: {{name}}",
+    "looking": "Etsitään editoreitasi",
+    "noneFound": "Oleafly ei löytänyt tältä tietokoneelta toisen editorin komentoja.",
+    "items_one": "{{count}} kohde",
+    "items_other": "{{count}} kohdetta",
+    "action": "Toiminto",
+    "snippet": "Katkelma",
+    "missing": "Ei asennettu",
+    "cannot": "Toiselle editorille kirjoitettuja skriptejä ei voi muuntaa",
+    "note": "Komennoista tulee toimintoja ja tageista katkelmia. Näet jokaisen komennon ennen sen ensimmäistä suoritusta.",
+    "confirm_one": "Tuo {{count}} kohde",
+    "confirm_other": "Tuo {{count}} kohdetta",
+    "imported": "Tuotiin {{actions}} ja {{snippets}}",
+    "countActions_one": "{{count}} toiminto",
+    "countActions_other": "{{count}} toimintoa",
+    "countSnippets_one": "{{count}} katkelma",
+    "countSnippets_other": "{{count}} katkelmaa",
+    "done_one": "Tuotiin {{count}} toiminto",
+    "done_other": "Tuotiin {{count}} toimintoa",
+    "dropTitle": "Pudota tiedosto tähän",
+    "dropHint": "Oleaflyn toimintotiedosto, TeXstudio-makro, texstudio.ini tai texmaker.ini",
+    "nothing": "Oleafly ei löytänyt tiedostosta {{file}} mitään tuotavaa.",
+    "unknownFile": "Oleafly ei voi lukea tiedostoa {{file}}. Valitse .json-, .ini- tai .txsMacro-tiedosto.",
+    "tooLarge": "{{file}} on liian suuri."
+  },
+  "packs": {
+    "build": {
+      "name": "Koonti",
+      "about": "Ylimääräiset hakemisto- ja lähdeluetteloajot sekä käännökset asetuksilla"
+    },
+    "check": {
+      "name": "Tarkistus",
+      "about": "Sanamäärät, tyylitarkistukset ja siistiminen"
+    },
+    "share": {
+      "name": "Jakaminen",
+      "about": "Merkityt muutokset, pienemmät PDF:t, Word-tiedostot ja arkistot"
+    },
+    "questions": {
+      "language": "Kieli",
+      "version": "Versio",
+      "compareWith": "Vertaa kohteeseen",
+      "quality": "Laatu",
+      "resolution": "Tarkkuus",
+      "wordFile": "Word-tiedosto",
+      "savedAs": "Uuden tiedoston nimi"
+    },
+    "actions": {
+      "glossaries": "Käännä ja aja makeglossaries",
+      "xindy": "Hakemisto xindyllä",
+      "bibtex8": "Lähdeluettelo BibTeX8:lla",
+      "typstVersion": "Käännä versio",
+      "quartoAll": "Renderöi kaikki muodot",
+      "calepinAgain": "Suorita kaikki koodilohkot uudelleen",
+      "wordCount": "Sanamäärä TeXcountilla",
+      "chktex": "Tarkista ChkTeXillä",
+      "tidySelection": "Siisti valinta",
+      "sortLines": "Lajittele valitut rivit",
+      "typstHeadings": "Luettele otsikot",
+      "tidyTable": "Tasaa taulukko",
+      "vale": "Tarkista teksti Valella",
+      "latexdiff": "Muutos-PDF",
+      "latexpand": "Yksi tiedosto lähetystä varten",
+      "shrinkPdf": "Pienennä PDF",
+      "openPdf": "Avaa PDF toisessa sovelluksessa",
+      "typstPages": "Vie sivut PNG-muodossa",
+      "typstArchive": "PDF/A arkistointiin",
+      "word": "Vie Word-muodossa",
+      "slides": "Diat reveal.js:llä",
+      "reviewedWord": "Lue tarkastettu Word-tiedosto",
+      "quartoPublish": "Julkaise GitHub Pagesiin",
+      "calepinScript": "Pelkkä koodi opiskelijoille"
+    }
+  },
+  "palette": {
+    "edit": "Muokkaa",
+    "lastOutput": "Näytä viimeisin tuloste",
+    "copyCommands": "Kopioi komennot",
+    "delete": "Poista",
+    "copyText": "Kopioi teksti",
+    "log": "Toimintoloki",
+    "running": "Käynnissä",
+    "worked": "Onnistui",
+    "failed": "Epäonnistui",
+    "files": "Tiedostot",
+    "once": "Komento",
+    "runOnce": "Suorita {{command}}",
+    "saveAs": "Tallenna toiminnoksi"
+  }
+}

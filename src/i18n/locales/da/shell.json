@@ -95,7 +95,9 @@
     "copyName": "Kopier kommandonavn",
     "changeShortcut": "Skift tastaturgenvej",
     "back": "Tilbage",
-    "searchChoices": "Søg"
+    "searchChoices": "Søg",
+    "insert": "Indsæt",
+    "runOnceHint": "Start med > for at køre en kommando"
   },
   "commands": {
     "addCitation": {
@@ -1256,7 +1258,7 @@
       "shortcuts": "Tastaturgenveje",
       "research": "Forskning",
       "logs": "Logfiler",
-      "snippets": "Kodestumper"
+      "snippets": "Automatisering"
     },
     "search": {
       "empty": "Ingen indstillinger matcher",
@@ -1275,7 +1277,7 @@
         "shortcuts": "tastaturgenveje, genvejstaster, genveje, taster, tastatur",
         "research": "forskning opgaver budget notifikationer hold vågen eksperimenter kørsler",
         "logs": "log, logs, logfiler, fejl, advarsler, nedbrud, builds, diagnostik, fejlfinding, eksporter logfiler, app.log, debug",
-        "snippets": "udløsere, skabeloner, Fast math, indsæt mens du skriver, Tab, fuldførelsesliste, skråstregsmenu, @-genveje, kodestumper fra VS Code, snippets, importer, pakker"
+        "snippets": "kodestumper, snippets, handlinger, brugerkommandoer, makroer, programmer, scripts, kør, værktøjslinje, genvej, xindy, makeglossaries, Texmaker, TeXstudio, udløsere, skabeloner, Fast math, indsæt mens du skriver, Tab, fuldførelsesliste, skråstregsmenu, @-genveje, kodestumper fra VS Code, importer, pakker"
       },
       "label": "Søg i indstillinger",
       "results_one": "{{count}} afsnit matcher",
@@ -1944,5 +1946,19 @@
     "terminal": "Terminal",
     "assistant": "AI-assistent",
     "notifications": "Notifikationer"
+  },
+  "actions": {
+    "label": "Handlinger",
+    "running": "Handlinger, en kører",
+    "showOutput": "Vis output fra handlinger",
+    "runLast": "Kør den sidste handling igen",
+    "newAction": "Ny handling",
+    "importActions": "Importer handlinger fra en anden editor",
+    "manage": "Administrer handlinger",
+    "searchActions": "Kør en handling",
+    "searchSnippets": "Indsæt en kodestump",
+    "log": "Handlingslog",
+    "files": "Åbn en fil",
+    "stop": "Stop {{name}}"
   }
 }

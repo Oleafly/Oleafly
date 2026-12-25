@@ -27,9 +27,9 @@ describe("the Zen mode row in the application shortcuts", () => {
     render(<ShortcutsSection />);
     fireEvent.click(screen.getByRole("button", { name: new RegExp(`^Edit ${action.label}`) }));
     const capture = screen.getByRole("button", { name: new RegExp(`^Recording ${action.label}`) });
-    fireEvent.keyDown(capture, { key: "F9" });
+    fireEvent.keyDown(capture, { key: "F7" });
     expect(useShortcutStore.getState().bindings.toggleZenMode).toEqual({
-      key: "F9",
+      key: "F7",
       shift: false,
       alt: false,
     });

@@ -2835,6 +2835,14 @@
       "previousTab": {
         "label": "上一個分頁",
         "description": "切換到上一個開啟的檔案。"
+      },
+      "openActions": {
+        "label": "動作選單",
+        "description": "開啟動作與程式碼片段清單。輸入即可搜尋。"
+      },
+      "runLastAction": {
+        "label": "再次執行上一個動作",
+        "description": "以相同設定執行上次執行的項目。"
       }
     },
     "application": {

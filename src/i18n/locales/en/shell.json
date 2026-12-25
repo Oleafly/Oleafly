@@ -95,7 +95,9 @@
     "copyName": "Copy command name",
     "changeShortcut": "Change keyboard shortcut",
     "back": "Back",
-    "searchChoices": "Search"
+    "searchChoices": "Search",
+    "insert": "Insert",
+    "runOnceHint": "Start with > to run a command"
   },
   "commands": {
     "addCitation": {
@@ -1256,7 +1258,7 @@
       "shortcuts": "Keyboard Shortcuts",
       "research": "Research",
       "logs": "Logs",
-      "snippets": "Snippets"
+      "snippets": "Automation"
     },
     "search": {
       "empty": "No settings match",
@@ -1275,7 +1277,7 @@
         "shortcuts": "keybindings, hotkeys, keys, keyboard",
         "research": "research tasks budget notifications keep awake experiments runs",
         "logs": "log, logs, errors, warnings, crashes, builds, diagnostics, troubleshooting, export logs, app.log, debug",
-        "snippets": "triggers, templates, Fast math, expand as you type, Tab, completion list, slash menu, @ shortcuts, VS Code snippets, import, packs"
+        "snippets": "snippets, actions, user commands, macros, programs, scripts, run, toolbar, shortcut, xindy, makeglossaries, Texmaker, TeXstudio, triggers, templates, Fast math, expand as you type, Tab, completion list, slash menu, @ shortcuts, VS Code snippets, import, packs"
       },
       "label": "Search settings",
       "results_one": "{{count}} section matches",
@@ -1944,5 +1946,19 @@
     "terminal": "Terminal",
     "assistant": "AI assistant",
     "notifications": "Notifications"
+  },
+  "actions": {
+    "label": "Actions",
+    "running": "Actions, one is running",
+    "showOutput": "Show action output",
+    "runLast": "Run the last action again",
+    "newAction": "New action",
+    "importActions": "Import actions from another editor",
+    "manage": "Manage actions",
+    "searchActions": "Run an action",
+    "searchSnippets": "Insert a snippet",
+    "log": "Action log",
+    "files": "Open a file",
+    "stop": "Stop {{name}}"
   }
 }

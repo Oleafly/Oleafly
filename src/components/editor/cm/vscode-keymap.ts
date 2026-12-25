@@ -21,6 +21,7 @@ import { type Extension, Prec } from "@codemirror/state";
 import { type Command, type KeyBinding, keymap } from "@codemirror/view";
 import { openReplacePanel } from "@oleafly/editor";
 import { type BuiltInKeyId, builtInKeys } from "@/lib/built-in-keys";
+import { announceSave } from "@/lib/save-hooks";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 
@@ -41,7 +42,8 @@ const toggleWordWrap: Command = () => {
 };
 
 const saveFile: Command = () => {
-  void useFilesStore.getState().saveActive();
+  const files = useFilesStore.getState();
+  announceSave(files.activePath, files.saveActive());
   return true;
 };
 

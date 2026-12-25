@@ -303,7 +303,8 @@
     "broad_folder": "Oleafly nemůže důvěřovat celé složce {{name}}. Vyberte menší složku.",
     "declined": "Složce nebyla udělena důvěra.",
     "unavailable": "Oleafly nedokázal ověřit, zda je tato složka důvěryhodná.",
-    "notebook": "Chcete-li kompilovat pomocí Quarto nebo Calepin, této složce důvěřujte."
+    "notebook": "Chcete-li kompilovat pomocí Quarto nebo Calepin, této složce důvěřujte.",
+    "actions": "Chcete-li spouštět programy z akcí, této složce důvěřujte."
   },
   "open_folder": {
     "not_absolute": "Zadejte úplnou cestu ke složce.",
@@ -702,5 +703,20 @@
     "no_commits": "Repozitář Git tohoto projektu zatím nemá žádné commity. Jednou soubory commitněte a zkuste to znovu, nebo zvolte Vlastní kopii.",
     "too_large": "Tento projekt je pro vlastní pracovní prostor příliš velký. Pracovní prostor chatu pojme nejvýše {{files}} souborů a {{gigabytes}} GB.",
     "missing": "Pracovní prostor tohoto chatu už neexistuje. Možná byl zahozen."
+  },
+  "actions": {
+    "program_not_found": "Oleafly nemůže na tomto počítači najít {{program}}.",
+    "powershell_script": "{{program}} je skript PowerShell. Spusťte ho skriptovým krokem nebo pomocí powershell -File.",
+    "not_a_program": "{{program}} není program, který by se dal spustit.",
+    "interpreter_missing": "Tento skript potřebuje {{program}}, který na tomto počítači není.",
+    "start_failed": "Program {{program}} se nespustil.",
+    "folder_missing": "Složka, ve které se tento krok spouští, neexistuje.",
+    "invalid_step": "Tento krok nelze spustit tak, jak je napsaný.",
+    "script_file": "Oleafly nemohl zapsat skript do dočasného souboru.",
+    "already_running": "Tato akce už běží.",
+    "window": "Akce lze spouštět jen z okna projektu.",
+    "no_pdf": "Zatím není žádné zkompilované PDF.",
+    "open_pdf_failed": "Oleafly nemohl otevřít PDF v jiné aplikaci.",
+    "interrupted": "Tento krok neočekávaně skončil."
   }
 }
