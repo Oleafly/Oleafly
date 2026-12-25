@@ -961,6 +961,7 @@ function currentLanguageServiceDiagnostics(
     return [];
   }
   const positions = new TextPositionIndex(text);
+  const latex = !/\.typ$/i.test(path);
   return entry.data.flatMap((diagnostic) => {
     if (
       diagnostic.projectRevision !==
@@ -981,6 +982,7 @@ function currentLanguageServiceDiagnostics(
       current.session.positionEncoding,
     );
     if (from === null || to === null || to < from) return [];
+    if (latex && inLatexIgnoredRegion(view.state, from, true)) return [];
     return [
       {
         from,

@@ -363,6 +363,28 @@ describe("language service diagnostics", () => {
     ]);
   });
 
+  it("leaves out what texlab reports inside a verbatim body", async () => {
+    const text = "\\begin{verbatim}\na } b\n\\end{verbatim}\n\\begin{minted}{python}\nz = }\n\\end{minted}\nc }\n";
+    activate(text);
+    install([
+      diagnostic({ message: "in verbatim", range: range(1, 2, 3) }),
+      diagnostic({ message: "in minted", range: range(4, 4, 5) }),
+      diagnostic({ message: "after", range: range(6, 2, 3) }),
+    ]);
+    const view = editor(text, languageServiceDiagnostics());
+    await settle(view);
+    expect(found(view).map(({ message }) => message)).toEqual(["after"]);
+  });
+
+  it("keeps what texlab reports after a verbatim block that never closes", async () => {
+    const text = "\\begin{verbatim}\na } b\n";
+    activate(text);
+    install([diagnostic({ message: "unclosed", range: range(1, 2, 3) })]);
+    const view = editor(text, languageServiceDiagnostics());
+    await settle(view);
+    expect(found(view).map(({ message }) => message)).toEqual(["unclosed"]);
+  });
+
   it.each([
     ["a pending entry", { status: "pending" as const }, {}],
     ["another project", {}, { projectId: "other" }],
