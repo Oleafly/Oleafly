@@ -494,6 +494,10 @@
       "settingsSection": "Otevřít sekci nastavení",
       "recentProject": "Otevřít nedávný projekt",
       "library": "Přejít do knihovny"
+    },
+    "keymapProfile": {
+      "label": "Změnit profil klávesnice",
+      "keywords": "klávesnice zkratky klávesy profil"
     }
   },
   "community": {

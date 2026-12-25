@@ -231,7 +231,7 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
                 id={`${NOTES_GROUP}-handle`}
                 disableDoubleClick
                 aria-label={t(($) => $.preview.viewer.resizeAnnotations)}
-                className="resize-handle-col relative w-1 shrink-0 select-none after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 hover:after:bg-primary focus-visible:after:bg-primary data-[separator=active]:after:bg-primary"
+                className="resize-handle-col resize-reach-col relative w-3 shrink-0 select-none after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 hover:after:bg-primary focus-visible:after:bg-primary data-[separator=active]:after:bg-primary"
               />
               <Panel
                 id={NOTES_PANEL}

@@ -172,6 +172,7 @@ import { useChapterImportStore } from "@/store/chapter-import";
 import { matchesShortcut, shortcutKey, useShortcutStore } from "@/store/shortcuts";
 import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { builtInKey } from "@/lib/built-in-keys";
+import { editorActionKeys, untakenBuiltInKey } from "@/lib/editor-action-keys";
 import { toggleZenMode } from "@/lib/zen-mode";
 import { canDetachPreview, detachPreview, showPreviewInWindow, togglePreviewPane } from "@/lib/compile-preview";
 import { isPreviewDetached } from "@/store/preview-detached";
@@ -453,30 +454,32 @@ function registerTypstPaletteCommands(palette: PaletteRegistrar, editing: Palett
   const insertGroup = () => i18n.t(($) => $.shell.commandGroups.insert);
   const editorGroup = () => i18n.t(($) => $.shell.commandGroups.editor);
   const insertions = [
-    ["underline", () => i18n.t(($) => $.shell.commands.underline.label), Underline, 411, insertTypstUnderline],
+    ["underline", () => i18n.t(($) => $.shell.commands.underline.label), Underline, 411, insertTypstUnderline, "underline"],
     ["strikethrough", () => i18n.t(($) => $.shell.commands.strikethrough.label), Strikethrough, 412, insertTypstStrikethrough],
-    ["inline-code", () => i18n.t(($) => $.shell.commands.inlineCode.label), Code, 413, insertTypstRawInline],
+    ["inline-code", () => i18n.t(($) => $.shell.commands.inlineCode.label), Code, 413, insertTypstRawInline, "typewriter"],
     ["link", () => i18n.t(($) => $.shell.commands.link.label), Link, 414, insertTypstLink],
     ["footnote", () => i18n.t(($) => $.shell.commands.footnote.label), Asterisk, 435, insertTypstFootnote],
     ["quote", () => i18n.t(($) => $.shell.commands.quote.label), Quote, 436, insertTypstQuote],
-    ["inline-math", () => i18n.t(($) => $.shell.commands.inlineMath.label), Sigma, 461, insertTypstMath],
+    ["inline-math", () => i18n.t(($) => $.shell.commands.inlineMath.label), Sigma, 461, insertTypstMath, "inlineMath"],
     [
       "numbered-equation",
       () => i18n.t(($) => $.shell.commands.numberedEquation.label),
       Hash,
       462,
       () => void insertTypstNumberedEquation(),
+      "equation",
     ],
     ["aligned-equations", () => i18n.t(($) => $.shell.commands.alignedEquations.label), Rows3, 463, insertTypstAlignedMath],
-    ["fraction", () => i18n.t(($) => $.shell.commands.fraction.label), Divide, 464, insertTypstFraction],
+    ["fraction", () => i18n.t(($) => $.shell.commands.fraction.label), Divide, 464, insertTypstFraction, "fraction"],
     ["cross-reference", () => i18n.t(($) => $.shell.commands.crossReference.label), Tag, 471, insertTypstReference],
   ] as const;
-  for (const [id, label, Icon, order, run] of insertions) {
+  for (const [id, label, Icon, order, run, action] of insertions) {
     editing({
       id: `palette.typst-${id}`,
       group: insertGroup,
       label,
       icon: () => <Icon className="size-4" />,
+      keys: action ? () => editorActionKeys(action)[0] ?? "" : undefined,
       order,
       when: activeIsTypstSource,
       run,
@@ -1176,6 +1179,7 @@ export function registerPaletteCommands() {
     group: () => i18n.t(($) => $.shell.commandGroups.insert),
     label: () => i18n.t(($) => $.shell.commands.equation.label),
     icon: () => <Sigma className="size-4" />,
+    keys: () => editorActionKeys(activeIsTypstSource() ? "displayMath" : "equation")[0] ?? "",
     order: 460,
     when: activeIsLatexOrTypstSource,
     run: () => {
@@ -1204,6 +1208,7 @@ export function registerPaletteCommands() {
     keywords: () =>
       `${i18n.t(($) => $.shell.commands.closeEnvironment.keywords)} ${ENGLISH_KEYWORDS.closeEnvironment}`,
     icon: () => <Square className="size-4" />,
+    keys: () => editorActionKeys("closeEnvironment")[0] ?? "",
     order: 480,
     when: activeIsLatexSource,
     run: () => {
@@ -1222,6 +1227,7 @@ export function registerPaletteCommands() {
     keywords: () =>
       `${i18n.t(($) => $.shell.commands.surroundEnvironment.keywords)} ${ENGLISH_KEYWORDS.surroundEnvironment}`,
     icon: () => <PenTool className="size-4" />,
+    keys: () => editorActionKeys("insertEnvironment")[0] ?? "",
     order: 490,
     when: activeIsLatexSource,
     run: () => {
@@ -1237,7 +1243,7 @@ export function registerPaletteCommands() {
     keywords: () =>
       `${i18n.t(($) => $.shell.commands.formatDocument.keywords)} ${ENGLISH_KEYWORDS.formatDocument}`,
     icon: () => <AlignLeft className="size-4" />,
-    keys: () => builtInKey("formatTypstDocument"),
+    keys: () => untakenBuiltInKey("formatTypstDocument"),
     order: 488,
     when: languageServiceFormattingAvailable,
     run: () => runLanguageServiceFormat("document"),

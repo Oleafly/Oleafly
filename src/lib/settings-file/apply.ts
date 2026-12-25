@@ -1,6 +1,7 @@
 import { useDictionary } from "@/lib/dictionary";
 import { forgetWordIgnoredHere } from "@/lib/proofreading/ignored";
-import { useEditorKeymapStore, type EditorKeyBindings, type EditorKeyId } from "@/store/editor-keymap";
+import { normalizeEditorKey, originalEditorKeys, useEditorKeymapStore, type EditorKeyId } from "@/store/editor-keymap";
+import { currentProfiles, useKeymapProfileStore } from "@/store/keymap-profiles";
 import {
   SECTION_SETTINGS,
   TERMINAL_COLOR_THEMES,
@@ -10,12 +11,14 @@ import {
   type TerminalColorThemeId,
 } from "@/store/settings";
 import {
-  SHORTCUT_DEFINITIONS,
+  originalBindings,
   sameShortcutBinding,
   useShortcutStore,
   type ShortcutBinding,
   type ShortcutId,
 } from "@/store/shortcuts";
+import type { KeymapPreferences } from "./schema";
+
 
 type SettingsState = ReturnType<typeof useSettingsStore.getState>;
 
@@ -107,27 +110,30 @@ export function applyPreferences(patch: Partial<PreferenceValues>): void {
   }
 }
 
-export function defaultShortcutBinding(id: ShortcutId): ShortcutBinding {
-  for (const definition of SHORTCUT_DEFINITIONS) {
-    if (definition.id === id) return definition.defaultBinding;
-  }
-  throw new Error(`Unknown shortcut ${id}`);
+export function applyKeymapProfiles({ active, custom }: Partial<KeymapPreferences>): void {
+  const now = { active: useKeymapProfileStore.getState().active, custom: currentProfiles() };
+  const next = { active: active ?? now.active, custom: custom ?? now.custom };
+  if (!sameSetting(now, next)) useKeymapProfileStore.getState().adopt(next.custom, next.active);
 }
 
+// A null puts back the key of the profile in use.
 export function applyShortcuts(changes: Partial<Record<ShortcutId, ShortcutBinding | null>>): void {
-  const { bindings, setBinding, resetBinding } = useShortcutStore.getState();
-  for (const [id, binding] of Object.entries(changes) as [ShortcutId, ShortcutBinding | null][]) {
-    if (sameShortcutBinding(bindings[id], binding ?? defaultShortcutBinding(id))) continue;
-    if (binding) setBinding(id, binding);
-    else resetBinding(id);
-  }
+  const { bindings, replaceAll } = useShortcutStore.getState();
+  const originals = originalBindings();
+  const changed = (Object.entries(changes) as [ShortcutId, ShortcutBinding | null][])
+    .map(([id, binding]) => [id, binding ?? originals[id]] as const)
+    .filter(([id, binding]) => !sameShortcutBinding(bindings[id], binding));
+  if (changed.length > 0) replaceAll({ ...bindings, ...Object.fromEntries(changed) });
 }
 
-export function applyEditorKeys(changes: Partial<EditorKeyBindings>): void {
-  const { keys, setKey } = useEditorKeymapStore.getState();
-  for (const [id, key] of Object.entries(changes) as [EditorKeyId, string][]) {
-    if (keys[id] !== key) setKey(id, key);
-  }
+export function applyEditorKeys(changes: Partial<Record<EditorKeyId, string | null>>): void {
+  const { keys, replaceAll } = useEditorKeymapStore.getState();
+  const originals = originalEditorKeys();
+  const changed = (Object.entries(changes) as [EditorKeyId, string | null][])
+    .map(([id, key]) => [id, key === null ? originals[id] : normalizeEditorKey(key), key] as const)
+    .filter(([id, key, given]) => keys[id] !== key && (key !== "" || !given))
+    .map(([id, key]) => [id, key] as const);
+  if (changed.length > 0) replaceAll({ ...keys, ...Object.fromEntries(changed) });
 }
 
 function wordKey(word: string): string {

@@ -194,7 +194,7 @@ vi.mock("@xterm/xterm", () => ({
     keyHandler: ((event: KeyboardEvent) => boolean) | null = null;
     keyListener: (() => void) | null = null;
     oscHandlers = new Map<number, (data: string) => boolean>();
-    buffer = { active: { getLine: () => undefined } };
+    buffer = { active: { baseY: 0, getLine: () => undefined } };
     linkProviderDisposers: Array<ReturnType<typeof vi.fn>> = [];
     input = vi.fn((data: string, _wasUserInput?: boolean) => this.dataHandler?.(data));
     onData = vi.fn((handler: (data: string) => void) => {
@@ -218,6 +218,7 @@ vi.mock("@xterm/xterm", () => ({
       return { dispose: vi.fn() };
     });
     onSelectionChange = vi.fn(() => ({ dispose: vi.fn() }));
+    onRender = vi.fn(() => ({ dispose: vi.fn() }));
     attachCustomKeyEventHandler = vi.fn((handler: (event: KeyboardEvent) => boolean) => {
       this.keyHandler = handler;
     });

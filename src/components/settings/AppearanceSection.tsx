@@ -236,6 +236,8 @@ function AppAppearanceTab() {
   const setAppZoom = useSettingsStore((state) => state.setAppZoom);
   const appFontFamily = useSettingsStore((state) => state.appFontFamily);
   const setAppFontFamily = useSettingsStore((state) => state.setAppFontFamily);
+  const alwaysShowScrollbars = useSettingsStore((state) => state.alwaysShowScrollbars);
+  const setAlwaysShowScrollbars = useSettingsStore((state) => state.setAlwaysShowScrollbars);
 
   return (
     <div className="space-y-3">
@@ -393,6 +395,13 @@ function AppAppearanceTab() {
         description={t(($) => $.settings.appearance.app.font.description)}
         value={appFontFamily}
         onChange={setAppFontFamily}
+      />
+      <SettingsToggleRow
+        testId="settings-row-always-show-scrollbars"
+        label={t(($) => $.settings.appearance.app.scrollbars.label)}
+        description={t(($) => $.settings.appearance.app.scrollbars.description)}
+        checked={alwaysShowScrollbars}
+        onChange={setAlwaysShowScrollbars}
       />
       <ThemeCustomization />
 

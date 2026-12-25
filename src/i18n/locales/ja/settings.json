@@ -830,6 +830,10 @@
         "description": "メニュー、パネル、ボタンの文字の大きさを調整します。",
         "label": "アプリの文字サイズ"
       },
+      "scrollbars": {
+        "description": "スクロール中やポインタを合わせたときだけでなく、いつもスクロールバーを表示します。",
+        "label": "スクロールバーを常に表示"
+      },
       "zoom": {
         "description": "エディタや PDF も含め、Oleafly 全体を大きくまたは小さくします。",
         "label": "ズーム",
@@ -2826,6 +2830,18 @@
       "startDictation": {
         "label": "音声入力を開始",
         "description": "アシスタントのメッセージ欄への音声入力を始めます。アシスタントが閉じていれば開きます。「押している間だけ録音」がオンのときは、話している間キーを押したままにしてください。"
+      },
+      "compileOnly": {
+        "label": "PDF を表示せずにコンパイル",
+        "description": "現在のプロジェクトをコンパイルし、ウィンドウはそのままにします。"
+      },
+      "nextTab": {
+        "label": "次のタブ",
+        "description": "次に開いているファイルに切り替えます。"
+      },
+      "previousTab": {
+        "label": "前のタブ",
+        "description": "前に開いているファイルに切り替えます。"
       }
     },
     "application": {
@@ -2985,10 +3001,29 @@
         "selectNextOccurrence": "次の一致を選択",
         "titleCase": "各単語の先頭を大文字にする",
         "toggleComment": "コメントを切り替え",
-        "uppercase": "大文字にする"
+        "uppercase": "大文字にする",
+        "commentLine": "行をコメントアウト",
+        "uncommentLine": "行のコメントを解除",
+        "deleteToLineEnd": "行末まで削除",
+        "emphasis": "強調",
+        "slanted": "斜体(スラント)",
+        "typewriter": "タイプライタ体",
+        "smallCaps": "スモールキャピタル",
+        "sansSerif": "サンセリフ",
+        "displayFraction": "ディスプレイスタイルの分数",
+        "squareRoot": "平方根",
+        "leftDelimiter": "左の区切り記号",
+        "rightDelimiter": "右の区切り記号",
+        "listItem": "リスト項目",
+        "lineBreak": "改行"
       },
       "unbound": "未設定",
-      "cleared": "{{action}} のキーの割り当てを外しました"
+      "cleared": "{{action}} のキーの割り当てを外しました",
+      "groups": {
+        "editing": "編集",
+        "text": "文字のスタイル",
+        "structure": "構造"
+      }
     },
     "quickCapture": {
       "label": "どこからでもクイックメモ",
@@ -3012,6 +3047,64 @@
       "undo": "ターミナルで元に戻す",
       "move": "ターミナルでカーソルを移動",
       "delete": "ターミナルでテキストを削除"
+    },
+    "conflicts": {
+      "useHere": "ここで使う",
+      "keep": "{{action}} に残す",
+      "shared": "{{shortcut}} は {{actions}} に設定されていますが、使えるのは 1 つだけです。"
+    },
+    "profiles": {
+      "label": "プロファイル",
+      "descriptions": {
+        "oleafly": "Oleafly 独自のキーです。同じ操作には VS Code と同じキーを使います。",
+        "texstudio": "両方のエディタにある操作に、TeXstudio のキーを使います。",
+        "texmaker": "両方のエディタにある操作に、Texmaker のキーを使います。",
+        "custom": "{{base}} をもとにした自分用のプロファイルです。"
+      },
+      "heading": "プロファイル",
+      "saved": "保存したプロファイル",
+      "edited": "変更あり",
+      "saveAs": "新しいプロファイルとして保存",
+      "rename": "名前を変更",
+      "undoChanges": "変更を元に戻す",
+      "import": "読み込む",
+      "importFile": "ファイルから",
+      "importVscode": "VS Code から",
+      "export": "書き出す",
+      "delete": "削除",
+      "saveTitle": "新しいプロファイルとして保存",
+      "renameTitle": "プロファイルの名前を変更",
+      "name": "プロファイル名",
+      "nameTaken": "{{name}} という名前のプロファイルはすでにあります。",
+      "limit_other": "保存できるプロファイルは {{count}} 個までです。先に 1 つ削除してください。",
+      "using": "プロファイル {{name}} を使っています",
+      "undoConfirm": "すべてのショートカットを {{name}} の元のキーに戻しますか?",
+      "deleteConfirm": "{{name}} を削除しますか? キーの設定は失われ、{{base}} に戻ります。",
+      "fileKind": "キーボードプロファイル",
+      "imported": "{{name}} に切り替えました。",
+      "importedSome_other": "{{name}} に切り替えました。{{count}} 個のショートカットは読み込めませんでした。",
+      "exported": "{{file}} を保存しました。",
+      "exportFailed": "プロファイルを保存できませんでした。",
+      "unreadable": "{{file}} はキーボードプロファイルでも VS Code のキー設定ファイルでもありません。",
+      "readFailed": "ファイルを読み込めませんでした。"
+    },
+    "vscode": {
+      "title": "VS Code から読み込む",
+      "description": "VS Code で設定したショートカットを 1 つのプロファイルにします。ほかのプロファイルは変わりません。",
+      "source": "読み込み元",
+      "nothing": "Oleafly にある操作のショートカットは含まれていません。",
+      "skipped_other": "{{count}} 個のショートカットは読み込めません",
+      "reasons": {
+        "unknownCommand": "Oleafly にない操作です",
+        "keySequence": "2 回続けてキーを押す必要があります",
+        "unusableKey": "このキーは使えません"
+      },
+      "untouchedTitle": "{{name}} に変更したショートカットはありません",
+      "untouched": "Oleafly 独自のプロファイルはすでに VS Code のキーに沿っているため、取り込むものはありません。keybindings.json ファイルを選ぶこともできます。",
+      "missingTitle": "このコンピューターに VS Code はありません",
+      "missing": "代わりに、別のコンピューターの keybindings.json ファイルを選べます。",
+      "chooseFile": "ファイルを選択",
+      "submit": "読み込む"
     }
   },
   "systemIntegration": {

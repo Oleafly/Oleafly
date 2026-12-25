@@ -1,13 +1,16 @@
 import { nonLatinLayoutKey, physicalKey } from "@oleafly/editor/pressed-key";
 import { create } from "zustand";
 import { i18n } from "@/i18n";
-import { isAltGraphCharacter, isUnbindableKey, keyText } from "@/lib/keyboard";
+import { isAltGraphCharacter, isUnbindableKey, keyText, parseKeyChord } from "@/lib/keyboard";
+import { keymapBase } from "@/lib/keymap-base";
+import { presetAppKeys } from "@/lib/keymap-presets";
 import { readJson, writeJson } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
 import { isWindows } from "@/lib/utils";
 
 export type ShortcutId =
   | "recompile"
+  | "compileOnly"
   | "commandPalette"
   | "searchDocuments"
   | "forwardSync"
@@ -38,6 +41,8 @@ export type ShortcutId =
   | "copyPath"
   | "copyRelativePath"
   | "revealInFileManager"
+  | "nextTab"
+  | "previousTab"
   | "focusNextPart"
   | "focusPreviousPart"
   | "notesQuickSwitcher"
@@ -62,9 +67,12 @@ export interface ShortcutBinding {
   ctrl?: boolean;
   shift?: boolean;
   alt?: boolean;
+  // Someone took the key away. Without this mark an empty key in storage is
+  // only an old default, which a newer version may have given a key since.
+  cleared?: true;
 }
 
-type ShortcutScope = "notes" | "dock";
+type ShortcutScope = "notes" | "dock" | "tabs" | "composer";
 
 export interface ShortcutDefinition {
   id: ShortcutId;
@@ -73,9 +81,10 @@ export interface ShortcutDefinition {
 }
 
 const UNBOUND: ShortcutBinding = { key: "" };
+export const CLEARED_BINDING: ShortcutBinding = { key: "", cleared: true };
 
 const FUNCTION_KEY = /^F(?:[1-9]|1\d|2[0-4])$/;
-const ALT_ARROW_KEY = /^Arrow(?:Left|Right|Up|Down)$/;
+const ALT_MOVE_KEY = /^(?:Arrow(?:Left|Right|Up|Down)|Page(?:Up|Down))$/;
 const LATIN_LETTER = /^[a-z]$/i;
 
 function onApplePlatform(): boolean {
@@ -114,6 +123,10 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   {
     id: "recompile",
     defaultBinding: { key: "Enter", mod: true },
+  },
+  {
+    id: "compileOnly",
+    defaultBinding: UNBOUND,
   },
   {
     id: "commandPalette",
@@ -184,10 +197,12 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   {
     id: "assistantModelPicker",
     defaultBinding: UNBOUND,
+    scope: "composer",
   },
   {
     id: "assistantEffort",
     defaultBinding: { key: "t", ctrl: true },
+    scope: "composer",
   },
   {
     id: "startDictation",
@@ -225,6 +240,16 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     defaultBinding: { key: "c", mod: true, shift: true, alt: true },
   },
   vscodeAltDefault("revealInFileManager", "r"),
+  {
+    id: "nextTab",
+    defaultBinding: UNBOUND,
+    scope: "tabs",
+  },
+  {
+    id: "previousTab",
+    defaultBinding: UNBOUND,
+    scope: "tabs",
+  },
   {
     id: "focusNextPart",
     defaultBinding: { key: "F6" },
@@ -274,7 +299,7 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   platformDefault("notesForward", { key: "]", mod: true }, { key: "ArrowRight", alt: true }, "notes"),
 ];
 
-type ShortcutBindings = Record<ShortcutId, ShortcutBinding>;
+export type ShortcutBindings = Record<ShortcutId, ShortcutBinding>;
 
 const SHORTCUTS_WITHOUT_NOTES = SHORTCUT_DEFINITIONS.filter((definition) => definition.scope !== "notes");
 
@@ -282,8 +307,17 @@ export function shortcutDefinitionsInEffect(notes: boolean): readonly ShortcutDe
   return notes ? SHORTCUT_DEFINITIONS : SHORTCUTS_WITHOUT_NOTES;
 }
 
+// Keys that never act in the same place, so both can use one key. Notes has a
+// message box of its own, and switching tabs works from the assistant's.
+const SCOPES_APART: Readonly<Record<ShortcutScope, readonly ShortcutScope[]>> = {
+  dock: ["notes", "tabs", "composer"],
+  notes: ["dock", "tabs"],
+  tabs: ["dock", "notes"],
+  composer: ["dock"],
+};
+
 export function shortcutScopesOverlap(left?: ShortcutScope, right?: ShortcutScope): boolean {
-  return !left || !right || left === right;
+  return !left || !right || !SCOPES_APART[left].includes(right);
 }
 
 function defaultBindings(): ShortcutBindings {
@@ -292,9 +326,31 @@ function defaultBindings(): ShortcutBindings {
   ) as ShortcutBindings;
 }
 
-export function shortcutsDifferFromDefaults(bindings: ShortcutBindings): boolean {
-  const defaults = defaultBindings();
-  return SHORTCUT_DEFINITIONS.some(({ id }) => !sameShortcutBinding(bindings[id], defaults[id]));
+export function bindingFromKey(key: string): ShortcutBinding {
+  const chord = parseKeyChord(key);
+  if (!chord) return CLEARED_BINDING;
+  const has = (modifier: (typeof chord.modifiers)[number]) => chord.modifiers.includes(modifier);
+  return {
+    key: chord.key === "Space" ? " " : chord.key,
+    ...(has("Mod") || has("Cmd") ? { mod: true } : {}),
+    ...(has("Ctrl") ? { ctrl: true } : {}),
+    ...(has("Shift") ? { shift: true } : {}),
+    ...(has("Alt") ? { alt: true } : {}),
+  };
+}
+
+/** The keys a profile starts from, which a reset goes back to. */
+export function originalBindings(preset = keymapBase()): ShortcutBindings {
+  const bindings = defaultBindings();
+  for (const [id, key] of Object.entries(presetAppKeys(preset)) as [ShortcutId, string][]) {
+    bindings[id] = bindingFromKey(key);
+  }
+  return bindings;
+}
+
+export function shortcutsDifferFromOriginals(bindings: ShortcutBindings): boolean {
+  const originals = originalBindings();
+  return SHORTCUT_DEFINITIONS.some(({ id }) => !sameShortcutBinding(bindings[id], originals[id]));
 }
 
 export function isValidBinding(value: unknown): value is ShortcutBinding {
@@ -314,7 +370,7 @@ export function isValidBinding(value: unknown): value is ShortcutBinding {
       mod ||
         ctrl ||
         FUNCTION_KEY.test(key) ||
-        (alt && ALT_ARROW_KEY.test(key)) ||
+        (alt && ALT_MOVE_KEY.test(key)) ||
         shiftAltChord(Boolean(alt), Boolean(shift), key),
     )
   );
@@ -322,13 +378,19 @@ export function isValidBinding(value: unknown): value is ShortcutBinding {
 
 const NOTES_NEW_NOTE_BEFORE_NEW_WINDOW: ShortcutBinding = { key: "n", mod: true, shift: true };
 
+function isClearedBinding(value: unknown): boolean {
+  const binding = value as ShortcutBinding | null | undefined;
+  return binding?.key === "" && binding.cleared === true;
+}
+
 function storedBindings(value: unknown): ShortcutBindings {
-  const defaults = defaultBindings();
+  const originals = originalBindings();
   const parsed = value as Record<string, unknown>;
   const clean: Partial<ShortcutBindings> = {};
-  for (const id of Object.keys(defaults) as ShortcutId[]) {
+  for (const id of Object.keys(originals) as ShortcutId[]) {
     const binding = parsed[id];
     if (isValidBinding(binding)) clean[id] = binding;
+    else if (isClearedBinding(binding)) clean[id] = CLEARED_BINDING;
   }
   if (
     parsed.newWindow === undefined &&
@@ -338,13 +400,13 @@ function storedBindings(value: unknown): ShortcutBindings {
   ) {
     delete clean.notesNewNote;
   }
-  return { ...defaults, ...clean };
+  return { ...originals, ...clean };
 }
 
 const STORAGE_KEY = "oleafly.shortcuts";
 
 function loadBindings(): ShortcutBindings {
-  return readJson(STORAGE_KEY, defaultBindings(), storedBindings);
+  return readJson(STORAGE_KEY, originalBindings(), storedBindings);
 }
 
 function saveBindings(bindings: ShortcutBindings) {
@@ -355,6 +417,7 @@ interface ShortcutState {
   bindings: ShortcutBindings;
   setBinding: (id: ShortcutId, binding: ShortcutBinding) => void;
   resetBinding: (id: ShortcutId) => void;
+  replaceAll: (bindings: ShortcutBindings) => void;
   resetAll: () => void;
 }
 
@@ -368,18 +431,26 @@ export const useShortcutStore = create<ShortcutState>((set) => ({
     }),
   resetBinding: (id) =>
     set((state) => {
-      const bindings = { ...state.bindings, [id]: defaultBindings()[id] };
+      const bindings = { ...state.bindings, [id]: originalBindings()[id] };
       saveBindings(bindings);
       return { bindings };
     }),
+  replaceAll: (bindings) => {
+    saveBindings(bindings);
+    set({ bindings });
+  },
   resetAll: () => {
-    const defaults = defaultBindings();
-    saveBindings(defaults);
-    set({ bindings: defaults });
+    const bindings = originalBindings();
+    saveBindings(bindings);
+    set({ bindings });
   },
 }));
 
-followStorage([STORAGE_KEY], () => useShortcutStore.setState({ bindings: loadBindings() }));
+export function reloadShortcuts(): void {
+  useShortcutStore.setState({ bindings: loadBindings() });
+}
+
+followStorage([STORAGE_KEY], reloadShortcuts);
 
 const PRINTABLE_ASCII = /^[\x20-\x7e]$/;
 
@@ -441,7 +512,7 @@ export function bindingFromEvent(event: KeyboardEvent): ShortcutBinding | null {
     (!event.metaKey &&
       !event.ctrlKey &&
       !FUNCTION_KEY.test(event.key) &&
-      !(event.altKey && ALT_ARROW_KEY.test(event.key)) &&
+      !(event.altKey && ALT_MOVE_KEY.test(event.key)) &&
       !shiftAltChord(event.altKey, event.shiftKey, eventKey(event, apple))) ||
     (isUnbindableKey(event.key) && !optionLevelKey(event, apple) && !nonLatinLayoutKey(event)) ||
     event.key === "Tab" ||
@@ -505,6 +576,7 @@ export function sameShortcutBinding(left: ShortcutBinding, right: ShortcutBindin
 }
 
 export function bindingKey(binding: ShortcutBinding): string {
+  if (!binding.key) return "";
   const parts: string[] = [];
   if (binding.mod) parts.push("Mod");
   if (binding.ctrl) parts.push("Ctrl");

@@ -493,6 +493,10 @@
       "settingsSection": "Deschide o secțiune a setărilor",
       "recentProject": "Deschide un proiect recent",
       "library": "Mergi la bibliotecă"
+    },
+    "keymapProfile": {
+      "label": "Schimbă profilul de tastatură",
+      "keywords": "tastatură scurtături taste profil"
     }
   },
   "community": {

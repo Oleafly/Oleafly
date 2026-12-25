@@ -846,6 +846,10 @@
         "description": "Ridimensiona il testo di menu, pannelli e pulsanti.",
         "label": "Dimensione del font dell'app"
       },
+      "scrollbars": {
+        "description": "Mantieni visibili le barre di scorrimento invece di mostrarle solo mentre scorri o quando ci passi sopra con il puntatore.",
+        "label": "Mostra sempre le barre di scorrimento"
+      },
       "zoom": {
         "description": "Ingrandisce o riduce tutto in Oleafly, editor e PDF compresi.",
         "label": "Zoom",
@@ -2874,6 +2878,18 @@
       "startDictation": {
         "label": "Avvia la dettatura",
         "description": "Avvia la dettatura nella casella dei messaggi dell'assistente e apre l'assistente se è chiuso. Con Tieni premuto per registrare attivo, tieni premuti i tasti mentre parli."
+      },
+      "compileOnly": {
+        "label": "Compila senza mostrare il PDF",
+        "description": "Compila il progetto attuale e lascia la finestra com'è."
+      },
+      "nextTab": {
+        "label": "Scheda successiva",
+        "description": "Passa al file aperto successivo."
+      },
+      "previousTab": {
+        "label": "Scheda precedente",
+        "description": "Passa al file aperto precedente."
       }
     },
     "application": {
@@ -3033,10 +3049,29 @@
         "selectNextOccurrence": "Seleziona l'occorrenza successiva",
         "titleCase": "Iniziali maiuscole",
         "toggleComment": "Commenta o scommenta",
-        "uppercase": "Maiuscolo"
+        "uppercase": "Maiuscolo",
+        "commentLine": "Commenta le righe",
+        "uncommentLine": "Togli il commento dalle righe",
+        "deleteToLineEnd": "Elimina fino alla fine della riga",
+        "emphasis": "Enfasi",
+        "slanted": "Inclinato",
+        "typewriter": "Macchina da scrivere",
+        "smallCaps": "Maiuscoletto",
+        "sansSerif": "Senza grazie",
+        "displayFraction": "Frazione in stile display",
+        "squareRoot": "Radice quadrata",
+        "leftDelimiter": "Delimitatore sinistro",
+        "rightDelimiter": "Delimitatore destro",
+        "listItem": "Voce di elenco",
+        "lineBreak": "Interruzione di riga"
       },
       "unbound": "Non impostata",
-      "cleared": "{{action}}: ora senza scorciatoia"
+      "cleared": "{{action}}: ora senza scorciatoia",
+      "groups": {
+        "editing": "Modifica",
+        "text": "Stile del testo",
+        "structure": "Struttura"
+      }
     },
     "quickCapture": {
       "label": "Cattura rapida da qualsiasi app",
@@ -3060,6 +3095,70 @@
       "undo": "Annulla nel terminale",
       "move": "Sposta il cursore nel terminale",
       "delete": "Elimina testo nel terminale"
+    },
+    "conflicts": {
+      "useHere": "Usa qui",
+      "keep": "Mantieni {{action}}",
+      "shared": "{{shortcut}} è assegnata a {{actions}}, ma può usarla una sola azione."
+    },
+    "profiles": {
+      "label": "Profilo",
+      "descriptions": {
+        "oleafly": "Le scorciatoie proprie di Oleafly. Seguono VS Code ovunque entrambi facciano la stessa cosa.",
+        "texstudio": "Le scorciatoie di TeXstudio per ogni azione che hanno entrambi gli editor.",
+        "texmaker": "Le scorciatoie di Texmaker per ogni azione che hanno entrambi gli editor.",
+        "custom": "Il tuo profilo, basato su {{base}}."
+      },
+      "heading": "Profili",
+      "saved": "Profili salvati",
+      "edited": "Modificato",
+      "saveAs": "Salva come nuovo profilo",
+      "rename": "Rinomina",
+      "undoChanges": "Annulla le mie modifiche",
+      "import": "Importa",
+      "importFile": "Da un file",
+      "importVscode": "Da VS Code",
+      "export": "Esporta",
+      "delete": "Elimina",
+      "saveTitle": "Salva come nuovo profilo",
+      "renameTitle": "Rinomina il profilo",
+      "name": "Nome del profilo",
+      "nameTaken": "Esiste già un profilo chiamato {{name}}.",
+      "limit_one": "Puoi conservare {{count}} profilo. Prima eliminane uno.",
+      "limit_many": "Puoi conservare {{count}} di profili. Prima eliminane uno.",
+      "limit_other": "Puoi conservare {{count}} profili. Prima eliminane uno.",
+      "using": "Ora è in uso il profilo {{name}}",
+      "undoConfirm": "Riportare tutte le scorciatoie a quelle di {{name}}?",
+      "deleteConfirm": "Eliminare {{name}}? Le sue scorciatoie vanno perse e torni a {{base}}.",
+      "fileKind": "Profilo di tastiera",
+      "imported": "Ora è in uso {{name}}.",
+      "importedSome_one": "Ora è in uso {{name}}. {{count}} scorciatoia è stata tralasciata.",
+      "importedSome_many": "Ora è in uso {{name}}. {{count}} di scorciatoie sono state tralasciate.",
+      "importedSome_other": "Ora è in uso {{name}}. {{count}} scorciatoie sono state tralasciate.",
+      "exported": "{{file}} salvato.",
+      "exportFailed": "Impossibile salvare il profilo.",
+      "unreadable": "{{file}} non è un profilo di tastiera né un file di scorciatoie di VS Code.",
+      "readFailed": "Impossibile leggere il file."
+    },
+    "vscode": {
+      "title": "Importa da VS Code",
+      "description": "Trasforma le scorciatoie impostate in VS Code in un profilo a sé. Gli altri tuoi profili restano come sono.",
+      "source": "Importa da",
+      "nothing": "Nessuna di queste scorciatoie riguarda qualcosa che Oleafly sa fare.",
+      "skipped_one": "{{count}} scorciatoia non può essere importata",
+      "skipped_many": "{{count}} di scorciatoie non possono essere importate",
+      "skipped_other": "{{count}} scorciatoie non possono essere importate",
+      "reasons": {
+        "unknownCommand": "Oleafly non ha questa azione",
+        "keySequence": "Richiede due combinazioni in sequenza",
+        "unusableKey": "Questo tasto non può essere usato"
+      },
+      "untouchedTitle": "Nessuna scorciatoia modificata in {{name}}",
+      "untouched": "Il profilo di Oleafly segue già le scorciatoie di VS Code, quindi non c'è nulla da importare. Puoi anche scegliere un file keybindings.json.",
+      "missingTitle": "VS Code non è su questo computer",
+      "missing": "In alternativa puoi scegliere un file keybindings.json da un altro computer.",
+      "chooseFile": "Scegli un file",
+      "submit": "Importa"
     }
   },
   "systemIntegration": {

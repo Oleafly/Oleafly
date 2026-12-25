@@ -854,6 +854,10 @@
         "description": "Zvětšete nebo zmenšete text v nabídkách, panelech a tlačítkách.",
         "label": "Velikost písma aplikace"
       },
+      "scrollbars": {
+        "description": "Posuvníky zůstanou vidět stále, nejen při posouvání nebo když na ně ukážete.",
+        "label": "Vždy zobrazovat posuvníky"
+      },
       "zoom": {
         "description": "Zvětší nebo zmenší celý Oleafly včetně editoru a PDF.",
         "label": "Přiblížení",
@@ -2898,6 +2902,18 @@
       "startDictation": {
         "label": "Spustit diktování",
         "description": "Spustit diktování do pole pro zprávu asistentovi a otevřít asistenta, pokud je zavřený. Když je zapnuté Podržením nahrávat, držte klávesy po celou dobu mluvení."
+      },
+      "compileOnly": {
+        "label": "Zkompilovat bez zobrazení PDF",
+        "description": "Zkompilovat aktuální projekt a nechat okno tak, jak je."
+      },
+      "nextTab": {
+        "label": "Další karta",
+        "description": "Přepnout na další otevřený soubor."
+      },
+      "previousTab": {
+        "label": "Předchozí karta",
+        "description": "Přepnout na předchozí otevřený soubor."
       }
     },
     "application": {
@@ -3057,10 +3073,29 @@
         "selectNextOccurrence": "Vybrat další výskyt",
         "titleCase": "První písmena velká",
         "toggleComment": "Přepnout komentář",
-        "uppercase": "Velká písmena"
+        "uppercase": "Velká písmena",
+        "commentLine": "Zakomentovat řádky",
+        "uncommentLine": "Odkomentovat řádky",
+        "deleteToLineEnd": "Smazat do konce řádku",
+        "emphasis": "Zvýraznění",
+        "slanted": "Skloněné",
+        "typewriter": "Strojopis",
+        "smallCaps": "Kapitálky",
+        "sansSerif": "Bezpatkové",
+        "displayFraction": "Zlomek ve stylu display",
+        "squareRoot": "Druhá odmocnina",
+        "leftDelimiter": "Levý oddělovač",
+        "rightDelimiter": "Pravý oddělovač",
+        "listItem": "Položka seznamu",
+        "lineBreak": "Zalomení řádku"
       },
       "unbound": "Nenastaveno",
-      "cleared": "{{action}}: nyní bez zkratky"
+      "cleared": "{{action}}: nyní bez zkratky",
+      "groups": {
+        "editing": "Úpravy",
+        "text": "Styl textu",
+        "structure": "Struktura"
+      }
     },
     "quickCapture": {
       "label": "Rychlý záznam odkudkoli",
@@ -3084,6 +3119,73 @@
       "undo": "Zpět v terminálu",
       "move": "Přesunout kurzor v terminálu",
       "delete": "Smazat text v terminálu"
+    },
+    "conflicts": {
+      "useHere": "Použít zde",
+      "keep": "Ponechat {{action}}",
+      "shared": "{{shortcut}} je nastavena pro {{actions}}, ale používat ji může jen jedna akce."
+    },
+    "profiles": {
+      "label": "Profil",
+      "descriptions": {
+        "oleafly": "Vlastní klávesy Oleafly. Řídí se VS Code všude, kde oba dělají totéž.",
+        "texstudio": "Klávesy TeXstudia pro každou akci, kterou mají oba editory.",
+        "texmaker": "Klávesy Texmakeru pro každou akci, kterou mají oba editory.",
+        "custom": "Váš vlastní profil založený na {{base}}."
+      },
+      "heading": "Profily",
+      "saved": "Uložené profily",
+      "edited": "Upraveno",
+      "saveAs": "Uložit jako nový profil",
+      "rename": "Přejmenovat",
+      "undoChanges": "Vrátit moje změny",
+      "import": "Importovat",
+      "importFile": "Ze souboru",
+      "importVscode": "Z VS Code",
+      "export": "Exportovat",
+      "delete": "Smazat",
+      "saveTitle": "Uložit jako nový profil",
+      "renameTitle": "Přejmenovat profil",
+      "name": "Název profilu",
+      "nameTaken": "Profil s názvem {{name}} už existuje.",
+      "limit_one": "Můžete mít {{count}} profil. Nejprve jeden smažte.",
+      "limit_few": "Můžete mít {{count}} profily. Nejprve jeden smažte.",
+      "limit_many": "Můžete mít {{count}} profilu. Nejprve jeden smažte.",
+      "limit_other": "Můžete mít {{count}} profilů. Nejprve jeden smažte.",
+      "using": "Nyní se používá profil {{name}}",
+      "undoConfirm": "Vrátit všechny zkratky na ty z profilu {{name}}?",
+      "deleteConfirm": "Smazat {{name}}? Jeho klávesy se ztratí a vrátíte se k {{base}}.",
+      "fileKind": "Profil klávesnice",
+      "imported": "Nyní se používá {{name}}.",
+      "importedSome_one": "Nyní se používá {{name}}. {{count}} zkratka byla vynechána.",
+      "importedSome_few": "Nyní se používá {{name}}. {{count}} zkratky byly vynechány.",
+      "importedSome_many": "Nyní se používá {{name}}. {{count}} zkratky bylo vynecháno.",
+      "importedSome_other": "Nyní se používá {{name}}. {{count}} zkratek bylo vynecháno.",
+      "exported": "Soubor {{file}} je uložen.",
+      "exportFailed": "Profil se nepodařilo uložit.",
+      "unreadable": "{{file}} není profil klávesnice ani soubor zkratek z VS Code.",
+      "readFailed": "Soubor se nepodařilo přečíst."
+    },
+    "vscode": {
+      "title": "Importovat z VS Code",
+      "description": "Ze zkratek, které jste si nastavili ve VS Code, vytvoří samostatný profil. Vaše ostatní profily zůstanou, jak jsou.",
+      "source": "Importovat z",
+      "nothing": "Žádná z těchto zkratek není pro něco, co Oleafly umí.",
+      "skipped_one": "{{count}} zkratku nelze importovat",
+      "skipped_few": "{{count}} zkratky nelze importovat",
+      "skipped_many": "{{count}} zkratky nelze importovat",
+      "skipped_other": "{{count}} zkratek nelze importovat",
+      "reasons": {
+        "unknownCommand": "Oleafly tuto akci nemá",
+        "keySequence": "Vyžaduje dvě stisknutí po sobě",
+        "unusableKey": "Tuto klávesu nelze použít"
+      },
+      "untouchedTitle": "Žádné změněné zkratky v {{name}}",
+      "untouched": "Vlastní profil Oleafly se už řídí klávesami VS Code, takže není co přenášet. Můžete také vybrat soubor keybindings.json.",
+      "missingTitle": "VS Code na tomto počítači není",
+      "missing": "Místo toho můžete vybrat soubor keybindings.json z jiného počítače.",
+      "chooseFile": "Vybrat soubor",
+      "submit": "Importovat"
     }
   },
   "systemIntegration": {

@@ -27,8 +27,8 @@ import { useCompileRootStore } from "@/store/compile-root";
 import { DEFAULT_DICTATION, useDictationStore } from "@/store/dictation";
 import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { TERMINAL_COLOR_THEMES, useSettingsStore } from "@/store/settings";
-import { useShortcutStore } from "@/store/shortcuts";
-import { defaultShortcutBinding } from "./apply";
+import { useKeymapProfileStore } from "@/store/keymap-profiles";
+import { originalBindings, useShortcutStore } from "@/store/shortcuts";
 import { SETTINGS_FIELDS, formatShortcut, parseShortcut, type ConfigPreferences } from "./schema";
 import {
   applySettingsPlan,
@@ -759,7 +759,7 @@ describe("applying a settings file", () => {
     await applySettingsPlan(read.plan, { preference: "system", setPreference });
 
     const bindings = useShortcutStore.getState().bindings;
-    expect(bindings.recompile).toEqual(defaultShortcutBinding("recompile"));
+    expect(bindings.recompile).toEqual(originalBindings().recompile);
     expect(bindings.commandPalette).toEqual({ key: "p", mod: true, shift: true });
     expect(useEditorKeymapStore.getState().keys).toMatchObject({ uppercase: "", deleteLine: "Mod-Shift-k" });
     expect(useDictionary.getState().global).toEqual(["Oleafly", "Tectonic"]);
@@ -1024,5 +1024,61 @@ describe("Notes appearance in a settings file", () => {
   ])("refuses a %s of %j", (key, value) => {
     const read = readSettingsFile(fileWith({ appearance: { notes: { [key]: value } } }), snapshot());
     expect(read.ok).toBe(false);
+  });
+});
+
+describe("keyboard profiles in the settings file", () => {
+  const profile = { id: "keys-1", name: "Thesis", base: "texmaker", app: { recompile: "F9" }, editor: { fraction: "Mod-Alt-f" } };
+
+  afterEach(() => {
+    useKeymapProfileStore.getState().adopt([], "oleafly");
+    useKeymapProfileStore.setState({ edits: {} });
+    useKeymapProfileStore.getState().reset();
+  });
+
+  it("carries the profile in use, the saved ones and only the keys that differ", () => {
+    useKeymapProfileStore.getState().select("texstudio");
+    useShortcutStore.getState().setBinding("recompile", { key: "F9" });
+    const document = buildSettingsDocument(snapshot()) as {
+      shortcuts: { profile: string; profiles: unknown[]; app: Record<string, string>; editor: Record<string, string> };
+    };
+    expect(document.shortcuts).toMatchObject({ profile: "texstudio", profiles: [] });
+    expect(document.shortcuts.app).toMatchObject({ recompile: "F9", forwardSync: "default" });
+    expect(document.shortcuts.editor.inlineMath).toBe("default");
+  });
+
+  it("switches to the profile in the file and puts its changes on top", async () => {
+    const read = readSettingsFile(
+      fileWith({ shortcuts: { profile: "keys-1", profiles: [profile], app: { forwardSync: "F8", compileOnly: "default" }, editor: { smallCaps: "" } } }),
+      snapshot(),
+    );
+    if (!read.ok) throw new Error("expected a valid file");
+    expect(read.changed).toEqual(expect.arrayContaining(["shortcuts.profile", "shortcuts.profiles", "shortcuts.app.forwardSync"]));
+    await applySettingsPlan(read.plan, THEME);
+
+    expect(useKeymapProfileStore.getState()).toMatchObject({ active: "keys-1", base: "texmaker" });
+    const { bindings } = useShortcutStore.getState();
+    expect([bindings.recompile.key, bindings.forwardSync.key, bindings.compileOnly.key]).toEqual(["F9", "F8", "F6"]);
+    expect(useEditorKeymapStore.getState().keys).toMatchObject({ fraction: "Mod-Alt-f", smallCaps: "", commentLine: "Mod-t" });
+    const again = readSettingsFile(JSON.stringify(buildSettingsDocument(snapshot())), snapshot());
+    expect(again.ok && again.changed).toEqual([]);
+  });
+
+  it("leaves the profile alone for a file from before there were any", async () => {
+    useKeymapProfileStore.getState().select("texstudio");
+    const read = readSettingsFile(fileWith({ shortcuts: { app: { zoomIn: "Mod-Alt-=" } } }), snapshot());
+    if (!read.ok) throw new Error("expected a valid file");
+    await applySettingsPlan(read.plan, THEME);
+    expect(useKeymapProfileStore.getState().active).toBe("texstudio");
+    expect(useShortcutStore.getState().bindings.recompile.key).toBe("F5");
+  });
+
+  it("names a list it can't use, and falls back when the profile in use is missing", async () => {
+    const bad = readSettingsFile(fileWith({ shortcuts: { profiles: [{ id: "x" }] } }), snapshot());
+    expect(bad).toMatchObject({ ok: false, reason: "invalid", problems: [{ path: "shortcuts.profiles" }] });
+    const read = readSettingsFile(fileWith({ shortcuts: { profile: "gone" } }), snapshot());
+    if (!read.ok) throw new Error("expected a valid file");
+    await applySettingsPlan(read.plan, THEME);
+    expect(useKeymapProfileStore.getState().active).toBe("oleafly");
   });
 });

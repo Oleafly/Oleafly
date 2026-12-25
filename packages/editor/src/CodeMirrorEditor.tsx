@@ -17,6 +17,7 @@ import {
   dropCursor,
   logException,
   rectangularSelection,
+  type Command,
   type KeyBinding,
 } from "@codemirror/view";
 import {
@@ -93,7 +94,7 @@ import { tabOrderKeymap } from "./tab-order";
 import { backgroundFullParse, editorEndRoom, editorOverlayScrollbars } from "./scroll-surface";
 import { foldMarkerDOM, foldMarkerTheme } from "./fold-marker";
 import { gateCompletionSource, type CompletionSyntax } from "./completion-trigger";
-import { editorCommandKeymap, editorSearchKeymap, type EditorCommandId } from "./editor-commands";
+import { editorCommandKeymap, editorSearchKeymap } from "./editor-commands";
 import { registerHostActions, unregisterHostActions } from "./host-save";
 import "./vim-commands";
 import type { VisualPorts } from "./visual/types";
@@ -163,7 +164,8 @@ export interface EditorHost {
     mathPreview: boolean;
   };
   useLintRefreshDeps(): readonly unknown[];
-  useEditorKeymap(): Readonly<Partial<Record<EditorCommandId, string>>>;
+  useEditorKeymap(): Readonly<Partial<Record<string, string>>>;
+  editorCommands?: Readonly<Partial<Record<string, Command>>>;
   useVisualMode(): boolean;
   visualPorts?: VisualPorts;
   setMathPreview?(enabled: boolean): void;
@@ -208,6 +210,12 @@ function keymapModeExtension(mode: EditorKeymapMode, host: EditorHost): Extensio
   if (mode === "vim") return vimModeExtension();
   if (mode === "emacs") return host.emacs?.() ?? [];
   return [];
+}
+
+// A recorded key wins over every key an extension brings along. Only Vim, Emacs
+// and a running snippet see a key first.
+function recordedKeys(keys: ReturnType<EditorHost["useEditorKeymap"]>, host: EditorHost): Extension {
+  return Prec.high(keymap.of(editorCommandKeymap(keys, host.editorCommands)));
 }
 
 function indentExtensions(tabSize: number): Extension {
@@ -1066,6 +1074,7 @@ export function CodeMirrorEditor({
         lineBreakCompartment.of(initialSession ? boundLineBreaks : []),
         EditorView.clipboardInputFilter.of(lfText),
         vimCompartment.of(keymapModeExtension(keymapMode, host)),
+        editorKeymapCompartment.of(recordedKeys(editorKeys, host)),
         lineNumbers(),
         centerWithinEditor,
         focusOnPointerWithoutScroll,
@@ -1130,7 +1139,6 @@ export function CodeMirrorEditor({
         pasteOrder(),
         tabOrderKeymap(),
         keymap.of([...completionKeymap]),
-        editorKeymapCompartment.of(keymap.of(editorCommandKeymap(editorKeys))),
         keymap.of([
           ...(extraKeymap ?? []),
           indentWithTab,
@@ -1471,11 +1479,9 @@ export function CodeMirrorEditor({
     const compartment = editorKeymapCompartmentRef.current;
     if (!view || !compartment) return;
     view.dispatch({
-      effects: compartment.reconfigure(
-        keymap.of(editorCommandKeymap(editorKeysRef.current)),
-      ),
+      effects: compartment.reconfigure(recordedKeys(editorKeysRef.current, host)),
     });
-  }, [editorKeysSignature]);
+  }, [editorKeysSignature, host]);
 
   useEffect(() => {
     const view = viewRef.current;

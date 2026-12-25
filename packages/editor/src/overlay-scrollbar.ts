@@ -23,7 +23,7 @@ const THUMB_SIZE = 4;
 const THUMB_SIZE_ACTIVE = 6;
 const THUMB_INSET = 2;
 const MIN_THUMB = 24;
-const SCROLL_VISIBLE_MS = 600;
+const LINGER_MS = 600;
 const THUMB_COLOR = "color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-mix), transparent)";
 const THUMB_COLOR_ACTIVE = "color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent)";
 
@@ -124,6 +124,7 @@ interface Bar {
   metrics: AxisMetrics | null;
   drag: { pointerId: number; offset: number; pointer: number; current: number } | null;
   hovered: boolean;
+  shownUntil: number;
 }
 
 function createBar(axis: ScrollAxis, zIndex: number): Bar {
@@ -134,6 +135,7 @@ function createBar(axis: ScrollAxis, zIndex: number): Bar {
   ts.position = "absolute";
   ts.zIndex = String(zIndex);
   ts.opacity = "0";
+  ts.cursor = "default";
   ts.touchAction = "none";
   ts.userSelect = "none";
   ts.setProperty("-webkit-user-select", "none");
@@ -156,7 +158,7 @@ function createBar(axis: ScrollAxis, zIndex: number): Bar {
     s.height = `${THUMB_SIZE}px`;
   }
   track.appendChild(thumb);
-  return { axis, track, thumb, metrics: null, drag: null, hovered: false };
+  return { axis, track, thumb, metrics: null, drag: null, hovered: false, shownUntil: 0 };
 }
 
 function measureBars(bars: readonly Bar[], scroller: HTMLElement, box: Box): void {
@@ -174,6 +176,25 @@ function measureBars(bars: readonly Bar[], scroller: HTMLElement, box: Box): voi
   }
 }
 
+function isOver(bar: Bar, event: PointerEvent): boolean {
+  const rect = bar.track.getBoundingClientRect();
+  return (
+    event.clientX >= rect.left && event.clientX < rect.right && event.clientY >= rect.top && event.clientY < rect.bottom
+  );
+}
+
+function forwardWheel(event: WheelEvent, scroller: HTMLElement): void {
+  // Firefox reports pixels only when the deltas are read before deltaMode, which the copy reads.
+  const { deltaX, deltaY } = event;
+  event.stopPropagation();
+  const handled = !scroller.dispatchEvent(new WheelEvent(event.type, event));
+  if (event.ctrlKey && !handled) return;
+  event.preventDefault();
+  if (handled) return;
+  scroller.scrollLeft += deltaX;
+  scroller.scrollTop += deltaY;
+}
+
 export function attachOverlayScrollbar(options: OverlayScrollbarOptions): OverlayScrollbarHandle {
   const { scroller, host } = options;
   const axes = options.axes ?? ["y"];
@@ -181,7 +202,6 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
   for (const bar of bars) host.appendChild(bar.track);
   scroller.classList.add(NATIVE_SCROLLBAR_HIDDEN_CLASS);
 
-  let scrolledUntil = 0;
   let fadeTimer: ReturnType<typeof setTimeout> | null = null;
   let frame = 0;
   let destroyed = false;
@@ -209,7 +229,7 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
   const paintVisibility = () => {
     const now = Date.now();
     for (const bar of bars) {
-      const shown = bar.metrics !== null && bar.metrics.thumb > 0 && (bar.drag !== null || now < scrolledUntil);
+      const shown = bar.metrics !== null && bar.metrics.thumb > 0 && (active(bar) || now < bar.shownUntil);
       bar.track.style.opacity = shown ? "1" : "0";
       bar.track.style.pointerEvents = shown ? "auto" : "none";
     }
@@ -252,18 +272,30 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
     });
   };
 
-  const showWhileScrolling = () => {
-    scrolledUntil = Date.now() + SCROLL_VISIBLE_MS;
+  const linger = (shown: readonly Bar[]) => {
+    const until = Date.now() + LINGER_MS;
+    for (const bar of shown) bar.shownUntil = until;
     if (fadeTimer !== null) clearTimeout(fadeTimer);
     fadeTimer = setTimeout(() => {
       fadeTimer = null;
       paintVisibility();
-    }, SCROLL_VISIBLE_MS);
+    }, LINGER_MS);
   };
 
   const onScroll = () => {
-    showWhileScrolling();
+    linger(bars);
     schedule();
+  };
+
+  const hover = (over: (bar: Bar) => boolean) => {
+    for (const bar of bars) {
+      const hovered = over(bar);
+      if (hovered === bar.hovered) continue;
+      bar.hovered = hovered;
+      if (!hovered) linger([bar]);
+      paintThumb(bar);
+      paintVisibility();
+    }
   };
 
   const listeners: Array<() => void> = [];
@@ -278,6 +310,15 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
   };
 
   listen(scroller, "scroll", onScroll, { passive: true });
+  listen(
+    host,
+    "pointermove",
+    (event) => {
+      if (event.buttons === 0 && event.pointerType !== "touch") hover((bar) => isOver(bar, event));
+    },
+    { capture: true, passive: true },
+  );
+  listen(host, "pointerleave", () => hover(() => false));
 
   for (const bar of bars) {
     const pointerCoordinate = (event: PointerEvent) => (bar.axis === "y" ? event.clientY : event.clientX);
@@ -289,7 +330,7 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
       if (bar.drag?.pointerId !== event.pointerId) return;
       bar.drag = null;
       if (bar.track.hasPointerCapture(event.pointerId)) bar.track.releasePointerCapture(event.pointerId);
-      showWhileScrolling();
+      linger([bar]);
       measure();
     };
     listen(bar.track, "pointerdown", (event) => {
@@ -312,7 +353,6 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
     listen(bar.track, "pointermove", (event) => {
       const drag = bar.drag;
       const metrics = bar.metrics;
-      if (!drag) showWhileScrolling();
       if (drag?.pointerId !== event.pointerId || !metrics) return;
       event.preventDefault();
       const offset = dragOffset(metrics, drag, pointerCoordinate(event));
@@ -323,15 +363,7 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
     listen(bar.track, "pointerup", finish);
     listen(bar.track, "pointercancel", finish);
     listen(bar.track, "lostpointercapture", (event) => finish(event));
-    listen(bar.track, "pointerenter", () => {
-      bar.hovered = true;
-      paintThumb(bar);
-    });
-    listen(bar.track, "pointerleave", () => {
-      bar.hovered = false;
-      paintThumb(bar);
-      showWhileScrolling();
-    });
+    listen(bar.track, "wheel", (event) => forwardWheel(event, scroller), { passive: false });
   }
 
   const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);

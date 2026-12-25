@@ -846,6 +846,10 @@
         "description": "Ajustez la taille du texte des menus, panneaux et boutons.",
         "label": "Taille de police de l'application"
       },
+      "scrollbars": {
+        "description": "Garder les barres de défilement visibles au lieu de ne les afficher que pendant le défilement ou au passage du pointeur.",
+        "label": "Toujours afficher les barres de défilement"
+      },
       "zoom": {
         "description": "Agrandit ou réduit tout Oleafly, y compris l'éditeur et le PDF.",
         "label": "Zoom",
@@ -2874,6 +2878,18 @@
       "startDictation": {
         "label": "Démarrer la dictée",
         "description": "Démarrer la dictée dans le champ de message de l'assistant, en ouvrant l'assistant s'il est fermé. Avec Maintenir pour enregistrer activé, gardez les touches enfoncées pendant que vous parlez."
+      },
+      "compileOnly": {
+        "label": "Compiler sans afficher le PDF",
+        "description": "Compiler le projet actuel sans rien changer à la fenêtre."
+      },
+      "nextTab": {
+        "label": "Onglet suivant",
+        "description": "Passer au fichier ouvert suivant."
+      },
+      "previousTab": {
+        "label": "Onglet précédent",
+        "description": "Passer au fichier ouvert précédent."
       }
     },
     "application": {
@@ -3033,10 +3049,29 @@
         "selectNextOccurrence": "Sélectionner l'occurrence suivante",
         "titleCase": "Capitales initiales",
         "toggleComment": "Commenter ou décommenter",
-        "uppercase": "Majuscules"
+        "uppercase": "Majuscules",
+        "commentLine": "Commenter les lignes",
+        "uncommentLine": "Décommenter les lignes",
+        "deleteToLineEnd": "Supprimer jusqu'à la fin de la ligne",
+        "emphasis": "Mise en évidence",
+        "slanted": "Penché",
+        "typewriter": "Machine à écrire",
+        "smallCaps": "Petites capitales",
+        "sansSerif": "Sans empattement",
+        "displayFraction": "Fraction en style display",
+        "squareRoot": "Racine carrée",
+        "leftDelimiter": "Délimiteur gauche",
+        "rightDelimiter": "Délimiteur droit",
+        "listItem": "Élément de liste",
+        "lineBreak": "Saut de ligne"
       },
       "unbound": "Non défini",
-      "cleared": "{{action}} : désormais sans raccourci"
+      "cleared": "{{action}} : désormais sans raccourci",
+      "groups": {
+        "editing": "Édition",
+        "text": "Style du texte",
+        "structure": "Structure"
+      }
     },
     "quickCapture": {
       "label": "Capture rapide depuis n'importe où",
@@ -3060,6 +3095,70 @@
       "undo": "Annuler dans le terminal",
       "move": "Déplacer le curseur dans le terminal",
       "delete": "Supprimer du texte dans le terminal"
+    },
+    "conflicts": {
+      "useHere": "Utiliser ici",
+      "keep": "Garder {{action}}",
+      "shared": "{{shortcut}} est attribué à {{actions}}, mais une seule action peut l'utiliser."
+    },
+    "profiles": {
+      "label": "Profil",
+      "descriptions": {
+        "oleafly": "Les raccourcis propres à Oleafly. Ils suivent VS Code partout où les deux font la même chose.",
+        "texstudio": "Les raccourcis de TeXstudio pour chaque action commune aux deux éditeurs.",
+        "texmaker": "Les raccourcis de Texmaker pour chaque action commune aux deux éditeurs.",
+        "custom": "Votre propre profil, basé sur {{base}}."
+      },
+      "heading": "Profils",
+      "saved": "Profils enregistrés",
+      "edited": "Modifié",
+      "saveAs": "Enregistrer comme nouveau profil",
+      "rename": "Renommer",
+      "undoChanges": "Annuler mes modifications",
+      "import": "Importer",
+      "importFile": "Depuis un fichier",
+      "importVscode": "Depuis VS Code",
+      "export": "Exporter",
+      "delete": "Supprimer",
+      "saveTitle": "Enregistrer comme nouveau profil",
+      "renameTitle": "Renommer le profil",
+      "name": "Nom du profil",
+      "nameTaken": "Un profil nommé {{name}} existe déjà.",
+      "limit_one": "Vous pouvez garder {{count}} profil. Supprimez-en un d'abord.",
+      "limit_many": "Vous pouvez garder {{count}} de profils. Supprimez-en un d'abord.",
+      "limit_other": "Vous pouvez garder {{count}} profils. Supprimez-en un d'abord.",
+      "using": "Le profil {{name}} est maintenant utilisé",
+      "undoConfirm": "Rétablir tous les raccourcis de {{name}} ?",
+      "deleteConfirm": "Supprimer {{name}} ? Ses raccourcis seront perdus et vous reviendrez à {{base}}.",
+      "fileKind": "Profil de clavier",
+      "imported": "{{name}} est maintenant utilisé.",
+      "importedSome_one": "{{name}} est maintenant utilisé. {{count}} raccourci a été laissé de côté.",
+      "importedSome_many": "{{name}} est maintenant utilisé. {{count}} de raccourcis ont été laissés de côté.",
+      "importedSome_other": "{{name}} est maintenant utilisé. {{count}} raccourcis ont été laissés de côté.",
+      "exported": "{{file}} enregistré.",
+      "exportFailed": "Impossible d'enregistrer le profil.",
+      "unreadable": "{{file}} n'est ni un profil de clavier ni un fichier de raccourcis VS Code.",
+      "readFailed": "Impossible de lire le fichier."
+    },
+    "vscode": {
+      "title": "Importer depuis VS Code",
+      "description": "Transforme les raccourcis définis dans VS Code en un profil à part. Vos autres profils ne changent pas.",
+      "source": "Importer depuis",
+      "nothing": "Aucun de ces raccourcis ne correspond à une action d'Oleafly.",
+      "skipped_one": "{{count}} raccourci ne peut pas être importé",
+      "skipped_many": "{{count}} de raccourcis ne peuvent pas être importés",
+      "skipped_other": "{{count}} raccourcis ne peuvent pas être importés",
+      "reasons": {
+        "unknownCommand": "Oleafly n'a pas cette action",
+        "keySequence": "Demande deux combinaisons successives",
+        "unusableKey": "Cette touche n'est pas utilisable"
+      },
+      "untouchedTitle": "Aucun raccourci modifié dans {{name}}",
+      "untouched": "Le profil d'Oleafly suit déjà les raccourcis de VS Code, il n'y a donc rien à importer. Vous pouvez aussi choisir un fichier keybindings.json.",
+      "missingTitle": "VS Code n'est pas sur cet ordinateur",
+      "missing": "Vous pouvez choisir à la place un fichier keybindings.json venant d'un autre ordinateur.",
+      "chooseFile": "Choisir un fichier",
+      "submit": "Importer"
     }
   },
   "systemIntegration": {

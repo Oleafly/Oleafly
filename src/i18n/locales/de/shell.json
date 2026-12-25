@@ -492,6 +492,10 @@
       "settingsSection": "Einen Bereich der Einstellungen öffnen",
       "recentProject": "Ein zuletzt verwendetes Projekt öffnen",
       "library": "Zur Bibliothek wechseln"
+    },
+    "keymapProfile": {
+      "label": "Tastaturprofil wechseln",
+      "keywords": "tastatur tastenkürzel tasten profil belegung"
     }
   },
   "community": {
