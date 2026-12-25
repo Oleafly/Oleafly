@@ -491,6 +491,10 @@
       "settingsSection": "Mở một mục cài đặt",
       "recentProject": "Mở một dự án gần đây",
       "library": "Đi tới thư viện"
+    },
+    "keymapProfile": {
+      "label": "Đổi hồ sơ bàn phím",
+      "keywords": "bàn phím phím tắt phím hồ sơ"
     }
   },
   "community": {

@@ -2823,6 +2823,18 @@
       "startDictation": {
         "label": "Bắt đầu đọc chính tả",
         "description": "Bắt đầu đọc chính tả vào ô tin nhắn của trợ lý và mở trợ lý nếu đang đóng. Khi bật Giữ để ghi âm, hãy giữ các phím trong lúc nói."
+      },
+      "compileOnly": {
+        "label": "Biên dịch mà không hiện PDF",
+        "description": "Biên dịch dự án hiện tại và giữ nguyên cửa sổ."
+      },
+      "nextTab": {
+        "label": "Tab tiếp theo",
+        "description": "Chuyển sang tệp đang mở tiếp theo."
+      },
+      "previousTab": {
+        "label": "Tab trước",
+        "description": "Chuyển sang tệp đang mở trước đó."
       }
     },
     "application": {
@@ -2982,10 +2994,29 @@
         "selectNextOccurrence": "Chọn lần xuất hiện tiếp theo",
         "titleCase": "Viết hoa đầu từ",
         "toggleComment": "Bật/tắt chú thích",
-        "uppercase": "Chữ hoa"
+        "uppercase": "Chữ hoa",
+        "commentLine": "Chuyển dòng thành chú thích",
+        "uncommentLine": "Bỏ chú thích ở các dòng",
+        "deleteToLineEnd": "Xóa đến cuối dòng",
+        "emphasis": "Nhấn mạnh",
+        "slanted": "Chữ xiên",
+        "typewriter": "Chữ máy đánh chữ",
+        "smallCaps": "Chữ hoa nhỏ",
+        "sansSerif": "Không chân",
+        "displayFraction": "Phân số kiểu display",
+        "squareRoot": "Căn bậc hai",
+        "leftDelimiter": "Dấu phân cách trái",
+        "rightDelimiter": "Dấu phân cách phải",
+        "listItem": "Mục danh sách",
+        "lineBreak": "Ngắt dòng"
       },
       "unbound": "Chưa đặt",
-      "cleared": "{{action}} hiện không có phím"
+      "cleared": "{{action}} hiện không có phím",
+      "groups": {
+        "editing": "Chỉnh sửa",
+        "text": "Kiểu chữ",
+        "structure": "Cấu trúc"
+      }
     },
     "quickCapture": {
       "label": "Ghi nhanh từ mọi nơi",
@@ -3009,6 +3040,64 @@
       "undo": "Hoàn tác trong terminal",
       "move": "Di chuyển con trỏ trong terminal",
       "delete": "Xoá văn bản trong terminal"
+    },
+    "conflicts": {
+      "useHere": "Dùng ở đây",
+      "keep": "Giữ {{action}}",
+      "shared": "{{shortcut}} được đặt cho {{actions}}, nhưng chỉ một thao tác dùng được phím này."
+    },
+    "profiles": {
+      "label": "Hồ sơ",
+      "descriptions": {
+        "oleafly": "Bộ phím riêng của Oleafly. Chúng theo VS Code ở mọi chỗ cả hai làm cùng một việc.",
+        "texstudio": "Bộ phím của TeXstudio cho mọi thao tác mà cả hai trình soạn thảo đều có.",
+        "texmaker": "Bộ phím của Texmaker cho mọi thao tác mà cả hai trình soạn thảo đều có.",
+        "custom": "Hồ sơ của riêng bạn, dựa trên {{base}}."
+      },
+      "heading": "Hồ sơ",
+      "saved": "Hồ sơ đã lưu",
+      "edited": "Đã sửa",
+      "saveAs": "Lưu thành hồ sơ mới",
+      "rename": "Đổi tên",
+      "undoChanges": "Hoàn tác thay đổi của tôi",
+      "import": "Nhập",
+      "importFile": "Từ tệp",
+      "importVscode": "Từ VS Code",
+      "export": "Xuất",
+      "delete": "Xóa",
+      "saveTitle": "Lưu thành hồ sơ mới",
+      "renameTitle": "Đổi tên hồ sơ",
+      "name": "Tên hồ sơ",
+      "nameTaken": "Đã có hồ sơ tên {{name}}.",
+      "limit_other": "Bạn có thể giữ {{count}} hồ sơ. Hãy xóa bớt một hồ sơ trước.",
+      "using": "Đang dùng hồ sơ {{name}}",
+      "undoConfirm": "Đưa mọi phím tắt về bộ phím riêng của {{name}}?",
+      "deleteConfirm": "Xóa {{name}}? Các phím của hồ sơ này sẽ mất và bạn quay về {{base}}.",
+      "fileKind": "Hồ sơ bàn phím",
+      "imported": "Đang dùng {{name}}.",
+      "importedSome_other": "Đang dùng {{name}}. Đã bỏ qua {{count}} phím tắt.",
+      "exported": "Đã lưu {{file}}.",
+      "exportFailed": "Không lưu được hồ sơ.",
+      "unreadable": "{{file}} không phải hồ sơ bàn phím hay tệp phím tắt của VS Code.",
+      "readFailed": "Không đọc được tệp."
+    },
+    "vscode": {
+      "title": "Nhập từ VS Code",
+      "description": "Biến các phím tắt bạn đặt trong VS Code thành một hồ sơ riêng. Các hồ sơ khác của bạn vẫn giữ nguyên.",
+      "source": "Nhập từ",
+      "nothing": "Không phím tắt nào ở đây dành cho việc Oleafly làm được.",
+      "skipped_other": "Không thể nhập {{count}} phím tắt",
+      "reasons": {
+        "unknownCommand": "Oleafly không có thao tác này",
+        "keySequence": "Cần hai lần nhấn phím liên tiếp",
+        "unusableKey": "Không dùng được phím này"
+      },
+      "untouchedTitle": "Không có phím tắt nào được sửa trong {{name}}",
+      "untouched": "Hồ sơ riêng của Oleafly đã theo bộ phím của VS Code nên không có gì để chuyển sang. Bạn cũng có thể chọn một tệp keybindings.json.",
+      "missingTitle": "Máy tính này không có VS Code",
+      "missing": "Bạn có thể chọn tệp keybindings.json từ máy tính khác.",
+      "chooseFile": "Chọn tệp",
+      "submit": "Nhập"
     }
   },
   "systemIntegration": {

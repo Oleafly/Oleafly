@@ -136,6 +136,7 @@ export function nativeAccelerator(
 
 function nativeAcceleratorFor(id: ShortcutId): string {
   const bindings = useShortcutStore.getState().bindings;
+  if (!bindings[id].key) return "";
   const fallback = SHORTCUT_DEFINITIONS.find((definition) => definition.id === id)?.defaultBinding;
   return (
     nativeAccelerator(bindings[id]) ??

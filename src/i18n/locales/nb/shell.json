@@ -492,6 +492,10 @@
       "settingsSection": "Åpne en innstillingsseksjon",
       "recentProject": "Åpne et nylig prosjekt",
       "library": "Gå til biblioteket"
+    },
+    "keymapProfile": {
+      "label": "Bytt tastaturprofil",
+      "keywords": "tastatur hurtigtaster taster profil"
     }
   },
   "community": {

@@ -2871,6 +2871,18 @@
       "startDictation": {
         "label": "Iniciar dictado",
         "description": "Empieza a dictar en el cuadro de mensaje del asistente y abre el asistente si está cerrado. Con Mantener para grabar activado, mantén pulsadas las teclas mientras hablas."
+      },
+      "compileOnly": {
+        "label": "Compilar sin mostrar el PDF",
+        "description": "Compila el proyecto actual y deja la ventana como está."
+      },
+      "nextTab": {
+        "label": "Pestaña siguiente",
+        "description": "Cambia al siguiente archivo abierto."
+      },
+      "previousTab": {
+        "label": "Pestaña anterior",
+        "description": "Cambia al archivo abierto anterior."
       }
     },
     "application": {
@@ -3030,10 +3042,29 @@
         "selectNextOccurrence": "Seleccionar la coincidencia siguiente",
         "titleCase": "Mayúscula inicial",
         "toggleComment": "Comentar o descomentar",
-        "uppercase": "Mayúsculas"
+        "uppercase": "Mayúsculas",
+        "commentLine": "Comentar líneas",
+        "uncommentLine": "Descomentar líneas",
+        "deleteToLineEnd": "Eliminar hasta el final de la línea",
+        "emphasis": "Énfasis",
+        "slanted": "Inclinada",
+        "typewriter": "Máquina de escribir",
+        "smallCaps": "Versalitas",
+        "sansSerif": "Sin serifa",
+        "displayFraction": "Fracción en estilo display",
+        "squareRoot": "Raíz cuadrada",
+        "leftDelimiter": "Delimitador izquierdo",
+        "rightDelimiter": "Delimitador derecho",
+        "listItem": "Elemento de lista",
+        "lineBreak": "Salto de línea"
       },
       "unbound": "Sin asignar",
-      "cleared": "{{action}}: ahora sin asignar"
+      "cleared": "{{action}}: ahora sin asignar",
+      "groups": {
+        "editing": "Edición",
+        "text": "Estilo del texto",
+        "structure": "Estructura"
+      }
     },
     "quickCapture": {
       "label": "Captura rápida desde cualquier aplicación",
@@ -3057,6 +3088,70 @@
       "undo": "Deshacer en el terminal",
       "move": "Mover el cursor en el terminal",
       "delete": "Borrar texto en el terminal"
+    },
+    "conflicts": {
+      "useHere": "Usarlo aquí",
+      "keep": "Mantener {{action}}",
+      "shared": "{{shortcut}} está asignado a {{actions}}, y solo una acción puede usarlo."
+    },
+    "profiles": {
+      "label": "Perfil",
+      "descriptions": {
+        "oleafly": "Los atajos propios de Oleafly. Siguen a VS Code siempre que ambos hacen lo mismo.",
+        "texstudio": "Los atajos de TeXstudio para cada acción que tienen ambos editores.",
+        "texmaker": "Los atajos de Texmaker para cada acción que tienen ambos editores.",
+        "custom": "Tu propio perfil, basado en {{base}}."
+      },
+      "heading": "Perfiles",
+      "saved": "Perfiles guardados",
+      "edited": "Modificado",
+      "saveAs": "Guardar como perfil nuevo",
+      "rename": "Cambiar nombre",
+      "undoChanges": "Deshacer mis cambios",
+      "import": "Importar",
+      "importFile": "Desde un archivo",
+      "importVscode": "Desde VS Code",
+      "export": "Exportar",
+      "delete": "Eliminar",
+      "saveTitle": "Guardar como perfil nuevo",
+      "renameTitle": "Cambiar el nombre del perfil",
+      "name": "Nombre del perfil",
+      "nameTaken": "Ya hay un perfil llamado {{name}}.",
+      "limit_one": "Puedes guardar {{count}} perfil. Elimina uno primero.",
+      "limit_many": "Puedes guardar {{count}} de perfiles. Elimina uno primero.",
+      "limit_other": "Puedes guardar {{count}} perfiles. Elimina uno primero.",
+      "using": "Ahora se usa el perfil {{name}}",
+      "undoConfirm": "¿Devolver todos los atajos a los de {{name}}?",
+      "deleteConfirm": "¿Eliminar {{name}}? Sus atajos se pierden y vuelves a {{base}}.",
+      "fileKind": "Perfil de teclado",
+      "imported": "Ahora se usa {{name}}.",
+      "importedSome_one": "Ahora se usa {{name}}. Se dejó fuera {{count}} atajo.",
+      "importedSome_many": "Ahora se usa {{name}}. Se dejaron fuera {{count}} de atajos.",
+      "importedSome_other": "Ahora se usa {{name}}. Se dejaron fuera {{count}} atajos.",
+      "exported": "Se guardó {{file}}.",
+      "exportFailed": "No se pudo guardar el perfil.",
+      "unreadable": "{{file}} no es un perfil de teclado ni un archivo de atajos de VS Code.",
+      "readFailed": "No se pudo leer el archivo."
+    },
+    "vscode": {
+      "title": "Importar desde VS Code",
+      "description": "Convierte los atajos que definiste en VS Code en un perfil propio. Tus otros perfiles se quedan como están.",
+      "source": "Importar desde",
+      "nothing": "Ninguno de estos atajos corresponde a algo que haga Oleafly.",
+      "skipped_one": "{{count}} atajo no se puede importar",
+      "skipped_many": "{{count}} de atajos no se pueden importar",
+      "skipped_other": "{{count}} atajos no se pueden importar",
+      "reasons": {
+        "unknownCommand": "Oleafly no tiene esta acción",
+        "keySequence": "Necesita dos pulsaciones seguidas",
+        "unusableKey": "Esta tecla no se puede usar"
+      },
+      "untouchedTitle": "No hay atajos modificados en {{name}}",
+      "untouched": "El perfil de Oleafly ya sigue los atajos de VS Code, así que no hay nada que traer. También puedes elegir un archivo keybindings.json.",
+      "missingTitle": "VS Code no está en este equipo",
+      "missing": "En su lugar, puedes elegir un archivo keybindings.json de otro equipo.",
+      "chooseFile": "Elegir un archivo",
+      "submit": "Importar"
     }
   },
   "systemIntegration": {

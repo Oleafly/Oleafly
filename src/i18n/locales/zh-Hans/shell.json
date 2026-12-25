@@ -491,6 +491,10 @@
       "settingsSection": "打开设置分区",
       "recentProject": "打开最近的项目",
       "library": "转到项目库"
+    },
+    "keymapProfile": {
+      "label": "更改键盘配置",
+      "keywords": "键盘 快捷键 按键 配置"
     }
   },
   "community": {

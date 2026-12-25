@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Search, Wrench, X } from "lucide-react";
+import { keyActionLabel } from "@/components/settings/shortcuts/key-labels";
 import { Button } from "@/components/ui/button";
 import { Input, SEARCH_INPUT } from "@/components/ui/input";
 import { KbdShortcut } from "@/components/ui/kbd";
@@ -16,21 +17,24 @@ import {
   type BuiltInKeyId,
   type BuiltInKeyLanguage,
   builtInKeyLabelId,
-  builtInKeys,
 } from "@/lib/built-in-keys";
 import { sourceLanguageForPath } from "@/lib/document-engine";
+import {
+  BUILT_INS_WITH_AN_ACTION,
+  editorActionKeysIn,
+  takenEditorKeys,
+  untakenBuiltInKeys,
+} from "@/lib/editor-action-keys";
 import { keyText } from "@/lib/keyboard";
 import {
   EDITOR_KEY_DEFINITIONS,
   type EditorKeyBindings,
-  sameEditorKey,
   useEditorKeymapStore,
 } from "@/store/editor-keymap";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import {
   bindingKey,
-  type ShortcutBinding,
   shortcutDefinitionsInEffect,
   type ShortcutId,
   useShortcutStore,
@@ -71,6 +75,7 @@ const CATEGORY_ORDER: readonly ReferenceCategory[] = [
 
 const APP_CATEGORY: Readonly<Record<ShortcutId, ReferenceCategory>> = {
   recompile: "compile",
+  compileOnly: "compile",
   forwardSync: "compile",
   commandPalette: "navigation",
   searchDocuments: "navigation",
@@ -100,6 +105,8 @@ const APP_CATEGORY: Readonly<Record<ShortcutId, ReferenceCategory>> = {
   copyPath: "files",
   copyRelativePath: "files",
   revealInFileManager: "files",
+  nextTab: "navigation",
+  previousTab: "navigation",
   focusNextPart: "navigation",
   focusPreviousPart: "navigation",
   openSettings: "settings",
@@ -138,30 +145,36 @@ function builtInCategory(category: BuiltInKeyCategory, languages?: readonly Buil
   return languages[0];
 }
 
-function editorKeyRows(keys: Readonly<EditorKeyBindings>): ReferenceRow[] {
-  return EDITOR_KEY_DEFINITIONS.flatMap(({ id }) =>
-    keys[id]
-      ? [{ id: `editor-key-${id}`, category: "editor" as const, label: i18n.t(($) => $.settings.shortcuts.editorKeys.labels[id]), keys: [keys[id]] }]
-      : [],
-  );
-}
+type InLanguage = (languages: readonly BuiltInKeyLanguage[] | undefined) => boolean;
 
-function shadowedBy(key: string, keys: Readonly<EditorKeyBindings>, recompile: ShortcutBinding): boolean {
-  return sameEditorKey(bindingKey(recompile), key) || Object.values(keys).some((bound) => sameEditorKey(bound, key));
-}
-
-function builtInRows(
+function editorKeyRows(
   keys: Readonly<EditorKeyBindings>,
-  recompile: ShortcutBinding,
-  notes: boolean,
-  language: BuiltInKeyLanguage | null,
-  anyLanguage: boolean,
+  taken: ReadonlySet<string>,
+  inLanguage: InLanguage,
 ): ReferenceRow[] {
+  return EDITOR_KEY_DEFINITIONS.flatMap(({ id, builtIn }) => {
+    const fixed: { category: BuiltInKeyCategory; languages?: readonly BuiltInKeyLanguage[] } | null = builtIn
+      ? BUILT_IN_KEYS[builtIn]
+      : null;
+    const shown = editorActionKeysIn(id, keys, taken);
+    if (shown.length === 0 || !inLanguage(fixed?.languages)) return [];
+    return [
+      {
+        id: `editor-key-${id}`,
+        category: fixed ? builtInCategory(fixed.category, fixed.languages) : ("editor" as const),
+        label: keyActionLabel({ kind: "editor", id }),
+        keys: shown,
+      },
+    ];
+  });
+}
+
+function builtInRows(taken: ReadonlySet<string>, notes: boolean, inLanguage: InLanguage): ReferenceRow[] {
   return BUILT_IN_KEY_IDS.flatMap((id: BuiltInKeyId) => {
     const definition: { category: BuiltInKeyCategory; languages?: readonly BuiltInKeyLanguage[] } = BUILT_IN_KEYS[id];
-    if (definition.category === "notes" && !notes) return [];
-    if (definition.languages && !anyLanguage && (language === null || !definition.languages.includes(language))) return [];
-    const usable = builtInKeys(id).filter((key) => !shadowedBy(key, keys, recompile));
+    if (BUILT_INS_WITH_AN_ACTION.has(id) || (definition.category === "notes" && !notes)) return [];
+    if (!inLanguage(definition.languages)) return [];
+    const usable = untakenBuiltInKeys(id, taken);
     if (usable.length === 0) return [];
     const labelId = builtInKeyLabelId(id);
     return [
@@ -208,6 +221,9 @@ export function HotkeysModal() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: t rebuilds the labels when the interface language changes.
   const rows = useMemo(() => {
     const language = sourceLanguageForPath(activePath);
+    const inLanguage: InLanguage = (languages) =>
+      !languages || activePath === null || (language !== null && languages.includes(language));
+    const taken = takenEditorKeys(editorKeys, [bindings.recompile, bindings.compileOnly]);
     const app = shortcutDefinitionsInEffect(notes).flatMap(({ id }) =>
       bindings[id].key
         ? [
@@ -222,8 +238,8 @@ export function HotkeysModal() {
     );
     return [
       ...app,
-      ...editorKeyRows(editorKeys),
-      ...builtInRows(editorKeys, bindings.recompile, notes, language, activePath === null),
+      ...editorKeyRows(editorKeys, taken, inLanguage),
+      ...builtInRows(taken, notes, inLanguage),
     ];
   }, [activePath, bindings, editorKeys, notes, t]);
 

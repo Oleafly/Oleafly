@@ -492,6 +492,10 @@
       "settingsSection": "Öppna ett avsnitt i inställningarna",
       "recentProject": "Öppna ett av de senaste projekten",
       "library": "Gå till biblioteket"
+    },
+    "keymapProfile": {
+      "label": "Byt tangentbordsprofil",
+      "keywords": "tangentbord kortkommandon tangenter profil"
     }
   },
   "community": {

@@ -2847,6 +2847,18 @@
       "startDictation": {
         "label": "Starta diktering",
         "description": "Börja diktera i assistentens meddelanderuta och öppna assistenten om den är stängd. När Håll ned för att spela in är på håller du ned tangenterna medan du pratar."
+      },
+      "compileOnly": {
+        "label": "Kompilera utan att visa PDF:en",
+        "description": "Kompilera det aktuella projektet och låt fönstret vara som det är."
+      },
+      "nextTab": {
+        "label": "Nästa flik",
+        "description": "Byt till nästa öppna fil."
+      },
+      "previousTab": {
+        "label": "Föregående flik",
+        "description": "Byt till föregående öppna fil."
       }
     },
     "application": {
@@ -3006,10 +3018,29 @@
         "selectNextOccurrence": "Markera nästa förekomst",
         "titleCase": "Inledande versaler",
         "toggleComment": "Kommentera eller avkommentera",
-        "uppercase": "Versaler"
+        "uppercase": "Versaler",
+        "commentLine": "Kommentera bort rader",
+        "uncommentLine": "Ta bort kommentar från rader",
+        "deleteToLineEnd": "Ta bort till slutet av raden",
+        "emphasis": "Betoning",
+        "slanted": "Lutande",
+        "typewriter": "Skrivmaskin",
+        "smallCaps": "Kapitäler",
+        "sansSerif": "Sanserif",
+        "displayFraction": "Bråk i displaystil",
+        "squareRoot": "Kvadratrot",
+        "leftDelimiter": "Vänster avgränsare",
+        "rightDelimiter": "Höger avgränsare",
+        "listItem": "Listpunkt",
+        "lineBreak": "Radbrytning"
       },
       "unbound": "Inte angiven",
-      "cleared": "{{action}}: nu utan tangentbindning"
+      "cleared": "{{action}}: nu utan tangentbindning",
+      "groups": {
+        "editing": "Redigering",
+        "text": "Textstil",
+        "structure": "Struktur"
+      }
     },
     "quickCapture": {
       "label": "Snabbanteckning var du än är",
@@ -3033,6 +3064,67 @@
       "undo": "Ångra i terminalen",
       "move": "Flytta markören i terminalen",
       "delete": "Ta bort text i terminalen"
+    },
+    "conflicts": {
+      "useHere": "Använd här",
+      "keep": "Behåll {{action}}",
+      "shared": "{{shortcut}} är satt för {{actions}}, men bara en åtgärd kan använda den."
+    },
+    "profiles": {
+      "label": "Profil",
+      "descriptions": {
+        "oleafly": "Oleaflys egna tangenter. De följer VS Code där båda gör samma sak.",
+        "texstudio": "TeXstudios tangenter för varje åtgärd som båda redigerarna har.",
+        "texmaker": "Texmakers tangenter för varje åtgärd som båda redigerarna har.",
+        "custom": "Din egen profil, baserad på {{base}}."
+      },
+      "heading": "Profiler",
+      "saved": "Sparade profiler",
+      "edited": "Ändrad",
+      "saveAs": "Spara som ny profil",
+      "rename": "Byt namn",
+      "undoChanges": "Ångra mina ändringar",
+      "import": "Importera",
+      "importFile": "Från en fil",
+      "importVscode": "Från VS Code",
+      "export": "Exportera",
+      "delete": "Ta bort",
+      "saveTitle": "Spara som ny profil",
+      "renameTitle": "Byt namn på profilen",
+      "name": "Profilnamn",
+      "nameTaken": "Det finns redan en profil som heter {{name}}.",
+      "limit_one": "Du kan ha {{count}} profil. Ta bort en först.",
+      "limit_other": "Du kan ha {{count}} profiler. Ta bort en först.",
+      "using": "Profilen {{name}} används nu",
+      "undoConfirm": "Återställa alla kortkommandon till dem från {{name}}?",
+      "deleteConfirm": "Ta bort {{name}}? Tangenterna försvinner och du går tillbaka till {{base}}.",
+      "fileKind": "Tangentbordsprofil",
+      "imported": "{{name}} används nu.",
+      "importedSome_one": "{{name}} används nu. {{count}} kortkommando utelämnades.",
+      "importedSome_other": "{{name}} används nu. {{count}} kortkommandon utelämnades.",
+      "exported": "{{file}} sparades.",
+      "exportFailed": "Det gick inte att spara profilen.",
+      "unreadable": "{{file}} är varken en tangentbordsprofil eller en kortkommandofil från VS Code.",
+      "readFailed": "Det gick inte att läsa filen."
+    },
+    "vscode": {
+      "title": "Importera från VS Code",
+      "description": "Gör kortkommandona du har valt i VS Code till en egen profil. Dina andra profiler förblir som de är.",
+      "source": "Importera från",
+      "nothing": "Inget av de här kortkommandona är för något som Oleafly gör.",
+      "skipped_one": "{{count}} kortkommando kan inte importeras",
+      "skipped_other": "{{count}} kortkommandon kan inte importeras",
+      "reasons": {
+        "unknownCommand": "Oleafly har inte den här åtgärden",
+        "keySequence": "Kräver två tangenttryckningar i följd",
+        "unusableKey": "Den här tangenten kan inte användas"
+      },
+      "untouchedTitle": "Inga ändrade kortkommandon i {{name}}",
+      "untouched": "Oleaflys egen profil följer redan VS Codes tangenter, så det finns inget att föra över. Du kan också välja en keybindings.json-fil.",
+      "missingTitle": "VS Code finns inte på den här datorn",
+      "missing": "Du kan i stället välja en keybindings.json-fil från en annan dator.",
+      "chooseFile": "Välj en fil",
+      "submit": "Importera"
     }
   },
   "systemIntegration": {

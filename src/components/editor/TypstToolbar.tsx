@@ -78,6 +78,7 @@ import {
 import { imageToTypst } from "@/features/image-to-latex";
 import { useToolsImageReady } from "@/hooks/use-tools-image-ready";
 import { builtInKey } from "@/lib/built-in-keys";
+import { useEditorActionKey } from "@/lib/editor-action-keys";
 import { useShortcutKey } from "@/store/shortcuts";
 import { TypstPackagesButton } from "@/components/packages/packages-popover";
 import { goToSyncTex } from "@/features/synctex";
@@ -124,6 +125,7 @@ export function TypstToolbar({
   const imageInputRef = useRef<HTMLInputElement>(null);
   const fastMath = useFastMath("typst");
   const forwardSyncKey = useShortcutKey("forwardSync");
+  const actionKey = useEditorActionKey();
 
   const controls = useMemo<ToolbarControl[]>(() => {
     const list: ToolbarControl[] = [
@@ -133,7 +135,7 @@ export function TypstToolbar({
       dividerControl("divider-1"),
       btnControl("bold", Bold, t(($) => $.editor.toolbar.bold), insertTypstBold, { keys: builtInKey("bold") }),
       btnControl("italic", Italic, t(($) => $.editor.toolbar.italic), insertTypstItalic, { keys: builtInKey("italic") }),
-      btnControl("underline", Underline, t(($) => $.editor.toolbar.underline), insertTypstUnderline),
+      btnControl("underline", Underline, t(($) => $.editor.toolbar.underline), insertTypstUnderline, { keys: actionKey("underline") }),
       btnControl(
         "strikethrough",
         Strikethrough,
@@ -141,7 +143,7 @@ export function TypstToolbar({
         insertTypstStrikethrough,
       ),
       dividerControl("divider-2"),
-      btnControl("code", Code, t(($) => $.editor.toolbar.inlineCode), insertTypstRawInline),
+      btnControl("code", Code, t(($) => $.editor.toolbar.inlineCode), insertTypstRawInline, { keys: actionKey("typewriter") }),
       btnControl("link", LinkIcon, t(($) => $.editor.toolbar.insertLink), insertTypstLink),
       toolbarPicker("cite", ICON_BUTTON_WIDTH, (menu) => <ProjectCitationPicker variant={menu ? "menu" : "bar"} />),
       toolbarPicker("reference", ICON_BUTTON_WIDTH, (menu) => <TypstLabelPicker variant={menu ? "menu" : "bar"} />),
@@ -183,13 +185,14 @@ export function TypstToolbar({
     list.push(
       dividerControl("divider-4"),
       dropdownControl("list", (variant) => <TypstListDropdown variant={variant} />),
-      btnControl("math", Sigma, t(($) => $.editor.toolbar.math), insertTypstMath),
-      btnControl("display-math", SquareSigma, t(($) => $.editor.toolbar.displayMath), insertTypstDisplayMath),
+      btnControl("math", Sigma, t(($) => $.editor.toolbar.math), insertTypstMath, { keys: actionKey("inlineMath") }),
+      btnControl("display-math", SquareSigma, t(($) => $.editor.toolbar.displayMath), insertTypstDisplayMath, { keys: actionKey("displayMath") }),
       btnControl(
         "numbered-equation",
         Hash,
         t(($) => $.editor.toolbar.numberedEquation),
         () => void insertTypstNumberedEquation(),
+        { keys: actionKey("equation") },
       ),
       btnControl("aligned-equations", Rows3, t(($) => $.editor.toolbar.alignedEquations), insertTypstAlignedMath),
       btnControl(
@@ -197,7 +200,7 @@ export function TypstToolbar({
         Divide,
         t(($) => $.editor.toolbar.fraction),
         insertTypstFraction,
-        { tooltip: t(($) => $.editor.toolbar.insertFraction) },
+        { tooltip: t(($) => $.editor.toolbar.insertFraction), keys: actionKey("fraction") },
       ),
       btnControl("fast-math", Zap, t(($) => $.editor.toolbar.fastMath), () => void toggleFastMath("typst"), {
         active: fastMath,
@@ -208,7 +211,7 @@ export function TypstToolbar({
       dropdownControl("code-intel", (variant) => <CodeIntelDropdown variant={variant} />),
     );
     return list;
-  }, [t, visionReady, fastMath]);
+  }, [t, visionReady, fastMath, actionKey]);
 
   const history = useEditorHistory();
 

@@ -492,6 +492,10 @@
       "settingsSection": "Bir ayar bölümünü aç",
       "recentProject": "Son projelerden birini aç",
       "library": "Kitaplığa git"
+    },
+    "keymapProfile": {
+      "label": "Klavye profilini değiştir",
+      "keywords": "klavye kısayollar tuşlar profil"
     }
   },
   "community": {

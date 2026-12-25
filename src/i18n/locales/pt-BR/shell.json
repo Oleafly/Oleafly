@@ -493,6 +493,10 @@
       "settingsSection": "Abrir uma seção das configurações",
       "recentProject": "Abrir um projeto recente",
       "library": "Ir para a biblioteca"
+    },
+    "keymapProfile": {
+      "label": "Mudar o perfil de teclado",
+      "keywords": "teclado atalhos teclas perfil"
     }
   },
   "community": {

@@ -2847,6 +2847,18 @@
       "startDictation": {
         "label": "Dicteren starten",
         "description": "Begin met dicteren in het berichtvak van de assistent en open de assistent als die dicht is. Met Ingedrukt houden om op te nemen aan houd je de toetsen ingedrukt terwijl je spreekt."
+      },
+      "compileOnly": {
+        "label": "Compileren zonder de PDF te tonen",
+        "description": "Compileer het huidige project en laat het venster zoals het is."
+      },
+      "nextTab": {
+        "label": "Volgend tabblad",
+        "description": "Naar het volgende geopende bestand gaan."
+      },
+      "previousTab": {
+        "label": "Vorig tabblad",
+        "description": "Naar het vorige geopende bestand gaan."
       }
     },
     "application": {
@@ -3006,10 +3018,29 @@
         "selectNextOccurrence": "Volgende voorkomen selecteren",
         "titleCase": "Beginhoofdletters",
         "toggleComment": "Commentaar aan- of uitzetten",
-        "uppercase": "Hoofdletters"
+        "uppercase": "Hoofdletters",
+        "commentLine": "Regels uitcommentariëren",
+        "uncommentLine": "Commentaar van regels verwijderen",
+        "deleteToLineEnd": "Tot het einde van de regel verwijderen",
+        "emphasis": "Nadruk",
+        "slanted": "Schuin",
+        "typewriter": "Typemachine",
+        "smallCaps": "Kleinkapitalen",
+        "sansSerif": "Schreefloos",
+        "displayFraction": "Breuk in displaystijl",
+        "squareRoot": "Vierkantswortel",
+        "leftDelimiter": "Linkerscheidingsteken",
+        "rightDelimiter": "Rechterscheidingsteken",
+        "listItem": "Lijstitem",
+        "lineBreak": "Regeleinde"
       },
       "unbound": "Niet ingesteld",
-      "cleared": "{{action}}: nu zonder toets"
+      "cleared": "{{action}}: nu zonder toets",
+      "groups": {
+        "editing": "Bewerken",
+        "text": "Tekststijl",
+        "structure": "Structuur"
+      }
     },
     "quickCapture": {
       "label": "Snel noteren vanuit elke app",
@@ -3033,6 +3064,67 @@
       "undo": "Ongedaan maken in terminal",
       "move": "Cursor verplaatsen in terminal",
       "delete": "Tekst verwijderen in terminal"
+    },
+    "conflicts": {
+      "useHere": "Hier gebruiken",
+      "keep": "{{action}} behouden",
+      "shared": "{{shortcut}} is ingesteld voor {{actions}}, en maar één actie kan de toets gebruiken."
+    },
+    "profiles": {
+      "label": "Profiel",
+      "descriptions": {
+        "oleafly": "De eigen toetsen van Oleafly. Ze volgen VS Code waar beide hetzelfde doen.",
+        "texstudio": "De toetsen van TeXstudio voor elke actie die beide editors hebben.",
+        "texmaker": "De toetsen van Texmaker voor elke actie die beide editors hebben.",
+        "custom": "Je eigen profiel, gebaseerd op {{base}}."
+      },
+      "heading": "Profielen",
+      "saved": "Opgeslagen profielen",
+      "edited": "Aangepast",
+      "saveAs": "Opslaan als nieuw profiel",
+      "rename": "Naam wijzigen",
+      "undoChanges": "Mijn wijzigingen ongedaan maken",
+      "import": "Importeren",
+      "importFile": "Uit een bestand",
+      "importVscode": "Uit VS Code",
+      "export": "Exporteren",
+      "delete": "Verwijderen",
+      "saveTitle": "Opslaan als nieuw profiel",
+      "renameTitle": "Naam van profiel wijzigen",
+      "name": "Profielnaam",
+      "nameTaken": "Er is al een profiel met de naam {{name}}.",
+      "limit_one": "Je kunt {{count}} profiel bewaren. Verwijder er eerst een.",
+      "limit_other": "Je kunt {{count}} profielen bewaren. Verwijder er eerst een.",
+      "using": "Het profiel {{name}} is nu in gebruik",
+      "undoConfirm": "Alle sneltoetsen terugzetten naar die van {{name}}?",
+      "deleteConfirm": "{{name}} verwijderen? De toetsen gaan verloren en je gaat terug naar {{base}}.",
+      "fileKind": "Toetsenbordprofiel",
+      "imported": "{{name}} is nu in gebruik.",
+      "importedSome_one": "{{name}} is nu in gebruik. {{count}} sneltoets is weggelaten.",
+      "importedSome_other": "{{name}} is nu in gebruik. {{count}} sneltoetsen zijn weggelaten.",
+      "exported": "{{file}} opgeslagen.",
+      "exportFailed": "Het profiel kon niet worden opgeslagen.",
+      "unreadable": "{{file}} is geen toetsenbordprofiel en geen sneltoetsenbestand van VS Code.",
+      "readFailed": "Het bestand kon niet worden gelezen."
+    },
+    "vscode": {
+      "title": "Importeren uit VS Code",
+      "description": "Maakt van de sneltoetsen die je in VS Code hebt ingesteld een eigen profiel. Je andere profielen blijven zoals ze zijn.",
+      "source": "Importeren uit",
+      "nothing": "Geen van deze sneltoetsen is voor iets wat Oleafly doet.",
+      "skipped_one": "{{count}} sneltoets kan niet worden geïmporteerd",
+      "skipped_other": "{{count}} sneltoetsen kunnen niet worden geïmporteerd",
+      "reasons": {
+        "unknownCommand": "Oleafly heeft dit niet",
+        "keySequence": "Vraagt twee toetscombinaties na elkaar",
+        "unusableKey": "Deze toets kan niet worden gebruikt"
+      },
+      "untouchedTitle": "Geen gewijzigde sneltoetsen in {{name}}",
+      "untouched": "Het eigen profiel van Oleafly volgt al de toetsen van VS Code, dus er is niets over te nemen. Je kunt ook een keybindings.json-bestand kiezen.",
+      "missingTitle": "VS Code staat niet op deze computer",
+      "missing": "Je kunt in plaats daarvan een keybindings.json-bestand van een andere computer kiezen.",
+      "chooseFile": "Bestand kiezen",
+      "submit": "Importeren"
     }
   },
   "systemIntegration": {

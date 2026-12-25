@@ -12,10 +12,12 @@ import { useCompileStore } from "@/store/compile";
 import { useCompileRootStore } from "@/store/compile-root";
 import { useDictationStore } from "@/store/dictation";
 import { useEditorKeymapStore } from "@/store/editor-keymap";
+import { currentProfiles, useKeymapProfileStore } from "@/store/keymap-profiles";
 import { useSettingsStore } from "@/store/settings";
 import { useShortcutStore } from "@/store/shortcuts";
 import {
   applyEditorKeys,
+  applyKeymapProfiles,
   applyPreferences,
   applyShortcuts,
   preferencesDiffer,
@@ -60,6 +62,7 @@ export function watchSettingsSources(listener: () => void): () => void {
     useEditorKeymapStore.subscribe((state, previous) => {
       if (state.keys !== previous.keys) listener();
     }),
+    useKeymapProfileStore.subscribe(listener),
     useDictionary.subscribe((state, previous) => {
       if (state.global !== previous.global) listener();
     }),
@@ -138,6 +141,7 @@ export function readLocalSnapshot(config: ConfigPreferences | null, theme: Theme
     customTheme: readThemeCustomization(),
     shortcuts: useShortcutStore.getState().bindings,
     editorKeys: useEditorKeymapStore.getState().keys,
+    keymap: { active: useKeymapProfileStore.getState().active, custom: currentProfiles() },
     words: useDictionary.getState().global,
     snippetFiles: snippetSettingsFiles(),
     compile: compilePreferences(),
@@ -239,7 +243,7 @@ function walk(
 
 
 function emptyPlan(): SettingsPlan {
-  return { preferences: {}, shortcuts: {}, editorKeys: {}, compile: {}, dictation: {}, config: {} };
+  return { preferences: {}, keymap: {}, shortcuts: {}, editorKeys: {}, compile: {}, dictation: {}, config: {} };
 }
 
 export function readSettingsFile(text: string, snapshot: SettingsSnapshot): SettingsFileRead {
@@ -339,6 +343,7 @@ export async function applySettingsPlan(plan: SettingsPlan, theme: ThemeControl)
     applyThemeCustomization(currentTheme(), writeThemeCustomization(plan.customTheme));
   }
   if (plan.theme && plan.theme !== theme.preference) theme.setPreference(plan.theme);
+  applyKeymapProfiles(plan.keymap);
   applyShortcuts(plan.shortcuts);
   applyEditorKeys(plan.editorKeys);
   if (plan.words) replaceGlobalWords(plan.words);

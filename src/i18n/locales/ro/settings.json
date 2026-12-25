@@ -2871,6 +2871,18 @@
       "startDictation": {
         "label": "Pornește dictarea",
         "description": "Pornește dictarea în caseta de mesaj a asistentului și deschide asistentul dacă este închis. Cu Ține apăsat pentru a înregistra activat, ține tastele apăsate cât timp vorbești."
+      },
+      "compileOnly": {
+        "label": "Compilează fără a arăta PDF-ul",
+        "description": "Compilează proiectul curent și lasă fereastra așa cum este."
+      },
+      "nextTab": {
+        "label": "Fila următoare",
+        "description": "Treci la următorul fișier deschis."
+      },
+      "previousTab": {
+        "label": "Fila anterioară",
+        "description": "Treci la fișierul deschis anterior."
       }
     },
     "application": {
@@ -3030,10 +3042,29 @@
         "selectNextOccurrence": "Selectează apariția următoare",
         "titleCase": "Inițiale majuscule",
         "toggleComment": "Comentează sau decomentează",
-        "uppercase": "Litere mari"
+        "uppercase": "Litere mari",
+        "commentLine": "Comentează liniile",
+        "uncommentLine": "Decomentează liniile",
+        "deleteToLineEnd": "Șterge până la sfârșitul liniei",
+        "emphasis": "Accentuare",
+        "slanted": "Înclinat",
+        "typewriter": "Mașină de scris",
+        "smallCaps": "Majuscule mici",
+        "sansSerif": "Fără serife",
+        "displayFraction": "Fracție în stil display",
+        "squareRoot": "Rădăcină pătrată",
+        "leftDelimiter": "Delimitator stânga",
+        "rightDelimiter": "Delimitator dreapta",
+        "listItem": "Element de listă",
+        "lineBreak": "Sfârșit de linie"
       },
       "unbound": "Nesetată",
-      "cleared": "{{action}}: nu mai are nicio tastă"
+      "cleared": "{{action}}: nu mai are nicio tastă",
+      "groups": {
+        "editing": "Editare",
+        "text": "Stilul textului",
+        "structure": "Structură"
+      }
     },
     "quickCapture": {
       "label": "Notare rapidă de oriunde",
@@ -3057,6 +3088,70 @@
       "undo": "Anulează în terminal",
       "move": "Mută cursorul în terminal",
       "delete": "Șterge text în terminal"
+    },
+    "conflicts": {
+      "useHere": "Folosește aici",
+      "keep": "Păstrează {{action}}",
+      "shared": "{{shortcut}} este setată pentru {{actions}}, dar o poate folosi o singură acțiune."
+    },
+    "profiles": {
+      "label": "Profil",
+      "descriptions": {
+        "oleafly": "Tastele proprii ale Oleafly. Urmează VS Code oriunde ambele fac același lucru.",
+        "texstudio": "Tastele din TeXstudio pentru fiecare acțiune pe care o au ambele editoare.",
+        "texmaker": "Tastele din Texmaker pentru fiecare acțiune pe care o au ambele editoare.",
+        "custom": "Profilul tău, bazat pe {{base}}."
+      },
+      "heading": "Profiluri",
+      "saved": "Profiluri salvate",
+      "edited": "Modificat",
+      "saveAs": "Salvează ca profil nou",
+      "rename": "Redenumește",
+      "undoChanges": "Anulează modificările mele",
+      "import": "Importă",
+      "importFile": "Dintr-un fișier",
+      "importVscode": "Din VS Code",
+      "export": "Exportă",
+      "delete": "Șterge",
+      "saveTitle": "Salvează ca profil nou",
+      "renameTitle": "Redenumește profilul",
+      "name": "Numele profilului",
+      "nameTaken": "Există deja un profil numit {{name}}.",
+      "limit_one": "Poți păstra {{count}} profil. Șterge mai întâi unul.",
+      "limit_few": "Poți păstra {{count}} profiluri. Șterge mai întâi unul.",
+      "limit_other": "Poți păstra {{count}} de profiluri. Șterge mai întâi unul.",
+      "using": "Acum se folosește profilul {{name}}",
+      "undoConfirm": "Readuci toate scurtăturile la cele din {{name}}?",
+      "deleteConfirm": "Ștergi {{name}}? Tastele lui se pierd și revii la {{base}}.",
+      "fileKind": "Profil de tastatură",
+      "imported": "Acum se folosește {{name}}.",
+      "importedSome_one": "Acum se folosește {{name}}. {{count}} scurtătură a fost omisă.",
+      "importedSome_few": "Acum se folosește {{name}}. {{count}} scurtături au fost omise.",
+      "importedSome_other": "Acum se folosește {{name}}. {{count}} de scurtături au fost omise.",
+      "exported": "{{file}} a fost salvat.",
+      "exportFailed": "Profilul nu a putut fi salvat.",
+      "unreadable": "{{file}} nu este nici profil de tastatură, nici fișier de scurtături VS Code.",
+      "readFailed": "Fișierul nu a putut fi citit."
+    },
+    "vscode": {
+      "title": "Importă din VS Code",
+      "description": "Transformă scurtăturile setate în VS Code într-un profil separat. Celelalte profiluri rămân neschimbate.",
+      "source": "Importă din",
+      "nothing": "Niciuna dintre aceste scurtături nu este pentru ceva ce face Oleafly.",
+      "skipped_one": "{{count}} scurtătură nu poate fi importată",
+      "skipped_few": "{{count}} scurtături nu pot fi importate",
+      "skipped_other": "{{count}} de scurtături nu pot fi importate",
+      "reasons": {
+        "unknownCommand": "Oleafly nu are această acțiune",
+        "keySequence": "Are nevoie de două apăsări succesive",
+        "unusableKey": "Această tastă nu poate fi folosită"
+      },
+      "untouchedTitle": "Nicio scurtătură modificată în {{name}}",
+      "untouched": "Profilul Oleafly urmează deja tastele din VS Code, așa că nu este nimic de adus. Poți alege și un fișier keybindings.json.",
+      "missingTitle": "VS Code nu este pe acest computer",
+      "missing": "În schimb, poți alege un fișier keybindings.json de pe alt computer.",
+      "chooseFile": "Alege un fișier",
+      "submit": "Importă"
     }
   },
   "systemIntegration": {

@@ -2847,6 +2847,18 @@
       "startDictation": {
         "label": "Dikteyi başlat",
         "description": "Asistanın mesaj kutusuna dikte etmeye başlar ve asistan kapalıysa açar. Kaydetmek için basılı tut açıkken konuştuğunuz sürece tuşları basılı tutun."
+      },
+      "compileOnly": {
+        "label": "PDF'i göstermeden derle",
+        "description": "Geçerli projeyi derler ve pencereyi olduğu gibi bırakır."
+      },
+      "nextTab": {
+        "label": "Sonraki sekme",
+        "description": "Sonraki açık dosyaya geçer."
+      },
+      "previousTab": {
+        "label": "Önceki sekme",
+        "description": "Önceki açık dosyaya geçer."
       }
     },
     "application": {
@@ -3006,10 +3018,29 @@
         "selectNextOccurrence": "Sonraki geçişi seç",
         "titleCase": "Her sözcük büyük harf",
         "toggleComment": "Açıklama satırı yap/kaldır",
-        "uppercase": "Büyük harf"
+        "uppercase": "Büyük harf",
+        "commentLine": "Satırları yoruma dönüştür",
+        "uncommentLine": "Satırların yorumunu kaldır",
+        "deleteToLineEnd": "Satır sonuna kadar sil",
+        "emphasis": "Vurgu",
+        "slanted": "Eğik",
+        "typewriter": "Daktilo",
+        "smallCaps": "Küçük büyük harf",
+        "sansSerif": "Tırnaksız",
+        "displayFraction": "Display biçiminde kesir",
+        "squareRoot": "Karekök",
+        "leftDelimiter": "Sol ayraç",
+        "rightDelimiter": "Sağ ayraç",
+        "listItem": "Liste öğesi",
+        "lineBreak": "Satır sonu"
       },
       "unbound": "Atanmadı",
-      "cleared": "{{action}} eyleminin artık tuşu yok"
+      "cleared": "{{action}} eyleminin artık tuşu yok",
+      "groups": {
+        "editing": "Düzenleme",
+        "text": "Metin biçimi",
+        "structure": "Yapı"
+      }
     },
     "quickCapture": {
       "label": "Her yerden hızlı not",
@@ -3033,6 +3064,67 @@
       "undo": "Terminalde geri al",
       "move": "Terminalde imleci taşı",
       "delete": "Terminalde metin sil"
+    },
+    "conflicts": {
+      "useHere": "Burada kullan",
+      "keep": "{{action}} kalsın",
+      "shared": "{{shortcut}} şunlara atanmış: {{actions}}. Onu yalnızca biri kullanabilir."
+    },
+    "profiles": {
+      "label": "Profil",
+      "descriptions": {
+        "oleafly": "Oleafly'ın kendi tuşları. İkisinin de aynı işi yaptığı her yerde VS Code'u izler.",
+        "texstudio": "İki düzenleyicide de olan her eylem için TeXstudio'nun tuşları.",
+        "texmaker": "İki düzenleyicide de olan her eylem için Texmaker'ın tuşları.",
+        "custom": "{{base}} temelinde kendi profiliniz."
+      },
+      "heading": "Profiller",
+      "saved": "Kayıtlı profiller",
+      "edited": "Değiştirildi",
+      "saveAs": "Yeni profil olarak kaydet",
+      "rename": "Yeniden adlandır",
+      "undoChanges": "Değişikliklerimi geri al",
+      "import": "İçe aktar",
+      "importFile": "Dosyadan",
+      "importVscode": "VS Code'dan",
+      "export": "Dışa aktar",
+      "delete": "Sil",
+      "saveTitle": "Yeni profil olarak kaydet",
+      "renameTitle": "Profili yeniden adlandır",
+      "name": "Profil adı",
+      "nameTaken": "{{name}} adında bir profil zaten var.",
+      "limit_one": "{{count}} profil tutabilirsiniz. Önce birini silin.",
+      "limit_other": "{{count}} profil tutabilirsiniz. Önce birini silin.",
+      "using": "Artık {{name}} profili kullanılıyor",
+      "undoConfirm": "Bütün kısayollar {{name}} profilinin kendi tuşlarına dönsün mü?",
+      "deleteConfirm": "{{name}} silinsin mi? Tuşları kaybolur ve {{base}} profiline dönersiniz.",
+      "fileKind": "Klavye profili",
+      "imported": "Artık {{name}} kullanılıyor.",
+      "importedSome_one": "Artık {{name}} kullanılıyor. {{count}} kısayol dışarıda bırakıldı.",
+      "importedSome_other": "Artık {{name}} kullanılıyor. {{count}} kısayol dışarıda bırakıldı.",
+      "exported": "{{file}} kaydedildi.",
+      "exportFailed": "Profil kaydedilemedi.",
+      "unreadable": "{{file}} bir klavye profili ya da VS Code kısayol dosyası değil.",
+      "readFailed": "Dosya okunamadı."
+    },
+    "vscode": {
+      "title": "VS Code'dan içe aktar",
+      "description": "VS Code'da ayarladığınız kısayolları ayrı bir profile dönüştürür. Diğer profilleriniz olduğu gibi kalır.",
+      "source": "İçe aktarma kaynağı",
+      "nothing": "Bu kısayolların hiçbiri Oleafly'ın yaptığı bir şey için değil.",
+      "skipped_one": "{{count}} kısayol içe aktarılamıyor",
+      "skipped_other": "{{count}} kısayol içe aktarılamıyor",
+      "reasons": {
+        "unknownCommand": "Oleafly'da bu yok",
+        "keySequence": "Art arda iki tuş vuruşu gerekiyor",
+        "unusableKey": "Bu tuş kullanılamaz"
+      },
+      "untouchedTitle": "{{name}} içinde değiştirilmiş kısayol yok",
+      "untouched": "Oleafly'ın kendi profili zaten VS Code'un tuşlarını izliyor, bu yüzden aktarılacak bir şey yok. Bir keybindings.json dosyası da seçebilirsiniz.",
+      "missingTitle": "VS Code bu bilgisayarda yok",
+      "missing": "Bunun yerine başka bir bilgisayardan bir keybindings.json dosyası seçebilirsiniz.",
+      "chooseFile": "Dosya seç",
+      "submit": "İçe aktar"
     }
   },
   "systemIntegration": {
