@@ -12,7 +12,7 @@ import { useFolderAccessStore } from "@/store/folder-access";
 import { useToastStore } from "@/store/toast";
 import { useAskStore } from "./ask";
 import type { StepEvent, StepRequest, StepResult } from "./ipc";
-import { runAction, runLastAgain, stopProjectRuns, stopRun } from "./runner";
+import { commandProblem, fileProblem, runAction, runAgain, runLastAgain, runOnce, stopProjectRuns, stopRun } from "./runner";
 import { useRunStore } from "./runs";
 import { loadActions, saveAction, setAskAlways, useActionStore } from "./store";
 import { currentSystem } from "./system";
@@ -29,12 +29,22 @@ const mocks = vi.hoisted(() => ({
   stops: [] as string[],
   openTerminal: vi.fn(async (_launch: unknown) => ({ terminalId: "t" })),
   handoff: vi.fn(),
+  folders: null as Error | null,
+  write: null as Error | null,
+  provider: true,
+  copied: [] as string[],
 }));
 
 vi.mock("./ipc", () => ({
   listActionFiles: async () => [...mocks.files].map(([name, text]) => ({ name, text, error: null, modifiedMs: text.length })),
-  writeActionFile: async (name: string, text: string) => void mocks.files.set(name, text),
-  actionFolders: async () => ({ project: "C:/thesis", build: ".oleafly/build", buildName: "_oleafly_entry" }),
+  writeActionFile: async (name: string, text: string) => {
+    if (mocks.write) throw mocks.write;
+    mocks.files.set(name, text);
+  },
+  actionFolders: async () => {
+    if (mocks.folders) throw mocks.folders;
+    return { project: "C:/thesis", build: ".oleafly/build", buildName: "_oleafly_entry" };
+  },
   actionFileStamp: async (_project: string, path: string) => mocks.stamps.get(path) ?? null,
   stopActionRun: async (id: string) => void mocks.stops.push(id),
   openCompiledPdf: async () => undefined,
@@ -47,8 +57,9 @@ vi.mock("./ipc", () => ({
   },
 }));
 vi.mock("@/lib/external-file-changes", () => ({ flushOpenFilesToDisk: vi.fn(async () => undefined), refreshOpenFilesFromDisk: vi.fn() }));
+vi.mock("@/lib/clipboard", () => ({ writeClipboardText: async (text: string) => void mocks.copied.push(text) }));
 vi.mock("@/lib/terminal-launch", () => ({ openTerminalWith: mocks.openTerminal }));
-vi.mock("@/features/assistant-handoff", () => ({ ensureAiProviderOrOpenSettings: async () => true, handoffToAssistant: mocks.handoff }));
+vi.mock("@/features/assistant-handoff", () => ({ ensureAiProviderOrOpenSettings: async () => mocks.provider, handoffToAssistant: mocks.handoff }));
 
 const requests = () => mocks.requests as StepRequest[];
 const reply = (...replies: Reply[]) => mocks.replies.push(...replies);
@@ -75,6 +86,7 @@ beforeEach(async () => {
   for (const list of [mocks.requests, mocks.replies, mocks.written, mocks.stops]) list.length = 0;
   mocks.stamps.clear();
   mocks.files.clear();
+  Object.assign(mocks, { folders: null, write: null, provider: true, copied: [] });
   view = new EditorView({ state: EditorState.create({ doc: "one\nthree\ntwo\nend", selection: { anchor: 0, head: 13 } }), parent: document.body });
   setEditorView(view);
   useFilesStore.setState({
@@ -456,4 +468,143 @@ describe("app steps", () => {
     expect(await start("a")).toBe("ok");
     expect(mocks.handoff).toHaveBeenCalledWith("Shorten: one\nthree\ntwo", { autoSend: true });
   });
+});
+
+describe("what the user is told", () => {
+  const toast = () => useToastStore.getState().toasts.at(-1);
+
+  it("when there is nothing to run or the folders can't be found", async () => {
+    await own("empty", []);
+    expect(await start("empty")).toBeNull();
+    expect(toasts()).toEqual(["empty has no steps yet."]);
+    useFilesStore.setState({ projectId: "elsewhere" });
+    useFolderAccessStore.setState({ projectId: "elsewhere", trust: { trusted: true } as never });
+    mocks.folders = new Error("no such project");
+    await own("a", [programStep("x")]);
+    expect(await start("a")).toBeNull();
+    expect(toasts()).toContain("no such project");
+    useFilesStore.setState({ projectId: null });
+    expect(await start("a")).toBeNull();
+  });
+
+  it("while a slow run goes on, with a way to stop it", async () => {
+    await own("a", [programStep("x"), programStep("y")]);
+    let release = () => {};
+    reply({ outcome: "stopped", code: null, wait: new Promise<void>((resolve) => { release = resolve; }) });
+    const running = start("a");
+    await vi.waitFor(() => expect(toasts()).toEqual(["a: step 1 of 2"]), { timeout: 3000 });
+    toast()?.action?.onClick();
+    await vi.waitFor(() => expect(mocks.stops).toContain(run().id));
+    release();
+    expect(await running).toBe("stopped");
+    expect(toasts()).toEqual([]);
+  });
+
+  it("when it is started twice, with a way to stop the first", async () => {
+    await own("a", [programStep("x")]);
+    let release = () => {};
+    reply({ outcome: "stopped", code: null, wait: new Promise<void>((resolve) => { release = resolve; }) });
+    const running = start("a");
+    await vi.waitFor(() => expect(requests()).toHaveLength(1));
+    await start("a");
+    toast()?.action?.onClick();
+    await vi.waitFor(() => expect(mocks.stops).toContain(run().id));
+    release();
+    await running;
+  });
+
+  it("when an agreement can't be kept, and the action still runs", async () => {
+    mocks.files.set("my-actions.json", JSON.stringify({ actions: [{ id: "new", name: "New", steps: [{ run: "make" }] }] }));
+    await loadActions();
+    const running = start("new");
+    const { settle } = await asked();
+    mocks.write = new Error("disk full");
+    settle({ answers: {}, remember: true });
+    expect(await running).toBe("ok");
+    expect(toasts()).toContain("Oleafly couldn't save your answer, so it will ask again next time.");
+  });
+
+  it("when an automatic action waits for a look, which the button gives", async () => {
+    mocks.files.set("my-actions.json", JSON.stringify({ actions: [{ id: "auto", name: "Auto", runs: "onSave", steps: [{ run: "make" }] }] }));
+    await loadActions();
+    expect(await start("auto", { trigger: "onSave" })).toBeNull();
+    toast()?.action?.onClick();
+    const { settle } = await asked();
+    settle(null);
+    expect(requests()).toEqual([]);
+  });
+
+  it.each([
+    ["empty", "", "This step has no command."], ["unclosed-quote", "", "A quote is opened but never closed."], ["unknown-variable", "NOPE", "Oleafly doesn't know the value NOPE."],
+    ["no-files", "*.svg", "No file in the project matches *.svg."], ["too-long", "", "This fills in more text than a program can start with."],
+  ] as const)("when a command is wrong: %s", (problem, detail, text) => expect(commandProblem(problem, detail)).toBe(text));
+
+  it.each([
+    ["json", "isn't valid JSON"], ["not-actions", "doesn't hold a list"], ["too-many", "holds more than 500"], ["bad-action", "can't be read: Crop"], ["duplicate", "The second one, Crop"],
+  ] as const)("when a file is wrong: %s", (code, text) => expect(fileProblem({ code, action: "Crop" })).toContain(text));
+});
+
+describe("where output goes when it can't go there", () => {
+  it("fails for too much of it or a file without a name", async () => {
+    await own("much", [programStep("x", { output: "clipboard" })]);
+    reply({ stdout: null, tooLong: true });
+    expect(await start("much")).toBe("failed");
+    expect(run().steps[0].note).toBe("The program printed too much to use here.");
+    await own("nameless", [programStep("x", { output: "file", outputFile: " " })]);
+    expect(await start("nameless")).toBe("failed");
+    expect(run().steps[0].note).toBe("This step saves its output to a file, but the file has no name.");
+  });
+
+  it("goes to the clipboard, or shows that a window has nothing to show", async () => {
+    await own("copy", [programStep("x", { output: "clipboard" })]);
+    reply({ stdout: "one\n" });
+    await start("copy");
+    expect(mocks.copied).toEqual(["one"]);
+    expect(run().steps[0].note).toBe("Copied to the clipboard.");
+    await own("silent", [programStep("x", { output: "popup" })]);
+    reply({ stdout: "" });
+    await start("silent");
+    expect(run().steps[0].note).toBe("The program printed nothing.");
+  });
+
+  it("shows the text instead when the selection changed or another file is open", async () => {
+    await own("sort", [programStep("sort", { input: "selection", output: "replace" })]);
+    let release = () => {};
+    reply({ stdout: "sorted", wait: new Promise<void>((resolve) => { release = resolve; }) });
+    let running = start("sort");
+    await vi.waitFor(() => expect(requests()).toHaveLength(1));
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: "all new" } });
+    release();
+    await running;
+    expect(useAskStore.getState().result).toMatchObject({ text: "sorted", note: "The selected text changed while this ran, so the result is here instead." });
+    view.dispatch({ selection: { anchor: 0, head: 3 } });
+    reply({ stdout: "again", wait: new Promise<void>((resolve) => { release = resolve; }) });
+    running = start("sort");
+    await vi.waitFor(() => expect(requests()).toHaveLength(2));
+    useFilesStore.setState({ activePath: "main.tex" });
+    release();
+    await running;
+    expect(useAskStore.getState().result?.note).toBe("The file it started in isn't open in the editor any more, so the result is here instead.");
+  });
+
+  it("keeps what a failed program printed in the log", async () => {
+    await own("sort", [programStep("sort", { output: "clipboard" })]);
+    reply({ code: 3, stdout: "half of it" });
+    expect(await start("sort")).toBe("failed");
+    expect(run().steps[0].log.text()).toContain("half of it");
+    reply({ outcome: "finished", code: null });
+    await start("sort");
+    expect(run().steps[0].note).toBe("Something ended the program.");
+  });
+});
+
+it("runs a typed command again as it was typed, and an assistant step only with an assistant", async () => {
+  await runOnce([programStep("echo hi")], "echo hi");
+  expect(run()).toMatchObject({ state: "ok", action: { name: "echo hi" }, options: { once: true } });
+  await runAgain(run());
+  expect(requests()).toHaveLength(2);
+  mocks.provider = false;
+  await own("ask", [{ kind: "assistant", prompt: "Hi" }]);
+  expect(await start("ask")).toBe("failed");
+  expect(run().steps[0].note).toBe("The assistant isn't set up yet.");
 });

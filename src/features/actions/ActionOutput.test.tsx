@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { programStep } from "@oleafly/actions";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadNamespace } from "@/i18n";
@@ -14,7 +14,9 @@ import { type ActionRun, addRun, patchRun, patchStep, type RunStep, runText, use
 import { StepLog } from "./step-log";
 import { testAction } from "./test-helpers";
 
-const mocks = vi.hoisted(() => ({ columns: 2, open: vi.fn(async (_place: unknown) => true), again: vi.fn(), stop: vi.fn() }));
+const mocks = vi.hoisted(() => ({ columns: 2, open: vi.fn(async (_place: unknown) => true), again: vi.fn(), stop: vi.fn(), copy: vi.fn(async (_text: string) => undefined), ask: vi.fn() }));
+vi.mock("@/lib/clipboard", () => ({ writeClipboardText: mocks.copy }));
+vi.mock("@/features/assistant-handoff", () => ({ handoffToAssistant: mocks.ask }));
 vi.mock("@/lib/open-location", () => ({ openProjectLocation: mocks.open }));
 vi.mock("@/hooks/use-element-columns", () => ({ useElementColumns: () => mocks.columns }));
 vi.mock("./runner", () => ({ runAgain: mocks.again, stopRun: mocks.stop }));
@@ -99,6 +101,67 @@ describe("the output pane", () => {
     act(() => patchRun("Go", () => ({ state: "stopped" })));
     await userEvent.click(screen.getByRole("button", { name: english.output.clear }));
     expect(screen.getByText(english.output.empty)).toBeInTheDocument();
+  });
+});
+
+describe("the buttons of the output pane", () => {
+  const press = (name: string) => userEvent.click(within(screen.getByTestId("action-output-actions")).getByRole("button", { name }));
+
+  it("copy the output, or say that it didn't work", async () => {
+    const log = new StepLog();
+    log.append("5 words", "out");
+    addRun(run("Count", [step("texcount", { log })]));
+    render(<ActionOutput />);
+    await press(english.output.copy);
+    expect(mocks.copy).toHaveBeenCalledWith("> texcount\n5 words");
+    mocks.copy.mockRejectedValueOnce(new Error("no clipboard"));
+    await press(english.output.copy);
+    await vi.waitFor(() => expect(useToastStore.getState().toasts.map(({ message }) => message)).toEqual([english.result.copied, english.result.copyFailed]));
+  });
+
+  it("ask the assistant about a failure, repeat it and lead back to the terminal", async () => {
+    useSettingsStore.setState({ terminalOpen: true, dockView: "output" });
+    addRun(run("Diff", [step("latexdiff", { state: "failed", note: "Ended with exit code 1." })], { state: "failed" }));
+    render(<ActionOutput />);
+    await press(english.output.ask);
+    expect(mocks.ask.mock.calls[0][0]).toContain("Ended with exit code 1.");
+    await press(english.run.again);
+    await vi.waitFor(() => expect(mocks.again).toHaveBeenCalled());
+    await press(english.output.terminal);
+    expect(useSettingsStore.getState()).toMatchObject({ terminalOpen: true, dockView: "terminal" });
+    await press(english.output.hide);
+    expect(useSettingsStore.getState().terminalOpen).toBe(false);
+  });
+
+  it("follow new output until the reader scrolls up", () => {
+    let resized = () => {};
+    const kept = global.ResizeObserver;
+    global.ResizeObserver = class { constructor(call: () => void) { resized = call; } observe() {} unobserve() {} disconnect() {} } as never;
+    addRun(run("Go", [step("x", { state: "running" })], { state: "running" }));
+    render(<ActionOutput />);
+    const body = screen.getByRole("region", { name: "Go" });
+    Object.defineProperties(body, { scrollHeight: { value: 900, configurable: true }, clientHeight: { value: 200, configurable: true } });
+    resized();
+    expect(body.scrollTop).toBe(900);
+    body.scrollTop = 100;
+    fireEvent.scroll(body);
+    resized();
+    expect(body.scrollTop).toBe(100);
+    global.ResizeObserver = kept;
+  });
+
+  it("say what was left out of a very long output and what a step was skipped for", async () => {
+    const log = new StepLog();
+    log.skip(5 * 1024 * 1024);
+    log.append("the end", "out");
+    addRun(run("Long", [step("seq", { log }), step("late", { state: "skipped", note: "main.aux hasn't changed since the last run." }), step("cut", { state: "stopped" }), step("slow", { startedAt: 0, endedAt: 125_000 })]));
+    render(<ActionOutput />);
+    await userEvent.click(screen.getByRole("button", { name: /^seq/u }));
+    expect(screen.getByText(/of output left out here/u)).toBeInTheDocument();
+    expect(screen.getByText(english.output.skippedStep)).toBeInTheDocument();
+    expect(screen.getByText("2 min 5 s")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^seq/u }));
+    expect(screen.queryByText("the end")).not.toBeInTheDocument();
   });
 });
 
