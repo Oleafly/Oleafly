@@ -613,6 +613,10 @@ function closeBraceStep(scan: LatexLintScan, cursor: number): number {
 }
 
 function dollarMathStep(scan: LatexLintScan, cursor: number): number {
+  if (scan.math.at(-1)?.delimiter === "$") {
+    scan.math.pop();
+    return cursor + 1;
+  }
   const delimiter = scan.text[cursor + 1] === "$" ? "$$" : "$";
   const width = delimiter.length;
   const top = scan.math.at(-1);

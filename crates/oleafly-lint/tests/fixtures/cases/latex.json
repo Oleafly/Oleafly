@@ -32,6 +32,14 @@
     "text": "the cost is $x$ per item"
   },
   {
+    "name": "inline-maths-back-to-back",
+    "text": "Barium chloride gave a white precipitate with the sulfate solution, from Ba$^{2+}$ and SO$_4$$^{2-}$ ions. Copper(II) sulfate solution is pale blue because of the [Cu(H$_2$O)$_6$]$^{2+}$ ion, and ammonia turns it deep blue:"
+  },
+  {
+    "name": "display-math-right-after-inline",
+    "text": "$a$$$b$$"
+  },
+  {
     "name": "escaped-dollar-and-display",
     "text": "price \\$5 and $$E=mc^2$$"
   },

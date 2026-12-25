@@ -248,6 +248,7 @@
       "to": 19
     }
   ],
+  "display-math-right-after-inline": [],
   "distinct-labels": [],
   "dollar-closes-paren": [
     {
@@ -392,6 +393,7 @@
       "to": 29
     }
   ],
+  "inline-maths-back-to-back": [],
   "label-empty-argument": [
     {
       "from": 6,

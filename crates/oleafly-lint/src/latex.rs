@@ -595,6 +595,14 @@ impl Scan<'_> {
     }
 
     fn dollar_math_step(&mut self, cursor: usize) -> usize {
+        if self
+            .math
+            .last()
+            .is_some_and(|top| top.delimiter == MathDelimiter::Dollar)
+        {
+            self.math.pop();
+            return cursor + 1;
+        }
         let delimiter = if self.text.get(cursor + 1) == Some(&DOLLAR) {
             MathDelimiter::DoubleDollar
         } else {
