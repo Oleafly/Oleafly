@@ -171,6 +171,16 @@ function opensLineCode(text: string, hash: number): boolean {
   });
 }
 
+function afterContextKeyword(text: string, hash: number): number {
+  const keywordEnd = hash + 1 + "context".length;
+  if (!text.startsWith("context", hash + 1) || (text[keywordEnd] !== " " && text[keywordEnd] !== "\t")) {
+    return hash + 1;
+  }
+  let next = keywordEnd;
+  while (text[next] === " " || text[next] === "\t") next++;
+  return next;
+}
+
 function maskMarkupStep(
   text: string,
   masks: Masks,
@@ -208,6 +218,7 @@ function maskMarkupStep(
       braces: 0,
       quoted: false,
     });
+    return afterContextKeyword(text, i);
   }
   return i + 1;
 }
@@ -290,15 +301,27 @@ function maskCodeStep(
   return i + 1;
 }
 
-export function maskTypstSource(rawText: string): { text: string; code: string } {
+function insideCode(frame: CodeFrame): boolean {
+  return frame.line || frame.parens > 0 || frame.braces > 0;
+}
+
+export function maskTypstSource(rawText: string): {
+  text: string;
+  code: string;
+  codeAngleBrackets: ReadonlySet<number>;
+} {
   const masks: Masks = { text: rawText.split(""), code: rawText.split("") };
   const frames: Frame[] = [{ mode: "markup", close: false, brackets: 0 }];
+  const codeAngleBrackets = new Set<number>();
   let i = 0;
   while (i < rawText.length) {
     const frame = frames.at(-1) as Frame;
     if (frame.mode === "markup") i = maskMarkupStep(rawText, masks, i, frame, frames);
     else if (frame.quoted) i = maskQuotedStep(rawText, masks.code, i, frame);
-    else i = maskCodeStep(rawText, masks, i, frame, frames);
+    else {
+      if (rawText[i] === "<" && insideCode(frame)) codeAngleBrackets.add(i);
+      i = maskCodeStep(rawText, masks, i, frame, frames);
+    }
   }
-  return { text: masks.text.join(""), code: masks.code.join("") };
+  return { text: masks.text.join(""), code: masks.code.join(""), codeAngleBrackets };
 }

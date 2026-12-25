@@ -198,8 +198,6 @@ describe("what stays exactly as it was", () => {
     );
     expect(codes(snapshot).filter((code) => code.endsWith("paper.typ"))).toEqual([
       "duplicate-definition paper.typ",
-      "duplicate-definition paper.typ",
-      "duplicate-definition paper.typ",
     ]);
     expect(codes(snapshot).filter((code) => code.endsWith(".tex"))).toEqual([]);
   });

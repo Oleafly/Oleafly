@@ -799,6 +799,13 @@ function duplicateDefinitionDiagnostics(
     if (candidates.every((definition) => definition.kind === "macro")) {
       continue;
     }
+    if (
+      candidates.every(
+        (definition) => definition.engine === "typst" && definition.kind === "label",
+      )
+    ) {
+      continue;
+    }
     for (const definition of candidates) {
       const peers = scope
         ? scope.peers(definition.location.file, candidates, definitionFile)

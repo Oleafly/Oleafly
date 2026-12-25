@@ -345,7 +345,7 @@ Dvo\v{r}\'ak \výsledek \αβ`,
     }
   });
 
-  it("still reports a label defined twice by the same engine", () => {
+  it("reports a Typst label on two elements only where a reference reads it, as Typst does", () => {
     const value = snapshot({
       "a.typ": "= A <same>\n@same\n",
       "b.typ": "= B <same>\n",
@@ -355,8 +355,32 @@ Dvo\v{r}\'ak \výsledek \αβ`,
     expect(
       value.diagnostics
         .filter((diagnostic) => diagnostic.code === "duplicate-definition")
-        .map((diagnostic) => diagnostic.location.file),
-    ).toEqual(["a.typ", "a.typ", "b.typ"]);
+        .map((diagnostic) => [diagnostic.location.file, diagnostic.message.key]),
+    ).toEqual([["a.typ", "referenceHasManyDefinitions"]]);
+  });
+
+  it("allows one Typst label on several elements and in show rules when nothing references it", () => {
+    const value = snapshot({
+      "main.typ": [
+        '#show <safety>: set block(fill: rgb("#fbefe6"), inset: 10pt, radius: 3pt, width: 100%)',
+        "#show <safety>: set par(justify: false)",
+        "#block[Stay on the boardwalk.] <safety>",
+        "#block[Check the tide table.] <safety>",
+      ].join("\n"),
+    });
+
+    expect(value.diagnostics).toEqual([]);
+    expect(value.definitions.filter((definition) => definition.kind === "label")).toHaveLength(2);
+  });
+
+  it("still reports a LaTeX label defined twice", () => {
+    const value = snapshot({ "main.tex": String.raw`\section{A}\label{same}\section{B}\label{same}` });
+
+    expect(
+      value.diagnostics
+        .filter((diagnostic) => diagnostic.code === "duplicate-definition")
+        .map((diagnostic) => diagnostic.message.key),
+    ).toEqual(["duplicateTargetDefined", "duplicateTargetDefined"]);
   });
 
   it("keeps engine scoping when language-service results are merged", () => {

@@ -52,6 +52,30 @@ describe("parseFile: Typst", () => {
     expect(parsed.defs.some((symbol) => symbol.name === "shown")).toBe(true);
   });
 
+  it("counts only labels written after markup as attached, not label values in code", () => {
+    const text = [
+      '#show <safety>: set block(fill: rgb("#fbefe6"), inset: 10pt)',
+      "#show <safety>: set par(justify: false)",
+      "#let marked = query(<marked>)",
+      "#context locate(<intro>).page()",
+      "#ref(<intro>) and #link(<intro>)[the start]",
+      "#{ let found = selector(<found>) }",
+      "#show heading: it => [#it.body <inside>]",
+      "= Introduction <intro>",
+      "#block[Keep clear.] <safety>",
+      '#figure(rect())<tight>',
+      '#figure(rect()) <spaced>',
+    ].join("\n");
+    const parsed = parseFile("main.typ", text);
+    expect(parsed.defs.filter((s) => s.kind === "label").map((s) => [s.name, s.line])).toEqual([
+      ["inside", 7],
+      ["intro", 8],
+      ["safety", 9],
+      ["tight", 10],
+      ["spaced", 11],
+    ]);
+  });
+
   it("does not treat email domains as references", () => {
     const parsed = parseFile("main.typ", "Email person@example.com or see @source.");
     expect(parsed.uses.map((symbol) => symbol.name)).toEqual(["source"]);
