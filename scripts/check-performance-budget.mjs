@@ -242,7 +242,7 @@ const limits = {
   // importers, the runner, the menu, the questions, the output pane, the
   // action editor with its text view, the starter packs and the command
   // palette's lists. All of it loads with its first use, and the entry stays
-  // under its own limit. A Windows build measures TOTALNOW bytes.
+  // under its own limit. A Windows build measures 29,180,082 bytes.
   totalJavaScript: 29_200_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
@@ -252,12 +252,12 @@ const limits = {
   // catch a catalog bundled twice, which adds hundreds of KB, so real growth
   // raises it by a small step. With the right-to-left font setting as well it
   // measures 1,128,411. The keyboard profiles come on top. Actions add the names
-  // of their menu, shortcuts and errors, for LOCALENOW. The rest of their text is
+  // of their menu, shortcuts and errors, for 1,137,632. The rest of their text is
   // a lazy chunk of its own.
   largestLocaleChunk: 1_139_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
-  // 399,167 bytes, and 400,861 with them. Actions take it to CSSNOW.
+  // 399,167 bytes, and 400,861 with them. Actions take it to 402,907.
   largestCss: 404_000,
   artifactRuntime: 2_790_000,
   harperWasm: 19_000_000,
