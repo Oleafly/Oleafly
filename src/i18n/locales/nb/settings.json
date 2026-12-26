@@ -3394,10 +3394,12 @@
       "packs": {
         "fastMathLatex": "Setter inn mens du skriver matematikk: brøker, senket skrift og potenser, greske bokstaver, operatorer og matriser. Utløserne følger oppsettet til Gilles Castel.",
         "fastMathTypst": "De samme utløserne, skrevet for Typst. Det Typst allerede gjør selv, som a/b for en brøk, er utelatt.",
-        "paperStructure": "Figurer, underfigurer, booktabs-tabeller, ligninger, teoremer, bevis og algoritmer."
+        "paperStructure": "Figurer, underfigurer, booktabs-tabeller, ligninger, teoremer, bevis og algoritmer.",
+        "wrapText": "Omslutter merket tekst: utheving, farge, anførselstegn, fotnoter, klammer og mer, pluss infobokser og kodeceller for Quarto og Calepin."
       },
       "useOn": "Bruk {{name}}",
       "importIntro": "Velg en fil med kodebiter fra VS Code (.json eller .code-snippets). Den blir en egen samling, som du kan slå av eller endre.",
+      "importKeys": "En keybindings.json fra VS Code virker også og tar med hurtigtastene.",
       "dropHere": "Slipp en fil med kodebiter her",
       "dropHint": "eller klikk for å velge en",
       "fileLabel": "Fil med kodebiter",
@@ -3453,6 +3455,9 @@
       "firesOnly": "Aktiveres bare",
       "wholeWord": "som et helt ord",
       "lineStart": "i starten av en linje",
+      "overSelection": "over merket tekst",
+      "shortcut": "Hurtigtast",
+      "shortcutHelp": "Setter den inn i editoren og omslutter merket tekst. Trykk igjen for å fjerne omslutningen.",
       "collection": "Samling",
       "keptSeparately": "Endringene dine lagres for seg, så oppdateringer av {{collection}} når deg fortsatt.",
       "body": "Tekst den setter inn",
@@ -3491,6 +3496,7 @@
       "tryIt": {
         "title": "Prøv den",
         "howAuto": "Skriv {{trigger}}, så settes den inn.",
+        "howKeys": "Trykk {{keys}}, med eller uten merket tekst.",
         "howTab": "Skriv {{trigger}}, og trykk deretter Tab.",
         "howList": "Skriv {{trigger}}, trykk Ctrl+Space og velg den i listen.",
         "noTrigger": "Denne kodebiten har ingen utløser. Sett den inn fra kommandopaletten med /snippets.",

@@ -3361,10 +3361,12 @@
       "packs": {
         "fastMathLatex": "在公式中边输入边展开：分式、下标和幂、希腊字母、运算符和矩阵。触发词沿用 Gilles Castel 的设置。",
         "fastMathTypst": "同样的触发词，为 Typst 编写。Typst 本身已能做到的不再包含，例如用 a/b 写分式。",
-        "paperStructure": "图片、子图、booktabs 表格、公式、定理、证明和算法。"
+        "paperStructure": "图片、子图、booktabs 表格、公式、定理、证明和算法。",
+        "wrapText": "包裹所选文本：高亮、颜色、引号、脚注、花括号等，还有用于 Quarto 和 Calepin 的标注和代码单元。"
       },
       "useOn": "使用 {{name}}",
       "importIntro": "选择一个 VS Code 代码片段文件（.json 或 .code-snippets）。它会成为一个独立的合集，你可以关闭或修改它。",
+      "importKeys": "VS Code 的 keybindings.json 也可以，快捷键会一并导入。",
       "dropHere": "将代码片段文件拖放到这里",
       "dropHint": "或点击选择文件",
       "fileLabel": "代码片段文件",
@@ -3418,6 +3420,9 @@
       "firesOnly": "仅在以下情况触发",
       "wholeWord": "作为完整单词时",
       "lineStart": "位于行首时",
+      "overSelection": "覆盖所选文本时",
+      "shortcut": "快捷键",
+      "shortcutHelp": "在编辑器中插入并包裹所选文本。再按一次可取消包裹。",
       "collection": "合集",
       "keptSeparately": "你的更改会单独保存，因此仍能收到 {{collection}} 的更新。",
       "body": "插入的文本",
@@ -3456,6 +3461,7 @@
       "tryIt": {
         "title": "试一试",
         "howAuto": "输入 {{trigger}} 即可展开。",
+        "howKeys": "按 {{keys}}，有没有选中文本都可以。",
         "howTab": "输入 {{trigger}}，然后按 Tab。",
         "howList": "输入 {{trigger}}，按 Ctrl+Space，然后从列表中选择。",
         "noTrigger": "此代码片段没有触发词。请在命令面板中用 /snippets 插入。",

@@ -3394,10 +3394,12 @@
       "packs": {
         "fastMathLatex": "Matematikte siz yazarken genişler: kesirler, alt simgeler ve üsler, Yunan harfleri, operatörler ve matrisler. Tetikleyiciler Gilles Castel'in düzenini izler.",
         "fastMathTypst": "Aynı tetikleyicilerin Typst için yazılmış hâli. Typst'in zaten yaptıklarını, örneğin kesir için a/b yazımını dışarıda bırakır.",
-        "paperStructure": "Şekiller, alt şekiller, booktabs tabloları, denklemler, teoremler, ispatlar ve algoritmalar."
+        "paperStructure": "Şekiller, alt şekiller, booktabs tabloları, denklemler, teoremler, ispatlar ve algoritmalar.",
+        "wrapText": "Seçili metni sarar: vurgu, renk, tırnak, dipnot, küme parantezi ve daha fazlası, ayrıca Quarto ve Calepin için bilgi kutuları ve kod hücreleri."
       },
       "useOn": "{{name}} paketini kullan",
       "importIntro": "Bir VS Code parçacık dosyası seçin (.json veya .code-snippets). Dosya, kapatabileceğiniz veya değiştirebileceğiniz ayrı bir koleksiyon olur.",
+      "importKeys": "VS Code'un keybindings.json dosyası da olur ve kısayollarını getirir.",
       "dropHere": "Parçacık dosyasını buraya bırakın",
       "dropHint": "ya da seçmek için tıklayın",
       "fileLabel": "Parçacık dosyası",
@@ -3453,6 +3455,9 @@
       "firesOnly": "Yalnızca şu durumda tetiklenir",
       "wholeWord": "tam sözcük olarak",
       "lineStart": "satır başında",
+      "overSelection": "seçili metnin üzerine",
+      "shortcut": "Kısayol",
+      "shortcutHelp": "Onu düzenleyiciye ekler ve seçili metni sarar. Sarmayı kaldırmak için yeniden basın.",
       "collection": "Koleksiyon",
       "keptSeparately": "Değişiklikleriniz ayrı tutulur, böylece {{collection}} koleksiyonunun güncellemeleri size ulaşmaya devam eder.",
       "body": "Eklenecek metin",
@@ -3491,6 +3496,7 @@
       "tryIt": {
         "title": "Deneyin",
         "howAuto": "{{trigger}} yazın, parçacık hemen genişler.",
+        "howKeys": "Metin seçili olsun olmasın {{keys}} tuşlarına basın.",
         "howTab": "{{trigger}} yazın, sonra Tab tuşuna basın.",
         "howList": "{{trigger}} yazın, Ctrl+Space tuşlarına basın ve listeden seçin.",
         "noTrigger": "Bu parçacığın tetikleyicisi yok. Komut paletinden /snippets ile ekleyin.",

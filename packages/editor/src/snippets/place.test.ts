@@ -163,6 +163,12 @@ describe("snippetPlaceAt in Markdown, BibTeX and Notes", () => {
     ["Use `co‸de` here", "code"],
     ["Then $x‸$ here", "inline-math"],
     ["$$x‸$$", "display-math"],
+    ["Then $‸$ here", "inline-math"],
+    ["$$‸$$", "display-math"],
+    ["$$\n  ‸\n$$", "display-math"],
+    ["It costs 5$‸ here", "text"],
+    ["\\$‸$", "text"],
+    ["`$‸$`", "code"],
   ])("%s is %s in Markdown", (marked, place) => {
     expect(markdown(marked)).toBe(place);
   });

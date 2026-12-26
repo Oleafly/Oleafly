@@ -1930,8 +1930,10 @@
     "reset": "Resetuj"
   },
   "snippets": {
+    "title": "Fragmenty",
     "mySnippets": "Moje fragmenty",
     "saveAsSnippet": "Zapisz jako fragment…",
+    "wrapWith": "Otocz przez",
     "autoNote": "Rozwinięto wyzwalacz {{trigger}}. Cofnięcie lub Backspace go przywraca.",
     "fastMathTip": "Z włączonym Fast math // we wzorach wstawia ułamek.",
     "turnOnFastMath": "Włącz Fast math",
@@ -1944,6 +1946,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Dowolny"
     },
@@ -1962,6 +1966,7 @@
       "count": "{{shown}} z {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Wpisz {{trigger}}, aby wstawić to bez otwierania palety.",
+      "learnKeys": "Naciśnij {{keys}}, aby wstawić to bez otwierania palety.",
       "noMatches": "Brak pasujących fragmentów."
     },
     "save": {
@@ -1971,6 +1976,7 @@
       "trigger": "Wyzwalacz",
       "triggerPlaceholder": "rtab",
       "expands": "Rozwijanie",
+      "shortcut": "Skrót",
       "found": "wykryte na podstawie zaznaczenia",
       "fields": "Zamień na pola",
       "fieldsFound_one": "znaleziono {{count}} pole",

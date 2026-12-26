@@ -863,6 +863,7 @@
     },
     "snippets": {
       "inserted": "Fragmento {{name}} insertado",
+      "removed": "Fragmento {{name}} quitado",
       "field": {
         "position": "{{current}} de {{total}}",
         "next": "Siguiente",
@@ -986,14 +987,29 @@
         "integral": "Integral",
         "partial": "Derivada parcial",
         "equiv": "Equivalente",
-        "degree": "Signo de grado"
+        "degree": "Signo de grado",
+        "highlight": "Resaltado",
+        "color": "Color del texto",
+        "strike": "Tachado",
+        "smallCaps": "Versalitas",
+        "quotes": "Comillas",
+        "footnote": "Nota al pie",
+        "blockQuote": "Cita en bloque",
+        "centered": "Centrado",
+        "frame": "Marco",
+        "boldSymbol": "Símbolo en negrita",
+        "underbrace": "Llave inferior",
+        "overbrace": "Llave superior",
+        "callout": "Recuadro",
+        "codeCell": "Celda de código"
       },
       "packs": {
         "latexAt": "Atajos @ de LaTeX",
         "latexSlash": "Menú de barra de LaTeX",
         "markdownSlash": "Menú de barra de Markdown",
         "typstSlash": "Menú de barra de Typst",
-        "paperStructure": "Estructura del artículo"
+        "paperStructure": "Estructura del artículo",
+        "wrapText": "Envolver texto"
       }
     },
     "latex": {

@@ -243,7 +243,10 @@ const limits = {
   // action editor with its text view, the starter packs and the command
   // palette's lists. All of it loads with its first use, and the entry stays
   // under its own limit. A Windows build measures 29,180,082 bytes.
-  totalJavaScript: 29_200_000,
+  // +10 KB, on top of 29,200,000, for snippets with their own shortcuts and
+  // the menu that wraps selected text. Together they add 24,692 bytes, and a
+  // Windows build measures 29,205,707.
+  totalJavaScript: 29_210_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -253,8 +256,9 @@ const limits = {
   // raises it by a small step. With the right-to-left font setting as well it
   // measures 1,128,411. The keyboard profiles come on top. Actions add the names
   // of their menu, shortcuts and errors, for 1,137,632. The rest of their text is
-  // a lazy chunk of its own.
-  largestLocaleChunk: 1_139_000,
+  // a lazy chunk of its own. The names of the Wrap text snippets and what a
+  // snippet's shortcut can say take it to 1,139,180.
+  largestLocaleChunk: 1_141_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
   // 399,167 bytes, and 400,861 with them. Actions take it to 402,907.

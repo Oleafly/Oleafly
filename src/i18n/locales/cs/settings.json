@@ -3460,10 +3460,12 @@
       "packs": {
         "fastMathLatex": "Rozbaluje se při psaní v matematice: zlomky, indexy a mocniny, řecká písmena, operátory a matice. Spouštěče vycházejí z nastavení, které používal Gilles Castel.",
         "fastMathTypst": "Stejné spouštěče, napsané pro Typst. Vynechává to, co Typst umí sám, například a/b pro zlomek.",
-        "paperStructure": "Obrázky, podobrázky, tabulky booktabs, rovnice, věty, důkazy a algoritmy."
+        "paperStructure": "Obrázky, podobrázky, tabulky booktabs, rovnice, věty, důkazy a algoritmy.",
+        "wrapText": "Obalí vybraný text: zvýraznění, barva, uvozovky, poznámky pod čarou, svorky a další, k tomu rámečky a buňky kódu pro Quarto a Calepin."
       },
       "useOn": "Používat balíček {{name}}",
       "importIntro": "Vyberte soubor úryvků VS Code (.json nebo .code-snippets). Stane se samostatnou kolekcí, kterou můžete vypnout nebo upravit.",
+      "importKeys": "Funguje i keybindings.json z VS Code, včetně zkratek.",
       "dropHere": "Přetáhněte sem soubor úryvků",
       "dropHint": "nebo klikněte a vyberte ho",
       "fileLabel": "Soubor úryvků",
@@ -3523,6 +3525,9 @@
       "firesOnly": "Spouští se jen",
       "wholeWord": "jako celé slovo",
       "lineStart": "na začátku řádku",
+      "overSelection": "přes vybraný text",
+      "shortcut": "Zkratka",
+      "shortcutHelp": "Vloží ho v editoru a obalí vybraný text. Dalším stisknutím obalení odeberete.",
       "collection": "Kolekce",
       "keptSeparately": "Vaše změny se ukládají zvlášť, takže aktualizace kolekce {{collection}} k vám budou dál přicházet.",
       "body": "Vkládaný text",
@@ -3561,6 +3566,7 @@
       "tryIt": {
         "title": "Vyzkoušet",
         "howAuto": "Napište {{trigger}} a úryvek se rozbalí.",
+        "howKeys": "Stiskněte {{keys}}, s vybraným textem i bez něj.",
         "howTab": "Napište {{trigger}} a pak stiskněte Tab.",
         "howList": "Napište {{trigger}}, stiskněte Ctrl+Space a vyberte úryvek ze seznamu.",
         "noTrigger": "Tento úryvek nemá spouštěč. Vložte ho z palety příkazů pomocí /snippets.",

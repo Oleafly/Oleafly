@@ -1825,8 +1825,10 @@
     "reset": "초기화"
   },
   "snippets": {
+    "title": "스니펫",
     "mySnippets": "내 스니펫",
     "saveAsSnippet": "스니펫으로 저장…",
+    "wrapWith": "감싸기",
     "autoNote": "{{trigger}}을(를) 확장했습니다. 실행 취소나 Backspace를 누르면 되돌릴 수 있습니다.",
     "fastMathTip": "Fast math를 켜면 수식에서 //로 분수를 쓸 수 있습니다.",
     "turnOnFastMath": "Fast math 켜기",
@@ -1839,6 +1841,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "모두"
     },
@@ -1857,6 +1861,7 @@
       "count": "{{total}}개 중 {{shown}}개",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "팔레트를 열지 않아도 {{trigger}}을(를) 입력하면 바로 삽입됩니다.",
+      "learnKeys": "팔레트를 열지 않아도 {{keys}}을(를) 누르면 바로 삽입됩니다.",
       "noMatches": "일치하는 스니펫이 없습니다."
     },
     "save": {
@@ -1866,6 +1871,7 @@
       "trigger": "트리거",
       "triggerPlaceholder": "rtab",
       "expands": "확장 방식",
+      "shortcut": "단축키",
       "found": "선택 영역에서 감지됨",
       "fields": "다음을 필드로 만들기",
       "fieldsFound_other": "{{count}}개 찾음",

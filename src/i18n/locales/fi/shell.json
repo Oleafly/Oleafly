@@ -1860,8 +1860,10 @@
     "reset": "Palauta"
   },
   "snippets": {
+    "title": "Katkelmat",
     "mySnippets": "Omat katkelmat",
     "saveAsSnippet": "Tallenna katkelmaksi…",
+    "wrapWith": "Ympäröi",
     "autoNote": "Laajennettiin: {{trigger}}. Kumoa tai Backspace palauttaa sen.",
     "fastMathTip": "Kun Fast math on käytössä, // kirjoittaa matematiikkaan murtoluvun.",
     "turnOnFastMath": "Ota Fast math käyttöön",
@@ -1874,6 +1876,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Mikä tahansa"
     },
@@ -1892,6 +1896,7 @@
       "count": "{{shown}}/{{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Kirjoita {{trigger}}, niin saat tämän avaamatta palettia.",
+      "learnKeys": "Paina {{keys}}, niin saat tämän avaamatta palettia.",
       "noMatches": "Ei osuvia katkelmia."
     },
     "save": {
@@ -1901,6 +1906,7 @@
       "trigger": "Laukaisin",
       "triggerPlaceholder": "rtab",
       "expands": "Laajenee",
+      "shortcut": "Pikanäppäin",
       "found": "tunnistettu valinnastasi",
       "fields": "Tee näistä kenttiä",
       "fieldsFound_one": "{{count}} löytyi",

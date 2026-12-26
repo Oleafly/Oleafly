@@ -1,5 +1,5 @@
 import { type EditorState, Facet } from "@codemirror/state";
-import type { ProjectFieldKind, SnippetLanguage, SnippetLibrary, SnippetRecord } from "@oleafly/snippets";
+import type { ProjectFieldKind, SnippetDialect, SnippetLanguage, SnippetLibrary, SnippetRecord } from "@oleafly/snippets";
 
 export interface SnippetSwitches {
   list: boolean;
@@ -23,6 +23,8 @@ export interface SlashCommand {
 export interface SnippetPort {
   library(): SnippetLibrary;
   language(): SnippetLanguage | null;
+  /** Set in a Quarto or a Calepin document. */
+  dialect?(): SnippetDialect | null;
   filePath(): string | null;
   projectName(): string | null;
   typstVersion(): [number, number] | undefined;

@@ -848,6 +848,7 @@
     },
     "snippets": {
       "inserted": "{{name}} eingefügt",
+      "removed": "{{name}} entfernt",
       "field": {
         "position": "{{current}} von {{total}}",
         "next": "Weiter",
@@ -971,14 +972,29 @@
         "integral": "Integral",
         "partial": "Partielle Ableitung",
         "equiv": "Äquivalent",
-        "degree": "Gradzeichen"
+        "degree": "Gradzeichen",
+        "highlight": "Hervorheben",
+        "color": "Textfarbe",
+        "strike": "Durchgestrichen",
+        "smallCaps": "Kapitälchen",
+        "quotes": "Anführungszeichen",
+        "footnote": "Fußnote",
+        "blockQuote": "Blockzitat",
+        "centered": "Zentriert",
+        "frame": "Rahmen",
+        "boldSymbol": "Fettes Symbol",
+        "underbrace": "Klammer unten",
+        "overbrace": "Klammer oben",
+        "callout": "Hinweisbox",
+        "codeCell": "Codezelle"
       },
       "packs": {
         "latexAt": "LaTeX-@-Kürzel",
         "latexSlash": "LaTeX-Slash-Menü",
         "markdownSlash": "Markdown-Slash-Menü",
         "typstSlash": "Typst-Slash-Menü",
-        "paperStructure": "Aufbau eines Artikels"
+        "paperStructure": "Aufbau eines Artikels",
+        "wrapText": "Text umschließen"
       }
     },
     "latex": {

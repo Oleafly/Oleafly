@@ -3394,10 +3394,12 @@
       "packs": {
         "fastMathLatex": "Voegt tijdens het typen in wiskunde in: breuken, subscripts en machten, Griekse letters, operatoren en matrices. De triggers volgen de opzet van Gilles Castel.",
         "fastMathTypst": "Dezelfde triggers, geschreven voor Typst. Wat Typst al zelf doet, zoals a/b voor een breuk, is weggelaten.",
-        "paperStructure": "Figuren, subfiguren, booktabs-tabellen, vergelijkingen, stellingen, bewijzen en algoritmen."
+        "paperStructure": "Figuren, subfiguren, booktabs-tabellen, vergelijkingen, stellingen, bewijzen en algoritmen.",
+        "wrapText": "Omsluit geselecteerde tekst: markering, kleur, aanhalingstekens, voetnoten, accolades en meer, plus kaders en codecellen voor Quarto en Calepin."
       },
       "useOn": "{{name}} gebruiken",
       "importIntro": "Kies een fragmentbestand van VS Code (.json of .code-snippets). Het wordt een eigen verzameling, die je kunt uitzetten of aanpassen.",
+      "importKeys": "Een keybindings.json van VS Code werkt ook en brengt de sneltoetsen mee.",
       "dropHere": "Zet hier een fragmentbestand neer",
       "dropHint": "of klik om er een te kiezen",
       "fileLabel": "Fragmentbestand",
@@ -3453,6 +3455,9 @@
       "firesOnly": "Alleen activeren",
       "wholeWord": "als heel woord",
       "lineStart": "aan het begin van een regel",
+      "overSelection": "over geselecteerde tekst",
+      "shortcut": "Sneltoets",
+      "shortcutHelp": "Voegt het in de editor in en omsluit geselecteerde tekst. Druk nog een keer om dat ongedaan te maken.",
       "collection": "Verzameling",
       "keptSeparately": "Je wijzigingen worden apart bewaard, zodat updates van {{collection}} je blijven bereiken.",
       "body": "Tekst die wordt ingevoegd",
@@ -3491,6 +3496,7 @@
       "tryIt": {
         "title": "Uitproberen",
         "howAuto": "Typ {{trigger}} en het wordt ingevoegd.",
+        "howKeys": "Druk op {{keys}}, met of zonder geselecteerde tekst.",
         "howTab": "Typ {{trigger}} en druk dan op Tab.",
         "howList": "Typ {{trigger}}, druk op Ctrl+Space en kies het uit de lijst.",
         "noTrigger": "Dit fragment heeft geen trigger. Voeg het in vanuit het opdrachtenpalet met /snippets.",

@@ -1895,8 +1895,10 @@
     "reset": "Resetează"
   },
   "snippets": {
+    "title": "Fragmente",
     "mySnippets": "Fragmentele mele",
     "saveAsSnippet": "Salvează ca fragment…",
+    "wrapWith": "Încadrează cu",
     "autoNote": "{{trigger}} a fost extins. Anulează sau Backspace îl readuce.",
     "fastMathTip": "Cu Fast math activat, // scrie o fracție în formule.",
     "turnOnFastMath": "Activează Fast math",
@@ -1909,6 +1911,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Oricare"
     },
@@ -1927,6 +1931,7 @@
       "count": "{{shown}} din {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Tastează {{trigger}} ca să obții asta fără să deschizi paleta.",
+      "learnKeys": "Apasă {{keys}} ca să obții asta fără să deschizi paleta.",
       "noMatches": "Niciun fragment nu se potrivește."
     },
     "save": {
@@ -1936,6 +1941,7 @@
       "trigger": "Declanșator",
       "triggerPlaceholder": "rtab",
       "expands": "Extindere",
+      "shortcut": "Scurtătură",
       "found": "detectate din selecția ta",
       "fields": "Transformă-le în câmpuri",
       "fieldsFound_one": "{{count}} găsit",

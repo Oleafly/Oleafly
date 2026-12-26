@@ -1860,8 +1860,10 @@
     "reset": "Nulstil"
   },
   "snippets": {
+    "title": "Kodestumper",
     "mySnippets": "Mine kodestumper",
     "saveAsSnippet": "Gem som kodestump…",
+    "wrapWith": "Omslut med",
     "autoNote": "{{trigger}} blev erstattet. Fortryd eller Backspace giver dig den tilbage.",
     "fastMathTip": "Med Fast math slået til skriver // en brøk i matematik.",
     "turnOnFastMath": "Slå Fast math til",
@@ -1874,6 +1876,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Alle"
     },
@@ -1892,6 +1896,7 @@
       "count": "{{shown}} af {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Skriv {{trigger}} for at få den uden at åbne paletten.",
+      "learnKeys": "Tryk på {{keys}} for at få den uden at åbne paletten.",
       "noMatches": "Ingen kodestumper passer."
     },
     "save": {
@@ -1901,6 +1906,7 @@
       "trigger": "Udløser",
       "triggerPlaceholder": "rtab",
       "expands": "Aktivering",
+      "shortcut": "Genvej",
       "found": "fundet i din markering",
       "fields": "Gør disse til felter",
       "fieldsFound_one": "{{count}} fundet",

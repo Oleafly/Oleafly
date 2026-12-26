@@ -3394,10 +3394,12 @@
       "packs": {
         "fastMathLatex": "Laajenee kirjoittaessa matematiikassa: murtoluvut, alaindeksit ja potenssit, kreikkalaiset kirjaimet, operaattorit ja matriisit. Laukaisimet noudattavat Gilles Castelin mallia.",
         "fastMathTypst": "Samat laukaisimet Typst-kielelle kirjoitettuina. Mukana ei ole sitä, minkä Typst tekee jo itse, kuten a/b murtolukuna.",
-        "paperStructure": "Kuvat, alakuvat, booktabs-taulukot, kaavat, lauseet, todistukset ja algoritmit."
+        "paperStructure": "Kuvat, alakuvat, booktabs-taulukot, kaavat, lauseet, todistukset ja algoritmit.",
+        "wrapText": "Ympäröi valitun tekstin: korostus, väri, lainausmerkit, alaviitteet, aaltosulkeet ja muuta sekä huomiolaatikot ja koodisolut Quartolle ja Calepinille."
       },
       "useOn": "Käytä pakettia {{name}}",
       "importIntro": "Valitse VS Code -katkelmatiedosto (.json tai .code-snippets). Siitä tulee oma kokoelmansa, jonka voit poistaa käytöstä tai jota voit muuttaa.",
+      "importKeys": "Myös VS Coden keybindings.json käy ja tuo pikanäppäimensä mukanaan.",
       "dropHere": "Pudota katkelmatiedosto tähän",
       "dropHint": "tai valitse tiedosto napsauttamalla",
       "fileLabel": "Katkelmatiedosto",
@@ -3453,6 +3455,9 @@
       "firesOnly": "Laukeaa vain",
       "wholeWord": "kokonaisena sanana",
       "lineStart": "rivin alussa",
+      "overSelection": "valitun tekstin päälle",
+      "shortcut": "Pikanäppäin",
+      "shortcutHelp": "Lisää sen editoriin ja ympäröi valitun tekstin. Paina uudelleen, niin ympäröinti poistuu.",
       "collection": "Kokoelma",
       "keptSeparately": "Muutoksesi säilytetään erikseen, joten saat edelleen kokoelman {{collection}} päivitykset.",
       "body": "Lisättävä teksti",
@@ -3491,6 +3496,7 @@
       "tryIt": {
         "title": "Kokeile",
         "howAuto": "Kirjoita {{trigger}}, niin se laajenee.",
+        "howKeys": "Paina {{keys}}, teksti valittuna tai ilman.",
         "howTab": "Kirjoita {{trigger}} ja paina sitten Tab.",
         "howList": "Kirjoita {{trigger}}, paina Ctrl+Space ja valitse se luettelosta.",
         "noTrigger": "Tällä katkelmalla ei ole laukaisinta. Lisää se komentopaletista komennolla /snippets.",

@@ -1895,8 +1895,10 @@
     "reset": "Réinitialiser"
   },
   "snippets": {
+    "title": "Extraits",
     "mySnippets": "Mes extraits",
     "saveAsSnippet": "Enregistrer comme extrait…",
+    "wrapWith": "Entourer avec",
     "autoNote": "{{trigger}} développé. Annuler ou Backspace le rétablit.",
     "fastMathTip": "Une fois Fast math activé, // écrit une fraction dans les maths.",
     "turnOnFastMath": "Activer Fast math",
@@ -1909,6 +1911,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Tous"
     },
@@ -1927,6 +1931,7 @@
       "count": "{{shown}} sur {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Tapez {{trigger}} pour l'obtenir sans ouvrir la palette.",
+      "learnKeys": "Appuyez sur {{keys}} pour l'obtenir sans ouvrir la palette.",
       "noMatches": "Aucun extrait ne correspond."
     },
     "save": {
@@ -1936,6 +1941,7 @@
       "trigger": "Déclencheur",
       "triggerPlaceholder": "rtab",
       "expands": "Déclenchement",
+      "shortcut": "Raccourci",
       "found": "détectés dans votre sélection",
       "fields": "Transformer en champs",
       "fieldsFound_one": "{{count}} trouvé",

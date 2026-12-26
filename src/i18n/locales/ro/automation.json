@@ -308,7 +308,9 @@
     "remove": "Elimină scurtătura",
     "needsModifier": "Folosește o tastă funcțională sau ține apăsat Ctrl, Cmd ori Alt și Shift cu altă tastă.",
     "reserved": "Sistemul sau editorul au nevoie de aceste taste.",
-    "usedByAction": "Și {{name}} folosește aceste taste. Întâi vin acțiunile tale, apoi cea aflată mai sus în listă."
+    "usedByAction": "Și {{name}} folosește aceste taste. Întâi vin acțiunile tale, apoi cea aflată mai sus în listă.",
+    "usedBySnippet": "Și {{name}} folosește această scurtătură. Se execută cel potrivit pentru textul de la cursor, iar ale tale vin primele.",
+    "replaces": "În editor, aceasta ia locul acțiunii {{action}}."
   },
   "editor": {
     "name": "Nume",
@@ -435,6 +437,7 @@
     "snippet": "Fragment",
     "missing": "Neinstalat",
     "cannot": "Scripturile scrise pentru alt editor nu pot fi convertite",
+    "keysTaken": "{{keys}} este folosit de {{action}}",
     "note": "Comenzile devin acțiuni, iar etichetele devin fragmente. Vezi fiecare comandă înainte de prima rulare.",
     "confirm_one": "Importă {{count}} element",
     "confirm_few": "Importă {{count}} elemente",

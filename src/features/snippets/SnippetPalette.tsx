@@ -5,7 +5,9 @@ import { Braces } from "lucide-react";
 import type { SnippetLanguage, SnippetRecord } from "@oleafly/snippets";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
+import { KbdShortcut } from "@/components/ui/kbd";
 import { COMMAND_GROUP, COMMAND_ITEM } from "@/components/ui/command-dialog";
+import { keyText } from "@/lib/keyboard";
 import { insertSnippetAtCursor } from "./insert-at-cursor";
 import { renderSnippetMath } from "./math-preview";
 import { openSnippetSettings } from "./open-settings";
@@ -22,6 +24,7 @@ import {
   snippetSource,
   snippetText,
 } from "./records";
+import { textSelected, wrappersHere } from "./selection";
 import { useSnippetStore } from "./store";
 
 const VALUE_PREFIX = "snippet:";
@@ -42,8 +45,14 @@ function snippetValue(record: SnippetRecord): string {
   return `${VALUE_PREFIX}${record.collection}\u0000${record.id}`;
 }
 
-function byLanguage(language: SnippetLanguage | null) {
-  return (a: SnippetRecord, b: SnippetRecord) => Number(snippetFits(b, language)) - Number(snippetFits(a, language));
+/** The open file's language first, and with text selected, the snippets that wrap it. */
+function byUse(records: readonly SnippetRecord[], language: SnippetLanguage | null) {
+  const wrappers = textSelected() ? wrappersHere(records) : [];
+  const rank = (record: SnippetRecord) => {
+    const place = wrappers.indexOf(record);
+    return place >= 0 ? 2 + wrappers.length - place : Number(snippetFits(record, language));
+  };
+  return (a: SnippetRecord, b: SnippetRecord) => rank(b) - rank(a);
 }
 
 function useSnippetPalette(term: string, language: SnippetLanguage | null): SnippetPaletteList {
@@ -63,7 +72,7 @@ function useSnippetPalette(term: string, language: SnippetLanguage | null): Snip
       if (group) group.records.push(record);
       else groups.set(record.collection, { collection: record.collection, name, records: [record] });
     }
-    const order = byLanguage(language);
+    const order = byUse(library.records, language);
     const sorted = [...groups.values()]
       .map((group) => ({ ...group, records: [...group.records].sort(order) }))
       .sort((a, b) => order(a.records[0], b.records[0]));
@@ -99,6 +108,7 @@ export function SnippetPaletteGroups({
         <Command.Item key={snippetValue(record)} value={snippetValue(record)} onSelect={() => onInsert(() => insertSnippetAtCursor(record.id))} className={COMMAND_ITEM}>
           <Braces aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <span className="min-w-0 truncate">{snippetName(record)}</span>
+          {record.keys ? <KbdShortcut keys={record.keys} size="sm" className="shrink-0 gap-0.5" /> : null}
           {record.trigger !== null && record.regex === null ? (
             <code className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{record.trigger}</code>
           ) : null}
@@ -140,7 +150,9 @@ export function SnippetPreview({ record, language }: Readonly<{ record: SnippetR
         {snippetSource(record, bodyLanguage)}
       </CodeBlock>
       {isMathPlace(record.place) && bodyLanguage ? <MathPreview source={snippetMathSource(record, bodyLanguage)} language={bodyLanguage} /> : null}
-      {learnable ? (
+      {record.keys ? (
+        <p className="text-muted-foreground">{t(($) => $.shell.snippets.palette.learnKeys, { keys: keyText(record.keys) })}</p>
+      ) : learnable ? (
         <p className="text-muted-foreground">
           {t(($) => $.shell.snippets.palette.learn, { trigger: record.trigger })}
         </p>

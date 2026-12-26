@@ -7,9 +7,10 @@ import { FileIcon } from "@/components/files/fileIcon";
 import { FILE_PATH_ACTIONS, FILE_PATH_SHORTCUTS, filePathActionLabel } from "@/components/files/file-path-actions";
 import { SnippetPreview } from "@/features/snippets/SnippetPalette";
 import { insertSnippetAtCursor } from "@/features/snippets/insert-at-cursor";
-import { snippetLanguageForPath } from "@/features/snippets/language";
+import { snippetDialectForPath, snippetLanguageForPath } from "@/features/snippets/language";
 import { openSnippetSettings } from "@/features/snippets/open-settings";
 import { collectionName, snippetFits, snippetName, snippetText } from "@/features/snippets/records";
+import { wrapsFirst } from "@/features/snippets/selection";
 import type { SnippetStore } from "@/features/snippets/store";
 import { i18n } from "@/i18n";
 import { describeError } from "@/lib/app-error";
@@ -134,6 +135,7 @@ export function snippetEntries({ library, files }: Pick<SnippetStore, "library" 
       search: `${name} ${record.trigger ?? ""} ${collectionName(record.collection, files)}`.toLowerCase(),
       group: i18n.t(($) => $.automation.menu.snippets),
       icon: <Braces />,
+      keys: record.keys,
       alias: record.regex === null ? (record.trigger ?? undefined) : undefined,
       primary: "insert",
       actions: () => [
@@ -143,7 +145,8 @@ export function snippetEntries({ library, files }: Pick<SnippetStore, "library" 
       preview: () => <SnippetPreview record={record} language={language} />,
     };
   };
-  return library.records.filter((record) => snippetFits(record, language)).map(entry);
+  const dialect = snippetDialectForPath(activePath);
+  return wrapsFirst(library.records.filter((record) => snippetFits(record, language, dialect))).map(entry);
 }
 
 const TAIL_LINES = 14;

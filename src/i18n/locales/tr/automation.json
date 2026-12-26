@@ -306,7 +306,9 @@
     "remove": "Kısayolu kaldır",
     "needsModifier": "Bir işlev tuşu kullanın ya da Ctrl, Cmd veya Alt ve Shift tuşlarını başka bir tuşla birlikte basılı tutun.",
     "reserved": "Bu tuşlar sisteme veya düzenleyiciye gerekli.",
-    "usedByAction": "{{name}} de bu tuşları kullanıyor. Önce kendi işlemleriniz, sonra listede üstte olan gelir."
+    "usedByAction": "{{name}} de bu tuşları kullanıyor. Önce kendi işlemleriniz, sonra listede üstte olan gelir.",
+    "usedBySnippet": "{{name}} de bu kısayolu kullanıyor. İmleçteki metne uyan çalışır ve sizinkiler önce gelir.",
+    "replaces": "Düzenleyicide bu, {{action}} yerine geçer."
   },
   "editor": {
     "name": "Ad",
@@ -430,6 +432,7 @@
     "snippet": "Parçacık",
     "missing": "Yüklü değil",
     "cannot": "Başka bir düzenleyici için yazılmış betikler dönüştürülemez",
+    "keysTaken": "{{keys}} kullanımda: {{action}}",
     "note": "Komutlar işleme, etiketler parçacığa dönüşür. Her komutu ilk çalıştırmadan önce görürsünüz.",
     "confirm_one": "{{count}} öğeyi içe aktar",
     "confirm_other": "{{count}} öğeyi içe aktar",

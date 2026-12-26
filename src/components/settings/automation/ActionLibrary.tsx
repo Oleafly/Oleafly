@@ -223,7 +223,8 @@ export function ActionLibrary() {
                 {t(($) => $.automation.menu.create)}
               </Button>
             </div>
-            <Table className="table-fixed" containerClassName="h-[28rem] rounded-md border bg-card">
+            {/* As tall as the groups beside it. The basis keeps the rows themselves from stretching it. */}
+            <Table className={cn("table-fixed", rows.length === 0 && "h-full")} containerClassName="min-h-[28rem] grow basis-0 rounded-md border bg-card">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[32%]">{t(($) => $.automation.settings.name)}</TableHead>
@@ -238,7 +239,7 @@ export function ActionLibrary() {
                 {rows.map((record) => <ActionTableRow key={record.id} record={record} off={off.has(groupKey(record))} onEdit={() => editActionRecord(record)} />)}
                 {rows.length === 0 ? (
                   <TableRow className="border-0 hover:bg-transparent">
-                    <TableCell colSpan={4} className="h-[25rem]">
+                    <TableCell colSpan={4} className="align-middle">
                       <div className="flex flex-col items-center gap-3 text-center text-muted-foreground">
                         <EmptyArt name="actions" className="max-w-[10rem]" />
                         <p>{query ? t(($) => $.automation.menu.empty) : t(($) => $.automation.settings.none)}</p>

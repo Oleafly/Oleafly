@@ -3361,10 +3361,12 @@
       "packs": {
         "fastMathLatex": "Mở rộng khi bạn gõ trong toán: phân số, chỉ số dưới và luỹ thừa, chữ cái Hy Lạp, toán tử và ma trận. Các từ kích hoạt theo thiết lập của Gilles Castel.",
         "fastMathTypst": "Cùng các từ kích hoạt đó, viết cho Typst. Gói bỏ qua những gì Typst đã tự làm, như a/b cho phân số.",
-        "paperStructure": "Hình, hình con, bảng booktabs, phương trình, định lý, chứng minh và thuật toán."
+        "paperStructure": "Hình, hình con, bảng booktabs, phương trình, định lý, chứng minh và thuật toán.",
+        "wrapText": "Bao quanh văn bản đã chọn: tô sáng, màu, dấu ngoặc kép, chú thích cuối trang, ngoặc nhọn và nhiều hơn nữa, cùng hộp chú thích và ô mã cho Quarto và Calepin."
       },
       "useOn": "Dùng {{name}}",
       "importIntro": "Chọn một tệp đoạn mã VS Code (.json hoặc .code-snippets). Tệp sẽ thành một bộ sưu tập riêng mà bạn có thể tắt hoặc thay đổi.",
+      "importKeys": "Tệp keybindings.json của VS Code cũng dùng được và mang theo các phím tắt.",
       "dropHere": "Thả tệp đoạn mã vào đây",
       "dropHint": "hoặc nhấp để chọn tệp",
       "fileLabel": "Tệp đoạn mã",
@@ -3418,6 +3420,9 @@
       "firesOnly": "Chỉ kích hoạt",
       "wholeWord": "khi là một từ trọn vẹn",
       "lineStart": "ở đầu dòng",
+      "overSelection": "trên văn bản đã chọn",
+      "shortcut": "Phím tắt",
+      "shortcutHelp": "Chèn vào trình soạn thảo và bao quanh văn bản đã chọn. Nhấn lần nữa để bỏ phần bao quanh.",
       "collection": "Bộ sưu tập",
       "keptSeparately": "Thay đổi của bạn được giữ riêng, nên bạn vẫn nhận được bản cập nhật của {{collection}}.",
       "body": "Văn bản được chèn",
@@ -3456,6 +3461,7 @@
       "tryIt": {
         "title": "Thử ngay",
         "howAuto": "Gõ {{trigger}} là đoạn mã mở rộng.",
+        "howKeys": "Nhấn {{keys}}, dù có chọn văn bản hay không.",
         "howTab": "Gõ {{trigger}}, rồi nhấn Tab.",
         "howList": "Gõ {{trigger}}, nhấn Ctrl+Space rồi chọn từ danh sách.",
         "noTrigger": "Đoạn mã này không có từ kích hoạt. Hãy chèn từ bảng lệnh bằng /snippets.",

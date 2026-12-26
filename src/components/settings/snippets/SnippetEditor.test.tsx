@@ -5,10 +5,13 @@ import { EditorSelection } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { buildLibrary, parseSnippetFile, type ParsedSnippetFile, type SnippetRecord, serializeBody } from "@oleafly/snippets";
 import type { ReactNode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ModalShell } from "@/components/ui/modal-shell";
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
 import { draftFromRecord, newDraft } from "@/features/snippets/draft";
+import { loadNamespace } from "@/i18n";
+import { stubRangeGeometry } from "../../../../packages/editor/src/test-geometry";
+import enAutomation from "@/i18n/locales/en/automation.json" with { type: "json" };
 import { useSnippetStore } from "@/features/snippets/store";
 import { SnippetEditor, type SnippetEditorStart } from "./SnippetEditor";
 
@@ -77,6 +80,8 @@ function saved(): [string, SnippetRecord] {
 const FIGURE = PAPER.records[0];
 const RTAB = MINE.records[0];
 
+stubRangeGeometry();
+beforeAll(() => loadNamespace("automation"));
 beforeEach(() => {
   Element.prototype.hasPointerCapture = vi.fn(() => false);
   Element.prototype.setPointerCapture = vi.fn();
@@ -186,6 +191,66 @@ describe("SnippetEditor", () => {
     const [collection, record] = saved();
     expect(collection).toBe("imported");
     expect(record).toMatchObject({ expand: "auto", place: "inline-math", inWord: true, lineStart: true });
+  });
+
+  it("records a shortcut, says what it replaces and tries it on selected text", async () => {
+    setup({ base: null, draft: newDraft("latex") });
+    await userEvent.type(screen.getByLabelText(copy.name), "Highlight");
+    setBody("\\hl{$SELECTION}");
+    const press = async (init: KeyboardEventInit) => {
+      await userEvent.click(screen.getByTestId("snippet-keys"));
+      fireEvent.keyDown(screen.getByTestId("snippet-keys"), init);
+    };
+    await press({ key: "Enter", ctrlKey: true });
+    expect(screen.getByText("Already assigned to Recompile.")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByTestId("snippet-keys"), { key: "z", ctrlKey: true });
+    expect(screen.getByText("Already assigned to Undo.")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByTestId("snippet-keys"), { key: "h" });
+    expect(screen.getByText(enAutomation.keys.needsModifier)).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByTestId("snippet-keys"), { key: "F3", shiftKey: true });
+    expect(screen.getByText("In the editor, this takes the place of Find previous.")).toBeInTheDocument();
+    await press({ key: "F2", shiftKey: true });
+    expect(screen.queryByText(/takes the place/u)).toBeNull();
+
+    await screen.findByText("Press Shift+F2, with or without text selected.");
+    const view = tryIt();
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: "a word" }, selection: EditorSelection.range(2, 6) });
+    fireEvent.keyDown(view.contentDOM, { key: "F2", shiftKey: true });
+    expect(view.state.doc.toString()).toBe("a \\hl{word}");
+
+    await userEvent.click(screen.getByRole("button", { name: copy.save }));
+    expect(saved()[1]).toMatchObject({ keys: "Shift-F2", trigger: null, wraps: true });
+    await userEvent.click(screen.getByRole("button", { name: enAutomation.keys.remove }));
+    await userEvent.click(screen.getByRole("button", { name: copy.save }));
+    expect(saved()[1].keys).toBeUndefined();
+  });
+
+  it("keeps a snippet to Quarto or Calepin in place of the whole language", async () => {
+    setup({ base: null, draft: newDraft("markdown") });
+    await userEvent.type(screen.getByLabelText(copy.name), "Callout");
+    setBody("::: x");
+    const pressed = () => ["Typst", "Calepin", "Markdown", "Quarto", "Any"].filter((name) => screen.getByRole("button", { name }).getAttribute("aria-pressed") === "true");
+    await userEvent.click(screen.getByRole("button", { name: "Quarto" }));
+    expect(pressed()).toEqual(["Quarto"]);
+    await userEvent.click(screen.getByRole("button", { name: "Calepin" }));
+    await userEvent.click(screen.getByRole("button", { name: copy.save }));
+    expect(saved()[1]).toMatchObject({ languages: ["typst", "markdown"], dialects: ["quarto", "calepin"] });
+    await userEvent.click(screen.getByRole("button", { name: "Markdown" }));
+    await userEvent.click(screen.getByRole("button", { name: "Calepin" }));
+    expect(pressed()).toEqual(["Markdown"]);
+    await userEvent.click(screen.getByRole("button", { name: copy.save }));
+    expect(saved()[1].dialects).toBeUndefined();
+  });
+
+  it("keeps a snippet that wraps as you type its letter over a selection", async () => {
+    const [visual] = file("my-snippets", "user", { "user.under": { name: "Underbrace", prefix: "U", body: "\\underbrace{$VISUAL}", visual: true, expand: "auto", languages: ["latex"] } }).records;
+    setup({ base: visual, draft: draftFromRecord(visual) });
+    expect(screen.getByLabelText(copy.overSelection)).toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: copy.save }));
+    expect(saved()[1]).toMatchObject({ visual: true, trigger: "U" });
+    await userEvent.click(screen.getByLabelText(copy.overSelection));
+    await userEvent.click(screen.getByRole("button", { name: copy.save }));
+    expect(saved()[1].visual).toBeUndefined();
   });
 
   it("moves one of your snippets to the collection chosen", async () => {

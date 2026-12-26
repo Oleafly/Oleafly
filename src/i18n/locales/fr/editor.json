@@ -863,6 +863,7 @@
     },
     "snippets": {
       "inserted": "Extrait {{name}} inséré",
+      "removed": "Extrait {{name}} retiré",
       "field": {
         "position": "{{current}} sur {{total}}",
         "next": "Suivant",
@@ -986,14 +987,29 @@
         "integral": "Intégrale",
         "partial": "Dérivée partielle",
         "equiv": "Équivalent",
-        "degree": "Signe degré"
+        "degree": "Signe degré",
+        "highlight": "Surlignage",
+        "color": "Couleur du texte",
+        "strike": "Barré",
+        "smallCaps": "Petites capitales",
+        "quotes": "Guillemets",
+        "footnote": "Note de bas de page",
+        "blockQuote": "Citation en bloc",
+        "centered": "Centré",
+        "frame": "Cadre",
+        "boldSymbol": "Symbole en gras",
+        "underbrace": "Accolade dessous",
+        "overbrace": "Accolade dessus",
+        "callout": "Encadré",
+        "codeCell": "Cellule de code"
       },
       "packs": {
         "latexAt": "Raccourcis @ LaTeX",
         "latexSlash": "Menu slash LaTeX",
         "markdownSlash": "Menu slash Markdown",
         "typstSlash": "Menu slash Typst",
-        "paperStructure": "Structure de l'article"
+        "paperStructure": "Structure de l'article",
+        "wrapText": "Entourer le texte"
       }
     },
     "latex": {

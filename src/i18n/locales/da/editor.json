@@ -848,6 +848,7 @@
     },
     "snippets": {
       "inserted": "{{name}} er indsat",
+      "removed": "{{name}} er fjernet",
       "field": {
         "position": "{{current}} af {{total}}",
         "next": "Næste",
@@ -971,14 +972,29 @@
         "integral": "Integral",
         "partial": "Partiel afledt",
         "equiv": "Ækvivalent",
-        "degree": "Gradtegn"
+        "degree": "Gradtegn",
+        "highlight": "Fremhævning",
+        "color": "Tekstfarve",
+        "strike": "Gennemstreget",
+        "smallCaps": "Kapitæler",
+        "quotes": "Anførselstegn",
+        "footnote": "Fodnote",
+        "blockQuote": "Blokcitat",
+        "centered": "Centreret",
+        "frame": "Ramme",
+        "boldSymbol": "Fedt symbol",
+        "underbrace": "Klamme under",
+        "overbrace": "Klamme over",
+        "callout": "Infoboks",
+        "codeCell": "Kodecelle"
       },
       "packs": {
         "latexAt": "LaTeX @-genveje",
         "latexSlash": "LaTeX-skråstregsmenu",
         "markdownSlash": "Markdown-skråstregsmenu",
         "typstSlash": "Typst-skråstregsmenu",
-        "paperStructure": "Artiklens opbygning"
+        "paperStructure": "Artiklens opbygning",
+        "wrapText": "Omslut tekst"
       }
     },
     "latex": {

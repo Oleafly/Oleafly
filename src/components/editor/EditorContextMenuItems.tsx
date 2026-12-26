@@ -73,6 +73,7 @@ import { convertLatexMathAtSelection } from "./convert-latex-math";
 import type { MarkdownTarget } from "./markdown-model";
 import { ActionsSubmenu } from "@/features/actions/ActionsSubmenu";
 import { openSaveSnippet } from "@/features/snippets/save-dialog";
+import { WrapSubmenu } from "@/features/snippets/WrapSubmenu";
 import { useTableImportStore } from "@/store/table-import";
 import { useStyleRuleDialogStore } from "@/store/style-rule-dialog";
 import { useFilesStore } from "@/store/files";
@@ -216,6 +217,7 @@ function EditMenuItems() {
       <ContextMenuItem data-testid="context-save-snippet" disabled={!selected} onClick={() => openSaveSnippet()}>
         <Braces className="mr-2 size-4" /> {t(($) => $.shell.snippets.saveAsSnippet)}
       </ContextMenuItem>
+      {selected && view?.state.readOnly === false ? <WrapSubmenu /> : null}
       <ActionsSubmenu />
       <CommentMenuItem />
       <ContextMenuSeparator />

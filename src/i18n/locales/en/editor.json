@@ -848,6 +848,7 @@
     },
     "snippets": {
       "inserted": "Inserted {{name}}",
+      "removed": "Removed {{name}}",
       "field": {
         "position": "{{current}} of {{total}}",
         "next": "Next",
@@ -971,14 +972,29 @@
         "integral": "Integral",
         "partial": "Partial derivative",
         "equiv": "Equivalent",
-        "degree": "Degree sign"
+        "degree": "Degree sign",
+        "highlight": "Highlight",
+        "color": "Text color",
+        "strike": "Strikethrough",
+        "smallCaps": "Small caps",
+        "quotes": "Quotation marks",
+        "footnote": "Footnote",
+        "blockQuote": "Block quote",
+        "centered": "Centered",
+        "frame": "Frame",
+        "boldSymbol": "Bold symbol",
+        "underbrace": "Underbrace",
+        "overbrace": "Overbrace",
+        "callout": "Callout",
+        "codeCell": "Code cell"
       },
       "packs": {
         "latexAt": "LaTeX @ shortcuts",
         "latexSlash": "LaTeX slash menu",
         "markdownSlash": "Markdown slash menu",
         "typstSlash": "Typst slash menu",
-        "paperStructure": "Paper structure"
+        "paperStructure": "Paper structure",
+        "wrapText": "Wrap text"
       }
     },
     "latex": {

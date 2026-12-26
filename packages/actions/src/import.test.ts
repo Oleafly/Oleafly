@@ -6,7 +6,7 @@ const brief = (item: ImportedItem) =>
   item.kind === "action"
     ? [item.name, ...item.steps.map((step) => (step.kind === "program" ? step.command : step.kind === "app" ? `@${step.command}` : step.kind)), item.keys].filter(Boolean)
     : item.kind === "snippet"
-      ? [item.name, item.body, item.trigger].filter(Boolean)
+      ? [item.name, item.body, item.trigger, item.keys].filter(Boolean)
       : [item.name, "skipped"];
 
 describe("Qt settings files", () => {
@@ -38,11 +38,11 @@ describe("Texmaker", () => {
     expect(importTexmaker(ini).map(brief)).toEqual([
       ["BibTeX8", "bibtex8 --wolfgang ${BUILD_NAME}", "Alt-Shift-F1"],
       ["makeglossaries", "makeglossaries ${BUILD_NAME}", "Alt-Shift-F3"],
-      ["LTR", "\\\\begin{LTR\\}\n${0:${TM_SELECTED_TEXT}}\n\\\\end{LTR\\}"],
-      ["price", "\\\\price{$1\\}{$2\\}\\$"],
-      ["Frac", "\\\\frac{$1\\}{$2\\}", "ff"],
-      ["\\ovrline{}", "\\\\ovrline{$1\\}$2"],
-      ["\\parencite[]{#bib#}", "\\\\parencite[$1]{${2@cite}\\}"],
+      ["LTR", "\\\\begin{LTR\\}\n${0:${TM_SELECTED_TEXT}}\n\\\\end{LTR\\}", "Shift-F1"],
+      ["price", "\\\\price{${1:${TM_SELECTED_TEXT}}\\}{$2\\}\\$", "Shift-F2"],
+      ["Frac", "\\\\frac{${1:${TM_SELECTED_TEXT}}\\}{$2\\}", "ff"],
+      ["\\ovrline{}", "\\\\ovrline{${1:${TM_SELECTED_TEXT}}\\}$2"],
+      ["\\parencite[]{#bib#}", "\\\\parencite[${1:${TM_SELECTED_TEXT}}]{${2@cite}\\}"],
       ["\\centering", "\\\\centering"],
     ]);
   });
@@ -60,8 +60,11 @@ describe("TeXstudio", () => {
   it("reads macro files of every type", () => {
     const macro = (rest: object) => JSON.stringify({ formatVersion: 2, name: "M", abbrev: "", trigger: "", shortcut: "", ...rest });
     const one = (rest: object) => brief(importTexstudioMacro(macro(rest))[0]);
-    expect(one({ type: "Snippet", tag: ["\\frac{%<num%>}{%<den%>}%|"], trigger: "(?language:latex)ff" })).toEqual(["M", "\\\\frac{${1:num}\\}{${2:den}\\}$0", "ff"]);
-    expect(one({ type: "Snippet", tag: ["%<a%:id:1%> %<a%:id:1,mirror%> 5%% %(Images (*.png)%)"], trigger: "[a-z]+" })).toEqual(["M", "${1:a} $1 5% ${2@file}"]);
+    expect(one({ type: "Snippet", tag: ["\\frac{%<num%>}{%<den%>}%|"], trigger: "(?language:latex)ff" })).toEqual(["M", "\\\\frac{${1:${TM_SELECTED_TEXT:num}}\\}{${2:den}\\}$0", "ff"]);
+    expect(one({ type: "Snippet", tag: ["\\hl{%<%>}"], shortcut: "Shift+F1" })).toEqual(["M", "\\\\hl{${1:${TM_SELECTED_TEXT}}\\}", "Shift-F1"]);
+    expect(one({ type: "Snippet", tag: ["\\href{%<url%>}{%<text%:cutInsert%>}"] })).toEqual(["M", "\\\\href{${1:url}\\}{${2:${TM_SELECTED_TEXT:text}}\\}"]);
+    expect(one({ type: "Snippet", tag: ["\\emph{%|}"], shortcut: "Ctrl+K, E" })).toEqual(["M", "\\\\emph{${0:${TM_SELECTED_TEXT}}\\}"]);
+    expect(one({ type: "Snippet", tag: ["%<a%:id:1%> %<a%:id:1,mirror%> 5%% %(Images (*.png)%)"], trigger: "[a-z]+" })).toEqual(["M", "${1:${TM_SELECTED_TEXT:a}} $1 5% ${2@file}"]);
     expect(one({ type: "Environment", tag: ["theorem"] })).toEqual(["M", "\\\\begin{theorem\\}\n${0:${TM_SELECTED_TEXT}}\n\\\\end{theorem\\}"]);
     expect(one({ type: "Script", tag: ["app.fileSave()"] })).toEqual(["M", "skipped"]);
     expect(one({ type: "AIQuery", tag: ["Shorten this"], shortcut: "Ctrl+Alt+S" })).toEqual(["M", "assistant", "Mod-Alt-s"]);

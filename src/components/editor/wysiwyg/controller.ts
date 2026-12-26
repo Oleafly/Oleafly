@@ -14,6 +14,10 @@ export interface VisualFigureOptions {
 
 export interface WysiwygInsertions {
   insertLatex(view: EditorView, source: string, block: boolean): void;
+  /** Leaves spaces at the ends out of the selection and returns the rest as Markdown, or an empty text. */
+  takeSelection(view: EditorView): string;
+  /** Puts Markdown in place of the selection and selects the part of it between `from` and `to`. */
+  insertMarkdown(view: EditorView, source: string, select: { from: number; to: number }): void;
 }
 
 let insertions: WysiwygInsertions | null = null;

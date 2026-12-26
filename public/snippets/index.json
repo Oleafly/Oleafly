@@ -13,5 +13,10 @@
     "file": "paper-structure.json",
     "collection": "paper-structure",
     "defaultOn": true
+  },
+  {
+    "file": "wrap-text.json",
+    "collection": "wrap-text",
+    "defaultOn": true
   }
 ]

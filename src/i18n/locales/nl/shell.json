@@ -1860,8 +1860,10 @@
     "reset": "Herstellen"
   },
   "snippets": {
+    "title": "Fragmenten",
     "mySnippets": "Mijn fragmenten",
     "saveAsSnippet": "Opslaan als fragment…",
+    "wrapWith": "Omsluiten met",
     "autoNote": "{{trigger}} is vervangen. Met Ongedaan maken of Backspace krijg je het terug.",
     "fastMathTip": "Met Fast math aan schrijft // in wiskunde een breuk.",
     "turnOnFastMath": "Fast math aanzetten",
@@ -1874,6 +1876,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Alle"
     },
@@ -1892,6 +1896,7 @@
       "count": "{{shown}} van {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Typ {{trigger}} om dit te krijgen zonder het palet te openen.",
+      "learnKeys": "Druk op {{keys}} om dit te krijgen zonder het palet te openen.",
       "noMatches": "Geen fragmenten gevonden."
     },
     "save": {
@@ -1901,6 +1906,7 @@
       "trigger": "Trigger",
       "triggerPlaceholder": "rtab",
       "expands": "Activering",
+      "shortcut": "Sneltoets",
       "found": "herkend in je selectie",
       "fields": "Hier velden van maken",
       "fieldsFound_one": "{{count}} gevonden",

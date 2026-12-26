@@ -848,6 +848,7 @@
     },
     "snippets": {
       "inserted": "{{name}} ingevoegd",
+      "removed": "{{name}} verwijderd",
       "field": {
         "position": "{{current}} van {{total}}",
         "next": "Volgende",
@@ -971,14 +972,29 @@
         "integral": "Integraal",
         "partial": "Partiële afgeleide",
         "equiv": "Equivalent",
-        "degree": "Gradenteken"
+        "degree": "Gradenteken",
+        "highlight": "Markeren",
+        "color": "Tekstkleur",
+        "strike": "Doorhalen",
+        "smallCaps": "Kleinkapitalen",
+        "quotes": "Aanhalingstekens",
+        "footnote": "Voetnoot",
+        "blockQuote": "Blokcitaat",
+        "centered": "Gecentreerd",
+        "frame": "Rand",
+        "boldSymbol": "Vet symbool",
+        "underbrace": "Accolade onder",
+        "overbrace": "Accolade boven",
+        "callout": "Kader",
+        "codeCell": "Codecel"
       },
       "packs": {
         "latexAt": "LaTeX @-snelkoppelingen",
         "latexSlash": "LaTeX-slash-menu",
         "markdownSlash": "Markdown-slash-menu",
         "typstSlash": "Typst-slash-menu",
-        "paperStructure": "Opbouw van een artikel"
+        "paperStructure": "Opbouw van een artikel",
+        "wrapText": "Tekst omsluiten"
       }
     },
     "latex": {

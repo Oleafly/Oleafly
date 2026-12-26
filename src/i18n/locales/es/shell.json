@@ -1895,8 +1895,10 @@
     "reset": "Restablecer"
   },
   "snippets": {
+    "title": "Fragmentos",
     "mySnippets": "Mis fragmentos",
     "saveAsSnippet": "Guardar como fragmento…",
+    "wrapWith": "Envolver con",
     "autoNote": "{{trigger}} expandido. Deshacer o Backspace lo devuelven.",
     "fastMathTip": "Con Fast math activado, // escribe una fracción dentro de una fórmula.",
     "turnOnFastMath": "Activar Fast math",
@@ -1909,6 +1911,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Cualquiera"
     },
@@ -1927,6 +1931,7 @@
       "count": "{{shown}} de {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Escribe {{trigger}} para obtenerlo sin abrir la paleta.",
+      "learnKeys": "Pulsa {{keys}} para obtenerlo sin abrir la paleta.",
       "noMatches": "Ningún fragmento coincide."
     },
     "save": {
@@ -1936,6 +1941,7 @@
       "trigger": "Disparador",
       "triggerPlaceholder": "rtab",
       "expands": "Expansión",
+      "shortcut": "Atajo",
       "found": "detectados en tu selección",
       "fields": "Convertir en campos",
       "fieldsFound_one": "{{count}} encontrado",

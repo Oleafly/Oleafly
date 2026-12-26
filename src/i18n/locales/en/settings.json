@@ -3394,10 +3394,12 @@
       "packs": {
         "fastMathLatex": "Expands as you type in math: fractions, subscripts and powers, Greek letters, operators and matrices. The triggers follow Gilles Castel's setup.",
         "fastMathTypst": "The same triggers, written for Typst. It leaves out what Typst does already, like a/b for a fraction.",
-        "paperStructure": "Figures, subfigures, booktabs tables, equations, theorems, proofs and algorithms."
+        "paperStructure": "Figures, subfigures, booktabs tables, equations, theorems, proofs and algorithms.",
+        "wrapText": "Wraps selected text: highlight, color, quotes, footnotes, braces and more, plus callouts and code cells for Quarto and Calepin."
       },
       "useOn": "Use {{name}}",
       "importIntro": "Choose a VS Code snippet file (.json or .code-snippets). It becomes a collection of its own, which you can turn off or change.",
+      "importKeys": "A VS Code keybindings.json works too and brings its shortcuts.",
       "dropHere": "Drop a snippet file here",
       "dropHint": "or click to choose one",
       "fileLabel": "Snippet file",
@@ -3453,6 +3455,9 @@
       "firesOnly": "Fires only",
       "wholeWord": "as a whole word",
       "lineStart": "at the start of a line",
+      "overSelection": "over selected text",
+      "shortcut": "Shortcut",
+      "shortcutHelp": "Inserts it in the editor and wraps selected text. Press it again to take the wrapping off.",
       "collection": "Collection",
       "keptSeparately": "Your changes are kept separately, so updates to {{collection}} still reach you.",
       "body": "Text it inserts",
@@ -3491,6 +3496,7 @@
       "tryIt": {
         "title": "Try it",
         "howAuto": "Type {{trigger}} and it expands.",
+        "howKeys": "Press {{keys}}, with or without text selected.",
         "howTab": "Type {{trigger}}, then press Tab.",
         "howList": "Type {{trigger}}, press Ctrl+Space and pick it from the list.",
         "noTrigger": "This snippet has no trigger. Insert it from the command palette with /snippets.",

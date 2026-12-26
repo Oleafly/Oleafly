@@ -878,6 +878,7 @@
     },
     "snippets": {
       "inserted": "Vloženo: {{name}}",
+      "removed": "Odebráno: {{name}}",
       "field": {
         "position": "{{current}} z {{total}}",
         "next": "Další",
@@ -1001,14 +1002,29 @@
         "integral": "Integrál",
         "partial": "Parciální derivace",
         "equiv": "Ekvivalence",
-        "degree": "Znak stupně"
+        "degree": "Znak stupně",
+        "highlight": "Zvýraznění",
+        "color": "Barva textu",
+        "strike": "Přeškrtnuté",
+        "smallCaps": "Kapitálky",
+        "quotes": "Uvozovky",
+        "footnote": "Poznámka pod čarou",
+        "blockQuote": "Blokový citát",
+        "centered": "Na střed",
+        "frame": "Rámeček",
+        "boldSymbol": "Tučný symbol",
+        "underbrace": "Svorka dole",
+        "overbrace": "Svorka nahoře",
+        "callout": "Zvýrazněný rámeček",
+        "codeCell": "Buňka kódu"
       },
       "packs": {
         "latexAt": "Zkratky @ pro LaTeX",
         "latexSlash": "Nabídka lomítka pro LaTeX",
         "markdownSlash": "Nabídka lomítka pro Markdown",
         "typstSlash": "Nabídka lomítka pro Typst",
-        "paperStructure": "Struktura článku"
+        "paperStructure": "Struktura článku",
+        "wrapText": "Obalit text"
       }
     },
     "latex": {

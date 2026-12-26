@@ -1860,8 +1860,10 @@
     "reset": "Sıfırla"
   },
   "snippets": {
+    "title": "Parçacıklar",
     "mySnippets": "Parçacıklarım",
     "saveAsSnippet": "Parçacık olarak kaydet…",
+    "wrapWith": "Şununla sar",
     "autoNote": "Genişletildi: {{trigger}}. Geri al veya Backspace onu geri getirir.",
     "fastMathTip": "Fast math açıkken // matematikte kesir yazar.",
     "turnOnFastMath": "Fast math özelliğini aç",
@@ -1874,6 +1876,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Herhangi"
     },
@@ -1892,6 +1896,7 @@
       "count": "{{shown}}/{{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Paleti açmadan bunu almak için {{trigger}} yazın.",
+      "learnKeys": "Paleti açmadan bunu almak için {{keys}} tuşlarına basın.",
       "noMatches": "Eşleşen parçacık yok."
     },
     "save": {
@@ -1901,6 +1906,7 @@
       "trigger": "Tetikleyici",
       "triggerPlaceholder": "rtab",
       "expands": "Genişleme",
+      "shortcut": "Kısayol",
       "found": "seçiminizden algılandı",
       "fields": "Bunları alana dönüştür",
       "fieldsFound_one": "{{count}} bulundu",

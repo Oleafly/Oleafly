@@ -7,9 +7,11 @@ import {
   parseJsonc,
   parseSnippetFile,
   PLACES,
+  SNIPPET_DIALECTS,
   SNIPPET_LANGUAGES,
   serializeBody,
   serializeSnippetFile,
+  snippetsFromKeybindings,
   type BodyNode,
   type ParsedSnippetFile,
   type SnippetLibrary,
@@ -56,7 +58,9 @@ const BUNDLED: readonly (readonly [string, string])[] = [
 
 type Patch = NonNullable<SnippetOverride["patch"]>;
 type PatchKey = keyof Patch;
-const PATCH_KEYS: readonly PatchKey[] = ["trigger", "expand", "place", "inWord", "lineStart", "priority", "languages", "name", "bodies"];
+/** What takes away a value that the original has. */
+const CLEARED: Partial<Record<PatchKey, unknown>> = { dialects: [], keys: "" };
+const PATCH_KEYS: readonly PatchKey[] = ["trigger", "expand", "place", "inWord", "lineStart", "priority", "languages", "dialects", "keys", "name", "bodies"];
 
 let bundled: ParsedSnippetFile[] | null = null;
 let loading: Promise<void> | null = null;
@@ -132,6 +136,8 @@ const PATCH_VALUES: Readonly<Record<Exclude<PatchKey, "bodies">, (value: unknown
   priority: (value) => typeof value === "number" && Number.isFinite(value),
   languages: (value) =>
     value === "any" || (Array.isArray(value) && value.length > 0 && value.every((language) => isOneOf(SNIPPET_LANGUAGES, language))),
+  dialects: (value) => Array.isArray(value) && value.every((dialect) => isOneOf(SNIPPET_DIALECTS, dialect)),
+  keys: (value) => typeof value === "string",
   name: (value) => typeof value === "string",
 };
 
@@ -299,7 +305,7 @@ function sameValue(left: unknown, right: unknown): boolean {
 function patchBetween(original: SnippetRecord, edited: SnippetRecord): Patch | null {
   const patch: Record<string, unknown> = {};
   for (const key of PATCH_KEYS) {
-    if (!sameValue(original[key], edited[key])) patch[key] = edited[key];
+    if (!sameValue(original[key], edited[key])) patch[key] = edited[key] ?? CLEARED[key];
   }
   return Object.keys(patch).length > 0 ? (patch as Patch) : null;
 }
@@ -557,8 +563,26 @@ export function setCollectionEnabled(collection: string, enabled: boolean): Prom
   });
 }
 
-export function importVsCodeFile(fileName: string, text: string): Promise<ParsedSnippetFile> {
+/** A keybindings.json as a snippet file. Its snippets keep the shortcuts that are free here. */
+async function fromKeybindings(text: string): Promise<string | null> {
+  const found = snippetsFromKeybindings(text);
+  if (!found) return null;
+  const { snippetKeysToImport } = await import("./key-bindings");
+  const names = new Set<string>();
+  const taken = new Set<string>();
+  const entries = found.map(({ name, keys, body, scope }) => {
+    let unique = name;
+    for (let number = 2; names.has(unique); number += 1) unique = `${name} ${number}`;
+    names.add(unique);
+    const kept = snippetKeysToImport(keys, taken);
+    return [unique, { body: body.split("\n"), ...(kept ? { keys: kept } : {}), ...(scope ? { scope } : {}) }] as const;
+  });
+  return `${JSON.stringify(Object.fromEntries(entries), null, 2)}\n`;
+}
+
+export function importVsCodeFile(fileName: string, source: string): Promise<ParsedSnippetFile> {
   return queued(async () => {
+    const text = (await fromKeybindings(source)) ?? source;
     const store = useSnippetStore.getState();
     const taken = new Set([
       ...store.files.map((file) => file.collection.toLowerCase()),

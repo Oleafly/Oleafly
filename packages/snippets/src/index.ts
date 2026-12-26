@@ -1,7 +1,9 @@
 export * from "./types";
 export { bodyUses, escapeBodyText, parseBody, serializeBody } from "./body";
 export { parseCodeMirrorTemplate } from "./codemirror-template";
-export { parseSnippetFile, serializeSnippetFile } from "./file";
+export { type LanguageName, languageNames, parseSnippetFile, readLanguageNames, serializeSnippetFile } from "./file";
+export * from "./keys";
+export { type KeyedSnippet, snippetsFromKeybindings } from "./vscode-keys";
 export { applyHelper, applyRegexTransform, formatDate, mirrorText } from "./helpers";
 export { parseJsonc } from "./jsonc";
 export {
@@ -17,3 +19,4 @@ export * from "./match";
 export * from "./render";
 export * from "./suggest-fields";
 export { REGEX_PREFIX } from "./trigger";
+export * from "./wrap";

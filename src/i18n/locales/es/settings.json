@@ -3427,10 +3427,12 @@
       "packs": {
         "fastMathLatex": "Se expande mientras escribes fórmulas: fracciones, subíndices y potencias, letras griegas, operadores y matrices. Los disparadores siguen la configuración de Gilles Castel.",
         "fastMathTypst": "Los mismos disparadores, escritos para Typst. Omite lo que Typst ya hace, como a/b para una fracción.",
-        "paperStructure": "Figuras, subfiguras, tablas booktabs, ecuaciones, teoremas, demostraciones y algoritmos."
+        "paperStructure": "Figuras, subfiguras, tablas booktabs, ecuaciones, teoremas, demostraciones y algoritmos.",
+        "wrapText": "Envuelve el texto seleccionado: resaltado, color, comillas, notas al pie, llaves y más, además de recuadros y celdas de código para Quarto y Calepin."
       },
       "useOn": "Usar {{name}}",
       "importIntro": "Elige un archivo de fragmentos de VS Code (.json o .code-snippets). Se convierte en una colección propia, que puedes desactivar o modificar.",
+      "importKeys": "También sirve un keybindings.json de VS Code, que trae sus atajos.",
       "dropHere": "Suelta aquí un archivo de fragmentos",
       "dropHint": "o haz clic para elegir uno",
       "fileLabel": "Archivo de fragmentos",
@@ -3488,6 +3490,9 @@
       "firesOnly": "Solo se activa",
       "wholeWord": "como palabra completa",
       "lineStart": "al principio de una línea",
+      "overSelection": "sobre texto seleccionado",
+      "shortcut": "Atajo",
+      "shortcutHelp": "Lo inserta en el editor y envuelve el texto seleccionado. Púlsalo otra vez para quitarlo.",
       "collection": "Colección",
       "keptSeparately": "Tus cambios se guardan aparte, así que te siguen llegando las actualizaciones de la colección {{collection}}.",
       "body": "Texto que inserta",
@@ -3526,6 +3531,7 @@
       "tryIt": {
         "title": "Pruébalo",
         "howAuto": "Escribe {{trigger}} y se expande.",
+        "howKeys": "Pulsa {{keys}}, con o sin texto seleccionado.",
         "howTab": "Escribe {{trigger}} y luego pulsa Tab.",
         "howList": "Escribe {{trigger}}, pulsa Ctrl+Space y elígelo en la lista.",
         "noTrigger": "Este fragmento no tiene disparador. Insértalo desde la paleta de comandos con /snippets.",

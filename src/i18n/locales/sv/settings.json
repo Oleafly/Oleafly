@@ -3394,10 +3394,12 @@
       "packs": {
         "fastMathLatex": "Infogar medan du skriver matematik: bråk, index och potenser, grekiska bokstäver, operatorer och matriser. Utlösarna följer upplägget från Gilles Castel.",
         "fastMathTypst": "Samma utlösare, skrivna för Typst. Det som Typst redan gör själv, som a/b för ett bråk, är utelämnat.",
-        "paperStructure": "Figurer, delfigurer, booktabs-tabeller, ekvationer, satser, bevis och algoritmer."
+        "paperStructure": "Figurer, delfigurer, booktabs-tabeller, ekvationer, satser, bevis och algoritmer.",
+        "wrapText": "Omsluter markerad text: markering, färg, citattecken, fotnoter, klamrar och mer, plus faktarutor och kodceller för Quarto och Calepin."
       },
       "useOn": "Använd {{name}}",
       "importIntro": "Välj en fil med kodsnuttar från VS Code (.json eller .code-snippets). Den blir en egen samling, som du kan stänga av eller ändra.",
+      "importKeys": "En keybindings.json från VS Code fungerar också och tar med sina kortkommandon.",
       "dropHere": "Släpp en fil med kodsnuttar här",
       "dropHint": "eller klicka för att välja en",
       "fileLabel": "Fil med kodsnuttar",
@@ -3453,6 +3455,9 @@
       "firesOnly": "Aktiveras bara",
       "wholeWord": "som ett helt ord",
       "lineStart": "i början av en rad",
+      "overSelection": "över markerad text",
+      "shortcut": "Kortkommando",
+      "shortcutHelp": "Infogar den i redigeraren och omsluter markerad text. Tryck igen för att ta bort omslutningen.",
       "collection": "Samling",
       "keptSeparately": "Dina ändringar sparas separat, så uppdateringar av {{collection}} når dig ändå.",
       "body": "Text som infogas",
@@ -3491,6 +3496,7 @@
       "tryIt": {
         "title": "Prova",
         "howAuto": "Skriv {{trigger}} så infogas den.",
+        "howKeys": "Tryck på {{keys}}, med eller utan markerad text.",
         "howTab": "Skriv {{trigger}} och tryck sedan på Tab.",
         "howList": "Skriv {{trigger}}, tryck på Ctrl+Space och välj den i listan.",
         "noTrigger": "Den här kodsnutten har ingen utlösare. Infoga den från kommandopaletten med /snippets.",

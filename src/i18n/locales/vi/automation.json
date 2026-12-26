@@ -304,7 +304,9 @@
     "remove": "Gỡ phím tắt",
     "needsModifier": "Dùng một phím chức năng, hoặc giữ Ctrl, Cmd hay Alt và Shift cùng một phím khác.",
     "reserved": "Hệ thống hoặc trình soạn thảo cần các phím đó.",
-    "usedByAction": "{{name}} cũng dùng các phím này. Thao tác của bạn được ưu tiên, sau đó đến thao tác đứng cao hơn trong danh sách."
+    "usedByAction": "{{name}} cũng dùng các phím này. Thao tác của bạn được ưu tiên, sau đó đến thao tác đứng cao hơn trong danh sách.",
+    "usedBySnippet": "{{name}} cũng dùng phím tắt này. Đoạn mã hợp với văn bản tại con trỏ sẽ chạy, và của bạn được ưu tiên.",
+    "replaces": "Trong trình soạn thảo, phím này thay cho {{action}}."
   },
   "editor": {
     "name": "Tên",
@@ -425,6 +427,7 @@
     "snippet": "Đoạn mã",
     "missing": "Chưa cài đặt",
     "cannot": "Không thể chuyển đổi script viết cho trình soạn thảo khác",
+    "keysTaken": "{{keys}} đang được {{action}} dùng",
     "note": "Lệnh trở thành thao tác và thẻ trở thành đoạn mã. Bạn sẽ xem từng lệnh trước lần chạy đầu tiên.",
     "confirm_other": "Nhập {{count}} mục",
     "imported": "Đã nhập {{actions}} và {{snippets}}",

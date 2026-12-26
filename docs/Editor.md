@@ -439,7 +439,8 @@ ones you write, so each one can be turned off, changed or restored in
 Settings > Automation. Commands of your own live beside them, see
 [Actions](Actions.md).
 
-- A snippet fires in one of three ways. From the list: symbol triggers
+- A snippet fires in one of four ways. With a shortcut of its own, see
+  Shortcuts below. From the list: symbol triggers
   (`/table`, `@a`) appear in the completion list as you type, and word
   triggers (`fig`) appear with Ctrl+Space. With Tab: type a trigger set to
   With Tab and press Tab. As you type: a trigger set to As you type expands
@@ -470,6 +471,37 @@ Settings > Automation. Commands of your own live beside them, see
   as replacing all the text, ends the snippet. With several cursors, every
   cursor gets its own copy and its own fields, and Tab moves through them
   together.
+- Shortcuts. A snippet can have a shortcut, set in Settings > Automation or
+  while you save a selection as a snippet. Press it with text selected to wrap
+  the text, or with nothing selected to insert the snippet and type inside it.
+  It works in Code and Visual mode, with several selections, and in every file
+  of the snippet's languages.
+  - Use `$SELECTION` for the place of the text, as in `\hl{$SELECTION}`,
+    `\textcolor{red}{$SELECTION}` or `#highlight[$SELECTION]`. A snippet
+    without it, such as `\section{$1}`, gets the text in its first empty
+    field. One with no room for text, such as `\ldots`, replaces the
+    selection.
+  - Press the shortcut again to take the wrapping off. This works for snippets
+    that stay on one line and have nothing left to fill in. Among several
+    selections, those that already have the wrapping keep it while the others
+    get it.
+  - Spaces and line breaks at the ends of a selection stay outside, so
+    `**word** ` never becomes `**word **`.
+  - Several snippets can share a shortcut. The one for the file's language and
+    for the text at the cursor runs, such as `\hl` in text and `\mathcolor`
+    in math.
+  - A snippet can take over a fixed key of the editor, such as Shift+F3, and
+    Settings says what it replaces. Shortcuts of the app and of actions keep
+    their keys. Change those in Settings > Keyboard Shortcuts first.
+  - In Vim mode, a snippet with something to fill in starts insert mode.
+- Finding a snippet. `F9`, the command palette (`/snippets`) and Wrap with in
+  the editor's context menu show the snippets that wrap text first while text
+  is selected, with their shortcuts.
+- Wrap text. This collection wraps a selection in highlight, color,
+  strikethrough, small caps, quotation marks, a footnote, a block quote, bold
+  symbols, braces and more, written for LaTeX, Typst and Markdown. Quarto and
+  Calepin documents also get code cells, and Quarto gets callouts. None of them
+  has a shortcut until you set one.
 - Selections. Select text, type a trigger over it and press Tab, pick the
   snippet from the list, or let an As you type trigger finish. The snippet
   gets the text you typed over as `${TM_SELECTED_TEXT}` (also `${SELECTION}`
@@ -517,7 +549,15 @@ Settings > Automation. Commands of your own live beside them, see
   as `latex.json`, `typst.json`, `markdown.json` or `quarto.json`, applies to
   that language only, as in VS Code. In a `scope`, `quarto`, `rmd` and
   `rmarkdown` mean Markdown, and `doctex`, `latex-expl3`, `rsweave`,
-  `jlweave` and `pweave` mean LaTeX.
+  `jlweave` and `pweave` mean LaTeX. To keep a snippet to Quarto or Calepin
+  documents, choose that language in Settings, or write
+  `"languages": ["quarto"]`.
+- Import. Add packs or import in Settings > Automation reads VS Code snippet
+  files. It also reads a `keybindings.json` and brings over the shortcuts that
+  insert a snippet. Import on the Actions tab reads macros and tags from
+  TeXstudio and Texmaker. They keep their shortcuts, except those the app uses,
+  and wrap the selected text as they did there. For Texmaker's tags those are
+  Shift+F1 to Shift+F10.
 - Text expanders. Raycast, Alfred, TextExpander, aText, Typinator and
   Espanso work in Code and Visual mode and in notes. Most of them delete the
   abbreviation with Backspace and then paste the expansion. On macOS the
@@ -529,6 +569,8 @@ Settings > Automation. Commands of your own live beside them, see
   pastes again once the paste shortcut is released.
 - Files. Your snippets are JSON files in the `snippets` folder of the
   Oleafly data folder, in VS Code's snippet format with optional extra keys.
+  `keys` is the shortcut, such as `"Shift-F1"` or `"Mod-Alt-h"`, where `Mod`
+  is Command on a Mac and Ctrl elsewhere.
   `_state.json` there holds which collections are off and your changes to
   built-in snippets. Settings export and import carry the folder. Use counts
   stay on the device.

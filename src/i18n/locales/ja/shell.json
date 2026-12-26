@@ -1825,8 +1825,10 @@
     "reset": "リセット"
   },
   "snippets": {
+    "title": "スニペット",
     "mySnippets": "マイスニペット",
     "saveAsSnippet": "スニペットとして保存…",
+    "wrapWith": "囲む",
     "autoNote": "{{trigger}} を展開しました。元に戻すか Backspace を押すと戻せます。",
     "fastMathTip": "Fast math をオンにすると、数式内で // と入力して分数を書けます。",
     "turnOnFastMath": "Fast math をオンにする",
@@ -1839,6 +1841,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "すべて"
     },
@@ -1857,6 +1861,7 @@
       "count": "{{shown}} / {{total}} 件",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "パレットを開かなくても、{{trigger}} と入力すれば挿入できます。",
+      "learnKeys": "パレットを開かなくても、{{keys}} を押せば挿入できます。",
       "noMatches": "一致するスニペットはありません。"
     },
     "save": {
@@ -1866,6 +1871,7 @@
       "trigger": "トリガー",
       "triggerPlaceholder": "rtab",
       "expands": "展開方法",
+      "shortcut": "ショートカット",
       "found": "選択範囲から検出",
       "fields": "これらをフィールドにする",
       "fieldsFound_other": "{{count}} 件検出",

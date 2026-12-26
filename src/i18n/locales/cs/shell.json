@@ -1930,8 +1930,10 @@
     "reset": "Obnovit"
   },
   "snippets": {
+    "title": "Úryvky",
     "mySnippets": "Moje úryvky",
     "saveAsSnippet": "Uložit jako úryvek…",
+    "wrapWith": "Obalit pomocí",
     "autoNote": "Spouštěč {{trigger}} byl rozbalen. Zpět nebo Backspace ho vrátí.",
     "fastMathTip": "Se zapnutým Fast math napíše // v matematice zlomek.",
     "turnOnFastMath": "Zapnout Fast math",
@@ -1944,6 +1946,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Jakýkoli"
     },
@@ -1962,6 +1966,7 @@
       "count": "{{shown}} z {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Napište {{trigger}} a vložíte to bez otevírání palety.",
+      "learnKeys": "Stiskněte {{keys}} a vložíte to bez otevírání palety.",
       "noMatches": "Žádné úryvky neodpovídají."
     },
     "save": {
@@ -1971,6 +1976,7 @@
       "trigger": "Spouštěč",
       "triggerPlaceholder": "rtab",
       "expands": "Rozbalení",
+      "shortcut": "Zkratka",
       "found": "zjištěno z výběru",
       "fields": "Udělat z nich pole",
       "fieldsFound_one": "nalezeno {{count}} pole",

@@ -17,6 +17,7 @@ export interface ImportedSnippet {
   /** A snippet body in VS Code's format. */
   body: string;
   trigger: string;
+  keys: string;
 }
 
 export interface SkippedImport {
@@ -34,26 +35,34 @@ const one = (settings: QtSettings, key: string): string => (settings.get(key) ??
 
 const escapeBody = (text: string): string => text.replace(/[\\$}]/gu, "\\$&");
 
-/** Texmaker marks a field with a bullet, or `@` in a tag, and names citations and labels. */
+const SELECTED = "TM_SELECTED_TEXT";
+
+/** Texmaker marks a field with a bullet, or `@` in a tag, and names citations and labels. The first one gets the selected text. */
 function texmakerBody(code: string): string {
   if (/^%[A-Za-z]/u.test(code)) return `\\\\begin{${code.slice(1)}\\}\n\${0:\${TM_SELECTED_TEXT}}\n\\\\end{${code.slice(1)}\\}`;
   let number = 0;
   let body = "";
   let at = 0;
+  let wraps = false;
   for (const match of code.matchAll(/@@|@|\u2022|#bib#|#label#/gu)) {
     body += escapeBody(code.slice(at, match.index));
     at = match.index + match[0].length;
     if (match[0] === "@@") body += "@";
     else {
       number += 1;
-      body += match[0] === "#bib#" ? `\${${number}@cite}` : match[0] === "#label#" ? `\${${number}@label}` : `$${number}`;
+      if (match[0] === "#bib#") body += `\${${number}@cite}`;
+      else if (match[0] === "#label#") body += `\${${number}@label}`;
+      else {
+        body += wraps ? `$${number}` : `\${${number}:\${${SELECTED}}}`;
+        wraps = true;
+      }
     }
   }
   return body + escapeBody(code.slice(at));
 }
 
-function tag(name: string, code: string, trigger: string): ImportedItem {
-  return { kind: "snippet", name: name || code.slice(0, 40), original: code, body: texmakerBody(code), trigger };
+function tag(name: string, code: string, trigger: string, keys = ""): ImportedItem {
+  return { kind: "snippet", name: name || code.slice(0, 40), original: code, body: texmakerBody(code), trigger, keys };
 }
 
 function command(name: string, original: string, keys = ""): ImportedItem {
@@ -70,7 +79,7 @@ export function importTexmaker(source: string): ImportedItem[] {
   }
   for (let index = 1; index <= 10; index += 1) {
     const code = one(settings, `User/Tag${index}`);
-    if (code.trim()) items.push(tag(one(settings, `User/Menu${index}`).trim(), code, ""));
+    if (code.trim()) items.push(tag(one(settings, `User/Menu${index}`).trim(), code, "", `Shift-F${index}`));
   }
   for (const entry of settings.get("User/TagList") ?? []) {
     const [name = "", code = "", trigger = ""] = entry.split("#");
@@ -146,14 +155,20 @@ function macroFields(code: string): MacroField[] {
   return fields;
 }
 
-/** A mirror repeats the field with the same id. */
+const hasProp = (text: string, prop: string): boolean => (text.split("%:")[1] ?? "").split(",").includes(prop);
+
+/** A mirror repeats the field with the same id. The first field, or the one marked for it, gets the selected text. */
 function texstudioBody(code: string): string {
   const ids = new Map<string, number>();
   let number = 0;
   let body = "";
   let at = 0;
   let ended = false;
-  for (const { mark, text, closed, from, to } of macroFields(code)) {
+  const fields = macroFields(code);
+  const texts = fields.filter(({ mark, text }) => mark === "<" && !hasProp(text, "mirror"));
+  const wrapped = texts.find(({ text }) => hasProp(text, "cutInsert")) ?? texts[0];
+  for (const field of fields) {
+    const { mark, text, closed, from, to } = field;
     body += escapeBody(code.slice(at, from));
     at = to;
     if (mark === "<") {
@@ -164,14 +179,16 @@ function texstudioBody(code: string): string {
       else {
         number += 1;
         if (id !== undefined) ids.set(id, number);
-        body += `\${${number}:${escapeBody(shown)}}`;
+        if (field !== wrapped) body += `\${${number}:${escapeBody(shown)}}`;
+        else body += `\${${number}:\${${SELECTED}${shown ? `:${escapeBody(shown)}` : ""}}}`;
       }
     } else if (mark === "(") {
       number += 1;
       body += `\${${number}@file}`;
     } else if (mark === "%") body += "%";
     else {
-      body += !ended && text && closed ? `\${0:${escapeBody(text)}}` : `${ended ? "" : "$0"}${escapeBody(text)}`;
+      const exit = wrapped ? "$0" : `\${0:\${${SELECTED}}}`;
+      body += !ended && text && closed ? `\${0:${escapeBody(text)}}` : `${ended ? "" : exit}${escapeBody(text)}`;
       ended = true;
     }
   }
@@ -197,7 +214,7 @@ function macro({ name, type, code, trigger, shortcut }: { name: string; type: Ma
   if (!code.trim() || type === "Script") return { kind: "skipped", name: label, original: code };
   if (type === "AIQuery") return { kind: "action", name: label, original: code, steps: [{ kind: "assistant", prompt: `${code.trim()}\n\n\${SELECTION}` }], keys: shortcutKeys(shortcut) };
   const body = type === "Environment" ? texmakerBody(`%${code.trim()}`) : texstudioBody(code);
-  return { kind: "snippet", name: label, original: code, body, trigger: plainTrigger(trigger) };
+  return { kind: "snippet", name: label, original: code, body, trigger: plainTrigger(trigger), keys: shortcutKeys(shortcut) };
 }
 
 /** One `.txsMacro` file. */

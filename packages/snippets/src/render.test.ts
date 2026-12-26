@@ -39,7 +39,7 @@ describe("renderBody", () => {
   it("ends after the text when there is no $0", () => {
     const rendered = render("\\frac{$1}{$2}");
     expect(rendered.exit).toBe(rendered.text.length);
-    expect(render("\\alpha")).toEqual({ text: "\\alpha", fields: [], mirrors: [], exit: 6 });
+    expect(render("\\alpha")).toEqual({ text: "\\alpha", fields: [], mirrors: [], exit: 6, selected: null });
   });
 
   it("gives nested placeholders their own ranges", () => {
@@ -90,7 +90,7 @@ describe("renderBody", () => {
     expect(empty.text).toBe("text");
     expect(empty.fields).toEqual([{ index: 1, ranges: [{ from: 0, to: 4 }] }]);
     const filled = render("${SELECTION:${1:text}}", { selection: "x" });
-    expect(filled).toEqual({ text: "x", fields: [], mirrors: [], exit: 1 });
+    expect(filled).toEqual({ text: "x", fields: [], mirrors: [], exit: 1, selected: { from: 0, to: 1 } });
   });
 
   it("formats a date", () => {

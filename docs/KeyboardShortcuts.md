@@ -83,7 +83,10 @@ Some of these keys had another job, and some can't work everywhere:
   one replaces the selection, so superscript is Ctrl-Alt-U there.
 - Bibliography, index and glossary runs have no key, because Oleafly runs them
   when the document needs them. TeXstudio's two-step keys (Ctrl-Shift-P and then
-  a letter) and the user tags and macros of both editors have no counterpart.
+  a letter) have no counterpart.
+- The user tags and macros of both editors aren't part of a profile. Import them
+  in Settings > Automation, and they keep the shortcuts that are free. See
+  [Actions](Actions.md).
 
 ### Your own profiles
 
@@ -105,8 +108,9 @@ reads these files.
 ### Keys that clash
 
 Recording a key that another action uses says which one, and Use it here moves
-the key and leaves the other action without one. Enter does the same, and
-Escape keeps things as they were. A few keys can't be taken: the ones the system
+the key and leaves the other action without one. That goes for the keys of your
+own actions and snippets too. Enter does the same, and Escape keeps things as
+they were. A few keys can't be taken: the ones the system
 reserves, Undo and Redo, and for an application shortcut the fixed editor keys.
 
 An older setup or a file edited by hand can still bring two actions on one key.
@@ -203,6 +207,13 @@ Ctrl-Shift-Alt-C instead.
 
 The reference list is generated from `SHORTCUT_DEFINITIONS` in
 `src/store/shortcuts.ts`; it is the source of truth for labels and defaults.
+
+## Snippet and action shortcuts
+
+A snippet or an action can have a shortcut of its own, set in Settings >
+Automation. The shortcut reference lists them. A snippet's shortcut works while
+the cursor is in the document and can replace a fixed key of the editor. See
+[Snippets](Editor.md#snippets) and [Actions](Actions.md).
 
 ## Editor keys
 

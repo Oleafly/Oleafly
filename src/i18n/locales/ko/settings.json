@@ -3361,10 +3361,12 @@
       "packs": {
         "fastMathLatex": "수식 안에서 입력하는 대로 확장됩니다. 분수, 아래 첨자와 거듭제곱, 그리스 문자, 연산자, 행렬을 다룹니다. 트리거는 Gilles Castel의 설정을 따릅니다.",
         "fastMathTypst": "같은 트리거를 Typst용으로 만든 것입니다. 분수를 쓰는 a/b처럼 Typst가 이미 해 주는 것은 뺐습니다.",
-        "paperStructure": "그림, 하위 그림, booktabs 표, 수식, 정리, 증명, 알고리즘."
+        "paperStructure": "그림, 하위 그림, booktabs 표, 수식, 정리, 증명, 알고리즘.",
+        "wrapText": "선택한 텍스트를 강조 표시, 색, 따옴표, 각주, 중괄호 등으로 감쌉니다. Quarto와 Calepin용 콜아웃과 코드 셀도 있습니다."
       },
       "useOn": "{{name}} 사용",
       "importIntro": "VS Code 스니펫 파일(.json 또는 .code-snippets)을 고르세요. 별도의 컬렉션이 되며, 끄거나 바꿀 수 있습니다.",
+      "importKeys": "VS Code의 keybindings.json도 쓸 수 있으며 단축키도 함께 가져옵니다.",
       "dropHere": "스니펫 파일을 여기에 놓으세요",
       "dropHint": "또는 클릭해서 파일 고르기",
       "fileLabel": "스니펫 파일",
@@ -3418,6 +3420,9 @@
       "firesOnly": "다음 경우에만 작동",
       "wholeWord": "독립된 단어일 때",
       "lineStart": "줄 맨 앞일 때",
+      "overSelection": "선택한 텍스트 위",
+      "shortcut": "단축키",
+      "shortcutHelp": "편집기에 삽입하고 선택한 텍스트를 감쌉니다. 다시 누르면 감싸기가 풀립니다.",
       "collection": "컬렉션",
       "keptSeparately": "변경 사항은 따로 보관되므로 {{collection}} 업데이트도 계속 받을 수 있습니다.",
       "body": "삽입할 텍스트",
@@ -3456,6 +3461,7 @@
       "tryIt": {
         "title": "사용해 보기",
         "howAuto": "{{trigger}}을(를) 입력하면 확장됩니다.",
+        "howKeys": "텍스트를 선택했든 아니든 {{keys}}을(를) 누르세요.",
         "howTab": "{{trigger}}을(를) 입력한 뒤 Tab을 누르세요.",
         "howList": "{{trigger}}을(를) 입력하고 Ctrl+Space를 누른 뒤 목록에서 고르세요.",
         "noTrigger": "이 스니펫에는 트리거가 없습니다. 명령 팔레트에서 /snippets로 삽입하세요.",

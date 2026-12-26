@@ -36,7 +36,7 @@ function focusListeners(): EventListenerOrEventListenerObject[] {
 }
 
 const PUBLIC = resolve(process.cwd(), "public/snippets");
-const KNOWN = ["fast-math-latex", "fast-math-typst", "paper-structure"];
+const KNOWN = ["fast-math-latex", "fast-math-typst", "paper-structure", "wrap-text"];
 const disk = new Map<string, { text: string | null; error: string | null; modifiedMs: number }>();
 let clock = 1;
 const fetchMock = vi.fn(async (url: string) => {
@@ -139,6 +139,7 @@ describe("loading the library", () => {
       ["fast-math-latex", "pack"],
       ["fast-math-typst", "pack"],
       ["paper-structure", "pack"],
+      ["wrap-text", "pack"],
       ["mine", "user"],
     ]);
     expect(state.disabledCollections).toEqual(["builtin-markdown-slash"]);
@@ -167,10 +168,11 @@ describe("loading the library", () => {
       "/snippets/fast-math-latex.json",
       "/snippets/fast-math-typst.json",
       "/snippets/paper-structure.json",
+      "/snippets/wrap-text.json",
     ]);
     put("mine.json", json(MINE));
     await useSnippetStore.getState().load();
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
     expect(useSnippetStore.getState().library.byId("mine.fraction")).toBeDefined();
 
     fetchMock.mockImplementationOnce(async () => ({
@@ -490,6 +492,37 @@ describe("changing snippets", () => {
     await reread.useSnippetStore.getState().saveRecord("paper-structure", original);
     expect(reread.useSnippetStore.getState().state.overrides).toEqual([]);
     expect(reread.useSnippetStore.getState().library.byId("paper.figure")?.trigger).toBe("fig");
+  });
+
+  it("gives a pack snippet a shortcut, keeps it, and takes it away again", async () => {
+    const { useSnippetStore } = await loaded();
+    const original = useSnippetStore.getState().library.byId("wrap.highlight") as SnippetRecord;
+    await useSnippetStore.getState().saveRecord("wrap-text", { ...original, keys: "Shift-F1", languages: ["markdown"], dialects: ["quarto"] });
+    expect(JSON.parse(written("_state.json") ?? "{}").overrides).toEqual([
+      { id: "wrap.highlight", collection: "wrap-text", patch: { languages: ["markdown"], dialects: ["quarto"], keys: "Shift-F1" } },
+    ]);
+    const reread = await loaded();
+    expect(reread.useSnippetStore.getState().library.byId("wrap.highlight")).toMatchObject({ keys: "Shift-F1", dialects: ["quarto"] });
+    await reread.useSnippetStore.getState().saveRecord("wrap-text", original);
+    expect(reread.useSnippetStore.getState().state.overrides).toEqual([]);
+    const callout = reread.useSnippetStore.getState().library.byId("wrap.callout") as SnippetRecord;
+    const { dialects: _quarto, ...everywhere } = callout;
+    await reread.useSnippetStore.getState().saveRecord("wrap-text", everywhere);
+    expect(reread.useSnippetStore.getState().library.byId("wrap.callout")?.dialects).toEqual([]);
+  });
+
+  it("imports the snippets of a VS Code keybindings.json with the shortcuts that are free", async () => {
+    const { useSnippetStore } = await loaded();
+    const insert = (key: string, snippet: string, when = "") => ({ key, command: "editor.action.insertSnippet", when, args: { snippet } });
+    const parsed = await useSnippetStore.getState().importVsCodeFile(
+      "keybindings.json",
+      json([insert("ctrl+alt+h", "\\hl{$TM_SELECTED_TEXT}", "editorLangId == latex"), insert("ctrl+alt+h", "x"), insert("ctrl+enter", "y"), { key: "f5", command: "other" }]),
+    );
+    expect(parsed.records.map(({ name, keys, languages }) => [name, keys, languages])).toEqual([
+      ["\\hl{$TM_SELECTED_TEXT}", "Mod-Alt-h", ["latex"]],
+      ["x", undefined, "any"],
+      ["y", undefined, "any"],
+    ]);
   });
 
   it("keeps a turned-off built-in turned off when it is edited", async () => {

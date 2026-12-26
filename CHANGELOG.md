@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Snippets can have their own shortcuts, such as Shift+F1 or Ctrl+Alt+H. Select text and press one to wrap it in `\hl{}`, `\textcolor{red}{}`, `#highlight[]` or whatever the snippet writes, and press it again to take that off. With nothing selected, the cursor lands inside. Set a shortcut in Settings > Automation or while saving a selection as a snippet. It works in Code and Visual mode and with several selections, and snippets for different languages, or for text and math, can share one. (#674)
+- The Wrap text collection has ready-made snippets for selected text in LaTeX, Typst, Markdown, Quarto and Calepin: highlight, color, strikethrough, small caps, quotation marks, footnotes, block quotes, bold symbols, braces, callouts, code cells and more. Find them with Wrap with in the editor's context menu, with F9 or in the command palette, or give the ones you use a shortcut.
+- Macros and tags from TeXstudio and Texmaker keep their shortcuts when you import them, and wrap the selected text as they did there. A VS Code `keybindings.json` brings over the shortcuts that insert a snippet.
+- A snippet can be for Quarto or Calepin documents only.
 - Settings > Keyboard Shortcuts now has profiles. Pick TeXstudio or Texmaker, and F5 or F1 compiles, Ctrl+Shift+M writes inline math, Ctrl+T comments a line, and the rest of the keys you know work too, on Windows, macOS and Linux. You can change any key in a profile, save your own profiles, and export one to use on another computer. Each profile keeps its changes while you use another, and one click puts the original keys back. Change keyboard profile in the command palette switches as well. (#670)
 - Shortcuts you set in VS Code can become a profile. Choose From VS Code in the profile menu, look over what Oleafly can use, and import it. It finds VS Code, VSCodium, Cursor and Windsurf on its own, along with your named VS Code profiles, and knows LaTeX Workshop's commands.
 - Many more editor actions can have a key: inline and display math, numbered equation, fractions, square root, subscript, superscript, emphasis, underline, typewriter, small caps, sans serif, list item, line break, and separate keys to comment and uncomment lines. They write LaTeX, Typst or Markdown to suit the file.
@@ -37,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Inserting a snippet from the command palette no longer deletes the selected text when the snippet has no `$SELECTION`. The text goes into its first empty field.
+- With nothing selected, a snippet such as `\hl{$SELECTION}` leaves the cursor between the braces instead of behind them.
+- Changing a snippet that wraps text as you type its letter over a selection no longer turns that off.
+- In the Visual editor for Markdown, a snippet from the command palette is inserted as formatted text and wraps the selection.
 - An editor key recorded with Shift and a symbol, such as Ctrl+Shift+. or Ctrl+Shift+1, now works. It was saved in a form the editor never answered to. The same goes for keys recorded on a Russian, Greek, Arabic or other non-Latin layout.
 - Pointing at a scrollbar shows it again. Once it had faded, moving the pointer back over it did nothing, and beside another pane a press there resized the pane. Now a scrollbar appears, wider and darker, for as long as the pointer is anywhere on its track, and you can drag it, click the track or turn the wheel over it. It works the same everywhere: the editor, the PDF preview, the Explorer, the outline, logs, the terminal, chat, notes and Settings. The handle between two panes no longer covers the scrollbar next to it. (#681)
 - Closing the command palette with Escape puts the focus back where it was, so you can go on typing. Before, the next keys went nowhere.

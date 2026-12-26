@@ -13,6 +13,7 @@ import { activeSnippetField, mirroredFieldCovers, previousSnippetField, snippetS
 import { expandTabTrigger, fieldOrPopup } from "./tab";
 
 export { insertSnippet, type SnippetTriggerKind } from "./insert";
+export { fitsAt as snippetFitsAt } from "./lookup";
 
 export function snippetEditorExtensions(port: SnippetPort): Extension {
   return [

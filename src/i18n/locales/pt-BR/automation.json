@@ -308,7 +308,9 @@
     "remove": "Remover o atalho",
     "needsModifier": "Use uma tecla de função, ou segure Ctrl, Cmd ou Alt e Shift com outra tecla.",
     "reserved": "O sistema ou o editor precisa dessas teclas.",
-    "usedByAction": "{{name}} também usa estas teclas. Suas próprias ações vêm primeiro, depois a que está mais acima na lista."
+    "usedByAction": "{{name}} também usa estas teclas. Suas próprias ações vêm primeiro, depois a que está mais acima na lista.",
+    "usedBySnippet": "{{name}} também usa este atalho. O que combina com o texto no cursor é executado, e os seus vêm primeiro.",
+    "replaces": "No editor, isto substitui {{action}}."
   },
   "editor": {
     "name": "Nome",
@@ -435,6 +437,7 @@
     "snippet": "Trecho",
     "missing": "Não instalado",
     "cannot": "Scripts escritos para outro editor não podem ser convertidos",
+    "keysTaken": "{{keys}} já é usado por {{action}}",
     "note": "Comandos viram ações e tags viram trechos. Você vê cada comando antes da primeira execução.",
     "confirm_one": "Importar {{count}} item",
     "confirm_many": "Importar {{count}} itens",

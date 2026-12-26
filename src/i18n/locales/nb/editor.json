@@ -848,6 +848,7 @@
     },
     "snippets": {
       "inserted": "{{name}} er satt inn",
+      "removed": "{{name}} er fjernet",
       "field": {
         "position": "{{current}} av {{total}}",
         "next": "Neste",
@@ -971,14 +972,29 @@
         "integral": "Integral",
         "partial": "Partiellderivert",
         "equiv": "Ekvivalent",
-        "degree": "Gradtegn"
+        "degree": "Gradtegn",
+        "highlight": "Uthevet",
+        "color": "Tekstfarge",
+        "strike": "Gjennomstreket",
+        "smallCaps": "Kapitéler",
+        "quotes": "Anførselstegn",
+        "footnote": "Fotnote",
+        "blockQuote": "Blokksitat",
+        "centered": "Sentrert",
+        "frame": "Ramme",
+        "boldSymbol": "Fet symbol",
+        "underbrace": "Klamme under",
+        "overbrace": "Klamme over",
+        "callout": "Infoboks",
+        "codeCell": "Kodecelle"
       },
       "packs": {
         "latexAt": "LaTeX @-snarveier",
         "latexSlash": "LaTeX-skråstrekmeny",
         "markdownSlash": "Markdown-skråstrekmeny",
         "typstSlash": "Typst-skråstrekmeny",
-        "paperStructure": "Artikkelstruktur"
+        "paperStructure": "Artikkelstruktur",
+        "wrapText": "Omslutt tekst"
       }
     },
     "latex": {

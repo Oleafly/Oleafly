@@ -7,7 +7,7 @@ import { requestedGhostCompletion } from "/packages/editor/src/ghost-completion.
 import { latexLanguage } from "/packages/editor/src/latex.ts";
 import { latexPairInputHandler, latexPairKeymap } from "/packages/editor/src/latex-pairs.ts";
 import { latexScriptGroups } from "/packages/editor/src/latex-scripts.ts";
-import { snippetEditorExtensions } from "/packages/editor/src/snippets/runtime.ts";
+import { insertSnippet, snippetEditorExtensions } from "/packages/editor/src/snippets/runtime.ts";
 import type { SnippetPort } from "/packages/editor/src/snippets/port.ts";
 
 type Options = { fastMath: boolean; ai: string | null; user: Record<string, unknown> | null; anchor: number | null };
@@ -106,5 +106,17 @@ function snapshot(): { doc: string; head: number; ghost: string | null; chip: st
   };
 }
 
-Object.assign(window, { __snippets: { mount, snapshot } });
+/** What a snippet's shortcut and the command palette do. */
+function use(id: string): void {
+  const record = library?.byId(id);
+  if (!view || !record) throw new Error(`no snippet ${id}`);
+  const { from, to } = view.state.selection.main;
+  insertSnippet(view, record, from, to, "key");
+}
+
+function selected(): string {
+  return view ? view.state.sliceDoc(view.state.selection.main.from, view.state.selection.main.to) : "";
+}
+
+Object.assign(window, { __snippets: { mount, snapshot, use, selected } });
 document.body.dataset.fixtureState = "mounted";

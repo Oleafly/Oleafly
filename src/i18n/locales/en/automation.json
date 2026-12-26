@@ -306,7 +306,9 @@
     "remove": "Remove the shortcut",
     "needsModifier": "Use a function key, or hold Ctrl, Cmd or Alt and Shift with another key.",
     "reserved": "The system or the editor needs those keys.",
-    "usedByAction": "{{name}} uses these keys too. Your own actions come first, then the one higher in the list."
+    "usedByAction": "{{name}} uses these keys too. Your own actions come first, then the one higher in the list.",
+    "usedBySnippet": "{{name}} uses this shortcut too. The one that fits the text at the cursor runs, and yours come first.",
+    "replaces": "In the editor, this takes the place of {{action}}."
   },
   "editor": {
     "name": "Name",
@@ -430,6 +432,7 @@
     "snippet": "Snippet",
     "missing": "Not installed",
     "cannot": "Scripts written for another editor can't be converted",
+    "keysTaken": "{{keys}} is taken by {{action}}",
     "note": "Commands become actions and tags become snippets. You see each command before its first run.",
     "confirm_one": "Import {{count}} item",
     "confirm_other": "Import {{count}} items",

@@ -833,6 +833,7 @@
     },
     "snippets": {
       "inserted": "{{name}} を挿入しました",
+      "removed": "{{name}} を取り除きました",
       "field": {
         "position": "{{current}} / {{total}}",
         "next": "次へ",
@@ -956,14 +957,29 @@
         "integral": "積分",
         "partial": "偏微分",
         "equiv": "同値",
-        "degree": "度記号"
+        "degree": "度記号",
+        "highlight": "ハイライト",
+        "color": "文字の色",
+        "strike": "取り消し線",
+        "smallCaps": "スモールキャップ",
+        "quotes": "引用符",
+        "footnote": "脚注",
+        "blockQuote": "引用ブロック",
+        "centered": "中央揃え",
+        "frame": "枠",
+        "boldSymbol": "太字の記号",
+        "underbrace": "下波括弧",
+        "overbrace": "上波括弧",
+        "callout": "コールアウト",
+        "codeCell": "コードセル"
       },
       "packs": {
         "latexAt": "LaTeX の @ ショートカット",
         "latexSlash": "LaTeX のスラッシュメニュー",
         "markdownSlash": "Markdown のスラッシュメニュー",
         "typstSlash": "Typst のスラッシュメニュー",
-        "paperStructure": "論文の構成"
+        "paperStructure": "論文の構成",
+        "wrapText": "テキストを囲む"
       }
     },
     "latex": {

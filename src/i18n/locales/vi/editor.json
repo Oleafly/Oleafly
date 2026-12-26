@@ -833,6 +833,7 @@
     },
     "snippets": {
       "inserted": "Đã chèn {{name}}",
+      "removed": "Đã bỏ {{name}}",
       "field": {
         "position": "{{current}}/{{total}}",
         "next": "Tiếp",
@@ -956,14 +957,29 @@
         "integral": "Tích phân",
         "partial": "Đạo hàm riêng",
         "equiv": "Tương đương",
-        "degree": "Ký hiệu độ"
+        "degree": "Ký hiệu độ",
+        "highlight": "Đánh dấu",
+        "color": "Màu chữ",
+        "strike": "Gạch ngang",
+        "smallCaps": "Chữ hoa nhỏ",
+        "quotes": "Dấu ngoặc kép",
+        "footnote": "Chú thích cuối trang",
+        "blockQuote": "Trích khối",
+        "centered": "Căn giữa",
+        "frame": "Khung",
+        "boldSymbol": "Ký hiệu đậm",
+        "underbrace": "Ngoặc nhọn dưới",
+        "overbrace": "Ngoặc nhọn trên",
+        "callout": "Hộp chú thích",
+        "codeCell": "Ô mã"
       },
       "packs": {
         "latexAt": "Phím tắt @ cho LaTeX",
         "latexSlash": "Menu slash cho LaTeX",
         "markdownSlash": "Menu slash cho Markdown",
         "typstSlash": "Menu slash cho Typst",
-        "paperStructure": "Cấu trúc bài báo"
+        "paperStructure": "Cấu trúc bài báo",
+        "wrapText": "Bao quanh văn bản"
       }
     },
     "latex": {

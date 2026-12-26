@@ -3427,10 +3427,12 @@
       "packs": {
         "fastMathLatex": "Se développe pendant la saisie dans les maths : fractions, indices et puissances, lettres grecques, opérateurs et matrices. Les déclencheurs reprennent la configuration de Gilles Castel.",
         "fastMathTypst": "Les mêmes déclencheurs, écrits pour Typst. Le pack laisse de côté ce que Typst fait déjà, comme a/b pour une fraction.",
-        "paperStructure": "Figures, sous-figures, tableaux booktabs, équations, théorèmes, démonstrations et algorithmes."
+        "paperStructure": "Figures, sous-figures, tableaux booktabs, équations, théorèmes, démonstrations et algorithmes.",
+        "wrapText": "Entoure le texte sélectionné : surlignage, couleur, guillemets, notes de bas de page, accolades et plus, avec des encadrés et des cellules de code pour Quarto et Calepin."
       },
       "useOn": "Utiliser {{name}}",
       "importIntro": "Choisissez un fichier d'extraits VS Code (.json ou .code-snippets). Il devient une collection à part entière, que vous pouvez désactiver ou modifier.",
+      "importKeys": "Un keybindings.json de VS Code convient aussi et apporte ses raccourcis.",
       "dropHere": "Déposez un fichier d'extraits ici",
       "dropHint": "ou cliquez pour en choisir un",
       "fileLabel": "Fichier d'extraits",
@@ -3488,6 +3490,9 @@
       "firesOnly": "Se déclenche uniquement",
       "wholeWord": "sur un mot entier",
       "lineStart": "en début de ligne",
+      "overSelection": "sur du texte sélectionné",
+      "shortcut": "Raccourci",
+      "shortcutHelp": "L'insère dans l'éditeur et entoure le texte sélectionné. Appuyez de nouveau pour le retirer.",
       "collection": "Collection",
       "keptSeparately": "Vos modifications sont conservées à part, vous recevez donc toujours les mises à jour de la collection {{collection}}.",
       "body": "Texte inséré",
@@ -3526,6 +3531,7 @@
       "tryIt": {
         "title": "Essayer",
         "howAuto": "Tapez {{trigger}} et il se développe.",
+        "howKeys": "Appuyez sur {{keys}}, avec ou sans texte sélectionné.",
         "howTab": "Tapez {{trigger}}, puis appuyez sur Tab.",
         "howList": "Tapez {{trigger}}, appuyez sur Ctrl+Space et choisissez-le dans la liste.",
         "noTrigger": "Cet extrait n'a pas de déclencheur. Insérez-le depuis la palette de commandes avec /snippets.",

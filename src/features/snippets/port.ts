@@ -4,7 +4,7 @@ import { readClipboardText } from "@/lib/clipboard";
 import { logError } from "@/lib/log";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
-import { snippetLanguageForPath } from "./language";
+import { snippetDialectForPath, snippetLanguageForPath } from "./language";
 import { openSnippetSettings } from "./open-settings";
 import { useSnippetStore } from "./store";
 
@@ -45,6 +45,7 @@ export function createSnippetPort(getPath: () => string | null): SnippetPort {
   return {
     library: () => useSnippetStore.getState().library,
     language,
+    dialect: () => snippetDialectForPath(getPath()),
     filePath: getPath,
     projectName: () => useFilesStore.getState().projectName || null,
     typstVersion,

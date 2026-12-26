@@ -3427,10 +3427,12 @@
       "packs": {
         "fastMathLatex": "Expande enquanto você digita em modo matemático: frações, subscritos e potências, letras gregas, operadores e matrizes. Os gatilhos seguem a configuração de Gilles Castel.",
         "fastMathTypst": "Os mesmos gatilhos, escritos para Typst. Deixa de fora o que o Typst já faz, como a/b para uma fração.",
-        "paperStructure": "Figuras, subfiguras, tabelas booktabs, equações, teoremas, demonstrações e algoritmos."
+        "paperStructure": "Figuras, subfiguras, tabelas booktabs, equações, teoremas, demonstrações e algoritmos.",
+        "wrapText": "Envolve o texto selecionado: destaque, cor, aspas, notas de rodapé, chaves e mais, além de caixas de destaque e células de código para Quarto e Calepin."
       },
       "useOn": "Usar {{name}}",
       "importIntro": "Escolha um arquivo de trechos do VS Code (.json ou .code-snippets). Ele vira uma coleção própria, que você pode desativar ou alterar.",
+      "importKeys": "Um keybindings.json do VS Code também funciona e traz os atalhos.",
       "dropHere": "Solte um arquivo de trechos aqui",
       "dropHint": "ou clique para escolher um",
       "fileLabel": "Arquivo de trechos",
@@ -3488,6 +3490,9 @@
       "firesOnly": "Só dispara",
       "wholeWord": "como palavra inteira",
       "lineStart": "no início de uma linha",
+      "overSelection": "sobre texto selecionado",
+      "shortcut": "Atalho",
+      "shortcutHelp": "Insere no editor e envolve o texto selecionado. Pressione de novo para desfazer.",
       "collection": "Coleção",
       "keptSeparately": "Suas alterações ficam guardadas à parte, então as atualizações da coleção {{collection}} continuam chegando.",
       "body": "Texto inserido",
@@ -3526,6 +3531,7 @@
       "tryIt": {
         "title": "Testar",
         "howAuto": "Digite {{trigger}} e ele expande.",
+        "howKeys": "Pressione {{keys}}, com ou sem texto selecionado.",
         "howTab": "Digite {{trigger}} e depois pressione Tab.",
         "howList": "Digite {{trigger}}, pressione Ctrl+Space e escolha o trecho na lista.",
         "noTrigger": "Este trecho não tem gatilho. Insira-o pela paleta de comandos com /snippets.",
