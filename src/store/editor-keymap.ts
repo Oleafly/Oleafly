@@ -1,7 +1,6 @@
-import { base as unshiftedKeys } from "w3c-keyname";
 import { create } from "zustand";
 import type { EditorCommandId } from "@oleafly/editor";
-import { nonLatinLayoutKey, physicalKey } from "@oleafly/editor/pressed-key";
+import { nonLatinLayoutKey, physicalKey, typesWithoutShift } from "@oleafly/editor/pressed-key";
 import type { BuiltInKeyId } from "@/lib/built-in-keys";
 import {
   canonicalChord,
@@ -193,7 +192,7 @@ function isShiftedSymbol(event: KeyboardEvent, key: string): boolean {
     key.length === 1 &&
     key !== " " &&
     key.toLowerCase() === key.toUpperCase() &&
-    key !== unshiftedKeys[event.keyCode]
+    !typesWithoutShift(event, key)
   );
 }
 

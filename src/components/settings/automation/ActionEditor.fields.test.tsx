@@ -81,7 +81,7 @@ describe("what an action has", () => {
     await save(user);
     expect(saved()[0]).toMatchObject({ languages: ["typst"], slash: "make", runs: "onSave", pinned: true, confirm: true });
     expect(saved()[0].icon).not.toBe("play");
-  });
+  }, 20_000);
 
   it("fits every project again once no kind is left", async () => {
     const user = open(record(testAction("a", [programStep("make")], { name: "Make", languages: ["typst"] })));

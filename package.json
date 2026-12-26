@@ -188,7 +188,6 @@
     "tailwind-merge": "^3.7.0",
     "tiptap-markdown": "^0.9.0",
     "ts-md5": "2.0.1",
-    "w3c-keyname": "^2.2.8",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "yaml": "2.9.1",
     "zustand": "^5.0.15"

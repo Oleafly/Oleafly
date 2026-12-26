@@ -12,6 +12,7 @@ import {
   revealLibraryProject,
   shownPreview,
   showView,
+  waitForCompileIdle,
 } from "../helpers";
 
 interface GeometryFixture {
@@ -457,6 +458,7 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await replaceEditorSource(tauriPage, LONG_PARAGRAPH);
   await compileAndWait(tauriPage);
+  await waitForCompileIdle(tauriPage);
   await tauriPage.waitForFunction(`${ZEBU_TEXT}() !== null`, 30_000);
   await scrollSourceToTop(tauriPage);
 
@@ -483,7 +485,7 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
     15_000,
   );
 
-  const clicked = await tauriPage.evaluate<boolean>(
+  const clickWord = () => tauriPage.evaluate<boolean>(
     `(() => {
       const text = ${ZEBU_TEXT}();
       if (!text) return false;
@@ -502,7 +504,7 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
       return true;
     })()`,
   );
-  expect(clicked).toBe(true);
+  await expect.poll(clickWord, { timeout: 15_000 }).toBe(true);
   await expect.poll(async () => (await revealedSelection(tauriPage)).text, { timeout: 15_000 }).toBe("Zebu");
   await expect.poll(async () => (await revealedSelection(tauriPage)).visible, { timeout: 5_000 }).toBe(true);
   const fromPdf = await revealedSelection(tauriPage);

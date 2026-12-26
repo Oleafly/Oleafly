@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use oleafly_collab::comments::{CommentMember, CommentRange};
 use oleafly_collab::suggestions::{EditMode, SuggestionKind};
 use oleafly_online::live::doc::{Origin, ReviewOp};
@@ -825,6 +827,8 @@ fn dropped_review_work_and_thread_trouble_are_logged_once() {
     run(async {
         let rig = rig_as(MockFormat::ShareJs, "alice", true).await;
         let doc = DocId(rig.doc(MAIN));
+        let mirror = Arc::clone(&rig.live.mirror);
+        rig.finish().await;
         let change = ReviewChange {
             dropped: vec![(
                 doc.clone(),
@@ -837,7 +841,7 @@ fn dropped_review_work_and_thread_trouble_are_logged_once() {
             trouble: Some("the server could not be reached".to_owned()),
             ..ReviewChange::default()
         };
-        let lines = trouble_lines(&rig.live.mirror, &change);
+        let lines = trouble_lines(&mirror, &change);
         assert_eq!(lines.len(), 2, "{lines:?}");
         assert!(lines[0].contains("comment anchor") && lines[0].contains(&doc.0));
         assert!(lines[1].contains("could not be reached"));
@@ -845,12 +849,11 @@ fn dropped_review_work_and_thread_trouble_are_logged_once() {
             dropped: Vec::new(),
             ..change.clone()
         };
-        assert!(trouble_lines(&rig.live.mirror, &again).is_empty());
+        assert!(trouble_lines(&mirror, &again).is_empty());
         let cleared = ReviewChange::default();
-        assert!(trouble_lines(&rig.live.mirror, &cleared).is_empty());
-        assert_eq!(trouble_lines(&rig.live.mirror, &again).len(), 1);
-        rig.live.mirror.review_noticed(change);
-        rig.finish().await;
+        assert!(trouble_lines(&mirror, &cleared).is_empty());
+        assert_eq!(trouble_lines(&mirror, &again).len(), 1);
+        mirror.review_noticed(change);
     });
 }
 
