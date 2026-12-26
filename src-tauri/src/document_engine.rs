@@ -1599,7 +1599,10 @@ fn notebook_export_spec(
             &entry_output,
             format,
             artifacts,
-            None,
+            calepin::CalepinRun {
+                source_date_epoch: None,
+                force: false,
+            },
         )?,
         DocumentEngineId::Calepin => {
             return Err(crate::app_error::AppError::new("notebook.code_needed")
@@ -1683,7 +1686,17 @@ async fn run_notebook_export(
     .await
 }
 
-pub(crate) async fn export_notebook(export: NotebookExport<'_>) -> Result<(), String> {
+fn export_warnings(engine: &dyn DocumentEngine, log: &str) -> Vec<String> {
+    let mut warnings: Vec<String> = Vec::new();
+    for error in engine.parse_errors(log) {
+        if error.kind == "warning" && !warnings.contains(&error.message) {
+            warnings.push(error.message);
+        }
+    }
+    warnings
+}
+
+pub(crate) async fn export_notebook(export: NotebookExport<'_>) -> Result<Vec<String>, String> {
     let engine = engine_for(export.engine, export.main_document)?;
     let scratch = tempfile::Builder::new()
         .prefix("oleafly-export-")
@@ -1776,7 +1789,7 @@ pub(crate) async fn export_notebook(export: NotebookExport<'_>) -> Result<(), St
                 crate::app_error::AppError::new("notebook.export_save_failed").detail(error),
             )
         })?;
-    Ok(())
+    Ok(export_warnings(engine, &log))
 }
 
 pub use oleafly_core::tex_errors::CompileError;
@@ -1827,6 +1840,7 @@ pub struct CompileOptions {
     pub typst_packages: Option<crate::typst_packages::TypstPackageDirs>,
     pub typst_settings: Option<crate::typst_options::TypstCompileSettings>,
     pub whole_project: bool,
+    pub from_scratch: bool,
 }
 
 pub struct CompileLog<R: tauri::Runtime = tauri::Wry> {
@@ -4581,6 +4595,40 @@ pub fn existing_compiled_pdf_path(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_calepin_export_reports_the_warnings_typst_printed() {
+        let log = [
+            "[render] main.typ -> out.html",
+            "warning: page set rule was ignored during HTML export",
+            "   ┌─ .calepin-entry.main.wrapper.typ:64:1",
+            "   │",
+            "64 │ #set page(paper: \"a4\", margin: 2.2cm, numbering: \"1\")",
+            "   │  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+            "",
+            "warning: line was ignored during HTML export",
+            "    ┌─ .calepin-entry.main.wrapper.typ:139:1",
+            "    │",
+            "139 │ #line(length: 100%, stroke: 0.5pt + luma(160))",
+            "    │  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+            "",
+            "warning: line was ignored during HTML export",
+            "    ┌─ .calepin-entry.main.wrapper.typ:150:1",
+            "    │",
+            "150 │ #line(length: 100%)",
+            "    │  ^^^^^^^^^^^^^^^^^^",
+            "[done] out.html",
+        ]
+        .join("\n");
+        assert_eq!(
+            export_warnings(&calepin::CALEPIN_ENGINE, &log),
+            [
+                "page set rule was ignored during HTML export",
+                "line was ignored during HTML export"
+            ]
+        );
+        assert!(export_warnings(&calepin::CALEPIN_ENGINE, "[done] out.html\n").is_empty());
+    }
     use oleafly_core::engine_spec::{MERMAID_FIGURES_FILTER, MERMAID_FIGURES_FILTER_NAME};
 
     #[cfg(unix)]

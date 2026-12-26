@@ -312,7 +312,11 @@ function MissingRuntimeActions({
   );
 }
 
-function RuntimePackages({ name, runtime }: Readonly<{ name: "r" | "python"; runtime: LanguageRuntime }>) {
+function RuntimePackages({
+  name,
+  runtime,
+  installs,
+}: Readonly<{ name: "r" | "python"; runtime: LanguageRuntime; installs: boolean }>) {
   const { t } = useTranslation(["settings"]);
   const task = useNotebookToolchainStore((s) => s.runtimeTasks[name === "r" ? "r-packages" : "python-packages"]);
   const installPackages = useNotebookToolchainStore((s) => s.installRuntimePackages);
@@ -333,10 +337,10 @@ function RuntimePackages({ name, runtime }: Readonly<{ name: "r" | "python"; run
           </li>
         ))}
       </ul>
-      {missing.length > 0 && task ? (
+      {installs && missing.length > 0 && task ? (
         <RuntimeTaskProgress task={task} testId={`notebook-language-${name}-packages-progress`} />
       ) : null}
-      {missing.length > 0 && !task ? (
+      {installs && missing.length > 0 && !task ? (
           <Button
             type="button"
             size="sm"
@@ -354,7 +358,11 @@ function RuntimePackages({ name, runtime }: Readonly<{ name: "r" | "python"; run
   );
 }
 
-function LanguageRow({ name, runtime }: Readonly<{ name: LanguageRuntimeName; runtime: LanguageRuntime | undefined }>) {
+function LanguageRow({
+  name,
+  runtime,
+  installs,
+}: Readonly<{ name: LanguageRuntimeName; runtime: LanguageRuntime | undefined; installs: boolean }>) {
   const { t } = useTranslation(["settings"]);
   const path = runtime?.path ?? null;
   const installable = name === "julia" ? null : name;
@@ -380,19 +388,30 @@ function LanguageRow({ name, runtime }: Readonly<{ name: LanguageRuntimeName; ru
           </p>
         )}
         {installable && !path && <MissingRuntimeActions name={installable} runtime={runtime} />}
-        {installable && path && runtime && <RuntimePackages name={installable} runtime={runtime} />}
+        {installable && path && runtime && <RuntimePackages name={installable} runtime={runtime} installs={installs} />}
       </div>
       {path && <CheckBadge />}
     </div>
   );
 }
 
-function LanguagesCard({ runtimes }: Readonly<{ runtimes: readonly LanguageRuntime[] }>) {
+function LanguagesCard({
+  runtimes,
+  ownPython,
+}: Readonly<{ runtimes: readonly LanguageRuntime[]; ownPython: LanguageRuntime | undefined }>) {
   return (
     <div className="overflow-hidden rounded-lg border bg-card" data-testid="notebook-languages">
-      {RUNTIME_ORDER.map((name) => (
-        <LanguageRow key={name} name={name} runtime={runtimes.find((runtime) => runtime.name === name)} />
-      ))}
+      {RUNTIME_ORDER.map((name) => {
+        const own = name === "python" ? ownPython : undefined;
+        return (
+          <LanguageRow
+            key={name}
+            name={name}
+            runtime={own ?? runtimes.find((runtime) => runtime.name === name)}
+            installs={own === undefined}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -452,7 +471,12 @@ export function NotebookEngineTab({ tool }: Readonly<{ tool: NotebookTool }>) {
         <SectionHeading>{t(($) => $.settings.engine.notebook.languages.heading)}</SectionHeading>
         <InfoTip label={t(($) => $.settings.engine.notebook.languages.tooltip)} />
       </div>
-      {status && <LanguagesCard runtimes={status.runtimes ?? NO_RUNTIMES} />}
+      {status && (
+        <LanguagesCard
+          runtimes={status.runtimes ?? NO_RUNTIMES}
+          ownPython={tool === "calepin" ? status.calepinPython : undefined}
+        />
+      )}
       <p className="text-xs text-muted-foreground">
         {t(($) => $.settings.engine.notebook.languages.note)} {t(($) => $.settings.engine.notebook.codeNote)}
       </p>

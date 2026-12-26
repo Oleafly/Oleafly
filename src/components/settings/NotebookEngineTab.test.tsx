@@ -181,4 +181,37 @@ describe("NotebookEngineTab languages", () => {
       languages.installPackages.replace("{{packages}}", "Jupyter"),
     );
   });
+
+  it("describes the Python Calepin runs, not the one Oleafly installs packages into", async () => {
+    mocks.invoke.mockImplementation(async (command: string) =>
+      command === "notebook_toolchain_status"
+        ? {
+            ...withRuntimes([
+              {
+                name: "python",
+                path: "/data/toolchains/python-environment/bin/python3",
+                version: "3.15.3",
+                packages: [{ name: "jupyter", installed: true }],
+              },
+            ]),
+            calepinPython: {
+              name: "python",
+              path: "/opt/homebrew/bin/python3",
+              version: "3.15.3",
+              packages: [{ name: "jupyter", installed: false }],
+            },
+          }
+        : null,
+    );
+    const { unmount } = render(<NotebookEngineTab tool="calepin" />);
+    const calepin = await screen.findByTestId("notebook-language-python");
+    expect(calepin).toHaveTextContent("/opt/homebrew/bin/python3");
+    expect(within(calepin).getByTestId("notebook-package-jupyter")).toHaveTextContent(languages.packageMissing);
+    expect(within(calepin).queryByTestId("notebook-language-python-packages")).not.toBeInTheDocument();
+    unmount();
+    render(<NotebookEngineTab tool="quarto" />);
+    expect(await screen.findByTestId("notebook-language-python")).toHaveTextContent(
+      "/data/toolchains/python-environment/bin/python3",
+    );
+  });
 });

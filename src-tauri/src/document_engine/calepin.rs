@@ -1,10 +1,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use super::quarto::{
-    missing_python_module, missing_r_package, pip_name, reject_project_local, strip_ansi,
-    PYTHON_MODULE_CODE, R_PACKAGE_CODE,
-};
+use super::quarto::{reject_project_local, strip_ansi};
 use super::{
     CompileError, CompileOptions, CompileTarget, CompilerPrerequisite, ConversionExport,
     DocumentEngine, DocumentEngineId, EngineArtifacts, EngineCapabilities, EngineCompileSpec,
@@ -37,8 +34,6 @@ const SOURCE_LIMIT: u64 = 8 * 1024 * 1024;
 const MATCHING_CONTEXT: usize = 3;
 const RUNTIME_DIRECTORY: &str = ".calepin";
 const RUNTIME_FILE: &str = "calepin.typ";
-const RESULTS_FILE: &str = "results.json";
-const MAX_INPUT_ENTRIES: usize = 20_000;
 const MAX_ERRORS: usize = 200;
 
 impl DocumentEngine for CalepinEngine {
@@ -125,7 +120,10 @@ impl DocumentEngine for CalepinEngine {
             &output,
             "pdf",
             artifacts,
-            options.source_date_epoch,
+            CalepinRun {
+                source_date_epoch: options.source_date_epoch,
+                force: options.from_scratch,
+            },
         )
     }
 
@@ -153,13 +151,18 @@ impl DocumentEngine for CalepinEngine {
     }
 }
 
+pub(super) struct CalepinRun {
+    pub(super) source_date_epoch: Option<u64>,
+    pub(super) force: bool,
+}
+
 pub(super) fn calepin_spec(
     project_dir: &Path,
     main_document: &str,
     output: &Path,
     format: &str,
     artifacts: EngineArtifacts,
-    source_date_epoch: Option<u64>,
+    run: CalepinRun,
 ) -> Result<EngineCompileSpec, String> {
     let calepin = crate::notebook_toolchain::find_tool(NotebookTool::Calepin)
         .ok_or_else(|| String::from(AppError::new(NotebookTool::Calepin.missing_code())))?;
@@ -167,11 +170,15 @@ pub(super) fn calepin_spec(
     let input = project_dir.join(main_document);
     let typst = super::resolve_bundled_sidecar("typst").ok();
     let rscript = crate::notebook_toolchain::rscript();
-    let mut args = calepin_args(&input, output, format, typst.as_deref(), rscript.as_deref());
-    if chunk_inputs_changed(project_dir, main_document) {
-        args.push("--force".to_owned());
-    }
-    let mut environment = EngineEnvironment::inherited(source_date_epoch)
+    let args = calepin_args(
+        &input,
+        output,
+        format,
+        typst.as_deref(),
+        rscript.as_deref(),
+        run.force,
+    );
+    let mut environment = EngineEnvironment::inherited(run.source_date_epoch)
         .with_time_limit(oleafly_core::compile_limit::NOTEBOOK_TIME_LIMIT)
         .with_variable("CALEPIN_PROGRESS", "plain".to_owned())
         .with_variable("NO_COLOR", "1".to_owned());
@@ -207,57 +214,6 @@ pub(crate) fn has_stored_results(project_dir: &Path, main_document: &str) -> boo
             .is_file()
 }
 
-fn may_feed_a_chunk(name: &std::ffi::OsStr) -> bool {
-    let name = name.to_string_lossy();
-    let extension = Path::new(name.as_ref())
-        .extension()
-        .and_then(std::ffi::OsStr::to_str)
-        .unwrap_or_default();
-    !name.starts_with('.')
-        && name != crate::project_location::MANIFEST_FILE
-        && !extension.eq_ignore_ascii_case("typ")
-        && !extension.eq_ignore_ascii_case("pdf")
-}
-
-fn chunk_inputs_changed(project_dir: &Path, main_document: &str) -> bool {
-    let Ok(ran) = std::fs::metadata(notebook_state(project_dir, main_document).join(RESULTS_FILE))
-        .and_then(|metadata| metadata.modified())
-    else {
-        return false;
-    };
-    let mut pending = vec![project_dir.to_path_buf()];
-    let mut seen = 0;
-    while let Some(directory) = pending.pop() {
-        let Ok(entries) = std::fs::read_dir(&directory) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            seen += 1;
-            if seen > MAX_INPUT_ENTRIES {
-                return false;
-            }
-            let Ok(kind) = entry.file_type() else {
-                continue;
-            };
-            let name = entry.file_name();
-            if kind.is_dir() {
-                if !oleafly_core::is_skipped_scan_directory(&name) {
-                    pending.push(entry.path());
-                }
-            } else if kind.is_file()
-                && may_feed_a_chunk(&name)
-                && entry
-                    .metadata()
-                    .and_then(|metadata| metadata.modified())
-                    .is_ok_and(|modified| modified > ran)
-            {
-                return true;
-            }
-        }
-    }
-    false
-}
-
 fn setting(key: &str, path: &Path) -> String {
     let text = oleafly_core::plain_path(path)
         .to_string_lossy()
@@ -275,6 +231,7 @@ pub(crate) fn calepin_args(
     format: &str,
     typst: Option<&Path>,
     rscript: Option<&Path>,
+    force: bool,
 ) -> Vec<String> {
     let mut args = vec![
         "compile".to_owned(),
@@ -295,6 +252,9 @@ pub(crate) fn calepin_args(
             args.push("--set".to_owned());
             args.push(setting(key, path));
         }
+    }
+    if force {
+        args.push("--force".to_owned());
     }
     args
 }
@@ -330,22 +290,6 @@ fn calepin_explanation(message: &str) -> Option<(&'static str, String)> {
     None
 }
 
-fn package_need(message: &str) -> Option<(&'static str, BTreeMap<String, String>)> {
-    if let Some(module) = missing_python_module(message) {
-        let params = BTreeMap::from([
-            ("package".to_owned(), pip_name(&module)),
-            ("module".to_owned(), module),
-        ]);
-        return Some((PYTHON_MODULE_CODE, params));
-    }
-    missing_r_package(message).map(|package| {
-        (
-            R_PACKAGE_CODE,
-            BTreeMap::from([("package".to_owned(), package)]),
-        )
-    })
-}
-
 fn chunk_error(message: String, kind: &str) -> CompileError {
     if let Some((code, explanation)) = calepin_explanation(&message) {
         let params = if code == NEEDS_JUPYTER_CODE {
@@ -362,10 +306,7 @@ fn chunk_error(message: String, kind: &str) -> CompileError {
             ..CompileError::default()
         };
     }
-    let (code, params) = package_need(&message).unzip();
     CompileError {
-        code: code.map(str::to_owned),
-        params: params.unwrap_or_default(),
         message,
         kind: kind.to_owned(),
         ..CompileError::default()
@@ -404,7 +345,10 @@ pub(crate) fn parse_calepin_log(log: &str) -> Vec<CompileError> {
         let trimmed = line.trim();
         if let Some(message) = trimmed.strip_prefix("Error:") {
             let message = message.trim();
-            if message.is_empty() || message.eq_ignore_ascii_case("typst compile failed:") {
+            if message.is_empty()
+                || message.eq_ignore_ascii_case("typst compile failed:")
+                || message.eq_ignore_ascii_case("typst eval failed:")
+            {
                 continue;
             }
             errors.push(chunk_error(with_exception(message, &lines, index), "error"));
@@ -587,7 +531,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_python_traceback_gives_its_exception_and_an_offer_to_install_the_module() {
+    fn calepins_typst_step_header_is_not_a_card_of_its_own() {
+        let errors = parse_calepin_log(
+            "Error: typst eval failed:\nerror: unknown variable: over_watch\n    ┌─ .calepin-entry.main.query-wrapper.typ:85:3\n    │\n 85 │ #over_watch.flaten()\n    │  ^^^^^^^^^^\n\ntypst exited with exit status: 1\n",
+        );
+        let messages: Vec<&str> = errors.iter().map(|error| error.message.as_str()).collect();
+        assert_eq!(messages, ["unknown variable: over_watch"]);
+    }
+
+    #[test]
+    fn a_python_traceback_gives_its_exception_line() {
         let errors = parse_calepin_log(
             "[run] main.typ: 1 chunk\nError: chunk `chunk-1` failed: Traceback (most recent call last):\n  File \"<chunk>\", line 1, in <module>\n    ~~~^^^\nModuleNotFoundError: No module named 'pandas'\n",
         );
@@ -596,13 +549,13 @@ mod tests {
             errors[0].message,
             "chunk `chunk-1` failed: ModuleNotFoundError: No module named 'pandas'"
         );
-        assert_eq!(errors[0].code.as_deref(), Some(PYTHON_MODULE_CODE));
-        assert_eq!(errors[0].params["package"], "pandas");
-        let r = parse_calepin_log(
-            "Error: chunk `chunk-2` failed: Error in library(tidyr): there is no package called 'tidyr'\n",
+        let name = parse_calepin_log(
+            "Error: chunk `chunk-2` failed: Traceback (most recent call last):\n  File \"<chunk>\", line 3, in <module>\nNameError: name 'peaks' is not defined\n[render] main.typ\n",
         );
-        assert_eq!(r[0].code.as_deref(), Some(R_PACKAGE_CODE));
-        assert_eq!(r[0].params["package"], "tidyr");
+        assert_eq!(
+            name[0].message,
+            "chunk `chunk-2` failed: NameError: name 'peaks' is not defined"
+        );
     }
 
     #[test]
@@ -696,49 +649,6 @@ mod tests {
     }
 
     #[test]
-    fn chunks_run_again_when_a_file_they_may_read_is_newer_than_their_results() {
-        let project = tempfile::tempdir().unwrap();
-        let root = project.path();
-        let at = |name: &str, seconds_ago: u64| {
-            let path = root.join(name);
-            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-            std::fs::write(&path, name).unwrap();
-            std::fs::File::options()
-                .write(true)
-                .open(&path)
-                .unwrap()
-                .set_modified(
-                    std::time::SystemTime::now() - std::time::Duration::from_secs(seconds_ago),
-                )
-                .unwrap();
-        };
-        at("data/arden-peaks.csv", 600);
-        at(".calepin/main/results.json", 300);
-        for written_after in [
-            "main.typ",
-            "chapters/intro.typ",
-            "main.pdf",
-            ".DS_Store",
-            "project.json",
-            ".calepin/main/fingerprint.xxh3",
-            ".oleafly/build/_oleafly_entry.pdf",
-        ] {
-            at(written_after, 0);
-        }
-        assert!(!chunk_inputs_changed(root, "main.typ"));
-        assert!(!chunk_inputs_changed(root, "report.typ"));
-
-        at("data/arden-peaks.csv", 0);
-        assert!(chunk_inputs_changed(root, "main.typ"));
-        at(".calepin/main/results.json", 0);
-        assert!(!chunk_inputs_changed(root, "main.typ"));
-
-        at(".calepin/chapters/report/results.json", 300);
-        at("figures/gauge.png", 0);
-        assert!(chunk_inputs_changed(root, "chapters/report.typ"));
-    }
-
-    #[test]
     fn arguments_compile_into_the_build_folder_with_oleaflys_typst() {
         let args = calepin_args(
             Path::new("/work/report.typ"),
@@ -746,6 +656,7 @@ mod tests {
             "pdf",
             Some(Path::new("/app/typst")),
             Some(Path::new("/usr/local/bin/Rscript")),
+            false,
         );
         assert_eq!(
             args,
@@ -767,8 +678,18 @@ mod tests {
             "html",
             None,
             None,
+            false,
         );
         assert_eq!(bare.len(), 5);
+        let forced = calepin_args(
+            Path::new("/work/report.typ"),
+            Path::new("/work/out.pdf"),
+            "pdf",
+            None,
+            None,
+            true,
+        );
+        assert_eq!(forced.last().map(String::as_str), Some("--force"));
         assert_eq!(
             setting("executables.typst", Path::new("/Users/o'neil/typst")),
             "executables.typst=/Users/o'neil/typst"

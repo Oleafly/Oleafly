@@ -402,6 +402,7 @@ pub async fn compile_project(
     halt_on_error: Option<bool>,
     typst_variant: Option<String>,
     whole_project: Option<bool>,
+    from_scratch: Option<bool>,
 ) -> Result<CompileResult, String> {
     let log = CompileLog::new(
         &app,
@@ -410,6 +411,7 @@ pub async fn compile_project(
     );
     let mut options = requested_compile_options(offline, fast, halt_on_error);
     options.whole_project = whole_project.unwrap_or(false);
+    options.from_scratch = from_scratch.unwrap_or(false);
     let ticket = state
         .compile_ticket
         .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -712,6 +714,7 @@ pub(crate) fn requested_compile_options(
         typst_packages: None,
         typst_settings: None,
         whole_project: false,
+        from_scratch: false,
     }
 }
 

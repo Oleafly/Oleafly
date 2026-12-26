@@ -32,9 +32,9 @@ pub(super) const SETUP_CODES: [&str; 9] = [
 ];
 const FORMAT_NOT_SHOWN_CODE: &str = "notebook.format_not_shown";
 const MATH_METHOD_KEY: &str = "html-math-method";
-pub(super) const R_PACKAGE_CODE: &str = "notebook.r_package_missing";
+const R_PACKAGE_CODE: &str = "notebook.r_package_missing";
 const R_DOCUMENT_PACKAGES: [&str; 2] = ["knitr", "rmarkdown"];
-pub(super) const PYTHON_MODULE_CODE: &str = "notebook.python_module_missing";
+const PYTHON_MODULE_CODE: &str = "notebook.python_module_missing";
 const PYTHON_MODULE_HINT: &str = "This document's Python code needs a module that isn't installed. Install it, then compile again.";
 const JUPYTER_PARTS: [&str; 5] = [
     "jupyter",
@@ -1509,17 +1509,17 @@ fn quoted_name(rest: &str) -> Option<String> {
     (!name.is_empty()).then_some(name)
 }
 
-pub(super) fn missing_r_package(message: &str) -> Option<String> {
+fn missing_r_package(message: &str) -> Option<String> {
     let (_, rest) = message.split_once("there is no package called")?;
     quoted_name(rest)
 }
 
-pub(super) fn missing_python_module(message: &str) -> Option<String> {
+fn missing_python_module(message: &str) -> Option<String> {
     let (_, rest) = message.split_once("No module named")?;
     quoted_name(rest)
 }
 
-pub(super) fn pip_name(module: &str) -> String {
+fn pip_name(module: &str) -> String {
     PIP_NAMES
         .iter()
         .find(|(name, _)| module == *name || module.starts_with(&format!("{name}.")))

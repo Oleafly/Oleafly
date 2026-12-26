@@ -7602,18 +7602,19 @@ pub async fn export_document(
         let effective = crate::trust::restrict_compile_meta(&project_id, meta.clone())?;
         let transaction = AtomicFile::for_export(&dest)?;
         let _owner = state.compile_cancel.claim(&project_id);
-        crate::document_engine::export_notebook(crate::document_engine::NotebookExport {
-            engine: &effective.engine,
-            project_dir: &root,
-            main_document: &main_doc,
-            format: &format,
-            destination: transaction.staging_path(),
-            allow_code: effective.allow_shell_escape,
-            cancel: Some(&state.compile_cancel),
-            log: Some(&app),
-            log_window: crate::caller::own_window_label(&webview),
-        })
-        .await?;
+        warnings =
+            crate::document_engine::export_notebook(crate::document_engine::NotebookExport {
+                engine: &effective.engine,
+                project_dir: &root,
+                main_document: &main_doc,
+                format: &format,
+                destination: transaction.staging_path(),
+                allow_code: effective.allow_shell_escape,
+                cancel: Some(&state.compile_cancel),
+                log: Some(&app),
+                log_window: crate::caller::own_window_label(&webview),
+            })
+            .await?;
         transaction.commit()?;
     } else {
         let found = tauri::async_runtime::spawn_blocking(find_pandoc)

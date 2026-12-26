@@ -276,6 +276,7 @@ export const compileProject = (
   haltOnError = false,
   typstVariant: string | null = null,
   wholeProject = false,
+  fromScratch = false,
 ) =>
   invoke<CompileResult>("compile_project", {
     projectId,
@@ -285,6 +286,7 @@ export const compileProject = (
     haltOnError,
     typstVariant,
     ...(wholeProject ? { wholeProject } : {}),
+    ...(fromScratch ? { fromScratch } : {}),
   });
 
 export const checkpointList = (projectId: string) =>

@@ -1807,7 +1807,7 @@ describe("compile options", () => {
     await useCompileStore.getState().recompile({ fromScratch: true });
 
     expect(mocks.clearBuildDir).toHaveBeenCalledWith("project");
-    expect(mocks.compileProject).toHaveBeenCalled();
+    expect(mocks.compileProject.mock.calls[0]?.slice(-2)).toEqual([false, true]);
   });
 
   it("leaves the build directory alone for an ordinary compile", async () => {
@@ -1816,6 +1816,7 @@ describe("compile options", () => {
     await useCompileStore.getState().recompile();
 
     expect(mocks.clearBuildDir).not.toHaveBeenCalled();
+    expect(mocks.compileProject.mock.calls[0]).not.toContain(true);
   });
 
   it("keeps the last good preview when the user stops a compile", async () => {
