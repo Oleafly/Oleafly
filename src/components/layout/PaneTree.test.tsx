@@ -257,9 +257,9 @@ describe("PaneTreeGroup", () => {
     renderTree(DEFAULT_PANE_LAYOUT);
     const column = panel("h-assistant");
     const row = panel("v-terminal");
-    expect(column).toHaveClass("w-px", "border-l", "bg-background", "before:-inset-x-1");
+    expect(column).toHaveClass("resize-reach-col", "-ml-0.5", "w-[calc(0.625rem+1px)]", "before:[border-left:0.5px_solid_var(--border)]", "bg-background");
     expect(column).not.toHaveClass("w-1.5");
-    expect(row).toHaveClass("h-px", "border-t", "bg-background", "before:-inset-y-1");
+    expect(row).toHaveClass("resize-reach-row", "-mt-0.5", "h-[calc(0.625rem+1px)]", "before:[border-top:0.5px_solid_var(--border)]", "bg-background");
     const tints = [column, row].map((divider) => divider.firstElementChild);
     for (const tint of tints) {
       expect(tint).toHaveClass(

@@ -1086,7 +1086,7 @@
   --ofl-scroll-thumb: transparent;
 }
 
-:where([data-scrolling], [data-scrolling-inside] :is([contenteditable], [contenteditable] *):hover) {
+:where([data-scrollbars-always] *, [data-scrollbar-shown], [data-scrollbar-shown-inside] :is([contenteditable], [contenteditable] *):hover) {
   --ofl-scroll-thumb: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-mix), transparent);
 }
 
@@ -1107,7 +1107,7 @@
   background: var(--ofl-scroll-thumb) padding-box;
 }
 
-:where([data-scrolling], [data-scrolling-inside] *)::-webkit-scrollbar-thumb:hover,
+:where([data-scrollbar-shown="hover"], [data-scrollbar-shown-inside="hover"] :is([contenteditable], [contenteditable] *):hover)::-webkit-scrollbar-thumb,
 :where(body, body *)::-webkit-scrollbar-thumb:active {
   border-width: 1px;
   background-color: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent);
@@ -1117,12 +1117,28 @@
   scrollbar-width: none;
 }
 
-.xterm:not([data-scrolling]) .scrollbar:not(:has(.slider.active)) {
+:root:not([data-scrollbars-always]) .xterm:not([data-scrollbar-shown]) .scrollbar:not(:has(.slider.active)) {
   opacity: 0 !important;
 }
 
+/* xterm gives its idle bar the class "invisible", and Tailwind hides every element with that class. */
+[data-scrollbars-always] [data-overlay-scrollbar],
+[data-scrollbars-always] [data-terminal-scrollable] .scrollbar.vertical {
+  visibility: inherit;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
 .xterm .scrollbar .slider {
+  box-sizing: border-box;
+  border: 2px solid transparent;
   border-radius: 999px;
+  background-clip: padding-box !important;
+}
+
+.xterm[data-scrollbar-shown="hover"] .scrollbar .slider,
+.xterm .scrollbar .slider.active {
+  border-width: 1px;
 }
 
 .ofl-native-scrollbar-hidden::-webkit-scrollbar {
@@ -1572,6 +1588,21 @@ svg.animate-spin {
 [data-panel],
 [data-panel] > div {
   max-height: none !important;
+}
+
+/* A resize handle is easier to grab than its thin line because it reaches over the pane after it.
+   The pane before it has its scrollbar there, so the handle must not cover that side. The handle's
+   width or height includes this reach, and the negative margin takes it out of the layout. */
+.resize-reach-col {
+  margin-right: -0.5rem;
+  border-right: 0.5rem solid transparent;
+  background-clip: content-box;
+}
+
+.resize-reach-row {
+  margin-bottom: -0.5rem;
+  border-bottom: 0.5rem solid transparent;
+  background-clip: content-box;
 }
 
 .resize-handle-col,

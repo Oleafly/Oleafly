@@ -95,7 +95,9 @@
     "copyName": "Copy command name",
     "changeShortcut": "Change keyboard shortcut",
     "back": "Back",
-    "searchChoices": "Search"
+    "searchChoices": "Search",
+    "insert": "Insert",
+    "runOnceHint": "Start with > to run a command"
   },
   "commands": {
     "addCitation": {
@@ -507,6 +509,10 @@
       "settingsSection": "Open a settings section",
       "recentProject": "Open a recent project",
       "library": "Go to library"
+    },
+    "keymapProfile": {
+      "label": "Change keyboard profile",
+      "keywords": "keyboard shortcuts keys profile keymap"
     }
   },
   "community": {
@@ -688,6 +694,7 @@
     "descriptionTexMissing": "This project now compiles with latexmk, and this computer can't run it yet. Oleafly can install TinyTeX for you, or you can go back to the built-in Tectonic engine.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX through latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX through latexmk"
     },
     "findingNotes": {
@@ -747,6 +754,10 @@
       "shell-escape": {
         "title": "Shell escape commands",
         "detail": "The source uses \\write18 or another shell escape. Switch to system LaTeX, then allow external commands on this computer only if you trust every project file and the tools it needs are installed."
+      },
+      "tex-capacity": {
+        "title": "The document needs more memory than the built-in engine has",
+        "detail": "The built-in engine has a fixed amount of memory, and this document fills it. LuaLaTeX from a TeX distribution on your computer takes more memory as it needs it."
       }
     },
     "recommended": "Recommended",
@@ -760,8 +771,10 @@
     "systemTex": {
       "found": "A TeX distribution was found on this machine. System TeX can read local files available to your account, so use it only with projects you trust. TeX Live still runs the helpers on its own allow list, like EPS conversion.",
       "missing": "No TeX distribution ({{names}}) was found on this machine.",
+      "switchLualatex": "Switch to LuaLaTeX and recompile",
       "switchPdflatex": "Switch to pdfLaTeX and recompile",
       "title": "Use my system LaTeX (latexmk)",
+      "titleLualatex": "Use LuaLaTeX on my system LaTeX (latexmk)",
       "titlePdflatex": "Use pdfLaTeX on my system LaTeX (latexmk)",
       "use": "Use system LaTeX"
     },
@@ -1361,7 +1374,7 @@
       "shortcuts": "Keyboard Shortcuts",
       "research": "Research",
       "logs": "Logs",
-      "snippets": "Snippets"
+      "snippets": "Automation"
     },
     "search": {
       "empty": "No settings match",
@@ -1380,7 +1393,7 @@
         "shortcuts": "keybindings, hotkeys, keys, keyboard",
         "research": "research tasks budget notifications keep awake experiments runs",
         "logs": "log, logs, errors, warnings, crashes, builds, diagnostics, troubleshooting, export logs, app.log, debug",
-        "snippets": "triggers, templates, Fast math, expand as you type, Tab, completion list, slash menu, @ shortcuts, VS Code snippets, import, packs"
+        "snippets": "snippets, actions, user commands, macros, programs, scripts, run, toolbar, shortcut, xindy, makeglossaries, Texmaker, TeXstudio, triggers, templates, Fast math, expand as you type, Tab, completion list, slash menu, @ shortcuts, VS Code snippets, import, packs"
       },
       "label": "Search settings",
       "results_one": "{{count}} section matches",
@@ -2082,5 +2095,19 @@
     "terminal": "Terminal",
     "assistant": "AI assistant",
     "notifications": "Notifications"
+  },
+  "actions": {
+    "label": "Actions",
+    "running": "Actions, one is running",
+    "showOutput": "Show action output",
+    "runLast": "Run the last action again",
+    "newAction": "New action",
+    "importActions": "Import actions from another editor",
+    "manage": "Manage actions",
+    "searchActions": "Run an action",
+    "searchSnippets": "Insert a snippet",
+    "log": "Action log",
+    "files": "Open a file",
+    "stop": "Stop {{name}}"
   }
 }

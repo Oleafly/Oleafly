@@ -1,5 +1,6 @@
 import { selectAll } from "@codemirror/commands";
 import { EditorView } from "@codemirror/view";
+import { onNativeScrollbar } from "./native-scrollbar";
 
 const SELECT_ALL_SCOPE = "[data-select-all-scope]";
 
@@ -76,6 +77,20 @@ function pointedScope(documentObject: Document, active: Element | null, pointed:
   return active.contains(scope) ? scope : null;
 }
 
+function selectAllInOwner(event: Event, documentObject: Document, pointed: Element | undefined): boolean {
+  if (event.defaultPrevented) return false;
+  const active = documentObject.activeElement;
+  if (active?.closest(EDITABLE)) return false;
+  const resting = !active || active === documentObject.body || active === documentObject.documentElement;
+  const owner =
+    (active ? ownerOf(active) : undefined) ??
+    (pointed?.isConnected && (resting || active?.contains(pointed)) ? ownerOf(pointed) : undefined);
+  if (!owner) return false;
+  event.preventDefault();
+  owner();
+  return true;
+}
+
 function selectInScope(event: Event, documentObject: Document, pointed: Element | undefined): void {
   if (event.defaultPrevented) return;
   if (isEditable(elementOf(event.target as Node | null))) return;
@@ -86,16 +101,6 @@ function selectInScope(event: Event, documentObject: Document, pointed: Element 
   if (scope) documentObject.getSelection()?.selectAllChildren(scope);
 }
 
-function onScrollbar(target: Element, event: MouseEvent): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const { clientWidth, clientHeight } = target;
-  if (clientWidth === 0 || clientHeight === 0) return false;
-  return (
-    (target.scrollHeight > clientHeight && event.offsetX >= clientWidth) ||
-    (target.scrollWidth > clientWidth && event.offsetY >= clientHeight)
-  );
-}
-
 function clearStraySelection(event: MouseEvent, target: Element, documentObject: Document): void {
   if (event.button !== 0 || event.shiftKey || event.ctrlKey) return;
   const selection = documentObject.getSelection();
@@ -103,7 +108,7 @@ function clearStraySelection(event: MouseEvent, target: Element, documentObject:
   if (target.closest(SELECTABLE) || target.closest(SELECTION_ACTORS)) return;
   if (isEditable(documentObject.activeElement)) return;
   if (ownsItsSelection(selection.anchorNode) || ownsItsSelection(selection.focusNode)) return;
-  if (onScrollbar(target, event)) return;
+  if (onNativeScrollbar(target, event)) return;
   selection.removeAllRanges();
 }
 
@@ -128,7 +133,9 @@ export function installSelectAllRouting(documentObject: Document = document): ()
   const onSelectStart = (event: Event) => {
     if (pointerTask) return;
     selectWholeDocument(event);
-    selectInScope(event, documentObject, lastPointed?.deref());
+    const pointed = lastPointed?.deref();
+    if (selectAllInOwner(event, documentObject, pointed)) return;
+    selectInScope(event, documentObject, pointed);
   };
   documentObject.addEventListener("pointerdown", onPointerDown, true);
   documentObject.addEventListener("mousedown", markPointerTask, true);

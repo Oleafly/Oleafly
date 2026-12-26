@@ -75,8 +75,12 @@ const limits = {
   // GitLab, Codeberg, Gitea and Forgejo logos the remote menu shows (4.2 KB of
   // it). The Dropbox and Google Drive logos moved to the Cloud tab and left the
   // entry. The entry measures 4,657,262 bytes with them.
-  largestJavaScript: 5_157_000,
-  entryJavaScript: 5_157_000,
+  // +75 KB for the gaps closed against other LaTeX editors: math keys, project
+  // macros, section moves, bookmarks, tables, LanguageTool, their palette
+  // commands and 15 KB of English strings. Their dialogs load on first use. A
+  // Windows build measures 5,227,730 bytes.
+  largestJavaScript: 5_232_000,
+  entryJavaScript: 5_232_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
@@ -238,11 +242,16 @@ const limits = {
   // +10 KB, on top of 28,920,000, for the PDF sync default in Settings and its
   // English strings. CI measured 28,889,865 bytes before it and 28,895,034
   // after, and Windows builds 2,138 bytes more.
-  // +145 KB for the gaps closed against TeXstudio, Texmaker, LaTeX Workshop and
-  // LaTeX Suite (recipes, formatting, LanguageTool, tables, sections, project
-  // replace, scroll sync, R documents and more). About 90 KB of it is 260 new
-  // strings in 22 catalogs. It measures 29,067,618.
-  totalJavaScript: 29_075_000,
+  // +230 KB, on top of 28,970,000, for Actions: the command model and its
+  // importers, the runner, the menu, the questions, the output pane, the
+  // action editor with its text view, the starter packs and the command
+  // palette's lists. All of it loads with its first use, and the entry stays
+  // under its own limit. A Windows build measures 29,180,082 bytes.
+  // +145 KB, on top of 29,240,000, for the gaps closed against TeXstudio,
+  // Texmaker, LaTeX Workshop and LaTeX Suite (recipes, formatting, LanguageTool,
+  // tables, sections, project replace, scroll sync, R documents and more). About
+  // 90 KB of it is 260 new strings in 22 catalogs.
+  totalJavaScript: 29_385_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -250,9 +259,14 @@ const limits = {
   // The Notes namespace itself is its own lazy chunk. This gate is here to
   // catch a catalog bundled twice, which adds hundreds of KB, so real growth
   // raises it by a small step. With the right-to-left font setting as well it
-  // measures 1,128,411, and 1,153,634 with the 260 strings of those features.
-  largestLocaleChunk: 1_156_000,
-  largestCss: 400_000,
+  // measures 1,128,411. The keyboard profiles come on top. Actions add the names
+  // of their menu, shortcuts and errors, for 1,137,632. The rest of their text is
+  // a lazy chunk of its own. The 260 strings of the features above add 25 KB.
+  largestLocaleChunk: 1_171_000,
+  // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
+  // the time, and the pane handles that make room for them. Main measures
+  // 399,167 bytes, and 400,861 with them. Actions take it to 402,907.
+  largestCss: 404_000,
   artifactRuntime: 2_790_000,
   harperWasm: 19_000_000,
   // The real worker and the independently loaded recovery module are each

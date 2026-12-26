@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { importTexmaker, importTexstudio, importTexstudioMacro, importWorkshop, type ImportedItem } from "./import";
+import { readQtSettings } from "./ini";
+
+const brief = (item: ImportedItem) =>
+  item.kind === "action"
+    ? [item.name, ...item.steps.map((step) => (step.kind === "program" ? step.command : step.kind === "app" ? `@${step.command}` : step.kind)), item.keys].filter(Boolean)
+    : item.kind === "snippet"
+      ? [item.name, item.body, item.trigger].filter(Boolean)
+      : [item.name, "skipped"];
+
+describe("Qt settings files", () => {
+  it("reads quotes, lists, escapes and encoded keys", () => {
+    const settings = readQtSettings(
+      ['[version]', 'User\\Tool1=no', '[texmaker]', 'User\\Tool1="a \\"b\\" %.idx"', "Tools\\User%20Order=user0, user1", 'List="x, y", z', "Uni=\\x2022 \\x41", "None=@Invalid()", "At=@@x", "; comment", "broken"].join("\r\n"),
+      "texmaker",
+    );
+    expect(Object.fromEntries(settings)).toEqual({ "User/Tool1": ['a "b" %.idx'], "Tools/User Order": ["user0", "user1"], List: ["x, y", "z"], Uni: ["\u2022 A"], None: [""], At: ["@x"] });
+  });
+});
+
+describe("Texmaker", () => {
+  it("brings over commands with their keys, tags and completions", () => {
+    const ini = [
+      "[texmaker]",
+      "User\\Tool1=bibtex8 --wolfgang %",
+      "User\\ToolName1=BibTeX8",
+      'User\\Tool3="makeglossaries %"',
+      "User\\ToolName3=makeglossaries",
+      "User\\Tool4=",
+      "User\\Menu1=LTR",
+      "User\\Tag1=%LTR",
+      "User\\Menu2=price",
+      'User\\Tag2="\\\\price{@}{@}$"',
+      'User\\TagList="Frac#\\\\frac{@}{@}#ff", Bad',
+      'Editor\\UserCompletion="\\\\ovrline{\\x2022}\\x2022", "\\\\parencite[\\x2022]{#bib#}", \\\\centering',
+    ].join("\n");
+    expect(importTexmaker(ini).map(brief)).toEqual([
+      ["BibTeX8", "bibtex8 --wolfgang ${BUILD_NAME}", "Alt-Shift-F1"],
+      ["makeglossaries", "makeglossaries ${BUILD_NAME}", "Alt-Shift-F3"],
+      ["LTR", "\\\\begin{LTR\\}\n${0:${TM_SELECTED_TEXT}}\n\\\\end{LTR\\}"],
+      ["price", "\\\\price{$1\\}{$2\\}\\$"],
+      ["Frac", "\\\\frac{$1\\}{$2\\}", "ff"],
+      ["\\ovrline{}", "\\\\ovrline{$1\\}$2"],
+      ["\\parencite[]{#bib#}", "\\\\parencite[$1]{${2@cite}\\}"],
+      ["\\centering", "\\\\centering"],
+    ]);
+  });
+});
+
+describe("TeXstudio", () => {
+  it("reads only the commands a person added", () => {
+    const ini = ["[texmaker]", 'Tools\\Commands\\pdflatex="pdflatex -synctex=1 %.tex"', 'Tools\\Commands\\user0="txs:///compile | makeglossaries ?m)"', "Tools\\Commands\\crop=pdfcrop ?am.pdf", "Tools\\User%20Order=user0, crop", 'Tools\\Display%20Names="Glossary build", "Crop, please"'].join("\n");
+    expect(importTexstudio(ini, []).map(brief)).toEqual([
+      ["Glossary build", "@recompile", "makeglossaries ${BUILD_NAME}"],
+      ["Crop, please", "pdfcrop ${PDF_FILE}"],
+    ]);
+  });
+
+  it("reads macro files of every type", () => {
+    const macro = (rest: object) => JSON.stringify({ formatVersion: 2, name: "M", abbrev: "", trigger: "", shortcut: "", ...rest });
+    const one = (rest: object) => brief(importTexstudioMacro(macro(rest))[0]);
+    expect(one({ type: "Snippet", tag: ["\\frac{%<num%>}{%<den%>}%|"], trigger: "(?language:latex)ff" })).toEqual(["M", "\\\\frac{${1:num}\\}{${2:den}\\}$0", "ff"]);
+    expect(one({ type: "Snippet", tag: ["%<a%:id:1%> %<a%:id:1,mirror%> 5%% %(Images (*.png)%)"], trigger: "[a-z]+" })).toEqual(["M", "${1:a} $1 5% ${2@file}"]);
+    expect(one({ type: "Environment", tag: ["theorem"] })).toEqual(["M", "\\\\begin{theorem\\}\n${0:${TM_SELECTED_TEXT}}\n\\\\end{theorem\\}"]);
+    expect(one({ type: "Script", tag: ["app.fileSave()"] })).toEqual(["M", "skipped"]);
+    expect(one({ type: "AIQuery", tag: ["Shorten this"], shortcut: "Ctrl+Alt+S" })).toEqual(["M", "assistant", "Mod-Alt-s"]);
+    expect(importTexstudioMacro("not json")).toEqual([]);
+  });
+});
+
+describe("LaTeX Workshop", () => {
+  it("turns recipes into actions", () => {
+    const settings = {
+      "latex-workshop.latex.tools": [
+        { name: "pdf", command: "pdflatex", args: ["-synctex=1", "%DOC%"] },
+        { name: "clean up", command: "node", args: ["my script.js", "%DIR%"] },
+      ],
+      "latex-workshop.latex.recipes": [{ name: "Full", tools: ["pdf", "bibtex", "pdf", "pdf", "clean up"] }, { name: "Empty", tools: [] }],
+    };
+    expect(importWorkshop(settings).map(brief)).toEqual([["Full", "@recompile", "bibtex ${BUILD_NAME}", "@recompile", 'node "my script.js" ${PROJECT_FOLDER}'], ["Empty", "skipped"]]);
+    expect(importWorkshop(null)).toEqual([]);
+  });
+});

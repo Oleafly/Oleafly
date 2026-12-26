@@ -8,6 +8,7 @@ import { useApprovalModeStore } from "@/store/approval-mode";
 import { clearFolderPause } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { useGitStatusStore } from "@/store/git-status";
+import { announceGitChange } from "@/lib/source-control-events";
 import {
   folderReachable,
   type ProjectAvailabilityEvent,
@@ -50,7 +51,7 @@ function resume(projectId: string): void {
   refreshOpenFilesFromDisk(projectId);
   clearFolderPause();
   void useGitStatusStore.getState().refresh(projectId);
-  window.dispatchEvent(new Event("oleafly:git-changed"));
+  announceGitChange();
 }
 
 export function ProjectAvailabilityKeeper() {

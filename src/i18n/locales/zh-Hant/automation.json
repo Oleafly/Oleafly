@@ -1,0 +1,504 @@
+{
+  "app": {
+    "recompile": "重新編譯",
+    "recompileFromScratch": "從頭重新編譯",
+    "saveAll": "儲存所有檔案",
+    "showPdf": "顯示 PDF",
+    "goToPdf": "在 PDF 中定位游標",
+    "openPdf": "用其他應用程式開啟 PDF",
+    "showLog": "顯示編譯記錄檔",
+    "formatDocument": "格式化目前的檔案",
+    "saveVersion": "儲存版本"
+  },
+  "step": {
+    "script": "{{language}} 指令碼",
+    "snippet": "插入 {{name}}",
+    "action": "執行 {{name}}",
+    "assistant": "詢問助理"
+  },
+  "groups": {
+    "mine": "我的動作",
+    "project": "這個專案"
+  },
+  "menu": {
+    "title": "動作",
+    "search": "搜尋動作與程式碼片段",
+    "searchSnippets": "搜尋程式碼片段",
+    "restricted": "這個資料夾中已停用程式",
+    "edit": "編輯 {{name}}",
+    "back": "返回動作清單",
+    "runAgain": "再次執行 {{name}}",
+    "snippets": "程式碼片段",
+    "insertSnippet": "插入程式碼片段",
+    "empty": "找不到動作",
+    "noSnippets": "找不到程式碼片段",
+    "create": "新增動作",
+    "manage": "管理"
+  },
+  "run": {
+    "stop": "停止",
+    "again": "再次執行",
+    "running": "{{name}} 正在執行。",
+    "runningStep": "{{name}}：第 {{step}} 步，共 {{total}} 步",
+    "finished": "{{name}} 已完成，花費 {{duration}}。",
+    "failed": "{{name}} 失敗。",
+    "failedAt": "{{name}} 在第 {{step}} 步失敗。",
+    "alreadyRunning": "{{name}} 已在執行中。",
+    "noSteps": "{{name}} 還沒有步驟。",
+    "selectFirst": "請先選取一些文字。{{name}} 會作用於選取範圍。",
+    "waitsForReview": "{{name}} 是新的或已變更，因此沒有自動執行。",
+    "review": "檢視",
+    "nothingYet": "你還沒有執行過任何動作。",
+    "notRemembered": "Oleafly 無法儲存你的回答，下次還會再詢問。",
+    "compileFailed": "文件編譯失敗。",
+    "compileDidNotRun": "編譯沒有執行。",
+    "fileMissing": "{{file}} 不存在，因此不需要這個步驟。",
+    "fileSame": "{{file}} 自上次執行後沒有變更。",
+    "noOutputFile": "這個步驟會將輸出儲存到檔案，但沒有指定檔名。",
+    "noOpenFile": "編輯器中沒有開啟的檔案。",
+    "tookTooLong_other": "它在無人查看的情況下執行超過 {{count}} 分鐘，因此 Oleafly 已將它停止。",
+    "started": "已啟動。Oleafly 不會等它關閉。",
+    "endedBySystem": "程式被外部終止。",
+    "exitCode": "已結束，結束代碼為 {{code}}。",
+    "tooMuchOutput": "程式輸出的內容太多，無法在此使用。",
+    "printedNothing": "程式沒有任何輸出。",
+    "savedTo": "已儲存到 {{file}}。",
+    "copied": "已複製到剪貼簿。",
+    "replaced": "已取代選取的文字。",
+    "inserted": "已插入到游標處。",
+    "textChanged": "執行期間選取的文字有變更，因此結果顯示在這裡。",
+    "noPlace": "啟動時所在的檔案已不在編輯器中開啟，因此結果顯示在這裡。",
+    "inTerminal": "在終端機中執行。",
+    "snippetFailed": "Oleafly 無法插入程式碼片段。請先將游標放到編輯器中。",
+    "noAssistant": "助理尚未設定。",
+    "notFormatted": "Oleafly 無法格式化這個檔案。",
+    "missingAction": "Oleafly 無法在這裡執行 {{name}}。它已被刪除，或是會執行自己。"
+  },
+  "ask": {
+    "title": "要執行 {{name}} 嗎？",
+    "whyProject": "這個動作來自專案。它能做你在這台電腦上能做的任何事，請先閱讀指令。",
+    "whyChanged": "這些指令是新的，或在你上次同意後已變更。",
+    "whyAlways": "Oleafly 每次執行前都會詢問。你可以在自動化設定中變更。",
+    "whyConfirm": "這個動作每次都會詢問。",
+    "whyValues": "這裡有一個值會成為程式碼的一部分，請確認這次的內容。",
+    "inFolder": "位於 {{folder}}",
+    "inProject": "位於專案資料夾",
+    "remember": "指令變更前不再詢問",
+    "missing": "請為 {{name}} 選擇內容。",
+    "run": "執行",
+    "file": "檔案",
+    "image": "圖片",
+    "label": "標籤",
+    "cite": "引用",
+    "choice": "選項",
+    "text": "值",
+    "typeToSearch": "輸入以搜尋",
+    "nothingFound": "找不到任何項目"
+  },
+  "trust": {
+    "title": "{{name}} 需要受信任的資料夾",
+    "body": "這個資料夾受到限制，因此 Oleafly 不會在其中啟動程式。僅插入程式碼片段或使用 Oleafly 本身指令的動作仍可使用。"
+  },
+  "result": {
+    "copy": "複製",
+    "copied": "已複製",
+    "copyFailed": "Oleafly 無法複製該內容。"
+  },
+  "output": {
+    "title": "動作輸出",
+    "runs": "執行記錄",
+    "show": "顯示輸出",
+    "hide": "隱藏",
+    "terminal": "顯示終端機",
+    "copy": "複製輸出",
+    "clear": "清除清單",
+    "ask": "向助理詢問這個錯誤",
+    "askPrompt": "我的動作「{{name}}」執行失敗。以下是它的輸出。請告訴我哪裡出錯，以及如何修正。\n\n{{output}}",
+    "empty": "執行動作後，輸出會顯示在這裡",
+    "seconds": "{{value}} 秒",
+    "minutes": "{{minutes}} 分 {{seconds}} 秒",
+    "stepOf": "第 {{step}} 步，共 {{total}} 步",
+    "finished": "花費 {{duration}} 完成",
+    "failedAt": "第 {{step}} 步失敗",
+    "stopped": "已停止",
+    "skippedStep": "已略過",
+    "skipped": "此處省略了 {{size}} 的輸出",
+    "earlierLines_other": "省略了前面 {{count}} 行"
+  },
+  "problems": {
+    "empty": "這個步驟沒有指令。",
+    "quote": "有引號沒有閉合。",
+    "variable": "Oleafly 無法辨識值 {{name}}。",
+    "noFiles": "專案中沒有符合 {{pattern}} 的檔案。",
+    "tooLong": "填入後的文字超過程式啟動時能接受的長度。",
+    "json": "不是有效的 JSON，因此 Oleafly 保留先前讀取的動作。",
+    "notActions": "中沒有動作清單。",
+    "tooMany": "包含超過 500 個動作。僅使用前 500 個。",
+    "badAction": "中有無法讀取的動作：{{name}}。",
+    "duplicate": "中有兩個動作使用相同的 ID。第二個（{{name}}）已略過。",
+    "fileBroken": "{{file}} 有錯誤。請先修正，以免遺失內容。"
+  },
+  "settings": {
+    "snippetsTab": "程式碼片段",
+    "actionsTab": "動作",
+    "library": "你的動作",
+    "groups": "群組",
+    "all": "所有動作",
+    "yours": "我的",
+    "packs": "動作套組",
+    "shared": "這個專案",
+    "useGroup": "使用 {{name}}",
+    "import": "從其他編輯器匯入",
+    "search": "搜尋名稱或指令",
+    "language": "語言",
+    "everyLanguage": "所有語言",
+    "name": "名稱",
+    "steps": "步驟",
+    "shortcut": "快捷鍵",
+    "options": "選項",
+    "none": "這裡還沒有動作",
+    "shown": "{{shown}} / {{total}} 個",
+    "changed": "已變更",
+    "restore": "還原 {{name}}",
+    "pin": "釘選到編輯器工具列",
+    "unpin": "從編輯器工具列移除",
+    "run": "執行 {{name}}",
+    "problems": "部分動作檔案需要修正",
+    "ask": "執行前詢問",
+    "askAbout": "來自專案或匯入的動作，Oleafly 一律會在首次執行前向你顯示指令",
+    "askChanged": "新增或變更時",
+    "askAlways": "每次",
+    "projectHint": "將動作儲存到這個專案即可分享。它會寫入專案資料夾中的 {{file}}。",
+    "projectHas": "這個專案透過 {{file}} 分享動作。開啟專案的每個人都看得到它們，並需在各自的電腦上同意執行指令。"
+  },
+  "triggers": {
+    "manual": {
+      "label": "僅手動啟動",
+      "about": "透過選單、快捷鍵、指令面板或斜線選單"
+    },
+    "beforeCompile": {
+      "label": "編譯前",
+      "about": "按下「重新編譯」時執行。編譯會等它完成。自動編譯不會觸發。"
+    },
+    "afterCompile": {
+      "label": "編譯後",
+      "about": "你啟動的編譯成功後執行。自動編譯不會觸發。"
+    },
+    "onSave": {
+      "label": "儲存時",
+      "about": "你自己儲存檔案時執行。自動儲存不會觸發。"
+    },
+    "onOpen": {
+      "label": "開啟專案時",
+      "about": "每次開啟適用的專案時執行一次"
+    }
+  },
+  "folders": {
+    "project": "在專案資料夾中",
+    "file": "在目前檔案所在的資料夾中",
+    "build": "在建置資料夾中"
+  },
+  "inputs": {
+    "none": "無",
+    "selection": "選取的文字",
+    "file": "目前的檔案"
+  },
+  "outputs": {
+    "log": "動作輸出",
+    "popup": "小視窗",
+    "replace": "取代選取範圍",
+    "insert": "插入到游標處",
+    "file": "檔案",
+    "clipboard": "剪貼簿",
+    "terminal": "在終端機中執行",
+    "none": "不輸出，仍顯示錯誤"
+  },
+  "kinds": {
+    "program": {
+      "label": "程式",
+      "about": "makeglossaries、latexdiff、pandoc 或這台電腦上的其他程式"
+    },
+    "script": {
+      "label": "指令碼",
+      "about": "Python、Bash、PowerShell、JavaScript 或 R，隨動作一起儲存"
+    },
+    "app": {
+      "label": "Oleafly 指令",
+      "about": "重新編譯、儲存、顯示 PDF 等"
+    },
+    "snippet": {
+      "label": "程式碼片段",
+      "about": "你的某個程式碼片段，包含其欄位"
+    },
+    "action": {
+      "label": "其他動作",
+      "about": "在此執行它的步驟"
+    },
+    "assistant": {
+      "label": "詢問助理",
+      "about": "傳送提示詞，可附上選取的文字"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "主要檔案",
+    "MAIN_NAME": "主要檔案（不含副檔名）",
+    "OPEN_FILE": "目前的檔案",
+    "OPEN_NAME": "目前的檔案（不含副檔名）",
+    "PDF_FILE": "編譯出的 PDF",
+    "BUILD_FOLDER": "建置資料夾",
+    "BUILD_NAME": "建置檔名",
+    "LINE": "行號",
+    "COLUMN": "欄號",
+    "WORD": "游標處的單字",
+    "SELECTION": "選取的文字",
+    "CURRENT_DATE": "今天的日期",
+    "PROJECT_FOLDER": "專案資料夾",
+    "PROJECT_NAME": "專案名稱"
+  },
+  "chips": {
+    "text": "詢問：{{value}}",
+    "choice": "詢問：{{options}}",
+    "file": "詢問檔案",
+    "image": "詢問圖片",
+    "label": "詢問標籤",
+    "cite": "詢問引用",
+    "files": "每個 {{pattern}}"
+  },
+  "insert": {
+    "button": "插入",
+    "groups": {
+      "document": "文件",
+      "build": "建置檔案",
+      "editor": "編輯器",
+      "project": "專案",
+      "ask": "執行前詢問"
+    },
+    "text": {
+      "label": "詢問一個值",
+      "about": "可輸入的文字方塊"
+    },
+    "choice": {
+      "label": "詢問以供選擇",
+      "about": "幾個選項"
+    },
+    "file": {
+      "label": "詢問檔案",
+      "about": "來自這個專案"
+    },
+    "label": {
+      "label": "詢問標籤",
+      "about": "來自這個專案"
+    },
+    "cite": {
+      "label": "詢問引用",
+      "about": "來自你的參考文獻"
+    },
+    "files": {
+      "label": "所有符合的檔案",
+      "about": "例如每個 .tex 檔案"
+    }
+  },
+  "keys": {
+    "set": "設定快捷鍵",
+    "press": "請按下按鍵",
+    "remove": "移除快捷鍵",
+    "needsModifier": "請使用功能鍵，或按住 Ctrl、Cmd，或同時按住 Alt 和 Shift，再按其他鍵。",
+    "reserved": "系統或編輯器需要使用這些按鍵。",
+    "usedByAction": "{{name}} 也使用這些按鍵。你自己的動作優先，其次是清單中較前面的動作。"
+  },
+  "editor": {
+    "name": "名稱",
+    "nameHint": "含詞彙表建置",
+    "nameMissing": "請為動作命名。",
+    "changeIcon": "變更圖示",
+    "iconNumber": "圖示 {{number}}",
+    "group": "群組",
+    "newGroup": "新增群組",
+    "newGroupName": "新群組的名稱",
+    "inProject": "與這個專案一起分享",
+    "showsIn": "顯示於",
+    "everyProject": "所有專案",
+    "stepsAbout": "由上到下依序執行，遇到第一個錯誤即停止",
+    "asText": "以文字顯示",
+    "addStep": "新增步驟",
+    "stepOptions": "步驟選項",
+    "commandOf": "第 {{step}} 步的指令",
+    "commandHint": "makeglossaries、latexdiff，或貼上一個指令",
+    "promptOf": "第 {{step}} 步的提示詞",
+    "promptHint": "把這段縮短為 150 字，並保留所有數字",
+    "scriptOf": "第 {{step}} 步的指令碼",
+    "scriptLanguage": "指令碼語言",
+    "arguments": "引數",
+    "argumentsHint": "指令碼取得的值。它也可以讀取 OLEAFLY_MAIN_FILE 等變數。",
+    "reads": "讀取",
+    "output": "輸出",
+    "fileName": "檔名",
+    "runsIn": "執行位置",
+    "keepGoing": "失敗時繼續",
+    "keepsGoing": "失敗時繼續",
+    "detached": "不等它關閉",
+    "doesNotWait": "不等待",
+    "perSystem": "其他系統使用不同指令",
+    "commandOn": "{{system}} 上的指令",
+    "sameCommand": "與上方指令相同",
+    "onlyIf": "僅當這個檔案有變更時",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "duplicate": "建立副本",
+    "deleteStep": "刪除步驟",
+    "convert": "轉換",
+    "legacy_other": "這是為 Texmaker 或 TeXstudio 撰寫的。在 Oleafly 中會變成 {{count}} 個步驟，路徑位於建置資料夾。",
+    "redirect": "這會將輸出儲存到檔案。步驟本身就能做到，不需要 shell。",
+    "saveToFile": "儲存到 {{file}}",
+    "chained": "每個指令可以各自成為一個步驟，這樣就能看出是哪一個失敗。",
+    "split_other": "分割為 {{count}} 個步驟",
+    "shell": "程式不經 shell 啟動，因此檔名無法執行程式碼。管線和 $( ) 需要使用指令碼步驟。",
+    "makeScript": "改為指令碼",
+    "notFound": "這台電腦上沒有 {{program}}。",
+    "valueAsCode": "這裡有一個值會成為程式碼的一部分。使用帶引數的指令碼步驟比較安全。Oleafly 每次執行前都會詢問。",
+    "questions": "執行前詢問的問題",
+    "questionLabel": "問題 {{number}} 的標籤",
+    "startsAs": "初始值為 {{value}}",
+    "runs": "執行時機",
+    "asksFirst": "會提問的動作無法自動執行。請移除問題，或手動啟動。",
+    "pinAbout": "在格式按鈕旁顯示其圖示",
+    "confirm": "每次都確認",
+    "confirmAbout": "適用於無法復原的操作，例如發布",
+    "slash": "斜線選單",
+    "slashAbout": "在編輯器中輸入 / 和這個詞即可執行",
+    "sharedKeys": "分享的動作沒有快捷鍵",
+    "sharedAbout": "分享的動作不能設定快捷鍵、自動執行或變更工具列。每個人在自己的電腦上首次執行前都會看到指令。",
+    "lastRun": "上次執行",
+    "runNow": "立即執行",
+    "restore": "還原",
+    "saved": "已儲存 {{name}}",
+    "copyName": "{{name}} 副本",
+    "deleted": "已刪除 {{name}}",
+    "undo": "復原",
+    "deleteTitle": "要刪除 {{name}} 嗎？",
+    "deleteAbout": "刪除後可以立即復原。",
+    "leaveTitle": "不儲存就離開嗎？",
+    "leaveAbout": "你對 {{name}} 的變更將會遺失。",
+    "discard": "離開",
+    "fixText": "請先修正下方標示的行。",
+    "tooLong": "一個動作放不下這麼多內容。最多 50 個步驟，指令碼最多 64,000 個字元。",
+    "otherHome": "有一個步驟執行了別處的動作。分享的動作只能執行分享的動作，你自己的動作只能執行你自己的動作。"
+  },
+  "recipe": {
+    "label": "以文字編輯步驟",
+    "hint": "每行一個步驟。貼上 TeXstudio 的指令，或輸入 @ 使用 Oleafly 指令。",
+    "legacy": "這是為 Texmaker 或 TeXstudio 撰寫的。Oleafly 可以改寫它，路徑位於建置資料夾。",
+    "line": "第 {{line}} 行：{{problem}}",
+    "legend": {
+      "command": "Oleafly 指令",
+      "variable": "值或問題",
+      "output": "輸出位置",
+      "input": "讀取內容",
+      "guard": "僅在有變更時",
+      "folder": "執行位置",
+      "keepGoing": "放在開頭，出錯後繼續",
+      "detached": "放在結尾，不等待"
+    },
+    "words": {
+      "snippet": "依名稱插入程式碼片段",
+      "run": "執行其他動作",
+      "assistant": "傳送提示詞"
+    },
+    "problems": {
+      "openScript": "這個指令碼沒有結尾。請用 ``` 結束它",
+      "scriptLanguage": "{{language}} 不是指令碼語言。請使用 python、shell、powershell、node 或 r。",
+      "unknownSnippet": "沒有名為 {{name}} 的程式碼片段。",
+      "unknownAction": "沒有名為 {{name}} 的動作。",
+      "unknownCommand": "Oleafly 沒有 @{{name}} 指令。",
+      "looseSystem": "{{system}} 專用的行應寫在某個指令之下。",
+      "comment": "步驟無法保留註解。請刪除這一行。"
+    }
+  },
+  "import": {
+    "title": "從其他編輯器匯入",
+    "about": "匯入你在 Texmaker、TeXstudio 或 VS Code 中建立的指令、標籤和巨集。",
+    "from": "來自 {{name}}",
+    "looking": "正在尋找你的編輯器",
+    "noneFound": "Oleafly 在這台電腦上找不到其他編輯器的指令。",
+    "items_other": "{{count}} 個項目",
+    "action": "動作",
+    "snippet": "程式碼片段",
+    "missing": "未安裝",
+    "cannot": "為其他編輯器撰寫的指令碼無法轉換",
+    "note": "指令會變成動作，標籤會變成程式碼片段。每個指令在首次執行前都會讓你查看。",
+    "confirm_other": "匯入 {{count}} 個項目",
+    "imported": "已匯入 {{actions}}和 {{snippets}}",
+    "countActions_other": "{{count}} 個動作",
+    "countSnippets_other": "{{count}} 個程式碼片段",
+    "done_other": "已匯入 {{count}} 個動作",
+    "dropTitle": "將檔案拖放到這裡",
+    "dropHint": "Oleafly 動作檔案、TeXstudio 巨集，或 texstudio.ini 或 texmaker.ini",
+    "nothing": "Oleafly 在 {{file}} 中找不到可匯入的內容。",
+    "unknownFile": "Oleafly 無法讀取 {{file}}。請選擇 .json、.ini 或 .txsMacro 檔案。",
+    "tooLarge": "{{file}} 太大。"
+  },
+  "packs": {
+    "build": {
+      "name": "建置",
+      "about": "額外的索引與參考文獻執行，以及帶選項的建置"
+    },
+    "check": {
+      "name": "檢查",
+      "about": "字數統計、文風檢查與整理"
+    },
+    "share": {
+      "name": "分享",
+      "about": "修訂標記、更小的 PDF、Word 檔案與封存檔"
+    },
+    "questions": {
+      "language": "語言",
+      "version": "版本",
+      "compareWith": "比較對象",
+      "quality": "品質",
+      "resolution": "解析度",
+      "wordFile": "Word 檔案",
+      "savedAs": "新檔案的名稱"
+    },
+    "actions": {
+      "glossaries": "使用 makeglossaries 建置",
+      "xindy": "使用 xindy 建立索引",
+      "bibtex8": "使用 BibTeX8 產生參考文獻",
+      "typstVersion": "建置一個版本",
+      "quartoAll": "算繪所有格式",
+      "calepinAgain": "重新執行所有程式碼區塊",
+      "wordCount": "使用 TeXcount 統計字數",
+      "chktex": "使用 ChkTeX 檢查",
+      "tidySelection": "整理選取範圍",
+      "sortLines": "排序選取的行",
+      "typstHeadings": "列出標題",
+      "tidyTable": "對齊表格",
+      "vale": "使用 Vale 檢查文字",
+      "latexdiff": "修訂比對 PDF",
+      "latexpand": "合併為單一投稿檔案",
+      "shrinkPdf": "壓縮 PDF",
+      "openPdf": "用其他應用程式開啟 PDF",
+      "typstPages": "將頁面匯出為 PNG",
+      "typstArchive": "封存用的 PDF/A",
+      "word": "匯出為 Word",
+      "slides": "使用 reveal.js 製作投影片",
+      "reviewedWord": "讀取審閱過的 Word 檔案",
+      "quartoPublish": "發布到 GitHub Pages",
+      "calepinScript": "僅程式碼，供學生使用"
+    }
+  },
+  "palette": {
+    "edit": "編輯",
+    "lastOutput": "顯示上次輸出",
+    "copyCommands": "複製指令",
+    "delete": "刪除",
+    "copyText": "複製文字",
+    "log": "動作記錄檔",
+    "running": "執行中",
+    "worked": "成功",
+    "failed": "失敗",
+    "files": "檔案",
+    "once": "指令",
+    "runOnce": "執行 {{command}}",
+    "saveAs": "儲存為動作"
+  }
+}

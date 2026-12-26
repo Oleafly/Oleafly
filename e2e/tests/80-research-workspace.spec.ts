@@ -273,11 +273,11 @@ test("a linked folder keeps its access profile, previews a source, and unlinks w
       throw error;
     }
     await setNextImportPaths(tauriPage, [fixtureRoot]);
-    await tauriPage.click('[aria-label="Choose folder"]');
+    await tauriPage.click('[data-testid="research-root-folder"]');
     // The field shows a folder under home as ~ (C:\Users\<name>\AppData\Local\Temp
     // on Windows, a home TMPDIR on macOS), so match the folder's own name. The
     // link below still uses the real path: browsing its files proves it.
-    await expect(tauriPage.locator("#new-research-root-path")).toHaveValue(
+    await expect(tauriPage.locator("#new-research-root-path")).toHaveText(
       new RegExp(`(?:^|[\\\\/])${escapeRegExp(basename(fixtureRoot))}$`),
     );
     await tauriPage.fill("#new-research-root-label", "Study evidence");

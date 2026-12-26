@@ -71,7 +71,7 @@ const REVEAL_TIMEOUT_MS = 2000;
 const REVEAL_LIMIT_MS = 15_000;
 const PAGE_CHANGES: MutationObserverInit = { childList: true, subtree: true, characterData: true };
 const HIT_ATTRIBUTE = "data-settings-search-hit";
-const ROW_SELECTOR = '[role="switch"], .rounded-lg.border';
+const ROW_SELECTOR = '[role="switch"], .rounded-lg.border, [data-settings-row]';
 const FOCUSABLE = [
   "button:not([disabled])",
   "input:not([disabled])",

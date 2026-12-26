@@ -415,7 +415,7 @@ function previewFlags(
 ): { enabled: boolean; focused: boolean; hideRequested: boolean } {
   const before = tr.startState.facet(mathPreviewEnabled);
   const after = tr.state.facet(mathPreviewEnabled);
-  let enabled = before === after ? value.enabled : after;
+  let enabled = tr.reconfigured || before !== after ? after : value.enabled;
   let focused = value.focused;
   let hideRequested = false;
   for (const effect of tr.effects) {

@@ -47,6 +47,7 @@ import { collabEditorSlot, commentsEditorSlot, suggestionsEditorSlot } from "./c
 import { requestComment } from "@/components/collab/comments-rail";
 import { historySignalExtension } from "./history-signal";
 import { recompileShortcutBinding } from "./cm/recompile-shortcut";
+import { EDITOR_KEY_COMMANDS } from "./cm/editor-key-commands";
 import { codeIntel } from "./cm/code-intel";
 import { hoverIntel } from "./cm/hover-intel";
 import { projectMathMacros } from "./cm/math-macros";
@@ -72,6 +73,7 @@ import { referenceKindIn } from "./visual-reference-kind";
 import { completionSyntaxForPath, formattingForPath, formattingProfileForPath } from "@/lib/document-engine";
 import { useReplaceInProject } from "@/store/replace-in-project";
 import { useFastMath } from "@/features/snippets/fast-math";
+import { announceSave } from "@/lib/save-hooks";
 import { reportFileSaveFailure, useFilesStore } from "@/store/files";
 import { projectBibKeys } from "@/lib/project-intelligence/retained";
 import { useIndexStore } from "@/store/project-index";
@@ -256,19 +258,18 @@ export function saveActiveFromKeymap(): void {
   const { projectId, activePath } = useFilesStore.getState();
   const view = getEditorView();
   if (view && formatsOnSave(activePath)) {
-    void saveFormattedDocument(view);
+    announceSave(activePath, saveFormattedDocument(view));
     return;
   }
-  void useFilesStore
-    .getState()
-    .saveActive({ overwrite: true })
-    .catch((error) => {
-      if (projectId && activePath) {
-        reportFileSaveFailure("editor save", projectId, activePath, error, true);
-      } else {
-        void logError("editor save", error);
-      }
-    });
+  const saved = useFilesStore.getState().saveActive({ overwrite: true });
+  announceSave(activePath, saved);
+  saved.catch((error) => {
+    if (projectId && activePath) {
+      reportFileSaveFailure("editor save", projectId, activePath, error, true);
+    } else {
+      void logError("editor save", error);
+    }
+  });
 }
 
 export const EDITOR_HOST: EditorHost = {
@@ -324,6 +325,7 @@ export const EDITOR_HOST: EditorHost = {
   },
   setMathPreview: (enabled) => useSettingsStore.getState().setEditorMathPreview(enabled),
   useEditorKeymap: () => useEditorKeymapStore((s) => s.keys),
+  editorCommands: EDITOR_KEY_COMMANDS,
   useVisualMode: () => useFileMode(useFilesStore((s) => s.activePath)) === "visual",
   visualPorts: VISUAL_PORTS,
   useLintRefreshDeps: () => [

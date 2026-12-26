@@ -9,6 +9,7 @@ import { useGitStatusStore } from "@/store/git-status";
 import { useOpenFolderStore } from "@/store/open-folder";
 import { useProjectAvailabilityStore } from "@/store/project-availability";
 import { useSettingsStore } from "@/store/settings";
+import { announceGitChange } from "@/lib/source-control-events";
 
 function switchProject(projectId: string | null): void {
   if (projectId) void loadFolderAccess(projectId);
@@ -68,7 +69,7 @@ export function OpenFolderKeeper() {
         if (useFilesStore.getState().projectId !== projectId) return;
         void useFilesStore.getState().refreshEngine();
         void useGitStatusStore.getState().refresh(projectId);
-        window.dispatchEvent(new Event("oleafly:git-changed"));
+        announceGitChange();
       }),
     [],
   );

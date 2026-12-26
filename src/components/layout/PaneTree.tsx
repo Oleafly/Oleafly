@@ -118,11 +118,11 @@ function VHandle({ id, label, onKeyDownCapture }: Readonly<HandleProps>) {
       onKeyDownCapture={onKeyDownCapture}
       style={{ cursor: "col-resize" }}
       className={cn(
-        "resize-handle-col group relative z-10 w-px shrink-0 select-none border-l bg-background",
-        "before:absolute before:inset-y-0 before:-inset-x-1 before:content-['']",
+        "resize-handle-col resize-reach-col group relative z-[12] -ml-0.5 w-[calc(0.625rem+1px)] shrink-0 select-none bg-background pl-0.5",
+        "before:absolute before:inset-y-0 before:left-0.5 before:content-[''] before:[border-left:0.5px_solid_var(--border)]",
       )}
     >
-      <span className={cn(HANDLE_TINT, "inset-y-0 left-1/2 w-0.5 -translate-x-1/2")} />
+      <span className={cn(HANDLE_TINT, "inset-y-0 left-[calc(0.125rem+0.5px)] w-0.5 -translate-x-1/2")} />
     </Separator>
   );
 }
@@ -136,11 +136,11 @@ function HHandle({ id, label, onKeyDownCapture }: Readonly<HandleProps>) {
       onKeyDownCapture={onKeyDownCapture}
       style={{ cursor: "row-resize" }}
       className={cn(
-        "resize-handle-row group relative z-10 h-px select-none border-t bg-background",
-        "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
+        "resize-handle-row resize-reach-row group relative z-[12] -mt-0.5 h-[calc(0.625rem+1px)] select-none bg-background pt-0.5",
+        "before:absolute before:inset-x-0 before:top-0.5 before:content-[''] before:[border-top:0.5px_solid_var(--border)]",
       )}
     >
-      <span className={cn(HANDLE_TINT, "inset-x-0 top-1/2 h-0.5 -translate-y-1/2")} />
+      <span className={cn(HANDLE_TINT, "inset-x-0 top-[calc(0.125rem+0.5px)] h-0.5 -translate-y-1/2")} />
     </Separator>
   );
 }
@@ -426,7 +426,9 @@ export function PaneTreeGroup({
     const extent = (box: DOMRect) => (keeping.current.row ? box.width : box.height);
     let area = extent(element.getBoundingClientRect());
     for (const separator of element.querySelectorAll(":scope > [data-separator]")) {
-      area -= extent(separator.getBoundingClientRect());
+      const { marginLeft, marginRight, marginTop, marginBottom } = getComputedStyle(separator);
+      const margins = keeping.current.row ? [marginLeft, marginRight] : [marginTop, marginBottom];
+      area -= margins.reduce((sum, margin) => sum + (Number.parseFloat(margin) || 0), extent(separator.getBoundingClientRect()));
     }
     return area;
   }, []);

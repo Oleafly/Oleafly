@@ -586,7 +586,7 @@ describe("project dock layout", { timeout: 60_000 }, () => {
     const handle = document.getElementById("v-terminal");
     if (!handle) throw new Error("terminal divider is missing");
     const classes = Array.from(handle.classList);
-    expect(classes).toEqual(expect.arrayContaining(["h-px", "border-t", "bg-background"]));
+    expect(classes).toEqual(expect.arrayContaining(["h-[calc(0.625rem+1px)]", "resize-reach-row", "bg-background"]));
     expect(classes.filter((name) => /(^|:)bg-[^[]*\/\d+$/.test(name))).toEqual([]);
     expect(classes.filter((name) => /(^|:)(outline|ring)(-|$)/.test(name))).toEqual([]);
 

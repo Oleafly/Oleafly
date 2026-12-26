@@ -183,6 +183,7 @@ Empty states don't use icons. They show a drawing from `EmptyArt` in
 `PanelState` in the editor sidebar). Each `name` is one scene: `settings`,
 `dictionary`, `snippets`, `skills`, `servers`, `packs`, `languages`, `logs`,
 `commands`, `templates`, `projects`, `search`, `noMatches` (global search),
+`shortcuts` (importing keys from VS Code),
 `chats` (chat history), `outline`, `recycleBin` and `gitAccounts`, plus the
 larger `file` (no file open), `compileLog` (the empty compile log),
 `annotations`, `logCleared` (app logs), `usage` (the usage report) and `share`
@@ -285,7 +286,11 @@ out. Notes puts it behind the empty panel and an empty Notes Home.
 A settings card with a label, an optional description and a control on the
 right is a `SettingsRow` from `settings/SettingsRow.tsx`. It also takes
 `adornment` for a badge beside the label, `details` for extra lines under the
-description and `icon` for a leading icon. `SettingsToggleRow` is a
+description, `icon` for a leading icon and `footer` for a line across the
+bottom of the card. Use `footer` when the row has a question about what was just
+set, such as a key that another action uses: the message with a small amber icon
+on the left, and `sm` buttons on the right with Cancel first. Don't put a tinted
+`InlineAlert` with buttons inside a card. `SettingsToggleRow` is a
 `SettingsRow` where the whole card is the switch, and it takes the same
 `details`. Its switch uses `SWITCH_TRACK` and `SWITCH_THUMB` from
 `ui/switch.tsx`, so it looks like `Switch` in every theme. Notes go in
@@ -347,7 +352,9 @@ the right it shows a slash command or a shortcut as small keycaps
 (`CommandKeys`), a check on the current choice, or a chevron when the row
 opens a list. `CommandFooter` is the bar under the list. The context goes on
 the left, and the Enter action and the other actions go on the right, each
-with its keys. A palette command that opens a list of choices, such as Change
+with its keys. The command palette draws its first rows at once and the rest
+just after, and a search shows the best 50 matches, so typing stays quick. A
+palette command that opens a list of choices, such as Change
 editor theme, passes `choices` in its registry entry and doesn't build its own
 picker.
 
@@ -545,8 +552,10 @@ only sideways and the shadow shows above and below. Safari 15, the last version
 for macOS 10.15, doesn't support it. There the row falls back to `overflow:
 hidden`, which still clips it but trims the shadow at the top and bottom. `lead` puts
 something in front of the frame that is measured but never folds, such as the
-terminal's restricted-folder badge. Only the terminal dock imports this file, so
-the group code stays out of the startup chunk.
+terminal's restricted-folder badge. `groupControl` makes a button and its row in
+the More menu from an icon, a label and what it does. Only the terminal dock and
+the action output import this file, so the group code stays out of the startup
+chunk.
 
 A menu item that can't run yet, such as Revert while an agent is still working,
 is a `ToolbarMenuItem` with `waiting` and `describedBy`. Unlike `disabled`, it
@@ -631,6 +640,27 @@ boolean still works and means the sideways axis. Tailwind only builds the
 utility classes it finds spelled out in the source, so never put a class name
 together from a template string.
 
+A scrollbar shows while its own area scrolls and for as long as the pointer is
+anywhere on its track, where its thumb is wider and darker. It fades 600 ms
+later. Every scroller gets this without any work, in one of three ways that
+look the same. The editor, the PDF and the long lists draw their own bar with
+`useOverlayScrollbar`, so a fast drag never outruns the rows. Any other element
+with `overflow: auto` keeps its native scrollbar, styled in `globals.css` and
+shown by `installScrollReveal`, which also shows the terminal's. Dragging a
+selection or a file across a hidden bar doesn't show it. Don't put a control in
+the last 10px of a list that scrolls: the bar takes the pointer there.
+
+With **Always show scrollbars** on, `installScrollbarVisibility` sets
+`data-scrollbars-always` on the root element of every window, and `globals.css`
+keeps all three kinds in view. A bar that draws itself must therefore stay
+correct while nothing scrolls, so observe every element whose size changes how
+far the area scrolls.
+
+A resize handle must leave the scrollbar beside it alone, so it covers at most
+the empty last 2px of the pane before it. It reaches over the pane after it
+instead: `resize-reach-col` and `resize-reach-row` add half a rem of grab area
+there without moving the layout.
+
 A suggestion list that opens under or over a text field, such as the `@` and
 `/` menus in the assistant composer, is a `Listbox` of `ListboxOption`s from
 `ui/listbox.tsx`, with a `ListboxHeading` above each group. The options never
@@ -683,6 +713,11 @@ that opens outside a frosted card is a sibling of that card, as the composer's
 own. Toolbar menu rows all start at
 the same left edge, with no inset, so their icons line up. Menu item labels stay on one line; the menu widens to fit the longest one.
 
+A dialog that asks for one name, such as Save layout or Save as new profile, is a
+`NameDialog` from `ui/name-dialog.tsx`: a title, one field, a submit button with
+an icon, and `error` under the field. Pass `nested` when it opens over another
+dialog, such as Settings.
+
 A download is a `DownloadButton` from `ui/download-button.tsx`, a round primary
 arrow with the action in its tooltip. A button with words, such as Download
 all, uses the `CircleArrowDown` icon.
@@ -721,7 +756,8 @@ the server admin console, is made of `NavItem`s from `ui/nav-item.tsx`, with a
 `SlidingHighlight` in `NAV_HIGHLIGHT`'s colours behind them. The current item
 gets `aria-current="page"` and the same highlight as a chosen tab: the solid
 accent, with its label and icon in the accent's foreground colour. The others tint on hover and on
-keyboard focus.
+keyboard focus. A label too long for the column, as in some translations, wraps onto a second line
+under its first word, with the icon beside the first line.
 
 The row of view icons across the top of the sidebar marks the chosen view
 with a `TabIndicator` from `ui/tab-indicator.tsx` instead of a filled
@@ -1145,6 +1181,13 @@ dialogs. Its `layer` prop picks one of three stacking levels: `dialog` for
 most dialogs, `raised` for one that opens over Settings, and `nested` for a
 dialog opened from inside another.
 
+A dialog that writes into the editor closes before it writes.
+`closeDialogThen(close, insert)` from `ui/dialog.tsx` closes it straight away,
+so its focus trap lets go, and then runs the insert, which leaves the caret or
+the selection in the focused editor. A closing `DialogContent` never takes the
+focus back from an element that has it by then, so the editor keeps it. Insert
+figure and Import table work this way.
+
 Select lists, dropdown menus, context menus and popovers render in a portal at
 `z-[130]`, above every modal level, so one opened from inside a dialog always
 shows. Don't pass a `z-` class to them.
@@ -1167,7 +1210,10 @@ inside a `ModalShell`, `DialogContent` draws its backdrop and panel at the
 `data-modal-initial-focus`, else to its first text field, else to the panel
 itself. It never starts on a button or an info icon, so no dialog opens with a
 button in the focus colour or a tooltip already showing. Tab moves on to the
-first control. When a
+first control. The question before an action runs is the one exception: it is
+made for the keyboard, so its Run button has the focus when there is nothing to
+fill in. It passes `focusNow`, which moves the focus in the same moment the
+dialog appears, so a key pressed early can't reach the document behind it. When a
 `Dialog` closes, focus goes back to the control that opened it. A
 `DropdownMenu` inside a `ModalShell` is non-modal unless it passes `modal`.
 A modal menu marks everything outside it `aria-hidden`, and WebKit then
@@ -1764,6 +1810,15 @@ mouse the focus goes back without the keyboard focus tint. Pass `id` to focus
 the button from elsewhere and `testId` for the button; each option has its own
 `testId`.
 
+A page-wide choice that also has actions, such as the keyboard profile, is one
+`DropdownMenu` behind a field-shaped button, never a `Select` with a "…" button
+beside it. It is laid out like the compile menu: a `DropdownMenuLabel` over each
+group, radio items with the accent dot, a short note in brackets, and actions with
+a 1rem icon, so their text lines up with the choices. The menu is as wide as its
+button and grows to at most 18rem. On a line with tabs, the tabs are `scrollable`
+and the picker never wraps: its label goes first, then the button narrows, then
+the tabs scroll. `settings/shortcuts/KeymapProfileMenu.tsx` is the example.
+
 `SegmentedControl` from `ui/segmented-control.tsx` shows one choice out of a
 few as a row of segments on a muted track. It is drawn from the same
 `tabsListVariants` and `tabsTriggerVariants` as `Tabs`, so a switch and the
@@ -1804,7 +1859,9 @@ own, so pass `steps` and an `ariaLabel`.
 Previous, the page number as a field, "of 12" and Next, on the same pill track
 as a segmented control. The field takes digits only. Enter leaves the field,
 and `onCommit` runs when it loses focus, so the owner decides what a bad number
-does. `step` is how far Previous and Next move, 2 in a two-page spread.
+does. `shown` lists the pages on screen, such as `[2, 3]` in a two-page spread:
+Previous goes to the page before the first of them and Next to the page after
+the last.
 `compact` leaves out the total and puts "Page 3 of 12" in a tooltip.
 `pageStepperWidth(pages, total)` is the width a fitted toolbar should keep for
 it, with or without the total. The focused field gets a filled background and
@@ -1870,6 +1927,9 @@ session. With Start shell with project on, the first shell starts as the
 project opens, but `TerminalDock` itself only mounts the first time the
 terminal is shown in that project, and then takes over the shells already
 running.
+`ActionOutput` from `features/actions` takes turns with the terminal in the same
+place and is laid out the same way: a slim header with the run's name for one
+run, and with two or more a list on the right with the buttons above it.
 `TerminalRunAction` is the code block action that offers Run in terminal on a
 one-line shell command in a reply.
 

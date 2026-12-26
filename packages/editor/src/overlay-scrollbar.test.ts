@@ -64,9 +64,14 @@ describe("trackOffset", () => {
   });
 });
 
-function pointer(type: string, init: { clientY: number; pointerId?: number; button?: number }) {
-  const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientY: init.clientY, button: init.button ?? 0 });
-  Object.defineProperty(event, "pointerId", { value: init.pointerId ?? 1 });
+function pointer(
+  type: string,
+  init: { clientX?: number; clientY: number; pointerId?: number; button?: number; buttons?: number; pointerType?: string },
+) {
+  const { pointerId = 1, pointerType = "mouse", ...mouse } = init;
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true, ...mouse });
+  Object.defineProperty(event, "pointerId", { value: pointerId });
+  Object.defineProperty(event, "pointerType", { value: pointerType });
   return event;
 }
 
@@ -103,12 +108,13 @@ describe("attachOverlayScrollbar", () => {
         scrollTop = value;
       },
     });
-    const rect = (top: number, height: number) =>
-      ({ top, left: 0, right: 300, bottom: top + height, width: 300, height, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-      return this === host || this === scroller || this.hasAttribute(OVERLAY_SCROLLBAR_ATTRIBUTE)
-        ? rect(0, 200)
-        : rect(0, 0);
+      if (this === host || this === scroller) return new DOMRect(0, 0, 300, 200);
+      if (!(this instanceof HTMLElement) || !this.hasAttribute(OVERLAY_SCROLLBAR_ATTRIBUTE)) return new DOMRect();
+      if (this.style.display === "none") return new DOMRect();
+      return this.getAttribute(OVERLAY_SCROLLBAR_ATTRIBUTE) === "y"
+        ? new DOMRect(290, 0, 10, 200)
+        : new DOMRect(0, 190, 290, 10);
     });
     Element.prototype.setPointerCapture = vi.fn();
     Element.prototype.releasePointerCapture = vi.fn();
@@ -183,12 +189,11 @@ describe("attachOverlayScrollbar", () => {
     handle.destroy();
   });
 
-  it("shows the bar while the content scrolls, and not because the pointer is over it", () => {
+  it("shows the bar while the content scrolls", () => {
     vi.useFakeTimers();
     try {
       const handle = attachOverlayScrollbar({ scroller, host });
       const bar = host.querySelector<HTMLElement>(`[${OVERLAY_SCROLLBAR_ATTRIBUTE}="y"]`)!;
-      host.dispatchEvent(new MouseEvent("pointerenter"));
       flushFrames();
       expect(bar.style.opacity).toBe("0");
       expect(bar.style.pointerEvents).toBe("none");
@@ -201,6 +206,114 @@ describe("attachOverlayScrollbar", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe("under the pointer", () => {
+    const bar = (axis = "y") => host.querySelector<HTMLElement>(`[${OVERLAY_SCROLLBAR_ATTRIBUTE}="${axis}"]`)!;
+    const move = (init: Parameters<typeof pointer>[1], target: HTMLElement = scroller) => {
+      target.dispatchEvent(pointer("pointermove", init));
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("shows a wider thumb for as long as the pointer rests anywhere on the track", () => {
+      const handle = attachOverlayScrollbar({ scroller, host });
+      const thumb = bar().firstElementChild as HTMLElement;
+      expect(thumb.style.width).toBe("4px");
+      move({ clientX: 280, clientY: 150 });
+      expect(bar().style.opacity).toBe("0");
+
+      move({ clientX: 291, clientY: 150 });
+      vi.advanceTimersByTime(5_000);
+      expect(bar().style.opacity).toBe("1");
+      expect(bar().style.pointerEvents).toBe("auto");
+      expect(thumb.style.width).toBe("6px");
+      expect(thumb.getAttribute("style")).toContain("var(--ofl-scroll-thumb-active-mix)");
+      handle.destroy();
+    });
+
+    it("fades shortly after the pointer moves off the bar or out of the pane", () => {
+      const handle = attachOverlayScrollbar({ scroller, host });
+      for (const leave of [
+        () => move({ clientX: 100, clientY: 150 }),
+        () => host.dispatchEvent(new MouseEvent("pointerleave")),
+      ]) {
+        move({ clientX: 295, clientY: 150 });
+        leave();
+        vi.advanceTimersByTime(599);
+        expect(bar().style.opacity).toBe("1");
+        vi.advanceTimersByTime(1);
+        expect(bar().style.opacity).toBe("0");
+        expect(bar().style.pointerEvents).toBe("none");
+      }
+      handle.destroy();
+    });
+
+    it("shows only the bar that is pointed at", () => {
+      Object.defineProperty(scroller, "clientWidth", { configurable: true, get: () => 300 });
+      Object.defineProperty(scroller, "scrollWidth", { configurable: true, get: () => 900 });
+      const handle = attachOverlayScrollbar({ scroller, host, axes: ["y", "x"] });
+      move({ clientX: 100, clientY: 195 });
+      expect([bar("x").style.opacity, bar("y").style.opacity]).toEqual(["1", "0"]);
+      move({ clientX: 100, clientY: 100 });
+      expect([bar("x").style.opacity, bar("y").style.opacity]).toEqual(["1", "0"]);
+      handle.destroy();
+    });
+
+    it("stays out of the way of a text selection, a dropped file and a touch", () => {
+      const handle = attachOverlayScrollbar({ scroller, host });
+      move({ clientX: 295, clientY: 150, buttons: 1 });
+      expect(bar().style.pointerEvents).toBe("none");
+      move({ clientX: 295, clientY: 150, pointerType: "touch" });
+      expect(bar().style.pointerEvents).toBe("none");
+      handle.destroy();
+    });
+
+    it("stays hidden when the content fits", () => {
+      Object.defineProperty(scroller, "scrollHeight", { configurable: true, get: () => 200 });
+      const handle = attachOverlayScrollbar({ scroller, host });
+      move({ clientX: 295, clientY: 150 });
+      expect(bar().style.pointerEvents).toBe("none");
+      handle.destroy();
+    });
+  });
+
+  describe("under a turning wheel", () => {
+    const turn = (init: WheelEventInit) => {
+      const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init });
+      host.querySelector(`[${OVERLAY_SCROLLBAR_ATTRIBUTE}="y"]`)!.dispatchEvent(event);
+      return event;
+    };
+
+    it("scrolls the content, and tells it about the wheel once", () => {
+      const handle = attachOverlayScrollbar({ scroller, host });
+      const heard = vi.fn();
+      host.addEventListener("wheel", heard);
+      expect(turn({ deltaY: 120 }).defaultPrevented).toBe(true);
+      expect(scrollTop).toBe(120);
+      expect(heard).toHaveBeenCalledOnce();
+      expect(heard.mock.calls[0][0].target).toBe(scroller);
+      handle.destroy();
+    });
+
+    it("leaves the wheel to content that handles it, such as a PDF that zooms", () => {
+      const handle = attachOverlayScrollbar({ scroller, host });
+      const zoom = vi.fn((event: WheelEvent) => event.preventDefault());
+      scroller.addEventListener("wheel", zoom);
+      expect(turn({ deltaY: 120, ctrlKey: true, clientY: 40 }).defaultPrevented).toBe(true);
+      expect(zoom.mock.calls[0][0]).toMatchObject({ ctrlKey: true, clientY: 40, deltaY: 120 });
+      expect(scrollTop).toBe(0);
+      scroller.removeEventListener("wheel", zoom);
+      expect(turn({ deltaY: 120, ctrlKey: true }).defaultPrevented).toBe(false);
+      expect(scrollTop).toBe(0);
+      handle.destroy();
+    });
   });
 
   it("follows the scroll position on the next frame", () => {

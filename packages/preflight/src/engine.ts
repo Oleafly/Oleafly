@@ -9,6 +9,7 @@ import { runRefsRules, type RefsContext } from "./refs-rules";
 import { computeScores } from "./score";
 import { runCompileRules, type CompileContext } from "./compile-rules";
 import { runSubmissionRules } from "./submission-rules";
+import { maskCodeChunks } from "@oleafly/latex";
 import { pdfUaCoverage, type PdfUaAvailability } from "./standards";
 import type { SubmissionProfileId } from "./profiles";
 import type * as Writing from "./writing";
@@ -230,7 +231,7 @@ export function runPreflight({
   const supported = rules !== null;
   const atsParse = readerText !== undefined ? simulateAtsParse(readerText) : undefined;
   const ruleInput: SourceRuleInput = {
-    source,
+    source: sourceProfile === "latex" ? maskCodeChunks(source) : source,
     submissionProfile,
     anonymousReview,
     engine,
@@ -248,7 +249,7 @@ export function runPreflight({
     ...structureOnlyFindings(struct, extraction, meta),
     ...(atsParse ? atsParseFindings(atsParse, facts) : []),
     ...refsFindings,
-    ...runCompileRules(compile, facts),
+    ...runCompileRules(compile, facts, project),
     ...(rules && project ? rules.submission(ruleInput, project) : []),
   ]);
 

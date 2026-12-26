@@ -1,6 +1,7 @@
 import { linter, type Action, type Diagnostic } from "@codemirror/lint";
 import { attachProofreadingCard } from "@oleafly/editor";
-import { message, requestsTaggedPdf, runSourceRules, withoutIgnored, type Finding } from "@oleafly/preflight";
+import { maskCodeChunks } from "@oleafly/latex";
+import { looksLikeResumeSource, message, runSourceRules, withoutIgnored, type Finding } from "@oleafly/preflight";
 import type { WritingSettings } from "@oleafly/preflight/writing/settings";
 import { preflightDetail, preflightMessage } from "@/components/preflight/message";
 import { ignoreFinding } from "@/features/writing-fixes";
@@ -73,13 +74,6 @@ function toDiagnostics(findings: readonly Finding[]): Diagnostic[] {
   return diags;
 }
 
-function latexDocumentIsTagged(text: string): boolean {
-  if (requestsTaggedPdf(text)) return true;
-  const { mainDoc, files } = useFilesStore.getState();
-  const mainText = mainDoc ? (files[mainDoc]?.content ?? useIndexStore.getState().texts[mainDoc]) : undefined;
-  return mainText !== undefined && requestsTaggedPdf(mainText);
-}
-
 type WritingModule = typeof import("@oleafly/preflight/writing");
 type WritingContext = import("@oleafly/preflight/writing").WritingContext;
 
@@ -105,19 +99,21 @@ function editorWritingContext(writing: WritingModule): WritingContext {
   return projectContextCache.context;
 }
 
-function latexSourceFindings(text: string): Finding[] {
-  const source = runSourceRules(text);
-  return !source.some((finding) => finding.id === "figure-alt") || latexDocumentIsTagged(text)
-    ? source
-    : source.filter((finding) => finding.id !== "figure-alt");
-}
-
 function shownHints(findings: Finding[]): Finding[] {
   return withoutIgnored(findings, useFilesStore.getState().projectWritingSettings.ignored);
 }
 
+function resumeSource(text: string): boolean {
+  if (looksLikeResumeSource(text)) return true;
+  const { files, mainDoc } = useFilesStore.getState();
+  const main = files[mainDoc]?.content;
+  return main !== undefined && main !== text && looksLikeResumeSource(main);
+}
+
 function latexEditorDiagnostics(text: string): Diagnostic[] | Promise<Diagnostic[]> {
-  const findings = useSettingsStore.getState().showPreflightHints ? shownHints(latexSourceFindings(text)) : [];
+  const source = useSettingsStore.getState().showPreflightHints ? runSourceRules(text) : [];
+  const resume = source.some((finding) => finding.lens === "ats") && resumeSource(text);
+  const findings = shownHints(source.filter((finding) => finding.lens !== "ats" || resume));
   if (!useFilesStore.getState().projectWritingSettings.underlines) return toDiagnostics(findings);
   return import("@oleafly/preflight/writing").then((writing) =>
     toDiagnostics([...findings, ...writing.runWritingRules(text, editorWritingContext(writing))]),
@@ -129,7 +125,7 @@ export function preflightDiagnostics(
   language: PreflightSourceLanguage,
 ): Diagnostic[] | Promise<Diagnostic[]> {
   if (useFilesStore.getState().engine.capabilities.source_preflight_profile !== language) return [];
-  if (language === "latex") return latexEditorDiagnostics(text);
+  if (language === "latex") return latexEditorDiagnostics(maskCodeChunks(text));
   if (!useSettingsStore.getState().showPreflightHints) return [];
   return import("@/store/preflight-typst").then(({ typstEditorFindings }) =>
     toDiagnostics(shownHints(typstEditorFindings(text, useFilesStore.getState().engine))),

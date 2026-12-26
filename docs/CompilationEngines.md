@@ -114,10 +114,14 @@ and [Calepin](#calepin) for documents that run R, Python or Julia code.
 - Some findings come only from a failed compile, because nothing in the source
   predicts them: a class that pins hyperref's `pdftex` driver, an EPS figure
   the bundled engine cannot place, a `.sty` or `.cls` the bundled TeX bundle
-  does not carry, and a failed bundle download. `importCompatAction` names the
-  one fix each entry offers: switch to pdfLaTeX on system TeX and recompile,
-  switch and then install the package, or just compile again. A failed download
-  is reported on its own, never as a missing package.
+  does not carry, a document that fills the bundled engine's fixed memory
+  (main memory, pool or save size), and a failed bundle download.
+  `importCompatAction` names the one fix each entry offers: switch to pdfLaTeX
+  or LuaLaTeX on system TeX and recompile, switch and then install the package,
+  or just compile again. The memory finding asks for LuaLaTeX unless another
+  finding needs pdfTeX itself, and the dialog stays closed when the document
+  loads a package that only XeTeX runs, such as xeCJK. A failed download is
+  reported on its own, never as a missing package.
 
 ## latexmk (system TeX compatibility)
 

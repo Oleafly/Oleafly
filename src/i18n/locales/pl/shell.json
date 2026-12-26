@@ -97,7 +97,9 @@
     "copyName": "Kopiuj nazwę polecenia",
     "changeShortcut": "Zmień skrót klawiaturowy",
     "back": "Wstecz",
-    "searchChoices": "Szukaj"
+    "searchChoices": "Szukaj",
+    "insert": "Wstaw",
+    "runOnceHint": "Zacznij od >, aby uruchomić polecenie"
   },
   "commands": {
     "addCitation": {
@@ -509,6 +511,10 @@
       "settingsSection": "Otwórz sekcję ustawień",
       "recentProject": "Otwórz jeden z ostatnich projektów",
       "library": "Przejdź do biblioteki"
+    },
+    "keymapProfile": {
+      "label": "Zmień profil klawiatury",
+      "keywords": "klawiatura skróty klawisze profil"
     }
   },
   "community": {
@@ -690,6 +696,7 @@
     "descriptionTexMissing": "Ten projekt kompiluje się teraz przy użyciu latexmk, a ten komputer nie może go jeszcze uruchomić. Oleafly może zainstalować TinyTeX za Ciebie albo możesz wrócić do wbudowanego silnika Tectonic.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX przez latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX przez latexmk"
     },
     "findingNotes": {
@@ -749,6 +756,10 @@
       "shell-escape": {
         "title": "Polecenia shell escape",
         "detail": "Źródło używa \\write18 lub innego shell escape. Przełącz na systemowy LaTeX, a potem zezwól na polecenia zewnętrzne na tym komputerze tylko wtedy, gdy ufasz każdemu plikowi projektu i masz zainstalowane potrzebne narzędzia."
+      },
+      "tex-capacity": {
+        "title": "Dokument wymaga więcej pamięci, niż ma wbudowany silnik",
+        "detail": "Wbudowany silnik ma stałą ilość pamięci, a ten dokument ją zapełnia. LuaLaTeX z dystrybucji TeX na Twoim komputerze w razie potrzeby zajmuje więcej pamięci."
       }
     },
     "recommended": "Zalecane",
@@ -762,8 +773,10 @@
     "systemTex": {
       "found": "Na tym komputerze znaleziono dystrybucję TeX. Systemowy TeX może czytać pliki lokalne dostępne dla Twojego konta, więc używaj go tylko przy zaufanych projektach. TeX Live nadal uruchamia narzędzia z własnej listy dozwolonych, jak konwersja EPS.",
       "missing": "Na tym komputerze nie znaleziono żadnej dystrybucji TeX ({{names}}).",
+      "switchLualatex": "Przełącz na LuaLaTeX i skompiluj ponownie",
       "switchPdflatex": "Przełącz na pdfLaTeX i skompiluj ponownie",
       "title": "Użyj systemowego LaTeX (latexmk)",
+      "titleLualatex": "Użyj LuaLaTeX z systemowego LaTeX (latexmk)",
       "titlePdflatex": "Użyj pdfLaTeX z systemowego LaTeX (latexmk)",
       "use": "Użyj systemowego LaTeX"
     },
@@ -1401,7 +1414,7 @@
       "shortcuts": "Skróty klawiaturowe",
       "research": "Badania",
       "logs": "Dzienniki",
-      "snippets": "Fragmenty"
+      "snippets": "Automatyzacja"
     },
     "search": {
       "empty": "Brak pasujących ustawień",
@@ -1420,7 +1433,7 @@
         "shortcuts": "skróty klawiszowe, skróty, klawisze, klawiatura",
         "research": "badania zadania budżet powiadomienia nie usypiaj eksperymenty uruchomienia research tasks",
         "logs": "dziennik, dzienniki, logi, błędy, ostrzeżenia, awarie, kompilacje, diagnostyka, rozwiązywanie problemów, eksport dzienników, app.log, debugowanie, log, logs",
-        "snippets": "wyzwalacze, szablony, Fast math, rozwijanie podczas pisania, Tab, lista autouzupełniania, menu ukośnika, skróty @, fragmenty VS Code, snippety, snippets, import, pakiety"
+        "snippets": "fragmenty, akcje, polecenia użytkownika, makra, programy, skrypty, uruchom, pasek narzędzi, skrót, xindy, makeglossaries, Texmaker, TeXstudio, wyzwalacze, szablony, Fast math, rozwijanie podczas pisania, Tab, lista autouzupełniania, menu ukośnika, skróty @, fragmenty VS Code, snippety, snippets, import, pakiety"
       },
       "label": "Szukaj w ustawieniach",
       "results_one": "{{count}} sekcja pasuje",
@@ -2166,5 +2179,19 @@
     "terminal": "Terminal",
     "assistant": "Asystent AI",
     "notifications": "Powiadomienia"
+  },
+  "actions": {
+    "label": "Akcje",
+    "running": "Akcje, jedna działa",
+    "showOutput": "Pokaż wynik akcji",
+    "runLast": "Uruchom ostatnią akcję ponownie",
+    "newAction": "Nowa akcja",
+    "importActions": "Importuj akcje z innego edytora",
+    "manage": "Zarządzaj akcjami",
+    "searchActions": "Uruchom akcję",
+    "searchSnippets": "Wstaw fragment",
+    "log": "Dziennik akcji",
+    "files": "Otwórz plik",
+    "stop": "Zatrzymaj {{name}}"
   }
 }

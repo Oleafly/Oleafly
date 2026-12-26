@@ -66,6 +66,26 @@ export function GitHubBrandIcon({ className }: BrandIconProps) {
   );
 }
 
+// VS Code's folded ribbon in its own three blues, without the shading that is lost at this size.
+export function VsCodeBrandIcon({ className }: BrandIconProps) {
+  return (
+    <BrandSvg className={className} viewBox="0 0 256 256">
+      <path
+        fill="#0065A9"
+        d="M246.94 27.638 194.193 2.241c-6.105-2.94-13.402-1.7-18.194 3.092L3.324 162.773c-4.645 4.235-4.64 11.547.011 15.775l14.105 12.822c3.802 3.457 9.528 3.711 13.622.606L239.003 34.227c6.976-5.292 16.996-.317 16.996 8.44v-.613c0-6.146-3.521-11.75-9.059-14.416Z"
+      />
+      <path
+        fill="#007ACC"
+        d="m246.94 228.362-52.747 25.397c-6.105 2.939-13.402 1.699-18.194-3.092L3.324 93.227c-4.645-4.234-4.64-11.547.011-15.775L17.44 64.63c3.802-3.457 9.528-3.711 13.622-.606l207.941 157.749c6.976 5.292 16.996.317 16.996-8.44v.613c0 6.146-3.521 11.749-9.059 14.416Z"
+      />
+      <path
+        fill="#1F9CF0"
+        d="M194.196 253.763c-6.107 2.937-13.404 1.696-18.196-3.096 5.904 5.904 16 1.722 16-6.628V11.961c0-8.35-10.096-12.532-16-6.628 4.792-4.792 12.089-6.034 18.196-3.097l52.738 25.363c5.542 2.665 9.066 8.27 9.066 14.419v171.965c0 6.149-3.524 11.754-9.066 14.419l-52.738 25.361Z"
+      />
+    </BrandSvg>
+  );
+}
+
 // GitLab's three-tone tanuki, in GitLab's own oranges.
 export function GitLabBrandIcon({ className }: BrandIconProps) {
   return (

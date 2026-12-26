@@ -122,6 +122,14 @@ fn menu_label(name: &str) -> String {
     name.replace('&', "&&")
 }
 
+fn shortcut_item(id: &str, label: String, accelerator: &str) -> MenuItemBuilder {
+    let item = MenuItemBuilder::with_id(id, label);
+    match shown_accelerator(accelerator) {
+        Some(accelerator) => item.accelerator(accelerator),
+        None => item,
+    }
+}
+
 pub fn build<R: Runtime>(handle: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let accelerators = shortcut_accelerators();
     let about = MenuItemBuilder::with_id("about", t("menu.about")).build(handle)?;
@@ -134,16 +142,21 @@ pub fn build<R: Runtime>(handle: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let quit = MenuItemBuilder::with_id(QUIT_ITEM, t("menu.quit"))
         .accelerator(QUIT_ACCELERATOR)
         .build(handle)?;
-    let settings = MenuItemBuilder::with_id(SETTINGS_ITEM, t("menu.settings"))
-        .accelerator(&accelerators.settings)
-        .build(handle)?;
+    let settings =
+        shortcut_item(SETTINGS_ITEM, t("menu.settings"), &accelerators.settings).build(handle)?;
 
-    let new_window = MenuItemBuilder::with_id(NEW_WINDOW_ITEM, t("menu.newWindow"))
-        .accelerator(&accelerators.new_window)
-        .build(handle)?;
-    let open_folder = MenuItemBuilder::with_id(OPEN_FOLDER_ITEM, t("menu.openFolder"))
-        .accelerator(&accelerators.open_folder)
-        .build(handle)?;
+    let new_window = shortcut_item(
+        NEW_WINDOW_ITEM,
+        t("menu.newWindow"),
+        &accelerators.new_window,
+    )
+    .build(handle)?;
+    let open_folder = shortcut_item(
+        OPEN_FOLDER_ITEM,
+        t("menu.openFolder"),
+        &accelerators.open_folder,
+    )
+    .build(handle)?;
     let open_folder_new_window =
         MenuItemBuilder::with_id(OPEN_FOLDER_NEW_WINDOW_ITEM, t("menu.openFolderNewWindow"))
             .build(handle)?;
@@ -194,12 +207,14 @@ pub fn build<R: Runtime>(handle: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .select_all_with_text(t("menu.selectAll"))
         .build()?;
 
-    let toggle_terminal = MenuItemBuilder::with_id(TOGGLE_TERMINAL_ITEM, t("menu.toggleTerminal"))
-        .accelerator(&accelerators.terminal)
-        .build(handle)?;
-    let toggle_zen = MenuItemBuilder::with_id(TOGGLE_ZEN_ITEM, t("menu.zenMode"))
-        .accelerator(&accelerators.zen_mode)
-        .build(handle)?;
+    let toggle_terminal = shortcut_item(
+        TOGGLE_TERMINAL_ITEM,
+        t("menu.toggleTerminal"),
+        &accelerators.terminal,
+    )
+    .build(handle)?;
+    let toggle_zen =
+        shortcut_item(TOGGLE_ZEN_ITEM, t("menu.zenMode"), &accelerators.zen_mode).build(handle)?;
     let view_menu = SubmenuBuilder::with_id(handle, VIEW_MENU, t("menu.view"))
         .item(&toggle_terminal)
         .separator()
@@ -367,10 +382,16 @@ fn dock_accelerator_updates<'a>(
 
 fn unregistrable_accelerator<'a>(accelerators: &[&'a str]) -> Option<&'a str> {
     accelerators.iter().copied().find(|accelerator| {
-        accelerator
-            .parse::<muda::accelerator::Accelerator>()
-            .is_err()
+        !accelerator.is_empty()
+            && accelerator
+                .parse::<muda::accelerator::Accelerator>()
+                .is_err()
     })
+}
+
+/// An empty accelerator is a shortcut somebody left without a key.
+fn shown_accelerator(accelerator: &str) -> Option<&str> {
+    (!accelerator.is_empty()).then_some(accelerator)
 }
 
 fn paused_accelerators(
@@ -419,7 +440,7 @@ pub fn set_native_shortcuts_paused(app: AppHandle, paused: bool) -> Result<(), S
         let menu = app.menu().ok_or_else(|| t("errors.menuUnavailable"))?;
         for (submenu, id, accelerator) in paused_accelerators(&shortcut_accelerators()) {
             menu_item(&menu, submenu, id)?
-                .set_accelerator((!paused).then_some(accelerator))
+                .set_accelerator(shown_accelerator(&accelerator).filter(|_| !paused))
                 .map_err(|error| error.to_string())?;
         }
         Ok(())
@@ -484,7 +505,7 @@ pub fn set_dock_shortcut_accelerators(
             dock_accelerator_updates(&terminal_accelerator, zen_mode_accelerator.as_deref())
         {
             menu_item(&menu, VIEW_MENU, id)?
-                .set_accelerator(Some(accelerator))
+                .set_accelerator(shown_accelerator(accelerator))
                 .map_err(|error| error.to_string())?;
         }
         for (submenu, id, accelerator) in optional_accelerator_updates(
@@ -493,7 +514,7 @@ pub fn set_dock_shortcut_accelerators(
             new_window_accelerator.as_deref(),
         ) {
             menu_item(&menu, submenu, id)?
-                .set_accelerator(Some(accelerator))
+                .set_accelerator(shown_accelerator(accelerator))
                 .map_err(|error| error.to_string())?;
         }
         Ok(())
@@ -729,6 +750,17 @@ mod tests {
         );
         assert_eq!(
             unregistrable_accelerator(&["Cmd+\u{f6}"]),
+            Some("Cmd+\u{f6}")
+        );
+    }
+
+    #[test]
+    fn a_shortcut_left_without_a_key_shows_none_and_is_not_refused() {
+        assert_eq!(shown_accelerator(""), None);
+        assert_eq!(shown_accelerator("Cmd+J"), Some("Cmd+J"));
+        assert_eq!(unregistrable_accelerator(&["", "Cmd+Shift+O"]), None);
+        assert_eq!(
+            unregistrable_accelerator(&["", "Cmd+\u{f6}"]),
             Some("Cmd+\u{f6}")
         );
     }

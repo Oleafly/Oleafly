@@ -4,8 +4,10 @@ import { forEachDiagnostic, nextDiagnostic, previousDiagnostic } from "@codemirr
 import { announce } from "@/components/ui/announcer";
 import { i18n } from "@/i18n";
 import { builtInKeys } from "@/lib/built-in-keys";
+import { editorActionKeys } from "@/lib/editor-action-keys";
 import { keyText } from "@/lib/keyboard";
 import { basename } from "@/lib/path-utils";
+import { useEditorKeymapStore } from "@/store/editor-keymap";
 
 const hintIds = new WeakMap<EditorView, string>();
 const tabFocus = new WeakMap<EditorView, boolean>();
@@ -23,7 +25,7 @@ function hintIdFor(view: EditorView): string {
 
 function tabExitHint(): string {
   return i18n.t(($) => $.editor.a11y.tabExit, {
-    keys: builtInKeys("toggleTabFocusMode").map(keyText).join(" / "),
+    keys: editorActionKeys("toggleTabFocus").map(keyText).join(" / "),
   });
 }
 
@@ -33,10 +35,18 @@ const tabHint = ViewPlugin.define((view) => {
   hint.className = "sr-only";
   hint.textContent = tabExitHint();
   view.dom.appendChild(hint);
-  return { destroy: () => hint.remove() };
+  const stopFollowing = useEditorKeymapStore.subscribe(() => {
+    hint.textContent = tabExitHint();
+  });
+  return {
+    destroy: () => {
+      stopFollowing();
+      hint.remove();
+    },
+  };
 });
 
-const toggleTabFocus: Command = (view) => {
+export const toggleTabFocus: Command = (view) => {
   const next = !(tabFocus.get(view) ?? false);
   tabFocus.set(view, next);
   view.setTabFocusMode(next);
@@ -63,11 +73,14 @@ function moveToDiagnostic(step: Command): Command {
   };
 }
 
+export const goToNextProblem = moveToDiagnostic(nextDiagnostic);
+export const goToPreviousProblem = moveToDiagnostic(previousDiagnostic);
+
 const accessibilityKeymap: Extension = Prec.high(
   keymap.of([
     ...builtInKeys("toggleTabFocusMode").map((key) => ({ key, run: toggleTabFocus })),
-    ...builtInKeys("nextDiagnostic").map((key) => ({ key, run: moveToDiagnostic(nextDiagnostic) })),
-    ...builtInKeys("previousDiagnostic").map((key) => ({ key, run: moveToDiagnostic(previousDiagnostic) })),
+    ...builtInKeys("nextDiagnostic").map((key) => ({ key, run: goToNextProblem })),
+    ...builtInKeys("previousDiagnostic").map((key) => ({ key, run: goToPreviousProblem })),
   ]),
 );
 

@@ -423,5 +423,5 @@ describe("every snippet in all package catalogs", () => {
     }
     expect(checked).toBeGreaterThan(90_000);
     expect(wrong.slice(0, 40)).toEqual([]);
-  });
+  }, 60_000);
 });

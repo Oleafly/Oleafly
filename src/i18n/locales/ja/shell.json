@@ -94,7 +94,9 @@
     "copyName": "コマンド名をコピー",
     "changeShortcut": "キーボードショートカットを変更",
     "back": "戻る",
-    "searchChoices": "検索"
+    "searchChoices": "検索",
+    "insert": "挿入",
+    "runOnceHint": "> で始めるとコマンドを実行できます"
   },
   "commands": {
     "addCitation": {
@@ -506,6 +508,10 @@
       "settingsSection": "設定のセクションを開く",
       "recentProject": "最近のプロジェクトを開く",
       "library": "ライブラリへ移動"
+    },
+    "keymapProfile": {
+      "label": "キーボードプロファイルを切り替える",
+      "keywords": "キーボード ショートカット キー プロファイル"
     }
   },
   "community": {
@@ -687,6 +693,7 @@
     "descriptionTexMissing": "このプロジェクトは latexmk でコンパイルするようになりましたが、このコンピュータではまだ実行できません。Oleafly が TinyTeX をインストールすることも、組み込みの Tectonic エンジンに戻すこともできます。",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "latexmk 経由の LuaLaTeX",
       "pdflatexViaLatexmk": "latexmk 経由の pdfLaTeX"
     },
     "findingNotes": {
@@ -746,6 +753,10 @@
       "shell-escape": {
         "title": "shell escape コマンド",
         "detail": "ソースが \\write18 などの shell escape を使っています。システムの LaTeX に切り替えてから、すべてのプロジェクトファイルを信頼でき、必要なツールがインストールされている場合にのみ、このコンピュータで外部コマンドを許可してください。"
+      },
+      "tex-capacity": {
+        "title": "この文書には組み込みエンジンより多くのメモリが必要です",
+        "detail": "組み込みエンジンのメモリ量は決まっていて、この文書はそれを使い切っています。お使いのコンピュータにある TeX ディストリビューションの LuaLaTeX は、必要に応じてメモリを増やせます。"
       }
     },
     "recommended": "おすすめ",
@@ -759,8 +770,10 @@
     "systemTex": {
       "found": "このマシンに TeX ディストリビューションが見つかりました。システム TeX はあなたのアカウントで読めるローカルファイルにアクセスできるため、信頼できるプロジェクトでのみ使ってください。TeX Live は EPS 変換など自身の許可リストにある補助ツールを引き続き実行します。",
       "missing": "このマシンに TeX ディストリビューション（{{names}}）が見つかりませんでした。",
+      "switchLualatex": "LuaLaTeX に切り替えて再コンパイル",
       "switchPdflatex": "pdfLaTeX に切り替えて再コンパイル",
       "title": "システムの LaTeX を使う（latexmk）",
+      "titleLualatex": "システムの LaTeX で LuaLaTeX を使う（latexmk）",
       "titlePdflatex": "システムの LaTeX で pdfLaTeX を使う（latexmk）",
       "use": "システムの LaTeX を使う"
     },
@@ -1341,7 +1354,7 @@
       "shortcuts": "キーボードショートカット",
       "research": "研究",
       "logs": "ログ",
-      "snippets": "スニペット"
+      "snippets": "自動化"
     },
     "search": {
       "empty": "一致する設定はありません",
@@ -1360,7 +1373,7 @@
         "shortcuts": "キー割り当て、キーバインド、ホットキー、キー、キーボード、ショートカット",
         "research": "研究 タスク 予算 通知 スリープ 実験 実行 research tasks",
         "logs": "ログ、エラー、警告、クラッシュ、ビルド、診断、トラブルシューティング、ログの書き出し、デバッグ、log、logs、app.log",
-        "snippets": "トリガー、テンプレート、Fast math、入力と同時に展開、Tab、補完リスト、スラッシュメニュー、@ ショートカット、VS Code スニペット、読み込み、インポート、パック"
+        "snippets": "スニペット、アクション、ユーザーコマンド、マクロ、プログラム、スクリプト、実行、ツールバー、ショートカット、xindy、makeglossaries、Texmaker、TeXstudio、トリガー、テンプレート、Fast math、入力と同時に展開、Tab、補完リスト、スラッシュメニュー、@ ショートカット、VS Code スニペット、読み込み、インポート、パック"
       },
       "label": "設定を検索",
       "results_other": "{{count}} 件のセクションが一致します"
@@ -2040,5 +2053,19 @@
     "terminal": "ターミナル",
     "assistant": "AI アシスタント",
     "notifications": "通知"
+  },
+  "actions": {
+    "label": "アクション",
+    "running": "アクション、1 件実行中",
+    "showOutput": "アクションの出力を表示",
+    "runLast": "前回のアクションを再実行",
+    "newAction": "新しいアクション",
+    "importActions": "別のエディタからアクションを読み込む",
+    "manage": "アクションを管理",
+    "searchActions": "アクションを実行",
+    "searchSnippets": "スニペットを挿入",
+    "log": "アクションログ",
+    "files": "ファイルを開く",
+    "stop": "{{name}} を停止"
   }
 }

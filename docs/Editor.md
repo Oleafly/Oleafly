@@ -559,7 +559,8 @@ endings, and keeps the originals in its data folder.
 One snippet library serves LaTeX, Typst, Markdown and BibTeX.
 The slash menus, the `@` math shortcuts and the packs are snippets like the
 ones you write, so each one can be turned off, changed or restored in
-Settings > Snippets.
+Settings > Automation. Commands of your own live beside them, see
+[Actions](Actions.md).
 
 - A snippet fires in one of three ways. From the list: symbol triggers
   (`/table`, `@a`) appear in the completion list as you type, and word
@@ -615,13 +616,13 @@ Settings > Snippets.
 - Fast math. The Fast math packs for LaTeX and Typst hold Castel-style
   triggers such as `//` for a fraction, `x1` for `x_1`, `sr` for a square,
   and `xhat` for `\hat{x}`. They ship turned off. Turn them on from the editor
-  toolbar, the command palette (Toggle Fast math) or Settings > Snippets.
+  toolbar, the command palette (Toggle Fast math) or Settings > Automation.
   After a letter, `x/` already starts a fraction, so `//` works after a space
   or an operator.
 - Shared snippets. A project can bring its own: every `*.code-snippets` file in
   the project folder, its `.vscode` folder or its `snippets` folder is read, so
   co-authors get the same snippets from Git or a shared folder. They show under
-  This project in Settings > Snippets. Save as snippet can write to them.
+  This project in Settings > Automation. Save as snippet can write to them.
 - Formulas. `${=...}` works out text when the snippet is inserted. It knows
   numbers, text, the captures of a `re:` trigger as `[[0]]`, `[[1]]`, arithmetic,
   comparisons, `a ? b : c`, `for(i, 1, 3, ..., ', ')`, `field()` for a new field,

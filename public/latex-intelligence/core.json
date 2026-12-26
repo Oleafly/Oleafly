@@ -465,9 +465,6 @@
       "name": "hline"
     },
     {
-      "name": "hlinefill"
-    },
-    {
       "name": "hspace*{}",
       "snippet": "hspace*{${1:l}}"
     },

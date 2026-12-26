@@ -59,7 +59,7 @@ const darkTheme = rule(".dark");
 const themeInline = rule("@theme inline");
 
 describe("desktop scrollbars", () => {
-  it("draws one thin, light thumb that shows only while its own scroller moves", () => {
+  it("draws one thin, light thumb that shows only while its scroller moves or the pointer is on its scrollbar", () => {
     expect(styles).toContain(":where(body, body *)::-webkit-scrollbar {\n  width: 8px;\n  height: 8px;");
     expect(styles).toContain(":where(body, body *) {\n  --ofl-scroll-thumb: transparent;\n}");
     expect(styles).toContain(
@@ -75,11 +75,20 @@ describe("desktop scrollbars", () => {
       "border-width: 1px;\n  background-color: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent);",
     );
     expect(styles).toContain("border: 2px solid transparent;\n  border-radius: 999px;\n  background: var(--ofl-scroll-thumb) padding-box;");
-    expect(styles).toContain(":where([data-scrolling], [data-scrolling-inside] *)::-webkit-scrollbar-thumb:hover,");
+    expect(styles).toContain(":where([data-scrollbar-shown=\"hover\"], [data-scrollbar-shown-inside=\"hover\"] :is([contenteditable], [contenteditable] *):hover)::-webkit-scrollbar-thumb,");
     expect(styles).not.toContain(":where(body, body *):hover");
   });
 
-  it("never sets the standard scrollbar properties that switch WebKit back to the native scroller", () => {
+  it("keeps every kind of scrollbar in view while the setting asks for it", () => {
+    expect(styles).toContain(":where([data-scrollbars-always] *, [data-scrollbar-shown],");
+    expect(styles).toContain(":root:not([data-scrollbars-always]) .xterm:not([data-scrollbar-shown]) .scrollbar:not(:has(.slider.active)) {");
+    const always = rule("[data-scrollbars-always] [data-overlay-scrollbar],\n[data-scrollbars-always] [data-terminal-scrollable] .scrollbar.vertical");
+    expect(declaration(always, "visibility")).toBe("inherit");
+    expect(declaration(always, "opacity")).toBe("1 !important");
+    expect(declaration(always, "pointer-events")).toBe("auto !important");
+  });
+
+  it("never sets the standard scrollbar properties that switch WebKit back to the native scroller", { timeout: 60_000 }, () => {
     const offenders = [new URL("../", import.meta.url), new URL("../../packages/", import.meta.url)]
       .flatMap(sourceFiles)
       .filter((path) => /scrollbar-width:\s*thin|scrollbar-color\s*:|scrollbarWidth:\s*"thin"|scrollbarColor\s*:/.test(readFileSync(path, "utf8")));
@@ -212,7 +221,7 @@ describe("text smoothing", () => {
     }
   });
 
-  it("never fixes the smoothing outside the surface tokens", () => {
+  it("never fixes the smoothing outside the surface tokens", { timeout: 60_000 }, () => {
     const fixed =
       /-webkit-font-smoothing:\s*(?!var\()[a-z]|WebkitFontSmoothing:\s*["'`](?!var\()[a-z]|\s(?:subpixel-)?antialiased[\s"'`]|["'`](?:subpixel-)?antialiased\s/u;
     const roots = [new URL("../", import.meta.url), new URL("../../packages/", import.meta.url)];

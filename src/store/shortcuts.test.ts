@@ -634,8 +634,8 @@ describe("shortcut bindings", () => {
   });
 
   it("tells when any binding differs from its default", async () => {
-    const { shortcutsDifferFromDefaults, useShortcutStore } = await import("@/store/shortcuts");
-    const differs = () => shortcutsDifferFromDefaults(useShortcutStore.getState().bindings);
+    const { shortcutsDifferFromOriginals, useShortcutStore } = await import("@/store/shortcuts");
+    const differs = () => shortcutsDifferFromOriginals(useShortcutStore.getState().bindings);
     expect(differs()).toBe(false);
 
     useShortcutStore.getState().setBinding("recompile", { key: "r", mod: true });

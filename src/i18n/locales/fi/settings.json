@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Tiedosto muuttui, kun muokkasit sitä. Lataa se uudelleen nähdäksesi uudet säännöt, tai tallenna korvataksesi ne omillasi.",
         "description": "Tiedosto sijaitsee polussa ~/.oleafly/approvals.toml ja koskee jokaista tämän laitteen projektia. Deny-säännöt estävät työkalun kaikissa hyväksyntätiloissa. Allow-säännöt vaikuttavat vain mukautetussa tilassa.",
         "discard": "Hylkää muutokset",
         "emptyFile": "Tiedosto on toistaiseksi tyhjä.",
@@ -837,6 +838,10 @@
         "description": "Skaalaa tekstin kokoa valikoissa, paneeleissa ja painikkeissa.",
         "label": "Sovelluksen fonttikoko"
       },
+      "scrollbars": {
+        "description": "Pidä vierityspalkit näkyvissä sen sijaan, että ne näkyisivät vain vierittäessä tai osoitettaessa.",
+        "label": "Näytä vierityspalkit aina"
+      },
       "zoom": {
         "description": "Suurentaa tai pienentää kaiken Oleaflyssa, myös editorin ja PDF:n.",
         "label": "Zoomaus",
@@ -1233,6 +1238,10 @@
       "review": {
         "label": "PDF-tarkastus",
         "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Voit myös hyväksyä tai perua jokaisen avustajan tekemän muutoksen."
+      },
+      "bookSpreads": {
+        "label": "Kirjan aukeamat kahden sivun näkymässä",
+        "description": "Sivu 1 näkyy yksin oikealla ja sen jälkeen sivut 2 ja 3, 4 ja 5, kuten painetussa kirjassa. Kun asetus on pois päältä, sivut 1 ja 2 näkyvät rinnakkain."
       },
       "sync": {
         "title": "PDF projektikansiossa",
@@ -1883,7 +1892,9 @@
       "detail": "Kompakti TeX Live, joka ei tarvitse pääkäyttäjän oikeuksia. Ydinlataus on noin 250 MB. Lehtien mallipohjat voivat lisätä paketteja myöhemmin, yhteensä noin 1 GB asti. Etukäteen asentaminen tekee järjestelmän LaTeXista käytettävän, kun valitset sen erikseen.",
       "download": "Lataa TinyTeX (~250 MB)",
       "resume": "Jatka latausta ({{size}} MB valmiina)",
-      "update": "Päivitä"
+      "update": "Päivitä",
+      "removeTitle": "Poista TinyTeX",
+      "removeDescription": "Poistetaanko Oleaflyn lataama TinyTeX ja kaikki siihen lisätyt paketit? Voit ladata sen myöhemmin uudelleen."
     },
     "typst": {
       "detail": "Tulee Oleaflyn mukana, joten mitään ei tarvitse asentaa. Verkkoyhteyttä tarvitaan vain, kun dokumentti tuo @preview-paketin ensimmäistä kertaa.",
@@ -2882,6 +2893,26 @@
       "startDictation": {
         "label": "Aloita sanelu",
         "description": "Aloita sanelu avustajan viestikenttään ja avaa avustaja, jos se on suljettu. Kun Pidä painettuna nauhoittaaksesi on käytössä, pidä näppäimiä painettuna puhuessasi."
+      },
+      "compileOnly": {
+        "label": "Käännä näyttämättä PDF:ää",
+        "description": "Käännä nykyinen projekti ja jätä ikkuna ennalleen."
+      },
+      "nextTab": {
+        "label": "Seuraava välilehti",
+        "description": "Siirry seuraavaan avoimeen tiedostoon."
+      },
+      "previousTab": {
+        "label": "Edellinen välilehti",
+        "description": "Siirry edelliseen avoimeen tiedostoon."
+      },
+      "openActions": {
+        "label": "Toimintovalikko",
+        "description": "Avaa toimintojen ja katkelmien luettelo. Hae kirjoittamalla."
+      },
+      "runLastAction": {
+        "label": "Suorita viimeisin toiminto uudelleen",
+        "description": "Suorita viimeksi suorittamasi toiminto samoilla asetuksilla."
       }
     },
     "application": {
@@ -2991,7 +3022,8 @@
         "wordPartLeft": "Siirry sanan edelliseen osaan",
         "wordPartRight": "Siirry sanan seuraavaan osaan",
         "toggleWordWrap": "Rivitys päälle tai pois",
-        "saveFile": "Tallenna tiedosto"
+        "saveFile": "Tallenna tiedosto",
+        "closeTab": "Sulje välilehti"
       },
       "managed": "Editorin hallitsema"
     },
@@ -3008,7 +3040,6 @@
     },
     "intro": "Mukauta sovelluksen pikanäppäimiä ja tarkastele editorin omia näppäinyhdistelmiä.",
     "reserved": {
-      "closeWindow": "Sulje ikkuna",
       "copy": "Kopioi",
       "cut": "Leikkaa",
       "hide": "Kätke ohjelma",
@@ -3043,6 +3074,20 @@
         "titleCase": "Isot alkukirjaimet",
         "toggleComment": "Kommentoi tai poista kommentointi",
         "uppercase": "Isot kirjaimet",
+        "commentLine": "Kommentoi rivit",
+        "uncommentLine": "Poista kommentointi riveiltä",
+        "deleteToLineEnd": "Poista rivin loppuun asti",
+        "emphasis": "Korostus",
+        "slanted": "Vino",
+        "typewriter": "Kirjoituskone",
+        "smallCaps": "Kapiteelit",
+        "sansSerif": "Groteski",
+        "displayFraction": "Murtoluku display-tyylillä",
+        "squareRoot": "Neliöjuuri",
+        "leftDelimiter": "Vasen erotin",
+        "rightDelimiter": "Oikea erotin",
+        "listItem": "Luettelokohta",
+        "lineBreak": "Rivinvaihto",
         "moveSectionUp": "Siirrä lukua ylös",
         "moveSectionDown": "Siirrä lukua alas",
         "promoteSection": "Nosta luvun tasoa",
@@ -3057,7 +3102,12 @@
         "previousBookmark": "Edellinen kirjanmerkki"
       },
       "unbound": "Ei asetettu",
-      "cleared": "{{action}}: nyt ilman näppäintä"
+      "cleared": "{{action}}: nyt ilman näppäintä",
+      "groups": {
+        "editing": "Muokkaus",
+        "text": "Tekstityyli",
+        "structure": "Rakenne"
+      }
     },
     "quickCapture": {
       "label": "Pikakirjaus mistä tahansa",
@@ -3081,6 +3131,67 @@
       "undo": "Kumoa päätteessä",
       "move": "Siirrä kohdistinta päätteessä",
       "delete": "Poista tekstiä päätteessä"
+    },
+    "conflicts": {
+      "useHere": "Käytä tässä",
+      "keep": "Pidä {{action}}",
+      "shared": "{{shortcut}} on asetettu toiminnoille {{actions}}, mutta vain yksi voi käyttää sitä."
+    },
+    "profiles": {
+      "label": "Profiili",
+      "descriptions": {
+        "oleafly": "Oleaflyn omat näppäimet. Ne noudattavat VS Codea aina, kun molemmat tekevät saman asian.",
+        "texstudio": "TeXstudion näppäimet jokaiselle toiminnolle, joka on molemmissa editoreissa.",
+        "texmaker": "Texmakerin näppäimet jokaiselle toiminnolle, joka on molemmissa editoreissa.",
+        "custom": "Oma profiilisi, pohjana {{base}}."
+      },
+      "heading": "Profiilit",
+      "saved": "Tallennetut profiilit",
+      "edited": "Muokattu",
+      "saveAs": "Tallenna uutena profiilina",
+      "rename": "Nimeä uudelleen",
+      "undoChanges": "Kumoa omat muutokset",
+      "import": "Tuo",
+      "importFile": "Tiedostosta",
+      "importVscode": "VS Codesta",
+      "export": "Vie",
+      "delete": "Poista",
+      "saveTitle": "Tallenna uutena profiilina",
+      "renameTitle": "Nimeä profiili uudelleen",
+      "name": "Profiilin nimi",
+      "nameTaken": "Profiili nimeltä {{name}} on jo olemassa.",
+      "limit_one": "Voit säilyttää {{count}} profiilin. Poista ensin yksi.",
+      "limit_other": "Voit säilyttää {{count}} profiilia. Poista ensin yksi.",
+      "using": "Käytössä on nyt profiili {{name}}",
+      "undoConfirm": "Palautetaanko kaikki pikanäppäimet profiilin {{name}} omiin?",
+      "deleteConfirm": "Poistetaanko {{name}}? Sen näppäimet menetetään ja käyttöön palaa {{base}}.",
+      "fileKind": "Näppäimistöprofiili",
+      "imported": "Käytössä on nyt {{name}}.",
+      "importedSome_one": "Käytössä on nyt {{name}}. {{count}} pikanäppäin jätettiin pois.",
+      "importedSome_other": "Käytössä on nyt {{name}}. {{count}} pikanäppäintä jätettiin pois.",
+      "exported": "{{file}} tallennettiin.",
+      "exportFailed": "Profiilia ei voitu tallentaa.",
+      "unreadable": "{{file}} ei ole näppäimistöprofiili eikä VS Coden pikanäppäintiedosto.",
+      "readFailed": "Tiedostoa ei voitu lukea."
+    },
+    "vscode": {
+      "title": "Tuo VS Codesta",
+      "description": "Tekee VS Codessa asettamistasi pikanäppäimistä oman profiilin. Muut profiilisi pysyvät ennallaan.",
+      "source": "Tuo kohteesta",
+      "nothing": "Mikään näistä pikanäppäimistä ei koske toimintoa, joka Oleaflyssa on.",
+      "skipped_one": "{{count}} pikanäppäintä ei voi tuoda",
+      "skipped_other": "{{count}} pikanäppäintä ei voi tuoda",
+      "reasons": {
+        "unknownCommand": "Oleaflyssa ei ole tätä toimintoa",
+        "keySequence": "Vaatii kaksi peräkkäistä painallusta",
+        "unusableKey": "Tätä näppäintä ei voi käyttää"
+      },
+      "untouchedTitle": "Ei muutettuja pikanäppäimiä: {{name}}",
+      "untouched": "Oleaflyn oma profiili noudattaa jo VS Coden näppäimiä, joten tuotavaa ei ole. Voit myös valita keybindings.json-tiedoston.",
+      "missingTitle": "VS Codea ei ole tällä tietokoneella",
+      "missing": "Voit sen sijaan valita keybindings.json-tiedoston toiselta tietokoneelta.",
+      "chooseFile": "Valitse tiedosto",
+      "submit": "Tuo"
     }
   },
   "systemIntegration": {

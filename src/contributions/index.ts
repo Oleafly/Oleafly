@@ -1,3 +1,4 @@
+import { registerActionCommands } from "@/contributions/action-commands";
 import { registerRailTabs } from "@/contributions/tabs";
 import { registerOmnibarCommands, registerPaletteCommands } from "@/contributions/commands";
 import { registerContextProviders } from "@/contributions/context-providers";
@@ -13,6 +14,7 @@ export function registerContributions() {
   registerOmnibarCommands();
   registerPaletteCommands();
   registerPresentationCommands();
+  registerActionCommands();
   registerQuickCommands();
   registerContextProviders();
 }

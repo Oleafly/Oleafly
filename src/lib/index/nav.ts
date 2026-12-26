@@ -83,15 +83,17 @@ function intelligenceAtCursor(view: EditorView): {
   snapshot: ProjectIntelligenceSnapshot;
   symbol: ProjectDefinition | ProjectUse | null;
 } | null {
-  const current = currentSourceProjectIntelligence(
-    view.state.doc.toString(),
-  );
+  const text = view.state.doc.toString();
+  const current = currentSourceProjectIntelligence(text);
   if (!current) return null;
   const offset = view.state.selection.main.head;
   const symbol =
     symbolAt(current.snapshot, current.path, offset) ??
     (offset > 0
       ? symbolAt(current.snapshot, current.path, offset - 1)
+      : null) ??
+    (text[offset] === "\\"
+      ? symbolAt(current.snapshot, current.path, offset + 1)
       : null);
   return { snapshot: current.snapshot, symbol };
 }

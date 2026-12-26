@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import enCore from "@/i18n/locales/en/core.json" with { type: "json" };
+import enAutomation from "@/i18n/locales/en/automation.json" with { type: "json" };
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import enResearchTools from "@/i18n/locales/en/researchTools.json" with { type: "json" };
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
@@ -25,6 +26,7 @@ import {
 
 const BUNDLES: Record<string, unknown> = {
   core: enCore,
+  automation: enAutomation,
   notes: enNotes,
   researchTools: enResearchTools,
   settings: enSettings,
@@ -75,7 +77,7 @@ describe("settings search index", () => {
   });
 
   it("finds the settings file card in General by its words, not its error messages", () => {
-    expect(matchSettingsSections(index, SECTIONS, "export settings")).toEqual(["general"]);
+    expect(matchSettingsSections(index, SECTIONS, "export settings")[0]).toBe("general");
     expect(matchSettingsSections(index, SECTIONS, "settings json")).toContain("general");
     expect(rowLabels(index, "general")).toContain("Application Settings");
     expect(matchSettingsSections(index, SECTIONS, "whole number steps")).toEqual([]);

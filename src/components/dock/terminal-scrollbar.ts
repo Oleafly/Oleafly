@@ -1,7 +1,7 @@
-import type { ITheme } from "@xterm/xterm";
+import type { IDisposable, ITheme, Terminal } from "@xterm/xterm";
 import { cssColorToHex, readCssVariable } from "@/lib/css-color";
 
-export const TERMINAL_SCROLLBAR_WIDTH = 4;
+export const TERMINAL_SCROLLBAR_WIDTH = 8;
 
 export interface ScrollThumbMix {
   rest: number;
@@ -34,4 +34,13 @@ export function withQuietScrollbar<T extends ITheme>(theme: T, mix: ScrollThumbM
       ? { scrollbarSliderBackground: rest, scrollbarSliderHoverBackground: hover, scrollbarSliderActiveBackground: hover }
       : {}),
   };
+}
+
+// xterm stretches its slider over the whole bar when there is nothing to scroll to.
+export function markScrollable(terminal: Pick<Terminal, "buffer" | "onRender">, host: HTMLElement): IDisposable {
+  const mark = () => {
+    host.toggleAttribute("data-terminal-scrollable", terminal.buffer.active.baseY > 0);
+  };
+  mark();
+  return terminal.onRender(mark);
 }

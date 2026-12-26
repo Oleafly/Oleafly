@@ -62,7 +62,17 @@ const fileState = {
   pullFromGit: vi.fn(),
   restoreFromGit: vi.fn(),
   runExternalProjectMutation: vi.fn(),
+  files: {} as Record<string, { dirty: boolean }>,
 };
+
+type FileStateListener = (state: typeof fileState, previous: typeof fileState) => void;
+const fileStateListeners = new Set<FileStateListener>();
+
+function saveFile(path: string) {
+  const previous = { ...fileState, files: { ...fileState.files, [path]: { dirty: true } } };
+  fileState.files = { ...fileState.files, [path]: { dirty: false } };
+  for (const listener of fileStateListeners) listener(fileState, previous);
+}
 
 function snapshot(
   overrides: Partial<GitWorkspaceSnapshot> = {},
@@ -103,9 +113,18 @@ function deferred<T>() {
 }
 
 vi.mock("@/store/files", () => ({
+  onEntryRenamed: () => () => undefined,
+  onPathsMoved: () => () => undefined,
+  onPathsDeleted: () => () => undefined,
   useFilesStore: Object.assign(
     (selector: (state: typeof fileState) => unknown) => selector(fileState),
-    { getState: () => fileState },
+    {
+      getState: () => fileState,
+      subscribe: (listener: FileStateListener) => {
+        fileStateListeners.add(listener);
+        return () => fileStateListeners.delete(listener);
+      },
+    },
   ),
 }));
 
@@ -195,6 +214,8 @@ beforeEach(() => {
   forgeState.accounts = [];
   fileState.projectId = "project-1";
   fileState.projectName = "Research notes";
+  fileState.files = {};
+  fileStateListeners.clear();
   fileState.refreshTree.mockReset().mockResolvedValue(undefined);
   fileState.openFile.mockReset().mockResolvedValue(undefined);
   fileState.restoreFromGit.mockReset().mockResolvedValue(undefined);
@@ -241,6 +262,18 @@ describe("SourceControl refresh", () => {
     expect(mocks.applyGit).toHaveBeenCalledWith("project-1", snapshot().changes);
     expect(mocks.refreshGit).not.toHaveBeenCalled();
     expect(mocks.gitWorkspaceSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists a file as changed once it is saved, without the refresh button", async () => {
+    mocks.gitWorkspaceSnapshot.mockResolvedValueOnce(snapshot({ changes: [] }));
+    render(<SourceControl />);
+    await waitFor(() => expect(mocks.gitWorkspaceSnapshot).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText("main.tex")).not.toBeInTheDocument();
+
+    act(() => saveFile("paper/main.tex"));
+
+    expect(await screen.findByText("main.tex")).toBeInTheDocument();
+    expect(mocks.gitWorkspaceSnapshot).toHaveBeenCalledTimes(2);
   });
 });
 

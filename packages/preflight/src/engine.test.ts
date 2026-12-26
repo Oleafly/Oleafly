@@ -18,6 +18,13 @@ describe("runPreflight", () => {
     expect(r.findings).toHaveLength(0);
   });
 
+  it("leaves the R code of a document out of the checks", () => {
+    const chunk = "<<a>>=\ncat('\\\\includegraphics{p.png}')\n@\n";
+    const found = (source: string) => runPreflight({ source }).findings.some((finding) => finding.id === "figure-alt");
+    expect(found(`\\documentclass{article}\n${chunk}`)).toBe(false);
+    expect(found(`\\documentclass{article}\n${chunk}\\includegraphics{q.png}`)).toBe(true);
+  });
+
   it("drops the scores when the source has ATS + a11y problems", () => {
     const src = "\\documentclass[twocolumn]{article}\\includegraphics{p.png}";
     const r = runPreflight({ source: src });
@@ -31,7 +38,7 @@ describe("runPreflight", () => {
     const pages: PositionedText[][] = [
       [
         { str: "Acme", x: 0, y: 100, width: 20 },
-        { str: "phone", x: 300, y: 100, width: 20 },
+        { str: "phone and email on the same line as the name", x: 300, y: 100, width: 220 },
       ],
     ];
     const r = runPreflight({ source: "\\documentclass{article}", pages, meta: { lang: null, title: null, tagged: false } });

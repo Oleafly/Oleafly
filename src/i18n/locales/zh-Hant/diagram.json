@@ -127,7 +127,8 @@
       "toggleTheme": "切換畫布主題",
       "hideMinimap": "隱藏縮圖導覽",
       "showMinimap": "顯示縮圖導覽",
-      "toggleMinimap": "切換縮圖導覽"
+      "toggleMinimap": "切換縮圖導覽",
+      "example": "從範例開始"
     },
     "palette": {
       "rectangle": "矩形",

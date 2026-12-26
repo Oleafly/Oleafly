@@ -240,6 +240,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "O arquivo mudou enquanto você o editava. Recarregue para ver as novas regras ou salve para substituí-las pelas suas.",
         "description": "O arquivo fica em ~/.oleafly/approvals.toml e vale para todos os projetos deste dispositivo. As regras deny bloqueiam uma ferramenta em todos os modos de aprovação. As regras allow só valem no modo Personalizado.",
         "discard": "Descartar as mudanças",
         "emptyFile": "O arquivo está vazio até agora.",
@@ -845,6 +846,10 @@
         "description": "Ajusta o tamanho do texto em menus, painéis e botões.",
         "label": "Tamanho da fonte do aplicativo"
       },
+      "scrollbars": {
+        "description": "Mantém as barras de rolagem visíveis em vez de mostrá-las só enquanto você rola ou aponta para elas.",
+        "label": "Sempre mostrar as barras de rolagem"
+      },
       "zoom": {
         "description": "Deixa tudo no Oleafly maior ou menor, incluindo o editor e o PDF.",
         "label": "Zoom",
@@ -1243,6 +1248,10 @@
       "review": {
         "label": "Revisão do PDF",
         "description": "Anote o PDF compilado: selecione um texto ou arraste um quadro em volta de uma equação ou figura e escreva um comentário. Envie suas anotações ao assistente com as linhas da fonte a que elas se referem. As anotações ficam neste computador. Você também pode aceitar ou reverter cada alteração feita pelo assistente."
+      },
+      "bookSpreads": {
+        "label": "Páginas espelhadas de livro na visualização de duas páginas",
+        "description": "Mostra a página 1 sozinha à direita e depois as páginas 2 e 3, 4 e 5, como em um livro impresso. Desative para juntar as páginas 1 e 2."
       },
       "sync": {
         "title": "PDF na pasta do projeto",
@@ -1896,7 +1905,9 @@
       "detail": "Um TeX Live compacto que não precisa de permissões de administrador. O download principal tem cerca de 250 MB. Modelos de periódico podem acrescentar pacotes depois, chegando a cerca de 1 GB no total. Instalar de antemão deixa o LaTeX do sistema disponível quando você o escolher explicitamente.",
       "download": "Baixar o TinyTeX (~250 MB)",
       "resume": "Retomar o download ({{size}} MB prontos)",
-      "update": "Atualizar"
+      "update": "Atualizar",
+      "removeTitle": "Remover TinyTeX",
+      "removeDescription": "Remover o TinyTeX que o Oleafly baixou e todos os pacotes adicionados a ele? Você pode baixá-lo de novo depois."
     },
     "typst": {
       "detail": "Vem com o Oleafly, então não há nada para configurar. Só precisa de conexão com a internet na primeira vez que um documento importa um pacote @preview.",
@@ -2906,6 +2917,26 @@
       "startDictation": {
         "label": "Iniciar ditado",
         "description": "Comece a ditar na caixa de mensagem do assistente e abra o assistente se ele estiver fechado. Com Segurar para gravar ativado, mantenha as teclas pressionadas enquanto fala."
+      },
+      "compileOnly": {
+        "label": "Compilar sem mostrar o PDF",
+        "description": "Compile o projeto atual e deixe a janela como está."
+      },
+      "nextTab": {
+        "label": "Próxima aba",
+        "description": "Ir para o próximo arquivo aberto."
+      },
+      "previousTab": {
+        "label": "Aba anterior",
+        "description": "Ir para o arquivo aberto anterior."
+      },
+      "openActions": {
+        "label": "Menu de ações",
+        "description": "Abra a lista de ações e trechos. Digite para buscar nela."
+      },
+      "runLastAction": {
+        "label": "Repetir a última ação",
+        "description": "Execute o que você executou por último, com as mesmas configurações."
       }
     },
     "application": {
@@ -3015,7 +3046,8 @@
         "wordPartLeft": "Ir para a parte anterior da palavra",
         "wordPartRight": "Ir para a próxima parte da palavra",
         "toggleWordWrap": "Alternar a quebra automática de linha",
-        "saveFile": "Salvar o arquivo"
+        "saveFile": "Salvar o arquivo",
+        "closeTab": "Fechar a aba"
       },
       "managed": "Gerenciado pelo editor"
     },
@@ -3032,7 +3064,6 @@
     },
     "intro": "Personalize os atalhos do aplicativo e confira as combinações de teclas nativas do editor.",
     "reserved": {
-      "closeWindow": "Fechar janela",
       "copy": "Copiar",
       "cut": "Recortar",
       "hide": "Ocultar app",
@@ -3067,6 +3098,20 @@
         "titleCase": "Iniciais maiúsculas",
         "toggleComment": "Alternar comentário",
         "uppercase": "Maiúsculas",
+        "commentLine": "Comentar linhas",
+        "uncommentLine": "Descomentar linhas",
+        "deleteToLineEnd": "Excluir até o fim da linha",
+        "emphasis": "Ênfase",
+        "slanted": "Inclinado",
+        "typewriter": "Máquina de escrever",
+        "smallCaps": "Versalete",
+        "sansSerif": "Sem serifa",
+        "displayFraction": "Fração em estilo display",
+        "squareRoot": "Raiz quadrada",
+        "leftDelimiter": "Delimitador esquerdo",
+        "rightDelimiter": "Delimitador direito",
+        "listItem": "Item de lista",
+        "lineBreak": "Quebra de linha",
         "moveSectionUp": "Mover a seção para cima",
         "moveSectionDown": "Mover a seção para baixo",
         "promoteSection": "Elevar o nível da seção",
@@ -3081,7 +3126,12 @@
         "previousBookmark": "Marcador anterior"
       },
       "unbound": "Não definido",
-      "cleared": "{{action}}: agora sem atalho"
+      "cleared": "{{action}}: agora sem atalho",
+      "groups": {
+        "editing": "Edição",
+        "text": "Estilo do texto",
+        "structure": "Estrutura"
+      }
     },
     "quickCapture": {
       "label": "Captura rápida de qualquer lugar",
@@ -3105,6 +3155,70 @@
       "undo": "Desfazer no terminal",
       "move": "Mover o cursor no terminal",
       "delete": "Apagar texto no terminal"
+    },
+    "conflicts": {
+      "useHere": "Usar aqui",
+      "keep": "Manter {{action}}",
+      "shared": "{{shortcut}} está definido para {{actions}}, e só uma ação pode usar."
+    },
+    "profiles": {
+      "label": "Perfil",
+      "descriptions": {
+        "oleafly": "Os atalhos do próprio Oleafly. Eles seguem o VS Code sempre que os dois fazem a mesma coisa.",
+        "texstudio": "Os atalhos do TeXstudio para cada ação que os dois editores têm.",
+        "texmaker": "Os atalhos do Texmaker para cada ação que os dois editores têm.",
+        "custom": "Seu próprio perfil, baseado em {{base}}."
+      },
+      "heading": "Perfis",
+      "saved": "Perfis salvos",
+      "edited": "Alterado",
+      "saveAs": "Salvar como novo perfil",
+      "rename": "Renomear",
+      "undoChanges": "Desfazer minhas alterações",
+      "import": "Importar",
+      "importFile": "De um arquivo",
+      "importVscode": "Do VS Code",
+      "export": "Exportar",
+      "delete": "Excluir",
+      "saveTitle": "Salvar como novo perfil",
+      "renameTitle": "Renomear perfil",
+      "name": "Nome do perfil",
+      "nameTaken": "Já existe um perfil chamado {{name}}.",
+      "limit_one": "Você pode manter {{count}} perfil. Exclua um primeiro.",
+      "limit_many": "Você pode manter {{count}} de perfis. Exclua um primeiro.",
+      "limit_other": "Você pode manter {{count}} perfis. Exclua um primeiro.",
+      "using": "Agora usando o perfil {{name}}",
+      "undoConfirm": "Voltar todos os atalhos para os de {{name}}?",
+      "deleteConfirm": "Excluir {{name}}? Os atalhos dele serão perdidos e você volta para {{base}}.",
+      "fileKind": "Perfil de teclado",
+      "imported": "Agora usando {{name}}.",
+      "importedSome_one": "Agora usando {{name}}. {{count}} atalho ficou de fora.",
+      "importedSome_many": "Agora usando {{name}}. {{count}} de atalhos ficaram de fora.",
+      "importedSome_other": "Agora usando {{name}}. {{count}} atalhos ficaram de fora.",
+      "exported": "{{file}} salvo.",
+      "exportFailed": "Não foi possível salvar o perfil.",
+      "unreadable": "{{file}} não é um perfil de teclado nem um arquivo de atalhos do VS Code.",
+      "readFailed": "Não foi possível ler o arquivo."
+    },
+    "vscode": {
+      "title": "Importar do VS Code",
+      "description": "Transforma os atalhos que você definiu no VS Code em um perfil próprio. Seus outros perfis ficam como estão.",
+      "source": "Importar de",
+      "nothing": "Nenhum desses atalhos é para algo que o Oleafly faz.",
+      "skipped_one": "{{count}} atalho não pode ser importado",
+      "skipped_many": "{{count}} de atalhos não podem ser importados",
+      "skipped_other": "{{count}} atalhos não podem ser importados",
+      "reasons": {
+        "unknownCommand": "O Oleafly não tem esta ação",
+        "keySequence": "Precisa de duas combinações seguidas",
+        "unusableKey": "Esta tecla não pode ser usada"
+      },
+      "untouchedTitle": "Nenhum atalho alterado em {{name}}",
+      "untouched": "O perfil do Oleafly já segue os atalhos do VS Code, então não há nada para trazer. Você também pode escolher um arquivo keybindings.json.",
+      "missingTitle": "O VS Code não está neste computador",
+      "missing": "Em vez disso, você pode escolher um arquivo keybindings.json de outro computador.",
+      "chooseFile": "Escolher um arquivo",
+      "submit": "Importar"
     }
   },
   "systemIntegration": {

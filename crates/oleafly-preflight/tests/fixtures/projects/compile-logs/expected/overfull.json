@@ -203,6 +203,16 @@
             "width": "12.5"
           }
         },
+        "detailParts": [
+          {
+            "key": "rules.compile-overfull-box.locations",
+            "params": {
+              "locations": "main.tex:3 (12.5 pt)"
+            }
+          }
+        ],
+        "file": "main.tex",
+        "from": 41,
         "id": "compile-overfull-box",
         "lens": "compile",
         "method": "compile-log",
@@ -212,7 +222,8 @@
           "params": {
             "count": 2
           }
-        }
+        },
+        "to": 47
       },
       {
         "certainty": "advisory",

@@ -22,6 +22,7 @@ import {
   type SnippetRecord,
 } from "@oleafly/snippets";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { isCompletionTextLexicallyTriggered } from "../completion-trigger";
 import { latexLanguage } from "../latex";
 import { markdownLanguage } from "../markdown";
 import { tabOrderKeymap } from "../tab-order";
@@ -198,6 +199,38 @@ describe("every snippet trigger", () => {
       expect(vi.mocked(port.onAutoExpanded).mock.calls.map(([fired]) => fired.id)).not.toContain(record.id);
     },
   );
+});
+
+describe("Fast math on an indented line of display maths", () => {
+  it.each([
+    ["a \\[ block", "\\[\n  |\n\\]\n"],
+    ["an equation", "\\begin{equation}\n  |\n\\end{equation}\n"],
+  ])("expands at the start of the line in %s", (_name, host) => {
+    const typed = { "//": "\\frac{}{}", x1: "x_1", "1/": "\\frac{1}{}" };
+    for (const [trigger, expanded] of Object.entries(typed)) {
+      const { view } = editorFor("latex", host);
+      type(view, trigger);
+      expect(view.state.doc.lineAt(caretOf(view)).text).toBe(`  ${expanded}`);
+      view.destroy();
+    }
+  });
+});
+
+describe("LaTeX @ shortcuts", () => {
+  const AT = RECORDS.filter(
+    (record) =>
+      record.expand === "list" &&
+      record.trigger?.startsWith("@") &&
+      (record.languages === "any" || record.languages.includes("latex")),
+  );
+
+  it("keeps the list open for every @ trigger while it is typed, digits and symbols included", () => {
+    expect(AT.length).toBeGreaterThan(20);
+    const closed = AT.flatMap((record) => [record.trigger as string, ...record.aliases]).filter(
+      (trigger) => !isCompletionTextLexicallyTriggered(`$x ${trigger}`, "latex"),
+    );
+    expect(closed).toEqual([]);
+  });
 });
 
 describe("Typst's own math names typed by hand", () => {

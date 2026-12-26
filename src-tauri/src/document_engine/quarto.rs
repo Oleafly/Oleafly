@@ -13,7 +13,7 @@ mod code_off;
 mod siblings;
 
 pub(crate) use oleafly_core::engine_spec::front_matter;
-pub(crate) use siblings::{knit_files, SiblingHold};
+use siblings::{knit_files, KnitFiles, SiblingHold};
 
 pub(super) struct QuartoEngine;
 pub(super) static QUARTO_ENGINE: QuartoEngine = QuartoEngine;
@@ -441,6 +441,36 @@ pub(super) fn hold_siblings(spec: &EngineCompileSpec) -> Result<Option<SiblingHo
         &source,
         &yaml,
     )
+}
+
+pub(crate) struct RenderHold {
+    siblings: Option<SiblingHold>,
+    _knit: Option<KnitFiles>,
+    _scratch: crate::folder_watch::BuildScratch,
+}
+
+impl RenderHold {
+    pub(crate) fn set_succeeded(&mut self, succeeded: bool) {
+        if let Some(siblings) = &mut self.siblings {
+            siblings.set_succeeded(succeeded);
+        }
+    }
+}
+
+pub(super) fn hold_render(
+    spec: &EngineCompileSpec,
+    clean_knit_files: bool,
+) -> Result<RenderHold, String> {
+    let input = spec.input.path();
+    let scratch = crate::folder_watch::hold_build_scratch(siblings::scratch(
+        input,
+        format_argument(&spec.args),
+    ));
+    Ok(RenderHold {
+        siblings: hold_siblings(spec)?,
+        _knit: clean_knit_files.then(|| knit_files(input)),
+        _scratch: scratch,
+    })
 }
 
 fn usable_quarto(project_dir: &Path, input: &Path) -> Result<PathBuf, String> {
@@ -1603,6 +1633,60 @@ fn warning_line(line: &str) -> Option<CompileError> {
         .map(|message| warning(message.trim()))
 }
 
+const TYPST_PROGRESS: &str = "[typst]: Compiling ";
+
+fn typst_warnings(lines: &[String]) -> Vec<CompileError> {
+    let mut warnings = Vec::new();
+    let mut index = 0;
+    while index < lines.len() {
+        let Some(rest) = lines[index].trim_start().strip_prefix(TYPST_PROGRESS) else {
+            index += 1;
+            continue;
+        };
+        let (compiling, first) = rest.split_once("...").unwrap_or((rest, ""));
+        let intermediate = compiling.split(" to ").next().unwrap_or_default().trim();
+        let mut output = vec![first];
+        index += 1;
+        while index < lines.len() && !ends_typst_output(&lines[index]) {
+            output.push(&lines[index]);
+            index += 1;
+        }
+        warnings.extend(
+            super::typst_diagnostics::parse_typst_errors(&output.join("\n"))
+                .into_iter()
+                .filter(|found| found.kind == "warning")
+                .map(|found| beside_the_document(found, intermediate)),
+        );
+    }
+    warnings
+}
+
+fn ends_typst_output(line: &str) -> bool {
+    let line = line.trim();
+    line == "DONE"
+        || line.starts_with("ERROR:")
+        || line.starts_with("WARN")
+        || line.starts_with("Output created")
+}
+
+fn beside_the_document(found: CompileError, intermediate: &str) -> CompileError {
+    let in_intermediate = found
+        .file
+        .as_deref()
+        .is_some_and(|file| oleafly_core::typst_log::typst_paths_match(file, intermediate));
+    if !in_intermediate {
+        return found;
+    }
+    CompileError {
+        file: None,
+        line: None,
+        column: None,
+        end_column: None,
+        trace: Vec::new(),
+        ..found
+    }
+}
+
 fn knitr_message(lines: &[String], index: &mut usize) -> String {
     let mut message = String::new();
     while *index < lines.len() {
@@ -1676,9 +1760,13 @@ fn cell_error(lines: &[String], index: &mut usize) -> CompileError {
     })
 }
 
-fn failure_line(line: &str) -> Option<CompileError> {
+fn failure_line(lines: &[String], index: usize) -> Option<CompileError> {
+    let line = lines[index].trim();
     if let Some(message) = line.strip_prefix("! ") {
-        return Some(error(message.trim()));
+        return Some(CompileError {
+            log_excerpt: oleafly_core::tex_errors::log_excerpt(lines, index),
+            ..error(message.trim())
+        });
     }
     // Quarto prints this bare, after the Python traceback, when the Python it
     // found has no Jupyter.
@@ -1690,7 +1778,24 @@ fn failure_line(line: &str) -> Option<CompileError> {
     {
         return Some(error(line));
     }
-    (line.starts_with("Error in ") || line.starts_with("Error: ")).then(|| error(line))
+    (line.starts_with("Error in ") || line.starts_with("Error: "))
+        .then(|| error(with_reason_below(line, lines, index)))
+}
+
+fn with_reason_below(line: &str, lines: &[String], index: usize) -> String {
+    if !line.ends_with(':') {
+        return line.to_owned();
+    }
+    let reason: Vec<&str> = lines[index + 1..]
+        .iter()
+        .take_while(|next| next.starts_with("  ") && !next.trim().is_empty())
+        .map(|next| next.trim())
+        .collect();
+    if reason.is_empty() {
+        line.to_owned()
+    } else {
+        format!("{line} {}", reason.join(" "))
+    }
 }
 
 fn pdf_failure(lines: &[String], index: &mut usize) -> CompileError {
@@ -1823,12 +1928,14 @@ pub(crate) fn parse_quarto_log(log: &str) -> Vec<CompileError> {
             continue;
         }
         errors.extend(
-            failure_line(line).map(|found| with_jupyter_install_line(found, &lines, index)),
+            failure_line(&lines, index - 1)
+                .map(|found| with_jupyter_install_line(found, &lines, index)),
         );
     }
     if !missing.is_empty() {
         errors.push(missing_glyph_warning(&missing));
     }
+    errors.extend(typst_warnings(&lines));
     let mut seen = std::collections::HashSet::new();
     errors.retain(|error| {
         let identity = error.code.clone().unwrap_or_else(|| error.message.clone());
@@ -2117,6 +2224,99 @@ mod tests {
     }
 
     #[test]
+    fn typst_warnings_in_a_quarto_render_become_cards_without_the_intermediate_file() {
+        let rendered = [
+            "\u{1b}[1mmetadata\u{1b}[22m",
+            "  title: Station",
+            "  mainfont: Arden Sans",
+            "  ",
+            "[typst]: Compiling main.typ to main.pdf...warning: unknown font family: arden sans",
+            "    ┌─ main.typ:258:17",
+            "    │",
+            "258 │   set text(font: font) if font != none",
+            "    │                  ^^^^",
+            "",
+            "warning: unknown font family: arden sans",
+            "    ┌─ main.typ:286:28",
+            "    │",
+            "286 │             #set text(font: heading-family) if heading-family != none",
+            "    │                             ^^^^^^^^^^^^^^",
+            "",
+            "warning: unknown variable: x",
+            "    ┌─ parts/cover.typ:3:2",
+            "    │",
+            "3 │ #x",
+            "    │  ^",
+            "",
+            "DONE",
+            "",
+            "Output created: .oleafly/build/_oleafly_entry.pdf",
+        ]
+        .join("\n");
+        let errors = parse_quarto_log(&rendered);
+        assert_eq!(errors.len(), 2, "{errors:?}");
+        assert!(errors.iter().all(|error| error.kind == "warning"));
+        assert_eq!(errors[0].message, "unknown font family: arden sans");
+        assert_eq!(errors[0].code.as_deref(), Some("typst.unknown_font"));
+        assert_eq!((errors[0].file.as_deref(), errors[0].line), (None, None));
+        assert_eq!(errors[1].file.as_deref(), Some("parts/cover.typ"));
+        assert_eq!(errors[1].line, Some(3));
+
+        let failed = [
+            "[typst]: Compiling broken.typ to broken.pdf...error: cannot reference heading without numbering",
+            "    ┌─ broken.typ:377:5",
+            "    │",
+            "377 │ See #ref(<sec-morning>, supplement: [Section]).",
+            "    │      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+            "",
+            "warning: unknown font family: arden sans",
+            "    ┌─ broken.typ:258:17",
+            "    │",
+            "258 │   set text(font: font) if font != none",
+            "    │                  ^^^^",
+            "",
+            "\u{1b}[91mERROR: error: cannot reference heading without numbering",
+            "    ┌─ broken.typ:377:5",
+            "    │",
+            "",
+            "warning: unknown font family: arden sans",
+            "    ┌─ broken.typ:258:17",
+        ]
+        .join("\n");
+        let errors = parse_quarto_log(&failed);
+        let kinds: Vec<&str> = errors.iter().map(|error| error.kind.as_str()).collect();
+        assert_eq!(kinds, ["error", "warning"], "{errors:?}");
+        assert!(errors[0]
+            .message
+            .contains("cannot reference heading without numbering"));
+        assert_eq!(errors[1].message, "unknown font family: arden sans");
+    }
+
+    #[test]
+    fn an_r_error_whose_reason_is_on_the_next_line_keeps_it() {
+        let log = [
+            "\u{1b}[31m",
+            "",
+            "processing file: main.qmd",
+            "\u{1b}[39m\u{1b}[31mError in parse_block(g[-1], g[1], params.src, markdown_mode) : ",
+            "  Duplicate chunk label 'dry-spell', which has been used for the chunk:",
+            "x <- 1",
+            "Calls: .main ... process_file -> split_file -> lapply -> FUN -> parse_block",
+            "\u{1b}[39m\u{1b}[31mExecution halted",
+            "\u{1b}[39m\u{1b}[33mWARN: Error encountered when rendering files\u{1b}[39m",
+        ]
+        .join("\n");
+        let errors = parse_quarto_log(&log);
+        let error = errors.iter().find(|error| error.kind == "error").unwrap();
+        assert_eq!(
+            error.message,
+            "Error in parse_block(g[-1], g[1], params.src, markdown_mode) : Duplicate chunk label 'dry-spell', which has been used for the chunk:"
+        );
+        let single = parse_quarto_log("Error in f(x) : object 'y' not found\n  at the top\n");
+        assert_eq!(single[0].message, "Error in f(x) : object 'y' not found");
+    }
+
+    #[test]
     fn quarto_errors_and_warnings_are_parsed() {
         let log = "\u{1b}[31mERROR: No TeX installation was detected.\u{1b}[39m\n\
                    WARN: Unable to resolve crossref @fig-missing\n\
@@ -2320,6 +2520,32 @@ mod tests {
         assert_eq!(
             errors[0].message,
             "LaTeX Error: File `fancy.sty' not found."
+        );
+        let log = "running xelatex - 1\n\u{1b}[31m! LaTeX Error: File `fancy.sty' not found.\u{1b}[39m\n\nType X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: sty)\n\n! Emergency stop.\n<read *> \n         \nl.3 \\usepackage\n                {fancy}^^M\n";
+        let errors = parse_quarto_log(log);
+        let excerpt = errors[0].log_excerpt.as_deref().unwrap_or_default();
+        assert!(
+            excerpt.starts_with("! LaTeX Error: File `fancy.sty' not found.\n\nType X"),
+            "{excerpt:?}"
+        );
+        assert!(
+            excerpt.ends_with("l.3 \\usepackage\n                {fancy}^^M"),
+            "{excerpt:?}"
+        );
+    }
+
+    #[test]
+    fn an_r_error_printed_with_a_bang_quotes_its_lines_of_the_log() {
+        let errors = parse_quarto_log(
+            "processing file: main.qmd\n2/3 [unnamed-chunk-1]\nError in `library()`:\n! there is no package called 'praise'\nExecution halted\n",
+        );
+        let excerpts: Vec<_> = errors
+            .iter()
+            .filter_map(|error| error.log_excerpt.as_deref())
+            .collect();
+        assert_eq!(
+            excerpts,
+            ["! there is no package called 'praise'\nExecution halted"]
         );
     }
 
@@ -2611,6 +2837,50 @@ mod tests {
         assert!(code_off::uses_knitr(project.path(), &r));
         assert!(!code_off::uses_knitr(project.path(), &python));
         assert!(code_off::uses_knitr(project.path(), &rmd));
+    }
+
+    #[test]
+    fn r_code_is_seen_even_where_code_off_would_refuse_the_document() {
+        let project = tempfile::tempdir().unwrap();
+        let write = |name: &str, text: &str| {
+            let path = project.path().join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(&path, text).unwrap();
+            path
+        };
+        let inline = write(
+            "inline.qmd",
+            "---\nformat: typst\n---\n\n```{r}\nx <- 2\n```\n\nTwice is `r x * 2`.\n",
+        );
+        let only_inline = write("only-inline.qmd", "The year is `r 2026`.\n");
+        let message = write(
+            "message.qmd",
+            "---\nexecute:\n  echo: false\n  warning: false\n  message: false\nknitr:\n  opts_chunk:\n    comment: \"#>\"\nformat: typst\n---\n\n```{r}\nplot(1)\n```\n",
+        );
+        let filtered = write(
+            "filtered.qmd",
+            "---\nfilters: [own.lua]\n---\n\n```{r}\nplot(1)\n```\n",
+        );
+        let in_project = write(
+            "chapter/main.qmd",
+            "---\nformat: typst\n---\n\n```{r}\nplot(1)\n```\n",
+        );
+        write(
+            "chapter/_quarto.yml",
+            "project:\n  type: default\nexecute:\n  message: false\n  kernel: other\n",
+        );
+        for document in [&inline, &only_inline, &message, &filtered, &in_project] {
+            assert!(
+                code_off::uses_knitr(project.path(), document),
+                "{}",
+                document.display()
+            );
+        }
+        let python = write(
+            "python.qmd",
+            "Text with `r` in a sentence.\n\n```{python}\n1\n```\n",
+        );
+        assert!(!code_off::uses_knitr(project.path(), &python));
     }
 
     struct Layout {
@@ -2949,6 +3219,34 @@ mod tests {
             std::fs::read_to_string(layout.root.join("keep/report.tex")).unwrap(),
             "% fresh\n"
         );
+    }
+
+    #[test]
+    fn a_render_holds_the_files_quarto_writes_beside_the_document_until_it_ends() {
+        let layout = Layout::new(&["report.qmd", "notes.typ"]);
+        let scratch = |name: &str| crate::folder_watch::is_build_scratch(&layout.root.join(name));
+
+        let typst = hold_render(&layout.spec("report.qmd", "typst", false), true).unwrap();
+        for name in [
+            ".quarto",
+            "report.quarto_ipynb",
+            "report_files/figure-typst/plot.svg",
+            "report.typ",
+            "report.pdf",
+        ] {
+            assert!(scratch(name), "{name}");
+        }
+        for name in ["report.qmd", "notes.typ", "report.typst", "report_filesx"] {
+            assert!(!scratch(name), "{name}");
+        }
+        drop(typst);
+        assert!(!scratch("report.typ"));
+
+        let html = hold_render(&layout.spec("report.qmd", "html", true), false).unwrap();
+        assert!(scratch("report.html"));
+        assert!(scratch("report_files/libs/quarto.js"));
+        drop(html);
+        assert!(!scratch("report.html"));
     }
 
     #[test]

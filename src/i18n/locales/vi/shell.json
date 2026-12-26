@@ -94,7 +94,9 @@
     "copyName": "Sao chép tên lệnh",
     "changeShortcut": "Đổi phím tắt",
     "back": "Quay lại",
-    "searchChoices": "Tìm kiếm"
+    "searchChoices": "Tìm kiếm",
+    "insert": "Chèn",
+    "runOnceHint": "Bắt đầu bằng > để chạy lệnh"
   },
   "commands": {
     "addCitation": {
@@ -506,6 +508,10 @@
       "settingsSection": "Mở một mục cài đặt",
       "recentProject": "Mở một dự án gần đây",
       "library": "Đi tới thư viện"
+    },
+    "keymapProfile": {
+      "label": "Đổi hồ sơ bàn phím",
+      "keywords": "bàn phím phím tắt phím hồ sơ"
     }
   },
   "community": {
@@ -687,6 +693,7 @@
     "descriptionTexMissing": "Dự án này giờ biên dịch bằng latexmk, và máy tính này chưa chạy được nó. Oleafly có thể cài TinyTeX cho bạn, hoặc bạn có thể quay lại engine Tectonic tích hợp sẵn.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX qua latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX qua latexmk"
     },
     "findingNotes": {
@@ -746,6 +753,10 @@
       "shell-escape": {
         "title": "Lệnh shell escape",
         "detail": "Mã nguồn dùng \\write18 hoặc một shell escape khác. Hãy chuyển sang LaTeX hệ thống, rồi chỉ cho phép lệnh bên ngoài trên máy tính này nếu bạn tin cậy mọi tệp trong dự án và các công cụ nó cần đã được cài."
+      },
+      "tex-capacity": {
+        "title": "Tài liệu cần nhiều bộ nhớ hơn engine tích hợp sẵn có",
+        "detail": "Engine tích hợp sẵn có một lượng bộ nhớ cố định, và tài liệu này dùng hết lượng đó. LuaLaTeX từ bản phân phối TeX trên máy tính của bạn lấy thêm bộ nhớ khi cần."
       }
     },
     "recommended": "Khuyến nghị",
@@ -759,8 +770,10 @@
     "systemTex": {
       "found": "Đã tìm thấy bản phân phối TeX trên máy này. TeX hệ thống có thể đọc những tệp cục bộ mà tài khoản của bạn truy cập được, nên chỉ dùng với dự án tin cậy. TeX Live vẫn chạy các trợ thủ trong danh sách cho phép của riêng nó, như chuyển đổi EPS.",
       "missing": "Không tìm thấy bản phân phối TeX nào ({{names}}) trên máy này.",
+      "switchLualatex": "Chuyển sang LuaLaTeX và biên dịch lại",
       "switchPdflatex": "Chuyển sang pdfLaTeX và biên dịch lại",
       "title": "Dùng LaTeX hệ thống của tôi (latexmk)",
+      "titleLualatex": "Dùng LuaLaTeX trên LaTeX hệ thống của tôi (latexmk)",
       "titlePdflatex": "Dùng pdfLaTeX trên LaTeX hệ thống của tôi (latexmk)",
       "use": "Dùng LaTeX hệ thống"
     },
@@ -1341,7 +1354,7 @@
       "shortcuts": "Phím tắt",
       "research": "Nghiên cứu",
       "logs": "Nhật ký",
-      "snippets": "Đoạn mã"
+      "snippets": "Tự động hoá"
     },
     "search": {
       "empty": "Không có cài đặt nào khớp",
@@ -1360,7 +1373,7 @@
         "shortcuts": "phím tắt, tổ hợp phím, phím, bàn phím",
         "research": "tác vụ nghiên cứu, hạn mức, thông báo, giữ máy thức, thử nghiệm, lần chạy",
         "logs": "nhật ký, log, logs, lỗi, cảnh báo, sự cố, build, chẩn đoán, khắc phục sự cố, xuất nhật ký, app.log, gỡ lỗi, debug",
-        "snippets": "từ kích hoạt, mẫu, Fast math, mở rộng khi gõ, Tab, danh sách gợi ý, menu slash, phím tắt @, đoạn mã VS Code, nhập, gói, snippets"
+        "snippets": "đoạn mã, thao tác, lệnh người dùng, macro, chương trình, script, chạy, thanh công cụ, phím tắt, xindy, makeglossaries, Texmaker, TeXstudio, trình kích hoạt, từ kích hoạt, mẫu, Fast math, mở rộng khi gõ, Tab, danh sách gợi ý, menu slash, phím tắt @, đoạn mã VS Code, nhập, gói, snippets"
       },
       "label": "Tìm trong cài đặt",
       "results_other": "{{count}} mục khớp"
@@ -2040,5 +2053,19 @@
     "terminal": "Terminal",
     "assistant": "Trợ lý AI",
     "notifications": "Thông báo"
+  },
+  "actions": {
+    "label": "Thao tác",
+    "running": "Thao tác, có một thao tác đang chạy",
+    "showOutput": "Hiện đầu ra thao tác",
+    "runLast": "Chạy lại thao tác gần nhất",
+    "newAction": "Thao tác mới",
+    "importActions": "Nhập thao tác từ trình soạn thảo khác",
+    "manage": "Quản lý thao tác",
+    "searchActions": "Chạy một thao tác",
+    "searchSnippets": "Chèn đoạn mã",
+    "log": "Nhật ký thao tác",
+    "files": "Mở tệp",
+    "stop": "Dừng {{name}}"
   }
 }

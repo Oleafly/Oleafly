@@ -54,6 +54,7 @@ interface AnchoredPopoverProps {
   onCloseAutoFocus?: (event: Event) => void;
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   onInteractOutside?: (event: Event) => void;
+  onFocusOutside?: (event: Event) => void;
   children: ReactNode;
 }
 
@@ -80,6 +81,7 @@ export function AnchoredPopover({
   onCloseAutoFocus,
   onEscapeKeyDown,
   onInteractOutside,
+  onFocusOutside,
   children,
 }: Readonly<AnchoredPopoverProps>) {
   const latest = useRef(anchor);
@@ -139,6 +141,7 @@ export function AnchoredPopover({
           onCloseAutoFocus={onCloseAutoFocus}
           onEscapeKeyDown={onEscapeKeyDown}
           onInteractOutside={onInteractOutside}
+          onFocusOutside={onFocusOutside}
           data-bare={bare ? "" : undefined}
           data-glass={bare ? undefined : ""}
           className={cn(bare ? `${POPOVER_MOTION} rounded-lg` : POPOVER_CONTENT, className)}

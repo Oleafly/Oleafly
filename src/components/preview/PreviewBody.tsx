@@ -176,6 +176,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     fitPreview,
     userZoom,
     layout,
+    shownPages,
     chooseLayout,
     setRotation,
     rotationPending,
@@ -654,6 +655,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           jumpToPage={jumpToPage}
           pdfRef={pdfRef}
           layout={layout}
+          shownPages={shownPages}
           setLayout={chooseLayout}
           outlineOpen={outlineOpen}
           setOutlineOpen={setOutlineOpen}

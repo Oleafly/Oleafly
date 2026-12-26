@@ -5,7 +5,7 @@ import { useIndexStore } from "@/store/project-index";
 import { getEditorView } from "@/components/editor/cm/controller";
 import { applyRename, renamePreview } from "@/lib/index/nav";
 import { ModalShell } from "@/components/ui/modal-shell";
-import { Input } from "@/components/ui/input";
+import { Input, LITERAL_INPUT } from "@/components/ui/input";
 
 export function RenameDialog() {
   const { t } = useTranslation(["common", "shell"]);
@@ -71,6 +71,7 @@ export function RenameDialog() {
         />
       </p>
       <Input
+        {...LITERAL_INPUT}
         data-modal-initial-focus
         aria-label={t(($) => $.shell.renameDialog.newName)}
         value={name}

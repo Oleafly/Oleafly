@@ -94,7 +94,9 @@
     "copyName": "명령 이름 복사",
     "changeShortcut": "키보드 단축키 변경",
     "back": "뒤로",
-    "searchChoices": "검색"
+    "searchChoices": "검색",
+    "insert": "삽입",
+    "runOnceHint": "명령을 실행하려면 >로 시작하세요"
   },
   "commands": {
     "addCitation": {
@@ -506,6 +508,10 @@
       "settingsSection": "설정 항목 열기",
       "recentProject": "최근 프로젝트 열기",
       "library": "라이브러리로 이동"
+    },
+    "keymapProfile": {
+      "label": "키보드 프로필 바꾸기",
+      "keywords": "키보드 단축키 키 프로필"
     }
   },
   "community": {
@@ -687,6 +693,7 @@
     "descriptionTexMissing": "이 프로젝트는 이제 latexmk로 컴파일하는데, 이 컴퓨터에서는 아직 실행할 수 없습니다. Oleafly가 TinyTeX를 대신 설치하거나, 내장 Tectonic 엔진으로 되돌릴 수 있습니다.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "latexmk를 통한 LuaLaTeX",
       "pdflatexViaLatexmk": "latexmk를 통한 pdfLaTeX"
     },
     "findingNotes": {
@@ -746,6 +753,10 @@
       "shell-escape": {
         "title": "Shell escape 명령",
         "detail": "소스가 \\write18이나 다른 shell escape를 사용합니다. 시스템 LaTeX로 바꾼 다음, 프로젝트의 모든 파일을 신뢰하고 필요한 도구가 설치되어 있을 때만 이 컴퓨터에서 외부 명령을 허용하세요."
+      },
+      "tex-capacity": {
+        "title": "문서에 내장 엔진보다 많은 메모리 필요",
+        "detail": "내장 엔진은 메모리 양이 정해져 있는데, 이 문서가 그 메모리를 다 채웁니다. 이 컴퓨터의 TeX 배포판에 있는 LuaLaTeX는 필요한 만큼 메모리를 더 씁니다."
       }
     },
     "recommended": "권장",
@@ -759,8 +770,10 @@
     "systemTex": {
       "found": "이 컴퓨터에서 TeX 배포판을 찾았습니다. 시스템 TeX는 계정이 접근할 수 있는 로컬 파일을 읽을 수 있으므로 신뢰하는 프로젝트에만 쓰세요. EPS 변환처럼 TeX Live가 자체 허용 목록에 둔 보조 도구는 그대로 실행됩니다.",
       "missing": "이 컴퓨터에서 TeX 배포판({{names}})을 찾지 못했습니다.",
+      "switchLualatex": "LuaLaTeX로 바꾸고 다시 컴파일",
       "switchPdflatex": "pdfLaTeX로 바꾸고 다시 컴파일",
       "title": "내 시스템 LaTeX 사용(latexmk)",
+      "titleLualatex": "내 시스템 LaTeX에서 LuaLaTeX 사용(latexmk)",
       "titlePdflatex": "내 시스템 LaTeX에서 pdfLaTeX 사용(latexmk)",
       "use": "시스템 LaTeX 사용"
     },
@@ -1341,7 +1354,7 @@
       "shortcuts": "키보드 단축키",
       "research": "연구",
       "logs": "로그",
-      "snippets": "스니펫"
+      "snippets": "자동화"
     },
     "search": {
       "empty": "일치하는 설정이 없습니다",
@@ -1360,7 +1373,7 @@
         "shortcuts": "키 바인딩, 단축키, 핫키, 키, 키보드",
         "research": "연구 작업 예산 알림 깨어 있음 실험 실행 research tasks",
         "logs": "로그, 오류, 경고, 충돌, 빌드, 진단, 문제 해결, 로그 내보내기, 디버그, log, logs, app.log",
-        "snippets": "트리거, 템플릿, Fast math, 입력하는 대로 확장, Tab, 자동 완성 목록, 슬래시 메뉴, @ 단축키, VS Code 스니펫, 가져오기, 팩"
+        "snippets": "스니펫, 동작, 사용자 명령, 매크로, 프로그램, 스크립트, 실행, 도구 모음, 단축키, xindy, makeglossaries, Texmaker, TeXstudio, 트리거, 템플릿, Fast math, 입력하는 대로 확장, Tab, 자동 완성 목록, 슬래시 메뉴, @ 단축키, VS Code 스니펫, 가져오기, 팩"
       },
       "label": "설정 검색",
       "results_other": "섹션 {{count}}개가 일치합니다"
@@ -2040,5 +2053,19 @@
     "terminal": "터미널",
     "assistant": "AI 어시스턴트",
     "notifications": "알림"
+  },
+  "actions": {
+    "label": "동작",
+    "running": "동작, 하나 실행 중",
+    "showOutput": "동작 출력 보기",
+    "runLast": "마지막 동작 다시 실행",
+    "newAction": "새 동작",
+    "importActions": "다른 편집기에서 동작 가져오기",
+    "manage": "동작 관리",
+    "searchActions": "동작 실행",
+    "searchSnippets": "스니펫 삽입",
+    "log": "동작 로그",
+    "files": "파일 열기",
+    "stop": "{{name}} 중지"
   }
 }

@@ -52,6 +52,63 @@ describe("parseFile: Typst", () => {
     expect(parsed.defs.some((symbol) => symbol.name === "shown")).toBe(true);
   });
 
+  it("counts only labels written after markup as attached, not label values in code", () => {
+    const text = [
+      '#show <safety>: set block(fill: rgb("#fbefe6"), inset: 10pt)',
+      "#show <safety>: set par(justify: false)",
+      "#let marked = query(<marked>)",
+      "#context locate(<intro>).page()",
+      "#ref(<intro>) and #link(<intro>)[the start]",
+      "#{ let found = selector(<found>) }",
+      "#show heading: it => [#it.body <inside>]",
+      "= Introduction <intro>",
+      "#block[Keep clear.] <safety>",
+      '#figure(rect())<tight>',
+      '#figure(rect()) <spaced>',
+    ].join("\n");
+    const parsed = parseFile("main.typ", text);
+    expect(parsed.defs.filter((s) => s.kind === "label").map((s) => [s.name, s.line])).toEqual([
+      ["inside", 7],
+      ["intro", 8],
+      ["safety", 9],
+      ["tight", 10],
+      ["spaced", 11],
+    ]);
+  });
+
+  it("keeps a code block open across lines and after a call that ends its content block", () => {
+    const text = [
+      "#let endnote(body) = {",
+      "  [#metadata(body)<endnote>]",
+      "}",
+      "#let chapter-endnotes() = context {",
+      "  let notes = query(selector(<endnote>).after(here()))",
+      "}",
+      "#context {",
+      "  let items = query(<todo>)",
+      "}",
+      "#let series = (",
+      '  (name: "North Sands", colour: rgb("#1d4e5f")),',
+      ")",
+      "#{",
+      "  table(",
+      '    [#raw("apa") \\ #text(fill: luma(90), [APA])],',
+      "    cite(<murthy2024>),",
+      "  )",
+      "}",
+      "= Notes <notes>",
+      "@notes lists every source.",
+    ].join("\n");
+    const parsed = parseFile("main.typ", text);
+    expect(parsed.defs.filter((s) => s.kind === "label").map((s) => [s.name, s.line])).toEqual([
+      ["endnote", 2],
+      ["notes", 19],
+    ]);
+    expect(parsed.uses.filter((s) => s.kind === "atuse").map((s) => [s.name, s.line])).toEqual([
+      ["notes", 20],
+    ]);
+  });
+
   it("does not treat email domains as references", () => {
     const parsed = parseFile("main.typ", "Email person@example.com or see @source.");
     expect(parsed.uses.map((symbol) => symbol.name)).toEqual(["source"]);

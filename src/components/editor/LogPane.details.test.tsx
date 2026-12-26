@@ -65,36 +65,85 @@ describe("error card locations", () => {
 });
 
 describe("error excerpts", () => {
-  const LOG = [
-    "(./main.tex",
-    "! Undefined control sequence.",
-    "l.12 \\foo",
-    "         {bar}",
-    "",
-    "Afterwards.",
-    "! Missing $ inserted.",
-    "l.20 x^2",
-    "! Emergency stop.",
-    ")",
-  ].join("\n");
+  const MISSING = "Missing character: There is no λ (U+03BB) in font [lmmono8-regular]:.";
+  const UNDEFINED = "Undefined control sequence.";
+  const missingEntry = (line: number) =>
+    [`! ${MISSING}`, "\\leavevmode ->\\unhbox ", "                  \\voidb@x ", `l.${line} \\end{verbatim}`].join("\n");
+  const excerptAt = (line: number, column: number) =>
+    screen
+      .getByText(
+        log.locationFileLineColumn
+          .replace("{{file}}", "main.tex")
+          .replace("{{line}}", String(line))
+          .replace("{{column}}", String(column)),
+      )
+      .closest(".rounded-lg")
+      ?.querySelector("pre")?.textContent;
 
-  it("stops the excerpt at a blank line and folds it away on request", () => {
-    pane({ log: LOG, errors: [error({ message: "Undefined control sequence." })] });
+  it("quotes each card's own log entry when two errors share a message", () => {
+    pane({
+      log: ["(./main.tex", missingEntry(63), "", missingEntry(101), ")"].join("\n"),
+      errors: [63, 101].map((line) =>
+        error({ message: MISSING, file: "main.tex", line, column: 14, log_excerpt: missingEntry(line) }),
+      ),
+    });
+    expect(excerptAt(63, 14)).toContain("l.63");
+    expect(excerptAt(63, 14)).not.toContain("l.101");
+    expect(excerptAt(101, 14)).toContain("l.101");
+    expect(excerptAt(101, 14)).not.toContain("l.63");
+  });
+
+  it("counts one error per log entry and hides the rows its cards already show", async () => {
+    const entries = [
+      [15, 107, "\\qty"],
+      [15, 118, "\\metre"],
+      [15, 124, "\\per"],
+      [15, 128, "\\second"],
+      [17, 19, "\\textti"],
+      [21, 1, "\\staion"],
+      [21, 46, "\\foot"],
+      [37, 1, "\\pdftexbanner"],
+    ] as const;
+    const readPoint = (line: number, command: string) => `l.${line} ...${command}`;
+    pane({
+      errors: entries.map(([line, column, command]) =>
+        error({ message: UNDEFINED, file: "main.tex", line, column, log_excerpt: `! ${UNDEFINED}\n${readPoint(line, command)}` }),
+      ),
+      diagnostics: entries.map(
+        ([line, , command]): LogDiagnostic => ({
+          severity: "error",
+          category: "error",
+          file: "main.tex",
+          line,
+          message: UNDEFINED,
+          errorContext: readPoint(line, command),
+        }),
+      ),
+    });
+    expect(await screen.findByTestId("compile-log-summary")).toHaveTextContent(
+      log.summaryErrors_other.replace("{{count}}", "8"),
+    );
+    expect(screen.getAllByText(UNDEFINED)).toHaveLength(entries.length);
+    for (const [line, column, command] of entries) expect(excerptAt(line, column)).toContain(readPoint(line, command));
+  });
+
+  it("quotes nothing for a card without its own excerpt, even when the log has its message", () => {
+    pane({
+      log: ["(./main.tex", `! ${UNDEFINED}`, "l.12 \\foo", ")"].join("\n"),
+      errors: [error({ message: UNDEFINED })],
+    });
+    const title = screen.getByText(UNDEFINED);
+    expect(title.closest(".rounded-lg")?.querySelector("pre")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Undefined control sequence/u, expanded: true })).toBeNull();
+  });
+
+  it("folds a card's excerpt away on request", () => {
+    pane({ errors: [error({ message: UNDEFINED, log_excerpt: `! ${UNDEFINED}\nl.12 \\foo` })] });
     const toggle = screen.getByRole("button", { name: /Undefined control sequence/u, expanded: true });
-    const excerpt = toggle.closest(".rounded-lg")?.querySelector("pre");
-    expect(excerpt?.textContent).toContain("l.12");
-    expect(excerpt?.textContent).not.toContain("Afterwards");
+    expect(toggle.closest(".rounded-lg")?.querySelector("pre")?.textContent).toContain("l.12 \\foo");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle.closest(".rounded-lg")?.querySelector("pre")).toBeNull();
-  });
-
-  it("stops the excerpt at the next error", () => {
-    pane({ log: LOG, errors: [error({ message: "Missing $ inserted." })] });
-    const toggle = screen.getByRole("button", { name: /Missing \$ inserted/u });
-    const excerpt = toggle.closest(".rounded-lg")?.querySelector("pre");
-    expect(excerpt?.textContent).toContain("l.20 x^2");
-    expect(excerpt?.textContent).not.toContain("Emergency stop");
   });
 
   it("copies the error with its source details and hints", async () => {
@@ -115,6 +164,46 @@ describe("error excerpts", () => {
     const copied = writeText.mock.calls[0][0] as string;
     expect(copied).toContain("Unknown variable");
     expect(copied).toContain(`${log.hint}: Define y first`);
+  });
+});
+
+describe("a message over several lines", () => {
+  const panic = error({
+    file: "main.typ",
+    line: 48,
+    column: 5,
+    message: 'panicked with: reading is not a number, (\n  site: "Ridge Lane",\n  reading: "7,4",\n)',
+    trace: [{ label: "while calling `map`", file: "main.typ", line: 95, column: 15 }],
+  });
+  const at = (line: number, column: number) =>
+    log.locationFileLineColumn.replace("{{file}}", "main.typ").replace("{{line}}", String(line)).replace("{{column}}", String(column));
+
+  it("titles the card with the first line, shows the rest and links each call", () => {
+    const open = pane({ errors: [panic] });
+    expect(screen.getByText("panicked with: reading is not a number, (")).toBeInTheDocument();
+    expect(screen.getByText(/site: "Ridge Lane"/u)).toBeInTheDocument();
+    expect(screen.getByText(at(48, 5))).toBeInTheDocument();
+    expect(screen.getByText("while calling `map`")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: at(95, 15) }));
+    expect(open).toHaveBeenCalledWith("main.typ", 95, 15);
+  });
+
+  it("copies every line of the message and the call", async () => {
+    pane({ errors: [panic] });
+    fireEvent.click(screen.getByRole("button", { name: log.copyError }));
+    await waitFor(() => expect(writeText).toHaveBeenCalled());
+    const copied = writeText.mock.calls[0][0] as string;
+    expect(copied).toContain('reading: "7,4",\n)');
+    expect(copied).toContain(`while calling \`map\` ${at(95, 15)}`);
+  });
+
+  it("folds a long message until the card is opened", () => {
+    const fields = Array.from({ length: 12 }, (_, index) => `  field-${index}: ${index},`);
+    pane({ errors: [error({ message: ["panicked with: (", ...fields, ")"].join("\n") })] });
+    const toggle = screen.getByRole("button", { name: /panicked with: \(/u, expanded: false });
+    expect(screen.queryByText(/field-3/u)).not.toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(screen.getByText(/field-3/u)).toBeInTheDocument();
   });
 });
 
@@ -171,6 +260,27 @@ describe("structured diagnostics", () => {
     expect(screen.getByText("Overfull box")).toBeInTheDocument();
     fireEvent.click(group);
     expect(screen.queryByText("Overfull box")).not.toBeInTheDocument();
+  });
+
+  it("copies a typesetting card like an error card", async () => {
+    pane({
+      diagnostics: [
+        diagnostic({
+          severity: "typesetting",
+          category: "overfull-box",
+          message: "Overfull \\hbox (12.3pt too wide) in paragraph",
+          file: "main.tex",
+          line: 42,
+          errorContext: "[]\\OT1/cmr/m/n/10 A long line",
+        }),
+      ],
+    });
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(log.typesetting, "u") }));
+    fireEvent.click(screen.getByRole("button", { name: log.copyError }));
+    await waitFor(() => expect(writeText).toHaveBeenCalled());
+    expect(writeText.mock.calls[0][0]).toBe(
+      "Overfull \\hbox (12.3pt too wide) in paragraph\nmain.tex:42\n[]\\OT1/cmr/m/n/10 A long line",
+    );
   });
 
   it("hides diagnostics that repeat an error card, after normalising the message", () => {

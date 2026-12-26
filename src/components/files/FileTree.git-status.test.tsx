@@ -26,6 +26,7 @@ import { i18n } from "@/i18n";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import { useFilesStore } from "@/store/files";
 import { useGitStatusStore } from "@/store/git-status";
+import { announceGitChange } from "@/lib/source-control-events";
 import { useSettingsStore } from "@/store/settings";
 import { FileTree } from "./FileTree";
 
@@ -99,45 +100,54 @@ describe("FileTree Git status", () => {
     expect(within(intro).getByText("intro.tex")).not.toHaveClass("text-amber-600");
   });
 
-  it("refreshes Git status after a save makes a clean file changed, and only then", async () => {
+  it("refreshes Git status after every save, so a change a save undid loses its badge", async () => {
     const gitStatusCalls = () =>
       mocks.invoke.mock.calls.filter(([command]) => command === "git_status").length;
-    const save = (path: string) => {
-      act(() =>
-        useFilesStore.setState({ files: { [path]: { content: "edited", dirty: true } } }),
-      );
-      act(() =>
-        useFilesStore.setState({ files: { [path]: { content: "edited", dirty: false } } }),
-      );
-    };
     mocks.invoke.mockImplementation(async (command: string) => {
       if (command === "list_files") return TREE;
       if (command === "project_mutation_generation") return 0;
       if (command === "project_engine") return LATEX_ENGINE;
-      if (command === "git_status") {
-        return [
-          { path: "main.tex", status: "?", staged: false, conflict: false },
-          { path: "chapters/intro.tex", status: "M", staged: false, conflict: false },
-          { path: "refs.bib", status: "M", staged: false, conflict: false },
-        ];
-      }
+      if (command === "git_status") return [];
       return undefined;
+    });
+    useGitStatusStore.setState({
+      projectId: PROJECT,
+      changes: [{ path: "main.tex", status: "M", staged: false, conflict: false }],
     });
     vi.useFakeTimers();
     try {
       render(<FileTree />);
+      expect(within(row(/^main\.tex/)).getByTitle(status.modified)).toHaveTextContent("M");
 
-      save("main.tex");
+      act(() => useFilesStore.setState({ files: { "main.tex": { content: "edited", dirty: true } } }));
+      act(() => useFilesStore.setState({ files: { "main.tex": { content: "edited", dirty: false } } }));
       await act(() => vi.advanceTimersByTimeAsync(1_000));
-      expect(gitStatusCalls()).toBe(0);
 
-      save("refs.bib");
-      await act(() => vi.advanceTimersByTimeAsync(1_000));
       expect(gitStatusCalls()).toBe(1);
-      expect(within(row(/^refs\.bib/)).getByTitle(status.modified)).toHaveTextContent("M");
+      expect(within(row(/^main\.tex/)).queryByTitle(status.modified)).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("refreshes Git status after a rename and after files change behind the editor", async () => {
+    const gitStatusCalls = () =>
+      mocks.invoke.mock.calls.filter(([command]) => command === "git_status").length;
+    mocks.invoke.mockImplementation(async (command: string, args?: { to?: string }) => {
+      if (command === "list_files") return TREE;
+      if (command === "project_mutation_generation") return 0;
+      if (command === "project_engine") return LATEX_ENGINE;
+      if (command === "rename_file") return { status: "renamed", path: args?.to ?? "", generation: 1 };
+      if (command === "git_status") return [];
+      return undefined;
+    });
+    render(<FileTree />);
+
+    await act(() => useFilesStore.getState().renameEntry("refs.bib", "library.bib"));
+    await vi.waitFor(() => expect(gitStatusCalls()).toBe(1));
+
+    act(() => announceGitChange());
+    await vi.waitFor(() => expect(gitStatusCalls()).toBe(2));
   });
 
   it("shows nothing for a clean tree or another project's status", () => {

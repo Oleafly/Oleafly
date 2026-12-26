@@ -57,6 +57,15 @@ function SearchBar({ y, typed = 0 }: Readonly<{ y: number; typed?: number }>) {
   );
 }
 
+function KeyCap({ x, y, size }: Readonly<{ x: number; y: number; size: number }>) {
+  return (
+    <>
+      <rect className={SHAPE} x={x} y={y} width={size} height={size + 4} rx={7} />
+      <rect className={cn("fill-background", LINE)} x={x + 4} y={y + 3} width={size - 8} height={size - 8} rx={5} />
+    </>
+  );
+}
+
 function PlusBadge({ x, y }: Readonly<{ x: number; y: number }>) {
   return (
     <>
@@ -343,6 +352,24 @@ const ART = {
       <Bar x={120} y={72} w={22} />
     </>
   ),
+  actions: (
+    <>
+      <rect className={SHAPE} x={30} y={12} width={78} height={24} rx={8} />
+      <path className={INK_LINE} d="M41 20l4 4l-4 4" />
+      <Bar x={52} y={21.5} w={42} />
+      <path className={OUTLINE} d="M46 36V47" />
+      <rect className={SHAPE} x={30} y={47} width={78} height={24} rx={8} />
+      <circle className={INK} cx={43} cy={59} r={2.5} />
+      <Bar x={52} y={56.5} w={30} />
+      <path className={cn(OUTLINE, DASHED)} d="M46 71V82" />
+      <rect className={cn(OUTLINE, DASHED)} x={30} y={82} width={78} height={20} rx={8} />
+      <path className={INK_LINE} d="M108 24H128a10 10 0 0 1 10 10V38" />
+      <path className={cn(OUTLINE, DASHED)} d="M108 92H128a10 10 0 0 0 10 -10V78" />
+      <circle className={cn(ACCENT, RING)} cx={138} cy={58} r={18} />
+      <path className="fill-primary-foreground" d="M133.5 50.5a1.2 1.2 0 0 1 1.8 -1l10.6 7.4a1.3 1.3 0 0 1 0 2.2l-10.6 7.4a1.2 1.2 0 0 1 -1.8 -1Z" />
+      <Sparkle x={170} y={30} s={6} className={INK} />
+    </>
+  ),
   skills: (
     <>
       <rect className={SHAPE} x={62} y={22} width={56} height={70} rx={8} transform="rotate(-12 90 57)" />
@@ -483,6 +510,19 @@ const ART = {
         </g>
       ))}
       <Floor rx={56} />
+    </>
+  ),
+  shortcuts: (
+    <>
+      <KeyCap x={19} y={30} size={42} />
+      <path className={INK_LINE} d="M40 39l8 8.5h-4.5v6h-7v-6h-4.5z" />
+      <path className={INK_LINE} d="M67 53h6M70 50v6" />
+      <KeyCap x={79} y={30} size={42} />
+      <rect className={INK} x={92} y={46} width={16} height={5} rx={2.5} />
+      <path className={INK_LINE} d="M127 53h6M130 50v6" />
+      <rect className={cn(OUTLINE, DASHED)} x={139} y={30} width={42} height={46} rx={7} />
+      <rect className={ACCENT} x={159} y={43} width={2} height={18} rx={1} />
+      <Floor rx={62} />
     </>
   ),
   chats: (

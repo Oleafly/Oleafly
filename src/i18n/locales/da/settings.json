@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Filen blev ændret, mens du redigerede den. Genindlæs for at se de nye regler, eller gem for at erstatte dem med dine.",
         "description": "Filen ligger i ~/.oleafly/approvals.toml og gælder for alle projekter på denne enhed. Deny-regler blokerer et værktøj i alle godkendelsestilstande. Allow-regler virker kun i tilstanden Egne regler.",
         "discard": "Kasser ændringerne",
         "emptyFile": "Filen er tom indtil videre.",
@@ -837,6 +838,10 @@
         "description": "Skaler teksten i menuer, paneler og knapper.",
         "label": "Appens skriftstørrelse"
       },
+      "scrollbars": {
+        "description": "Hold rullepanelerne synlige i stedet for kun at vise dem, mens du ruller eller peger på dem.",
+        "label": "Vis altid rullepaneler"
+      },
       "zoom": {
         "description": "Gør alt i Oleafly større eller mindre, også editoren og PDF'en.",
         "label": "Zoom",
@@ -1233,6 +1238,10 @@
       "review": {
         "label": "PDF-gennemgang",
         "description": "Kommentér den kompilerede PDF: markér tekst, eller træk en boks omkring en ligning eller figur, og skriv en kommentar. Send dine kommentarer til assistenten sammen med de kildelinjer, de peger på. Kommentarerne bliver på denne computer. Du kan også acceptere eller tilbageføre hver ændring, assistenten foretager."
+      },
+      "bookSpreads": {
+        "label": "Bogopslag i visningen med to sider",
+        "description": "Side 1 står alene til højre, derefter side 2 og 3, 4 og 5, som i en trykt bog. Slå det fra for at vise side 1 og 2 sammen."
       },
       "sync": {
         "title": "PDF i projektmappen",
@@ -1883,7 +1892,9 @@
       "detail": "En kompakt TeX Live, der ikke kræver administratorrettigheder. Selve hentningen fylder omkring 250 MB. Tidsskriftsskabeloner kan tilføje pakker senere, op til omkring 1 GB i alt. Installerer du på forhånd, er system-LaTeX klar, når du udtrykkeligt vælger den.",
       "download": "Hent TinyTeX (~250 MB)",
       "resume": "Fortsæt hentningen ({{size}} MB hentet)",
-      "update": "Opdater"
+      "update": "Opdater",
+      "removeTitle": "Fjern TinyTeX",
+      "removeDescription": "Vil du fjerne den TinyTeX, Oleafly har hentet, og alle de pakker, der er føjet til den? Du kan hente den igen senere."
     },
     "typst": {
       "detail": "Følger med Oleafly, så der er intet at sætte op. Den skal kun bruge en netværksforbindelse første gang et dokument importerer en @preview-pakke.",
@@ -2882,6 +2893,26 @@
       "startDictation": {
         "label": "Start diktering",
         "description": "Start diktering i assistentens beskedfelt, og åbn assistenten, hvis den er lukket. Når Hold for at optage er slået til, skal du holde tasterne nede, mens du taler."
+      },
+      "compileOnly": {
+        "label": "Kompiler uden at vise PDF'en",
+        "description": "Kompiler det aktuelle projekt, og lad vinduet være, som det er."
+      },
+      "nextTab": {
+        "label": "Næste fane",
+        "description": "Skift til den næste åbne fil."
+      },
+      "previousTab": {
+        "label": "Forrige fane",
+        "description": "Skift til den forrige åbne fil."
+      },
+      "openActions": {
+        "label": "Menuen Handlinger",
+        "description": "Åbn listen over handlinger og kodestumper. Skriv for at søge i den."
+      },
+      "runLastAction": {
+        "label": "Kør den sidste handling igen",
+        "description": "Kør det, du sidst kørte, med de samme indstillinger."
       }
     },
     "application": {
@@ -2991,7 +3022,8 @@
         "wordPartLeft": "Gå til forrige orddel",
         "wordPartRight": "Gå til næste orddel",
         "toggleWordWrap": "Slå linjeombrydning til eller fra",
-        "saveFile": "Gem filen"
+        "saveFile": "Gem filen",
+        "closeTab": "Luk fanen"
       },
       "managed": "Styres af editoren"
     },
@@ -3008,7 +3040,6 @@
     },
     "intro": "Tilpas appens genveje, og se editorens egne tastekombinationer.",
     "reserved": {
-      "closeWindow": "Luk vinduet",
       "copy": "Kopier",
       "cut": "Klip",
       "hide": "Skjul appen",
@@ -3043,6 +3074,20 @@
         "titleCase": "Stort begyndelsesbogstav",
         "toggleComment": "Slå kommentar til eller fra",
         "uppercase": "Store bogstaver",
+        "commentLine": "Udkommenter linjer",
+        "uncommentLine": "Fjern kommentar fra linjer",
+        "deleteToLineEnd": "Slet til slutningen af linjen",
+        "emphasis": "Fremhævelse",
+        "slanted": "Skrå",
+        "typewriter": "Skrivemaskine",
+        "smallCaps": "Kapitæler",
+        "sansSerif": "Grotesk",
+        "displayFraction": "Brøk i displaystil",
+        "squareRoot": "Kvadratrod",
+        "leftDelimiter": "Venstre afgrænser",
+        "rightDelimiter": "Højre afgrænser",
+        "listItem": "Listepunkt",
+        "lineBreak": "Linjeskift",
         "moveSectionUp": "Flyt afsnittet op",
         "moveSectionDown": "Flyt afsnittet ned",
         "promoteSection": "Hæv afsnittets niveau",
@@ -3057,7 +3102,12 @@
         "previousBookmark": "Forrige bogmærke"
       },
       "unbound": "Ikke angivet",
-      "cleared": "{{action}}: nu uden genvej"
+      "cleared": "{{action}}: nu uden genvej",
+      "groups": {
+        "editing": "Redigering",
+        "text": "Tekststil",
+        "structure": "Struktur"
+      }
     },
     "quickCapture": {
       "label": "Hurtig notering fra alle apps",
@@ -3081,6 +3131,67 @@
       "undo": "Fortryd i terminalen",
       "move": "Flyt markøren i terminalen",
       "delete": "Slet tekst i terminalen"
+    },
+    "conflicts": {
+      "useHere": "Brug den her",
+      "keep": "Behold {{action}}",
+      "shared": "{{shortcut}} er sat til {{actions}}, men kun én handling kan bruge den."
+    },
+    "profiles": {
+      "label": "Profil",
+      "descriptions": {
+        "oleafly": "Oleaflys egne taster. De følger VS Code, hvor begge gør det samme.",
+        "texstudio": "TeXstudios taster til alle handlinger, som begge editorer har.",
+        "texmaker": "Texmakers taster til alle handlinger, som begge editorer har.",
+        "custom": "Din egen profil, baseret på {{base}}."
+      },
+      "heading": "Profiler",
+      "saved": "Gemte profiler",
+      "edited": "Ændret",
+      "saveAs": "Gem som ny profil",
+      "rename": "Omdøb",
+      "undoChanges": "Fortryd mine ændringer",
+      "import": "Importer",
+      "importFile": "Fra en fil",
+      "importVscode": "Fra VS Code",
+      "export": "Eksporter",
+      "delete": "Slet",
+      "saveTitle": "Gem som ny profil",
+      "renameTitle": "Omdøb profil",
+      "name": "Profilnavn",
+      "nameTaken": "Der findes allerede en profil med navnet {{name}}.",
+      "limit_one": "Du kan beholde {{count}} profil. Slet en først.",
+      "limit_other": "Du kan beholde {{count}} profiler. Slet en først.",
+      "using": "Profilen {{name}} er nu i brug",
+      "undoConfirm": "Sæt alle genveje tilbage til dem fra {{name}}?",
+      "deleteConfirm": "Slet {{name}}? Tasterne går tabt, og du går tilbage til {{base}}.",
+      "fileKind": "Tastaturprofil",
+      "imported": "{{name}} er nu i brug.",
+      "importedSome_one": "{{name}} er nu i brug. {{count}} genvej blev udeladt.",
+      "importedSome_other": "{{name}} er nu i brug. {{count}} genveje blev udeladt.",
+      "exported": "{{file}} er gemt.",
+      "exportFailed": "Profilen kunne ikke gemmes.",
+      "unreadable": "{{file}} er hverken en tastaturprofil eller en genvejsfil fra VS Code.",
+      "readFailed": "Filen kunne ikke læses."
+    },
+    "vscode": {
+      "title": "Importer fra VS Code",
+      "description": "Gør de genveje, du har valgt i VS Code, til en profil for sig. Dine andre profiler forbliver, som de er.",
+      "source": "Importer fra",
+      "nothing": "Ingen af disse genveje er til noget, Oleafly gør.",
+      "skipped_one": "{{count}} genvej kan ikke importeres",
+      "skipped_other": "{{count}} genveje kan ikke importeres",
+      "reasons": {
+        "unknownCommand": "Oleafly har ikke denne handling",
+        "keySequence": "Kræver to tastetryk efter hinanden",
+        "unusableKey": "Denne tast kan ikke bruges"
+      },
+      "untouchedTitle": "Ingen ændrede genveje i {{name}}",
+      "untouched": "Oleaflys egen profil følger allerede VS Codes taster, så der er intet at overføre. Du kan også vælge en keybindings.json-fil.",
+      "missingTitle": "VS Code er ikke på denne computer",
+      "missing": "Du kan i stedet vælge en keybindings.json-fil fra en anden computer.",
+      "chooseFile": "Vælg en fil",
+      "submit": "Importer"
     }
   },
   "systemIntegration": {

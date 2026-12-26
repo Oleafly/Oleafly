@@ -106,7 +106,7 @@ function TreeSplit({ list, tree }: Readonly<{ list: ReactNode; tree: ReactNode }
         disableDoubleClick
         aria-label={t(($) => $.annotations.diff.resizeTree)}
         onKeyDownCapture={onSeparatorKeyDown}
-        className="relative w-1 shrink-0 cursor-col-resize select-none border-l border-border/60 bg-background transition-colors hover:border-border focus-visible:bg-focus data-[separator=active]:border-primary/60"
+        className="resize-reach-col relative w-3 shrink-0 cursor-col-resize select-none border-l border-border/60 bg-background transition-colors hover:border-border focus-visible:bg-focus data-[separator=active]:border-primary/60"
       />
       <Panel id={TREE_PANEL} defaultSize={percent(30)} {...panelLimitProps(LIMITS[TREE_PANEL])} style={PANEL_STYLE} className="min-w-0">
         {tree}

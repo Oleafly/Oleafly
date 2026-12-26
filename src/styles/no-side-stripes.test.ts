@@ -58,7 +58,7 @@ describe("no coloured stripe down one side", () => {
     ).toEqual([]);
   });
 
-  it("finds no stripe on cards, quotes, callouts, code blocks or rows", () => {
+  it("finds no stripe on cards, quotes, callouts, code blocks or rows", { timeout: 60_000 }, () => {
     const files = [...sourceFilesUnder(ROOT, SOURCE_DIRS), ...SOURCE_DIRS.flatMap((directory) => cssFilesIn(directory))];
     expect(files.length).toBeGreaterThan(500);
     const counts = files

@@ -95,7 +95,9 @@
     "copyName": "Komut adını kopyala",
     "changeShortcut": "Klavye kısayolunu değiştir",
     "back": "Geri",
-    "searchChoices": "Ara"
+    "searchChoices": "Ara",
+    "insert": "Ekle",
+    "runOnceHint": "Komut çalıştırmak için > ile başlayın"
   },
   "commands": {
     "addCitation": {
@@ -507,6 +509,10 @@
       "settingsSection": "Bir ayar bölümünü aç",
       "recentProject": "Son projelerden birini aç",
       "library": "Kitaplığa git"
+    },
+    "keymapProfile": {
+      "label": "Klavye profilini değiştir",
+      "keywords": "klavye kısayollar tuşlar profil"
     }
   },
   "community": {
@@ -688,6 +694,7 @@
     "descriptionTexMissing": "Bu proje artık latexmk ile derleniyor ve bu bilgisayar onu henüz çalıştıramıyor. Oleafly sizin için TinyTeX'i kurabilir ya da yerleşik Tectonic motoruna geri dönebilirsiniz.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "latexmk üzerinden LuaLaTeX",
       "pdflatexViaLatexmk": "latexmk üzerinden pdfLaTeX"
     },
     "findingNotes": {
@@ -747,6 +754,10 @@
       "shell-escape": {
         "title": "Shell escape komutları",
         "detail": "Kaynak \\write18 veya başka bir shell escape kullanıyor. Sistem LaTeX'ine geçin, ardından dış komutlara bu bilgisayarda yalnızca her proje dosyasına ve gereken araçların kurulu olmasına güveniyorsanız izin verin."
+      },
+      "tex-capacity": {
+        "title": "Belge, yerleşik motorda olandan daha fazla bellek gerektiriyor",
+        "detail": "Yerleşik motorun sabit bir bellek miktarı vardır ve bu belge onu dolduruyor. Bilgisayarınızdaki bir TeX dağıtımından gelen LuaLaTeX, gerektikçe daha fazla bellek kullanır."
       }
     },
     "recommended": "Önerilen",
@@ -760,8 +771,10 @@
     "systemTex": {
       "found": "Bu makinede bir TeX dağıtımı bulundu. Sistem TeX'i, hesabınızın erişebildiği yerel dosyaları okuyabilir, bu yüzden onu yalnızca güvendiğiniz projelerde kullanın. TeX Live, EPS dönüştürme gibi kendi izin listesindeki yardımcıları yine de çalıştırır.",
       "missing": "Bu makinede bir TeX dağıtımı ({{names}}) bulunamadı.",
+      "switchLualatex": "LuaLaTeX'e geç ve yeniden derle",
       "switchPdflatex": "pdfLaTeX'e geç ve yeniden derle",
       "title": "Sistemimdeki LaTeX'i kullan (latexmk)",
+      "titleLualatex": "Sistemimdeki LaTeX üzerinde LuaLaTeX kullan (latexmk)",
       "titlePdflatex": "Sistemimdeki LaTeX üzerinde pdfLaTeX kullan (latexmk)",
       "use": "Sistem LaTeX'ini kullan"
     },
@@ -1361,7 +1374,7 @@
       "shortcuts": "Klavye Kısayolları",
       "research": "Araştırma",
       "logs": "Günlükler",
-      "snippets": "Parçacıklar"
+      "snippets": "Otomasyon"
     },
     "search": {
       "empty": "Eşleşen ayar yok",
@@ -1380,7 +1393,7 @@
         "shortcuts": "tuş atamaları, kısayol tuşları, kısayollar, tuşlar, klavye",
         "research": "araştırma görevler bütçe bildirimler uyanık tut deneyler çalıştırmalar research tasks",
         "logs": "günlük, günlükler, hatalar, uyarılar, çökmeler, derlemeler, tanılama, sorun giderme, günlükleri dışa aktar, app.log, hata ayıklama, log, logs",
-        "snippets": "tetikleyiciler, şablonlar, Fast math, yazarken genişlet, Tab, tamamlama listesi, eğik çizgi menüsü, @ kısayolları, VS Code parçacıkları, içe aktar, paketler, snippets"
+        "snippets": "parçacıklar, işlemler, kullanıcı komutları, makrolar, programlar, betikler, çalıştır, araç çubuğu, kısayol, xindy, makeglossaries, Texmaker, TeXstudio, tetikleyiciler, şablonlar, Fast math, yazarken genişlet, Tab, tamamlama listesi, eğik çizgi menüsü, @ kısayolları, VS Code parçacıkları, içe aktar, paketler, snippets"
       },
       "label": "Ayarlarda ara",
       "results_one": "{{count}} bölüm eşleşiyor",
@@ -2082,5 +2095,19 @@
     "terminal": "Terminal",
     "assistant": "Yapay zeka asistanı",
     "notifications": "Bildirimler"
+  },
+  "actions": {
+    "label": "İşlemler",
+    "running": "İşlemler, biri çalışıyor",
+    "showOutput": "İşlem çıktısını göster",
+    "runLast": "Son işlemi yeniden çalıştır",
+    "newAction": "Yeni işlem",
+    "importActions": "Başka bir düzenleyiciden işlem içe aktar",
+    "manage": "İşlemleri yönet",
+    "searchActions": "İşlem çalıştır",
+    "searchSnippets": "Parçacık ekle",
+    "log": "İşlem günlüğü",
+    "files": "Dosya aç",
+    "stop": "{{name}} işlemini durdur"
   }
 }

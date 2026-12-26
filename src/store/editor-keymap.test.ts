@@ -5,7 +5,7 @@ import {
   EDITOR_KEY_DEFAULTS,
   EDITOR_KEY_DEFINITIONS,
   editorKeyFromEvent,
-  editorKeysDifferFromDefaults,
+  editorKeysDifferFromOriginals,
   isValidEditorKey,
   mergeEditorKeys,
   normalizeEditorKey,
@@ -211,7 +211,7 @@ describe("useEditorKeymapStore", () => {
 
   it("tells when any key differs from its default", () => {
     useEditorKeymapStore.getState().resetAll();
-    const differs = () => editorKeysDifferFromDefaults(useEditorKeymapStore.getState().keys);
+    const differs = () => editorKeysDifferFromOriginals(useEditorKeymapStore.getState().keys);
     expect(differs()).toBe(false);
 
     useEditorKeymapStore.getState().setKey("deleteLine", "");

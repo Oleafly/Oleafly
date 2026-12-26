@@ -127,7 +127,8 @@
       "toggleTheme": "Alternar el tema del lienzo",
       "hideMinimap": "Ocultar el minimapa",
       "showMinimap": "Mostrar el minimapa",
-      "toggleMinimap": "Alternar el minimapa"
+      "toggleMinimap": "Alternar el minimapa",
+      "example": "Empezar con el ejemplo"
     },
     "palette": {
       "rectangle": "Rectángulo",

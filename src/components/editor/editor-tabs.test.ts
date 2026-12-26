@@ -4,7 +4,7 @@ import { useFilesStore } from "@/store/files";
 import { useLinkedTabsStore } from "@/store/linked-tabs";
 import { useNoteTabsStore } from "@/store/note-tabs";
 import { useSettingsStore } from "@/store/settings";
-import { closeEditorTabsAround, focusEditorTabKey, frontTabKey, tabsToClose } from "./editor-tab-actions";
+import { closeEditorTabsAround, focusEditorTabKey, frontTabKey, stepEditorTab, tabsToClose } from "./editor-tab-actions";
 import {
   closeAllEditorTabs,
   closeEditorTab,
@@ -43,6 +43,19 @@ function stripKeys(): string[] {
 }
 
 beforeEach(seedStrip);
+
+describe("diff tabs across projects", () => {
+  it("opens another project without the diff tabs of the one before", () => {
+    useFilesStore.setState({ projectId: "project-a", openTabs: ["main.tex"], tabOrder: { "main.tex": 1 }, activePath: "main.tex" });
+    useDiffStore.getState().openDiff("main.tex", "working");
+    expect(currentEditorTabs().map(editorTabKey)).toContain("d:working:main.tex");
+
+    useFilesStore.setState({ projectId: "project-b", openTabs: ["main.typ"], tabOrder: { "main.typ": 2 }, activePath: "main.typ" });
+
+    expect(currentEditorTabs().map(editorTabKey)).toEqual(["f:main.typ"]);
+    expect(useDiffStore.getState().activeKey).toBeNull();
+  });
+});
 
 describe("editor tab strip order", () => {
   it("interleaves files and diffs by open order, with unstamped files first", () => {
@@ -258,5 +271,27 @@ describe("linked folder tabs", () => {
     useFilesStore.setState({ projectId: null });
     openLinkedFile("r1", "x.md");
     expect(useLinkedTabsStore.getState().tabs).toHaveLength(1);
+  });
+});
+
+describe("stepping through the tabs", () => {
+  it("goes on to the next tab of any kind, and round at the ends", () => {
+    const seen = Array.from({ length: 5 }, () => {
+      stepEditorTab(1);
+      return frontTabKey();
+    });
+    expect(seen).toEqual(["d:working:a.tex", "f:b.tex", "d:staged:refs.bib", "f:c.tex", "f:a.tex"]);
+    stepEditorTab(-1);
+    expect(frontTabKey()).toBe("f:c.tex");
+  });
+
+  it("stays put with a single tab, or none", () => {
+    useDiffStore.setState({ diffs: [], activeKey: null });
+    useFilesStore.setState({ openTabs: ["a.tex"] });
+    stepEditorTab(1);
+    expect(frontTabKey()).toBe("f:a.tex");
+    useFilesStore.setState({ openTabs: [], activePath: null });
+    stepEditorTab(1);
+    expect(frontTabKey()).toBeNull();
   });
 });

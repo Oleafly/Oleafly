@@ -764,8 +764,7 @@ function mathNewlineStep(
 ): number {
   let scan = cursor + 1;
   while (inlineWhitespace(text[scan])) scan += 1;
-  const inline = stack[0]?.token === "$" || stack[0]?.token === INLINE_MATH_TOKEN;
-  if (text[scan] === "\n" || (scan >= text.length && inline)) stack.length = 0;
+  if (text[scan] === "\n") stack.length = 0;
   return cursor + 1;
 }
 

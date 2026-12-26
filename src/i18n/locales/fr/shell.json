@@ -96,7 +96,9 @@
     "copyName": "Copier le nom de la commande",
     "changeShortcut": "Modifier le raccourci clavier",
     "back": "Retour",
-    "searchChoices": "Rechercher"
+    "searchChoices": "Rechercher",
+    "insert": "Insérer",
+    "runOnceHint": "Commencez par > pour exécuter une commande"
   },
   "commands": {
     "addCitation": {
@@ -508,6 +510,10 @@
       "settingsSection": "Ouvrir une section des paramètres",
       "recentProject": "Ouvrir un projet récent",
       "library": "Aller à la bibliothèque"
+    },
+    "keymapProfile": {
+      "label": "Changer de profil de clavier",
+      "keywords": "clavier raccourcis touches profil"
     }
   },
   "community": {
@@ -689,6 +695,7 @@
     "descriptionTexMissing": "Ce projet compile désormais avec latexmk, et cet ordinateur ne peut pas encore l'exécuter. Oleafly peut installer TinyTeX pour vous, ou vous pouvez revenir au moteur Tectonic intégré.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX via latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX via latexmk"
     },
     "findingNotes": {
@@ -748,6 +755,10 @@
       "shell-escape": {
         "title": "Commandes shell escape",
         "detail": "Le source utilise \\write18 ou un autre shell escape. Passez au LaTeX du système, puis autorisez les commandes externes sur cet ordinateur uniquement si vous faites confiance à chaque fichier du projet et que les outils nécessaires sont installés."
+      },
+      "tex-capacity": {
+        "title": "Le document demande plus de mémoire que n'en a le moteur intégré",
+        "detail": "Le moteur intégré dispose d'une quantité fixe de mémoire, et ce document la remplit. LuaLaTeX, fourni par une distribution TeX sur votre ordinateur, prend plus de mémoire à mesure qu'il en a besoin."
       }
     },
     "recommended": "Recommandé",
@@ -761,8 +772,10 @@
     "systemTex": {
       "found": "Une distribution TeX a été trouvée sur cette machine. Le TeX du système peut lire les fichiers locaux accessibles à votre compte : réservez-le aux projets de confiance. TeX Live exécute toujours les utilitaires de sa propre liste d'autorisation, comme la conversion EPS.",
       "missing": "Aucune distribution TeX ({{names}}) n'a été trouvée sur cette machine.",
+      "switchLualatex": "Passer à LuaLaTeX et recompiler",
       "switchPdflatex": "Passer à pdfLaTeX et recompiler",
       "title": "Utiliser le LaTeX de mon système (latexmk)",
+      "titleLualatex": "Utiliser LuaLaTeX avec le LaTeX de mon système (latexmk)",
       "titlePdflatex": "Utiliser pdfLaTeX avec le LaTeX de mon système (latexmk)",
       "use": "Utiliser le LaTeX du système"
     },
@@ -1381,7 +1394,7 @@
       "shortcuts": "Raccourcis clavier",
       "research": "Recherche",
       "logs": "Journaux",
-      "snippets": "Extraits de code"
+      "snippets": "Automatisation"
     },
     "search": {
       "empty": "Aucun paramètre ne correspond",
@@ -1400,7 +1413,7 @@
         "shortcuts": "raccourcis clavier, raccourcis, touches, clavier",
         "research": "recherche tâches budget notifications veille expériences exécutions research tasks",
         "logs": "journal, journaux, logs, erreurs, avertissements, plantages, compilations, diagnostic, dépannage, exporter les journaux, app.log, débogage",
-        "snippets": "déclencheurs, modèles, Fast math, développer à la frappe, Tab, liste de complétion, menu slash, raccourcis @, extraits VS Code, snippets, importer, packs"
+        "snippets": "extraits, actions, commandes utilisateur, macros, programmes, scripts, exécuter, barre d'outils, raccourci, xindy, makeglossaries, Texmaker, TeXstudio, déclencheurs, modèles, Fast math, développer à la frappe, Tab, liste de complétion, menu slash, raccourcis @, extraits VS Code, snippets, importer, packs"
       },
       "label": "Rechercher dans les paramètres",
       "results_one": "{{count}} section correspond",
@@ -2124,5 +2137,19 @@
     "terminal": "Terminal",
     "assistant": "Assistant IA",
     "notifications": "Notifications"
+  },
+  "actions": {
+    "label": "Actions",
+    "running": "Actions, une en cours",
+    "showOutput": "Afficher la sortie des actions",
+    "runLast": "Relancer la dernière action",
+    "newAction": "Nouvelle action",
+    "importActions": "Importer des actions d'un autre éditeur",
+    "manage": "Gérer les actions",
+    "searchActions": "Exécuter une action",
+    "searchSnippets": "Insérer un extrait",
+    "log": "Journal des actions",
+    "files": "Ouvrir un fichier",
+    "stop": "Arrêter {{name}}"
   }
 }

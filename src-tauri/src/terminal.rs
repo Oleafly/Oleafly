@@ -4,7 +4,7 @@ pub(crate) mod external;
 mod flow;
 mod history;
 mod jobs;
-mod shell;
+pub(crate) mod shell;
 
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::io::{Read, Write};
@@ -989,7 +989,8 @@ async fn open_project_terminal(
 ) -> Result<TerminalOpened, String> {
     let root = crate::paths::project_dir(&project_id)?;
     let options = options.unwrap_or_default();
-    let cwd = env::terminal_cwd(&root, options.cwd.as_deref())?;
+    let build = crate::paths::existing_build_dir(&project_id).ok().flatten();
+    let cwd = env::terminal_cwd(&root, build.as_deref(), options.cwd.as_deref())?;
     let host_root = crate::program_locator::child_path(&root)
         .to_str()
         .map(str::to_owned);

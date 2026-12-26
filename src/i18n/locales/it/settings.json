@@ -240,6 +240,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Il file è cambiato mentre lo modificavi. Ricaricalo per vedere le nuove regole oppure salva per sostituirle con le tue.",
         "description": "Il file si trova in ~/.oleafly/approvals.toml e vale per ogni progetto su questo dispositivo. Le regole deny bloccano uno strumento in ogni modalità di approvazione. Le regole allow hanno effetto solo nella modalità Personalizzata.",
         "discard": "Scarta le modifiche",
         "emptyFile": "Per ora il file è vuoto.",
@@ -845,6 +846,10 @@
         "description": "Ridimensiona il testo di menu, pannelli e pulsanti.",
         "label": "Dimensione del font dell'app"
       },
+      "scrollbars": {
+        "description": "Mantieni visibili le barre di scorrimento invece di mostrarle solo mentre scorri o quando ci passi sopra con il puntatore.",
+        "label": "Mostra sempre le barre di scorrimento"
+      },
       "zoom": {
         "description": "Ingrandisce o riduce tutto in Oleafly, editor e PDF compresi.",
         "label": "Zoom",
@@ -1243,6 +1248,10 @@
       "review": {
         "label": "Revisione del PDF",
         "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Puoi anche accettare o ripristinare ogni modifica fatta dall'assistente."
+      },
+      "bookSpreads": {
+        "label": "Doppie pagine da libro nella vista a due pagine",
+        "description": "Mostra la pagina 1 da sola a destra, poi le pagine 2 e 3, 4 e 5, come in un libro stampato. Disattivala per affiancare le pagine 1 e 2."
       },
       "sync": {
         "title": "PDF nella cartella del progetto",
@@ -1896,7 +1905,9 @@
       "detail": "Un TeX Live compatto che non richiede permessi di amministratore. Il download di base è di circa 250 MB. I modelli delle riviste possono aggiungere pacchetti in seguito, fino a circa 1 GB in totale. Installarlo in anticipo rende disponibile il LaTeX di sistema quando lo scegli esplicitamente.",
       "download": "Scarica TinyTeX (~250 MB)",
       "resume": "Riprendi il download ({{size}} MB completati)",
-      "update": "Aggiorna"
+      "update": "Aggiorna",
+      "removeTitle": "Rimuovi TinyTeX",
+      "removeDescription": "Vuoi rimuovere il TinyTeX scaricato da Oleafly e tutti i pacchetti aggiunti? Puoi scaricarlo di nuovo in seguito."
     },
     "typst": {
       "detail": "Incluso in Oleafly, quindi non c'è nulla da configurare. Serve una connessione di rete solo la prima volta che un documento importa un pacchetto @preview.",
@@ -2906,6 +2917,26 @@
       "startDictation": {
         "label": "Avvia la dettatura",
         "description": "Avvia la dettatura nella casella dei messaggi dell'assistente e apre l'assistente se è chiuso. Con Tieni premuto per registrare attivo, tieni premuti i tasti mentre parli."
+      },
+      "compileOnly": {
+        "label": "Compila senza mostrare il PDF",
+        "description": "Compila il progetto attuale e lascia la finestra com'è."
+      },
+      "nextTab": {
+        "label": "Scheda successiva",
+        "description": "Passa al file aperto successivo."
+      },
+      "previousTab": {
+        "label": "Scheda precedente",
+        "description": "Passa al file aperto precedente."
+      },
+      "openActions": {
+        "label": "Menu delle azioni",
+        "description": "Apri l'elenco di azioni e frammenti. Scrivi per cercarvi."
+      },
+      "runLastAction": {
+        "label": "Ripeti l'ultima azione",
+        "description": "Esegui l'ultima cosa eseguita, con le stesse impostazioni."
       }
     },
     "application": {
@@ -3015,7 +3046,8 @@
         "wordPartLeft": "Vai alla parte precedente della parola",
         "wordPartRight": "Vai alla parte successiva della parola",
         "toggleWordWrap": "Attiva o disattiva l'a capo automatico",
-        "saveFile": "Salva il file"
+        "saveFile": "Salva il file",
+        "closeTab": "Chiudi la scheda"
       },
       "managed": "Gestita dall'editor"
     },
@@ -3032,7 +3064,6 @@
     },
     "intro": "Personalizza le scorciatoie dell'applicazione e consulta le combinazioni di tasti native dell'editor.",
     "reserved": {
-      "closeWindow": "Chiudi la finestra",
       "copy": "Copia",
       "cut": "Taglia",
       "hide": "Nascondi l'app",
@@ -3067,6 +3098,20 @@
         "titleCase": "Iniziali maiuscole",
         "toggleComment": "Commenta o scommenta",
         "uppercase": "Maiuscolo",
+        "commentLine": "Commenta le righe",
+        "uncommentLine": "Togli il commento dalle righe",
+        "deleteToLineEnd": "Elimina fino alla fine della riga",
+        "emphasis": "Enfasi",
+        "slanted": "Inclinato",
+        "typewriter": "Macchina da scrivere",
+        "smallCaps": "Maiuscoletto",
+        "sansSerif": "Senza grazie",
+        "displayFraction": "Frazione in stile display",
+        "squareRoot": "Radice quadrata",
+        "leftDelimiter": "Delimitatore sinistro",
+        "rightDelimiter": "Delimitatore destro",
+        "listItem": "Voce di elenco",
+        "lineBreak": "Interruzione di riga",
         "moveSectionUp": "Sposta la sezione in alto",
         "moveSectionDown": "Sposta la sezione in basso",
         "promoteSection": "Alza il livello della sezione",
@@ -3081,7 +3126,12 @@
         "previousBookmark": "Segnalibro precedente"
       },
       "unbound": "Non impostata",
-      "cleared": "{{action}}: ora senza scorciatoia"
+      "cleared": "{{action}}: ora senza scorciatoia",
+      "groups": {
+        "editing": "Modifica",
+        "text": "Stile del testo",
+        "structure": "Struttura"
+      }
     },
     "quickCapture": {
       "label": "Cattura rapida da qualsiasi app",
@@ -3105,6 +3155,70 @@
       "undo": "Annulla nel terminale",
       "move": "Sposta il cursore nel terminale",
       "delete": "Elimina testo nel terminale"
+    },
+    "conflicts": {
+      "useHere": "Usa qui",
+      "keep": "Mantieni {{action}}",
+      "shared": "{{shortcut}} è assegnata a {{actions}}, ma può usarla una sola azione."
+    },
+    "profiles": {
+      "label": "Profilo",
+      "descriptions": {
+        "oleafly": "Le scorciatoie proprie di Oleafly. Seguono VS Code ovunque entrambi facciano la stessa cosa.",
+        "texstudio": "Le scorciatoie di TeXstudio per ogni azione che hanno entrambi gli editor.",
+        "texmaker": "Le scorciatoie di Texmaker per ogni azione che hanno entrambi gli editor.",
+        "custom": "Il tuo profilo, basato su {{base}}."
+      },
+      "heading": "Profili",
+      "saved": "Profili salvati",
+      "edited": "Modificato",
+      "saveAs": "Salva come nuovo profilo",
+      "rename": "Rinomina",
+      "undoChanges": "Annulla le mie modifiche",
+      "import": "Importa",
+      "importFile": "Da un file",
+      "importVscode": "Da VS Code",
+      "export": "Esporta",
+      "delete": "Elimina",
+      "saveTitle": "Salva come nuovo profilo",
+      "renameTitle": "Rinomina il profilo",
+      "name": "Nome del profilo",
+      "nameTaken": "Esiste già un profilo chiamato {{name}}.",
+      "limit_one": "Puoi conservare {{count}} profilo. Prima eliminane uno.",
+      "limit_many": "Puoi conservare {{count}} di profili. Prima eliminane uno.",
+      "limit_other": "Puoi conservare {{count}} profili. Prima eliminane uno.",
+      "using": "Ora è in uso il profilo {{name}}",
+      "undoConfirm": "Riportare tutte le scorciatoie a quelle di {{name}}?",
+      "deleteConfirm": "Eliminare {{name}}? Le sue scorciatoie vanno perse e torni a {{base}}.",
+      "fileKind": "Profilo di tastiera",
+      "imported": "Ora è in uso {{name}}.",
+      "importedSome_one": "Ora è in uso {{name}}. {{count}} scorciatoia è stata tralasciata.",
+      "importedSome_many": "Ora è in uso {{name}}. {{count}} di scorciatoie sono state tralasciate.",
+      "importedSome_other": "Ora è in uso {{name}}. {{count}} scorciatoie sono state tralasciate.",
+      "exported": "{{file}} salvato.",
+      "exportFailed": "Impossibile salvare il profilo.",
+      "unreadable": "{{file}} non è un profilo di tastiera né un file di scorciatoie di VS Code.",
+      "readFailed": "Impossibile leggere il file."
+    },
+    "vscode": {
+      "title": "Importa da VS Code",
+      "description": "Trasforma le scorciatoie impostate in VS Code in un profilo a sé. Gli altri tuoi profili restano come sono.",
+      "source": "Importa da",
+      "nothing": "Nessuna di queste scorciatoie riguarda qualcosa che Oleafly sa fare.",
+      "skipped_one": "{{count}} scorciatoia non può essere importata",
+      "skipped_many": "{{count}} di scorciatoie non possono essere importate",
+      "skipped_other": "{{count}} scorciatoie non possono essere importate",
+      "reasons": {
+        "unknownCommand": "Oleafly non ha questa azione",
+        "keySequence": "Richiede due combinazioni in sequenza",
+        "unusableKey": "Questo tasto non può essere usato"
+      },
+      "untouchedTitle": "Nessuna scorciatoia modificata in {{name}}",
+      "untouched": "Il profilo di Oleafly segue già le scorciatoie di VS Code, quindi non c'è nulla da importare. Puoi anche scegliere un file keybindings.json.",
+      "missingTitle": "VS Code non è su questo computer",
+      "missing": "In alternativa puoi scegliere un file keybindings.json da un altro computer.",
+      "chooseFile": "Scegli un file",
+      "submit": "Importa"
     }
   },
   "systemIntegration": {

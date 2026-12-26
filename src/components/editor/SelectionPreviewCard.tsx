@@ -56,6 +56,7 @@ export function SelectionPreviewCard() {
       className="w-auto min-w-64 max-w-[min(44rem,92vw)] p-0"
       ariaLabel={t(($) => $.editor.selectionPreview.title)}
       onOpenAutoFocus={(event) => event.preventDefault()}
+      onFocusOutside={(event) => event.preventDefault()}
       onCloseAutoFocus={(event) => {
         event.preventDefault();
         getEditorView()?.focus();

@@ -32,7 +32,8 @@ const MAX_ARGUMENTS = 9;
 const STAGES = "abcdefghij";
 const NO_VALUE = String.raw`\NoValue`;
 const MANDATORY: Argument = { kind: "mandatory" };
-const CONTROL_WORD = /\\([A-Za-z@]+)/gu;
+const CONTROL_WORD = /\\([A-Za-z@]+|[^\p{L}\p{M}\s])/gu;
+const CONTROL_SYMBOL = /^[^A-Za-z@]$/u;
 const COMMAND =
   /\\(newcommand|renewcommand|providecommand|DeclareRobustCommand|DeclareMathOperator|DeclarePairedDelimiterX?|(?:New|Renew|Provide|Declare)DocumentCommand|[gex]?def|let|input|include|subfile|subfileinclude|InputIfFileExists|(?:sub)?import|(?:sub)?inputfrom|(?:sub)?includefrom|usepackage|RequirePackage|RequirePackageWithOptions|documentclass|LoadClass|LoadClassWithOptions)(?![A-Za-z@])(\*?)/gu;
 
@@ -62,7 +63,7 @@ class Cursor {
 
   bareName(): string | null {
     this.skipSpace();
-    const match = /^\\([A-Za-z@]+)(?![\p{L}\p{M}])/u.exec(this.text.slice(this.at, this.at + MAX_PARAMETER_TEXT));
+    const match = /^\\([A-Za-z@]+(?![\p{L}\p{M}])|[^\p{L}\p{M}\s@])/u.exec(this.text.slice(this.at, this.at + MAX_PARAMETER_TEXT));
     if (!match) return null;
     this.at += match[0].length;
     return match[1];
@@ -71,7 +72,7 @@ class Cursor {
   name(): string | null {
     this.skipSpace();
     if (this.text[this.at] !== "{") return this.bareName();
-    return /^\s*\\([A-Za-z@]+)\s*$/u.exec(this.group() ?? "")?.[1] ?? null;
+    return /^\s*\\([A-Za-z@]+|[^\p{L}\p{M}\s@])\s*$/u.exec(this.group() ?? "")?.[1] ?? null;
   }
 
   take(pattern: RegExp): string | null {
@@ -96,6 +97,7 @@ function passedOn(count: number): string {
 
 function stagesFor(name: string, args: readonly Argument[], body: string): string[] {
   const optional = args.map((argument) => argument.kind !== "mandatory").lastIndexOf(true);
+  if (optional >= 0 && CONTROL_SYMBOL.test(name)) return [];
   const stage = (index: number) => control(index === 0 ? name : `${name}@@${STAGES[index]}`);
   const tex: string[] = [];
   for (let index = 0; index <= optional; index += 1) {
@@ -118,7 +120,8 @@ function stagesFor(name: string, args: readonly Argument[], body: string): strin
   return tex;
 }
 
-function macroEvent(name: string, tex: readonly string[], provide = false): MathMacroEvent {
+function macroEvent(name: string, tex: readonly string[], provide = false): MathMacroEvent | null {
+  if (tex.length === 0) return null;
   const uses = [...new Set(tex.flatMap(controlWords))].filter((word) => word !== "gdef" && !word.startsWith(`${name}@@`));
   return { kind: "macro", macro: { name, tex, uses }, provide };
 }

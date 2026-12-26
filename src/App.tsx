@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { CiteOleaflyDialog } from "@/components/layout/CiteOleaflyDialog";
 import { memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lazy, preloadIntent, startWarming, warmDeferred } from "@/lib/preloadable";
-import { logWarning } from "@/lib/log";
+import { logError, logWarning } from "@/lib/log";
 import { createPortal } from "react-dom";
 import { RefreshCw } from "lucide-react";
 import { EditorView } from "@codemirror/view";
@@ -26,6 +26,8 @@ import { OpenFolderKeeper } from "@/components/open-folder/OpenFolderKeeper";
 import { ProjectAvailabilityKeeper } from "@/components/layout/ProjectAvailabilityKeeper";
 import { CloudSyncHost } from "@/components/cloud/CloudSyncHost";
 import { FolderWatchKeeper } from "@/components/layout/FolderWatchKeeper";
+import { ActionsKeeper } from "@/features/actions/ActionsKeeper";
+import { ActionDialogHost } from "@/features/actions/ActionHosts";
 import { CollabLiveKeeper } from "@/components/layout/CollabLiveKeeper";
 import { CollabLinkKeeper } from "@/components/layout/CollabLinkKeeper";
 import { Editor } from "@/components/editor/Editor";
@@ -132,8 +134,9 @@ import { applyEditorColors } from "@/lib/editor-themes";
 import { attachVisualAppearance } from "@/lib/visual-appearance-style";
 import { useEditorColorKey } from "@/hooks/use-editor-theme";
 import { handleDockShortcut, handleTerminalTabShortcut } from "@/lib/dock-shortcuts";
+import { closeFrontEditorTab } from "@/components/editor/editor-tab-actions";
+import { isInsideTerminalDock, isTerminalTarget } from "@/lib/terminal-keys";
 import { startProjectTerminal } from "@/lib/terminal-open";
-import { isTerminalTarget } from "@/lib/terminal-keys";
 import { terminalOwnsKey } from "@/lib/terminal-shortcut-guard";
 import {
   historyCommand,
@@ -287,6 +290,8 @@ const LabSearchToolView = lazy(() =>
   import("@/components/tools/LabSearchToolView").then((m) => ({ default: m.LabSearchToolView })), { warm: true });
 const LatexToolsView = lazy(() =>
   import("@/components/tools/LatexToolsView").then((m) => ({ default: m.LatexToolsView })), { warm: true });
+const ActionOutput = lazy(() =>
+  Promise.all([import("@/features/actions/ActionOutput"), loadNamespace("automation")]).then(([m]) => ({ default: memo(m.ActionOutput) })));
 const TerminalDock = lazy(() =>
   import("@/components/dock/TerminalDock").then((m) => ({ default: memo(m.TerminalDock) })));
 const EnginePickerModal = lazy(() =>
@@ -385,6 +390,12 @@ const WINDOW_WAKE_COALESCE_MS = 1_000;
 function sourceEditorOwns(active: HTMLElement | null): boolean {
   const source = getEditorView();
   return !!active && !!source && source.contentDOM.contains(active);
+}
+
+function closesEditorTab(event: KeyboardEvent): boolean {
+  if (!matchesShortcut(event, { key: "w", mod: true }) || isTerminalTarget(event.target)) return false;
+  const editorKeys = event.ctrlKey && !event.metaKey && useSettingsStore.getState().editorKeymap !== "default";
+  return !(editorKeys && sourceEditorOwns(document.activeElement as HTMLElement | null));
 }
 
 function secondaryCodeEditorOwns(active: HTMLElement | null): boolean {
@@ -526,6 +537,19 @@ function cyclePartFocusFor(e: KeyboardEvent): boolean {
   return cyclePaneFocus(backwards);
 }
 
+function stepTabFor(e: KeyboardEvent): boolean {
+  const { nextTab, previousTab } = useShortcutStore.getState().bindings;
+  const back = matchesShortcut(e, previousTab);
+  if (!back && !matchesShortcut(e, nextTab)) return false;
+  // The terminal's own tab keys may be the same ones.
+  if (isInsideTerminalDock(e.target)) return false;
+  void import("@/components/editor/editor-tab-actions").then(
+    (tabs) => tabs.stepEditorTab(back ? -1 : 1),
+    (error: unknown) => logError("switch tabs", error),
+  );
+  return true;
+}
+
 // Rust reads these two preferences itself, so it needs its own copy of them.
 function useBackendPreferenceSync(native: boolean): void {
   useTauriSubscription(
@@ -563,6 +587,7 @@ function AppContent() {
   useAppAppearance();
   const chatFloating = useSettingsStore((s) => s.chatFloating);
   const terminalOpen = useSettingsStore((s) => s.terminalOpen);
+  const dockView = useSettingsStore((s) => s.dockView);
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
   const zen = useZenStore((s) => s.active);
@@ -594,9 +619,10 @@ function AppContent() {
 
   const [terminalShownFor, setTerminalShownFor] = useState<string | null>(null);
   useEffect(() => {
-    if (terminalOpen && projectId) setTerminalShownFor(projectId);
-  }, [projectId, terminalOpen]);
+    if (terminalOpen && dockView === "terminal" && projectId) setTerminalShownFor(projectId);
+  }, [dockView, projectId, terminalOpen]);
   const keepTerminal = projectId !== null && terminalShownFor === projectId;
+  const showsOutput = terminalOpen && dockView === "output";
   const assistantRan = useAssistantRan(projectId);
 
   useEffect(() => {
@@ -866,6 +892,12 @@ function AppContent() {
         void recompile();
         return;
       }
+      if (matchesShortcut(e, bindings.compileOnly)) {
+        if (projectCovered() || !recompileWanted(e)) return;
+        e.preventDefault();
+        void recompile();
+        return;
+      }
       if (matchesShortcut(e, bindings.forwardSync)) {
         if (projectCovered()) return;
         e.preventDefault();
@@ -910,7 +942,7 @@ function AppContent() {
         e.preventDefault();
         e.stopPropagation();
         void import("@/components/editor/diff/turn-diff").then((diff) => diff.toggleDiffPanel());
-      } else if (cyclePartFocusFor(e)) {
+      } else if (cyclePartFocusFor(e) || stepTabFor(e)) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -948,8 +980,9 @@ function AppContent() {
       // Once Vim owns the source editor, let its modal handler see the key
       // first. Keys it declines still fall through to CodeMirror's ordinary
       // history keymap; capturing them here bypasses Vim entirely.
-      const vimEnabled = useSettingsStore.getState().vim;
-      if (sourceEditorOwns(active) && vimEnabled) return;
+      const { vim: vimEnabled, editorKeymap } = useSettingsStore.getState();
+      const emacsKey = editorKeymap === "emacs" && e.ctrlKey && !e.metaKey;
+      if (sourceEditorOwns(active) && (vimEnabled || emacsKey)) return;
       e.preventDefault();
       e.stopPropagation();
       if (inPlainField(active)) {
@@ -977,6 +1010,12 @@ function AppContent() {
     if (!projectId) return;
     const onKey = (event: KeyboardEvent) => {
       if (useTourStore.getState().activeTourId || projectCovered()) return;
+      if (closesEditorTab(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) closeFrontEditorTab();
+        return;
+      }
       if (handleTerminalTabShortcut(event)) return;
       if (!usesNativeDockMenu()) handleDockShortcut(event);
     };
@@ -1150,11 +1189,22 @@ function AppContent() {
             {keepTerminal && createPortal(
               <ErrorBoundary surface="terminal dock" resetKey={projectId}>
                 <Suspense fallback={<OpeningIndicator />}>
-                  <TerminalDock projectId={projectId} visible={terminalOpen} />
+                  <div inert={showsOutput} className={showsOutput ? "hidden" : "h-full min-h-0 min-w-0"}>
+                    <TerminalDock projectId={projectId} visible={terminalOpen && !showsOutput} />
+                  </div>
                 </Suspense>
               </ErrorBoundary>,
               terminalHost,
               `terminal:${projectId}`,
+            )}
+            {showsOutput && createPortal(
+              <ErrorBoundary surface="terminal dock" resetKey={projectId}>
+                <Suspense fallback={<OpeningIndicator />}>
+                  <ActionOutput />
+                </Suspense>
+              </ErrorBoundary>,
+              terminalHost,
+              `action-output:${projectId}`,
             )}
           </ErrorBoundary>
           {keepPreview &&
@@ -1257,6 +1307,9 @@ function AppContent() {
             </Suspense>
           </Contained>
         )}
+        <Contained resetKey={projectId}>
+          <ActionDialogHost />
+        </Contained>
         <FloatingDock>
           <Contained resetKey={projectId}>
             <ExternalToolApprovals />
@@ -1474,6 +1527,9 @@ export default function App() {
       <Contained resetKey={projectId}>
         <AutoCompileKeeper />
         <ScrollSyncKeeper />
+      </Contained>
+      <Contained resetKey={projectId}>
+        <ActionsKeeper />
       </Contained>
       <Contained resetKey={projectId}>
         <CompileAnnouncer />

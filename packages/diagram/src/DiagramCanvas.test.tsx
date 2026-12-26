@@ -137,6 +137,39 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it("offers the example only on an empty canvas", () => {
+  const load = vi.fn();
+  const view = render(<DiagramCanvas model={{ version: 1, nodes: [], edges: [] }} onChange={vi.fn()} onLoadExample={load} />);
+  fireEvent.click(screen.getByRole("button", { name: "canvas.example" }));
+  expect(load).toHaveBeenCalledOnce();
+  view.rerender(<DiagramCanvas model={model} onChange={vi.fn()} onLoadExample={load} />);
+  expect(screen.queryByRole("button", { name: "canvas.example" })).not.toBeInTheDocument();
+});
+
+it("selects every shape and connector on Select All, and draws a selection box on a plain drag", () => {
+  let selectAll = () => {};
+  const release = vi.fn();
+  const ownSelectAll = vi.fn((_host: Element, run: () => void) => {
+    selectAll = run;
+    return release;
+  });
+  const linked: DiagramModel = {
+    version: 1,
+    nodes: [shape("a"), shape("b", { x: 200 })],
+    edges: [{ id: "e", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid" }],
+  };
+  const view = render(<DiagramCanvas model={linked} onChange={vi.fn()} ownSelectAll={ownSelectAll} />);
+  expect(ownSelectAll).toHaveBeenCalledWith(screen.getByTestId("diagram-canvas-root"), expect.any(Function));
+  expect(flow.props).toMatchObject({ selectionOnDrag: true, selectionMode: "partial", deleteKeyCode: ["Backspace", "Delete"] });
+
+  act(() => selectAll());
+
+  expect(flow.props.nodes?.map((node) => node.selected)).toEqual([true, true]);
+  expect(flow.props.edges?.map((edge) => edge.selected)).toEqual([true]);
+  view.unmount();
+  expect(release).toHaveBeenCalledOnce();
+});
+
 it("keeps imported previews read-only even when canvas events or label callbacks arrive", () => {
   const changed = vi.fn();
   render(<DiagramCanvas model={model} onChange={changed} readOnly />);

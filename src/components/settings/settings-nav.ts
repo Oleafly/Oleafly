@@ -1,7 +1,6 @@
 import {
   Blocks,
   BookMarked,
-  Braces,
   CircleArrowDown,
   Cpu,
   Database,
@@ -13,6 +12,7 @@ import {
   Settings,
   Sparkles,
   Users,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import { i18n } from "@/i18n";
@@ -45,7 +45,7 @@ export const SETTINGS_NAV: readonly { id: SettingsSearchSection; label: string; 
     get label() {
       return i18n.t(($) => $.shell.settings.nav.snippets);
     },
-    icon: Braces,
+    icon: Workflow,
   },
   {
     id: "data",

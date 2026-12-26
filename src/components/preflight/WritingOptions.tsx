@@ -69,8 +69,8 @@ export function WritingOptions() {
         ) : (
           <ul className="mt-1 space-y-1">
             {settings.rules.map((rule) => (
-              <li key={rule.id} className="flex items-center gap-1.5 text-xs">
-                <span className="min-w-0 flex-1 truncate">
+              <li key={rule.id} className="flex items-start gap-1.5 text-xs">
+                <span className="min-w-0 flex-1 break-words py-0.5">
                   <span className="font-mono" data-testid="preflight-writing-rule">{rule.find}</span>
                   <span className="text-muted-foreground">
                     <ArrowRight aria-hidden className="mx-1 inline size-3" />

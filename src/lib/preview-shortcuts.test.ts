@@ -21,6 +21,10 @@ vi.mock("@/features/open-folder", () => ({
   openNewWindow: async () => mocks.ran.push("newWindow"),
 }));
 vi.mock("@/components/editor/editor-tabs", () => ({ frontFilePath: () => "chapters/intro.tex" }));
+vi.mock("@/components/editor/editor-tab-actions", () => ({
+  stepEditorTab: (step: number) => mocks.ran.push(step > 0 ? "nextTab" : "previousTab"),
+}));
+vi.mock("@/store/compile", () => ({ useCompileStore: { getState: () => ({ recompile: () => mocks.ran.push("compileOnly") }) } }));
 vi.mock("@/components/files/file-path-actions", () => ({
   FILE_PATH_ACTIONS: {
     copyPath: (path: string) => mocks.ran.push(`copyPath ${path}`),
@@ -28,6 +32,8 @@ vi.mock("@/components/files/file-path-actions", () => ({
     revealInFileManager: (path: string) => mocks.ran.push(`revealInFileManager ${path}`),
   },
 }));
+vi.mock("@/features/actions/ActionsButton", () => ({ toggleActionsMenu: () => mocks.ran.push("openActions") }));
+vi.mock("@/features/actions/runner", () => ({ runLastAgain: async () => mocks.ran.push("runLastAction") }));
 vi.mock("@/lib/pane-focus", () => ({ cyclePaneFocus: (backwards: boolean) => mocks.ran.push(backwards ? "focusPreviousPart" : "focusNextPart") }));
 
 import { runPreviewCommand } from "@/lib/preview-commands";

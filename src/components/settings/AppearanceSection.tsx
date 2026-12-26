@@ -238,6 +238,8 @@ function AppAppearanceTab() {
   const setAppZoom = useSettingsStore((state) => state.setAppZoom);
   const appFontFamily = useSettingsStore((state) => state.appFontFamily);
   const setAppFontFamily = useSettingsStore((state) => state.setAppFontFamily);
+  const alwaysShowScrollbars = useSettingsStore((state) => state.alwaysShowScrollbars);
+  const setAlwaysShowScrollbars = useSettingsStore((state) => state.setAlwaysShowScrollbars);
 
   return (
     <div className="space-y-3">
@@ -395,6 +397,13 @@ function AppAppearanceTab() {
         description={t(($) => $.settings.appearance.app.font.description)}
         value={appFontFamily}
         onChange={setAppFontFamily}
+      />
+      <SettingsToggleRow
+        testId="settings-row-always-show-scrollbars"
+        label={t(($) => $.settings.appearance.app.scrollbars.label)}
+        description={t(($) => $.settings.appearance.app.scrollbars.description)}
+        checked={alwaysShowScrollbars}
+        onChange={setAlwaysShowScrollbars}
       />
       <ThemeCustomization />
 
@@ -1547,6 +1556,8 @@ function PdfPreviewTab() {
   const setPdfReview = useSettingsStore((state) => state.setPdfReview);
   const scrollSync = useSettingsStore((state) => state.scrollSync);
   const setScrollSync = useSettingsStore((state) => state.setScrollSync);
+  const pdfBookSpreads = useSettingsStore((state) => state.pdfBookSpreads);
+  const setPdfBookSpreads = useSettingsStore((state) => state.setPdfBookSpreads);
   return (
     <div className="space-y-3">
       <SettingsRow
@@ -1590,6 +1601,13 @@ function PdfPreviewTab() {
         description={t(($) => $.settings.appearance.preview.review.description)}
         checked={pdfReview}
         onChange={setPdfReview}
+      />
+      <SettingsToggleRow
+        testId="settings-pdf-book-spreads"
+        label={t(($) => $.settings.appearance.preview.bookSpreads.label)}
+        description={t(($) => $.settings.appearance.preview.bookSpreads.description)}
+        checked={pdfBookSpreads}
+        onChange={setPdfBookSpreads}
       />
       <PdfSyncSettings />
       <SettingsGroup title={t(($) => $.settings.appearance.preview.html.title)}>

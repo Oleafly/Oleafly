@@ -18,6 +18,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
 import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
+import { mainJobName } from "@/lib/compile-entry";
 import { useDisplayText, useDisplayTextRanges } from "@/lib/display-path";
 import { useOverlayScrollbar } from "@/hooks/use-overlay-scrollbar";
 import {
@@ -26,6 +27,7 @@ import {
   logLineCategory,
   logTokenClass,
   setLogHomeRanges,
+  setLogJobName,
   syncLogDocument,
 } from "./compile-log-view";
 import { MEASURED_WINDOW_ITEM, useMeasuredWindow } from "./use-measured-window";
@@ -71,8 +73,6 @@ function inline(line: string): ReactNode[] {
   return out;
 }
 
-// Display only: TeX logs name every package file by its absolute path, so home
-// paths are shortened here while the copy buttons keep the real text.
 function LogText({ text }: Readonly<{ text: string }>) {
   const displayText = useDisplayText();
   const shown = useMemo(() => displayText(text), [displayText, text]);
@@ -121,7 +121,7 @@ function LogText({ text }: Readonly<{ text: string }>) {
   );
 }
 
-function RawLogViewer({ log }: Readonly<{ log: string }>) {
+function RawLogViewer({ log, jobName }: Readonly<{ log: string; jobName: string | null }>) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const shownRef = useRef("");
@@ -129,6 +129,7 @@ function RawLogViewer({ log }: Readonly<{ log: string }>) {
   latestLog.current = log;
   const homeRanges = useDisplayTextRanges();
   const latestRanges = useRef(homeRanges);
+  const latestJobName = useRef(jobName);
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -138,7 +139,7 @@ function RawLogViewer({ log }: Readonly<{ log: string }>) {
       parent: host,
       state: EditorState.create({
         doc: first.replaceAll("\r", ""),
-        extensions: compileLogViewer(latestRanges.current),
+        extensions: compileLogViewer(latestRanges.current, latestJobName.current),
       }),
     });
     viewRef.current = view;
@@ -162,6 +163,12 @@ function RawLogViewer({ log }: Readonly<{ log: string }>) {
     viewRef.current?.dispatch({ effects: setLogHomeRanges.of(homeRanges) });
   }, [homeRanges]);
 
+  useLayoutEffect(() => {
+    if (latestJobName.current === jobName) return;
+    latestJobName.current = jobName;
+    viewRef.current?.dispatch({ effects: setLogJobName.of(jobName) });
+  }, [jobName]);
+
   return (
     <div
       ref={hostRef}
@@ -169,40 +176,6 @@ function RawLogViewer({ log }: Readonly<{ log: string }>) {
       className="select-text border-t border-sidebar-border px-3 py-3 font-mono text-[0.6875rem] leading-relaxed"
     />
   );
-}
-
-const EXCERPT_LINES = 12;
-const NEWLINE = 10;
-const CARRIAGE_RETURN = 13;
-
-function lineStartOf(log: string, line: string): number {
-  for (let at = log.indexOf(line); at !== -1; at = log.indexOf(line, at + 1)) {
-    let before = at - 1;
-    while (before >= 0 && log.codePointAt(before) === CARRIAGE_RETURN) before--;
-    if (before >= 0 && log.codePointAt(before) !== NEWLINE) continue;
-    let after = at + line.length;
-    while (after < log.length && log.codePointAt(after) === CARRIAGE_RETURN) after++;
-    if (after === log.length || log.codePointAt(after) === NEWLINE) return at;
-  }
-  return -1;
-}
-
-function extractErrorExcerpt(log: string, message: string): string {
-  const start = lineStartOf(log, `! ${message}`);
-  if (start === -1) return "";
-  const excerpt: string[] = [];
-  let position = start;
-  while (excerpt.length < EXCERPT_LINES) {
-    const newline = log.indexOf("\n", position);
-    const end = newline === -1 ? log.length : newline;
-    const ln = log.slice(position, end).replaceAll("\r", "");
-    if (excerpt.length > 0 && ln.startsWith("!")) break;
-    excerpt.push(ln);
-    if (ln.trim() === "" && excerpt.length > 2) break;
-    if (newline === -1) break;
-    position = newline + 1;
-  }
-  return excerpt.join("\n").trimEnd();
 }
 
 type OpenLocation = (file: string | null, line: number, column?: number) => void;
@@ -221,7 +194,9 @@ function hasErrorDetails(err: CompileError): boolean {
 
 type LogT = ReturnType<typeof useTranslation<["common", "editor"]>>["t"];
 
-function errorLocation(err: CompileError, t: LogT): string {
+const FOLDED_MESSAGE_LINES = 8;
+
+function errorLocation(err: Pick<CompileError, "file" | "line" | "column">, t: LogT): string {
   const column = err.column ?? null;
   if (err.file && err.line != null) {
     return column == null
@@ -235,27 +210,47 @@ function errorLocation(err: CompileError, t: LogT): string {
     : t(($) => $.editor.log.locationLineColumn, { line: err.line, column });
 }
 
-function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
+function CopyCardButton({ text }: Readonly<{ text: () => string | Promise<string> }>) {
+  const { t } = useTranslation(["common", "editor"]);
+  const { copied, copy } = useCopyStatus();
+  return (
+    <Tooltip label={copied ? t(($) => $.common.actions.copied) : t(($) => $.editor.log.copyError)} side="top">
+      <button
+        type="button"
+        aria-label={t(($) => $.editor.log.copyError)}
+        onClick={() => {
+          const value = text();
+          void (typeof value === "string" ? copy(value) : value.then(copy));
+        }}
+        className="flex shrink-0 items-center rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
+      >
+        {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
+      </button>
+    </Tooltip>
+  );
+}
+
+function ErrorCard({ err }: Readonly<{ err: CompileError }>) {
   const { t } = useTranslation(["common", "editor"]);
   const displayText = useDisplayText();
   const openLocation = useContext(LogNavigation);
   const recompileFromScratch = useContext(LogRecompile);
-  const [expanded, setExpanded] = useState(true);
-  const { copied, copy } = useCopyStatus();
-  const excerpt = useMemo(() => extractErrorExcerpt(log, err.message), [log, err.message]);
-  const details = hasErrorDetails(err);
-  const collapsible = Boolean(excerpt) || details;
   const title = err.explanation ?? err.message;
+  const [headline, ...moreLines] = title.split("\n");
+  const more = moreLines.join("\n");
+  const trace = err.trace ?? [];
+  const [expanded, setExpanded] = useState(moreLines.length <= FOLDED_MESSAGE_LINES);
+  const excerpt = err.log_excerpt ?? "";
+  const details = hasErrorDetails(err);
+  const collapsible = Boolean(excerpt) || details || Boolean(more) || trace.length > 0;
   const location = errorLocation(err, t);
 
-  const copyError = async () => {
-    const detailText = details
-      ? (await import("@/lib/compile-error-excerpt")).formatCompileErrorDetails(
-          err,
-          t(($) => $.editor.log.hint),
-        )
-      : "";
-    await copy([title, location, excerpt, detailText].filter(Boolean).join("\n"));
+  const errorText = (): string | Promise<string> => {
+    const parts = [title, location, excerpt, ...trace.map((point) => `${point.label} ${errorLocation(point, t)}`)];
+    if (!details) return parts.filter(Boolean).join("\n");
+    return import("@/lib/compile-error-excerpt").then(({ formatCompileErrorDetails }) =>
+      [...parts, formatCompileErrorDetails(err, t(($) => $.editor.log.hint))].filter(Boolean).join("\n"),
+    );
   };
   const openErrorLocation = () =>
     err.column == null
@@ -287,7 +282,7 @@ function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
           />
           <span className="min-w-0 flex-1">
             <span className="block text-[0.8125rem] font-medium leading-snug text-foreground">
-              {displayText(title)}
+              {displayText(headline)}
             </span>
             {location && (
               <span className="mt-0.5 block font-mono text-[0.65625rem] text-muted-foreground">
@@ -296,19 +291,7 @@ function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
             )}
           </span>
         </button>
-        <Tooltip
-          label={copied ? t(($) => $.common.actions.copied) : t(($) => $.editor.log.copyError)}
-          side="top"
-        >
-          <button
-            type="button"
-            aria-label={t(($) => $.editor.log.copyError)}
-            onClick={() => void copyError()}
-            className="flex shrink-0 items-center rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
-          >
-            {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
-          </button>
-        </Tooltip>
+        <CopyCardButton text={errorText} />
         {err.line != null && (
           <Tooltip label={t(($) => $.editor.log.goToLocation)} side="top">
             <button
@@ -323,6 +306,13 @@ function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
           </Tooltip>
         )}
       </div>
+      {expanded && more && (
+        <div className="mx-3 mb-3 overflow-hidden rounded-md border border-sidebar-border/70 bg-background/80">
+          <pre className="select-text whitespace-pre-wrap break-words p-2.5 font-mono text-[0.65625rem] leading-relaxed">
+            {displayText(more)}
+          </pre>
+        </div>
+      )}
       {expanded && excerpt && (
         <div className="mx-3 mb-3 overflow-hidden rounded-md border border-sidebar-border/70 bg-background/80">
           <pre className="select-text whitespace-pre-wrap break-words p-2.5 font-mono text-[0.65625rem] leading-relaxed">
@@ -334,6 +324,26 @@ function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
         <Suspense fallback={null}>
           <CompileErrorDetails err={err} recompileFromScratch={recompileFromScratch} />
         </Suspense>
+      )}
+      {expanded && trace.length > 0 && (
+        <ul className="mx-3 mb-3 space-y-1 px-0.5">
+          {trace.map((point) => (
+            <li
+              key={`${point.file}:${point.line}:${point.column ?? ""}:${point.label}`}
+              className="flex flex-wrap items-baseline gap-x-1.5 text-[0.71875rem] leading-snug text-muted-foreground"
+            >
+              <span className="min-w-0 break-words">{displayText(point.label)}</span>
+              <button
+                type="button"
+                onClick={() => openLocation(point.file, point.line, point.column ?? undefined)}
+                className="flex items-center gap-0.5 rounded font-mono text-[0.65625rem] transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
+              >
+                {displayText(errorLocation(point, t))}
+                <ArrowUpRight className="size-3" />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
@@ -395,6 +405,7 @@ const DiagnosticCard = memo(function DiagnosticCard({ d }: Readonly<{ d: LogDiag
             )
           )}
         </span>
+        <CopyCardButton text={() => [translatedLogNote(d.message), location, d.errorContext].filter(Boolean).join("\n")} />
       </div>
       {d.errorContext && (
         <div className="mx-3 mb-3 overflow-hidden rounded-md border border-sidebar-border/70 bg-background/80">
@@ -487,10 +498,11 @@ function DiagnosticGroup({
 
 function RawLogSection({
   log,
+  mainDoc,
   defaultOpen,
   clearDisabled,
   onClear,
-}: Readonly<{ log: string; defaultOpen: boolean; clearDisabled: boolean; onClear: () => void }>) {
+}: Readonly<{ log: string; mainDoc: string; defaultOpen: boolean; clearDisabled: boolean; onClear: () => void }>) {
   const { t } = useTranslation(["common", "editor"]);
   const [open, setOpen] = useState(defaultOpen);
   const { copied, copy } = useCopyStatus();
@@ -533,7 +545,7 @@ function RawLogSection({
         </Tooltip>
       </div>
       <Collapse open={open}>
-        <RawLogViewer log={log} />
+        <RawLogViewer log={log} jobName={mainJobName(mainDoc)} />
       </Collapse>
     </div>
   );
@@ -605,6 +617,21 @@ export function LogPane() {
     };
   }, [log]);
 
+  const cardsFirst = status !== "compiling" && (errors.length > 0 || groups.cards.length > 0);
+
+  useEffect(() => {
+    if (!cardsFirst) {
+      followTailRef.current = true;
+      return;
+    }
+    followTailRef.current = false;
+    if (tailFrameRef.current !== null) {
+      cancelAnimationFrame(tailFrameRef.current);
+      tailFrameRef.current = null;
+    }
+    if (scrollBoxRef.current) scrollBoxRef.current.scrollTop = 0;
+  }, [cardsFirst]);
+
   useEffect(() => {
     void log;
     if (!followTailRef.current || tailFrameRef.current !== null) return;
@@ -675,8 +702,7 @@ export function LogPane() {
               <CompileLogSummary errors={problems.errors} warnings={problems.warnings} references={problems.references} />
             </Suspense>
           )}
-          {errors.length > 0 &&
-            errors.map((err) => <ErrorCard key={objectKey(err, "compile-error")} err={err} log={log} />)}
+          {errors.map((err) => <ErrorCard key={objectKey(err, "compile-error")} err={err} />)}
           {groups.cards.length > 0 && (
             <DiagnosticList items={groups.cards} scrollRef={scrollBoxRef} gap="cards" />
           )}
@@ -698,6 +724,7 @@ export function LogPane() {
             <RawLogSection
               key={errors.length === 0 ? "clean" : "errors"}
               log={log}
+              mainDoc={mainDoc}
               defaultOpen={errors.length === 0}
               clearDisabled={status === "compiling"}
               onClear={() => host.send({ action: "clear-log" })}

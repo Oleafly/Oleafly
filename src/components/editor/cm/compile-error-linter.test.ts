@@ -2,7 +2,7 @@
 import { describe, expect, it, afterEach } from "vitest";
 import { EditorView } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
-import { forceLinting, lintGutter } from "@codemirror/lint";
+import { forceLinting, forEachDiagnostic, lintGutter } from "@codemirror/lint";
 import { createCompileErrorLinter } from "./compile-error-linter";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
@@ -40,6 +40,24 @@ describe("createCompileErrorLinter", () => {
 
     expect(view.dom.querySelectorAll(".cm-lint-marker-error")).toHaveLength(1);
     expect(view.dom.querySelectorAll(".cm-lintRange-error").length).toBeGreaterThan(0);
+    view.destroy();
+  });
+
+  it("leaves out the errors that follow from another one", async () => {
+    useFilesStore.setState({ activePath: "main.tex" } as unknown as ReturnType<typeof useFilesStore.getState>);
+    useCompileStore.setState({
+      errors: [
+        { line: 2, file: "main.tex", message: "LaTeX Error: \\verb illegal in argument.", kind: "error", explanation: "Move the \\verb out." },
+        { line: 2, file: "main.tex", message: "Missing } inserted.", kind: "error", explanation: "This error comes from the one above it.", code: "tex.explain.follow_on" },
+      ],
+    } as unknown as ReturnType<typeof useCompileStore.getState>);
+
+    const view = makeView("line one\nline two\nline three\n");
+    await runLinting(view);
+
+    const messages: string[] = [];
+    forEachDiagnostic(view.state, (diagnostic) => messages.push(diagnostic.message));
+    expect(messages).toEqual(["Move the \\verb out."]);
     view.destroy();
   });
 

@@ -24,6 +24,30 @@ interface OpenMath extends OpenToken {
   delimiter: "$" | "$$" | "\\(" | "\\[";
 }
 
+interface OpenBrace extends OpenToken {
+  outerMath?: OpenMath[];
+}
+
+const TEXT_MODE_COMMANDS = new Set([
+  "text",
+  "mbox",
+  "textrm",
+  "textit",
+  "textbf",
+  "textsf",
+  "texttt",
+  "textup",
+  "textsl",
+  "textsc",
+  "textmd",
+  "textnormal",
+  "emph",
+  "intertext",
+  "shortintertext",
+  "hbox",
+  "fbox",
+]);
+
 const INLINE_MATH_DELIMITER = String.raw`\(` as OpenMath["delimiter"];
 const DISPLAY_MATH_DELIMITER = String.raw`\[` as OpenMath["delimiter"];
 
@@ -85,9 +109,15 @@ interface ArgumentPosition {
   unclosedOptionalFrom: number | null;
 }
 
-function skipWhitespace(text: string, start: number): number {
+function skipSpacesAndComments(text: string, start: number): number {
   let cursor = start;
-  while (whitespace(text[cursor])) cursor += 1;
+  while (cursor < text.length) {
+    if (whitespace(text[cursor])) cursor += 1;
+    else if (text[cursor] === "%") {
+      const lineEnd = text.indexOf("\n", cursor);
+      cursor = lineEnd < 0 ? text.length : lineEnd + 1;
+    } else break;
+  }
   return cursor;
 }
 
@@ -110,16 +140,16 @@ function optionalArgumentClose(text: string, opening: number): number | null {
 
 function optionalArgumentEnd(text: string, opening: number): number | null {
   const close = optionalArgumentClose(text, opening);
-  return close === null ? null : skipWhitespace(text, close);
+  return close === null ? null : skipSpacesAndComments(text, close);
 }
 
 function afterOptionalArguments(
   text: string,
   start: number,
 ): ArgumentPosition {
-  let cursor = skipWhitespace(text, start);
+  let cursor = skipSpacesAndComments(text, start);
   if (text[cursor] === "*") {
-    cursor = skipWhitespace(text, cursor + 1);
+    cursor = skipSpacesAndComments(text, cursor + 1);
   }
 
   while (text[cursor] === "[") {
@@ -173,7 +203,7 @@ function definitionGroup(
   opening = "{",
   closing = "}",
 ): DefinitionGroup | null {
-  const from = skipWhitespace(text, start);
+  const from = skipSpacesAndComments(text, start);
   const to =
     opening === "["
       ? optionalArgumentClose(text, from)
@@ -248,7 +278,7 @@ function validateRequiredDefinitionGroup(
   kind: DefinitionGroupKind,
   diagnostics: Diagnostic[],
 ): DefinitionGroup | null {
-  const from = skipWhitespace(text, start);
+  const from = skipSpacesAndComments(text, start);
   if (text[from] !== "{") {
     const markerFrom = Math.min(from, Math.max(0, text.length - 1));
     diagnostics.push(
@@ -283,7 +313,7 @@ function validateOptionalDefinitionGroup(
   kind: DefinitionGroupKind,
   diagnostics: Diagnostic[],
 ): DefinitionGroup | null | undefined {
-  const from = skipWhitespace(text, start);
+  const from = skipSpacesAndComments(text, start);
   if (text[from] !== "[") return undefined;
   const group = definitionGroup(text, from, "[", "]");
   if (!group) {
@@ -341,7 +371,7 @@ function definitionNameEnd(
   kinds: DefinitionKinds,
   diagnostics: Diagnostic[],
 ): number | null {
-  if (kinds.classicCommand && text[cursor] === "\\") {
+  if ((kinds.classicCommand || kinds.xparseCommand) && text[cursor] === "\\") {
     return controlSequenceNameEnd(text, cursor, command, diagnostics);
   }
   const name = validateRequiredDefinitionGroup(
@@ -482,9 +512,9 @@ function validateDefinition(
     return;
   }
 
-  let cursor = skipWhitespace(text, commandEnd);
+  let cursor = skipSpacesAndComments(text, commandEnd);
   if (text[cursor] === "*") {
-    cursor = skipWhitespace(text, cursor + 1);
+    cursor = skipSpacesAndComments(text, cursor + 1);
   }
 
   const afterName = definitionNameEnd(
@@ -528,11 +558,28 @@ function validateDefinition(
 interface LatexLintScan {
   readonly text: string;
   readonly diagnostics: Diagnostic[];
-  readonly braces: OpenToken[];
+  readonly braces: OpenBrace[];
   readonly environments: OpenEnvironment[];
   readonly math: OpenMath[];
   readonly labels: Map<string, number>;
   disabled: boolean;
+  textArgumentAt: number | null;
+}
+
+function reportOpenMath(scan: LatexLintScan, frames: readonly OpenMath[]): void {
+  for (const open of frames) {
+    scan.diagnostics.push(
+      diagnostic(
+        open.from,
+        open.to,
+        "error",
+        editorMessage("latex.lint.unclosedMathDelimiter", {
+          delimiter: open.delimiter,
+          expected: matchingMathClose(open.delimiter),
+        }),
+      ),
+    );
+  }
 }
 
 function commentStep(scan: LatexLintScan, cursor: number): number | null {
@@ -559,11 +606,18 @@ function closeBraceStep(scan: LatexLintScan, cursor: number): number {
         editorMessage("latex.lint.unmatchedClosingBrace"),
       ),
     );
+  } else if (open.outerMath) {
+    reportOpenMath(scan, scan.math.splice(0));
+    scan.math.push(...open.outerMath);
   }
   return cursor + 1;
 }
 
 function dollarMathStep(scan: LatexLintScan, cursor: number): number {
+  if (scan.math.at(-1)?.delimiter === "$") {
+    scan.math.pop();
+    return cursor + 1;
+  }
   const delimiter = scan.text[cursor + 1] === "$" ? "$$" : "$";
   const width = delimiter.length;
   const top = scan.math.at(-1);
@@ -949,6 +1003,10 @@ function backslashStep(scan: LatexLintScan, cursor: number): number | null {
   }
 
   validateCommandArguments(scan, cursor, commandEnd, command);
+  if (TEXT_MODE_COMMANDS.has(command) && scan.math.length > 0) {
+    const argument = afterOptionalArguments(text, commandEnd);
+    if (argument.unclosedOptionalFrom === null && text[argument.start] === "{") scan.textArgumentAt = argument.start;
+  }
 
   if (
     command !== "begin" &&
@@ -966,7 +1024,11 @@ function lintLatexStep(scan: LatexLintScan, cursor: number): number | null {
 
   if (char === "%") return commentStep(scan, cursor);
   if (char === "{") {
-    scan.braces.push({ from: cursor, to: cursor + 1 });
+    const textArgument = cursor === scan.textArgumentAt;
+    if (textArgument) scan.textArgumentAt = null;
+    scan.braces.push(
+      textArgument ? { from: cursor, to: cursor + 1, outerMath: scan.math.splice(0) } : { from: cursor, to: cursor + 1 },
+    );
     return cursor + 1;
   }
   if (char === "}") return closeBraceStep(scan, cursor);
@@ -986,19 +1048,7 @@ function reportUnclosedTokens(scan: LatexLintScan): void {
       ),
     );
   }
-  for (const open of scan.math) {
-    scan.diagnostics.push(
-      diagnostic(
-        open.from,
-        open.to,
-        "error",
-        editorMessage("latex.lint.unclosedMathDelimiter", {
-          delimiter: open.delimiter,
-          expected: matchingMathClose(open.delimiter),
-        }),
-      ),
-    );
-  }
+  reportOpenMath(scan, [...scan.braces.flatMap((brace) => brace.outerMath ?? []), ...scan.math]);
   for (const open of scan.environments) {
     scan.diagnostics.push(
       diagnostic(
@@ -1013,8 +1063,55 @@ function reportUnclosedTokens(scan: LatexLintScan): void {
   }
 }
 
+const TEMPLATE_NAME = /^[A-Za-z0-9_.\-/:()]$/u;
+
+function templateNameEnd(text: string, from: number): number {
+  let cursor = from;
+  while (cursor < text.length && TEMPLATE_NAME.test(text[cursor])) cursor++;
+  return cursor;
+}
+
+function templateTagEnd(text: string, at: number): number {
+  const first = at + 1;
+  if (text.startsWith("--", first)) {
+    const line = text.indexOf("\n", first);
+    return line < 0 ? text.length : line;
+  }
+  if (text[first] === "{") {
+    const end = templateNameEnd(text, first + 1);
+    return end > first + 1 && text[end] === "}" ? end + 1 : -1;
+  }
+  if (!/^[A-Za-z]$/u.test(text[first] ?? "")) return -1;
+  const end = templateNameEnd(text, first + 1);
+  return text[end] === "$" ? end + 1 : -1;
+}
+
+const TEMPLATE_CONTROL = /^\$(?:--|(?:else)?if\(|for\(|(?:else|endif|endfor|sep)\$)/u;
+
+function maskTemplateTag(text: string, out: string[], cursor: number): number {
+  const end = templateTagEnd(text, cursor);
+  if (end > cursor) {
+    const fill = TEMPLATE_CONTROL.test(text.slice(cursor, cursor + 9)) ? " " : "x";
+    for (let index = cursor; index < end; index++) if (out[index] !== "\n") out[index] = fill;
+    return end;
+  }
+  if (text[cursor + 1] !== "$") return cursor + 1;
+  out[cursor + 1] = " ";
+  return cursor + 2;
+}
+
+function maskPandocTemplate(text: string): string {
+  if (!/\$(?:if|for)\(|\$end(?:if|for)\$/u.test(text)) return text;
+  const out = text.split("");
+  let cursor = 0;
+  while (cursor < text.length) {
+    cursor = text[cursor] === "$" ? maskTemplateTag(text, out, cursor) : cursor + 1;
+  }
+  return out.join("");
+}
+
 export function lintLatexText(source: string): Diagnostic[] {
-  const text = maskCodeChunks(source);
+  const text = maskPandocTemplate(maskCodeChunks(source));
   const scan: LatexLintScan = {
     text,
     diagnostics: [],
@@ -1023,6 +1120,7 @@ export function lintLatexText(source: string): Diagnostic[] {
     math: [],
     labels: new Map<string, number>(),
     disabled: false,
+    textArgumentAt: null,
   };
 
   let cursor = 0;

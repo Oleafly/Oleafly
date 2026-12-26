@@ -96,7 +96,9 @@
     "copyName": "Copia il nome del comando",
     "changeShortcut": "Cambia la scorciatoia da tastiera",
     "back": "Indietro",
-    "searchChoices": "Cerca"
+    "searchChoices": "Cerca",
+    "insert": "Inserisci",
+    "runOnceHint": "Inizia con > per eseguire un comando"
   },
   "commands": {
     "addCitation": {
@@ -508,6 +510,10 @@
       "settingsSection": "Apri una sezione delle impostazioni",
       "recentProject": "Apri un progetto recente",
       "library": "Vai alla libreria"
+    },
+    "keymapProfile": {
+      "label": "Cambia profilo di tastiera",
+      "keywords": "tastiera scorciatoie tasti profilo"
     }
   },
   "community": {
@@ -689,6 +695,7 @@
     "descriptionTexMissing": "Questo progetto ora si compila con latexmk e questo computer non può ancora eseguirlo. Oleafly può installare TinyTeX per te, oppure puoi tornare al motore Tectonic integrato.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX tramite latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX tramite latexmk"
     },
     "findingNotes": {
@@ -748,6 +755,10 @@
       "shell-escape": {
         "title": "Comandi shell escape",
         "detail": "Il sorgente usa \\write18 o un altro shell escape. Passa al LaTeX di sistema, poi consenti i comandi esterni su questo computer solo se ti fidi di ogni file del progetto e gli strumenti necessari sono installati."
+      },
+      "tex-capacity": {
+        "title": "Il documento richiede più memoria di quanta ne abbia il motore integrato",
+        "detail": "Il motore integrato ha una quantità fissa di memoria e questo documento la riempie. Con una distribuzione TeX sul tuo computer, LuaLaTeX prende più memoria man mano che ne ha bisogno."
       }
     },
     "recommended": "Consigliato",
@@ -761,8 +772,10 @@
     "systemTex": {
       "found": "Su questa macchina è stata trovata una distribuzione TeX. Il TeX di sistema può leggere i file locali accessibili al tuo account, quindi usalo solo con progetti di cui ti fidi. TeX Live continua a eseguire gli strumenti della propria lista consentita, come la conversione EPS.",
       "missing": "Su questa macchina non è stata trovata nessuna distribuzione TeX ({{names}}).",
+      "switchLualatex": "Passa a LuaLaTeX e ricompila",
       "switchPdflatex": "Passa a pdfLaTeX e ricompila",
       "title": "Usa il LaTeX del mio sistema (latexmk)",
+      "titleLualatex": "Usa LuaLaTeX con il LaTeX del mio sistema (latexmk)",
       "titlePdflatex": "Usa pdfLaTeX con il LaTeX del mio sistema (latexmk)",
       "use": "Usa il LaTeX di sistema"
     },
@@ -1381,7 +1394,7 @@
       "shortcuts": "Scorciatoie da tastiera",
       "research": "Ricerca",
       "logs": "Log",
-      "snippets": "Frammenti di codice"
+      "snippets": "Automazione"
     },
     "search": {
       "empty": "Nessuna impostazione corrisponde",
@@ -1400,7 +1413,7 @@
         "shortcuts": "scorciatoie da tastiera, tasti di scelta rapida, tasti, tastiera",
         "research": "ricerca attività budget notifiche tieni attivo esperimenti esecuzioni research tasks",
         "logs": "log, errori, avvisi, arresti anomali, crash, compilazioni, build, diagnostica, risoluzione dei problemi, esporta i log, app.log, debug",
-        "snippets": "attivatori, modelli, Fast math, espandi mentre scrivi, Tab, elenco dei completamenti, menu slash, scorciatoie @, frammenti di VS Code, snippets, importa, pacchetti"
+        "snippets": "frammenti, azioni, comandi utente, macro, programmi, script, esegui, barra degli strumenti, scorciatoia, xindy, makeglossaries, Texmaker, TeXstudio, attivatori, modelli, Fast math, espandi mentre scrivi, Tab, elenco dei completamenti, menu slash, scorciatoie @, frammenti di VS Code, snippets, importa, pacchetti"
       },
       "label": "Cerca nelle impostazioni",
       "results_one": "{{count}} sezione corrisponde",
@@ -2124,5 +2137,19 @@
     "terminal": "Terminale",
     "assistant": "Assistente AI",
     "notifications": "Notifiche"
+  },
+  "actions": {
+    "label": "Azioni",
+    "running": "Azioni, una in esecuzione",
+    "showOutput": "Mostra l'output delle azioni",
+    "runLast": "Ripeti l'ultima azione",
+    "newAction": "Nuova azione",
+    "importActions": "Importa azioni da un altro editor",
+    "manage": "Gestisci azioni",
+    "searchActions": "Esegui un'azione",
+    "searchSnippets": "Inserisci un frammento",
+    "log": "Log delle azioni",
+    "files": "Apri un file",
+    "stop": "Ferma {{name}}"
   }
 }

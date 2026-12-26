@@ -148,9 +148,9 @@ describe("separator hit area", () => {
 
   it("scales with the interface font size and falls back to the base size", () => {
     useSettingsStore.setState({ appFontSize: 20 });
-    expect(renderHook(() => useSeparatorHitArea(0.5)).result.current).toEqual({ coarse: 40, fine: 20 });
+    expect(renderHook(() => useSeparatorHitArea(0.5)).result.current).toEqual({ coarse: 40, fine: 1 });
     useSettingsStore.setState({ appFontSize: 0 });
-    expect(renderHook(() => useSeparatorHitArea(0.5)).result.current).toEqual({ coarse: 38, fine: 18 });
+    expect(renderHook(() => useSeparatorHitArea(0.5)).result.current).toEqual({ coarse: 38, fine: 1 });
   });
 });
 

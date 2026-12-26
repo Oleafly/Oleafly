@@ -792,7 +792,7 @@ pub(crate) struct MatchRules<'a> {
 }
 
 impl MatchRules<'_> {
-    fn current(native_only: bool) -> MatchRules<'static> {
+    pub(crate) fn current(native_only: bool) -> MatchRules<'static> {
         MatchRules {
             windows: cfg!(windows),
             native_only,

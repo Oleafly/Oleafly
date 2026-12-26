@@ -234,6 +234,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "편집하는 동안 파일이 바뀌었습니다. 새 규칙을 보려면 다시 불러오고, 내 규칙으로 바꾸려면 저장하세요.",
         "description": "파일은 ~/.oleafly/approvals.toml에 있으며 이 기기의 모든 프로젝트에 적용됩니다. 거부 규칙은 모든 승인 모드에서 도구를 막습니다. 허용 규칙은 사용자 지정 모드에서만 적용됩니다.",
         "discard": "변경 사항 버리기",
         "emptyFile": "아직 파일이 비어 있습니다.",
@@ -829,6 +830,10 @@
         "description": "메뉴, 패널, 버튼의 글자 크기를 조절합니다.",
         "label": "앱 글꼴 크기"
       },
+      "scrollbars": {
+        "description": "스크롤하거나 포인터를 올릴 때만이 아니라 스크롤 막대를 항상 표시합니다.",
+        "label": "스크롤 막대 항상 표시"
+      },
       "zoom": {
         "description": "편집기와 PDF를 포함해 Oleafly 전체를 크게 또는 작게 합니다.",
         "label": "확대/축소",
@@ -1223,6 +1228,10 @@
       "review": {
         "label": "PDF 검토",
         "description": "컴파일된 PDF에 주석을 답니다. 텍스트를 선택하거나 수식이나 그림 주위로 상자를 그린 뒤 의견을 적으세요. 주석은 가리키는 소스 줄과 함께 어시스턴트에게 보낼 수 있습니다. 주석은 이 컴퓨터에만 저장됩니다. 어시스턴트가 변경한 내용을 하나씩 수락하거나 되돌릴 수도 있습니다."
+      },
+      "bookSpreads": {
+        "label": "두 쪽 보기를 책 펼침면으로",
+        "description": "인쇄된 책처럼 1쪽은 오른쪽에 혼자 두고 이어서 2쪽과 3쪽, 4쪽과 5쪽을 나란히 보여 줍니다. 끄면 1쪽과 2쪽을 나란히 보여 줍니다."
       },
       "sync": {
         "title": "프로젝트 폴더의 PDF",
@@ -1870,7 +1879,9 @@
       "detail": "관리자 권한 없이 설치하는 소형 TeX Live입니다. 기본 다운로드는 약 250 MB이고, 저널 템플릿이 나중에 패키지를 더해 전체가 1 GB 정도까지 늘어날 수 있습니다. 미리 설치해 두면 시스템 LaTeX를 직접 고를 때 바로 쓸 수 있습니다.",
       "download": "TinyTeX 내려받기(약 250 MB)",
       "resume": "다운로드 이어가기({{size}} MB 완료)",
-      "update": "업데이트"
+      "update": "업데이트",
+      "removeTitle": "TinyTeX 제거",
+      "removeDescription": "Oleafly가 내려받은 TinyTeX와 여기에 추가된 모든 패키지를 제거할까요? 나중에 다시 내려받을 수 있습니다."
     },
     "typst": {
       "detail": "Oleafly에 기본 포함되어 따로 설정할 것이 없습니다. 문서가 @preview 패키지를 처음 가져올 때만 네트워크 연결이 필요합니다.",
@@ -2858,6 +2869,26 @@
       "startDictation": {
         "label": "받아쓰기 시작",
         "description": "어시스턴트 메시지 상자에 받아쓰기를 시작하고, 어시스턴트가 닫혀 있으면 엽니다. 누르고 있는 동안 녹음이 켜져 있으면 말하는 동안 키를 누르고 있으세요."
+      },
+      "compileOnly": {
+        "label": "PDF를 띄우지 않고 컴파일",
+        "description": "현재 프로젝트를 컴파일하고 창은 그대로 둡니다."
+      },
+      "nextTab": {
+        "label": "다음 탭",
+        "description": "다음 열린 파일로 전환합니다."
+      },
+      "previousTab": {
+        "label": "이전 탭",
+        "description": "이전 열린 파일로 전환합니다."
+      },
+      "openActions": {
+        "label": "동작 메뉴",
+        "description": "동작과 스니펫 목록을 엽니다. 입력해서 검색하세요."
+      },
+      "runLastAction": {
+        "label": "마지막 동작 다시 실행",
+        "description": "마지막으로 실행한 것을 같은 설정으로 실행합니다."
       }
     },
     "application": {
@@ -2967,7 +2998,8 @@
         "wordPartLeft": "단어 안의 이전 부분으로 이동",
         "wordPartRight": "단어 안의 다음 부분으로 이동",
         "toggleWordWrap": "자동 줄 바꿈 전환",
-        "saveFile": "파일 저장"
+        "saveFile": "파일 저장",
+        "closeTab": "탭 닫기"
       },
       "managed": "편집기가 관리합니다"
     },
@@ -2984,7 +3016,6 @@
     },
     "intro": "앱 단축키를 사용자 지정하고 편집기 자체 키 조합을 확인하세요.",
     "reserved": {
-      "closeWindow": "창 닫기",
       "copy": "복사",
       "cut": "잘라내기",
       "hide": "앱 가리기",
@@ -3019,6 +3050,20 @@
         "titleCase": "단어 첫 글자만 대문자로",
         "toggleComment": "주석 전환",
         "uppercase": "대문자로",
+        "commentLine": "줄을 주석으로 처리",
+        "uncommentLine": "줄의 주석 해제",
+        "deleteToLineEnd": "줄 끝까지 삭제",
+        "emphasis": "강조",
+        "slanted": "기울임(슬랜트)",
+        "typewriter": "타자기체",
+        "smallCaps": "작은 대문자",
+        "sansSerif": "산세리프",
+        "displayFraction": "디스플레이 스타일 분수",
+        "squareRoot": "제곱근",
+        "leftDelimiter": "왼쪽 구분 기호",
+        "rightDelimiter": "오른쪽 구분 기호",
+        "listItem": "목록 항목",
+        "lineBreak": "줄바꿈",
         "moveSectionUp": "절 위로 이동",
         "moveSectionDown": "절 아래로 이동",
         "promoteSection": "절 단계 올리기",
@@ -3033,7 +3078,12 @@
         "previousBookmark": "이전 북마크"
       },
       "unbound": "설정 안 됨",
-      "cleared": "{{action}}에 할당된 키를 해제했습니다"
+      "cleared": "{{action}}에 할당된 키를 해제했습니다",
+      "groups": {
+        "editing": "편집",
+        "text": "텍스트 스타일",
+        "structure": "구조"
+      }
     },
     "quickCapture": {
       "label": "어디서나 빠른 캡처",
@@ -3057,6 +3107,64 @@
       "undo": "터미널에서 실행 취소",
       "move": "터미널에서 커서 이동",
       "delete": "터미널에서 텍스트 삭제"
+    },
+    "conflicts": {
+      "useHere": "여기에 사용",
+      "keep": "{{action}} 유지",
+      "shared": "{{shortcut}} 키가 {{actions}}에 지정되어 있지만 하나만 쓸 수 있습니다."
+    },
+    "profiles": {
+      "label": "프로필",
+      "descriptions": {
+        "oleafly": "Oleafly 고유의 키입니다. 같은 일을 하는 기능은 VS Code를 따릅니다.",
+        "texstudio": "두 편집기에 모두 있는 동작에 TeXstudio의 키를 씁니다.",
+        "texmaker": "두 편집기에 모두 있는 동작에 Texmaker의 키를 씁니다.",
+        "custom": "{{base}} 기반의 내 프로필입니다."
+      },
+      "heading": "프로필",
+      "saved": "저장한 프로필",
+      "edited": "수정됨",
+      "saveAs": "새 프로필로 저장",
+      "rename": "이름 바꾸기",
+      "undoChanges": "내 변경 사항 되돌리기",
+      "import": "가져오기",
+      "importFile": "파일에서",
+      "importVscode": "VS Code에서",
+      "export": "내보내기",
+      "delete": "삭제",
+      "saveTitle": "새 프로필로 저장",
+      "renameTitle": "프로필 이름 바꾸기",
+      "name": "프로필 이름",
+      "nameTaken": "이름이 {{name}}인 프로필이 이미 있습니다.",
+      "limit_other": "프로필은 {{count}}개까지 보관할 수 있습니다. 먼저 하나를 삭제하세요.",
+      "using": "이제 {{name}} 프로필을 사용합니다",
+      "undoConfirm": "모든 단축키를 {{name}}의 원래 키로 되돌릴까요?",
+      "deleteConfirm": "{{name}} 프로필을 삭제할까요? 키 설정이 사라지고 {{base}}로 돌아갑니다.",
+      "fileKind": "키보드 프로필",
+      "imported": "이제 {{name}} 프로필을 사용합니다.",
+      "importedSome_other": "이제 {{name}} 프로필을 사용합니다. 단축키 {{count}}개는 제외되었습니다.",
+      "exported": "{{file}} 파일을 저장했습니다.",
+      "exportFailed": "프로필을 저장하지 못했습니다.",
+      "unreadable": "{{file}} 파일은 키보드 프로필도 VS Code 키 설정 파일도 아닙니다.",
+      "readFailed": "파일을 읽지 못했습니다."
+    },
+    "vscode": {
+      "title": "VS Code에서 가져오기",
+      "description": "VS Code에서 설정한 단축키를 별도의 프로필로 만듭니다. 다른 프로필은 그대로 유지됩니다.",
+      "source": "가져올 곳",
+      "nothing": "이 단축키 가운데 Oleafly에 있는 기능의 단축키가 없습니다.",
+      "skipped_other": "단축키 {{count}}개를 가져올 수 없습니다",
+      "reasons": {
+        "unknownCommand": "Oleafly에 없는 기능입니다",
+        "keySequence": "키를 두 번 연속으로 눌러야 합니다",
+        "unusableKey": "사용할 수 없는 키입니다"
+      },
+      "untouchedTitle": "{{name}}에 변경한 단축키가 없습니다",
+      "untouched": "Oleafly 고유 프로필이 이미 VS Code의 키를 따르므로 가져올 것이 없습니다. keybindings.json 파일을 직접 선택할 수도 있습니다.",
+      "missingTitle": "이 컴퓨터에 VS Code가 없습니다",
+      "missing": "대신 다른 컴퓨터의 keybindings.json 파일을 선택할 수 있습니다.",
+      "chooseFile": "파일 선택",
+      "submit": "가져오기"
     }
   },
   "systemIntegration": {

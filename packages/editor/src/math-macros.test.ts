@@ -37,6 +37,7 @@ describe("macros a document defines", () => {
     ["an operator with limits", String.raw`\DeclareMathOperator*{\argmx}{arg\,max}`, String.raw`\argmx_x f`, String.raw`\operatorname*{arg\,max}_x f`],
     ["a primitive definition", String.raw`\def\half#1{\frac{#1}{2}}`, String.raw`\half{x}`, String.raw`\frac{x}{2}`],
     ["a delimited definition", String.raw`\def\bra#1|{\langle #1|}`, String.raw`\bra x|`, String.raw`\langle x|`],
+    ["a macro named with a symbol", String.raw`\def\*{\cdot}\newcommand{\+}[1]{\mathbf{#1}}`, String.raw`a\*\+{b}`, String.raw`a\cdot\mathbf{b}`],
     ["a shorthand made with let", String.raw`\let\eps=\varepsilon \let\vphi\varphi`, String.raw`\eps\vphi`, String.raw`\varepsilon\varphi`],
     ["two commands swapped with let", String.raw`\let\old\phi \let\phi\varphi \let\varphi\old`, String.raw`\phi\varphi`, String.raw`\varphi\phi`],
     ["the old meaning kept with let", String.raw`\let\oldvec\vec \renewcommand{\vec}[1]{\mathbf{\oldvec{#1}}}`, String.raw`\vec{v}`, String.raw`\mathbf{\vec{v}}`],

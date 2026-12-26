@@ -29,6 +29,12 @@ export function frontTabKey(): string | null {
   return activePath === null ? null : editorTabKey({ kind: "file", id: activePath });
 }
 
+export function closeFrontEditorTab(): void {
+  const key = frontTabKey();
+  const tab = key === null ? undefined : currentEditorTabs().find((entry) => editorTabKey(entry) === key);
+  if (tab) closeEditorTabs([tab]);
+}
+
 function focusEditorTab(tab: Pick<EditorTab, "kind" | "id">): void {
   if (tab.kind === "file") useFilesStore.getState().setActive(tab.id);
   else if (tab.kind === "diff") useDiffStore.getState().setActiveDiff(tab.id);
@@ -46,6 +52,16 @@ export function tabGroupOf(tabs: readonly EditorTab[], key: string, groups: TabG
   if (!views) return tabs;
   const byKey = new Map(tabs.map((tab) => [editorTabKey(tab), tab]));
   return views.flatMap((view) => byKey.get(view) ?? []);
+}
+
+/** Shows the tab after or before the one in front, going round at the ends of its group. */
+export function stepEditorTab(step: 1 | -1): void {
+  const front = frontTabKey();
+  if (front === null) return;
+  const groups = selectEditorGroups(useFilesStore.getState().projectId)(useEditorGroups.getState());
+  const tabs = tabGroupOf(currentEditorTabs(), front, groups);
+  const index = tabs.findIndex((tab) => editorTabKey(tab) === front);
+  if (index >= 0 && tabs.length > 1) focusEditorTab(tabs[(index + step + tabs.length) % tabs.length]);
 }
 
 export function tabsToClose(

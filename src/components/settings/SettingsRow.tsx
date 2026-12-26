@@ -9,6 +9,8 @@ export type SettingsRowProps = Readonly<
     details?: ReactNode;
     icon?: ReactNode;
     control?: ReactNode;
+    /** A line across the bottom of the card, for a question about what the control just did. */
+    footer?: ReactNode;
     testId?: string;
   }
 >;
@@ -20,6 +22,7 @@ export function SettingsRow({
   details,
   icon,
   control,
+  footer,
   testId,
   className,
   ...props
@@ -45,6 +48,7 @@ export function SettingsRow({
       {...props}
       className={cn(
         "flex items-center justify-between gap-4 rounded-lg border bg-card p-3",
+        footer && "flex-wrap gap-y-3",
         className,
       )}
     >
@@ -57,6 +61,9 @@ export function SettingsRow({
         text
       )}
       {control}
+      {footer ? (
+        <div className="-mx-3 -mb-1 shrink-0 basis-[calc(100%+1.5rem)] border-t px-3 pt-2">{footer}</div>
+      ) : null}
     </div>
   );
 }

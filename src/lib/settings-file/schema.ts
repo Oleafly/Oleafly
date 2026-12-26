@@ -11,7 +11,9 @@ import { PEER_NAME_MODES } from "@/lib/peer-name-modes";
 import { PERSONA_COLORS } from "@/lib/persona-colors";
 import { favoriteChanges, MODEL_FAVORITE_LIMITS, type ModelFavorite, modelKey } from "@/lib/ai-model-state";
 import { SAVED_INSTRUCTION_LIMITS } from "@/lib/saved-instructions";
-import { type SnippetFileText, validSnippetFileName } from "@/features/snippets/store";
+import { parseActionFile } from "@oleafly/actions";
+import type { ActionFileText } from "@/features/actions/store";
+import { type SnippetFileText, STATE_FILE as SNIPPET_STATE_FILE, validSnippetFileName } from "@/features/snippets/store";
 import { parseUserFile, wholeFileProblem } from "@/features/snippets/user-file";
 import {
   NOTE_WIDTHS,
@@ -65,9 +67,12 @@ import { DICTATION_ENTER_ACTIONS, type SharedDictation } from "@/store/dictation
 import {
   EDITOR_KEY_DEFINITIONS,
   normalizeEditorKey,
+  originalEditorKeys,
   type EditorKeyBindings,
   type EditorKeyDefinition,
+  type EditorKeyId,
 } from "@/store/editor-keymap";
+import { KEYMAP_PROFILE_LIMIT, parseProfiles, type KeymapProfile } from "@/store/keymap-profiles";
 import {
   APP_ICON_IDS,
   APP_ZOOM_RANGE,
@@ -106,8 +111,10 @@ import {
   type TerminalColorThemeId,
 } from "@/store/settings";
 import {
+  CLEARED_BINDING,
   SHORTCUT_DEFINITIONS,
   isValidBinding,
+  originalBindings,
   reservedShortcutAction,
   sameShortcutBinding,
   type ShortcutBinding,
@@ -129,7 +136,6 @@ import {
   type Parsed,
   type ValueType,
 } from "./values";
-import { defaultShortcutBinding } from "./apply";
 
 export interface CompilePreferences {
   autoCompile: boolean;
@@ -152,14 +158,23 @@ export type ConfigPreferences = Pick<
   research_time_budget_minutes: number;
 };
 
+// The profile in use, and the ones people saved. The keys changed in the one in
+// use are `shortcuts` and `editorKeys`, each "default" while it is the profile's own.
+export interface KeymapPreferences {
+  active: string;
+  custom: readonly KeymapProfile[];
+}
+
 export interface SettingsSnapshot {
   preferences: PreferenceValues;
   theme: ThemePreference;
   customTheme: ThemeCustomization;
   shortcuts: Readonly<Record<ShortcutId, ShortcutBinding>>;
   editorKeys: Readonly<EditorKeyBindings>;
+  keymap: KeymapPreferences;
   words: readonly string[];
   snippetFiles: readonly SnippetFileText[];
+  actionFiles: readonly ActionFileText[];
   compile: CompilePreferences;
   dictation: SharedDictation;
   config: ConfigPreferences | null;
@@ -170,9 +185,11 @@ export interface SettingsPlan {
   theme?: ThemePreference;
   customTheme?: ThemeCustomization;
   shortcuts: Partial<Record<ShortcutId, ShortcutBinding | null>>;
-  editorKeys: Partial<EditorKeyBindings>;
+  editorKeys: Partial<Record<EditorKeyId, string | null>>;
+  keymap: Partial<KeymapPreferences>;
   words?: string[];
   snippetFiles?: SnippetFileText[];
+  actionFiles?: ActionFileText[];
   compile: Partial<CompilePreferences>;
   dictation: Partial<SharedDictation>;
   config: Partial<ConfigPreferences>;
@@ -266,6 +283,19 @@ export function formatShortcut(binding: ShortcutBinding): string {
   return [...modifiers, shortcutKeyText(binding.key)].join("-");
 }
 
+function parsedProfiles(raw: unknown): KeymapProfile[] | null {
+  if (!Array.isArray(raw) || raw.length > KEYMAP_PROFILE_LIMIT) return null;
+  const profiles = parseProfiles(raw);
+  return profiles.length === raw.length ? profiles : null;
+}
+
+const keymapProfiles: ValueType<readonly KeymapProfile[]> = {
+  parse(raw) {
+    const profiles = parsedProfiles(raw);
+    return profiles ? ok(profiles) : fail({ kind: "list", max: KEYMAP_PROFILE_LIMIT });
+  },
+};
+
 export function parseShortcut(value: string): ShortcutBinding | null {
   const parts = value.trim().split(KEY_SEPARATOR);
   const binding: ShortcutBinding = { key: shortcutKey(parts.pop() ?? "") };
@@ -296,6 +326,7 @@ function editorKeyBinding(key: string): ShortcutBinding {
 const shortcut: ValueType<ShortcutBinding | null> = {
   parse(raw) {
     if (raw === DEFAULT_BINDING) return ok(null);
+    if (raw === "") return ok(CLEARED_BINDING);
     const binding = typeof raw === "string" && raw.length <= 64 ? parseShortcut(raw) : null;
     if (!binding) return fail({ kind: "shortcut" });
     const reserved = reservedShortcutAction(binding);
@@ -386,19 +417,39 @@ const words: ValueType<string[]> = {
   },
 };
 
+/** Snippets and actions name their state file the same. */
+const ACTION_STATE_FILE = SNIPPET_STATE_FILE;
 const SNIPPET_FILE_LIMIT = 200;
 const SNIPPET_FILE_BYTES = 2 * 1024 * 1024;
 const snippetFileText = text(SNIPPET_FILE_BYTES, { multiline: true });
 
-function parseSnippetFileText(name: string, raw: unknown): Parsed<string> {
+/** Says what makes a file's text unusable, or null when it can be used. */
+type FileCheck = (name: string, text: string) => string | null;
+
+const snippetFileProblem: FileCheck = (name, body) => wholeFileProblem(parseUserFile(name, body))?.message ?? null;
+
+const actionFileProblem: FileCheck = (name, body) => {
+  if (name === ACTION_STATE_FILE) {
+    try {
+      return isRecord(JSON.parse(body)) ? null : "Not a JSON object.";
+    } catch {
+      return "Not valid JSON.";
+    }
+  }
+  const [problem] = parseActionFile(body).problems;
+  if (problem?.code === "json") return "Not valid JSON.";
+  return problem?.code === "not-actions" ? "Not a list of actions." : null;
+};
+
+function parseLibraryFileText(name: string, raw: unknown, check: FileCheck): Parsed<string> {
   const body = snippetFileText.parse(raw);
   if (!body.ok) return body;
   if (new TextEncoder().encode(body.value).length > SNIPPET_FILE_BYTES) return fail({ kind: "text", max: SNIPPET_FILE_BYTES });
-  const problem = wholeFileProblem(parseUserFile(name, body.value));
-  return problem ? fail({ kind: "detail", message: problem.message }) : body;
+  const problem = check(name, body.value);
+  return problem === null ? body : fail({ kind: "detail", message: problem });
 }
 
-function parseSnippetFileItem(item: unknown, at: string, seen: Set<string>): Parsed<SnippetFileText> {
+function parseLibraryFileItem(item: unknown, at: string, seen: Set<string>, check: FileCheck): Parsed<SnippetFileText> {
   if (!isRecord(item)) return fail({ kind: "object" }, at);
   const unknown = Object.keys(item).find((key) => key !== "name" && key !== "text");
   if (unknown !== undefined) return fail({ kind: "unknownKey" }, `${at}.${unknown}`);
@@ -406,23 +457,23 @@ function parseSnippetFileItem(item: unknown, at: string, seen: Set<string>): Par
   const key = item.name.toLowerCase();
   if (seen.has(key)) return fail({ kind: "duplicate" }, `${at}.name`);
   seen.add(key);
-  const body = parseSnippetFileText(item.name, item.text);
+  const body = parseLibraryFileText(item.name, item.text, check);
   return body.ok ? ok({ name: item.name, text: body.value }) : fail(body.issue, `${at}.text`);
 }
 
-const snippetFiles: ValueType<SnippetFileText[]> = {
+const libraryFiles = (check: FileCheck): ValueType<SnippetFileText[]> => ({
   parse(raw) {
     if (!Array.isArray(raw) || raw.length > SNIPPET_FILE_LIMIT) return fail({ kind: "list", max: SNIPPET_FILE_LIMIT });
     const seen = new Set<string>();
     const files: SnippetFileText[] = [];
     for (const [index, item] of raw.entries()) {
-      const file = parseSnippetFileItem(item, `[${index}]`, seen);
+      const file = parseLibraryFileItem(item, `[${index}]`, seen, check);
       if (!file.ok) return file;
       files.push(file.value);
     }
     return ok(files);
   },
-};
+});
 
 const recordId = text(200, { required: true });
 
@@ -622,7 +673,7 @@ function shortcutField(id: ShortcutId): SettingField {
     shortcut,
     (snapshot) => {
       const binding = snapshot.shortcuts[id];
-      return sameShortcutBinding(binding, defaultShortcutBinding(id)) ? DEFAULT_BINDING : formatShortcut(binding);
+      return sameShortcutBinding(binding, originalBindings()[id]) ? DEFAULT_BINDING : formatShortcut(binding);
     },
     (value, plan) => {
       plan.shortcuts[id] = value;
@@ -630,16 +681,16 @@ function shortcutField(id: ShortcutId): SettingField {
   );
 }
 
-function editorKeyField({ id, defaultKey }: EditorKeyDefinition): SettingField {
+function editorKeyField({ id }: EditorKeyDefinition): SettingField {
   return field(
     `shortcuts.editor.${id}`,
     editorKey,
     (snapshot) => {
       const key = snapshot.editorKeys[id];
-      return key === defaultKey ? DEFAULT_BINDING : key;
+      return key === originalEditorKeys()[id] ? DEFAULT_BINDING : key;
     },
     (value, plan) => {
-      plan.editorKeys[id] = value ?? defaultKey;
+      plan.editorKeys[id] = value;
     },
   );
 }
@@ -672,6 +723,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.app.fontSize", "appFontSize", decimal(APP_FONT_SIZE_RANGE.min, APP_FONT_SIZE_RANGE.max, appFontSizeOf)),
   pref("appearance.app.zoom", "appZoom", wholeNumber(APP_ZOOM_RANGE.min, APP_ZOOM_RANGE.max, APP_ZOOM_RANGE.step)),
   pref("appearance.app.fontFamily", "appFontFamily", fontFamily),
+  pref("appearance.app.alwaysShowScrollbars", "alwaysShowScrollbars", bool),
   pref("appearance.app.dockPlacement", "dockPlacement", oneOf(["left", "right", "bottom"] as const)),
   pref("appearance.app.backgroundPattern", "bgPattern", oneOf(["dots", "grid", "none"] as const)),
   pref("appearance.app.appIcon", "appIcon", oneOf(APP_ICON_IDS)),
@@ -850,8 +902,11 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("snippets.tab", "snippetsTab", bool),
   pref("snippets.auto", "snippetsAuto", bool),
   pref("snippets.hint", "snippetsHint", bool),
-  field("snippets.files", snippetFiles, (snapshot) => [...snapshot.snippetFiles], (value, plan) => {
+  field("snippets.files", libraryFiles(snippetFileProblem), (snapshot) => [...snapshot.snippetFiles], (value, plan) => {
     plan.snippetFiles = value;
+  }),
+  field("actions.files", libraryFiles(actionFileProblem), (snapshot) => [...snapshot.actionFiles], (value, plan) => {
+    plan.actionFiles = value;
   }),
 
   config("data.checkpoints.afterCompile", "checkpoints_enabled", bool),
@@ -879,6 +934,12 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   compile("engine.compile.stopOnFirstError", "stopOnFirstError", bool),
   compile("engine.compile.followOpenFile", "followOpenFile", bool),
 
+  field("shortcuts.profile", text(80, { required: true }), (snapshot) => snapshot.keymap.active, (value, plan) => {
+    plan.keymap.active = value;
+  }),
+  field("shortcuts.profiles", keymapProfiles, (snapshot) => snapshot.keymap.custom, (value, plan) => {
+    plan.keymap.custom = value;
+  }),
   ...SHORTCUT_DEFINITIONS.map(({ id }) => shortcutField(id)),
   ...EDITOR_KEY_DEFINITIONS.map(editorKeyField),
 

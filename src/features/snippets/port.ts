@@ -1,4 +1,5 @@
 import { loadSnippetRuntime, type SnippetPort, type SnippetSwitches } from "@oleafly/editor";
+import { slashActions } from "@/features/actions/slash";
 import { readClipboardText } from "@/lib/clipboard";
 import { logError } from "@/lib/log";
 import { useFilesStore } from "@/store/files";
@@ -54,6 +55,7 @@ export function createSnippetPort(getPath: () => string | null): SnippetPort {
     readClipboard: readClipboardText,
     renderMathPreview: (source, mathLanguage) => services?.renderSnippetMath(source, mathLanguage) ?? null,
     editSnippet: (id) => openSnippetSettings(id),
+    slashCommands: slashActions,
     collectionName: (collection) => services?.snippetCollectionName(collection) ?? null,
     onAutoExpanded: (record) => services?.noteAutoExpansion(record),
     onHandTypedFraction: () => services?.offerFastMath(language()),

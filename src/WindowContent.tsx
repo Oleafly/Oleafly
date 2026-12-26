@@ -131,7 +131,7 @@ const ChapterImportDialog = mountOnFirstOpen(
 );
 const StyleRuleDialog = mountOnFirstOpen(
   lazy(() =>
-    import("@/components/preflight/StyleRuleDialog").then((module) => ({ default: module.StyleRuleDialog }))),
+    import("@/components/preflight/StyleRuleDialog").then((module) => ({ default: module.StyleRuleDialog })), { warm: true }),
   () => useStyleRuleDialogStore((state) => state.open),
   () => useStyleRuleDialogStore.getState().setOpen(false),
   { loading: <OpeningIndicator surface="styleRule" /> },
