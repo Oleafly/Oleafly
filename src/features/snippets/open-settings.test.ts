@@ -8,7 +8,7 @@ beforeEach(() => {
 });
 
 describe("openSnippetSettings", () => {
-  it("opens Settings on the Snippets section and asks it to open a snippet", () => {
+  it("opens Settings on the Automation section and asks it to open a snippet", () => {
     openSnippetSettings("user.fig");
     expect(useSettingsStore.getState()).toMatchObject({ settingsOpen: true, settingsInitialSection: "snippets" });
     expect(useSnippetSettingsRequest.getState().recordId).toBe("user.fig");

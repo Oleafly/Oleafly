@@ -98,7 +98,7 @@ afterEach(() => {
   useSnippetStore.setState(initial, true);
 });
 
-describe("Settings › Snippets", () => {
+describe("Settings › Automation › Snippets", () => {
   it("binds the four switches to the settings store and offers a reset once one changes", async () => {
     render(<SnippetsSection />);
     const auto = screen.getByRole("switch", { name: copy.switches.auto.label });
