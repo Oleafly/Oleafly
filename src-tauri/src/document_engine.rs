@@ -1720,7 +1720,7 @@ pub(crate) async fn export_notebook(export: NotebookExport<'_>) -> Result<(), St
     let render_started = std::time::SystemTime::now();
     let siblings = if engine.id() == DocumentEngineId::Quarto {
         let held = spec.clone();
-        tokio::task::spawn_blocking(move || quarto::hold_siblings(&held))
+        tokio::task::spawn_blocking(move || quarto::hold_render(&held, false).map(Some))
             .await
             .map_err(|error| {
                 format!("failed to set aside the files beside the document: {error}")
@@ -3603,17 +3603,17 @@ async fn acquire_build_lock(
 async fn hold_quarto_siblings(
     request: &CompileRequest<'_>,
     spec: &EngineCompileSpec,
-) -> Result<Option<quarto::SiblingHold>, String> {
+) -> Result<Option<quarto::RenderHold>, String> {
     if request.engine.id() != DocumentEngineId::Quarto {
         return Ok(None);
     }
     let spec = spec.clone();
-    tokio::task::spawn_blocking(move || quarto::hold_siblings(&spec))
+    tokio::task::spawn_blocking(move || quarto::hold_render(&spec, true).map(Some))
         .await
         .map_err(|error| format!("failed to set aside the files beside the document: {error}"))?
 }
 
-async fn release_quarto_siblings(hold: Option<quarto::SiblingHold>, succeeded: bool) {
+async fn release_quarto_siblings(hold: Option<quarto::RenderHold>, succeeded: bool) {
     let Some(mut hold) = hold else {
         return;
     };
@@ -3660,8 +3660,6 @@ pub async fn compile(request: CompileRequest<'_>) -> Result<CompileResult, Strin
     let last_html = LastGoodHtml::set_aside(&spec.artifacts);
     let retained_stale = prepare_compile_artifacts(&request, &spec).await?;
     let sibling_hold = hold_quarto_siblings(&request, &spec).await?;
-    let _knit_files = (request.engine.id() == DocumentEngineId::Quarto)
-        .then(|| quarto::knit_files(spec.input.path()));
     let compile_start = std::time::Instant::now();
     let bbl_before =
         crate::biber_toolchain::bbl_stamp(&spec.artifacts.output_dir, crate::paths::ENTRY_STEM);

@@ -13,7 +13,7 @@ mod code_off;
 mod siblings;
 
 pub(crate) use oleafly_core::engine_spec::front_matter;
-pub(crate) use siblings::{knit_files, SiblingHold};
+use siblings::{knit_files, KnitFiles, SiblingHold};
 
 pub(super) struct QuartoEngine;
 pub(super) static QUARTO_ENGINE: QuartoEngine = QuartoEngine;
@@ -441,6 +441,36 @@ pub(super) fn hold_siblings(spec: &EngineCompileSpec) -> Result<Option<SiblingHo
         &source,
         &yaml,
     )
+}
+
+pub(crate) struct RenderHold {
+    siblings: Option<SiblingHold>,
+    _knit: Option<KnitFiles>,
+    _scratch: crate::folder_watch::BuildScratch,
+}
+
+impl RenderHold {
+    pub(crate) fn set_succeeded(&mut self, succeeded: bool) {
+        if let Some(siblings) = &mut self.siblings {
+            siblings.set_succeeded(succeeded);
+        }
+    }
+}
+
+pub(super) fn hold_render(
+    spec: &EngineCompileSpec,
+    clean_knit_files: bool,
+) -> Result<RenderHold, String> {
+    let input = spec.input.path();
+    let scratch = crate::folder_watch::hold_build_scratch(siblings::scratch(
+        input,
+        format_argument(&spec.args),
+    ));
+    Ok(RenderHold {
+        siblings: hold_siblings(spec)?,
+        _knit: clean_knit_files.then(|| knit_files(input)),
+        _scratch: scratch,
+    })
 }
 
 fn usable_quarto(project_dir: &Path, input: &Path) -> Result<PathBuf, String> {
@@ -2980,6 +3010,34 @@ mod tests {
             std::fs::read_to_string(layout.root.join("keep/report.tex")).unwrap(),
             "% fresh\n"
         );
+    }
+
+    #[test]
+    fn a_render_holds_the_files_quarto_writes_beside_the_document_until_it_ends() {
+        let layout = Layout::new(&["report.qmd", "notes.typ"]);
+        let scratch = |name: &str| crate::folder_watch::is_build_scratch(&layout.root.join(name));
+
+        let typst = hold_render(&layout.spec("report.qmd", "typst", false), true).unwrap();
+        for name in [
+            ".quarto",
+            "report.quarto_ipynb",
+            "report_files/figure-typst/plot.svg",
+            "report.typ",
+            "report.pdf",
+        ] {
+            assert!(scratch(name), "{name}");
+        }
+        for name in ["report.qmd", "notes.typ", "report.typst", "report_filesx"] {
+            assert!(!scratch(name), "{name}");
+        }
+        drop(typst);
+        assert!(!scratch("report.typ"));
+
+        let html = hold_render(&layout.spec("report.qmd", "html", true), false).unwrap();
+        assert!(scratch("report.html"));
+        assert!(scratch("report_files/libs/quarto.js"));
+        drop(html);
+        assert!(!scratch("report.html"));
     }
 
     #[test]
