@@ -167,6 +167,46 @@ describe("error excerpts", () => {
   });
 });
 
+describe("a message over several lines", () => {
+  const panic = error({
+    file: "main.typ",
+    line: 48,
+    column: 5,
+    message: 'panicked with: reading is not a number, (\n  site: "Ridge Lane",\n  reading: "7,4",\n)',
+    trace: [{ label: "while calling `map`", file: "main.typ", line: 95, column: 15 }],
+  });
+  const at = (line: number, column: number) =>
+    log.locationFileLineColumn.replace("{{file}}", "main.typ").replace("{{line}}", String(line)).replace("{{column}}", String(column));
+
+  it("titles the card with the first line, shows the rest and links each call", () => {
+    const open = pane({ errors: [panic] });
+    expect(screen.getByText("panicked with: reading is not a number, (")).toBeInTheDocument();
+    expect(screen.getByText(/site: "Ridge Lane"/u)).toBeInTheDocument();
+    expect(screen.getByText(at(48, 5))).toBeInTheDocument();
+    expect(screen.getByText("while calling `map`")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: at(95, 15) }));
+    expect(open).toHaveBeenCalledWith("main.typ", 95, 15);
+  });
+
+  it("copies every line of the message and the call", async () => {
+    pane({ errors: [panic] });
+    fireEvent.click(screen.getByRole("button", { name: log.copyError }));
+    await waitFor(() => expect(writeText).toHaveBeenCalled());
+    const copied = writeText.mock.calls[0][0] as string;
+    expect(copied).toContain('reading: "7,4",\n)');
+    expect(copied).toContain(`while calling \`map\` ${at(95, 15)}`);
+  });
+
+  it("folds a long message until the card is opened", () => {
+    const fields = Array.from({ length: 12 }, (_, index) => `  field-${index}: ${index},`);
+    pane({ errors: [error({ message: ["panicked with: (", ...fields, ")"].join("\n") })] });
+    const toggle = screen.getByRole("button", { name: /panicked with: \(/u, expanded: false });
+    expect(screen.queryByText(/field-3/u)).not.toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(screen.getByText(/field-3/u)).toBeInTheDocument();
+  });
+});
+
 describe("raw log colouring", () => {
   it("marks registers, runaway warnings, files, commands and braces", () => {
     pane({

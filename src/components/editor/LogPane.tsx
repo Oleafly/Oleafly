@@ -194,7 +194,9 @@ function hasErrorDetails(err: CompileError): boolean {
 
 type LogT = ReturnType<typeof useTranslation<["common", "editor"]>>["t"];
 
-function errorLocation(err: CompileError, t: LogT): string {
+const FOLDED_MESSAGE_LINES = 8;
+
+function errorLocation(err: Pick<CompileError, "file" | "line" | "column">, t: LogT): string {
   const column = err.column ?? null;
   if (err.file && err.line != null) {
     return column == null
@@ -233,15 +235,18 @@ function ErrorCard({ err }: Readonly<{ err: CompileError }>) {
   const displayText = useDisplayText();
   const openLocation = useContext(LogNavigation);
   const recompileFromScratch = useContext(LogRecompile);
-  const [expanded, setExpanded] = useState(true);
+  const title = err.explanation ?? err.message;
+  const [headline, ...moreLines] = title.split("\n");
+  const more = moreLines.join("\n");
+  const trace = err.trace ?? [];
+  const [expanded, setExpanded] = useState(moreLines.length <= FOLDED_MESSAGE_LINES);
   const excerpt = err.log_excerpt ?? "";
   const details = hasErrorDetails(err);
-  const collapsible = Boolean(excerpt) || details;
-  const title = err.explanation ?? err.message;
+  const collapsible = Boolean(excerpt) || details || Boolean(more) || trace.length > 0;
   const location = errorLocation(err, t);
 
   const errorText = (): string | Promise<string> => {
-    const parts = [title, location, excerpt];
+    const parts = [title, location, excerpt, ...trace.map((point) => `${point.label} ${errorLocation(point, t)}`)];
     if (!details) return parts.filter(Boolean).join("\n");
     return import("@/lib/compile-error-excerpt").then(({ formatCompileErrorDetails }) =>
       [...parts, formatCompileErrorDetails(err, t(($) => $.editor.log.hint))].filter(Boolean).join("\n"),
@@ -277,7 +282,7 @@ function ErrorCard({ err }: Readonly<{ err: CompileError }>) {
           />
           <span className="min-w-0 flex-1">
             <span className="block text-[0.8125rem] font-medium leading-snug text-foreground">
-              {displayText(title)}
+              {displayText(headline)}
             </span>
             {location && (
               <span className="mt-0.5 block font-mono text-[0.65625rem] text-muted-foreground">
@@ -301,6 +306,13 @@ function ErrorCard({ err }: Readonly<{ err: CompileError }>) {
           </Tooltip>
         )}
       </div>
+      {expanded && more && (
+        <div className="mx-3 mb-3 overflow-hidden rounded-md border border-sidebar-border/70 bg-background/80">
+          <pre className="select-text whitespace-pre-wrap break-words p-2.5 font-mono text-[0.65625rem] leading-relaxed">
+            {displayText(more)}
+          </pre>
+        </div>
+      )}
       {expanded && excerpt && (
         <div className="mx-3 mb-3 overflow-hidden rounded-md border border-sidebar-border/70 bg-background/80">
           <pre className="select-text whitespace-pre-wrap break-words p-2.5 font-mono text-[0.65625rem] leading-relaxed">
@@ -312,6 +324,26 @@ function ErrorCard({ err }: Readonly<{ err: CompileError }>) {
         <Suspense fallback={null}>
           <CompileErrorDetails err={err} recompileFromScratch={recompileFromScratch} />
         </Suspense>
+      )}
+      {expanded && trace.length > 0 && (
+        <ul className="mx-3 mb-3 space-y-1 px-0.5">
+          {trace.map((point) => (
+            <li
+              key={`${point.file}:${point.line}:${point.column ?? ""}:${point.label}`}
+              className="flex flex-wrap items-baseline gap-x-1.5 text-[0.71875rem] leading-snug text-muted-foreground"
+            >
+              <span className="min-w-0 break-words">{displayText(point.label)}</span>
+              <button
+                type="button"
+                onClick={() => openLocation(point.file, point.line, point.column ?? undefined)}
+                className="flex items-center gap-0.5 rounded font-mono text-[0.65625rem] transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
+              >
+                {displayText(errorLocation(point, t))}
+                <ArrowUpRight className="size-3" />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
