@@ -23,7 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Input, SEARCH_INPUT } from "@/components/ui/input";
+import { Input, LITERAL_INPUT, SEARCH_INPUT } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AgentLogo } from "@/components/ai/acp/AgentLogo";
 import { ReadinessBadge } from "@/components/ai/acp/AgentReadiness";
@@ -901,6 +901,7 @@ export function AcpAgentsTab({
             {t(($) => $.settings.ai.agents.custom.hint)}
           </p>
           <Textarea
+            {...LITERAL_INPUT}
             id="acp-custom-definition"
             className="min-h-40 font-mono text-xs"
             value={definition}

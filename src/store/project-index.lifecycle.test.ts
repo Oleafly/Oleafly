@@ -281,6 +281,30 @@ describe("project index refreshes", () => {
     });
   });
 
+  it("still analyzes a file opened just before the file tree changes", async () => {
+    useIndexStore.getState().updateFile("main.tex", diskTexts["main.tex"]);
+    useIndexStore.getState().invalidateFilesystem();
+
+    await loadProject();
+
+    expect(intelligence().data?.fileStates["main.tex"]).toMatchObject({ status: "success" });
+    expect(labels(intelligence().data)).toEqual(["sec:body", "sec:intro"]);
+  });
+
+  it("still analyzes an edit made just before the file tree changes", async () => {
+    await loadProject();
+    diskTexts["chapter.tex"] = String.raw`\label{sec:edited}`;
+    const analyze = vi.spyOn(ProjectIntelligenceWorkerClient.prototype, "analyze");
+
+    useIndexStore.getState().updateFile("chapter.tex", diskTexts["chapter.tex"]);
+    useIndexStore.getState().invalidateFilesystem();
+    await loadProject();
+
+    expect(labels(intelligence().data)).toEqual(["sec:edited", "sec:intro"]);
+    expect(analyze).toHaveBeenCalledTimes(1);
+    expect(analyze.mock.calls[0][0]).toMatchObject({ reset: false, upserts: [{ file: "chapter.tex" }] });
+  });
+
   it("keeps the current analysis when a rebuild finds nothing new", async () => {
     await loadProject();
     const analyze = vi.spyOn(ProjectIntelligenceWorkerClient.prototype, "analyze");

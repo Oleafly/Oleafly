@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { EditorCommandId } from "@oleafly/editor";
-import { nonLatinLayoutKey, physicalKey } from "@oleafly/editor/pressed-key";
+import { nonLatinLayoutKey, physicalKey, typesWithoutShift } from "@oleafly/editor/pressed-key";
 import type { BuiltInKeyId } from "@/lib/built-in-keys";
 import {
   canonicalChord,
@@ -185,9 +185,15 @@ function isApple(): boolean {
 }
 
 // Shift is part of typing ">" or "!", and CodeMirror looks for "Ctrl->", never
-// "Ctrl-Shift->".
-function isShiftedSymbol(key: string): boolean {
-  return key.length === 1 && key !== " " && key.toLowerCase() === key.toUpperCase();
+// "Ctrl-Shift->". While Command is held, macOS reports "." for Shift and "."
+// instead, and CodeMirror looks for "Cmd-Shift-.".
+function isShiftedSymbol(event: KeyboardEvent, key: string): boolean {
+  return (
+    key.length === 1 &&
+    key !== " " &&
+    key.toLowerCase() === key.toUpperCase() &&
+    !typesWithoutShift(event, key)
+  );
 }
 
 // The name of the key as CodeMirror can find it again: the Latin letter on the
@@ -209,7 +215,7 @@ function heldModifiers(event: KeyboardEvent, key: string, apple: boolean): strin
     [event.metaKey, apple ? "Mod" : "Cmd"],
     [event.ctrlKey, apple ? "Ctrl" : "Mod"],
     [event.altKey, "Alt"],
-    [event.shiftKey && !isShiftedSymbol(key), "Shift"],
+    [event.shiftKey && !isShiftedSymbol(event, key), "Shift"],
   ];
   return held.filter(([down]) => down).map(([, name]) => name);
 }

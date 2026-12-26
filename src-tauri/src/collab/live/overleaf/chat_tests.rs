@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use oleafly_online::live::session::ChatChange;
@@ -260,33 +261,21 @@ fn without_chat_on_the_server_the_chat_is_off_and_lists_nothing() {
 fn chat_trouble_is_logged_once_until_it_changes() {
     run(async {
         let rig = rig_as(project(), "alice").await;
-        eventually("the chat support and the first chat load are told", || {
-            told(&rig, true) + told(&rig, false) >= 2
-        })
-        .await;
+        let mirror = Arc::clone(&rig.live.mirror);
+        rig.finish().await;
         let change = |trouble: Option<&str>| ChatChange {
             local: true,
             support: false,
             trouble: trouble.map(str::to_owned),
         };
-        let first = rig
-            .live
-            .mirror
-            .chat_noticed(&change(Some("the chat messages did not arrive")));
+        let first = mirror.chat_noticed(&change(Some("the chat messages did not arrive")));
         assert!(first.is_some_and(|line| line.contains("the chat messages did not arrive")));
         assert_eq!(
-            rig.live
-                .mirror
-                .chat_noticed(&change(Some("the chat messages did not arrive"))),
+            mirror.chat_noticed(&change(Some("the chat messages did not arrive"))),
             None
         );
-        assert_eq!(rig.live.mirror.chat_noticed(&change(None)), None);
-        assert!(rig
-            .live
-            .mirror
-            .chat_noticed(&change(Some("again")))
-            .is_some());
-        rig.finish().await;
+        assert_eq!(mirror.chat_noticed(&change(None)), None);
+        assert!(mirror.chat_noticed(&change(Some("again"))).is_some());
     });
 }
 

@@ -46,6 +46,7 @@ describe("the question before a run", () => {
     const user = userEvent.setup();
     const answer = ask([programStep("gs -o ${1:out put}.pdf ${2|ebook,printer|} ${OPEN_FILE}")], null, { "1": "Name" });
     const field = screen.getByLabelText("Name");
+    expect(field).toHaveAttribute("autocorrect", "off");
     await waitFor(() => expect(field).toHaveFocus());
     await user.clear(field);
     await user.type(field, 'x "y"');

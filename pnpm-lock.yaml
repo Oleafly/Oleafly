@@ -672,6 +672,9 @@ importers:
       react:
         specifier: '*'
         version: 19.3.0
+      w3c-keyname:
+        specifier: ^2.2.8
+        version: 2.2.8
 
   packages/i18n-contract:
     devDependencies:

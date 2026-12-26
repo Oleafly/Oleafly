@@ -490,7 +490,7 @@ export function ComputeTargetDialog({
                   value={draft.prelude}
                   rows={4}
                   maxLength={4096}
-                  spellCheck={false}
+                  {...LITERAL_INPUT}
                   className="font-mono text-xs"
                   onChange={(event) => set("prelude", event.target.value)}
                   {...invalid("prelude")}

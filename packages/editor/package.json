@@ -68,6 +68,7 @@
     "@replit/codemirror-vim": "^6.4.0",
     "codemirror-lang-latex": "*",
     "katex": "*",
-    "react": "*"
+    "react": "*",
+    "w3c-keyname": "^2.2.8"
   }
 }
