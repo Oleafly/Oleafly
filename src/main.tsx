@@ -21,6 +21,7 @@ import { installPlainFieldHistory } from "@/lib/field-history";
 import { installFunctionKeyTextGuard } from "@/lib/function-key-text";
 import { installExternalDropGuard } from "@/lib/external-drop-guard";
 import { installScrollReveal } from "@/lib/scroll-reveal";
+import { installScrollbarVisibility } from "@/lib/scrollbar-visibility";
 import { installStorageSync } from "@/lib/storage-sync";
 import { installContextMenuKey, installWebViewMenuGuard } from "@/lib/context-menu-key";
 import "@/styles/globals.css";
@@ -104,6 +105,7 @@ async function bootstrap(): Promise<void> {
   installPlainFieldHistory();
   installFunctionKeyTextGuard();
   installScrollReveal();
+  installScrollbarVisibility();
   installExternalDropGuard();
   installStorageSync();
   installContextMenuKey();

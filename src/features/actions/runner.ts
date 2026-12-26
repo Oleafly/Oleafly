@@ -34,7 +34,7 @@ import { type ApprovalReason, askForTrust, askToRun, closeAllAsks, showResult } 
 import { environmentOf, runContext, type RunContext, stepFolder, valuesFor } from "./context";
 import { actionFileStamp, type ActionFolders, actionFolders, runActionStep, type StepFolderRequest, type StepResult, stopActionRun } from "./ipc";
 import { type Placement, putText, runAssistantStep, runSnippetStep } from "./editor-steps";
-import { lowerKeyShield, raiseKeyShield } from "./key-shield";
+import { lowerRunShield, raiseKeyShield } from "./key-shield";
 import { type ActionRun, addRun, lastManualRun, patchRun, patchStep, type Runnable, runningRun, type RunOptions, type RunState, type RunStep, runsOf, useRunStore } from "./runs";
 import { sayProgress, sayResult } from "./run-toast";
 import { StepLog } from "./step-log";
@@ -95,7 +95,7 @@ async function trusted(projectId: string, name: string, options: RunOptions): Pr
 
 /** Runs an action, asking first for whatever it needs. Resolves when it has ended. */
 export async function runAction(action: Runnable, options: RunOptions = {}): Promise<RunState | null> {
-  const runner = await prepareRun(action, options).finally(lowerKeyShield);
+  const runner = await prepareRun(action, options).finally(lowerRunShield);
   if (!quiet(options)) returnToEditor();
   return runner ? runner.start() : null;
 }
@@ -474,7 +474,7 @@ class Runner {
     return { kind: step.folder };
   }
 
-  private async input(step: CommandStep): Promise<string> {
+  private input(step: CommandStep): string | Promise<string> {
     if (step.input === "selection") return this.context.spot?.text ?? "";
     const path = this.context.spot?.path;
     if (!path) throw new StepFailure(i18n.t(($) => $.automation.run.noOpenFile));

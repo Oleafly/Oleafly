@@ -20,6 +20,7 @@ import { listenForSnippetKeys, snippetsForKey } from "./keys";
 import { useActionStore } from "@/features/actions/store";
 import { testAction } from "@/features/actions/test-helpers";
 import { useFilesStore } from "@/store/files";
+import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { useShortcutStore } from "@/store/shortcuts";
 import { keysKeptBy, keysTakenFrom, rivalForKeys, snippetKeysToImport } from "./key-bindings";
 import { useSnippetStore } from "./store";
@@ -66,6 +67,7 @@ afterEach(() => {
   stop();
   useActionStore.setState(initialActions, true);
   useShortcutStore.getState().resetAll();
+  useEditorKeymapStore.getState().resetAll();
 });
 
 describe("a snippet's shortcut", () => {
@@ -131,9 +133,17 @@ describe("keys that are taken", () => {
     expect(keysKeptBy({ key: "F3", shift: true })).toBeNull();
     // Closing a terminal works only in the terminal.
     expect(keysKeptBy({ key: "w", ctrl: true, shift: true })).toBeNull();
+    // Reasoning effort works only in the assistant's message box.
+    expect(keysKeptBy({ key: "t", ctrl: true })).toBeNull();
     expect(keysTakenFrom({ key: "F3", shift: true }, "any")).toBe("Find previous");
     expect(keysTakenFrom({ key: "e", mod: true, alt: true }, ["latex"])).toBe("Surround the selection with an environment");
     expect(keysTakenFrom({ key: "e", mod: true, alt: true }, ["typst"])).toBeNull();
+  });
+
+  it("leaves a key to the editor action that a keyboard profile gave it", () => {
+    useEditorKeymapStore.getState().setKey("findPrevious", "Shift-F3");
+    expect(keysKeptBy({ key: "F3", shift: true })).toBe("Find previous");
+    expect(press({ key: "F3", shiftKey: true }).defaultPrevented).toBe(false);
   });
 
   it("finds a snippet with the same shortcut only where both work", () => {

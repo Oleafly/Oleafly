@@ -175,6 +175,10 @@ function formatNow(view: EditorView, ...acts: Act[]) {
   void loadEngine().then(drain);
 }
 
+export function formatMarkdown(view: EditorView, act: Act): void {
+  formatNow(view, act);
+}
+
 const ENGINE_ACTIONS: Readonly<Record<EngineFormattingAction, (target: MarkdownTarget) => void>> = {
   bold: (target) => target.bold(),
   italic: (target) => target.italic(),

@@ -123,11 +123,17 @@ export const EDITOR_COMMANDS: Readonly<Record<EditorCommandId, Command>> = {
 
 export const EDITOR_COMMAND_IDS = Object.keys(EDITOR_COMMANDS) as EditorCommandId[];
 
+/**
+ * One binding for each action that has a key. The host adds actions of its own
+ * through `hostCommands`; a key for an action nobody provides does nothing.
+ */
 export function editorCommandKeymap(
-  keys: Readonly<Partial<Record<EditorCommandId, string>>>,
+  keys: Readonly<Partial<Record<string, string>>>,
+  hostCommands: Readonly<Partial<Record<string, Command>>> = {},
 ): KeyBinding[] {
-  return EDITOR_COMMAND_IDS.flatMap((id) => {
+  const commands: Readonly<Partial<Record<string, Command>>> = { ...EDITOR_COMMANDS, ...hostCommands };
+  return Object.entries(commands).flatMap(([id, run]) => {
     const key = keys[id]?.trim();
-    return key ? [{ key, run: EDITOR_COMMANDS[id], preventDefault: true }] : [];
+    return key && run ? [{ key, run, preventDefault: true }] : [];
   });
 }

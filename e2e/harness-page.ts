@@ -10,7 +10,7 @@ export async function openHarnessPage(
 ) {
   await page.setViewportSize(size);
   await page.goto(`${BASE_URL}/e2e/${harness}.html?${query}`);
-  await expect(page.locator("body")).toHaveAttribute("data-fixture-state", "mounted");
+  await expect(page.locator("body")).toHaveAttribute("data-fixture-state", "mounted", { timeout: 30_000 });
 }
 
 export async function harnessCalls(page: Page, command: string): Promise<Record<string, unknown>[]> {

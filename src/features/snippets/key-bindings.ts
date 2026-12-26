@@ -1,7 +1,8 @@
 import { sharesDocuments, type SnippetRecord } from "@oleafly/snippets";
-import { actionWithKeys, bindingOf } from "@/features/actions/key-bindings";
-import type { BuiltInKeyId } from "@/lib/built-in-keys";
-import { builtInLabel, builtInOwner, changeableOwner } from "@/lib/shortcut-owner";
+import { builtInLabel } from "@/components/settings/shortcuts/key-labels";
+import { actionWithKeys, bindingOf, changeableOwner } from "@/features/actions/key-bindings";
+import { BUILT_IN_KEYS, type BuiltInKeyId, type BuiltInKeyLanguage } from "@/lib/built-in-keys";
+import { builtInUsingKey, worksInEditor } from "@/lib/keymap-conflicts";
 import { bindingKey, reservedShortcutAction, type ShortcutBinding, sameShortcutBinding } from "@/store/shortcuts";
 import { useSnippetStore } from "./store";
 
@@ -15,29 +16,37 @@ const ESSENTIAL: ReadonlySet<BuiltInKeyId> = new Set(["cut", "copy", "paste", "s
  */
 export function keysKeptBy(binding: ShortcutBinding): string | null {
   if (reservedShortcutAction(binding)) return "";
-  // The terminal's own shortcuts work only inside it, so the editor can use the same keys.
-  const owner = changeableOwner(binding, { terminal: false }) ?? actionWithKeys(binding)?.name;
+  // Shortcuts of the terminal and the message box work only there, so the editor can use the same keys.
+  const owner = changeableOwner(binding, ({ id }) => worksInEditor(id)) ?? actionWithKeys(binding)?.name;
   if (owner !== undefined) return owner;
-  const essential = builtInOwner(binding);
-  return essential && ESSENTIAL.has(essential) ? builtInLabel(essential) : null;
+  const essential = builtInUsingKey(bindingKey(binding), (_category, id) => ESSENTIAL.has(id));
+  return essential && builtInLabel(essential);
 }
 
 /** What a snippet with these keys takes over in the editor, such as Find previous for Shift+F3. */
 export function keysTakenFrom(binding: ShortcutBinding, languages: SnippetRecord["languages"]): string | null {
-  const id = builtInOwner(
-    binding,
-    (key) =>
-      (key.category === "editor" || key.category === "codeIntelligence") &&
-      (!key.languages || languages === "any" || key.languages.some((language) => languages.includes(language))),
-  );
-  return id ? builtInLabel(id) : null;
+  const taken = builtInUsingKey(bindingKey(binding), (category, id) => {
+    const { languages: only }: { languages?: readonly BuiltInKeyLanguage[] } = BUILT_IN_KEYS[id];
+    return (category === "editor" || category === "codeIntelligence") && (!only || languages === "any" || only.some((language) => languages.includes(language)));
+  });
+  return taken && builtInLabel(taken);
+}
+
+/** Every snippet with these keys. They can share them when they work in different places. */
+export function snippetsWithKeys(binding: ShortcutBinding): SnippetRecord[] {
+  return useSnippetStore.getState().library.records.filter((record) => {
+    const own = record.keys ? bindingOf(record.keys) : null;
+    return own !== null && sameShortcutBinding(own, binding);
+  });
 }
 
 export function snippetWithKeys(binding: ShortcutBinding, among?: (record: SnippetRecord) => boolean): SnippetRecord | undefined {
-  return useSnippetStore.getState().library.records.find((record) => {
-    const own = record.keys ? bindingOf(record.keys) : null;
-    return own !== null && sameShortcutBinding(own, binding) && (among?.(record) ?? true);
-  });
+  return snippetsWithKeys(binding).find((record) => among?.(record) ?? true);
+}
+
+/** Leaves a snippet without its shortcut, for something else that gets the keys. */
+export function clearSnippetKeys({ keys: _keys, ...record }: SnippetRecord): Promise<void> {
+  return useSnippetStore.getState().saveRecord(record.collection, record);
 }
 
 /** The keys an imported snippet may keep: ones that work, and that no other snippet has. */

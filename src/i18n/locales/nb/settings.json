@@ -837,6 +837,10 @@
         "description": "Skaler teksten i menyer, paneler og knapper.",
         "label": "Skriftstørrelse i appen"
       },
+      "scrollbars": {
+        "description": "Hold rullefeltene synlige i stedet for å vise dem bare mens du ruller eller peker på dem.",
+        "label": "Vis alltid rullefelt"
+      },
       "zoom": {
         "description": "Gjør alt i Oleafly større eller mindre, også editoren og PDF-en.",
         "label": "Zoom",
@@ -2844,6 +2848,18 @@
         "label": "Start diktering",
         "description": "Start diktering i assistentens meldingsfelt, og åpne assistenten hvis den er lukket. Når Hold for å ta opp er på, holder du tastene inne mens du snakker."
       },
+      "compileOnly": {
+        "label": "Kompiler uten å vise PDF-en",
+        "description": "Kompiler det åpne prosjektet og la vinduet være som det er."
+      },
+      "nextTab": {
+        "label": "Neste fane",
+        "description": "Bytt til neste åpne fil."
+      },
+      "previousTab": {
+        "label": "Forrige fane",
+        "description": "Bytt til forrige åpne fil."
+      },
       "openActions": {
         "label": "Handlingsmeny",
         "description": "Åpne listen over handlinger og kodebiter. Skriv for å søke i den."
@@ -3010,10 +3026,29 @@
         "selectNextOccurrence": "Merk neste forekomst",
         "titleCase": "Stor forbokstav i hvert ord",
         "toggleComment": "Kommenter eller fjern kommentar",
-        "uppercase": "Store bokstaver"
+        "uppercase": "Store bokstaver",
+        "commentLine": "Kommenter ut linjer",
+        "uncommentLine": "Fjern kommentar fra linjer",
+        "deleteToLineEnd": "Slett til slutten av linjen",
+        "emphasis": "Utheving",
+        "slanted": "Skrå",
+        "typewriter": "Skrivemaskin",
+        "smallCaps": "Kapiteler",
+        "sansSerif": "Grotesk",
+        "displayFraction": "Brøk i displaystil",
+        "squareRoot": "Kvadratrot",
+        "leftDelimiter": "Venstre skilletegn",
+        "rightDelimiter": "Høyre skilletegn",
+        "listItem": "Listepunkt",
+        "lineBreak": "Linjeskift"
       },
       "unbound": "Ikke satt",
-      "cleared": "{{action}}: nå uten tast"
+      "cleared": "{{action}}: nå uten tast",
+      "groups": {
+        "editing": "Redigering",
+        "text": "Tekststil",
+        "structure": "Struktur"
+      }
     },
     "quickCapture": {
       "label": "Hurtignotat fra hvor som helst",
@@ -3037,6 +3072,67 @@
       "undo": "Angre i terminalen",
       "move": "Flytt markøren i terminalen",
       "delete": "Slett tekst i terminalen"
+    },
+    "conflicts": {
+      "useHere": "Bruk den her",
+      "keep": "Behold {{action}}",
+      "shared": "{{shortcut}} er satt for {{actions}}, men bare én handling kan bruke den."
+    },
+    "profiles": {
+      "label": "Profil",
+      "descriptions": {
+        "oleafly": "Oleaflys egne taster. De følger VS Code der begge gjør det samme.",
+        "texstudio": "TeXstudios taster for alle handlinger som begge editorene har.",
+        "texmaker": "Texmakers taster for alle handlinger som begge editorene har.",
+        "custom": "Din egen profil, basert på {{base}}."
+      },
+      "heading": "Profiler",
+      "saved": "Lagrede profiler",
+      "edited": "Endret",
+      "saveAs": "Lagre som ny profil",
+      "rename": "Gi nytt navn",
+      "undoChanges": "Angre endringene mine",
+      "import": "Importer",
+      "importFile": "Fra en fil",
+      "importVscode": "Fra VS Code",
+      "export": "Eksporter",
+      "delete": "Slett",
+      "saveTitle": "Lagre som ny profil",
+      "renameTitle": "Gi profilen nytt navn",
+      "name": "Profilnavn",
+      "nameTaken": "Det finnes allerede en profil som heter {{name}}.",
+      "limit_one": "Du kan ha {{count}} profil. Slett en først.",
+      "limit_other": "Du kan ha {{count}} profiler. Slett en først.",
+      "using": "Profilen {{name}} er nå i bruk",
+      "undoConfirm": "Sette alle hurtigtaster tilbake til dem fra {{name}}?",
+      "deleteConfirm": "Slette {{name}}? Tastene går tapt, og du går tilbake til {{base}}.",
+      "fileKind": "Tastaturprofil",
+      "imported": "{{name}} er nå i bruk.",
+      "importedSome_one": "{{name}} er nå i bruk. {{count}} hurtigtast ble utelatt.",
+      "importedSome_other": "{{name}} er nå i bruk. {{count}} hurtigtaster ble utelatt.",
+      "exported": "{{file}} er lagret.",
+      "exportFailed": "Profilen kunne ikke lagres.",
+      "unreadable": "{{file}} er verken en tastaturprofil eller en hurtigtastfil fra VS Code.",
+      "readFailed": "Filen kunne ikke leses."
+    },
+    "vscode": {
+      "title": "Importer fra VS Code",
+      "description": "Gjør hurtigtastene du har valgt i VS Code, til en egen profil. De andre profilene dine forblir som de er.",
+      "source": "Importer fra",
+      "nothing": "Ingen av disse hurtigtastene er for noe Oleafly gjør.",
+      "skipped_one": "{{count}} hurtigtast kan ikke importeres",
+      "skipped_other": "{{count}} hurtigtaster kan ikke importeres",
+      "reasons": {
+        "unknownCommand": "Oleafly har ikke denne handlingen",
+        "keySequence": "Krever to tastetrykk etter hverandre",
+        "unusableKey": "Denne tasten kan ikke brukes"
+      },
+      "untouchedTitle": "Ingen endrede hurtigtaster i {{name}}",
+      "untouched": "Oleaflys egen profil følger allerede tastene i VS Code, så det er ingenting å hente. Du kan også velge en keybindings.json-fil.",
+      "missingTitle": "VS Code er ikke på denne datamaskinen",
+      "missing": "Du kan i stedet velge en keybindings.json-fil fra en annen datamaskin.",
+      "chooseFile": "Velg en fil",
+      "submit": "Importer"
     }
   },
   "systemIntegration": {

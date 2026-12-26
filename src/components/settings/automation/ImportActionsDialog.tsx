@@ -160,11 +160,14 @@ function ItemRow({ item, id, checked, onChange }: Readonly<{ item: ImportedItem;
   );
 }
 
+/** Both editors write a `[texmaker]` section. Only TeXstudio has these keys in it. */
+const hasUserCommands = (text: string) => text.split("\n").some((line) => /^Tools\\(?:Commands|User%20Order)/u.test(line.trimStart()));
+
 function sourceFromFile(name: string, text: string): Source | string {
   const bare = name.toLowerCase();
   const found = (items: ImportedItem[], label: string): Source | string => (items.length > 0 ? { id: `file:${name}`, name: label, where: name, items } : i18n.t(($) => $.automation.import.nothing, { file: name }));
   if (bare.endsWith(".txsmacro")) return found(importTexstudioMacro(text), NAMES.texstudio);
-  if (bare.endsWith(".ini")) return /^\s*Tools\\(?:Commands|User%20Order)/mu.test(text) || bare.includes("texstudio") ? found(importTexstudio(text, []), NAMES.texstudio) : found(importTexmaker(text), NAMES.texmaker);
+  if (bare.endsWith(".ini")) return bare.includes("texstudio") || hasUserCommands(text) ? found(importTexstudio(text, []), NAMES.texstudio) : found(importTexmaker(text), NAMES.texmaker);
   return i18n.t(($) => $.automation.import.unknownFile, { file: name });
 }
 

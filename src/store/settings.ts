@@ -1101,6 +1101,8 @@ interface SettingsState {
   setAppZoom: (v: number) => void;
   appFontFamily: string;
   setAppFontFamily: (v: string) => void;
+  alwaysShowScrollbars: boolean;
+  setAlwaysShowScrollbars: (v: boolean) => void;
   editorFontFamily: string;
   setEditorFontFamily: (v: string) => void;
   editorCjkFontFamily: string;
@@ -1341,6 +1343,7 @@ const PREF_DEFAULTS = {
   appFontSize: 16,
   appZoom: 100,
   appFontFamily: "",
+  alwaysShowScrollbars: false,
   editorFontFamily: "",
   editorCjkFontFamily: "",
   editorRtlFontFamily: "",
@@ -1476,6 +1479,7 @@ export const SECTION_SETTINGS = {
     appFontSize: "oleafly.appFontSize",
     appZoom: APP_ZOOM_STORAGE_KEY,
     appFontFamily: "oleafly.appFont",
+    alwaysShowScrollbars: "oleafly.alwaysShowScrollbars",
     editorFontFamily: "oleafly.editorFont",
     editorCjkFontFamily: "oleafly.editor.cjkFont",
     editorRtlFontFamily: "oleafly.editor.rtlFont",
@@ -2217,6 +2221,11 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     const level = appZoomLevel(v);
     saveLs(APP_ZOOM_STORAGE_KEY, String(level));
     set({ appZoom: level });
+  },
+  alwaysShowScrollbars: ls("oleafly.alwaysShowScrollbars", "0") === "1",
+  setAlwaysShowScrollbars: (v) => {
+    saveLs("oleafly.alwaysShowScrollbars", v ? "1" : "0");
+    set({ alwaysShowScrollbars: v });
   },
   editorUsesAppFont: ls("oleafly.editor.useAppFont", "0") === "1",
   setEditorUsesAppFont: (v) => {

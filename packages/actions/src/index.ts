@@ -9,3 +9,4 @@ export { convertLegacy, looksLegacy } from "./legacy";
 export * from "./recipe";
 export * from "./import";
 export { type OutputLink, projectPath, resolvedLinks } from "./links";
+export { onOneLine } from "./text";

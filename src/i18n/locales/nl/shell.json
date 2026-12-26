@@ -494,6 +494,10 @@
       "settingsSection": "Een instellingssectie openen",
       "recentProject": "Een recent project openen",
       "library": "Naar de bibliotheek gaan"
+    },
+    "keymapProfile": {
+      "label": "Toetsenbordprofiel wijzigen",
+      "keywords": "toetsenbord sneltoetsen toetsen profiel"
     }
   },
   "community": {

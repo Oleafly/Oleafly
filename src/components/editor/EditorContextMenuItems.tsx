@@ -44,7 +44,7 @@ import {
 } from "lucide-react";
 import { builtInKey } from "@/lib/built-in-keys";
 import { useShortcutKey } from "@/store/shortcuts";
-import { useEditorKeymapStore } from "@/store/editor-keymap";
+import { untakenBuiltInKey, useEditorActionKey } from "@/lib/editor-action-keys";
 import {
   ContextMenuItem,
   ContextMenuSeparator,
@@ -206,11 +206,12 @@ function ClipboardMenuItems() {
 
 function EditMenuItems() {
   const { t } = useTranslation(["common", "editor", "shell"]);
+  const actionKey = useEditorActionKey();
   const view = getEditorView();
   const selected = view !== null && hasSelectedText(view.state);
   return (
     <>
-      <ContextMenuItem keys={builtInKey("askAiEditSelection")} onClick={() => withView(openInlineEdit)}>
+      <ContextMenuItem keys={actionKey("askAi")} onClick={() => withView(openInlineEdit)}>
         <Sparkles className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.askAi)}
       </ContextMenuItem>
       <ContextMenuItem data-testid="context-save-snippet" disabled={!selected} onClick={() => openSaveSnippet()}>
@@ -299,7 +300,7 @@ function TypstNavigationItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
 
 function TypstMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
   const { t } = useTranslation(["common", "editor"]);
-  const toggleCommentKey = useEditorKeymapStore((state) => state.keys.toggleComment);
+  const actionKey = useEditorActionKey();
   return (
     <>
       <TypstNavigationItems pdfSync={pdfSync} />
@@ -310,19 +311,19 @@ function TypstMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
         <ContextMenuItem keys={builtInKey("italic")} onClick={insertTypstItalic}>
           <Italic className="mr-2 size-4" /> {t(($) => $.editor.toolbar.italic)}
         </ContextMenuItem>
-        <ContextMenuItem onClick={insertTypstUnderline}>
+        <ContextMenuItem keys={actionKey("underline")} onClick={insertTypstUnderline}>
           <Underline className="mr-2 size-4" /> {t(($) => $.editor.toolbar.underline)}
         </ContextMenuItem>
         <ContextMenuItem onClick={insertTypstStrikethrough}>
           <Strikethrough className="mr-2 size-4" /> {t(($) => $.editor.toolbar.strikethrough)}
         </ContextMenuItem>
-        <ContextMenuItem onClick={insertTypstRawInline}>
+        <ContextMenuItem keys={actionKey("typewriter")} onClick={insertTypstRawInline}>
           <Code className="mr-2 size-4" /> {t(($) => $.editor.toolbar.inlineCode)}
         </ContextMenuItem>
         <ContextMenuItem onClick={insertTypstLink}>
           <Link className="mr-2 size-4" /> {t(($) => $.editor.toolbar.insertLink)}
         </ContextMenuItem>
-        <ContextMenuItem keys={toggleCommentKey} onClick={toggleTypstComment}>
+        <ContextMenuItem keys={actionKey("toggleComment")} onClick={toggleTypstComment}>
           <MessageSquareCode className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.toggleComment)}
         </ContextMenuItem>
       </Submenu>
@@ -346,19 +347,19 @@ function TypstMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
           <Table className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.table)}
         </ContextMenuItem>
         <ContextMenuSeparator />
-        <ContextMenuItem onClick={insertTypstMath}>
+        <ContextMenuItem keys={actionKey("inlineMath")} onClick={insertTypstMath}>
           <Sigma className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.inlineMath)}
         </ContextMenuItem>
-        <ContextMenuItem onClick={insertTypstDisplayMath}>
+        <ContextMenuItem keys={actionKey("displayMath")} onClick={insertTypstDisplayMath}>
           <SquareSigma className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.displayMath)}
         </ContextMenuItem>
-        <ContextMenuItem onClick={() => void insertTypstNumberedEquation()}>
+        <ContextMenuItem keys={actionKey("equation")} onClick={() => void insertTypstNumberedEquation()}>
           <Hash className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.numberedEquation)}
         </ContextMenuItem>
         <ContextMenuItem onClick={insertTypstAlignedMath}>
           <Rows3 className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.alignedEquations)}
         </ContextMenuItem>
-        <ContextMenuItem onClick={insertTypstFraction}>
+        <ContextMenuItem keys={actionKey("fraction")} onClick={insertTypstFraction}>
           <Divide className="mr-2 size-4" /> {t(($) => $.editor.toolbar.fraction)}
         </ContextMenuItem>
         <ContextMenuSeparator />
@@ -381,7 +382,7 @@ function TypstMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
         </ContextMenuItem>
       </ImportExportSubmenu>
       <ContextMenuSeparator />
-      <ContextMenuItem keys={builtInKey("formatTypstDocument")} onClick={() => runLanguageServiceFormat("document")}>
+      <ContextMenuItem keys={untakenBuiltInKey("formatTypstDocument")} onClick={() => runLanguageServiceFormat("document")}>
         <AlignLeft className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.formatDocument)}
       </ContextMenuItem>
       <ContextMenuItem onClick={() => runLanguageServiceFormat("selection")}>
@@ -486,6 +487,7 @@ function openStyleRuleFromSelection() {
 
 function LatexMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
   const { t } = useTranslation(["common", "editor"]);
+  const actionKey = useEditorActionKey();
   return (
     <>
       <LatexNavigationItems pdfSync={pdfSync} />
@@ -496,10 +498,10 @@ function LatexMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
         <ContextMenuItem keys={builtInKey("italic")} onClick={insertItalic}>
           <Italic className="mr-2 size-4" /> {t(($) => $.editor.toolbar.italic)}
         </ContextMenuItem>
-        <ContextMenuItem onClick={insertUnderline}>
+        <ContextMenuItem keys={actionKey("underline")} onClick={insertUnderline}>
           <Underline className="mr-2 size-4" /> {t(($) => $.editor.toolbar.underline)}
         </ContextMenuItem>
-        <ContextMenuItem onClick={insertCode}>
+        <ContextMenuItem keys={actionKey("typewriter")} onClick={insertCode}>
           <Code className="mr-2 size-4" /> {t(($) => $.editor.toolbar.inlineCode)}
         </ContextMenuItem>
       </Submenu>
@@ -523,13 +525,13 @@ function LatexMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
           <Table className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.table)}
         </ContextMenuItem>
         <ContextMenuSeparator />
-        <ContextMenuItem onClick={insertEquation}>
+        <ContextMenuItem keys={actionKey("equation")} onClick={insertEquation}>
           <Sigma className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.equation)}
         </ContextMenuItem>
         <ContextMenuItem onClick={insertAlign}>
           <Rows3 className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.align)}
         </ContextMenuItem>
-        <ContextMenuItem onClick={insertFraction}>
+        <ContextMenuItem keys={actionKey("fraction")} onClick={insertFraction}>
           <Divide className="mr-2 size-4" /> {t(($) => $.editor.toolbar.fraction)}
         </ContextMenuItem>
         <ContextMenuSeparator />

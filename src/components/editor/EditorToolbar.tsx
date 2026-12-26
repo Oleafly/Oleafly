@@ -55,6 +55,7 @@ import { toggleFastMath, useFastMath } from "@/features/snippets/fast-math";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { builtInKey } from "@/lib/built-in-keys";
+import { useEditorActionKey } from "@/lib/editor-action-keys";
 import { useShortcutKey } from "@/store/shortcuts";
 import {
   HEADING_LEVELS,
@@ -409,6 +410,7 @@ export function EditorToolbar({
   const latexDocument = latexProject && projectKind !== "diagram" && projectKind !== "image";
   const fastMath = useFastMath("latex");
   const forwardSyncKey = useShortcutKey("forwardSync");
+  const actionKey = useEditorActionKey();
 
   const controls = useMemo<ToolbarControl[]>(() => {
     const list: ToolbarControl[] = [
@@ -421,9 +423,9 @@ export function EditorToolbar({
       dividerControl("divider-1"),
       btnControl("bold", Bold, t(($) => $.editor.toolbar.bold), insertBold, { keys: builtInKey("bold") }),
       btnControl("italic", Italic, t(($) => $.editor.toolbar.italic), insertItalic, { keys: builtInKey("italic") }),
-      btnControl("underline", Underline, t(($) => $.editor.toolbar.underline), insertUnderline),
+      btnControl("underline", Underline, t(($) => $.editor.toolbar.underline), insertUnderline, { keys: actionKey("underline") }),
       dividerControl("divider-2"),
-      btnControl("code", Code, t(($) => $.editor.toolbar.inlineCode), insertCode),
+      btnControl("code", Code, t(($) => $.editor.toolbar.inlineCode), insertCode, { keys: actionKey("typewriter") }),
       btnControl("link", LinkIcon, t(($) => $.editor.toolbar.insertLink), insertLink),
       toolbarPicker("cite", ICON_BUTTON_WIDTH, (menu) => <ProjectCitationPicker variant={menu ? "menu" : "bar"} />),
       btnControl("ref", Tag, t(($) => $.editor.toolbar.insertCrossReference), insertRef),
@@ -478,14 +480,14 @@ export function EditorToolbar({
         Sigma,
         t(($) => $.editor.toolbar.equationEnvironment),
         insertEquation,
-        { tooltip: t(($) => $.editor.toolbar.insertEquationEnvironment) },
+        { tooltip: t(($) => $.editor.toolbar.insertEquationEnvironment), keys: actionKey("equation") },
       ),
       btnControl(
         "fraction",
         Divide,
         t(($) => $.editor.toolbar.fraction),
         insertFraction,
-        { tooltip: t(($) => $.editor.toolbar.insertFraction) },
+        { tooltip: t(($) => $.editor.toolbar.insertFraction), keys: actionKey("fraction") },
       ),
       btnControl("fast-math", Zap, t(($) => $.editor.toolbar.fastMath), () => void toggleFastMath("latex"), {
         active: fastMath,
@@ -501,7 +503,7 @@ export function EditorToolbar({
     );
 
     return list;
-  }, [t, visionReady, fastMath]);
+  }, [t, visionReady, fastMath, actionKey]);
 
   const history = useEditorHistory();
   const pinned = usePinnedActions();

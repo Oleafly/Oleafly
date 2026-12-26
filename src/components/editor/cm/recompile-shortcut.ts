@@ -3,7 +3,8 @@ import { type KeyBinding, keymap } from "@codemirror/view";
 import { matchesShortcut, useShortcutStore } from "@/store/shortcuts";
 
 export function isRecompileShortcut(event: KeyboardEvent): boolean {
-  return matchesShortcut(event, useShortcutStore.getState().bindings.recompile);
+  const { recompile, compileOnly } = useShortcutStore.getState().bindings;
+  return matchesShortcut(event, recompile) || matchesShortcut(event, compileOnly);
 }
 
 /**

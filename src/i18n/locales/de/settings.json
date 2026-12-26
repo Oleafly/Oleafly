@@ -837,6 +837,10 @@
         "description": "Skaliert den Text in Menüs, Bereichen und Schaltflächen.",
         "label": "Schriftgröße der App"
       },
+      "scrollbars": {
+        "description": "Bildlaufleisten dauerhaft anzeigen, nicht nur beim Scrollen oder wenn der Mauszeiger darauf steht.",
+        "label": "Bildlaufleisten immer anzeigen"
+      },
       "zoom": {
         "description": "Macht alles in Oleafly größer oder kleiner, auch Editor und PDF.",
         "label": "Zoom",
@@ -2844,6 +2848,18 @@
         "label": "Diktat starten",
         "description": "Das Diktieren in das Nachrichtenfeld des Assistenten starten und den Assistenten öffnen, falls er geschlossen ist. Ist Zum Aufnehmen halten an, halten Sie die Tasten gedrückt, während Sie sprechen."
       },
+      "compileOnly": {
+        "label": "Kompilieren, ohne das PDF zu zeigen",
+        "description": "Das aktuelle Projekt kompilieren und das Fenster lassen, wie es ist."
+      },
+      "nextTab": {
+        "label": "Nächster Tab",
+        "description": "Zur nächsten geöffneten Datei wechseln."
+      },
+      "previousTab": {
+        "label": "Vorheriger Tab",
+        "description": "Zur vorherigen geöffneten Datei wechseln."
+      },
       "openActions": {
         "label": "Aktionsmenü",
         "description": "Die Liste der Aktionen und Textbausteine öffnen. Tippen, um darin zu suchen."
@@ -3010,10 +3026,29 @@
         "selectNextOccurrence": "Nächstes Vorkommen auswählen",
         "titleCase": "Anfangsbuchstaben groß",
         "toggleComment": "Kommentar ein- oder ausschalten",
-        "uppercase": "Großbuchstaben"
+        "uppercase": "Großbuchstaben",
+        "commentLine": "Zeilen auskommentieren",
+        "uncommentLine": "Kommentarzeichen entfernen",
+        "deleteToLineEnd": "Bis zum Zeilenende löschen",
+        "emphasis": "Hervorhebung",
+        "slanted": "Geneigt",
+        "typewriter": "Schreibmaschinenschrift",
+        "smallCaps": "Kapitälchen",
+        "sansSerif": "Serifenlos",
+        "displayFraction": "Bruch im Display-Stil",
+        "squareRoot": "Quadratwurzel",
+        "leftDelimiter": "Linke Klammer",
+        "rightDelimiter": "Rechte Klammer",
+        "listItem": "Listenpunkt",
+        "lineBreak": "Zeilenumbruch"
       },
       "unbound": "Nicht belegt",
-      "cleared": "{{action}}: jetzt nicht belegt"
+      "cleared": "{{action}}: jetzt nicht belegt",
+      "groups": {
+        "editing": "Bearbeiten",
+        "text": "Textstil",
+        "structure": "Struktur"
+      }
     },
     "quickCapture": {
       "label": "Schnellerfassung von überall",
@@ -3037,6 +3072,67 @@
       "undo": "Im Terminal rückgängig machen",
       "move": "Cursor im Terminal bewegen",
       "delete": "Text im Terminal löschen"
+    },
+    "conflicts": {
+      "useHere": "Hier verwenden",
+      "keep": "{{action}} behalten",
+      "shared": "{{shortcut}} ist für {{actions}} festgelegt, aber nur eine Aktion kann die Taste nutzen."
+    },
+    "profiles": {
+      "label": "Profil",
+      "descriptions": {
+        "oleafly": "Die eigenen Tasten von Oleafly. Sie folgen VS Code, wo beide dasselbe tun.",
+        "texstudio": "Die Tasten von TeXstudio für jede Aktion, die beide Editoren haben.",
+        "texmaker": "Die Tasten von Texmaker für jede Aktion, die beide Editoren haben.",
+        "custom": "Ihr eigenes Profil auf Basis von {{base}}."
+      },
+      "heading": "Profile",
+      "saved": "Gespeicherte Profile",
+      "edited": "Geändert",
+      "saveAs": "Als neues Profil speichern",
+      "rename": "Umbenennen",
+      "undoChanges": "Meine Änderungen verwerfen",
+      "import": "Importieren",
+      "importFile": "Aus einer Datei",
+      "importVscode": "Aus VS Code",
+      "export": "Exportieren",
+      "delete": "Löschen",
+      "saveTitle": "Als neues Profil speichern",
+      "renameTitle": "Profil umbenennen",
+      "name": "Profilname",
+      "nameTaken": "Es gibt schon ein Profil namens {{name}}.",
+      "limit_one": "Sie können {{count}} Profil behalten. Löschen Sie zuerst eines.",
+      "limit_other": "Sie können {{count}} Profile behalten. Löschen Sie zuerst eines.",
+      "using": "Das Profil {{name}} ist jetzt aktiv",
+      "undoConfirm": "Alle Tastenkürzel auf die Tasten von {{name}} zurücksetzen?",
+      "deleteConfirm": "{{name}} löschen? Die Tasten gehen verloren und {{base}} wird wieder aktiv.",
+      "fileKind": "Tastaturprofil",
+      "imported": "{{name}} ist jetzt aktiv.",
+      "importedSome_one": "{{name}} ist jetzt aktiv. {{count}} Tastenkürzel wurde ausgelassen.",
+      "importedSome_other": "{{name}} ist jetzt aktiv. {{count}} Tastenkürzel wurden ausgelassen.",
+      "exported": "{{file}} gespeichert.",
+      "exportFailed": "Das Profil konnte nicht gespeichert werden.",
+      "unreadable": "{{file}} ist weder ein Tastaturprofil noch eine Tastenkürzel-Datei von VS Code.",
+      "readFailed": "Die Datei konnte nicht gelesen werden."
+    },
+    "vscode": {
+      "title": "Aus VS Code importieren",
+      "description": "Macht aus den Tastenkürzeln, die Sie in VS Code festgelegt haben, ein eigenes Profil. Ihre anderen Profile bleiben unverändert.",
+      "source": "Importieren aus",
+      "nothing": "Keines dieser Tastenkürzel steht für etwas, das Oleafly kann.",
+      "skipped_one": "{{count}} Tastenkürzel kann nicht importiert werden",
+      "skipped_other": "{{count}} Tastenkürzel können nicht importiert werden",
+      "reasons": {
+        "unknownCommand": "Das gibt es in Oleafly nicht",
+        "keySequence": "Braucht zwei Tastenanschläge",
+        "unusableKey": "Diese Taste ist nicht nutzbar"
+      },
+      "untouchedTitle": "Keine geänderten Tastenkürzel in {{name}}",
+      "untouched": "Das eigene Profil von Oleafly folgt bereits den Tasten von VS Code, es gibt also nichts zu übernehmen. Sie können auch eine keybindings.json-Datei auswählen.",
+      "missingTitle": "VS Code ist nicht auf diesem Computer",
+      "missing": "Sie können stattdessen eine keybindings.json-Datei von einem anderen Computer auswählen.",
+      "chooseFile": "Datei auswählen",
+      "submit": "Importieren"
     }
   },
   "systemIntegration": {

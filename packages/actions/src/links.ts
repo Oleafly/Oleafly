@@ -6,21 +6,53 @@ export interface OutputLink {
 }
 
 const MAX_LINE = 2000;
-/** `file.tex:12:3`, `file.tex:12`, `file.typ:4:1`, and `"file.py", line 3`. */
-const LINK =
-  /(?<![\w:/\\.-])(?<path>(?:\\\\\?\\)?(?:[A-Za-z]:[\\/])?[^\s:"'<>|*?()[\]]+\.[A-Za-z][A-Za-z0-9]{0,9}):(?<line>\d{1,7})(?::\d{1,5})?|"(?<quoted>[^"<>|*?]+\.[A-Za-z][A-Za-z0-9]{0,9})", line (?<quotedLine>\d{1,7})/gu;
+const EXTENSION = /[^.]\.[A-Za-z][A-Za-z0-9]{0,9}$/u;
+const OUTSIDE_PATH = /[\s:"'<>|*?()[\]]/u;
+const GOES_ON = /[\w:/\\.-]/u;
+const DRIVE = /(?:\\\\\?\\)?[A-Za-z]:$/u;
+
+/** Where the file name that ends at `end` starts, or -1. It never starts in the middle of a longer one. */
+function pathStart(text: string, end: number): number {
+  let from = end;
+  while (from > 0 && !OUTSIDE_PATH.test(text[from - 1])) from -= 1;
+  // `C:\` and the `\\?\` that Windows programs may print before it.
+  const drive = /[\\/]/u.test(text[from] ?? "") ? DRIVE.exec(text.slice(Math.max(0, from - 6), from))?.[0].length ?? 0 : 0;
+  for (let start = from - drive; start < end; start += 1) {
+    if (start > from - drive && start < from) continue;
+    if (start === 0 || !GOES_ON.test(text[start - 1])) return start;
+  }
+  return -1;
+}
+
+/** `file.tex:12:3`, `file.tex:12` and `file.typ:4:1`. */
+function numberedLinks(text: string): OutputLink[] {
+  return [...text.matchAll(/:(\d{1,7})(?::\d{1,5})?/gu)].flatMap((match) => {
+    const from = pathStart(text, match.index);
+    const path = from < 0 ? "" : text.slice(from, match.index);
+    return EXTENSION.test(path) ? [{ from, to: match.index + match[0].length, path, line: Number(match[1]) }] : [];
+  });
+}
+
+/** `"file.py", line 3`, as Python prints it. */
+function quotedLinks(text: string): OutputLink[] {
+  return [...text.matchAll(/", line (\d{1,7})/gu)].flatMap((match) => {
+    const from = match.index > 0 ? text.lastIndexOf('"', match.index - 1) : -1;
+    const path = from < 0 ? "" : text.slice(from + 1, match.index);
+    return EXTENSION.test(path) && !/[<>|*?]/u.test(path) ? [{ from, to: match.index + match[0].length, path, line: Number(match[1]) }] : [];
+  });
+}
 
 /** Places in a line of output that name a file and a line. */
 export function outputLinks(text: string): OutputLink[] {
   if (text.length > MAX_LINE) return [];
-  const links: OutputLink[] = [];
-  for (const match of text.matchAll(LINK)) {
-    const groups = match.groups ?? {};
-    const path = groups.path ?? groups.quoted;
-    const line = Number(groups.line ?? groups.quotedLine);
-    if (path && line > 0) links.push({ from: match.index, to: match.index + match[0].length, path, line });
-  }
-  return links;
+  let end = 0;
+  return [...numberedLinks(text), ...quotedLinks(text)]
+    .sort((left, right) => left.from - right.from)
+    .filter((link) => {
+      if (link.from < end) return false;
+      end = link.to;
+      return link.line > 0;
+    });
 }
 
 const MAX_WORDS = 12;

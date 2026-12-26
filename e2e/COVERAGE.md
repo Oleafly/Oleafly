@@ -90,6 +90,7 @@ paths it expects to change. Trust prompts are answered through
 | Editor layout preferences | tab size 2 indents two spaces and reports `state.tabSize`; wrap off drops the wrapping class and back on restores it; compact versus wide changes the computed `.cm-line` height | 65 |
 | Editor command keys | `Ctrl-U` uppercases a selection, `Mod-Shift-D` duplicates a line, `Mod-D` deletes one, `Ctrl-Alt-Down` adds a cursor, `Mod-Shift-L` opens the go-to-line dialog | 65 |
 | Editor key remapping | Settings > Shortcuts > Editor records `Mod-Shift-K` for delete line and the editor obeys without a reload | 65 |
+| Keyboard profiles (browser harness, Chromium and WebKit) | TeXstudio's and Texmaker's keys write what those editors write on Windows, Linux and macOS key sets; a profile keeps its changes, resets, saves, renames, deletes, exports, imports and reads VS Code's keybindings; a taken key can be moved | 160 |
 | Shortcut reference versus comment toggle | `Mod-/` in the editor comments the line and leaves the reference closed | 65 |
 | Spell-check language per project | a project pinned to French flags a French typo while the app setting stays English, a second project still flags English, and the override survives reopening | 91 |
 | Dictionary download | picking Spanish in Settings downloads and verifies the pack, then `hola` is accepted and `holaa` is flagged with a suggestion | 🔑 91 |

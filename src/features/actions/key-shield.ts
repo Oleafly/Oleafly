@@ -3,6 +3,7 @@ const LONGEST_MS = 3000;
 
 let lower: (() => void) | null = null;
 let held = "";
+let holding = false;
 
 const isText = (event: KeyboardEvent) => event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
 
@@ -14,13 +15,18 @@ const isText = (event: KeyboardEvent) => event.key.length === 1 && !event.ctrlKe
  * With `hold`, what someone types meanwhile waits for a search field.
  */
 export function raiseKeyShield({ hold = false } = {}): void {
-  if (lower) return;
+  if (lower) {
+    // A run is being prepared and the menu opens meanwhile. From now on the keys are for its search field.
+    holding ||= hold;
+    return;
+  }
   held = "";
+  holding = hold;
   const swallow = (event: KeyboardEvent) => {
-    if (hold && event.key === "Escape") return;
+    if (holding && event.key === "Escape") return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (!hold) return;
+    if (!holding) return;
     if (isText(event)) held += event.key;
     else if (event.key === "Backspace") held = held.slice(0, -1);
   };
@@ -38,4 +44,10 @@ export function lowerKeyShield(): void {
   lower?.();
   lower = null;
   held = "";
+  holding = false;
+}
+
+/** For a run that is ready. Keys that wait for a search field go on waiting. */
+export function lowerRunShield(): void {
+  if (!holding) lowerKeyShield();
 }

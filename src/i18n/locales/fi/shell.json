@@ -494,6 +494,10 @@
       "settingsSection": "Avaa asetusten osio",
       "recentProject": "Avaa viimeaikainen projekti",
       "library": "Siirry kirjastoon"
+    },
+    "keymapProfile": {
+      "label": "Vaihda näppäimistöprofiilia",
+      "keywords": "näppäimistö pikanäppäimet näppäimet profiili"
     }
   },
   "community": {

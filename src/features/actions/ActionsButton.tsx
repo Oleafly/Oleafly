@@ -17,7 +17,8 @@ import { useRunning } from "./runs";
 const loadMenu = () => Promise.all([import("./ActionsMenu"), loadNamespace("automation")]).then(([module]) => ({ default: module.ActionsMenu }));
 const Menu = lazy(loadMenu, { warm: true });
 
-export const useActionsMenu = create<{ open: boolean }>(() => ({ open: false }));
+/** `opened` counts the openings. A menu that is still fading out is made anew, or it would come back without the focus. */
+export const useActionsMenu = create<{ open: boolean; opened: number }>(() => ({ open: false, opened: 0 }));
 
 const menuHasFocus = () => document.querySelector("[data-actions-menu]")?.closest('[role="dialog"]')?.contains(document.activeElement) ?? false;
 
@@ -38,7 +39,7 @@ function openMenu(open: boolean): void {
     // Now, not when the menu has faded out: by then the user may be typing somewhere else.
     if (menuHasFocus()) focusOpener();
   }
-  useActionsMenu.setState({ open });
+  useActionsMenu.setState((state) => ({ open, opened: state.opened + (open && !state.open ? 1 : 0) }));
 }
 
 export const toggleActionsMenu = (): void => openMenu(!useActionsMenu.getState().open);
@@ -47,6 +48,7 @@ export function ActionsButton() {
   const { t } = useTranslation(["shell"]);
   const projectId = useFilesStore((state) => state.projectId);
   const open = useActionsMenu((state) => state.open);
+  const opened = useActionsMenu((state) => state.opened);
   const running = useRunning();
   const keys = useShortcutKey("openActions");
   /** The focus is back where it was before the work starts. */
@@ -80,7 +82,7 @@ export function ActionsButton() {
         >
           <div data-actions-menu="">
             <Suspense fallback={<div className="h-40" />}>
-              <Menu close={close} />
+              <Menu key={opened} close={close} />
             </Suspense>
           </div>
         </Popover>

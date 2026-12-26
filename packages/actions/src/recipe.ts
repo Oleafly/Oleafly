@@ -154,7 +154,10 @@ export function fromRecipe(text: string, lookup: RecipeLookup): ParsedRecipe {
   const problems: RecipeProblem[] = [];
   const lines = text.split("\n");
   const problem = (index: number, code: RecipeProblemCode, detail = "") => problems.push({ line: index + 1, code, detail });
-  for (let index = 0; index < lines.length; index += 1) {
+  let next = 0;
+  while (next < lines.length) {
+    const index = next;
+    next += 1;
     const line = lines[index].trim();
     if (!line) continue;
     if (line.startsWith("#")) {
@@ -190,7 +193,7 @@ export function fromRecipe(text: string, lookup: RecipeLookup): ParsedRecipe {
         keepGoing,
         ...guard,
       });
-      index = end;
+      next = end + 1;
       continue;
     }
     if (rest.startsWith("@")) {

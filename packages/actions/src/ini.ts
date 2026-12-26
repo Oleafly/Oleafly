@@ -6,7 +6,7 @@ const ESCAPES: Readonly<Record<string, string>> = { a: "\x07", b: "\b", f: "\f",
 function qtKey(raw: string): string {
   return raw
     .replace(/%U([0-9A-Fa-f]{4})|%([0-9A-Fa-f]{2})/gu, (_all, wide: string | undefined, narrow: string | undefined) =>
-      String.fromCharCode(Number.parseInt(wide ?? narrow ?? "", 16)),
+      String.fromCodePoint(Number.parseInt(wide ?? narrow ?? "", 16)),
     )
     .replaceAll("\\", "/");
 }
@@ -28,7 +28,7 @@ function qtValues(raw: string): string[] {
       const hex = /^x([0-9A-Fa-f]{1,4})/u.exec(raw.slice(index + 1, index + 6));
       const next = raw[index + 1] ?? "";
       if (hex) {
-        value += String.fromCharCode(Number.parseInt(hex[1], 16));
+        value += String.fromCodePoint(Number.parseInt(hex[1], 16));
         index += hex[0].length;
       } else {
         value += ESCAPES[next] ?? next;

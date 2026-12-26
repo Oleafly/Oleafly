@@ -179,6 +179,7 @@ mod typst_watch;
 mod updater;
 mod usage_report;
 mod user_actions;
+mod vscode_keybindings;
 mod web_process;
 #[cfg(windows)]
 mod webview_focus;
@@ -1192,6 +1193,7 @@ pub fn run() {
             project::read_picked_file_base64,
             project::pick_table_import_file,
             settings_file::pick_settings_file,
+            vscode_keybindings::find_vscode_keybindings,
             project::register_picked_file_for_e2e,
             path_grants::pick_open_paths,
             path_grants::pick_save_path,

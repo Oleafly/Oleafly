@@ -90,6 +90,12 @@ describe("action store", () => {
     expect(store.findAction("pack.wordCount")).toMatchObject({ changed: false, steps: count.steps });
   });
 
+  it("writes what is off in the same order, whichever was turned off first", async () => {
+    const store = await open();
+    for (const group of ["pack:share", "Änderungen", "pack:build", "Figures"]) await store.setGroupEnabled(group, false);
+    expect(json("_state.json")).toMatchObject({ offGroups: ["Änderungen", "Figures", "pack:build", "pack:share"] });
+  });
+
   it("runs changes one after another without losing one", async () => {
     const store = await open();
     await Promise.all([

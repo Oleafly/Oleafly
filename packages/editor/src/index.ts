@@ -82,6 +82,7 @@ export {
 export {
   continueListOnEnter,
   closeEnvironmentAtCursor,
+  escapeSnippetText,
   surroundSelectionWithEnvironment,
   latexListKeymap,
   latexStructureKeymap,

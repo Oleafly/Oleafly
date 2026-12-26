@@ -493,6 +493,10 @@
       "settingsSection": "開啟設定分區",
       "recentProject": "開啟最近的專案",
       "library": "前往專案庫"
+    },
+    "keymapProfile": {
+      "label": "變更鍵盤設定檔",
+      "keywords": "鍵盤 快捷鍵 按鍵 設定檔"
     }
   },
   "community": {

@@ -6,12 +6,11 @@ vi.mock("@/i18n/desktop", () => ({ changeLocalePreference: vi.fn(async () => und
 import { useDictionary } from "@/lib/dictionary";
 import { EDITOR_KEY_DEFAULTS, useEditorKeymapStore } from "@/store/editor-keymap";
 import { useSettingsStore } from "@/store/settings";
-import { useShortcutStore } from "@/store/shortcuts";
+import { originalBindings, useShortcutStore } from "@/store/shortcuts";
 import {
   applyEditorKeys,
   applyPreferences,
   applyShortcuts,
-  defaultShortcutBinding,
   replaceGlobalWords,
 } from "./apply";
 
@@ -33,7 +32,7 @@ describe("shortcut batch", () => {
   it("leaves the store alone when nothing differs", () => {
     const listener = vi.fn();
     const stop = useShortcutStore.subscribe(listener);
-    applyShortcuts({ recompile: null, zoomIn: defaultShortcutBinding("zoomIn") });
+    applyShortcuts({ recompile: null, zoomIn: originalBindings().zoomIn });
     stop();
     expect(listener).not.toHaveBeenCalled();
     expect(localStorage.getItem("oleafly.shortcuts")).toBeNull();
@@ -45,13 +44,13 @@ describe("shortcut batch", () => {
     const stop = useShortcutStore.subscribe(listener);
     applyShortcuts({
       zoomOut: null,
-      zoomIn: defaultShortcutBinding("zoomIn"),
+      zoomIn: originalBindings().zoomIn,
       commandPalette: { key: "p", mod: true, shift: true },
     });
     stop();
-    expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenCalledOnce();
     const { bindings } = useShortcutStore.getState();
-    expect(bindings.zoomOut).toEqual(defaultShortcutBinding("zoomOut"));
+    expect(bindings.zoomOut).toEqual(originalBindings().zoomOut);
     expect(bindings.commandPalette).toEqual({ key: "p", mod: true, shift: true });
     expect(JSON.parse(localStorage.getItem("oleafly.shortcuts") ?? "{}").commandPalette).toEqual({
       key: "p",
@@ -75,7 +74,7 @@ describe("editor key batch", () => {
     const stop = useEditorKeymapStore.subscribe(listener);
     applyEditorKeys({ titleCase: "shift-mod-t", toggleComment: "", deleteLine: EDITOR_KEY_DEFAULTS.deleteLine });
     stop();
-    expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenCalledOnce();
     expect(useEditorKeymapStore.getState().keys).toMatchObject({ titleCase: "Mod-Shift-t", toggleComment: "" });
   });
 });

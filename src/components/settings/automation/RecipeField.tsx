@@ -23,12 +23,19 @@ const TARGET = mark("text-violet-700 dark:text-violet-300");
 const QUIET = mark("text-muted-foreground");
 const PROGRAM = mark("font-medium");
 
+/** Where the words about input, output and waiting begin at the end of a line. */
+function tailStart(text: string): number {
+  let rest = text.trimEnd();
+  for (const part of [/\s&$/u, /\s>\s[^\s<>|&]+$/u, /\s<\s(?:selection|file)$/u]) rest = rest.slice(0, part.exec(rest)?.index);
+  return rest.length;
+}
+
 function paint(state: EditorState): DecorationSet {
   const builder = new RangeSetBuilder<Decoration>();
   let fence: string | null = null;
   for (let number = 1; number <= state.doc.lines; number += 1) {
     const { from, to, text } = state.doc.line(number);
-    const marks = /^\s*(?:in \w+: )?-?\s*(`{3,})/u.exec(text)?.[1];
+    const marks = /^(?:in \w+:\s+)?(?:-\s*)?(`{3,})/u.exec(text.trimStart())?.[1];
     if (marks && (fence === null || text.trim() === fence)) {
       builder.add(from, to, QUIET);
       fence = fence === null ? marks : null;
@@ -45,10 +52,11 @@ function paint(state: EditorState): DecorationSet {
       if (length > 0) builder.add(from + at, from + at + length, KEYWORD);
       at += length;
     }
-    const first = /^\s*-?\s*(?:@[\w-]*|"[^"]+"|[^\s$]+)/u.exec(text.slice(at));
-    if (first?.[0].trim()) builder.add(from + at, from + at + first[0].length, first[0].includes("@") ? KEYWORD : PROGRAM);
-    const tail = /(?:\s<\s(?:selection|file))?(?:\s>\s[^\s<>|&]+)?(?:\s&)?\s*$/u.exec(text);
-    if (tail?.[0].trim() && tail.index >= at + (first?.[0].length ?? 0)) builder.add(from + tail.index, to, TARGET);
+    at = text.length - text.slice(at).trimStart().length;
+    const first = /^(?:-\s*)?(?:@[\w-]*|"[^"]+"|[^\s$]+)/u.exec(text.slice(at))?.[0] ?? "";
+    if (first) builder.add(from + at, from + at + first.length, first.includes("@") ? KEYWORD : PROGRAM);
+    const tail = tailStart(text);
+    if (tail < text.trimEnd().length && tail >= at + first.length) builder.add(from + tail, to, TARGET);
   }
   return builder.finish();
 }

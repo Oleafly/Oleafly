@@ -46,6 +46,7 @@ import { collabEditorSlot, commentsEditorSlot, suggestionsEditorSlot } from "./c
 import { requestComment } from "@/components/collab/comments-rail";
 import { historySignalExtension } from "./history-signal";
 import { recompileShortcutBinding } from "./cm/recompile-shortcut";
+import { EDITOR_KEY_COMMANDS } from "./cm/editor-key-commands";
 import { codeIntel } from "./cm/code-intel";
 import { hoverIntel } from "./cm/hover-intel";
 import { inlineDiffPlugin } from "./cm/inline-ai/plugin";
@@ -306,6 +307,7 @@ export const EDITOR_HOST: EditorHost = {
   }),
   setMathPreview: (enabled) => useSettingsStore.getState().setEditorMathPreview(enabled),
   useEditorKeymap: () => useEditorKeymapStore((s) => s.keys),
+  editorCommands: EDITOR_KEY_COMMANDS,
   useVisualMode: () => useFileMode(useFilesStore((s) => s.activePath)) === "visual",
   visualPorts: VISUAL_PORTS,
   useLintRefreshDeps: () => [

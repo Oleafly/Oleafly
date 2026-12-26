@@ -837,6 +837,10 @@
         "description": "Skaalaa tekstin kokoa valikoissa, paneeleissa ja painikkeissa.",
         "label": "Sovelluksen fonttikoko"
       },
+      "scrollbars": {
+        "description": "Pidä vierityspalkit näkyvissä sen sijaan, että ne näkyisivät vain vierittäessä tai osoitettaessa.",
+        "label": "Näytä vierityspalkit aina"
+      },
       "zoom": {
         "description": "Suurentaa tai pienentää kaiken Oleaflyssa, myös editorin ja PDF:n.",
         "label": "Zoomaus",
@@ -2844,6 +2848,18 @@
         "label": "Aloita sanelu",
         "description": "Aloita sanelu avustajan viestikenttään ja avaa avustaja, jos se on suljettu. Kun Pidä painettuna nauhoittaaksesi on käytössä, pidä näppäimiä painettuna puhuessasi."
       },
+      "compileOnly": {
+        "label": "Käännä näyttämättä PDF:ää",
+        "description": "Käännä nykyinen projekti ja jätä ikkuna ennalleen."
+      },
+      "nextTab": {
+        "label": "Seuraava välilehti",
+        "description": "Siirry seuraavaan avoimeen tiedostoon."
+      },
+      "previousTab": {
+        "label": "Edellinen välilehti",
+        "description": "Siirry edelliseen avoimeen tiedostoon."
+      },
       "openActions": {
         "label": "Toimintovalikko",
         "description": "Avaa toimintojen ja katkelmien luettelo. Hae kirjoittamalla."
@@ -3010,10 +3026,29 @@
         "selectNextOccurrence": "Valitse seuraava esiintymä",
         "titleCase": "Isot alkukirjaimet",
         "toggleComment": "Kommentoi tai poista kommentointi",
-        "uppercase": "Isot kirjaimet"
+        "uppercase": "Isot kirjaimet",
+        "commentLine": "Kommentoi rivit",
+        "uncommentLine": "Poista kommentointi riveiltä",
+        "deleteToLineEnd": "Poista rivin loppuun asti",
+        "emphasis": "Korostus",
+        "slanted": "Vino",
+        "typewriter": "Kirjoituskone",
+        "smallCaps": "Kapiteelit",
+        "sansSerif": "Groteski",
+        "displayFraction": "Murtoluku display-tyylillä",
+        "squareRoot": "Neliöjuuri",
+        "leftDelimiter": "Vasen erotin",
+        "rightDelimiter": "Oikea erotin",
+        "listItem": "Luettelokohta",
+        "lineBreak": "Rivinvaihto"
       },
       "unbound": "Ei asetettu",
-      "cleared": "{{action}}: nyt ilman näppäintä"
+      "cleared": "{{action}}: nyt ilman näppäintä",
+      "groups": {
+        "editing": "Muokkaus",
+        "text": "Tekstityyli",
+        "structure": "Rakenne"
+      }
     },
     "quickCapture": {
       "label": "Pikakirjaus mistä tahansa",
@@ -3037,6 +3072,67 @@
       "undo": "Kumoa päätteessä",
       "move": "Siirrä kohdistinta päätteessä",
       "delete": "Poista tekstiä päätteessä"
+    },
+    "conflicts": {
+      "useHere": "Käytä tässä",
+      "keep": "Pidä {{action}}",
+      "shared": "{{shortcut}} on asetettu toiminnoille {{actions}}, mutta vain yksi voi käyttää sitä."
+    },
+    "profiles": {
+      "label": "Profiili",
+      "descriptions": {
+        "oleafly": "Oleaflyn omat näppäimet. Ne noudattavat VS Codea aina, kun molemmat tekevät saman asian.",
+        "texstudio": "TeXstudion näppäimet jokaiselle toiminnolle, joka on molemmissa editoreissa.",
+        "texmaker": "Texmakerin näppäimet jokaiselle toiminnolle, joka on molemmissa editoreissa.",
+        "custom": "Oma profiilisi, pohjana {{base}}."
+      },
+      "heading": "Profiilit",
+      "saved": "Tallennetut profiilit",
+      "edited": "Muokattu",
+      "saveAs": "Tallenna uutena profiilina",
+      "rename": "Nimeä uudelleen",
+      "undoChanges": "Kumoa omat muutokset",
+      "import": "Tuo",
+      "importFile": "Tiedostosta",
+      "importVscode": "VS Codesta",
+      "export": "Vie",
+      "delete": "Poista",
+      "saveTitle": "Tallenna uutena profiilina",
+      "renameTitle": "Nimeä profiili uudelleen",
+      "name": "Profiilin nimi",
+      "nameTaken": "Profiili nimeltä {{name}} on jo olemassa.",
+      "limit_one": "Voit säilyttää {{count}} profiilin. Poista ensin yksi.",
+      "limit_other": "Voit säilyttää {{count}} profiilia. Poista ensin yksi.",
+      "using": "Käytössä on nyt profiili {{name}}",
+      "undoConfirm": "Palautetaanko kaikki pikanäppäimet profiilin {{name}} omiin?",
+      "deleteConfirm": "Poistetaanko {{name}}? Sen näppäimet menetetään ja käyttöön palaa {{base}}.",
+      "fileKind": "Näppäimistöprofiili",
+      "imported": "Käytössä on nyt {{name}}.",
+      "importedSome_one": "Käytössä on nyt {{name}}. {{count}} pikanäppäin jätettiin pois.",
+      "importedSome_other": "Käytössä on nyt {{name}}. {{count}} pikanäppäintä jätettiin pois.",
+      "exported": "{{file}} tallennettiin.",
+      "exportFailed": "Profiilia ei voitu tallentaa.",
+      "unreadable": "{{file}} ei ole näppäimistöprofiili eikä VS Coden pikanäppäintiedosto.",
+      "readFailed": "Tiedostoa ei voitu lukea."
+    },
+    "vscode": {
+      "title": "Tuo VS Codesta",
+      "description": "Tekee VS Codessa asettamistasi pikanäppäimistä oman profiilin. Muut profiilisi pysyvät ennallaan.",
+      "source": "Tuo kohteesta",
+      "nothing": "Mikään näistä pikanäppäimistä ei koske toimintoa, joka Oleaflyssa on.",
+      "skipped_one": "{{count}} pikanäppäintä ei voi tuoda",
+      "skipped_other": "{{count}} pikanäppäintä ei voi tuoda",
+      "reasons": {
+        "unknownCommand": "Oleaflyssa ei ole tätä toimintoa",
+        "keySequence": "Vaatii kaksi peräkkäistä painallusta",
+        "unusableKey": "Tätä näppäintä ei voi käyttää"
+      },
+      "untouchedTitle": "Ei muutettuja pikanäppäimiä: {{name}}",
+      "untouched": "Oleaflyn oma profiili noudattaa jo VS Coden näppäimiä, joten tuotavaa ei ole. Voit myös valita keybindings.json-tiedoston.",
+      "missingTitle": "VS Codea ei ole tällä tietokoneella",
+      "missing": "Voit sen sijaan valita keybindings.json-tiedoston toiselta tietokoneelta.",
+      "chooseFile": "Valitse tiedosto",
+      "submit": "Tuo"
     }
   },
   "systemIntegration": {

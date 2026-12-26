@@ -13,6 +13,7 @@ const SURFACE = { runs: "surface" } as const;
 
 export const PREVIEW_SHORTCUT_ROUTES = {
   recompile: MAIN_BEHIND,
+  compileOnly: MAIN_BEHIND,
   forwardSync: MAIN_BEHIND,
   commandPalette: MAIN,
   searchDocuments: MAIN,
@@ -43,6 +44,8 @@ export const PREVIEW_SHORTCUT_ROUTES = {
   copyPath: MAIN_BEHIND,
   copyRelativePath: MAIN_BEHIND,
   revealInFileManager: MAIN_BEHIND,
+  nextTab: MAIN_BEHIND,
+  previousTab: MAIN_BEHIND,
   openActions: MAIN,
   /** Comes forward only when it has a question. */
   runLastAction: MAIN_BEHIND,

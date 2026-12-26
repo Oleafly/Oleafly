@@ -1,5 +1,5 @@
 import { PaneGroup } from "@/components/layout/PaneGroup";
-import { type ComponentType, type ReactNode, Suspense, type SVGProps, useEffect, useRef, useState } from "react";
+import { type ComponentType, Suspense, type SVGProps, useEffect, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import {
@@ -24,7 +24,6 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -42,7 +41,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { LAYOUT_PRESET_ICONS, SavedLayoutIcon } from "@/components/icons/LayoutPresetIcons";
-import { ModalShell } from "@/components/ui/modal-shell";
+import { NameDialog } from "@/components/ui/name-dialog";
 import { useDismiss } from "@/components/ui/use-dismiss";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
 import { CompileControls } from "@/components/layout/CompileControls";
@@ -210,63 +209,6 @@ function ZenModeMenuItem() {
       <Focus className="size-4 text-muted-foreground" />
       {t(($) => $.shell.toolbar.layouts.zenMode)}
     </DropdownMenuItem>
-  );
-}
-
-function NameDialog({
-  open,
-  titleId,
-  title,
-  value,
-  onChange,
-  onSubmit,
-  onClose,
-  closeLabel,
-  placeholder,
-  submitLabel,
-  submitIcon,
-  error,
-}: Readonly<{
-  open: boolean;
-  titleId: string;
-  title: string;
-  value: string;
-  onChange: (value: string) => void;
-  onSubmit: () => void;
-  onClose: () => void;
-  closeLabel: string;
-  placeholder: string;
-  submitLabel: string;
-  submitIcon: ReactNode;
-  error?: string | null;
-}>) {
-  return (
-    <ModalShell open={open} onClose={onClose} closeLabel={closeLabel} width="md" labelledBy={titleId} className="p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 id={titleId} className="text-base font-semibold">
-          {title}
-        </h2>
-        <TooltipIconButton label={closeLabel} onClick={onClose}>
-          <X className="size-4" />
-        </TooltipIconButton>
-      </div>
-      <div className="flex items-center gap-2">
-        <Input
-          data-modal-initial-focus
-          aria-label={placeholder}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") onSubmit(); }}
-          placeholder={placeholder}
-          className="flex-1 rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm"
-        />
-        <Button onClick={onSubmit}>
-          {submitIcon}
-          {submitLabel}
-        </Button>
-      </div>
-      {error && <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>}
-    </ModalShell>
   );
 }
 

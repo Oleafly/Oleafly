@@ -57,7 +57,7 @@ import { TerminalLinkTooltip, type TerminalLinkTip } from "./TerminalLinkTooltip
 import { attachTerminalKeys } from "./terminal-input";
 import { copyTerminalText } from "./terminal-clipboard";
 import { canDropOnTerminal, readTerminalDrop, refusedDropPaths, terminalDropText } from "./terminal-drop";
-import { TERMINAL_SCROLLBAR_WIDTH, withQuietScrollbar } from "./terminal-scrollbar";
+import { TERMINAL_SCROLLBAR_WIDTH, markScrollable, withQuietScrollbar } from "./terminal-scrollbar";
 import type { TerminalSearch } from "./TerminalFindBar";
 import { terminalPaneId } from "./terminal-groups";
 import { terminalExcerptItem } from "./terminal-excerpts";
@@ -485,6 +485,7 @@ export function TerminalPane({
       createTerminalLinkProvider(terminal, linkActions, clicks),
     );
     const scrollSub = terminal.onScroll(hideLinkTip);
+    const scrollable = markScrollable(terminal, host);
     const keySub = terminal.onKey(() => {
       userInputRef.current = true;
       typedLine = null;
@@ -872,6 +873,7 @@ export function TerminalPane({
       observer.disconnect();
       dataSub.dispose();
       scrollSub.dispose();
+      scrollable.dispose();
       keySub.dispose();
       osc52.dispose();
       bellSub.dispose();

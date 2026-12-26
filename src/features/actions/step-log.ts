@@ -17,10 +17,12 @@ export interface LogSnapshot {
 const BLOCK_LINES = 200;
 const MAX_LINES = 5000;
 const MAX_LINE = 4000;
-// biome-ignore lint/suspicious/noControlCharactersInRegex: terminal colour and cursor codes start with ESC
-const ESCAPES = /\u001b(?:\[[0-?]*[ -/]*[@-~]|\][^\u0007\u001b]*(?:\u0007|\u001b\\)|[@-Z\\^_])/gu;
-// biome-ignore lint/suspicious/noControlCharactersInRegex: a code cut off by the end of a chunk
-const OPEN_ESCAPE = /\u001b(?:\[[0-?]*[ -/]*|\][^\u0007\u001b]*)?$/u;
+const ESC = "\u001b";
+const BELL = "\u0007";
+/** Terminal colour and cursor codes. */
+const ESCAPES = new RegExp(String.raw`${ESC}(?:\[[0-?]*[ -/]*[@-~]|\][^${BELL}${ESC}]*(?:${BELL}|${ESC}\\)|[@-Z\\^_])`, "gu");
+/** A code cut off by the end of a chunk. */
+const OPEN_ESCAPE = new RegExp(String.raw`${ESC}(?:\[[0-?]*[ -/]*|\][^${BELL}${ESC}]*)?$`, "u");
 // biome-ignore lint/suspicious/noControlCharactersInRegex: the other control characters draw nothing
 const CONTROLS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu;
 

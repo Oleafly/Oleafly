@@ -57,6 +57,15 @@ function SearchBar({ y, typed = 0 }: Readonly<{ y: number; typed?: number }>) {
   );
 }
 
+function KeyCap({ x, y, size }: Readonly<{ x: number; y: number; size: number }>) {
+  return (
+    <>
+      <rect className={SHAPE} x={x} y={y} width={size} height={size + 4} rx={7} />
+      <rect className={cn("fill-background", LINE)} x={x + 4} y={y + 3} width={size - 8} height={size - 8} rx={5} />
+    </>
+  );
+}
+
 function PlusBadge({ x, y }: Readonly<{ x: number; y: number }>) {
   return (
     <>
@@ -501,6 +510,19 @@ const ART = {
         </g>
       ))}
       <Floor rx={56} />
+    </>
+  ),
+  shortcuts: (
+    <>
+      <KeyCap x={19} y={30} size={42} />
+      <path className={INK_LINE} d="M40 39l8 8.5h-4.5v6h-7v-6h-4.5z" />
+      <path className={INK_LINE} d="M67 53h6M70 50v6" />
+      <KeyCap x={79} y={30} size={42} />
+      <rect className={INK} x={92} y={46} width={16} height={5} rx={2.5} />
+      <path className={INK_LINE} d="M127 53h6M130 50v6" />
+      <rect className={cn(OUTLINE, DASHED)} x={139} y={30} width={42} height={46} rx={7} />
+      <rect className={ACCENT} x={159} y={43} width={2} height={18} rx={1} />
+      <Floor rx={62} />
     </>
   ),
   chats: (
