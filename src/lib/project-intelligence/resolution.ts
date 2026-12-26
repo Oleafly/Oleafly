@@ -64,16 +64,28 @@ function definitionKey(
   return null;
 }
 
+const MARKDOWN_LABEL_PREFIX = "markdown-label:";
+
+export function isProjectWideKey(key: string): boolean {
+  return key.startsWith(MARKDOWN_LABEL_PREFIX);
+}
+
 export function definitionsByKey(
   definitions: readonly ProjectDefinition[],
 ): Map<string, ProjectDefinition[]> {
   const byKey = new Map<string, ProjectDefinition[]>();
-  for (const definition of definitions) {
-    const key = definitionKey(definition);
-    if (!key) continue;
+  const add = (key: string, definition: ProjectDefinition) => {
     const values = byKey.get(key);
     if (values) values.push(definition);
     else byKey.set(key, [definition]);
+  };
+  for (const definition of definitions) {
+    const key = definitionKey(definition);
+    if (!key) continue;
+    add(key, definition);
+    if (definition.engine === "markdown" && definition.kind === "anchor") {
+      add(`${MARKDOWN_LABEL_PREFIX}${definition.name}`, definition);
+    }
   }
   return byKey;
 }
@@ -102,6 +114,10 @@ function referenceCandidates(
   byKey: DefinitionLookup,
   scope: LatexUnitScope | undefined,
 ): readonly ProjectDefinition[] {
+  if (use.syntax === "latex-ref") {
+    const local = byKey.get(referenceKey(labelScope(use.engine, use.location.file), use.name)) ?? [];
+    return local.length > 0 ? local : (byKey.get(`${MARKDOWN_LABEL_PREFIX}${use.name}`) ?? []);
+  }
   const file = referenceTargetFile(use.target);
   let candidates: readonly ProjectDefinition[];
   if (file !== null) {
@@ -203,6 +219,9 @@ export function resolutionForUse(
 ): ResolutionStatus {
   if (candidates.length === 0) return "unresolved";
   if (candidates.length === 1) return "resolved";
+  if (use.syntax === "latex-ref" && candidates.every((candidate) => candidate.location.file !== use.location.file)) {
+    return "resolved";
+  }
   if (!scope) return "duplicate";
   return scope.isAmbiguous(use.location.file, candidates, definitionFile)
     ? "duplicate"

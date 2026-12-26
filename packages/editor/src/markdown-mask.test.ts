@@ -57,6 +57,83 @@ describe("Markdown prose masking", () => {
   });
 });
 
+describe("Pandoc language attributes", () => {
+  it("leaves text marked in another language out and keeps text in the document's language", () => {
+    const source = [
+      "---",
+      "lang: en-GB",
+      "---",
+      "",
+      "Open [cinq minutes d'air frais]{lang=fr} every break.",
+      "",
+      '::: {lang=fr custom-style="Quote"}',
+      "Ouvrez les fenêtres du haut.",
+      "",
+      "::: note",
+      "Encore une fois.",
+      ":::",
+      ":::",
+      "",
+      "::: {.note lang=en-US}",
+      "Close the windows.",
+      ":::",
+      "",
+      "# Résumé {lang=fr}",
+      "",
+      "Done.",
+    ].join("\n");
+    expect(markdownSpellcheckRanges(source).map((range) => range.word)).toEqual([
+      "Open",
+      "every",
+      "break",
+      "Close",
+      "the",
+      "windows",
+      "Done",
+    ]);
+  });
+
+  it("takes the document's language from the front matter", () => {
+    const source = ["---", "lang: fr-FR", "---", "", "Bonjour [hello there]{lang=en} et [merci]{lang=fr}."].join("\n");
+    expect(markdownSpellcheckRanges(source).map((range) => range.word)).toEqual(["Bonjour", "et", "merci"]);
+  });
+});
+
+describe("raw LaTeX in Markdown", () => {
+  it("skips command names, maths environments, labels and macro definitions but keeps the prose", () => {
+    const source = [
+      String.raw`\newcommand{\fc}{f_{\mathrm{c}}}`,
+      String.raw`\newcommand{\horton}[1]{\fc + (\fz - \fc)\,e^{-k #1}}`,
+      "",
+      "Horton wrote the rate as",
+      "",
+      String.raw`\begin{equation}`,
+      String.raw`f(t) = \horton{t} \label{eq:horton}`,
+      String.raw`\end{equation}`,
+      "",
+      String.raw`Integrating \eqref{eq:horton} gives the total, with \emph{infiltration} at 50% of the gauges.`,
+    ].join("\n");
+    expect(markdownSpellcheckRanges(source).map((range) => range.word)).toEqual([
+      "Horton",
+      "wrote",
+      "the",
+      "rate",
+      "as",
+      "Integrating",
+      "gives",
+      "the",
+      "total",
+      "with",
+      "infiltration",
+      "at",
+      "of",
+      "the",
+      "gauges",
+    ]);
+    expect(markdownToProse("Rain at 50% of the gauges.").prose).toBe("Rain at 50% of the gauges.");
+  });
+});
+
 describe("Pandoc attributes", () => {
   it("masks the toolbar underline and highlight syntax but keeps the text", () => {
     const source =

@@ -2140,6 +2140,7 @@ interface MarkdownMaskState {
   fence: { char: "`" | "~"; length: number; offset: number } | null;
   yaml: boolean;
   yamlBibliographyList: boolean;
+  yamlReferenceList: boolean;
 }
 
 const MARKDOWN_LINK =
@@ -2198,6 +2199,30 @@ function addYamlBibliographyDeclaration(
   }
 }
 
+function addYamlReferenceId(
+  context: MarkdownContext,
+  line: string,
+  offset: number,
+): void {
+  const body = line.trimStart();
+  const entry = body.startsWith("-") ? body.slice(1).trimStart() : body;
+  const id = /^id\s*:\s*(["']?)([^\s"'#,]+)\1\s*(?:#.*)?$/u.exec(entry);
+  if (!id) return;
+  const nameOffset =
+    offset + line.length - entry.length + entry.indexOf(id[2], entry.indexOf(":") + 1);
+  addDefinition(
+    context.definitions,
+    "markdown",
+    context.file,
+    context.starts,
+    "bibentry",
+    id[2],
+    nameOffset,
+    nameOffset + id[2].length,
+    "Front matter reference",
+  );
+}
+
 function markdownYamlLine(
   context: MarkdownContext,
   state: MarkdownMaskState,
@@ -2207,7 +2232,13 @@ function markdownYamlLine(
   if (lineIndex > 0 && /^(?:---|\.\.\.)\s*$/.test(line)) {
     state.yaml = false;
     state.yamlBibliographyList = false;
+    state.yamlReferenceList = false;
     return false;
+  }
+  if (/^[^\s-]/.test(line)) {
+    state.yamlReferenceList = /^references\s*:\s*$/i.test(line);
+  } else if (state.yamlReferenceList) {
+    addYamlReferenceId(context, line, state.offset);
   }
   const declaration = /^bibliography\s*:\s*(?=\S|$)(?=(.*))\1\s*$/i.exec(line);
   if (declaration) {
@@ -2278,6 +2309,16 @@ function maskMarkdownLine(
   }
 }
 
+function opensLaterYamlBlock(
+  state: MarkdownMaskState,
+  lines: readonly string[],
+  index: number,
+): boolean {
+  if (index === 0 || state.yaml || state.fence || !/^---\s*$/.test(lines[index])) return false;
+  if (lines[index - 1].trim() !== "" || !/^[\p{L}\p{N}_-]+\s*:/u.test(lines[index + 1] ?? "")) return false;
+  return lines.slice(index + 2).some((line) => /^(?:---|\.\.\.)\s*$/.test(line));
+}
+
 function maskMarkdownSource(
   context: MarkdownContext,
   source: string,
@@ -2289,9 +2330,15 @@ function maskMarkdownSource(
     fence: null,
     yaml: source.startsWith("---\n"),
     yamlBibliographyList: false,
+    yamlReferenceList: false,
   };
   for (const [lineIndex, line] of lines.entries()) {
-    maskMarkdownLine(context, state, line, lineIndex);
+    if (opensLaterYamlBlock(state, lines, lineIndex)) {
+      state.yaml = true;
+      maskLineRange(state.chars, state.offset, line.length);
+    } else {
+      maskMarkdownLine(context, state, line, lineIndex);
+    }
     state.offset += line.length + 1;
   }
   return state;
@@ -2357,6 +2404,11 @@ function markdownUrlRanges(
   return urlRanges;
 }
 
+function pandocExampleLabels(visible: string): ReadonlySet<string> {
+  const item = /^[ \t]*\(@([\p{Letter}\p{Number}_-]+)\)(?=[ \t\n]|$)/gmu;
+  return new Set(Array.from(visible.matchAll(item), (match) => match[1]));
+}
+
 function addMarkdownCitations(
   context: MarkdownContext,
   visible: string,
@@ -2364,11 +2416,12 @@ function addMarkdownCitations(
 ): void {
   const { file, starts, uses } = context;
   const quarto = QUARTO_SOURCE.test(file);
+  const examples = pandocExampleLabels(visible);
   const pandocCitation =
     /(?:^|[^\p{Letter}\p{Number}_\\])(-?@)([\p{Letter}\p{Number}_:.#$%&+?~/-]+)/gu;
   for (const match of visible.matchAll(pandocCitation)) {
     const key = match[2].replace(/(?<![.,;!?])[.,;!?]+$/u, "");
-    if (!key || (quarto && QUARTO_CROSS_REFERENCE.test(key))) continue;
+    if (!key || examples.has(key) || (quarto && QUARTO_CROSS_REFERENCE.test(key))) continue;
     const keyOffset =
       match.index + match[0].lastIndexOf(match[1]) + match[1].length;
     const atOffset = keyOffset - 1;
@@ -2557,6 +2610,7 @@ function addMarkdownReferenceDefinitions(
   const referenceDefinition =
     /^\s{0,3}\[([^\]\n]+)\]:\s*<?([^>\s]+)>?/gm;
   for (const match of visible.matchAll(referenceDefinition)) {
+    if (match[1].startsWith("^")) continue;
     const nameOffset = match.index + match[0].indexOf(match[1]);
     addDefinition(
       definitions,
@@ -2584,6 +2638,82 @@ function addMarkdownReferenceDefinitions(
       resolved ?? undefined,
     );
     edges.push(edgeForUse(use, resolved));
+  }
+}
+
+function withRawLatexBlocks(visible: string, source: string): string {
+  const out = visible.split("");
+  let offset = 0;
+  let fence: string | null = null;
+  for (const line of source.split("\n")) {
+    const marker = /^[ \t]*(`{3,}|~{3,})[ \t]*(\{[ \t]*=(?:latex|tex)[ \t]*\})?/u.exec(line);
+    if (fence === null) {
+      if (marker?.[2]) fence = marker[1];
+    } else if (marker && !marker[2] && marker[1][0] === fence[0] && marker[1].length >= fence.length) {
+      fence = null;
+    } else {
+      for (let index = 0; index < line.length; index++) out[offset + index] = line[index];
+    }
+    offset += line.length + 1;
+  }
+  return out.join("");
+}
+
+function addMarkdownLatexReferences(
+  context: MarkdownContext,
+  masked: string,
+  source: string,
+): void {
+  const { file, starts, definitions, uses } = context;
+  const visible = withRawLatexBlocks(masked, source);
+  for (const match of visible.matchAll(/\\label\{([^{}\s]+)\}/gu)) {
+    const nameOffset = match.index + "\\label{".length;
+    addDefinition(
+      definitions,
+      "markdown",
+      file,
+      starts,
+      "anchor",
+      match[1],
+      nameOffset,
+      nameOffset + match[1].length,
+      "LaTeX label",
+    );
+  }
+  const reference = /\\(?:ref|eqref|pageref|autoref|cref|Cref|vref|nameref)\*?\{([^{}]*)\}/gu;
+  for (const match of visible.matchAll(reference)) {
+    let offset = match.index + match[0].indexOf("{") + 1;
+    for (const part of match[1].split(",")) {
+      const name = part.trim();
+      const from = offset + part.indexOf(name);
+      offset += part.length + 1;
+      if (!name) continue;
+      addUse(uses, "markdown", file, starts, "reference", name, from, from + name.length, undefined, "latex-ref");
+    }
+  }
+}
+
+function addMarkdownFootnoteDiagnostics(
+  context: MarkdownContext,
+  visible: string,
+  diagnostics: ProjectDiagnostic[],
+): void {
+  const { file, starts } = context;
+  const defined = new Set(
+    Array.from(visible.matchAll(/^ {0,3}\[\^([^\]\s^]+)\]:/gmu), (match) => match[1]),
+  );
+  for (const match of visible.matchAll(/\[\^([^\]\s^]+)\](?!:)/gu)) {
+    if (defined.has(match[1])) continue;
+    const from = match.index + 1;
+    diagnostics.push({
+      id: stableId("diag", file, match.index, "markdown-footnote", match[1]),
+      source: "project-intelligence",
+      severity: "error",
+      code: "unresolved-reference",
+      message: { key: "referenceUnresolved", params: { name: `^${match[1]}` } },
+      location: location(file, starts, from, from + match[1].length + 1),
+      related: [],
+    });
   }
 }
 
@@ -2795,6 +2925,8 @@ function markdownAdditionalSyntax(
   addMarkdownHeadingAnchors(context, lines);
   addMarkdownLinks(context, visible);
   addMarkdownReferenceDefinitions(context, visible);
+  addMarkdownFootnoteDiagnostics(context, visible, diagnostics);
+  addMarkdownLatexReferences(context, visible, source);
   addMarkdownReferenceUses(context, visible);
   addMarkdownShortcutReferences(context, visible);
   addMarkdownIncludes(context, visible);

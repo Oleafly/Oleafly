@@ -1,4 +1,5 @@
 import { scanMathExpressions } from "./math-source";
+import { maskLatex } from "./latex-mask";
 import {
   EMAIL_ADDRESS_PATTERN,
   spellingWordRanges,
@@ -209,7 +210,30 @@ function bracketedSpanOpen(source: string, close: number): number {
   return -1;
 }
 
-function maskPandocAttributes(chars: string[]): void {
+function baseLanguage(value: string | undefined): string | null {
+  return /^[A-Za-z]{2,3}(?![A-Za-z])/u.exec(value ?? "")?.[0].toLowerCase() ?? null;
+}
+
+function foreignLanguage(attributes: string, documentLanguage: string): boolean {
+  const lang = /(?:^|[\s{])lang=["']?([^"'\s}]+)/u.exec(attributes)?.[1];
+  const base = baseLanguage(lang);
+  return base !== null && base !== documentLanguage;
+}
+
+function maskForeignDivs(chars: string[], source: string, documentLanguage: string): void {
+  const open: boolean[] = [];
+  let offset = 0;
+  for (const line of source.split(/(?<=\n)/u)) {
+    const fence = /^[ \t]*:{3,}(.*)$/u.exec(line.trimEnd());
+    if (!fence && open.includes(true)) blank(chars, offset, offset + line.length);
+    const rest = fence?.[1].replace(/:+\s*$/u, "").trim();
+    if (rest) open.push(foreignLanguage(rest, documentLanguage));
+    else if (fence) open.pop();
+    offset += line.length;
+  }
+}
+
+function maskPandocAttributes(chars: string[], documentLanguage: string): void {
   const source = chars.join("");
   for (const match of source.matchAll(INLINE_ATTRIBUTES)) {
     const at = match.index;
@@ -217,15 +241,18 @@ function maskPandocAttributes(chars: string[]): void {
     if (source[at - 1] !== "]") continue;
     const open = bracketedSpanOpen(source, at - 1);
     if (open < 0) continue;
+    if (foreignLanguage(match[0], documentLanguage)) blank(chars, open, at);
     blank(chars, open, open + 1);
     blank(chars, at - 1, at);
   }
   for (const pattern of HEADING_ATTRIBUTES) {
     for (const match of source.matchAll(pattern)) {
       const at = match.index + match[1].length;
-      blank(chars, at, match.index + match[0].length);
+      const from = foreignLanguage(match[0].slice(match[1].length), documentLanguage) ? match.index : at;
+      blank(chars, from, match.index + match[0].length);
     }
   }
+  maskForeignDivs(chars, source, documentLanguage);
   for (const match of source.matchAll(FENCED_DIV)) {
     blank(chars, match.index, match.index + match[0].length);
   }
@@ -305,6 +332,8 @@ export function maskMarkdown(text: string): string {
     text,
   );
   if (frontmatter) blank(chars, 0, frontmatter[0].length);
+  const documentLanguage =
+    baseLanguage(/^lang:[ \t]*["']?([^"'\s]+)/mu.exec(frontmatter?.[0] ?? "")?.[1]) ?? "en";
 
   maskBlockLines(chars, text);
 
@@ -317,7 +346,7 @@ export function maskMarkdown(text: string): string {
     blank(chars, match.index!, match.index! + match[0].length);
   }
   for (const [from, to] of htmlTagRanges(chars.join(""))) blank(chars, from, to);
-  maskPandocAttributes(chars);
+  maskPandocAttributes(chars, documentLanguage);
   maskInlineCode(chars);
   maskLinkDestinations(chars);
   maskReferenceLinks(chars);
@@ -352,6 +381,16 @@ export function maskMarkdown(text: string): string {
     format: "markdown",
   })) {
     blank(chars, expression.from, expression.to);
+  }
+  return maskRawTex(chars);
+}
+
+function maskRawTex(chars: string[]): string {
+  const masked = chars.join("");
+  if (!masked.includes("\\")) return masked;
+  const latex = maskLatex(masked.replaceAll("%", " "));
+  for (let index = 0; index < chars.length; index++) {
+    if (latex[index] === " " && chars[index] !== "%") chars[index] = " ";
   }
   return chars.join("");
 }

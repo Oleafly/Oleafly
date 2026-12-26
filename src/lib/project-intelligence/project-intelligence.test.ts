@@ -863,6 +863,174 @@ email@example.com and \@escaped
     expect(value.diagnostics).toEqual([]);
   });
 
+  it("reads Pandoc example labels as examples, not citations", () => {
+    const value = snapshot({
+      "readings.md": [
+        "(@) A normal summer reading.",
+        "(@low-flow) A low-flow reading.",
+        "",
+        "If a reading looks like example (@low-flow), ring before you leave.",
+        "",
+        "  (@weed) A reading with weed on the weir crest.",
+        "",
+        "Mark readings like (@weed) and @weed, and cite @alpha but not (@missing).",
+      ].join("\n"),
+      "references.bib": "@misc{alpha, title={Alpha}}",
+    });
+
+    expect(uses(value, "citation").map((use) => [use.name, use.resolution])).toEqual([
+      ["alpha", "resolved"],
+      ["missing", "unresolved"],
+    ]);
+    expect(value.diagnostics.map((diagnostic) => diagnostic.message.key)).toEqual(["citationUnresolved"]);
+  });
+
+  it("checks raw LaTeX references against ids and labels in the Markdown file", () => {
+    const value = snapshot({
+      "report.md": [
+        "# Water balance",
+        "",
+        "| Month | Rain |",
+        "|---|---|",
+        "| May | 41 |",
+        "",
+        "Table: Monthly water balance. {#tbl-balance}",
+        "",
+        "$$ P = Q + E \\label{eq:balance} $$",
+        "",
+        String.raw`Table\ \ref{tbl-balance}, Section \ref{water-balance}, \eqref{eq:balance} and \cref{tbl-balance,eq:balance}.`,
+        String.raw`Table\ \ref{tbl-balnce} and \pageref{eq:missing}.`,
+        "",
+        String.raw`Figure \ref{fig:trial} shows each day.`,
+        "",
+        "```{=latex}",
+        String.raw`\begin{figure}\caption{Trial}\label{fig:trial}\end{figure}`,
+        "```",
+        "",
+        "```",
+        String.raw`\label{only-shown-as-code}`,
+        "```",
+      ].join("\n"),
+    });
+
+    expect(
+      uses(value, "reference").map((use) => [use.name, use.resolution]),
+    ).toEqual([
+      ["tbl-balance", "resolved"],
+      ["water-balance", "resolved"],
+      ["eq:balance", "resolved"],
+      ["tbl-balance", "resolved"],
+      ["eq:balance", "resolved"],
+      ["tbl-balnce", "unresolved"],
+      ["eq:missing", "unresolved"],
+      ["fig:trial", "resolved"],
+    ]);
+    expect(
+      value.diagnostics.map((diagnostic) => [diagnostic.message.key, diagnostic.message.params?.name]),
+    ).toEqual([
+      ["referenceUnresolved", "tbl-balnce"],
+      ["referenceUnresolved", "eq:missing"],
+    ]);
+  });
+
+  it("finds a raw LaTeX reference's id in another chapter, and counts no duplicate across files", () => {
+    const value = snapshot({
+      "chapters/01-introduction.md": String.raw`# Introduction {#ch-intro}
+
+Chapter \ref{ch-study} covers the catchment and Table \ref{tbl-gauges} lists the gauges.`,
+      "chapters/02-study-area.md": "# Study area {#ch-study}\n\nTable: Gauges. {#tbl-gauges}\n",
+      "start.md": "# Study area {#ch-study}\n",
+    });
+
+    expect(uses(value, "reference").map((use) => [use.name, use.resolution])).toEqual([
+      ["ch-study", "resolved"],
+      ["tbl-gauges", "resolved"],
+    ]);
+    expect(value.diagnostics).toEqual([]);
+  });
+
+  it("reads footnote definitions as footnotes and reports a footnote with no definition", () => {
+    const value = snapshot({
+      "notes.md": [
+        "The chart[^chart] shows the wrack line[^wrack] and the tide[^tide].",
+        "",
+        "[^chart]: The chart was drawn from the 2024 survey.",
+        "   [^tide]: Read from the harbour gauge.",
+        "[^unused]: Nothing points here.",
+      ].join("\n"),
+    });
+
+    expect(uses(value, "link")).toEqual([]);
+    expect(
+      value.diagnostics.map((diagnostic) => [
+        diagnostic.message.key,
+        diagnostic.message.params?.name,
+        diagnostic.location.range.startLine,
+      ]),
+    ).toEqual([["referenceUnresolved", "^wrack", 1]]);
+  });
+
+  it("resolves a citation to an entry in the front matter references list", () => {
+    const value = snapshot({
+      "paper.md": [
+        "---",
+        "title: Weirs",
+        "references:",
+        "- id: murthy2025",
+        "  type: article-journal",
+        "  author:",
+        "    - family: Murthy",
+        "- type: book",
+        '  id: "minder2010"',
+        "bibliography: refs.bib",
+        "---",
+        "",
+        "See [@murthy2025; @minder2010], @smith2020 and @nowhere.",
+      ].join("\n"),
+      "refs.bib": "@misc{smith2020, title={Smith}}",
+    });
+
+    expect(uses(value, "citation").map((use) => [use.name, use.resolution])).toEqual([
+      ["murthy2025", "resolved"],
+      ["minder2010", "resolved"],
+      ["smith2020", "resolved"],
+      ["nowhere", "unresolved"],
+    ]);
+    expect(
+      value.definitions
+        .filter((definition) => definition.location.file === "paper.md" && definition.kind === "bibentry")
+        .map((definition) => [definition.name, definition.location.range.startLine]),
+    ).toEqual([
+      ["murthy2025", 4],
+      ["minder2010", 9],
+    ]);
+  });
+
+  it("reads a references block at the end of the file, and leaves a rule before text alone", () => {
+    const value = snapshot({
+      "report.md": [
+        "We chose the sites [@murthy2025].",
+        "",
+        "---",
+        "The summit station was moved, see @moved2026.",
+        "",
+        "# References {-}",
+        "",
+        "---",
+        "references:",
+        "  - id: murthy2025",
+        "    type: report",
+        "...",
+      ].join("\n"),
+    });
+
+    expect(uses(value, "citation").map((use) => [use.name, use.resolution])).toEqual([
+      ["murthy2025", "resolved"],
+      ["moved2026", "unresolved"],
+    ]);
+    expect(value.diagnostics.map((diagnostic) => diagnostic.message.key)).toEqual(["citationUnresolved"]);
+  });
+
   it("strips malformed nested-looking HTML tags before creating Markdown anchors", () => {
     const file = analyzeProjectFile(
       "article.md",

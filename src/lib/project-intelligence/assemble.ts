@@ -16,6 +16,7 @@ import {
   definitionCandidatesForUse,
   definitionFile,
   definitionsByKey,
+  isProjectWideKey,
   resolutionForUse,
 } from "./resolution";
 import type { LatexSearchPaths } from "@oleafly/editor/file-references";
@@ -787,7 +788,8 @@ function duplicateDefinitionDiagnostics(
   scope: LatexUnitScope | undefined,
 ): ProjectDiagnostic[] {
   const out: ProjectDiagnostic[] = [];
-  for (const candidates of byKey.values()) {
+  for (const [key, candidates] of byKey) {
+    if (isProjectWideKey(key)) continue;
     if (
       candidates.length < 2 ||
       !candidates.every((definition) =>

@@ -159,7 +159,7 @@ export interface ProjectUse {
   readonly name: string;
   readonly location: SourceLocation;
   readonly target?: string;
-  readonly syntax?: "typst-at" | "explicit" | "candidate" | "counter";
+  readonly syntax?: "typst-at" | "explicit" | "candidate" | "counter" | "latex-ref";
   readonly resolution: ResolutionStatus;
   readonly definitionIds: readonly string[];
 }
