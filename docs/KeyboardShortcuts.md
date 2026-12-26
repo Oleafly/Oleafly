@@ -235,6 +235,7 @@ wins.
 | Let Tab move focus out of the editor | Ctrl-Shift-M | Ctrl-M |
 | Suggest completions | Ctrl-Space, Option-Escape | Ctrl-Space |
 | Save the file | Command-S | Ctrl-S |
+| Close the tab (not while a dialog is open, in a terminal, or in Vim or Emacs mode with Ctrl) | Command-W | Ctrl-W |
 | Add a cursor | Option-click | Alt-click |
 | Column selection | Shift-Option-drag | Shift-Alt-drag |
 
@@ -275,7 +276,10 @@ Emacs binds `C-s` and `C-r` to the search panel, pushing the mark first so
 `C-x C-x` comes back, `C-x C-s` to save, `C-a` and `C-e` to the start and end
 of the visual line, and `C-k` to kill to the visual line end. A mode sees a
 key before every other editor binding, so while Vim or Emacs is on it wins
-any chord it claims.
+any chord it claims. On Windows and Linux `C-k` is also the command palette's
+shortcut, so in Emacs mode Ctrl-K opens the palette only while the source
+editor doesn't have the focus. Settings > Keyboard Shortcuts can give the
+palette another key.
 
 ## Remappable editor keys
 

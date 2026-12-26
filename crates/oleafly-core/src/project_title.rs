@@ -22,22 +22,34 @@ pub fn project_json_name(dir: &Path) -> Option<String> {
 }
 
 pub fn document_title(path: &Path) -> Option<String> {
-    let mut text = String::new();
+    let mut bytes = Vec::new();
     std::fs::File::open(path)
         .ok()?
         .take(TITLE_READ_BYTES)
-        .read_to_string(&mut text)
+        .read_to_end(&mut bytes)
         .ok()?;
+    let text = leading_text(&bytes)?;
     let extension = path
         .extension()
         .and_then(std::ffi::OsStr::to_str)
         .unwrap_or_default()
         .to_ascii_lowercase();
     match extension.as_str() {
-        "tex" | "ltx" | "latex" => latex_title(&text),
-        "typ" => typst_title(&text),
-        "md" | "markdown" | "qmd" | "rmd" => front_matter_title(&text),
+        "tex" | "ltx" | "latex" => latex_title(text),
+        "typ" => typst_title(text),
+        "md" | "markdown" | "qmd" | "rmd" => front_matter_title(text),
         _ => None,
+    }
+}
+
+/// The text, without the character that the size limit cut in half at the end.
+fn leading_text(bytes: &[u8]) -> Option<&str> {
+    match std::str::from_utf8(bytes) {
+        Ok(text) => Some(text),
+        Err(error) if error.error_len().is_none() => {
+            std::str::from_utf8(&bytes[..error.valid_up_to()]).ok()
+        }
+        Err(_) => None,
     }
 }
 
@@ -120,8 +132,10 @@ fn latex_title(text: &str) -> Option<String> {
     usable(&title.replace(['{', '}'], ""))
 }
 
-static TYPST_TITLE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"\btitle\s*:\s*(?:"((?:[^"\\]|\\.)*)"|\[([^\]]*)\])"#).unwrap());
+// Pandoc's Typst files also set `abstract-title: [Abstract]`, which is not the title.
+static TYPST_TITLE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?:^|[^\w-])title\s*:\s*(?:"((?:[^"\\]|\\.)*)"|\[([^\]]*)\])"#).unwrap()
+});
 
 fn typst_title(text: &str) -> Option<String> {
     let found = TYPST_TITLE.captures(text)?;
@@ -227,12 +241,31 @@ mod tests {
             typst_title("#show: conf.with(\n  title: [Field *diary*],\n)").as_deref(),
             Some("Field diary")
         );
+        let pandoc =
+            "#show: doc => conf(\n  abstract-title: [Abstract],\n  subtitle: [Part one],\n";
+        assert_eq!(typst_title(pandoc), None);
+        assert_eq!(
+            typst_title(&format!("{pandoc}  title: [Rainfall],\n)")).as_deref(),
+            Some("Rainfall")
+        );
         assert_eq!(
             front_matter_title("---\ntitle: \"Rainfall report\"\nauthor: Me\n---\n# Body\n")
                 .as_deref(),
             Some("Rainfall report")
         );
         assert_eq!(front_matter_title("# Just a heading\n"), None);
+    }
+
+    #[test]
+    fn a_long_document_cut_inside_a_character_still_has_its_title() {
+        let dir = tempfile::tempdir().unwrap();
+        let main = dir.path().join("main.tex");
+        let head = "\\title{Coastal erosion}\n";
+        let fill = "x".repeat(TITLE_READ_BYTES as usize - head.len() - 1);
+        std::fs::write(&main, format!("{head}{fill}é and more")).unwrap();
+        assert_eq!(document_title(&main).as_deref(), Some("Coastal erosion"));
+        std::fs::write(&main, b"\\title{Caf\xe9}").unwrap();
+        assert_eq!(document_title(&main), None);
     }
 
     #[test]

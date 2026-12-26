@@ -4,6 +4,11 @@ import { isFocusTrigger, lastConnectedFocus, lastInputWasKeys, watchFocusHistory
 
 export { modalCoordinator as appModalCoordinator } from "@oleafly/templates/modal-coordinator";
 
+/** The command palette and other searches are on the modal stack without `aria-modal`. */
+export function isDialogOpen(): boolean {
+  return modalCoordinator.size() > 0 || document.querySelector('[aria-modal="true"]') !== null;
+}
+
 export function useModalLayer(open: boolean, restoreFocus = false): () => boolean {
   const idRef = useRef<symbol | null>(null);
   useEffect(() => {
