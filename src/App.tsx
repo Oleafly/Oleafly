@@ -110,6 +110,7 @@ import { useSeparatorHitArea } from "@/lib/panel-layout";
 import { AssistantOutputsBridge } from "@/components/ai/AssistantOutputsBridge";
 import { ExternalToolApprovals } from "@/components/ai/ExternalToolApprovals";
 import { FloatingDock } from "@/components/ui/floating-dock";
+import { isDialogOpen } from "@/components/ui/use-modal-accessibility";
 import { ChatPanel } from "@/components/ai/ChatPanel";
 import { AboutModal } from "@/components/layout/AboutModal";
 import { expectEngineChoiceOnOpen, takeEngineChoiceOnOpen } from "@/store/engine-picker";
@@ -392,7 +393,7 @@ function sourceEditorOwns(active: HTMLElement | null): boolean {
 }
 
 function closesEditorTab(event: KeyboardEvent): boolean {
-  if (!matchesShortcut(event, { key: "w", mod: true }) || isTerminalTarget(event.target)) return false;
+  if (!matchesShortcut(event, { key: "w", mod: true }) || isTerminalTarget(event.target) || isDialogOpen()) return false;
   const editorKeys = event.ctrlKey && !event.metaKey && useSettingsStore.getState().editorKeymap !== "default";
   return !(editorKeys && sourceEditorOwns(document.activeElement as HTMLElement | null));
 }

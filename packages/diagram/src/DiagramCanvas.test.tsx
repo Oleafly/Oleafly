@@ -161,9 +161,11 @@ it("selects every shape and connector on Select All, and draws a selection box o
   const view = render(<DiagramCanvas model={linked} onChange={vi.fn()} ownSelectAll={ownSelectAll} />);
   expect(ownSelectAll).toHaveBeenCalledWith(screen.getByTestId("diagram-canvas-root"), expect.any(Function));
   expect(flow.props).toMatchObject({ selectionOnDrag: true, selectionMode: "partial", deleteKeyCode: ["Backspace", "Delete"] });
+  const { deleteKeyCode } = flow.props;
 
   act(() => selectAll());
 
+  expect(flow.props.deleteKeyCode, "a new list would drop the next Delete").toBe(deleteKeyCode);
   expect(flow.props.nodes?.map((node) => node.selected)).toEqual([true, true]);
   expect(flow.props.edges?.map((edge) => edge.selected)).toEqual([true]);
   view.unmount();

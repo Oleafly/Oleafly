@@ -268,6 +268,7 @@ vi.mock("@/components/dock/TerminalDock", () => ({ TerminalDock: () => <div data
 vi.mock("@/lib/crash-report", () => ({ reportCrashToGithub: vi.fn(async () => {}) }));
 
 import App from "./App";
+import { appModalCoordinator } from "@/components/ui/use-modal-accessibility";
 import { useFilesStore } from "@/store/files";
 import { useCompileStore } from "@/store/compile";
 import { useHomeViewStore } from "@/store/home-view";
@@ -1153,6 +1154,11 @@ describe("keyboard shortcuts", () => {
     const close = keydown(document.body, { key: "w", ...mod });
     expect(close.defaultPrevented).toBe(true);
     expect(closeTabs).toHaveBeenCalledExactlyOnceWith(["notes.tex"]);
+
+    const dialog = appModalCoordinator.add(null);
+    keydown(document.body, { key: "w", ...mod });
+    appModalCoordinator.remove(dialog);
+    expect(closeTabs, "a tab behind an open dialog stays open").toHaveBeenCalledTimes(1);
 
     const source = document.createElement("div");
     source.className = "cm-content";
