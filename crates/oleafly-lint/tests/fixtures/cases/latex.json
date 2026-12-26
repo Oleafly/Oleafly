@@ -402,5 +402,21 @@
   {
     "name": "comment-instead-of-begin-body",
     "text": "\\newenvironment{x}[2] % {a}{b}"
+  },
+  {
+    "name": "pandoc-template-tags",
+    "text": "\\begin{flushleft}\n{\\color{moss}\\LARGE\\bfseries $title$\\par}\n$if(subtitle)$\n\\vspace{2pt}\n{\\large $subtitle$\\par}\n$endif$\n\\vspace{8pt}\n$for(author)$$author$$sep$ \\textbullet{} $endfor$\\par\n$if(date)$\n{\\small\\color{moss}$date$\\par}\n$endif$\n$if(stations)$\n\\vspace{6pt}\n{\\small\\textbf{Stations:}\n$for(stations)$$stations.code$ $stations.name$ ($stations.height$\\,m)$sep$, $endfor$.\\par}\n$endif$\n\\end{flushleft}\n\\vspace{4pt}\n{\\color{moss}\\hrule height 1.2pt}\n\\vspace{10pt}\n"
+  },
+  {
+    "name": "pandoc-template-literal-dollars",
+    "text": "$if(area)$Area $$\\pi r^2$$ for $radius$.$endif$\n$-- a template comment with $ in it\n${title} and $for(x)$$x$$sep$, $endfor$\n"
+  },
+  {
+    "name": "pandoc-template-keeps-real-errors",
+    "text": "$if(note)$\\( $note$ $endif$\n"
+  },
+  {
+    "name": "pandoc-template-variable-arguments",
+    "text": "$--\n$-- Pandoc's own templates comment like this, with a lone $.\n$--\n\\documentclass[$for(classoption)$$classoption$$sep$,$endfor$]{$documentclass$}\n\\usepackage{$fontfamily$}\n"
   }
 ]

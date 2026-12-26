@@ -2695,6 +2695,28 @@ pub(crate) async fn typst_checked_log_errors(
     .await
 }
 
+fn project_relative_files(project_dir: &Path, log_dir: &Path, errors: &mut [CompileError]) {
+    let Ok(root) = project_dir.canonicalize() else {
+        return;
+    };
+    for error in errors.iter_mut() {
+        let Some(file) = error.file.as_deref() else {
+            continue;
+        };
+        let relative = log_dir
+            .join(file)
+            .canonicalize()
+            .ok()
+            .and_then(|path| path.strip_prefix(&root).ok().map(Path::to_path_buf))
+            .map(|path| path.to_string_lossy().replace('\\', "/"));
+        if relative.is_none() {
+            error.line = None;
+            error.column = None;
+        }
+        error.file = relative;
+    }
+}
+
 async fn parse_log_diagnostics(
     engine: DocumentEngineId,
     log: String,
@@ -2712,6 +2734,14 @@ async fn parse_log_diagnostics(
             typst_diagnostics::attach_typst_sources(&project_dir, &log_dir, &mut errors);
             let diagnostics = typst_diagnostics::typst_log_diagnostics(&errors);
             (log, diagnostics, errors)
+        })
+        .await
+        .map_err(|error| format!("failed to parse the compile log: {error}"));
+    }
+    if engine == DocumentEngineId::Markdown {
+        return tokio::task::spawn_blocking(move || {
+            project_relative_files(&project_dir, &log_dir, &mut errors);
+            (log, Vec::new(), errors)
         })
         .await
         .map_err(|error| format!("failed to parse the compile log: {error}"));
@@ -6963,6 +6993,45 @@ mod tests {
         let mut clean = String::new();
         append_pandoc_transcript(&spec, &mut clean).await;
         assert_eq!(clean, "");
+    }
+
+    #[test]
+    fn a_markdown_error_names_its_file_from_the_project() {
+        let project = tempfile::tempdir().unwrap();
+        std::fs::write(project.path().join("main.md"), "---\ntitle: a: b\n---\n").unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        std::fs::write(outside.path().join("other.md"), "x").unwrap();
+        let named = |file: String| CompileError {
+            file: Some(file),
+            line: Some(2),
+            column: Some(32),
+            ..Default::default()
+        };
+        let mut errors = vec![
+            named(
+                project
+                    .path()
+                    .join("main.md")
+                    .to_string_lossy()
+                    .into_owned(),
+            ),
+            named("main.md".to_owned()),
+            named(
+                outside
+                    .path()
+                    .join("other.md")
+                    .to_string_lossy()
+                    .into_owned(),
+            ),
+        ];
+        project_relative_files(project.path(), project.path(), &mut errors);
+        assert_eq!(errors[0].file.as_deref(), Some("main.md"));
+        assert_eq!((errors[0].line, errors[0].column), (Some(2), Some(32)));
+        assert_eq!(errors[1].file.as_deref(), Some("main.md"));
+        assert_eq!(
+            (errors[2].file.as_deref(), errors[2].line, errors[2].column),
+            (None, None, None)
+        );
     }
 
     #[test]

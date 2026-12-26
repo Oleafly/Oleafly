@@ -10,7 +10,7 @@ use oleafly_preflight::latex::novalidate::{
 };
 use oleafly_preflight::messages::MessageRef;
 use oleafly_preflight::msg;
-use oleafly_preflight::text::{index_of_units, js_trim, units_eq_str, SourceText};
+use oleafly_preflight::text::{index_of_units, js_trim, to_units, units_eq_str, SourceText};
 use oleafly_preflight::types::Severity;
 
 use crate::diagnostic::{compare, LintDiagnostic, LintSource};
@@ -24,6 +24,9 @@ const CLOSE_BRACKET: u16 = b']' as u16;
 const OPEN_PAREN: u16 = b'(' as u16;
 const CLOSE_PAREN: u16 = b')' as u16;
 const DOLLAR: u16 = b'$' as u16;
+const SPACE: u16 = b' ' as u16;
+const PLACEHOLDER: u16 = b'x' as u16;
+const MINUS: u16 = b'-' as u16;
 const PERCENT: u16 = b'%' as u16;
 const STAR: u16 = b'*' as u16;
 const NEWLINE: u16 = b'\n' as u16;
@@ -988,9 +991,96 @@ impl Scan<'_> {
     }
 }
 
+fn is_template_name_unit(unit: u16) -> bool {
+    u8::try_from(unit).is_ok_and(|byte| byte.is_ascii_alphanumeric() || b"_.-/:()".contains(&byte))
+}
+
+fn template_name_end(text: &[u16], from: usize) -> usize {
+    let mut cursor = from;
+    while text
+        .get(cursor)
+        .is_some_and(|&unit| is_template_name_unit(unit))
+    {
+        cursor += 1;
+    }
+    cursor
+}
+
+fn template_tag_end(text: &[u16], at: usize) -> Option<usize> {
+    let first = at + 1;
+    if text.get(first..first + 2) == Some(&[MINUS, MINUS][..]) {
+        return Some(
+            text[first..]
+                .iter()
+                .position(|&unit| unit == NEWLINE)
+                .map_or(text.len(), |offset| first + offset),
+        );
+    }
+    if text.get(first) == Some(&OPEN_BRACE) {
+        let end = template_name_end(text, first + 1);
+        return (end > first + 1 && text.get(end) == Some(&CLOSE_BRACE)).then_some(end + 1);
+    }
+    if !text
+        .get(first)
+        .is_some_and(|&unit| u8::try_from(unit).is_ok_and(|byte| byte.is_ascii_alphabetic()))
+    {
+        return None;
+    }
+    let end = template_name_end(text, first + 1);
+    (text.get(end) == Some(&DOLLAR)).then_some(end + 1)
+}
+
+fn is_pandoc_template(text: &[u16]) -> bool {
+    ["$if(", "$for(", "$endif$", "$endfor$"]
+        .iter()
+        .any(|tag| index_of_units(text, &to_units(tag), 0).is_some())
+}
+
+fn is_template_control(tag: &[u16]) -> bool {
+    [
+        "$--", "$if(", "$elseif(", "$for(", "$else$", "$endif$", "$endfor$", "$sep$",
+    ]
+    .iter()
+    .any(|control| tag.starts_with(&to_units(control)))
+}
+
+fn mask_pandoc_template(text: &[u16]) -> Option<Vec<u16>> {
+    if !is_pandoc_template(text) {
+        return None;
+    }
+    let mut out = text.to_vec();
+    let mut cursor = 0;
+    while cursor < text.len() {
+        if text[cursor] != DOLLAR {
+            cursor += 1;
+            continue;
+        }
+        if let Some(end) = template_tag_end(text, cursor) {
+            let fill = if is_template_control(&text[cursor..end]) {
+                SPACE
+            } else {
+                PLACEHOLDER
+            };
+            for unit in &mut out[cursor..end] {
+                if *unit != NEWLINE {
+                    *unit = fill;
+                }
+            }
+            cursor = end;
+        } else if text.get(cursor + 1) == Some(&DOLLAR) {
+            out[cursor + 1] = SPACE;
+            cursor += 2;
+        } else {
+            cursor += 1;
+        }
+    }
+    Some(out)
+}
+
 pub fn lint_latex_text(text: &SourceText) -> Vec<LintDiagnostic> {
+    let masked = mask_pandoc_template(text.units());
     let mut scan = Scan {
-        text: text.units(),
+        text: masked.as_deref().unwrap_or(text.units()),
         diagnostics: Vec::new(),
         braces: Vec::new(),
         environments: Vec::new(),

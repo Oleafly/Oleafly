@@ -1062,7 +1062,57 @@ function reportUnclosedTokens(scan: LatexLintScan): void {
   }
 }
 
-export function lintLatexText(text: string): Diagnostic[] {
+const TEMPLATE_NAME = /^[A-Za-z0-9_.\-/:()]$/u;
+
+function templateNameEnd(text: string, from: number): number {
+  let cursor = from;
+  while (cursor < text.length && TEMPLATE_NAME.test(text[cursor])) cursor++;
+  return cursor;
+}
+
+function templateTagEnd(text: string, at: number): number {
+  const first = at + 1;
+  if (text.startsWith("--", first)) {
+    const line = text.indexOf("\n", first);
+    return line < 0 ? text.length : line;
+  }
+  if (text[first] === "{") {
+    const end = templateNameEnd(text, first + 1);
+    return end > first + 1 && text[end] === "}" ? end + 1 : -1;
+  }
+  if (!/^[A-Za-z]$/u.test(text[first] ?? "")) return -1;
+  const end = templateNameEnd(text, first + 1);
+  return text[end] === "$" ? end + 1 : -1;
+}
+
+const TEMPLATE_CONTROL = /^\$(?:--|(?:else)?if\(|for\(|(?:else|endif|endfor|sep)\$)/u;
+
+function maskPandocTemplate(text: string): string {
+  if (!/\$(?:if|for)\(|\$end(?:if|for)\$/u.test(text)) return text;
+  const out = text.split("");
+  let cursor = 0;
+  while (cursor < text.length) {
+    if (text[cursor] !== "$") {
+      cursor++;
+      continue;
+    }
+    const end = templateTagEnd(text, cursor);
+    if (end > cursor) {
+      const fill = TEMPLATE_CONTROL.test(text.slice(cursor, cursor + 9)) ? " " : "x";
+      for (let index = cursor; index < end; index++) if (out[index] !== "\n") out[index] = fill;
+      cursor = end;
+    } else if (text[cursor + 1] === "$") {
+      out[cursor + 1] = " ";
+      cursor += 2;
+    } else {
+      cursor++;
+    }
+  }
+  return out.join("");
+}
+
+export function lintLatexText(source: string): Diagnostic[] {
+  const text = maskPandocTemplate(source);
   const scan: LatexLintScan = {
     text,
     diagnostics: [],

@@ -690,6 +690,21 @@
     }
   ],
   "package-options-with-braces": [],
+  "pandoc-template-keeps-real-errors": [
+    {
+      "from": 10,
+      "key": "latex.lint.unclosedMathDelimiter",
+      "params": {
+        "delimiter": "\\(",
+        "expected": "\\)"
+      },
+      "severity": "error",
+      "to": 12
+    }
+  ],
+  "pandoc-template-literal-dollars": [],
+  "pandoc-template-tags": [],
+  "pandoc-template-variable-arguments": [],
   "range-and-full-reference-keys": [],
   "replacement-body-missing": [
     {
