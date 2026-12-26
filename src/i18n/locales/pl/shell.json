@@ -494,6 +494,10 @@
       "settingsSection": "Otwórz sekcję ustawień",
       "recentProject": "Otwórz jeden z ostatnich projektów",
       "library": "Przejdź do biblioteki"
+    },
+    "keymapProfile": {
+      "label": "Zmień profil klawiatury",
+      "keywords": "klawiatura skróty klawisze profil"
     }
   },
   "community": {

@@ -109,6 +109,16 @@ export function keyPlatform(): KeyPlatform {
   return os.startsWith("Win") ? "windows" : "linux";
 }
 
+/** One spelling per chord on this platform, so equal chords compare as strings. */
+export function canonicalChord(value: string): string | null {
+  const chord = value ? parseKeyChord(value) : null;
+  if (!chord) return null;
+  const mod = keyPlatform() === "mac" ? "Cmd" : "Ctrl";
+  const held = new Set<KeyModifier>(chord.modifiers.map((modifier) => (modifier === "Mod" ? mod : modifier)));
+  const key = chord.key.length === 1 ? chord.key.toLowerCase() : chord.key;
+  return [...KEY_MODIFIERS.filter((modifier) => held.has(modifier)), key].join("-");
+}
+
 const MODIFIER_ORDER: Readonly<Record<KeyPlatform, readonly KeyModifier[]>> = {
   mac: ["Mod", "Cmd", "Ctrl", "Shift", "Alt"],
   windows: ["Mod", "Ctrl", "Shift", "Alt", "Cmd"],

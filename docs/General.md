@@ -45,6 +45,9 @@ operating system and changes when it does, with no restart needed. You can set
 it from the theme menu in the toolbar or the home dock, the App tab under
 Appearance in settings, the welcome screen, or the command palette.
 
+Scrollbars show while you scroll and while you point at them, then fade. To keep
+them in view, turn on **Always show scrollbars** in Settings > Appearance > App.
+
 ## Terminal dock
 
 The terminal dock holds up to ten shells per project. With one terminal, a

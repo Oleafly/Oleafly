@@ -491,6 +491,10 @@
       "settingsSection": "설정 항목 열기",
       "recentProject": "최근 프로젝트 열기",
       "library": "라이브러리로 이동"
+    },
+    "keymapProfile": {
+      "label": "키보드 프로필 바꾸기",
+      "keywords": "키보드 단축키 키 프로필"
     }
   },
   "community": {

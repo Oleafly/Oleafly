@@ -54,6 +54,7 @@ describe("on/off preferences", () => {
     ["setTerminalStartWithProject", "terminalStartWithProject", "oleafly.terminal.startWithProject"],
     ["setOpenInTree", "openInTree", "oleafly.openInTree"],
     ["setEditorUsesAppFont", "editorUsesAppFont", "oleafly.editor.useAppFont"],
+    ["setAlwaysShowScrollbars", "alwaysShowScrollbars", "oleafly.alwaysShowScrollbars"],
   ];
 
   it.each(toggles)("%s saves both states", (setter, field, key) => {
@@ -78,6 +79,11 @@ describe("on/off preferences", () => {
     expect((await reload({})).pdfReview).toBe(true);
     expect((await reload({ "oleafly.pdfReview": "0" })).pdfReview).toBe(false);
     expect((await reload({ "oleafly.pdfReview": "1" })).pdfReview).toBe(true);
+  });
+
+  it("hides idle scrollbars until a saved choice says otherwise", async () => {
+    expect((await reload({})).alwaysShowScrollbars).toBe(false);
+    expect((await reload({ "oleafly.alwaysShowScrollbars": "1" })).alwaysShowScrollbars).toBe(true);
   });
 
   it("leaves PDF sync off in new projects until a saved choice says otherwise", async () => {

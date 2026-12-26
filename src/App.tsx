@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { CiteOleaflyDialog } from "@/components/layout/CiteOleaflyDialog";
 import { memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lazy, preloadIntent, startWarming, warmDeferred } from "@/lib/preloadable";
-import { logWarning } from "@/lib/log";
+import { logError, logWarning } from "@/lib/log";
 import { createPortal } from "react-dom";
 import { RefreshCw } from "lucide-react";
 import { EditorView } from "@codemirror/view";
@@ -132,8 +132,8 @@ import { attachVisualAppearance } from "@/lib/visual-appearance-style";
 import { useEditorColorKey } from "@/hooks/use-editor-theme";
 import { handleDockShortcut, handleTerminalTabShortcut } from "@/lib/dock-shortcuts";
 import { closeFrontEditorTab } from "@/components/editor/editor-tab-actions";
+import { isInsideTerminalDock, isTerminalTarget } from "@/lib/terminal-keys";
 import { startProjectTerminal } from "@/lib/terminal-open";
-import { isTerminalTarget } from "@/lib/terminal-keys";
 import { terminalOwnsKey } from "@/lib/terminal-shortcut-guard";
 import {
   historyCommand,
@@ -532,6 +532,19 @@ function cyclePartFocusFor(e: KeyboardEvent): boolean {
   return cyclePaneFocus(backwards);
 }
 
+function stepTabFor(e: KeyboardEvent): boolean {
+  const { nextTab, previousTab } = useShortcutStore.getState().bindings;
+  const back = matchesShortcut(e, previousTab);
+  if (!back && !matchesShortcut(e, nextTab)) return false;
+  // The terminal's own tab keys may be the same ones.
+  if (isInsideTerminalDock(e.target)) return false;
+  void import("@/components/editor/editor-tab-actions").then(
+    (tabs) => tabs.stepEditorTab(back ? -1 : 1),
+    (error: unknown) => logError("switch tabs", error),
+  );
+  return true;
+}
+
 // Rust reads these two preferences itself, so it needs its own copy of them.
 function useBackendPreferenceSync(native: boolean): void {
   useTauriSubscription(
@@ -872,6 +885,12 @@ function AppContent() {
         void recompile();
         return;
       }
+      if (matchesShortcut(e, bindings.compileOnly)) {
+        if (projectCovered() || !recompileWanted(e)) return;
+        e.preventDefault();
+        void recompile();
+        return;
+      }
       if (matchesShortcut(e, bindings.forwardSync)) {
         if (projectCovered()) return;
         e.preventDefault();
@@ -916,7 +935,7 @@ function AppContent() {
         e.preventDefault();
         e.stopPropagation();
         void import("@/components/editor/diff/turn-diff").then((diff) => diff.toggleDiffPanel());
-      } else if (cyclePartFocusFor(e)) {
+      } else if (cyclePartFocusFor(e) || stepTabFor(e)) {
         e.preventDefault();
         e.stopPropagation();
       }

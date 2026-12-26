@@ -1,4 +1,4 @@
-import { keyPlatform, type KeyPlatform } from "@/lib/keyboard";
+import { canonicalChord, keyPlatform, type KeyPlatform } from "@/lib/keyboard";
 
 export type BuiltInKeyCategory = "editor" | "codeIntelligence" | "pdf" | "notes";
 export type BuiltInKeyLanguage = "latex" | "typst" | "markdown";
@@ -156,6 +156,12 @@ export function builtInKeys(id: BuiltInKeyId): string[] {
 
 export function builtInKey(id: BuiltInKeyId): string {
   return builtInKeys(id)[0] ?? "";
+}
+
+/** Undo and redo answer in the window, before the editor or a shortcut sees the key. */
+export function isHistoryKey(key: string): boolean {
+  const canonical = canonicalChord(key);
+  return [...builtInKeys("undo"), ...builtInKeys("redo")].some((history) => canonicalChord(history) === canonical);
 }
 
 export function headingKey(id: "markdownHeadings" | "noteHeadings", level: number): string {

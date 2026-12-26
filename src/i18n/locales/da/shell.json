@@ -492,6 +492,10 @@
       "settingsSection": "Åbn et afsnit i indstillinger",
       "recentProject": "Åbn et af de seneste projekter",
       "library": "Gå til biblioteket"
+    },
+    "keymapProfile": {
+      "label": "Skift tastaturprofil",
+      "keywords": "tastatur genveje taster profil"
     }
   },
   "community": {

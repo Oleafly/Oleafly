@@ -183,6 +183,7 @@ Empty states don't use icons. They show a drawing from `EmptyArt` in
 `PanelState` in the editor sidebar). Each `name` is one scene: `settings`,
 `dictionary`, `snippets`, `skills`, `servers`, `packs`, `languages`, `logs`,
 `commands`, `templates`, `projects`, `search`, `noMatches` (global search),
+`shortcuts` (importing keys from VS Code),
 `chats` (chat history), `outline`, `recycleBin` and `gitAccounts`, plus the
 larger `file` (no file open), `compileLog` (the empty compile log),
 `annotations`, `logCleared` (app logs), `usage` (the usage report) and `share`
@@ -285,7 +286,11 @@ out. Notes puts it behind the empty panel and an empty Notes Home.
 A settings card with a label, an optional description and a control on the
 right is a `SettingsRow` from `settings/SettingsRow.tsx`. It also takes
 `adornment` for a badge beside the label, `details` for extra lines under the
-description and `icon` for a leading icon. `SettingsToggleRow` is a
+description, `icon` for a leading icon and `footer` for a line across the
+bottom of the card. Use `footer` when the row has a question about what was just
+set, such as a key that another action uses: the message with a small amber icon
+on the left, and `sm` buttons on the right with Cancel first. Don't put a tinted
+`InlineAlert` with buttons inside a card. `SettingsToggleRow` is a
 `SettingsRow` where the whole card is the switch, and it takes the same
 `details`. Its switch uses `SWITCH_TRACK` and `SWITCH_THUMB` from
 `ui/switch.tsx`, so it looks like `Switch` in every theme. Notes go in
@@ -631,6 +636,27 @@ boolean still works and means the sideways axis. Tailwind only builds the
 utility classes it finds spelled out in the source, so never put a class name
 together from a template string.
 
+A scrollbar shows while its own area scrolls and for as long as the pointer is
+anywhere on its track, where its thumb is wider and darker. It fades 600 ms
+later. Every scroller gets this without any work, in one of three ways that
+look the same. The editor, the PDF and the long lists draw their own bar with
+`useOverlayScrollbar`, so a fast drag never outruns the rows. Any other element
+with `overflow: auto` keeps its native scrollbar, styled in `globals.css` and
+shown by `installScrollReveal`, which also shows the terminal's. Dragging a
+selection or a file across a hidden bar doesn't show it. Don't put a control in
+the last 10px of a list that scrolls: the bar takes the pointer there.
+
+With **Always show scrollbars** on, `installScrollbarVisibility` sets
+`data-scrollbars-always` on the root element of every window, and `globals.css`
+keeps all three kinds in view. A bar that draws itself must therefore stay
+correct while nothing scrolls, so observe every element whose size changes how
+far the area scrolls.
+
+A resize handle must leave the scrollbar beside it alone, so it covers at most
+the empty last 2px of the pane before it. It reaches over the pane after it
+instead: `resize-reach-col` and `resize-reach-row` add half a rem of grab area
+there without moving the layout.
+
 A suggestion list that opens under or over a text field, such as the `@` and
 `/` menus in the assistant composer, is a `Listbox` of `ListboxOption`s from
 `ui/listbox.tsx`, with a `ListboxHeading` above each group. The options never
@@ -682,6 +708,11 @@ that opens outside a frosted card is a sibling of that card, as the composer's
 `/` and `@` menus are, and a part inside a frosted popup draws no blur of its
 own. Toolbar menu rows all start at
 the same left edge, with no inset, so their icons line up. Menu item labels stay on one line; the menu widens to fit the longest one.
+
+A dialog that asks for one name, such as Save layout or Save as new profile, is a
+`NameDialog` from `ui/name-dialog.tsx`: a title, one field, a submit button with
+an icon, and `error` under the field. Pass `nested` when it opens over another
+dialog, such as Settings.
 
 A download is a `DownloadButton` from `ui/download-button.tsx`, a round primary
 arrow with the action in its tooltip. A button with words, such as Download
@@ -1771,6 +1802,15 @@ Escape closes it and gives focus back to the button. After a pick with the
 mouse the focus goes back without the keyboard focus tint. Pass `id` to focus
 the button from elsewhere and `testId` for the button; each option has its own
 `testId`.
+
+A page-wide choice that also has actions, such as the keyboard profile, is one
+`DropdownMenu` behind a field-shaped button, never a `Select` with a "…" button
+beside it. It is laid out like the compile menu: a `DropdownMenuLabel` over each
+group, radio items with the accent dot, a short note in brackets, and actions with
+a 1rem icon, so their text lines up with the choices. The menu is as wide as its
+button and grows to at most 18rem. On a line with tabs, the tabs are `scrollable`
+and the picker never wraps: its label goes first, then the button narrows, then
+the tabs scroll. `settings/shortcuts/KeymapProfileMenu.tsx` is the example.
 
 `SegmentedControl` from `ui/segmented-control.tsx` shows one choice out of a
 few as a row of segments on a muted track. It is drawn from the same

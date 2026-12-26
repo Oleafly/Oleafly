@@ -13,11 +13,113 @@ on keyboards for the interface language, so German shows Strg+Umschalt+J.
 Buttons and menu items also give their keys to screen readers through
 `aria-keyshortcuts`.
 
+## Profiles
+
+The Profile menu beside the tabs in Settings > Keyboard Shortcuts picks the set
+of keys. Oleafly, TeXstudio and Texmaker are built in, and the same menu saves,
+imports and exports people's own. Change keyboard profile in the command palette
+switches too.
+
+A profile is a built-in one plus the keys that differ from it. Changing a key
+changes the profile in use, and each profile keeps its changes while another is
+in use. A built-in profile with changes says Edited, and Undo my changes, the
+reset beside a row or Reset to defaults puts back the keys it came with. Save as
+new profile moves the changes into a profile of their own and leaves the
+built-in one as it was. Deleting a profile goes back to the one it was based on.
+
+The profile is about keys only. Vim and Emacs modes work beside any of them.
+
+### TeXstudio and Texmaker
+
+The keys come from the editors' source code: `uiconfig.xml`, `texstudio.cpp`
+and `qeditor.cpp` of TeXstudio 4.9.10, and `texmaker.cpp` of Texmaker 5.0.2,
+which the Texmaker 6 manual still matches. Both call Ctrl what is Command on a
+Mac. An action neither editor has a key for keeps Oleafly's.
+
+| Action | TeXstudio | Texmaker |
+| --- | --- | --- |
+| Recompile (Build & View, Quick Build) | F5 | F1 |
+| Compile without showing the PDF (Compile, PDFLaTeX) | F6 | F6 |
+| Go to PDF (View, View PDF) | F7 | F7 |
+| Next, previous tab | Ctrl-PageDown, Ctrl-PageUp | Alt-PageDown, Alt-PageUp |
+| Zen mode (Full Screen, not on macOS) | F11 | Ctrl-Shift-F11 |
+| Inline math | Ctrl-Shift-M | Ctrl-Shift-M |
+| Display math | Alt-Shift-M | Alt-Shift-M |
+| Numbered equation | Ctrl-Shift-N | Ctrl-Shift-N |
+| Subscript, superscript | Ctrl-Shift-D, Ctrl-Shift-U | Ctrl-Shift-D, Ctrl-Shift-U |
+| `\frac`, `\dfrac` | Alt-Shift-F, Ctrl-Shift-F | Alt-Shift-F, Ctrl-Shift-F |
+| `\sqrt`, `\left`, `\right` | Ctrl-Shift-Q, L, R | Ctrl-Shift-Q, L, R |
+| Emphasis, typewriter | Ctrl-Shift-E, T | Ctrl-Shift-E, T |
+| Small caps, sans serif | Ctrl-Shift-C, A | Ctrl-Shift-C, A |
+| Slanted | | Ctrl-Shift-S |
+| `\item`, `\\` | Ctrl-Shift-I, Ctrl-Enter | Ctrl-Shift-I, Ctrl-Enter |
+| Surround with, close an environment | Ctrl-E, Alt-Enter | |
+| Comment | Ctrl-T toggles | Ctrl-T |
+| Uncomment | Ctrl-U | Ctrl-U |
+| Indent, outdent | | Ctrl->, Ctrl-< |
+| Go to line | Ctrl-G (Command-L on macOS) | Ctrl-G |
+| Replace | Ctrl-R | Ctrl-R |
+| Find next | F3 | Ctrl-M (not on macOS), F3 |
+| Next, previous problem | Ctrl-Shift-Down, Ctrl-Shift-Up (not on macOS) | Alt-Down, Alt-Up |
+| Delete line | Ctrl-K | |
+| Delete to the end of the line | Alt-K (not on macOS) | |
+| Select line | Ctrl-L (not on macOS) | |
+
+Some of these keys had another job, and some can't work everywhere:
+
+- Command palette moves to Ctrl-Shift-P in the TeXstudio profile, Ask AI to edit
+  selection to Ctrl-J, and New window to Ctrl-Alt-Shift-N in both.
+- Duplicate selection or line has no key in either, because Ctrl-Shift-D writes a
+  subscript. Shift-Alt-Down still copies the line (Ctrl-Shift-Alt-Down on Linux).
+- Focus next part and Focus previous part move from F6 to Ctrl-Alt-Right and
+  Ctrl-Alt-Left, TeXstudio's Focus Viewer and Focus Editor. Linux uses Ctrl-F6
+  and Ctrl-Shift-F6, because GNOME and XFCE switch workspaces with those arrows.
+- Texmaker's Ctrl-M is the key that lets Tab move focus out of the editor, which
+  becomes Alt-M. Escape and then Tab still leaves the editor.
+- On macOS, Option with a letter types a character, so display math and `\frac`
+  add Command (Shift-Option-Command-M and F). `\sqrt` is Ctrl-Shift-Q there,
+  since Command-Shift-Q logs out.
+- On Linux, GTK takes Ctrl-Shift-U to type a character by its code, and typing
+  one replaces the selection, so superscript is Ctrl-Alt-U there.
+- Bibliography, index and glossary runs have no key, because Oleafly runs them
+  when the document needs them. TeXstudio's two-step keys (Ctrl-Shift-P and then
+  a letter) and the user tags and macros of both editors have no counterpart.
+
+### Your own profiles
+
+Export writes a small JSON file with only the keys that differ from the built-in
+profile. It says `Mod` for Command or Ctrl, so a file from Windows works on a
+Mac. Import reads it back and switches to it. Entries for actions this version
+doesn't have are left out, and a message says how many. The settings file and
+cloud sync carry the profile in use and the saved ones too.
+
+From VS Code, under Import in the menu, looks for the `keybindings.json` of VS
+Code, VS Code Insiders, VSCodium, Cursor and Windsurf, including each named VS
+Code profile, and shows what it can use before it makes a profile. It knows VS
+Code's own commands and those of LaTeX Workshop. As in VS Code, a later rule
+wins, an imported key is taken from the action that had it, and a `-command`
+rule leaves the action without a key. Two-step keys and commands Oleafly doesn't
+have are listed with the reason. `when` conditions are ignored. Oleafly only
+reads these files.
+
+### Keys that clash
+
+Recording a key that another action uses says which one, and Use it here moves
+the key and leaves the other action without one. Enter does the same, and
+Escape keeps things as they were. A few keys can't be taken: the ones the system
+reserves, Undo and Redo, and for an application shortcut the fixed editor keys.
+
+An older setup or a file edited by hand can still bring two actions on one key.
+Settings then lists each pair at the top of the page with a button for the
+action that should keep it. Two actions that never act in the same place, such
+as a terminal shortcut and an editor key, can share a key.
+
 ## Default bindings
 
 | Action | macOS | Windows/Linux |
 | --- | --- | --- |
 | Recompile | Command-Enter | Ctrl-Enter |
+| Compile without showing the PDF | unbound | unbound |
 | Command palette | Command-K | Ctrl-K |
 | Search all documents | Command-Shift-F | Ctrl-Shift-F |
 | Go to PDF (SyncTeX) | Command-Shift-J | Ctrl-Shift-J |
@@ -41,6 +143,7 @@ Buttons and menu items also give their keys to screen readers through
 | Copy path | Command-Option-C | Shift-Alt-C (Windows), Ctrl-Alt-C (Linux) |
 | Copy relative path | Command-Shift-Option-C | Ctrl-Shift-Alt-C |
 | Show in file manager | Command-Option-R | Shift-Alt-R (Windows), Ctrl-Alt-R (Linux) |
+| Next tab, Previous tab | unbound | unbound |
 | Focus next part | F6 | F6 |
 | Focus previous part | Shift-F6 | Shift-F6 |
 
@@ -149,8 +252,8 @@ LaTeX sources add these:
 
 | Key | Effect |
 | --- | --- |
-| Command-Option-. or Ctrl-Alt-. | Closes the open environment |
-| Command-Option-E or Ctrl-Alt-E | Surrounds the selection with an environment |
+| Command-Option-. or Ctrl-Alt-. | Closes the open environment (you can add a key of your own) |
+| Command-Option-E or Ctrl-Alt-E | Surrounds the selection with an environment (same) |
 | Enter on an `\item` line | Starts the next item at the same level |
 | Enter at the end of a `\begin{...}` line | Writes the matching `\end` below |
 | Shift-Enter | Plain newline, no item marker |
@@ -174,11 +277,11 @@ any chord it claims.
 
 ## Remappable editor keys
 
-Settings > Keyboard Shortcuts > Editor keys records a new chord for any of
+Settings > Keyboard Shortcuts > Editor records a new chord for any of
 these. Backspace leaves an action unbound, Escape cancels, and every row has
 its own reset.
 The reset control at the foot of the section restores the application
-shortcuts and these together.
+shortcuts and these together. The keys below are the Oleafly profile's.
 
 | Action | macOS | Windows/Linux |
 | --- | --- | --- |
@@ -194,6 +297,23 @@ shortcuts and these together.
 | Select next occurrence | Command-D | Ctrl-D |
 | Indent | unbound | unbound |
 | Outdent | unbound | unbound |
+| Comment out lines, Uncomment lines | unbound | unbound |
+| Delete to the end of the line | unbound | unbound |
+
+These also have fixed keys, listed under Editor keys. A key you record works
+beside the fixed one: find next and previous, find and replace with the replace
+field open, go to next and previous problem, select line, ask AI to edit the
+selection, let Tab move focus out of the editor, surround with an environment
+and close the environment.
+
+The rest write markup, and none has a key in the Oleafly profile: emphasis,
+underline, slanted, typewriter, small caps, sans serif, inline and display math,
+numbered equation, subscript, superscript, fraction, display-style fraction,
+square root, left and right delimiter, list item and line break. Each wraps the
+selection, or leaves the cursor where the text goes. They write LaTeX, Typst or
+Markdown to suit the file, and a format without a spelling for one, such as
+slanted text in Typst, leaves the key alone. In a fraction, Tab goes on to the
+denominator.
 
 These are VS Code's keys. Uppercase and lowercase have no VS Code default; they
 keep Ctrl-U and Ctrl-Shift-U on macOS only, because on Windows and Linux Ctrl-U
@@ -415,11 +535,14 @@ and Delete or Backspace closes it.
 
 ## Configuration model
 
-- Users can change bindings from the shortcut settings surface.
+- Users can change bindings from the shortcut settings surface, and pick, save,
+  import and export whole profiles.
 - No two default bindings clash, across application shortcuts, editor keys and
   Notes shortcuts. A test checks it for every platform.
 - Bindings are validated before being stored in local application state.
-- Reset one binding or restore all defaults.
+- Reset one binding or all of them to the keys of the profile in use.
+- An application shortcut left without a key is stored as `cleared`. An empty
+  key without that mark is an old default, so it takes the current one.
 - Modifier-only keys and invalid platform combinations are rejected.
 - On Windows and Linux, Shift-Alt with a letter can be recorded without Ctrl,
   the way VS Code binds Copy path on Windows. macOS leaves Shift-Option with a
@@ -437,6 +560,18 @@ and Delete or Backspace closes it.
   editor keys Oleafly adds and the keyboard accessibility keys.
 - `src/store/editor-keymap.ts`: editor key definitions, parsing, and
   persistence.
+- `src/lib/keymap-presets.ts`: the TeXstudio and Texmaker keys. A test checks
+  every preset on every platform for clashes and keys that can't work.
+- `src/store/keymap-profiles.ts`: the profile in use and the saved ones. The two
+  key stores hold the keys in use, and this store writes down what changed when
+  another profile takes over. Switching updates each store once.
+- `src/lib/keymap-conflicts.ts`: which actions can meet, and who uses a key.
+- `src/lib/vscode-keybindings.ts`, `src/lib/keymap-file.ts` and
+  `src-tauri/src/vscode_keybindings.rs`: import and export.
+- `src/components/editor/cm/editor-key-commands.ts`: what the editor actions
+  write in each format.
+- `src/components/settings/shortcuts/`: the profile menu, the key rows and the
+  import dialog.
 - `packages/editor/src/editor-commands.ts` and `emacs-mode.ts`: the editor
   commands behind the remappable keys and the Emacs customisations.
 - `src/store/shortcuts.test.ts`: platform, persistence, and reservation tests.

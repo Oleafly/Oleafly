@@ -492,6 +492,10 @@
       "settingsSection": "Open a settings section",
       "recentProject": "Open a recent project",
       "library": "Go to library"
+    },
+    "keymapProfile": {
+      "label": "Change keyboard profile",
+      "keywords": "keyboard shortcuts keys profile keymap"
     }
   },
   "community": {
