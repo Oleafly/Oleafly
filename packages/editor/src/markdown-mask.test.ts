@@ -93,6 +93,12 @@ describe("Pandoc language attributes", () => {
     ]);
   });
 
+  it("reads a div fence with a very long run of colons in one pass", () => {
+    const fence = `::: {lang=fr} ${":".repeat(200_000)}x`;
+    const source = ["---", "lang: en-GB", "---", "", fence, "Ouvrez les fenêtres.", ":::", "", "Done."].join("\n");
+    expect(markdownSpellcheckRanges(source).map((range) => range.word)).toEqual(["Done"]);
+  });
+
   it("takes the document's language from the front matter", () => {
     const source = ["---", "lang: fr-FR", "---", "", "Bonjour [hello there]{lang=en} et [merci]{lang=fr}."].join("\n");
     expect(markdownSpellcheckRanges(source).map((range) => range.word)).toEqual(["Bonjour", "et", "merci"]);

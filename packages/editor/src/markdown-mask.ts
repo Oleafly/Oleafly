@@ -220,13 +220,19 @@ function foreignLanguage(attributes: string, documentLanguage: string): boolean 
   return base !== null && base !== documentLanguage;
 }
 
+function withoutClosingColons(text: string): string {
+  let end = text.trimEnd().length;
+  while (end > 0 && text[end - 1] === ":") end--;
+  return text.slice(0, end).trim();
+}
+
 function maskForeignDivs(chars: string[], source: string, documentLanguage: string): void {
   const open: boolean[] = [];
   let offset = 0;
   for (const line of source.split(/(?<=\n)/u)) {
     const fence = /^[ \t]*:{3,}(.*)$/u.exec(line.trimEnd());
     if (!fence && open.includes(true)) blank(chars, offset, offset + line.length);
-    const rest = fence?.[1].replace(/:+\s*$/u, "").trim();
+    const rest = fence ? withoutClosingColons(fence[1]) : "";
     if (rest) open.push(foreignLanguage(rest, documentLanguage));
     else if (fence) open.pop();
     offset += line.length;
