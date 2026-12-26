@@ -312,7 +312,8 @@
     "broad_folder": "Oleafly nie może zaufać całemu folderowi {{name}}. Wybierz mniejszy folder.",
     "declined": "Folder nie został uznany za zaufany.",
     "unavailable": "Oleafly nie mógł sprawdzić, czy ten folder jest zaufany.",
-    "notebook": "Zaufaj temu folderowi, aby kompilować za pomocą Quarto lub Calepin."
+    "notebook": "Zaufaj temu folderowi, aby kompilować za pomocą Quarto lub Calepin.",
+    "actions": "Aby uruchamiać programy z akcji, zaufaj temu folderowi."
   },
   "open_folder": {
     "not_absolute": "Podaj pełną ścieżkę do folderu.",
@@ -713,5 +714,20 @@
     "no_commits": "Repozytorium Git tego projektu nie ma jeszcze commitów. Zatwierdź raz swoje pliki i spróbuj ponownie albo wybierz Własna kopia.",
     "too_large": "Ten projekt jest za duży na własny obszar roboczy. Obszar roboczy czatu może zawierać maksymalnie {{files}} plików i {{gigabytes}} GB.",
     "missing": "Obszar roboczy tego czatu już nie istnieje. Możliwe, że został odrzucony."
+  },
+  "actions": {
+    "program_not_found": "Oleafly nie może znaleźć {{program}} na tym komputerze.",
+    "powershell_script": "{{program}} to skrypt PowerShell. Uruchom go krokiem skryptowym lub za pomocą powershell -File.",
+    "not_a_program": "{{program}} nie jest programem, który można uruchomić.",
+    "interpreter_missing": "Ten skrypt wymaga {{program}}, którego nie ma na tym komputerze.",
+    "start_failed": "Program {{program}} się nie uruchomił.",
+    "folder_missing": "Folder, w którym działa ten krok, nie istnieje.",
+    "invalid_step": "Tego kroku nie można uruchomić w obecnej postaci.",
+    "script_file": "Oleafly nie mógł zapisać skryptu w pliku tymczasowym.",
+    "already_running": "Ta akcja już działa.",
+    "window": "Akcje działają tylko z okna projektu.",
+    "no_pdf": "Nie ma jeszcze skompilowanego PDF.",
+    "open_pdf_failed": "Oleafly nie mógł otworzyć PDF w innej aplikacji.",
+    "interrupted": "Ten krok zakończył się nieoczekiwanie."
   }
 }

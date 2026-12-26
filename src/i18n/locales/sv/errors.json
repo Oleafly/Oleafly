@@ -308,7 +308,8 @@
     "broad_folder": "Oleafly kan inte lita på hela {{name}}. Välj en mindre mapp.",
     "declined": "Mappen markerades inte som betrodd.",
     "unavailable": "Oleafly kunde inte kontrollera om den här mappen är betrodd.",
-    "notebook": "Lita på den här mappen för att kompilera med Quarto eller Calepin."
+    "notebook": "Lita på den här mappen för att kompilera med Quarto eller Calepin.",
+    "actions": "Lita på den här mappen för att köra program från åtgärder."
   },
   "open_folder": {
     "not_absolute": "Använd den fullständiga sökvägen till mappen.",
@@ -705,5 +706,20 @@
     "no_commits": "Det här projektets Git-repository har inga incheckningar än. Checka in dina filer en gång och försök igen, eller välj Egen kopia.",
     "too_large": "Det här projektet är för stort för en egen arbetsyta. En chattarbetsyta rymmer upp till {{files}} filer och {{gigabytes}} GB.",
     "missing": "Den här chattens arbetsyta finns inte längre. Den kan ha slängts."
+  },
+  "actions": {
+    "program_not_found": "Oleafly hittar inte {{program}} på den här datorn.",
+    "powershell_script": "{{program}} är ett PowerShell-skript. Kör det med ett skriptsteg, eller starta det med powershell -File.",
+    "not_a_program": "{{program}} är inte ett program som kan startas.",
+    "interpreter_missing": "Det här skriptet behöver {{program}}, som inte finns på den här datorn.",
+    "start_failed": "{{program}} startade inte.",
+    "folder_missing": "Mappen som det här steget körs i finns inte.",
+    "invalid_step": "Det här steget kan inte köras som det är skrivet.",
+    "script_file": "Oleafly kunde inte skriva skriptet till en tillfällig fil.",
+    "already_running": "Den här åtgärden körs redan.",
+    "window": "Åtgärder körs bara från ett projektfönster.",
+    "no_pdf": "Det finns ingen kompilerad PDF än.",
+    "open_pdf_failed": "Oleafly kunde inte öppna PDF:en i en annan app.",
+    "interrupted": "Det här steget avslutades oväntat."
   }
 }

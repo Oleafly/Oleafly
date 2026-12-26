@@ -310,7 +310,8 @@
     "broad_folder": "Oleafly ne peut pas faire confiance à l'ensemble du dossier {{name}}. Choisissez un dossier plus petit.",
     "declined": "La confiance n'a pas été accordée au dossier.",
     "unavailable": "Oleafly n'a pas pu vérifier si ce dossier est de confiance.",
-    "notebook": "Faites confiance à ce dossier pour compiler avec Quarto ou Calepin."
+    "notebook": "Faites confiance à ce dossier pour compiler avec Quarto ou Calepin.",
+    "actions": "Faites confiance à ce dossier pour lancer des programmes depuis les actions."
   },
   "open_folder": {
     "not_absolute": "Indiquez le chemin complet du dossier.",
@@ -709,5 +710,20 @@
     "no_commits": "Le dépôt Git de ce projet n'a encore aucun commit. Validez vos fichiers une première fois et réessayez, ou choisissez Copie séparée.",
     "too_large": "Ce projet est trop volumineux pour avoir son propre espace de travail. L'espace de travail d'une discussion peut contenir jusqu'à {{files}} fichiers et {{gigabytes}} Go.",
     "missing": "L'espace de travail de cette discussion n'existe plus. Il a peut-être été abandonné."
+  },
+  "actions": {
+    "program_not_found": "Oleafly ne trouve pas {{program}} sur cet ordinateur.",
+    "powershell_script": "{{program}} est un script PowerShell. Exécutez-le avec une étape de script, ou lancez-le avec powershell -File.",
+    "not_a_program": "{{program}} n'est pas un programme exécutable.",
+    "interpreter_missing": "Ce script a besoin de {{program}}, qui est introuvable sur cet ordinateur.",
+    "start_failed": "{{program}} n'a pas démarré.",
+    "folder_missing": "Le dossier d'exécution de cette étape n'existe pas.",
+    "invalid_step": "Cette étape ne peut pas s'exécuter telle qu'elle est écrite.",
+    "script_file": "Oleafly n'a pas pu écrire le script dans un fichier temporaire.",
+    "already_running": "Cette action est déjà en cours d'exécution.",
+    "window": "Les actions ne s'exécutent que depuis une fenêtre de projet.",
+    "no_pdf": "Il n'y a pas encore de PDF compilé.",
+    "open_pdf_failed": "Oleafly n'a pas pu ouvrir le PDF dans une autre application.",
+    "interrupted": "Cette étape s'est arrêtée de façon inattendue."
   }
 }

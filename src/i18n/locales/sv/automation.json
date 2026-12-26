@@ -1,0 +1,513 @@
+{
+  "app": {
+    "recompile": "Kompilera om",
+    "recompileFromScratch": "Kompilera om från grunden",
+    "saveAll": "Spara alla filer",
+    "showPdf": "Visa PDF:en",
+    "goToPdf": "Gå till markören i PDF:en",
+    "openPdf": "Öppna PDF:en i en annan app",
+    "showLog": "Visa kompileringsloggen",
+    "formatDocument": "Formatera den öppna filen",
+    "saveVersion": "Spara en version"
+  },
+  "step": {
+    "script": "{{language}}-skript",
+    "snippet": "Infoga {{name}}",
+    "action": "Kör {{name}}",
+    "assistant": "Fråga assistenten"
+  },
+  "groups": {
+    "mine": "Mina åtgärder",
+    "project": "Det här projektet"
+  },
+  "menu": {
+    "title": "Åtgärder",
+    "search": "Sök åtgärder och kodsnuttar",
+    "searchSnippets": "Sök kodsnuttar",
+    "restricted": "Program är avstängda i den här mappen",
+    "edit": "Redigera {{name}}",
+    "back": "Tillbaka till åtgärder",
+    "runAgain": "Kör {{name}} igen",
+    "snippets": "Kodsnuttar",
+    "insertSnippet": "Infoga en kodsnutt",
+    "empty": "Inga åtgärder hittades",
+    "noSnippets": "Inga kodsnuttar hittades",
+    "create": "Ny åtgärd",
+    "manage": "Hantera"
+  },
+  "run": {
+    "stop": "Stoppa",
+    "again": "Kör igen",
+    "running": "{{name}} körs.",
+    "runningStep": "{{name}}: steg {{step}} av {{total}}",
+    "finished": "{{name}} blev klar på {{duration}}.",
+    "failed": "{{name}} misslyckades.",
+    "failedAt": "{{name}} misslyckades vid steg {{step}}.",
+    "alreadyRunning": "{{name}} körs redan.",
+    "noSteps": "{{name}} har inga steg än.",
+    "selectFirst": "Markera lite text först. {{name}} arbetar på markeringen.",
+    "waitsForReview": "{{name}} är ny eller har ändrats, så den kördes inte av sig själv.",
+    "review": "Granska",
+    "nothingYet": "Du har inte kört någon åtgärd än.",
+    "notRemembered": "Oleafly kunde inte spara ditt svar, så frågan ställs igen nästa gång.",
+    "compileFailed": "Dokumentet kompilerades inte.",
+    "compileDidNotRun": "Kompileringen kördes inte.",
+    "fileMissing": "{{file}} finns inte, så det här steget behövdes inte.",
+    "fileSame": "{{file}} har inte ändrats sedan förra körningen.",
+    "noOutputFile": "Det här steget sparar utdata i en fil, men filen har inget namn.",
+    "noOpenFile": "Ingen fil är öppen i redigeraren.",
+    "tookTooLong_one": "Den kördes i mer än {{count}} minut utan att någon tittade, så Oleafly stoppade den.",
+    "tookTooLong_other": "Den kördes i mer än {{count}} minuter utan att någon tittade, så Oleafly stoppade den.",
+    "started": "Startad. Oleafly väntar inte på att den stängs.",
+    "endedBySystem": "Något avslutade programmet.",
+    "exitCode": "Avslutades med slutkod {{code}}.",
+    "tooMuchOutput": "Programmet skrev ut för mycket för att användas här.",
+    "printedNothing": "Programmet skrev inte ut något.",
+    "savedTo": "Sparat i {{file}}.",
+    "copied": "Kopierat till urklipp.",
+    "replaced": "Den markerade texten ersattes.",
+    "inserted": "Infogat vid markören.",
+    "textChanged": "Den markerade texten ändrades under körningen, så resultatet visas här i stället.",
+    "noPlace": "Filen den startade i är inte längre öppen i redigeraren, så resultatet visas här i stället.",
+    "inTerminal": "Körs i terminalen.",
+    "snippetFailed": "Oleafly kunde inte infoga kodsnutten. Placera först markören i redigeraren.",
+    "noAssistant": "Assistenten är inte konfigurerad än.",
+    "notFormatted": "Oleafly kunde inte formatera den här filen.",
+    "missingAction": "Oleafly kan inte köra {{name}} här. Åtgärden har tagits bort eller kör sig själv."
+  },
+  "ask": {
+    "title": "Köra {{name}}?",
+    "whyProject": "Den här åtgärden följde med projektet. Den kan göra allt du kan göra på den här datorn, så läs kommandona först.",
+    "whyChanged": "De här kommandona är nya eller har ändrats sedan du senast godkände dem.",
+    "whyAlways": "Oleafly frågar före varje körning. Du kan ändra det i inställningarna för Automatisering.",
+    "whyConfirm": "Den här åtgärden frågar varje gång.",
+    "whyValues": "Här blir ett värde en del av koden, så kontrollera hur det lyder den här gången.",
+    "inFolder": "i {{folder}}",
+    "inProject": "i projektmappen",
+    "remember": "Fråga inte igen förrän kommandona ändras",
+    "missing": "Välj något för {{name}}.",
+    "run": "Kör",
+    "file": "Fil",
+    "image": "Bild",
+    "label": "Etikett",
+    "cite": "Citering",
+    "choice": "Alternativ",
+    "text": "Värde",
+    "typeToSearch": "Skriv för att söka",
+    "nothingFound": "Inget hittades"
+  },
+  "trust": {
+    "title": "{{name}} kräver en betrodd mapp",
+    "body": "Den här mappen är begränsad, så Oleafly startar inga program i den. Åtgärder som bara infogar kodsnuttar eller använder Oleaflys egna kommandon fungerar ändå."
+  },
+  "result": {
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "copyFailed": "Oleafly kunde inte kopiera det."
+  },
+  "output": {
+    "title": "Utdata från åtgärder",
+    "runs": "Körningar",
+    "show": "Visa utdata",
+    "hide": "Dölj",
+    "terminal": "Visa terminalen",
+    "copy": "Kopiera utdata",
+    "clear": "Rensa listan",
+    "ask": "Fråga assistenten om det här felet",
+    "askPrompt": "Min åtgärd \"{{name}}\" misslyckades. Det här skrev den ut. Berätta vad som gick fel och hur jag rättar det.\n\n{{output}}",
+    "empty": "Kör en åtgärd så visas utdata här",
+    "seconds": "{{value}} s",
+    "minutes": "{{minutes}} min {{seconds}} s",
+    "stepOf": "Steg {{step}} av {{total}}",
+    "finished": "Klar på {{duration}}",
+    "failedAt": "Misslyckades vid steg {{step}}",
+    "stopped": "Stoppad",
+    "skippedStep": "Hoppades över",
+    "skipped": "{{size}} utdata utelämnad här",
+    "earlierLines_one": "{{count}} tidigare rad utelämnad",
+    "earlierLines_other": "{{count}} tidigare rader utelämnade"
+  },
+  "problems": {
+    "empty": "Det här steget har inget kommando.",
+    "quote": "Ett citattecken öppnas men stängs aldrig.",
+    "variable": "Oleafly känner inte till värdet {{name}}.",
+    "noFiles": "Ingen fil i projektet matchar {{pattern}}.",
+    "tooLong": "Det här ger mer text än ett program kan ta emot vid start.",
+    "json": "är inte giltig JSON, så Oleafly behåller de åtgärder som lästes tidigare.",
+    "notActions": "innehåller ingen lista med åtgärder.",
+    "tooMany": "innehåller fler än 500 åtgärder. Bara de första 500 används.",
+    "badAction": "har en åtgärd som inte kan läsas: {{name}}.",
+    "duplicate": "har två åtgärder med samma id. Den andra, {{name}}, utelämnas.",
+    "fileBroken": "{{file}} innehåller ett fel. Rätta det först så att inget går förlorat."
+  },
+  "settings": {
+    "snippetsTab": "Kodsnuttar",
+    "actionsTab": "Åtgärder",
+    "library": "Dina åtgärder",
+    "groups": "Grupper",
+    "all": "Alla åtgärder",
+    "yours": "Dina",
+    "packs": "Paket",
+    "shared": "Det här projektet",
+    "useGroup": "Använd {{name}}",
+    "import": "Importera från en annan redigerare",
+    "search": "Sök namn eller kommando",
+    "language": "Språk",
+    "everyLanguage": "Alla språk",
+    "name": "Namn",
+    "steps": "Steg",
+    "shortcut": "Kortkommando",
+    "options": "Alternativ",
+    "none": "Inga åtgärder här än",
+    "shown": "{{shown}} av {{total}}",
+    "changed": "Ändrad",
+    "restore": "Återställ {{name}}",
+    "pin": "Fäst i redigerarens verktygsfält",
+    "unpin": "Ta bort från redigerarens verktygsfält",
+    "run": "Kör {{name}}",
+    "problems": "Vissa åtgärdsfiler behöver rättas",
+    "ask": "Fråga före körning",
+    "askAbout": "Oleafly visar alltid kommandona i en åtgärd från ett projekt eller en import före första körningen",
+    "askChanged": "Ny eller ändrad",
+    "askAlways": "Varje gång",
+    "projectHint": "Spara en åtgärd i det här projektet för att dela den. Den hamnar i {{file}} i projektmappen.",
+    "projectHas": "Det här projektet delar åtgärder i {{file}}. Alla som öppnar det ser dem, och var och en godkänner kommandona på sin egen dator."
+  },
+  "triggers": {
+    "manual": {
+      "label": "Bara när jag startar den",
+      "about": "Från menyn, dess kortkommando, kommandopaletten eller snedstrecksmenyn"
+    },
+    "beforeCompile": {
+      "label": "Innan jag kompilerar",
+      "about": "När du trycker på Kompilera om. Kompileringen väntar på den. Automatiska kompileringar startar den inte."
+    },
+    "afterCompile": {
+      "label": "Efter att jag kompilerat",
+      "about": "När en kompilering du startat har lyckats. Automatiska kompileringar startar den inte."
+    },
+    "onSave": {
+      "label": "När jag sparar",
+      "about": "När du själv sparar en fil. Automatisk sparning startar den inte."
+    },
+    "onOpen": {
+      "label": "När ett projekt öppnas",
+      "about": "En gång, varje gång du öppnar ett projekt den passar"
+    }
+  },
+  "folders": {
+    "project": "I projektmappen",
+    "file": "I den öppna filens mapp",
+    "build": "I byggmappen"
+  },
+  "inputs": {
+    "none": "Ingenting",
+    "selection": "Den markerade texten",
+    "file": "Den öppna filen"
+  },
+  "outputs": {
+    "log": "Utdata från åtgärder",
+    "popup": "Ett litet fönster",
+    "replace": "Ersätter markeringen",
+    "insert": "Infogas vid markören",
+    "file": "En fil",
+    "clipboard": "Urklipp",
+    "terminal": "Körs i terminalen",
+    "none": "Ingenstans, fel visas ändå"
+  },
+  "kinds": {
+    "program": {
+      "label": "Program",
+      "about": "makeglossaries, latexdiff, pandoc eller något annat på den här datorn"
+    },
+    "script": {
+      "label": "Skript",
+      "about": "Python, Bash, PowerShell, JavaScript eller R, sparat med åtgärden"
+    },
+    "app": {
+      "label": "Oleafly-kommando",
+      "about": "Kompilera om, spara, visa PDF:en och mer"
+    },
+    "snippet": {
+      "label": "Kodsnutt",
+      "about": "En av dina kodsnuttar, med dess fält"
+    },
+    "action": {
+      "label": "En annan åtgärd",
+      "about": "Dess steg körs här"
+    },
+    "assistant": {
+      "label": "Fråga assistenten",
+      "about": "Skicka en prompt, gärna med den markerade texten"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "Huvudfil",
+    "MAIN_NAME": "Huvudfil utan filändelse",
+    "OPEN_FILE": "Öppen fil",
+    "OPEN_NAME": "Öppen fil utan filändelse",
+    "PDF_FILE": "Kompilerad PDF",
+    "BUILD_FOLDER": "Byggmapp",
+    "BUILD_NAME": "Byggfilens namn",
+    "LINE": "Radnummer",
+    "COLUMN": "Kolumnnummer",
+    "WORD": "Ordet vid markören",
+    "SELECTION": "Markerad text",
+    "CURRENT_DATE": "Dagens datum",
+    "PROJECT_FOLDER": "Projektmapp",
+    "PROJECT_NAME": "Projektnamn"
+  },
+  "chips": {
+    "text": "Fråga: {{value}}",
+    "choice": "Fråga: {{options}}",
+    "file": "Fråga efter en fil",
+    "image": "Fråga efter en bild",
+    "label": "Fråga efter en etikett",
+    "cite": "Fråga efter en citering",
+    "files": "Varje {{pattern}}"
+  },
+  "insert": {
+    "button": "Infoga",
+    "groups": {
+      "document": "Dokument",
+      "build": "Byggfiler",
+      "editor": "Redigerare",
+      "project": "Projekt",
+      "ask": "Fråga före körning"
+    },
+    "text": {
+      "label": "Fråga efter ett värde",
+      "about": "En ruta att skriva i"
+    },
+    "choice": {
+      "label": "Låt välja",
+      "about": "Några alternativ"
+    },
+    "file": {
+      "label": "Fråga efter en fil",
+      "about": "Från det här projektet"
+    },
+    "label": {
+      "label": "Fråga efter en etikett",
+      "about": "Från det här projektet"
+    },
+    "cite": {
+      "label": "Fråga efter en citering",
+      "about": "Från din litteraturlista"
+    },
+    "files": {
+      "label": "Alla matchande filer",
+      "about": "Till exempel varje .tex-fil"
+    }
+  },
+  "keys": {
+    "set": "Ange ett kortkommando",
+    "press": "Tryck på tangenterna",
+    "remove": "Ta bort kortkommandot",
+    "needsModifier": "Använd en funktionstangent, eller håll Ctrl, Cmd eller Alt och Shift med en annan tangent.",
+    "reserved": "Systemet eller redigeraren behöver de tangenterna.",
+    "usedByAction": "{{name}} använder också de här tangenterna. Dina egna åtgärder går först, sedan den som står högre i listan."
+  },
+  "editor": {
+    "name": "Namn",
+    "nameHint": "Bygg med ordlistor",
+    "nameMissing": "Ge åtgärden ett namn.",
+    "changeIcon": "Byt ikon",
+    "iconNumber": "Ikon {{number}}",
+    "group": "Grupp",
+    "newGroup": "Ny grupp",
+    "newGroupName": "Namn på den nya gruppen",
+    "inProject": "Delas med det här projektet",
+    "showsIn": "Visas i",
+    "everyProject": "Alla projekt",
+    "stepsAbout": "De körs uppifrån och ned och stannar vid första felet",
+    "asText": "Visa som text",
+    "addStep": "Lägg till ett steg",
+    "stepOptions": "Stegalternativ",
+    "commandOf": "Kommando för steg {{step}}",
+    "commandHint": "makeglossaries, latexdiff eller klistra in ett kommando",
+    "promptOf": "Prompt för steg {{step}}",
+    "promptHint": "Korta ned detta till 150 ord och behåll alla siffror",
+    "scriptOf": "Skript för steg {{step}}",
+    "scriptLanguage": "Skriptspråk",
+    "arguments": "Argument",
+    "argumentsHint": "Värden som skriptet får. Det läser också OLEAFLY_MAIN_FILE och de andra.",
+    "reads": "Läser",
+    "output": "Utdata",
+    "fileName": "Filnamn",
+    "runsIn": "Var det körs",
+    "keepGoing": "Fortsätt vid fel",
+    "keepsGoing": "Fortsätter vid fel",
+    "detached": "Vänta inte på att den stängs",
+    "doesNotWait": "Väntar inte",
+    "perSystem": "Annorlunda på ett annat system",
+    "commandOn": "Kommando på {{system}}",
+    "sameCommand": "Kommandot ovan",
+    "onlyIf": "Bara om den här filen ändrats",
+    "moveUp": "Flytta upp",
+    "moveDown": "Flytta ned",
+    "duplicate": "Duplicera",
+    "deleteStep": "Ta bort steg",
+    "convert": "Konvertera",
+    "legacy_one": "Det här är skrivet för Texmaker eller TeXstudio. I Oleafly blir det {{count}} steg, med sökvägar i byggmappen.",
+    "legacy_other": "Det här är skrivet för Texmaker eller TeXstudio. I Oleafly blir det {{count}} steg, med sökvägar i byggmappen.",
+    "redirect": "Det här sparar utdata i en fil. Steget kan göra det själv, utan shell.",
+    "saveToFile": "Spara i {{file}}",
+    "chained": "Varje kommando kan vara ett eget steg, så att du ser vilket som misslyckades.",
+    "split_one": "Dela upp i {{count}} steg",
+    "split_other": "Dela upp i {{count}} steg",
+    "shell": "Program startas utan shell, så att ett filnamn inte kan köra kod. Pipes och $( ) kräver ett skriptsteg.",
+    "makeScript": "Gör till ett skript",
+    "notFound": "{{program}} finns inte på den här datorn.",
+    "valueAsCode": "Här blir ett värde en del av koden. Ett skriptsteg med argument är säkrare. Oleafly frågar före varje körning.",
+    "questions": "Frågor den ställer först",
+    "questionLabel": "Etikett för fråga {{number}}",
+    "startsAs": "Börjar som {{value}}",
+    "runs": "Körning",
+    "asksFirst": "Åtgärder som ställer en fråga kan inte köras av sig själva. Ta bort frågan eller starta åtgärden själv.",
+    "pinAbout": "Visar dess ikon bredvid formateringsknapparna",
+    "confirm": "Bekräfta varje gång",
+    "confirmAbout": "För sådant du inte kan ångra, till exempel publicering",
+    "slash": "Snedstrecksmeny",
+    "slashAbout": "Skriv / och det här ordet i redigeraren för att köra den",
+    "sharedKeys": "Delade åtgärder har inget kortkommando",
+    "sharedAbout": "Delade åtgärder kan inte ha kortkommandon, köras av sig själva eller ändra verktygsfältet. Alla ser kommandona före första körningen på sin egen dator.",
+    "lastRun": "Senaste körningen",
+    "runNow": "Kör nu",
+    "restore": "Återställ",
+    "saved": "{{name}} har sparats",
+    "copyName": "{{name}} kopia",
+    "deleted": "{{name}} har tagits bort",
+    "undo": "Ångra",
+    "deleteTitle": "Ta bort {{name}}?",
+    "deleteAbout": "Du kan ångra direkt efteråt.",
+    "leaveTitle": "Lämna utan att spara?",
+    "leaveAbout": "Dina ändringar i {{name}} går förlorade.",
+    "discard": "Lämna",
+    "fixText": "Rätta först de markerade raderna nedan.",
+    "tooLong": "Det här är för mycket för en åtgärd. Den rymmer upp till 50 steg och ett skript upp till 64 000 tecken.",
+    "otherHome": "Ett steg kör en åtgärd från en annan plats. Delade åtgärder kan bara köra delade, och dina egna bara dina egna."
+  },
+  "recipe": {
+    "label": "Steg som text",
+    "hint": "Ett steg per rad. Klistra in ett kommando från TeXstudio, eller skriv @ för Oleafly-kommandon.",
+    "legacy": "Det här är skrivet för Texmaker eller TeXstudio. Oleafly kan skriva om det, med sökvägar i byggmappen.",
+    "line": "Rad {{line}}: {{problem}}",
+    "legend": {
+      "command": "Oleafly-kommando",
+      "variable": "värde eller fråga",
+      "output": "dit utdata går",
+      "input": "vad som läses",
+      "guard": "bara vid ändring",
+      "folder": "var det körs",
+      "keepGoing": "först, för att fortsätta efter fel",
+      "detached": "sist, för att inte vänta"
+    },
+    "words": {
+      "snippet": "Infoga en kodsnutt efter namn",
+      "run": "Kör en annan åtgärd",
+      "assistant": "Skicka en prompt"
+    },
+    "problems": {
+      "openScript": "Det här skriptet tar aldrig slut. Avsluta det med ```",
+      "scriptLanguage": "{{language}} är inget skriptspråk. Använd python, shell, powershell, node eller r.",
+      "unknownSnippet": "Ingen kodsnutt heter {{name}}.",
+      "unknownAction": "Ingen åtgärd heter {{name}}.",
+      "unknownCommand": "Oleafly har inget kommando @{{name}}.",
+      "looseSystem": "En rad för {{system}} ska stå under ett kommando.",
+      "comment": "Steg kan inte spara kommentarer. Ta bort den här raden."
+    }
+  },
+  "import": {
+    "title": "Importera från en annan redigerare",
+    "about": "Ta med kommandona, taggarna och makrona du gjort i Texmaker, TeXstudio eller VS Code.",
+    "from": "Från {{name}}",
+    "looking": "Letar efter dina redigerare",
+    "noneFound": "Oleafly hittade inga kommandon från en annan redigerare på den här datorn.",
+    "items_one": "{{count}} objekt",
+    "items_other": "{{count}} objekt",
+    "action": "Åtgärd",
+    "snippet": "Kodsnutt",
+    "missing": "Inte installerad",
+    "cannot": "Skript skrivna för en annan redigerare kan inte konverteras",
+    "note": "Kommandon blir åtgärder och taggar blir kodsnuttar. Du ser varje kommando före dess första körning.",
+    "confirm_one": "Importera {{count}} objekt",
+    "confirm_other": "Importera {{count}} objekt",
+    "imported": "Importerade {{actions}} och {{snippets}}",
+    "countActions_one": "{{count}} åtgärd",
+    "countActions_other": "{{count}} åtgärder",
+    "countSnippets_one": "{{count}} kodsnutt",
+    "countSnippets_other": "{{count}} kodsnuttar",
+    "done_one": "Importerade {{count}} åtgärd",
+    "done_other": "Importerade {{count}} åtgärder",
+    "dropTitle": "Släpp en fil här",
+    "dropHint": "En åtgärdsfil från Oleafly, ett TeXstudio-makro eller en texstudio.ini eller texmaker.ini",
+    "nothing": "Oleafly hittade inget att importera i {{file}}.",
+    "unknownFile": "Oleafly kan inte läsa {{file}}. Välj en .json-, .ini- eller .txsMacro-fil.",
+    "tooLarge": "{{file}} är för stor."
+  },
+  "packs": {
+    "build": {
+      "name": "Bygg",
+      "about": "Extra index- och litteraturkörningar och byggen med alternativ"
+    },
+    "check": {
+      "name": "Kontrollera",
+      "about": "Ordräkning, stilkontroller och städning"
+    },
+    "share": {
+      "name": "Dela",
+      "about": "Markerade ändringar, mindre PDF:er, Word-filer och arkiv"
+    },
+    "questions": {
+      "language": "Språk",
+      "version": "Version",
+      "compareWith": "Jämför med",
+      "quality": "Kvalitet",
+      "resolution": "Upplösning",
+      "wordFile": "Word-fil",
+      "savedAs": "Namn på den nya filen"
+    },
+    "actions": {
+      "glossaries": "Bygg med makeglossaries",
+      "xindy": "Index med xindy",
+      "bibtex8": "Litteraturlista med BibTeX8",
+      "typstVersion": "Bygg en version",
+      "quartoAll": "Rendera alla format",
+      "calepinAgain": "Kör alla chunkar igen",
+      "wordCount": "Ordräkning med TeXcount",
+      "chktex": "Kontrollera med ChkTeX",
+      "tidySelection": "Städa markeringen",
+      "sortLines": "Sortera markerade rader",
+      "typstHeadings": "Lista rubrikerna",
+      "tidyTable": "Justera tabellen",
+      "vale": "Kontrollera texten med Vale",
+      "latexdiff": "PDF med ändringar",
+      "latexpand": "En fil för inlämning",
+      "shrinkPdf": "Förminska PDF:en",
+      "openPdf": "Öppna PDF:en i en annan app",
+      "typstPages": "Exportera sidor som PNG",
+      "typstArchive": "PDF/A för arkivet",
+      "word": "Exportera till Word",
+      "slides": "Bildspel med reveal.js",
+      "reviewedWord": "Läs en granskad Word-fil",
+      "quartoPublish": "Publicera på GitHub Pages",
+      "calepinScript": "Bara kod, för studenter"
+    }
+  },
+  "palette": {
+    "edit": "Redigera",
+    "lastOutput": "Visa senaste utdata",
+    "copyCommands": "Kopiera kommandona",
+    "delete": "Ta bort",
+    "copyText": "Kopiera texten",
+    "log": "Åtgärdslogg",
+    "running": "Körs",
+    "worked": "Lyckades",
+    "failed": "Misslyckades",
+    "files": "Filer",
+    "once": "Kommando",
+    "runOnce": "Kör {{command}}",
+    "saveAs": "Spara som åtgärd"
+  }
+}

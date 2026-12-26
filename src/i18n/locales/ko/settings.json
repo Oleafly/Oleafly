@@ -2842,6 +2842,14 @@
       "previousTab": {
         "label": "이전 탭",
         "description": "이전 열린 파일로 전환합니다."
+      },
+      "openActions": {
+        "label": "동작 메뉴",
+        "description": "동작과 스니펫 목록을 엽니다. 입력해서 검색하세요."
+      },
+      "runLastAction": {
+        "label": "마지막 동작 다시 실행",
+        "description": "마지막으로 실행한 것을 같은 설정으로 실행합니다."
       }
     },
     "application": {

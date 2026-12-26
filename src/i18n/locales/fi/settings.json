@@ -2866,6 +2866,14 @@
       "previousTab": {
         "label": "Edellinen välilehti",
         "description": "Siirry edelliseen avoimeen tiedostoon."
+      },
+      "openActions": {
+        "label": "Toimintovalikko",
+        "description": "Avaa toimintojen ja katkelmien luettelo. Hae kirjoittamalla."
+      },
+      "runLastAction": {
+        "label": "Suorita viimeisin toiminto uudelleen",
+        "description": "Suorita viimeksi suorittamasi toiminto samoilla asetuksilla."
       }
     },
     "application": {

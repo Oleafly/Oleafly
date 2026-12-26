@@ -31,6 +31,7 @@ import {
   type EditorKeyBindings,
   useEditorKeymapStore,
 } from "@/store/editor-keymap";
+import { useActionStore } from "@/features/actions/store";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import {
@@ -45,6 +46,7 @@ type ReferenceCategory =
   | "navigation"
   | "view"
   | "terminal"
+  | "actions"
   | "files"
   | "editor"
   | "latex"
@@ -61,6 +63,7 @@ const CATEGORY_ORDER: readonly ReferenceCategory[] = [
   "navigation",
   "view",
   "terminal",
+  "actions",
   "files",
   "editor",
   "latex",
@@ -109,6 +112,8 @@ const APP_CATEGORY: Readonly<Record<ShortcutId, ReferenceCategory>> = {
   previousTab: "navigation",
   focusNextPart: "navigation",
   focusPreviousPart: "navigation",
+  openActions: "actions",
+  runLastAction: "actions",
   openSettings: "settings",
   notesQuickSwitcher: "notes",
   notesTodayNote: "notes",
@@ -136,6 +141,7 @@ interface ReferenceRow {
 
 function categoryLabel(category: ReferenceCategory): string {
   if (category === "files") return i18n.t(($) => $.workspace.files.title);
+  if (category === "actions") return i18n.t(($) => $.shell.actions.label);
   if (category === "notes") return i18n.t(($) => $.settings.shortcuts.categories.notes);
   return i18n.t(($) => $.editor.hotkeys.categories[category]);
 }
@@ -216,6 +222,7 @@ export function HotkeysModal() {
   const listRef = useScrollTopOnChange(q);
   const editorKeys = useEditorKeymapStore((s) => s.keys);
   const bindings = useShortcutStore((s) => s.bindings);
+  const records = useActionStore((s) => s.records);
   const activePath = useFilesStore((s) => (open ? s.activePath : null));
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: t rebuilds the labels when the interface language changes.
@@ -236,12 +243,14 @@ export function HotkeysModal() {
           ]
         : [],
     );
+    const actions = records.flatMap(({ id, name, keys }) => (keys ? [{ id: `action-${id}`, category: "actions" as const, label: name, keys: [keys] }] : []));
     return [
       ...app,
+      ...actions,
       ...editorKeyRows(editorKeys, taken, inLanguage),
       ...builtInRows(taken, notes, inLanguage),
     ];
-  }, [activePath, bindings, editorKeys, notes, t]);
+  }, [activePath, bindings, editorKeys, notes, records, t]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: t re-runs the filter when the interface language changes.
   const filtered = useMemo(() => {

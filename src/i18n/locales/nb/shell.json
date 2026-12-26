@@ -95,7 +95,9 @@
     "copyName": "Kopier kommandonavnet",
     "changeShortcut": "Endre hurtigtast",
     "back": "Tilbake",
-    "searchChoices": "Søk"
+    "searchChoices": "Søk",
+    "insert": "Sett inn",
+    "runOnceHint": "Start med > for å kjøre en kommando"
   },
   "commands": {
     "addCitation": {
@@ -1263,7 +1265,7 @@
       "shortcuts": "Hurtigtaster",
       "research": "Forskning",
       "logs": "Logger",
-      "snippets": "Kodebiter"
+      "snippets": "Automatisering"
     },
     "search": {
       "empty": "Ingen innstillinger passer",
@@ -1282,7 +1284,7 @@
         "shortcuts": "tastebindinger, hurtigtaster, taster, tastatur, snarveier",
         "research": "forskning oppgaver budsjett varsler hold våken eksperimenter kjøringer",
         "logs": "logg, logger, log, logs, feil, advarsler, krasj, bygg, diagnostikk, feilsøking, eksporter logger, app.log, debug",
-        "snippets": "utløsere, maler, Fast math, sett inn mens du skriver, Tab, fullføringsliste, skråstrekmeny, @-snarveier, kodebiter fra VS Code, snippets, importer, pakker"
+        "snippets": "kodebiter, handlinger, brukerkommandoer, makroer, programmer, skript, kjør, verktøylinje, hurtigtast, xindy, makeglossaries, Texmaker, TeXstudio, utløsere, maler, Fast math, sett inn mens du skriver, Tab, fullføringsliste, skråstrekmeny, @-snarveier, kodebiter fra VS Code, snippets, importer, pakker"
       },
       "label": "Søk i innstillingene",
       "results_one": "{{count}} seksjon passer",
@@ -1951,5 +1953,19 @@
     "terminal": "Terminal",
     "assistant": "AI-assistent",
     "notifications": "Varsler"
+  },
+  "actions": {
+    "label": "Handlinger",
+    "running": "Handlinger, én kjører",
+    "showOutput": "Vis utdata fra handling",
+    "runLast": "Kjør forrige handling igjen",
+    "newAction": "Ny handling",
+    "importActions": "Importer handlinger fra en annen editor",
+    "manage": "Administrer handlinger",
+    "searchActions": "Kjør en handling",
+    "searchSnippets": "Sett inn en kodebit",
+    "log": "Handlingslogg",
+    "files": "Åpne en fil",
+    "stop": "Stopp {{name}}"
   }
 }

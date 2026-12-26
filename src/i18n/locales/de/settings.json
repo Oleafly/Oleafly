@@ -2866,6 +2866,14 @@
       "previousTab": {
         "label": "Vorheriger Tab",
         "description": "Zur vorherigen geöffneten Datei wechseln."
+      },
+      "openActions": {
+        "label": "Aktionsmenü",
+        "description": "Die Liste der Aktionen und Textbausteine öffnen. Tippen, um darin zu suchen."
+      },
+      "runLastAction": {
+        "label": "Letzte Aktion erneut ausführen",
+        "description": "Das zuletzt Ausgeführte mit denselben Einstellungen erneut ausführen."
       }
     },
     "application": {

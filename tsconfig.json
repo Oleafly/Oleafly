@@ -85,6 +85,7 @@
       "@oleafly/preflight/writing": ["./packages/preflight/src/writing/index.ts"],
       "@oleafly/preflight/writing/settings": ["./packages/preflight/src/writing/settings.ts"],
       "@oleafly/search-query": ["./packages/search-query/src/index.ts"],
+      "@oleafly/actions": ["./packages/actions/src/index.ts"],
       "@oleafly/snippets": ["./packages/snippets/src/index.ts"],
       "@oleafly/templates": ["./packages/templates/src/index.ts"],
       "@oleafly/preview": ["./packages/preview/src/index.ts"],

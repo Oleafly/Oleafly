@@ -306,7 +306,8 @@
     "broad_folder": "Oleafly は {{name}} 全体を信頼できません。もっと小さいフォルダを選んでください。",
     "declined": "フォルダは信頼されませんでした。",
     "unavailable": "Oleafly はこのフォルダが信頼されているかどうかを確認できませんでした。",
-    "notebook": "Quarto または Calepin でコンパイルするには、このフォルダを信頼してください。"
+    "notebook": "Quarto または Calepin でコンパイルするには、このフォルダを信頼してください。",
+    "actions": "アクションからプログラムを実行するには、このフォルダを信頼してください。"
   },
   "open_folder": {
     "not_absolute": "フォルダのフルパスを指定してください。",
@@ -701,5 +702,20 @@
     "no_commits": "このプロジェクトの Git リポジトリにはまだコミットがありません。一度ファイルをコミットしてからもう一度試すか、「専用のコピー」を選んでください。",
     "too_large": "このプロジェクトは大きすぎるため、専用のワークスペースを作れません。チャットのワークスペースに入るのは最大 {{files}} 件のファイル、{{gigabytes}} GB までです。",
     "missing": "このチャットのワークスペースは見つかりません。破棄された可能性があります。"
+  },
+  "actions": {
+    "program_not_found": "Oleafly はこのコンピュータで {{program}} を見つけられません。",
+    "powershell_script": "{{program}} は PowerShell スクリプトです。スクリプトのステップで実行するか、powershell -File で起動してください。",
+    "not_a_program": "{{program}} は起動できるプログラムではありません。",
+    "interpreter_missing": "このスクリプトには {{program}} が必要ですが、このコンピュータにはありません。",
+    "start_failed": "{{program}} を起動できませんでした。",
+    "folder_missing": "このステップを実行するフォルダが存在しません。",
+    "invalid_step": "このステップは現在の記述では実行できません。",
+    "script_file": "Oleafly はスクリプトを一時ファイルに書き込めませんでした。",
+    "already_running": "このアクションはすでに実行中です。",
+    "window": "アクションはプロジェクトのウィンドウからのみ実行できます。",
+    "no_pdf": "コンパイル済みの PDF はまだありません。",
+    "open_pdf_failed": "Oleafly は PDF を別のアプリで開けませんでした。",
+    "interrupted": "このステップは予期せず終了しました。"
   }
 }

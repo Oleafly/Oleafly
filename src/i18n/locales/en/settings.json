@@ -2866,6 +2866,14 @@
       "previousTab": {
         "label": "Previous tab",
         "description": "Switch to the previous open file."
+      },
+      "openActions": {
+        "label": "Actions menu",
+        "description": "Open the list of actions and snippets. Type to search it."
+      },
+      "runLastAction": {
+        "label": "Run the last action again",
+        "description": "Run what you ran last, with the same settings."
       }
     },
     "application": {

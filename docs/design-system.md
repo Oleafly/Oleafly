@@ -352,7 +352,9 @@ the right it shows a slash command or a shortcut as small keycaps
 (`CommandKeys`), a check on the current choice, or a chevron when the row
 opens a list. `CommandFooter` is the bar under the list. The context goes on
 the left, and the Enter action and the other actions go on the right, each
-with its keys. A palette command that opens a list of choices, such as Change
+with its keys. The command palette draws its first rows at once and the rest
+just after, and a search shows the best 50 matches, so typing stays quick. A
+palette command that opens a list of choices, such as Change
 editor theme, passes `choices` in its registry entry and doesn't build its own
 picker.
 
@@ -550,8 +552,10 @@ only sideways and the shadow shows above and below. Safari 15, the last version
 for macOS 10.15, doesn't support it. There the row falls back to `overflow:
 hidden`, which still clips it but trims the shadow at the top and bottom. `lead` puts
 something in front of the frame that is measured but never folds, such as the
-terminal's restricted-folder badge. Only the terminal dock imports this file, so
-the group code stays out of the startup chunk.
+terminal's restricted-folder badge. `groupControl` makes a button and its row in
+the More menu from an icon, a label and what it does. Only the terminal dock and
+the action output import this file, so the group code stays out of the startup
+chunk.
 
 A menu item that can't run yet, such as Revert while an agent is still working,
 is a `ToolbarMenuItem` with `waiting` and `describedBy`. Unlike `disabled`, it
@@ -1206,7 +1210,10 @@ inside a `ModalShell`, `DialogContent` draws its backdrop and panel at the
 `data-modal-initial-focus`, else to its first text field, else to the panel
 itself. It never starts on a button or an info icon, so no dialog opens with a
 button in the focus colour or a tooltip already showing. Tab moves on to the
-first control. When a
+first control. The question before an action runs is the one exception: it is
+made for the keyboard, so its Run button has the focus when there is nothing to
+fill in. It passes `focusNow`, which moves the focus in the same moment the
+dialog appears, so a key pressed early can't reach the document behind it. When a
 `Dialog` closes, focus goes back to the control that opened it. A
 `DropdownMenu` inside a `ModalShell` is non-modal unless it passes `modal`.
 A modal menu marks everything outside it `aria-hidden`, and WebKit then
@@ -1920,6 +1927,9 @@ session. With Start shell with project on, the first shell starts as the
 project opens, but `TerminalDock` itself only mounts the first time the
 terminal is shown in that project, and then takes over the shells already
 running.
+`ActionOutput` from `features/actions` takes turns with the terminal in the same
+place and is laid out the same way: a slim header with the run's name for one
+run, and with two or more a list on the right with the buttons above it.
 `TerminalRunAction` is the code block action that offers Run in terminal on a
 one-line shell command in a reply.
 

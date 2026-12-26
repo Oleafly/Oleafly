@@ -2866,6 +2866,14 @@
       "previousTab": {
         "label": "Forrige fane",
         "description": "Skift til den forrige åbne fil."
+      },
+      "openActions": {
+        "label": "Menuen Handlinger",
+        "description": "Åbn listen over handlinger og kodestumper. Skriv for at søge i den."
+      },
+      "runLastAction": {
+        "label": "Kør den sidste handling igen",
+        "description": "Kør det, du sidst kørte, med de samme indstillinger."
       }
     },
     "application": {

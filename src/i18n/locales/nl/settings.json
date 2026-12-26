@@ -2866,6 +2866,14 @@
       "previousTab": {
         "label": "Vorig tabblad",
         "description": "Naar het vorige geopende bestand gaan."
+      },
+      "openActions": {
+        "label": "Actiemenu",
+        "description": "De lijst met acties en fragmenten openen. Typ om te zoeken."
+      },
+      "runLastAction": {
+        "label": "Laatste actie opnieuw uitvoeren",
+        "description": "Voer wat je het laatst uitvoerde opnieuw uit, met dezelfde instellingen."
       }
     },
     "application": {

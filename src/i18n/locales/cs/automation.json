@@ -1,0 +1,531 @@
+{
+  "app": {
+    "recompile": "Znovu zkompilovat",
+    "recompileFromScratch": "Znovu zkompilovat od začátku",
+    "saveAll": "Uložit všechny soubory",
+    "showPdf": "Zobrazit PDF",
+    "goToPdf": "Přejít na kurzor v PDF",
+    "openPdf": "Otevřít PDF v jiné aplikaci",
+    "showLog": "Zobrazit protokol kompilace",
+    "formatDocument": "Formátovat otevřený soubor",
+    "saveVersion": "Uložit verzi"
+  },
+  "step": {
+    "script": "Skript {{language}}",
+    "snippet": "Vložit {{name}}",
+    "action": "Spustit {{name}}",
+    "assistant": "Zeptat se asistenta"
+  },
+  "groups": {
+    "mine": "Moje akce",
+    "project": "Tento projekt"
+  },
+  "menu": {
+    "title": "Akce",
+    "search": "Hledat akce a úryvky",
+    "searchSnippets": "Hledat úryvky",
+    "restricted": "Programy jsou v této složce vypnuté",
+    "edit": "Upravit {{name}}",
+    "back": "Zpět na akce",
+    "runAgain": "Spustit {{name}} znovu",
+    "snippets": "Úryvky",
+    "insertSnippet": "Vložit úryvek",
+    "empty": "Nenalezeny žádné akce",
+    "noSnippets": "Nenalezeny žádné úryvky",
+    "create": "Nová akce",
+    "manage": "Spravovat"
+  },
+  "run": {
+    "stop": "Zastavit",
+    "again": "Spustit znovu",
+    "running": "Akce „{{name}}“ běží.",
+    "runningStep": "Akce „{{name}}“: krok {{step}} z {{total}}",
+    "finished": "Akce „{{name}}“ skončila za {{duration}}.",
+    "failed": "Akce „{{name}}“ selhala.",
+    "failedAt": "Akce „{{name}}“ selhala v kroku {{step}}.",
+    "alreadyRunning": "Akce „{{name}}“ už běží.",
+    "noSteps": "Akce „{{name}}“ zatím nemá žádné kroky.",
+    "selectFirst": "Nejprve vyberte text. Akce „{{name}}“ pracuje s výběrem.",
+    "waitsForReview": "Akce „{{name}}“ je nová nebo byla změněna, a proto se sama nespustila.",
+    "review": "Zkontrolovat",
+    "nothingYet": "Zatím jste nespustili žádnou akci.",
+    "notRemembered": "Oleafly nemohl uložit vaši odpověď, takže se příště zeptá znovu.",
+    "compileFailed": "Dokument se nepodařilo zkompilovat.",
+    "compileDidNotRun": "Kompilace neproběhla.",
+    "fileMissing": "Soubor {{file}} neexistuje, takže tento krok nebyl potřeba.",
+    "fileSame": "Soubor {{file}} se od posledního spuštění nezměnil.",
+    "noOutputFile": "Tento krok ukládá výstup do souboru, ale soubor nemá název.",
+    "noOpenFile": "V editoru není otevřený žádný soubor.",
+    "tookTooLong_one": "Akce běžela déle než {{count}} minutu bez dozoru, a proto ji Oleafly zastavil.",
+    "tookTooLong_few": "Akce běžela déle než {{count}} minuty bez dozoru, a proto ji Oleafly zastavil.",
+    "tookTooLong_many": "Akce běžela déle než {{count}} minuty bez dozoru, a proto ji Oleafly zastavil.",
+    "tookTooLong_other": "Akce běžela déle než {{count}} minut bez dozoru, a proto ji Oleafly zastavil.",
+    "started": "Spuštěno. Oleafly nečeká na ukončení.",
+    "endedBySystem": "Program byl ukončen zvenčí.",
+    "exitCode": "Ukončeno s návratovým kódem {{code}}.",
+    "tooMuchOutput": "Program vypsal příliš mnoho na to, aby se to zde dalo použít.",
+    "printedNothing": "Program nic nevypsal.",
+    "savedTo": "Uloženo do souboru {{file}}.",
+    "copied": "Zkopírováno do schránky.",
+    "replaced": "Vybraný text byl nahrazen.",
+    "inserted": "Vloženo na místo kurzoru.",
+    "textChanged": "Vybraný text se během běhu změnil, proto je výsledek zde.",
+    "noPlace": "Soubor, ve kterém se akce spustila, už není otevřený v editoru, proto je výsledek zde.",
+    "inTerminal": "Běží v terminálu.",
+    "snippetFailed": "Oleafly nemohl vložit úryvek. Nejprve umístěte kurzor do editoru.",
+    "noAssistant": "Asistent ještě není nastavený.",
+    "notFormatted": "Oleafly nemohl tento soubor naformátovat.",
+    "missingAction": "Oleafly tady nemůže spustit akci „{{name}}“. Byla smazána, nebo spouští sama sebe."
+  },
+  "ask": {
+    "title": "Spustit {{name}}?",
+    "whyProject": "Tato akce přišla s projektem. Může na tomto počítači dělat vše, co můžete vy, proto si nejprve přečtěte příkazy.",
+    "whyChanged": "Tyto příkazy jsou nové nebo se od vašeho posledního souhlasu změnily.",
+    "whyAlways": "Oleafly se ptá před každým spuštěním. Můžete to změnit v nastavení Automatizace.",
+    "whyConfirm": "Tato akce se ptá pokaždé.",
+    "whyValues": "Hodnota se tady stává součástí kódu, proto zkontrolujte, jak vypadá tentokrát.",
+    "inFolder": "ve složce {{folder}}",
+    "inProject": "ve složce projektu",
+    "remember": "Neptat se znovu, dokud se příkazy nezmění",
+    "missing": "Vyberte něco pro {{name}}.",
+    "run": "Spustit",
+    "file": "Soubor",
+    "image": "Obrázek",
+    "label": "Návěští",
+    "cite": "Citace",
+    "choice": "Možnost",
+    "text": "Hodnota",
+    "typeToSearch": "Pište a hledejte",
+    "nothingFound": "Nic nenalezeno"
+  },
+  "trust": {
+    "title": "{{name}} potřebuje důvěryhodnou složku",
+    "body": "Tato složka je omezená, takže v ní Oleafly nespouští programy. Akce, které jen vkládají úryvky nebo používají vlastní příkazy Oleafly, fungují dál."
+  },
+  "result": {
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "copyFailed": "Oleafly to nemohl zkopírovat."
+  },
+  "output": {
+    "title": "Výstup akce",
+    "runs": "Spuštění",
+    "show": "Zobrazit výstup",
+    "hide": "Skrýt",
+    "terminal": "Zobrazit terminál",
+    "copy": "Kopírovat výstup",
+    "clear": "Vymazat seznam",
+    "ask": "Zeptat se asistenta na tuto chybu",
+    "askPrompt": "Moje akce „{{name}}“ selhala. Toto vypsala. Řekni mi, co se pokazilo a jak to opravit.\n\n{{output}}",
+    "empty": "Spusťte akci a její výstup se zobrazí zde",
+    "seconds": "{{value}} s",
+    "minutes": "{{minutes}} min {{seconds}} s",
+    "stepOf": "Krok {{step}} z {{total}}",
+    "finished": "Dokončeno za {{duration}}",
+    "failedAt": "Selhalo v kroku {{step}}",
+    "stopped": "Zastaveno",
+    "skippedStep": "Přeskočeno",
+    "skipped": "Zde je vynecháno {{size}} výstupu",
+    "earlierLines_one": "Vynechán {{count}} dřívější řádek",
+    "earlierLines_few": "Vynechány {{count}} dřívější řádky",
+    "earlierLines_many": "Vynecháno {{count}} dřívějšího řádku",
+    "earlierLines_other": "Vynecháno {{count}} dřívějších řádků"
+  },
+  "problems": {
+    "empty": "Tento krok nemá žádný příkaz.",
+    "quote": "Uvozovka je otevřená, ale nikde se neuzavírá.",
+    "variable": "Oleafly nezná hodnotu {{name}}.",
+    "noFiles": "Vzoru {{pattern}} neodpovídá žádný soubor v projektu.",
+    "tooLong": "Vznikne víc textu, než kolik program při spuštění přijme.",
+    "json": "není platný JSON, takže Oleafly ponechává akce, které načetl dříve.",
+    "notActions": "neobsahuje seznam akcí.",
+    "tooMany": "obsahuje více než 500 akcí. Použije se jen prvních 500.",
+    "badAction": "obsahuje akci, kterou nelze načíst: {{name}}.",
+    "duplicate": "obsahuje dvě akce se stejným id. Druhá, {{name}}, se vynechá.",
+    "fileBroken": "Soubor {{file}} obsahuje chybu. Nejdřív ji opravte, ať se nic neztratí."
+  },
+  "settings": {
+    "snippetsTab": "Úryvky",
+    "actionsTab": "Akce",
+    "library": "Vaše akce",
+    "groups": "Skupiny",
+    "all": "Všechny akce",
+    "yours": "Vaše",
+    "packs": "Balíčky",
+    "shared": "Tento projekt",
+    "useGroup": "Používat {{name}}",
+    "import": "Importovat z jiného editoru",
+    "search": "Hledat název nebo příkaz",
+    "language": "Jazyk",
+    "everyLanguage": "Všechny jazyky",
+    "name": "Název",
+    "steps": "Kroky",
+    "shortcut": "Zkratka",
+    "options": "Možnosti",
+    "none": "Zatím zde nejsou žádné akce",
+    "shown": "{{shown}} z {{total}}",
+    "changed": "Upraveno",
+    "restore": "Obnovit: {{name}}",
+    "pin": "Připnout na panel nástrojů editoru",
+    "unpin": "Odepnout z panelu nástrojů editoru",
+    "run": "Spustit {{name}}",
+    "problems": "Některé soubory akcí je potřeba opravit",
+    "ask": "Ptát se před spuštěním",
+    "askAbout": "Příkazy akce z projektu nebo z importu vám Oleafly před prvním spuštěním vždy ukáže",
+    "askChanged": "Nové nebo změněné",
+    "askAlways": "Pokaždé",
+    "projectHint": "Uložte akci do tohoto projektu a můžete ji sdílet. Uloží se do souboru {{file}} ve složce projektu.",
+    "projectHas": "Tento projekt sdílí akce v souboru {{file}}. Vidí je každý, kdo ho otevře, a každý s příkazy souhlasí na svém počítači."
+  },
+  "triggers": {
+    "manual": {
+      "label": "Jen když ji spustím",
+      "about": "Z nabídky, zkratkou, z palety příkazů nebo z nabídky lomítka"
+    },
+    "beforeCompile": {
+      "label": "Před kompilací",
+      "about": "Když stisknete Znovu zkompilovat. Kompilace na ni počká. Automatické kompilace ji nespouštějí."
+    },
+    "afterCompile": {
+      "label": "Po kompilaci",
+      "about": "Když vámi spuštěná kompilace uspěje. Automatické kompilace ji nespouštějí."
+    },
+    "onSave": {
+      "label": "Při uložení",
+      "about": "Když soubor uložíte sami. Automatické ukládání ji nespouští."
+    },
+    "onOpen": {
+      "label": "Při otevření projektu",
+      "about": "Jednou při každém otevření projektu, ke kterému se hodí"
+    }
+  },
+  "folders": {
+    "project": "Ve složce projektu",
+    "file": "Ve složce otevřeného souboru",
+    "build": "Ve složce sestavení"
+  },
+  "inputs": {
+    "none": "Nic",
+    "selection": "Vybraný text",
+    "file": "Otevřený soubor"
+  },
+  "outputs": {
+    "log": "Výstup akce",
+    "popup": "Malé okno",
+    "replace": "Nahradí výběr",
+    "insert": "Vloží se na kurzor",
+    "file": "Soubor",
+    "clipboard": "Schránka",
+    "terminal": "Běží v terminálu",
+    "none": "Nikam, chyby se zobrazí"
+  },
+  "kinds": {
+    "program": {
+      "label": "Program",
+      "about": "makeglossaries, latexdiff, pandoc nebo cokoli jiného na tomto počítači"
+    },
+    "script": {
+      "label": "Skript",
+      "about": "Python, Bash, PowerShell, JavaScript nebo R, uložený s akcí"
+    },
+    "app": {
+      "label": "Příkaz Oleafly",
+      "about": "Zkompilovat, uložit, zobrazit PDF a další"
+    },
+    "snippet": {
+      "label": "Úryvek",
+      "about": "Jeden z vašich úryvků s jeho poli"
+    },
+    "action": {
+      "label": "Jiná akce",
+      "about": "Její kroky proběhnou zde"
+    },
+    "assistant": {
+      "label": "Zeptat se asistenta",
+      "about": "Odešle prompt, případně i s vybraným textem"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "Hlavní soubor",
+    "MAIN_NAME": "Hlavní soubor bez přípony",
+    "OPEN_FILE": "Otevřený soubor",
+    "OPEN_NAME": "Otevřený soubor bez přípony",
+    "PDF_FILE": "Zkompilované PDF",
+    "BUILD_FOLDER": "Složka sestavení",
+    "BUILD_NAME": "Název souboru sestavení",
+    "LINE": "Číslo řádku",
+    "COLUMN": "Číslo sloupce",
+    "WORD": "Slovo u kurzoru",
+    "SELECTION": "Vybraný text",
+    "CURRENT_DATE": "Dnešní datum",
+    "PROJECT_FOLDER": "Složka projektu",
+    "PROJECT_NAME": "Název projektu"
+  },
+  "chips": {
+    "text": "Zeptat se: {{value}}",
+    "choice": "Zeptat se: {{options}}",
+    "file": "Zeptat se na soubor",
+    "image": "Zeptat se na obrázek",
+    "label": "Zeptat se na návěští",
+    "cite": "Zeptat se na citaci",
+    "files": "Každý {{pattern}}"
+  },
+  "insert": {
+    "button": "Vložit",
+    "groups": {
+      "document": "Dokument",
+      "build": "Soubory sestavení",
+      "editor": "Editor",
+      "project": "Projekt",
+      "ask": "Zeptat se před spuštěním"
+    },
+    "text": {
+      "label": "Zeptat se na hodnotu",
+      "about": "Pole pro zadání textu"
+    },
+    "choice": {
+      "label": "Nechat vybrat",
+      "about": "Několik možností"
+    },
+    "file": {
+      "label": "Zeptat se na soubor",
+      "about": "Z tohoto projektu"
+    },
+    "label": {
+      "label": "Zeptat se na návěští",
+      "about": "Z tohoto projektu"
+    },
+    "cite": {
+      "label": "Zeptat se na citaci",
+      "about": "Z vaší bibliografie"
+    },
+    "files": {
+      "label": "Všechny odpovídající soubory",
+      "about": "Například každý soubor .tex"
+    }
+  },
+  "keys": {
+    "set": "Nastavit zkratku",
+    "press": "Stiskněte klávesy",
+    "remove": "Odebrat zkratku",
+    "needsModifier": "Použijte funkční klávesu, nebo držte Ctrl, Cmd nebo Alt a Shift spolu s jinou klávesou.",
+    "reserved": "Tyto klávesy potřebuje systém nebo editor.",
+    "usedByAction": "Tyto klávesy používá i {{name}}. Přednost mají vaše akce, potom ta, která je v seznamu výš."
+  },
+  "editor": {
+    "name": "Název",
+    "nameHint": "Sestavit se slovníkem pojmů",
+    "nameMissing": "Pojmenujte akci.",
+    "changeIcon": "Změnit ikonu",
+    "iconNumber": "Ikona {{number}}",
+    "group": "Skupina",
+    "newGroup": "Nová skupina",
+    "newGroupName": "Název nové skupiny",
+    "inProject": "Sdíleno s tímto projektem",
+    "showsIn": "Zobrazuje se v",
+    "everyProject": "Všechny projekty",
+    "stepsAbout": "Probíhají shora dolů a zastaví se na první chybě",
+    "asText": "Zobrazit jako text",
+    "addStep": "Přidat krok",
+    "stepOptions": "Možnosti kroku",
+    "commandOf": "Příkaz kroku {{step}}",
+    "commandHint": "makeglossaries, latexdiff, nebo vložte příkaz",
+    "promptOf": "Prompt kroku {{step}}",
+    "promptHint": "Zkrať to na 150 slov a zachovej všechna čísla",
+    "scriptOf": "Skript kroku {{step}}",
+    "scriptLanguage": "Jazyk skriptu",
+    "arguments": "Argumenty",
+    "argumentsHint": "Hodnoty, které skript dostane. Čte také OLEAFLY_MAIN_FILE a ostatní.",
+    "reads": "Čte",
+    "output": "Výstup",
+    "fileName": "Název souboru",
+    "runsIn": "Kde se spouští",
+    "keepGoing": "Pokračovat, když selže",
+    "keepsGoing": "Pokračuje, když selže",
+    "detached": "Nečekat na ukončení",
+    "doesNotWait": "Nečeká",
+    "perSystem": "Jinak na jiném systému",
+    "commandOn": "Příkaz pro {{system}}",
+    "sameCommand": "Příkaz výše",
+    "onlyIf": "Jen když se tento soubor změnil",
+    "moveUp": "Posunout nahoru",
+    "moveDown": "Posunout dolů",
+    "duplicate": "Duplikovat",
+    "deleteStep": "Smazat krok",
+    "convert": "Převést",
+    "legacy_one": "Toto je napsané pro Texmaker nebo TeXstudio. V Oleafly z toho bude {{count}} krok s cestami ve složce sestavení.",
+    "legacy_few": "Toto je napsané pro Texmaker nebo TeXstudio. V Oleafly z toho budou {{count}} kroky s cestami ve složce sestavení.",
+    "legacy_many": "Toto je napsané pro Texmaker nebo TeXstudio. V Oleafly z toho bude {{count}} kroku s cestami ve složce sestavení.",
+    "legacy_other": "Toto je napsané pro Texmaker nebo TeXstudio. V Oleafly z toho bude {{count}} kroků s cestami ve složce sestavení.",
+    "redirect": "Toto ukládá výstup do souboru. Krok to umí sám, bez shellu.",
+    "saveToFile": "Uložit do {{file}}",
+    "chained": "Každý příkaz může být samostatný krok, takže uvidíte, který selhal.",
+    "split_one": "Rozdělit na {{count}} krok",
+    "split_few": "Rozdělit na {{count}} kroky",
+    "split_many": "Rozdělit na {{count}} kroku",
+    "split_other": "Rozdělit na {{count}} kroků",
+    "shell": "Programy se spouštějí bez shellu, takže název souboru nemůže spustit kód. Roury a $( ) vyžadují skriptový krok.",
+    "makeScript": "Udělat z toho skript",
+    "notFound": "{{program}} není na tomto počítači.",
+    "valueAsCode": "Hodnota se tady stává součástí kódu. Bezpečnější je skriptový krok s argumenty. Oleafly se ptá před každým spuštěním.",
+    "questions": "Otázky, na které se nejdřív ptá",
+    "questionLabel": "Popisek otázky {{number}}",
+    "startsAs": "Výchozí hodnota: {{value}}",
+    "runs": "Spouští se",
+    "asksFirst": "Akce s otázkou se nemohou spouštět samy. Odeberte otázku, nebo je spouštějte ručně.",
+    "pinAbout": "Zobrazí její ikonu vedle tlačítek formátování",
+    "confirm": "Potvrzovat pokaždé",
+    "confirmAbout": "Pro věci, které nejdou vrátit, například publikování",
+    "slash": "Nabídka lomítka",
+    "slashAbout": "Napište v editoru / a toto slovo a akce se spustí",
+    "sharedKeys": "Sdílené akce nemají zkratku",
+    "sharedAbout": "Sdílené akce nemohou mít zkratky, spouštět se samy ani měnit panel nástrojů. Každý uvidí příkazy před prvním spuštěním na svém počítači.",
+    "lastRun": "Poslední spuštění",
+    "runNow": "Spustit teď",
+    "restore": "Obnovit",
+    "saved": "Uloženo: {{name}}",
+    "copyName": "{{name}} (kopie)",
+    "deleted": "Smazáno: {{name}}",
+    "undo": "Zpět",
+    "deleteTitle": "Smazat „{{name}}“?",
+    "deleteAbout": "Hned potom to můžete vrátit.",
+    "leaveTitle": "Odejít bez uložení?",
+    "leaveAbout": "Změny v akci „{{name}}“ se ztratí.",
+    "discard": "Odejít",
+    "fixText": "Nejprve opravte řádky označené níže.",
+    "tooLong": "Na jednu akci je toho moc. Pojme až 50 kroků a skript až 64 000 znaků.",
+    "otherHome": "Jeden krok spouští akci z jiného místa. Sdílené akce mohou spouštět jen sdílené a vaše vlastní jen vaše vlastní."
+  },
+  "recipe": {
+    "label": "Kroky jako text",
+    "hint": "Jeden krok na řádek. Vložte příkaz z TeXstudio, nebo napište @ pro příkazy Oleafly.",
+    "legacy": "Toto je napsané pro Texmaker nebo TeXstudio. Oleafly to může přepsat s cestami ve složce sestavení.",
+    "line": "Řádek {{line}}: {{problem}}",
+    "legend": {
+      "command": "příkaz Oleafly",
+      "variable": "hodnota nebo otázka",
+      "output": "kam jde výstup",
+      "input": "co čte",
+      "guard": "jen když se změnil",
+      "folder": "kde se spouští",
+      "keepGoing": "na začátku: pokračovat po chybě",
+      "detached": "na konci: nečekat"
+    },
+    "words": {
+      "snippet": "Vložit úryvek podle názvu",
+      "run": "Spustit jinou akci",
+      "assistant": "Odeslat prompt"
+    },
+    "problems": {
+      "openScript": "Tento skript nikde nekončí. Ukončete ho pomocí ```",
+      "scriptLanguage": "{{language}} není jazyk skriptu. Použijte python, shell, powershell, node nebo r.",
+      "unknownSnippet": "Žádný úryvek se nejmenuje {{name}}.",
+      "unknownAction": "Žádná akce se nejmenuje {{name}}.",
+      "unknownCommand": "Oleafly nemá příkaz @{{name}}.",
+      "looseSystem": "Řádek pro {{system}} patří pod příkaz.",
+      "comment": "Kroky neuchovávají komentáře. Odstraňte tento řádek."
+    }
+  },
+  "import": {
+    "title": "Import z jiného editoru",
+    "about": "Přeneste příkazy, značky a makra, které jste vytvořili v Texmaker, TeXstudio nebo VS Code.",
+    "from": "Z {{name}}",
+    "looking": "Hledají se vaše editory",
+    "noneFound": "Oleafly na tomto počítači nenašel žádné příkazy z jiného editoru.",
+    "items_one": "{{count}} položka",
+    "items_few": "{{count}} položky",
+    "items_many": "{{count}} položky",
+    "items_other": "{{count}} položek",
+    "action": "Akce",
+    "snippet": "Úryvek",
+    "missing": "Není nainstalováno",
+    "cannot": "Skripty napsané pro jiný editor nelze převést",
+    "note": "Z příkazů se stanou akce a ze značek úryvky. Každý příkaz uvidíte před prvním spuštěním.",
+    "confirm_one": "Importovat {{count}} položku",
+    "confirm_few": "Importovat {{count}} položky",
+    "confirm_many": "Importovat {{count}} položky",
+    "confirm_other": "Importovat {{count}} položek",
+    "imported": "Importováno: {{actions}} a {{snippets}}",
+    "countActions_one": "{{count}} akce",
+    "countActions_few": "{{count}} akce",
+    "countActions_many": "{{count}} akce",
+    "countActions_other": "{{count}} akcí",
+    "countSnippets_one": "{{count}} úryvek",
+    "countSnippets_few": "{{count}} úryvky",
+    "countSnippets_many": "{{count}} úryvku",
+    "countSnippets_other": "{{count}} úryvků",
+    "done_one": "Importována {{count}} akce",
+    "done_few": "Importovány {{count}} akce",
+    "done_many": "Importováno {{count}} akce",
+    "done_other": "Importováno {{count}} akcí",
+    "dropTitle": "Přetáhněte sem soubor",
+    "dropHint": "Soubor akcí Oleafly, makro TeXstudio nebo texstudio.ini či texmaker.ini",
+    "nothing": "Oleafly v souboru {{file}} nenašel nic k importu.",
+    "unknownFile": "Oleafly nemůže přečíst soubor {{file}}. Vyberte soubor .json, .ini nebo .txsMacro.",
+    "tooLarge": "Soubor {{file}} je příliš velký."
+  },
+  "packs": {
+    "build": {
+      "name": "Sestavení",
+      "about": "Další běhy pro rejstříky a bibliografii a sestavení s volbami"
+    },
+    "check": {
+      "name": "Kontrola",
+      "about": "Počty slov, kontrola stylu a úklid"
+    },
+    "share": {
+      "name": "Sdílení",
+      "about": "Vyznačené změny, menší PDF, soubory Word a archivy"
+    },
+    "questions": {
+      "language": "Jazyk",
+      "version": "Verze",
+      "compareWith": "Porovnat s",
+      "quality": "Kvalita",
+      "resolution": "Rozlišení",
+      "wordFile": "Soubor Word",
+      "savedAs": "Název nového souboru"
+    },
+    "actions": {
+      "glossaries": "Sestavit s makeglossaries",
+      "xindy": "Rejstřík pomocí xindy",
+      "bibtex8": "Bibliografie pomocí BibTeX8",
+      "typstVersion": "Sestavit verzi",
+      "quartoAll": "Vykreslit všechny formáty",
+      "calepinAgain": "Znovu spustit všechny bloky",
+      "wordCount": "Počet slov pomocí TeXcount",
+      "chktex": "Zkontrolovat pomocí ChkTeX",
+      "tidySelection": "Uklidit výběr",
+      "sortLines": "Seřadit vybrané řádky",
+      "typstHeadings": "Vypsat nadpisy",
+      "tidyTable": "Zarovnat tabulku",
+      "vale": "Zkontrolovat text pomocí Vale",
+      "latexdiff": "PDF se změnami",
+      "latexpand": "Jeden soubor k odevzdání",
+      "shrinkPdf": "Zmenšit PDF",
+      "openPdf": "Otevřít PDF v jiné aplikaci",
+      "typstPages": "Exportovat stránky jako PNG",
+      "typstArchive": "PDF/A pro archiv",
+      "word": "Exportovat do Word",
+      "slides": "Snímky pomocí reveal.js",
+      "reviewedWord": "Načíst zrevidovaný soubor Word",
+      "quartoPublish": "Publikovat na GitHub Pages",
+      "calepinScript": "Jen kód pro studenty"
+    }
+  },
+  "palette": {
+    "edit": "Upravit",
+    "lastOutput": "Zobrazit poslední výstup",
+    "copyCommands": "Kopírovat příkazy",
+    "delete": "Smazat",
+    "copyText": "Kopírovat text",
+    "log": "Protokol akcí",
+    "running": "Běží",
+    "worked": "Úspěšné",
+    "failed": "Selhalo",
+    "files": "Soubory",
+    "once": "Příkaz",
+    "runOnce": "Spustit {{command}}",
+    "saveAs": "Uložit jako akci"
+  }
+}

@@ -306,7 +306,8 @@
     "broad_folder": "Oleafly không thể tin tưởng toàn bộ {{name}}. Hãy chọn thư mục nhỏ hơn.",
     "declined": "Thư mục không được tin tưởng.",
     "unavailable": "Oleafly không thể kiểm tra thư mục này có được tin tưởng không.",
-    "notebook": "Tin tưởng thư mục này để biên dịch bằng Quarto hoặc Calepin."
+    "notebook": "Tin tưởng thư mục này để biên dịch bằng Quarto hoặc Calepin.",
+    "actions": "Tin cậy thư mục này để chạy chương trình từ thao tác."
   },
   "open_folder": {
     "not_absolute": "Hãy dùng đường dẫn đầy đủ tới thư mục.",
@@ -701,5 +702,20 @@
     "no_commits": "Kho Git của dự án này chưa có commit nào. Hãy commit các tệp một lần rồi thử lại, hoặc chọn Bản sao riêng.",
     "too_large": "Dự án này quá lớn để có không gian làm việc riêng. Không gian làm việc của cuộc trò chuyện chứa tối đa {{files}} tệp và {{gigabytes}} GB.",
     "missing": "Không gian làm việc của cuộc trò chuyện này không còn nữa. Có thể nó đã bị bỏ."
+  },
+  "actions": {
+    "program_not_found": "Oleafly không tìm thấy {{program}} trên máy tính này.",
+    "powershell_script": "{{program}} là script PowerShell. Hãy chạy nó bằng một bước script, hoặc khởi động bằng powershell -File.",
+    "not_a_program": "{{program}} không phải chương trình có thể khởi động.",
+    "interpreter_missing": "Script này cần {{program}}, nhưng máy tính này không có.",
+    "start_failed": "{{program}} không khởi động được.",
+    "folder_missing": "Thư mục mà bước này chạy trong đó không tồn tại.",
+    "invalid_step": "Không thể chạy bước này như đã viết.",
+    "script_file": "Oleafly không ghi được script vào tệp tạm.",
+    "already_running": "Thao tác này đang chạy rồi.",
+    "window": "Thao tác chỉ chạy từ cửa sổ dự án.",
+    "no_pdf": "Chưa có PDF đã biên dịch.",
+    "open_pdf_failed": "Oleafly không mở được PDF bằng ứng dụng khác.",
+    "interrupted": "Bước này đã kết thúc bất ngờ."
   }
 }

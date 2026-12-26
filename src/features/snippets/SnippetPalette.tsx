@@ -119,27 +119,13 @@ function MathPreview({ source, language }: Readonly<{ source: string; language: 
   return <div ref={host} data-testid="snippet-preview-math" className="rounded-md border bg-background p-2" />;
 }
 
-export function SnippetPalettePreview({
-  list,
-  language,
-  onClose,
-}: Readonly<{ list: SnippetPaletteList; language: SnippetLanguage | null; onClose: () => void }>) {
+export function SnippetPreview({ record, language }: Readonly<{ record: SnippetRecord; language: SnippetLanguage | null }>) {
   const { t } = useTranslation(["shell"]);
-  const value = useCommandState((state) => state.value);
   const files = useSnippetStore((store) => store.files);
-  const record = useMemo(
-    () => list.groups.flatMap((group) => group.records).find((candidate) => snippetValue(candidate) === value) ?? null,
-    [list, value],
-  );
-  if (!record) return null;
   const bodyLanguage = snippetFits(record, language) || record.languages === "any" ? language : record.languages[0];
   const learnable = record.trigger !== null && record.regex === null;
   return (
-    <aside
-      data-testid="snippet-preview"
-      aria-label={snippetName(record)}
-      className="hidden w-64 shrink-0 space-y-2 overflow-auto border-l p-3 text-xs sm:block"
-    >
+    <div className="space-y-2">
       <div>
         <div className="text-sm font-medium">{snippetName(record)}</div>
         <div className="text-muted-foreground">
@@ -159,6 +145,29 @@ export function SnippetPalettePreview({
           {t(($) => $.shell.snippets.palette.learn, { trigger: record.trigger })}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+export function SnippetPalettePreview({
+  list,
+  language,
+  onClose,
+}: Readonly<{ list: SnippetPaletteList; language: SnippetLanguage | null; onClose: () => void }>) {
+  const { t } = useTranslation(["shell"]);
+  const value = useCommandState((state) => state.value);
+  const record = useMemo(
+    () => list.groups.flatMap((group) => group.records).find((candidate) => snippetValue(candidate) === value) ?? null,
+    [list, value],
+  );
+  if (!record) return null;
+  return (
+    <aside
+      data-testid="snippet-preview"
+      aria-label={snippetName(record)}
+      className="hidden w-64 shrink-0 space-y-2 overflow-auto border-l p-3 text-xs sm:block"
+    >
+      <SnippetPreview record={record} language={language} />
       <div className="flex justify-end">
         <Button
           type="button"

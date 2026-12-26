@@ -2914,6 +2914,14 @@
       "previousTab": {
         "label": "Poprzednia karta",
         "description": "Przejdź do poprzedniego otwartego pliku."
+      },
+      "openActions": {
+        "label": "Menu akcji",
+        "description": "Otwórz listę akcji i fragmentów. Pisz, aby w niej szukać."
+      },
+      "runLastAction": {
+        "label": "Uruchom ostatnią akcję ponownie",
+        "description": "Uruchom to, co ostatnio, z tymi samymi ustawieniami."
       }
     },
     "application": {

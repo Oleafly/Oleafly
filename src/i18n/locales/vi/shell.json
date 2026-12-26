@@ -94,7 +94,9 @@
     "copyName": "Sao chép tên lệnh",
     "changeShortcut": "Đổi phím tắt",
     "back": "Quay lại",
-    "searchChoices": "Tìm kiếm"
+    "searchChoices": "Tìm kiếm",
+    "insert": "Chèn",
+    "runOnceHint": "Bắt đầu bằng > để chạy lệnh"
   },
   "commands": {
     "addCitation": {
@@ -1247,7 +1249,7 @@
       "shortcuts": "Phím tắt",
       "research": "Nghiên cứu",
       "logs": "Nhật ký",
-      "snippets": "Đoạn mã"
+      "snippets": "Tự động hoá"
     },
     "search": {
       "empty": "Không có cài đặt nào khớp",
@@ -1266,7 +1268,7 @@
         "shortcuts": "phím tắt, tổ hợp phím, phím, bàn phím",
         "research": "tác vụ nghiên cứu, hạn mức, thông báo, giữ máy thức, thử nghiệm, lần chạy",
         "logs": "nhật ký, log, logs, lỗi, cảnh báo, sự cố, build, chẩn đoán, khắc phục sự cố, xuất nhật ký, app.log, gỡ lỗi, debug",
-        "snippets": "từ kích hoạt, mẫu, Fast math, mở rộng khi gõ, Tab, danh sách gợi ý, menu slash, phím tắt @, đoạn mã VS Code, nhập, gói, snippets"
+        "snippets": "đoạn mã, thao tác, lệnh người dùng, macro, chương trình, script, chạy, thanh công cụ, phím tắt, xindy, makeglossaries, Texmaker, TeXstudio, trình kích hoạt, từ kích hoạt, mẫu, Fast math, mở rộng khi gõ, Tab, danh sách gợi ý, menu slash, phím tắt @, đoạn mã VS Code, nhập, gói, snippets"
       },
       "label": "Tìm trong cài đặt",
       "results_other": "{{count}} mục khớp"
@@ -1915,5 +1917,19 @@
     "terminal": "Terminal",
     "assistant": "Trợ lý AI",
     "notifications": "Thông báo"
+  },
+  "actions": {
+    "label": "Thao tác",
+    "running": "Thao tác, có một thao tác đang chạy",
+    "showOutput": "Hiện đầu ra thao tác",
+    "runLast": "Chạy lại thao tác gần nhất",
+    "newAction": "Thao tác mới",
+    "importActions": "Nhập thao tác từ trình soạn thảo khác",
+    "manage": "Quản lý thao tác",
+    "searchActions": "Chạy một thao tác",
+    "searchSnippets": "Chèn đoạn mã",
+    "log": "Nhật ký thao tác",
+    "files": "Mở tệp",
+    "stop": "Dừng {{name}}"
   }
 }

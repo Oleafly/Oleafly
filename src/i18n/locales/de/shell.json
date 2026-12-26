@@ -95,7 +95,9 @@
     "copyName": "Befehlsnamen kopieren",
     "changeShortcut": "Tastenkürzel ändern",
     "back": "Zurück",
-    "searchChoices": "Suchen"
+    "searchChoices": "Suchen",
+    "insert": "Einfügen",
+    "runOnceHint": "Mit > beginnen, um einen Befehl auszuführen"
   },
   "commands": {
     "addCitation": {
@@ -1263,7 +1265,7 @@
       "shortcuts": "Tastenkürzel",
       "research": "Forschung",
       "logs": "Protokolle",
-      "snippets": "Textbausteine"
+      "snippets": "Automatisierung"
     },
     "search": {
       "empty": "Keine passenden Einstellungen",
@@ -1282,7 +1284,7 @@
         "shortcuts": "Tastenkürzel, Tastenkombinationen, Hotkeys, Tasten, Tastatur",
         "research": "forschung aufgaben budget benachrichtigungen wach halten experimente läufe research tasks",
         "logs": "Log, Logs, Protokoll, Protokolle, Fehler, Warnungen, Abstürze, Builds, Diagnose, Fehlersuche, Protokolle exportieren, app.log, Debug",
-        "snippets": "auslöser, vorlagen, Fast math, beim tippen einfügen, Tab, vervollständigungsliste, slash-menü, @-kürzel, textbausteine aus VS Code, snippets, importieren, pakete"
+        "snippets": "textbausteine, snippets, aktionen, benutzerbefehle, makros, programme, skripte, ausführen, werkzeugleiste, tastenkürzel, xindy, makeglossaries, Texmaker, TeXstudio, auslöser, vorlagen, Fast math, beim tippen einfügen, Tab, vervollständigungsliste, slash-menü, @-kürzel, textbausteine aus VS Code, importieren, pakete"
       },
       "label": "Einstellungen durchsuchen",
       "results_one": "{{count}} Bereich passt",
@@ -1951,5 +1953,19 @@
     "terminal": "Terminal",
     "assistant": "KI-Assistent",
     "notifications": "Benachrichtigungen"
+  },
+  "actions": {
+    "label": "Aktionen",
+    "running": "Aktionen, eine läuft",
+    "showOutput": "Ausgabe der Aktion anzeigen",
+    "runLast": "Letzte Aktion erneut ausführen",
+    "newAction": "Neue Aktion",
+    "importActions": "Aktionen aus anderem Editor importieren",
+    "manage": "Aktionen verwalten",
+    "searchActions": "Aktion ausführen",
+    "searchSnippets": "Textbaustein einfügen",
+    "log": "Aktionsprotokoll",
+    "files": "Datei öffnen",
+    "stop": "{{name}} stoppen"
   }
 }

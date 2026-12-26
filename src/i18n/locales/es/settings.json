@@ -2890,6 +2890,14 @@
       "previousTab": {
         "label": "Pestaña anterior",
         "description": "Cambia al archivo abierto anterior."
+      },
+      "openActions": {
+        "label": "Menú de acciones",
+        "description": "Abre la lista de acciones y fragmentos. Escribe para buscar en ella."
+      },
+      "runLastAction": {
+        "label": "Repetir la última acción",
+        "description": "Ejecuta lo último que ejecutaste, con los mismos ajustes."
       }
     },
     "application": {

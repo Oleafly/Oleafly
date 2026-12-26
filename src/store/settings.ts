@@ -1072,6 +1072,10 @@ interface SettingsState {
   setAiComposerHeight: (v: number) => void;
   terminalOpen: boolean;
   setTerminalOpen: (v: boolean) => void;
+  /** The terminal pane shows a terminal, or what actions printed. */
+  dockView: "terminal" | "output";
+  toggleTerminal: () => void;
+  showActionOutput: () => void;
   assistantOpen: boolean;
   setAssistantOpen: (v: boolean) => void;
   closeDocks: () => void;
@@ -2050,7 +2054,14 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   },
   terminalOpen: false,
   setTerminalOpen: (v) => {
-    set({ terminalOpen: v });
+    set(v ? { terminalOpen: true, dockView: "terminal" } : { terminalOpen: false });
+  },
+  dockView: "terminal",
+  toggleTerminal: () => {
+    set((s) => (s.terminalOpen && s.dockView === "terminal" ? { terminalOpen: false } : { terminalOpen: true, dockView: "terminal" }));
+  },
+  showActionOutput: () => {
+    set({ terminalOpen: true, dockView: "output" });
   },
   assistantOpen: false,
   setAssistantOpen: (v) => {

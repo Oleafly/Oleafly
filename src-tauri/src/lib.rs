@@ -65,6 +65,7 @@ mod html_preview;
 mod i18n;
 mod initial_state;
 mod ipc_body;
+mod json_folder;
 mod known_folders;
 mod language_service;
 mod latex_engine;
@@ -177,6 +178,7 @@ mod typst_upgrade;
 mod typst_watch;
 mod updater;
 mod usage_report;
+mod user_actions;
 mod vscode_keybindings;
 mod web_process;
 #[cfg(windows)]
@@ -253,6 +255,7 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
             }
             quit_gate::on_window_gone(window.app_handle(), window.label());
             terminal::kill_window_sessions(window.label());
+            user_actions::release_window(window.label());
             collab::live::release_window(window.label());
             window
                 .state::<language_service::LanguageServiceState>()
@@ -625,6 +628,7 @@ pub fn run() {
             terminal::on_page_load(webview, payload);
             dictation::on_page_load(webview, payload);
             folder_watch::on_page_load(webview, payload);
+            user_actions::on_page_load(webview, payload);
             deep_link::on_page_load(webview, payload);
             web_process::on_page_load(webview, payload);
         })
@@ -1399,6 +1403,15 @@ pub fn run() {
             dictation::dictation_open_privacy_settings,
             snippets::snippets_list,
             snippets::snippets_write,
+            user_actions::actions_list,
+            user_actions::actions_write,
+            user_actions::actions_folders,
+            user_actions::actions_file_stamp,
+            user_actions::actions_open_pdf,
+            user_actions::actions_locate,
+            user_actions::actions_import_sources,
+            user_actions::actions_run_step,
+            user_actions::actions_stop,
             template_packs::list_template_packs,
             template_packs::refresh_pack_catalog,
             template_packs::pack_index,
@@ -1664,6 +1677,7 @@ pub fn run() {
             if let tauri::RunEvent::Exit = event {
                 window_placement::flush();
                 app_usage::shutdown();
+                user_actions::stop_all_for_quit();
                 collab::live::finish_for_quit(collab::live::QUIT_WAIT);
                 cua_driver::shutdown_for_quit(std::time::Duration::from_millis(1500));
                 quit_gate::on_app_exit();

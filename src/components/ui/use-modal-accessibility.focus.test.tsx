@@ -16,13 +16,15 @@ function Dialog({
   open = true,
   children,
   initialOnDialog = false,
+  focusNow = false,
 }: {
   onClose: () => void;
   open?: boolean;
   children?: React.ReactNode;
   initialOnDialog?: boolean;
+  focusNow?: boolean;
 }) {
-  const { dialogRef, onBackdropMouseDown } = useModalAccessibility<HTMLDivElement>(open, onClose);
+  const { dialogRef, onBackdropMouseDown } = useModalAccessibility<HTMLDivElement>(open, onClose, { focusNow });
   if (!open) return null;
   return (
     <div>
@@ -40,7 +42,7 @@ function Dialog({
   );
 }
 
-function Toggle({ onClose }: { onClose: () => void }) {
+function Toggle({ onClose, focusNow = false }: { onClose: () => void; focusNow?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -50,7 +52,7 @@ function Toggle({ onClose }: { onClose: () => void }) {
       <button type="button" onClick={() => setOpen(false)}>
         {"Shut"}
       </button>
-      <Dialog open={open} onClose={onClose}>
+      <Dialog open={open} onClose={onClose} focusNow={focusNow}>
         <button type="button">{"Inside"}</button>
       </Dialog>
     </>
@@ -255,6 +257,26 @@ describe("modal focus handling", () => {
     opener.focus();
     fireEvent.click(opener);
     runFrames();
+    expect(screen.getByRole("dialog")).toHaveFocus();
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Shut" }));
+    fireEvent.click(screen.getByRole("button", { name: "Shut" }));
+    expect(editor).toHaveFocus();
+  });
+
+  it("goes back to that text too when the dialog takes the focus as it appears", () => {
+    render(
+      <>
+        <textarea aria-label={EDITOR_LABEL} />
+        <Toggle onClose={vi.fn()} focusNow />
+      </>,
+    );
+    const editor = screen.getByLabelText(EDITOR_LABEL);
+    const opener = screen.getByRole("button", { name: "Open" });
+    editor.focus();
+    fireEvent.pointerDown(opener);
+    opener.focus();
+    fireEvent.click(opener);
     expect(screen.getByRole("dialog")).toHaveFocus();
 
     fireEvent.pointerDown(screen.getByRole("button", { name: "Shut" }));

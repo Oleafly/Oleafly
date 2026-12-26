@@ -45,6 +45,7 @@ const EXECUTABLE_CONFIG_NAMES: &[&str] = &[
     "deno.json",
     "devbox.json",
     "mise.toml",
+    "oleafly-actions.json",
     "package.json",
     "project.json",
     "pyproject.toml",
@@ -64,6 +65,7 @@ pub enum Capability {
     SystemTex,
     ShellEscape,
     Notebook,
+    Actions,
 }
 
 impl Capability {
@@ -79,6 +81,7 @@ impl Capability {
             Self::SystemTex => "trust.system_tex",
             Self::ShellEscape => "trust.shell_escape",
             Self::Notebook => "trust.notebook",
+            Self::Actions => "trust.actions",
         }
     }
 }

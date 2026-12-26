@@ -74,7 +74,8 @@ export function CommandDialogShell({
           />
           {trailing}
         </div>
-        <div className="flex min-h-0">
+        {/* The overlay opens upwards from the footer, so a short list has to make room for it. */}
+        <div className={cn("flex min-h-0", overlay && "min-h-[17rem]")}>
           <Command.List ref={listRef} className={cn("min-w-0 flex-1 overflow-auto p-1.5", listClassName)}>
             {children}
           </Command.List>

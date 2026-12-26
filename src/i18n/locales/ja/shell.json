@@ -94,7 +94,9 @@
     "copyName": "コマンド名をコピー",
     "changeShortcut": "キーボードショートカットを変更",
     "back": "戻る",
-    "searchChoices": "検索"
+    "searchChoices": "検索",
+    "insert": "挿入",
+    "runOnceHint": "> で始めるとコマンドを実行できます"
   },
   "commands": {
     "addCitation": {
@@ -1247,7 +1249,7 @@
       "shortcuts": "キーボードショートカット",
       "research": "研究",
       "logs": "ログ",
-      "snippets": "スニペット"
+      "snippets": "自動化"
     },
     "search": {
       "empty": "一致する設定はありません",
@@ -1266,7 +1268,7 @@
         "shortcuts": "キー割り当て、キーバインド、ホットキー、キー、キーボード、ショートカット",
         "research": "研究 タスク 予算 通知 スリープ 実験 実行 research tasks",
         "logs": "ログ、エラー、警告、クラッシュ、ビルド、診断、トラブルシューティング、ログの書き出し、デバッグ、log、logs、app.log",
-        "snippets": "トリガー、テンプレート、Fast math、入力と同時に展開、Tab、補完リスト、スラッシュメニュー、@ ショートカット、VS Code スニペット、読み込み、インポート、パック"
+        "snippets": "スニペット、アクション、ユーザーコマンド、マクロ、プログラム、スクリプト、実行、ツールバー、ショートカット、xindy、makeglossaries、Texmaker、TeXstudio、トリガー、テンプレート、Fast math、入力と同時に展開、Tab、補完リスト、スラッシュメニュー、@ ショートカット、VS Code スニペット、読み込み、インポート、パック"
       },
       "label": "設定を検索",
       "results_other": "{{count}} 件のセクションが一致します"
@@ -1915,5 +1917,19 @@
     "terminal": "ターミナル",
     "assistant": "AI アシスタント",
     "notifications": "通知"
+  },
+  "actions": {
+    "label": "アクション",
+    "running": "アクション、1 件実行中",
+    "showOutput": "アクションの出力を表示",
+    "runLast": "前回のアクションを再実行",
+    "newAction": "新しいアクション",
+    "importActions": "別のエディタからアクションを読み込む",
+    "manage": "アクションを管理",
+    "searchActions": "アクションを実行",
+    "searchSnippets": "スニペットを挿入",
+    "log": "アクションログ",
+    "files": "ファイルを開く",
+    "stop": "{{name}} を停止"
   }
 }

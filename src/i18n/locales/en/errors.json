@@ -308,7 +308,8 @@
     "broad_folder": "Oleafly can't trust all of {{name}}. Choose a smaller folder.",
     "declined": "The folder wasn't trusted.",
     "unavailable": "Oleafly couldn't check whether this folder is trusted.",
-    "notebook": "Trust this folder to compile with Quarto or Calepin."
+    "notebook": "Trust this folder to compile with Quarto or Calepin.",
+    "actions": "Trust this folder to run programs from actions."
   },
   "open_folder": {
     "not_absolute": "Use the full path to the folder.",
@@ -705,5 +706,20 @@
     "no_commits": "This project's Git repository has no commits yet. Commit your files once and try again, or choose Own copy.",
     "too_large": "This project is too large for a workspace of its own. A chat workspace can hold up to {{files}} files and {{gigabytes}} GB.",
     "missing": "This chat's workspace is gone. It may have been discarded."
+  },
+  "actions": {
+    "program_not_found": "Oleafly can't find {{program}} on this computer.",
+    "powershell_script": "{{program}} is a PowerShell script. Run it with a script step, or start it with powershell -File.",
+    "not_a_program": "{{program}} isn't a program that can be started.",
+    "interpreter_missing": "This script needs {{program}}, which isn't on this computer.",
+    "start_failed": "{{program}} didn't start.",
+    "folder_missing": "The folder this step runs in doesn't exist.",
+    "invalid_step": "This step can't run as it is written.",
+    "script_file": "Oleafly couldn't write the script to a temporary file.",
+    "already_running": "This action is already running.",
+    "window": "Actions only run from a project window.",
+    "no_pdf": "There is no compiled PDF yet.",
+    "open_pdf_failed": "Oleafly couldn't open the PDF in another app.",
+    "interrupted": "This step ended unexpectedly."
   }
 }

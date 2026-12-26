@@ -1,0 +1,504 @@
+{
+  "app": {
+    "recompile": "Biên dịch lại",
+    "recompileFromScratch": "Biên dịch lại từ đầu",
+    "saveAll": "Lưu tất cả tệp",
+    "showPdf": "Hiện PDF",
+    "goToPdf": "Đến vị trí con trỏ trong PDF",
+    "openPdf": "Mở PDF bằng ứng dụng khác",
+    "showLog": "Hiện nhật ký biên dịch",
+    "formatDocument": "Định dạng tệp đang mở",
+    "saveVersion": "Lưu một phiên bản"
+  },
+  "step": {
+    "script": "Script {{language}}",
+    "snippet": "Chèn {{name}}",
+    "action": "Chạy {{name}}",
+    "assistant": "Hỏi trợ lý"
+  },
+  "groups": {
+    "mine": "Thao tác của tôi",
+    "project": "Dự án này"
+  },
+  "menu": {
+    "title": "Thao tác",
+    "search": "Tìm thao tác và đoạn mã",
+    "searchSnippets": "Tìm đoạn mã",
+    "restricted": "Chương trình bị tắt trong thư mục này",
+    "edit": "Sửa {{name}}",
+    "back": "Quay lại danh sách thao tác",
+    "runAgain": "Chạy lại {{name}}",
+    "snippets": "Đoạn mã",
+    "insertSnippet": "Chèn đoạn mã",
+    "empty": "Không tìm thấy thao tác nào",
+    "noSnippets": "Không tìm thấy đoạn mã nào",
+    "create": "Thao tác mới",
+    "manage": "Quản lý"
+  },
+  "run": {
+    "stop": "Dừng",
+    "again": "Chạy lại",
+    "running": "{{name}} đang chạy.",
+    "runningStep": "{{name}}: bước {{step}}/{{total}}",
+    "finished": "{{name}} hoàn tất sau {{duration}}.",
+    "failed": "{{name}} bị lỗi.",
+    "failedAt": "{{name}} bị lỗi ở bước {{step}}.",
+    "alreadyRunning": "{{name}} đang chạy rồi.",
+    "noSteps": "{{name}} chưa có bước nào.",
+    "selectFirst": "Hãy chọn văn bản trước. {{name}} làm việc trên vùng chọn.",
+    "waitsForReview": "{{name}} mới hoặc đã thay đổi nên không tự chạy.",
+    "review": "Xem lại",
+    "nothingYet": "Bạn chưa chạy thao tác nào.",
+    "notRemembered": "Oleafly không lưu được câu trả lời của bạn nên lần sau sẽ hỏi lại.",
+    "compileFailed": "Không biên dịch được tài liệu.",
+    "compileDidNotRun": "Việc biên dịch đã không chạy.",
+    "fileMissing": "{{file}} không tồn tại nên không cần bước này.",
+    "fileSame": "{{file}} không thay đổi kể từ lần chạy trước.",
+    "noOutputFile": "Bước này lưu đầu ra vào một tệp, nhưng tệp chưa có tên.",
+    "noOpenFile": "Không có tệp nào đang mở trong trình soạn thảo.",
+    "tookTooLong_other": "Nó đã chạy hơn {{count}} phút mà không có ai theo dõi nên Oleafly đã dừng nó.",
+    "started": "Đã khởi động. Oleafly không chờ nó đóng.",
+    "endedBySystem": "Chương trình đã bị kết thúc từ bên ngoài.",
+    "exitCode": "Kết thúc với mã thoát {{code}}.",
+    "tooMuchOutput": "Chương trình in ra quá nhiều nên không dùng được ở đây.",
+    "printedNothing": "Chương trình không in ra gì.",
+    "savedTo": "Đã lưu vào {{file}}.",
+    "copied": "Đã sao chép vào bộ nhớ tạm.",
+    "replaced": "Đã thay thế văn bản đã chọn.",
+    "inserted": "Đã chèn tại con trỏ.",
+    "textChanged": "Văn bản đã chọn đã thay đổi trong lúc chạy nên kết quả được hiện ở đây.",
+    "noPlace": "Tệp nơi thao tác bắt đầu không còn mở trong trình soạn thảo nên kết quả được hiện ở đây.",
+    "inTerminal": "Chạy trong terminal.",
+    "snippetFailed": "Oleafly không chèn được đoạn mã. Hãy đặt con trỏ vào trình soạn thảo trước.",
+    "noAssistant": "Trợ lý chưa được thiết lập.",
+    "notFormatted": "Oleafly không định dạng được tệp này.",
+    "missingAction": "Oleafly không chạy được {{name}} ở đây. Thao tác này đã bị xóa hoặc tự gọi chính nó."
+  },
+  "ask": {
+    "title": "Chạy {{name}}?",
+    "whyProject": "Thao tác này đi kèm dự án. Nó có thể làm mọi việc bạn làm được trên máy tính này, vì vậy hãy đọc các lệnh trước.",
+    "whyChanged": "Các lệnh này mới hoặc đã thay đổi kể từ lần bạn đồng ý trước.",
+    "whyAlways": "Oleafly hỏi trước mỗi lần chạy. Bạn có thể đổi trong cài đặt Tự động hoá.",
+    "whyConfirm": "Thao tác này lần nào cũng hỏi.",
+    "whyValues": "Ở đây một giá trị trở thành một phần của mã, vì vậy hãy kiểm tra nội dung của nó lần này.",
+    "inFolder": "trong {{folder}}",
+    "inProject": "trong thư mục dự án",
+    "remember": "Không hỏi lại cho đến khi lệnh thay đổi",
+    "missing": "Hãy chọn một giá trị cho {{name}}.",
+    "run": "Chạy",
+    "file": "Tệp",
+    "image": "Hình ảnh",
+    "label": "Nhãn",
+    "cite": "Trích dẫn",
+    "choice": "Tuỳ chọn",
+    "text": "Giá trị",
+    "typeToSearch": "Gõ để tìm",
+    "nothingFound": "Không tìm thấy gì"
+  },
+  "trust": {
+    "title": "{{name}} cần thư mục được tin cậy",
+    "body": "Thư mục này bị hạn chế nên Oleafly không khởi động chương trình trong đó. Các thao tác chỉ chèn đoạn mã hoặc dùng lệnh của Oleafly vẫn hoạt động."
+  },
+  "result": {
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "copyFailed": "Oleafly không sao chép được nội dung đó."
+  },
+  "output": {
+    "title": "Đầu ra thao tác",
+    "runs": "Lần chạy",
+    "show": "Hiện đầu ra",
+    "hide": "Ẩn",
+    "terminal": "Hiện terminal",
+    "copy": "Sao chép đầu ra",
+    "clear": "Xoá danh sách",
+    "ask": "Hỏi trợ lý về lỗi này",
+    "askPrompt": "Thao tác \"{{name}}\" của tôi bị lỗi. Đây là nội dung nó in ra. Hãy cho tôi biết đã sai ở đâu và cách sửa.\n\n{{output}}",
+    "empty": "Chạy một thao tác để xem đầu ra ở đây",
+    "seconds": "{{value}} giây",
+    "minutes": "{{minutes}} phút {{seconds}} giây",
+    "stepOf": "Bước {{step}}/{{total}}",
+    "finished": "Hoàn tất sau {{duration}}",
+    "failedAt": "Lỗi ở bước {{step}}",
+    "stopped": "Đã dừng",
+    "skippedStep": "Đã bỏ qua",
+    "skipped": "Đã lược bớt {{size}} đầu ra ở đây",
+    "earlierLines_other": "Đã lược {{count}} dòng trước đó"
+  },
+  "problems": {
+    "empty": "Bước này không có lệnh.",
+    "quote": "Có dấu ngoặc kép được mở nhưng không đóng.",
+    "variable": "Oleafly không biết giá trị {{name}}.",
+    "noFiles": "Không có tệp nào trong dự án khớp với {{pattern}}.",
+    "tooLong": "Nội dung điền vào dài hơn mức một chương trình nhận được khi khởi động.",
+    "json": "không phải JSON hợp lệ nên Oleafly giữ các thao tác đã đọc trước đó.",
+    "notActions": "không chứa danh sách thao tác.",
+    "tooMany": "chứa hơn 500 thao tác. Chỉ 500 thao tác đầu tiên được dùng.",
+    "badAction": "có một thao tác không đọc được: {{name}}.",
+    "duplicate": "có hai thao tác trùng id. Thao tác thứ hai, {{name}}, bị bỏ qua.",
+    "fileBroken": "{{file}} có lỗi. Hãy sửa trước để không mất gì."
+  },
+  "settings": {
+    "snippetsTab": "Đoạn mã",
+    "actionsTab": "Thao tác",
+    "library": "Thao tác của bạn",
+    "groups": "Nhóm",
+    "all": "Tất cả thao tác",
+    "yours": "Của bạn",
+    "packs": "Gói",
+    "shared": "Dự án này",
+    "useGroup": "Dùng {{name}}",
+    "import": "Nhập từ trình soạn thảo khác",
+    "search": "Tìm theo tên hoặc lệnh",
+    "language": "Ngôn ngữ",
+    "everyLanguage": "Mọi ngôn ngữ",
+    "name": "Tên",
+    "steps": "Các bước",
+    "shortcut": "Phím tắt",
+    "options": "Tuỳ chọn",
+    "none": "Chưa có thao tác nào ở đây",
+    "shown": "{{shown}}/{{total}}",
+    "changed": "Đã thay đổi",
+    "restore": "Khôi phục {{name}}",
+    "pin": "Ghim lên thanh công cụ của trình soạn thảo",
+    "unpin": "Bỏ khỏi thanh công cụ của trình soạn thảo",
+    "run": "Chạy {{name}}",
+    "problems": "Một số tệp thao tác cần được sửa",
+    "ask": "Hỏi trước khi chạy",
+    "askAbout": "Oleafly luôn cho bạn xem lệnh của thao tác từ dự án hoặc được nhập vào trước lần chạy đầu tiên",
+    "askChanged": "Mới hoặc đã đổi",
+    "askAlways": "Mọi lần",
+    "projectHint": "Lưu thao tác vào dự án này để chia sẻ. Nó được ghi vào {{file}} trong thư mục dự án.",
+    "projectHas": "Dự án này chia sẻ thao tác trong {{file}}. Ai mở dự án cũng thấy, và mỗi người đồng ý với các lệnh trên máy tính của mình."
+  },
+  "triggers": {
+    "manual": {
+      "label": "Chỉ khi tôi chạy",
+      "about": "Từ menu, phím tắt, bảng lệnh hoặc menu slash"
+    },
+    "beforeCompile": {
+      "label": "Trước khi biên dịch",
+      "about": "Khi bạn nhấn Biên dịch lại. Việc biên dịch chờ nó. Biên dịch tự động không kích hoạt nó."
+    },
+    "afterCompile": {
+      "label": "Sau khi biên dịch",
+      "about": "Khi lần biên dịch bạn chạy đã thành công. Biên dịch tự động không kích hoạt nó."
+    },
+    "onSave": {
+      "label": "Khi tôi lưu",
+      "about": "Khi bạn tự lưu tệp. Tự động lưu không kích hoạt nó."
+    },
+    "onOpen": {
+      "label": "Khi mở dự án",
+      "about": "Một lần, mỗi khi bạn mở một dự án phù hợp"
+    }
+  },
+  "folders": {
+    "project": "Trong thư mục dự án",
+    "file": "Trong thư mục của tệp đang mở",
+    "build": "Trong thư mục build"
+  },
+  "inputs": {
+    "none": "Không có gì",
+    "selection": "Văn bản đã chọn",
+    "file": "Tệp đang mở"
+  },
+  "outputs": {
+    "log": "Đầu ra thao tác",
+    "popup": "Cửa sổ nhỏ",
+    "replace": "Thay thế vùng chọn",
+    "insert": "Chèn tại con trỏ",
+    "file": "Một tệp",
+    "clipboard": "Bộ nhớ tạm",
+    "terminal": "Chạy trong terminal",
+    "none": "Không đâu, vẫn hiện lỗi"
+  },
+  "kinds": {
+    "program": {
+      "label": "Chương trình",
+      "about": "makeglossaries, latexdiff, pandoc hoặc bất kỳ chương trình nào trên máy tính này"
+    },
+    "script": {
+      "label": "Script",
+      "about": "Python, Bash, PowerShell, JavaScript hoặc R, lưu cùng thao tác"
+    },
+    "app": {
+      "label": "Lệnh Oleafly",
+      "about": "Biên dịch lại, lưu, hiện PDF và hơn thế"
+    },
+    "snippet": {
+      "label": "Đoạn mã",
+      "about": "Một đoạn mã của bạn, kèm các trường"
+    },
+    "action": {
+      "label": "Thao tác khác",
+      "about": "Các bước của nó chạy tại đây"
+    },
+    "assistant": {
+      "label": "Hỏi trợ lý",
+      "about": "Gửi câu lệnh, kèm văn bản đã chọn nếu muốn"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "Tệp chính",
+    "MAIN_NAME": "Tệp chính, không phần mở rộng",
+    "OPEN_FILE": "Tệp đang mở",
+    "OPEN_NAME": "Tệp đang mở, không phần mở rộng",
+    "PDF_FILE": "PDF đã biên dịch",
+    "BUILD_FOLDER": "Thư mục build",
+    "BUILD_NAME": "Tên tệp build",
+    "LINE": "Số dòng",
+    "COLUMN": "Số cột",
+    "WORD": "Từ tại con trỏ",
+    "SELECTION": "Văn bản đã chọn",
+    "CURRENT_DATE": "Ngày hôm nay",
+    "PROJECT_FOLDER": "Thư mục dự án",
+    "PROJECT_NAME": "Tên dự án"
+  },
+  "chips": {
+    "text": "Hỏi: {{value}}",
+    "choice": "Hỏi: {{options}}",
+    "file": "Hỏi chọn tệp",
+    "image": "Hỏi chọn hình ảnh",
+    "label": "Hỏi chọn nhãn",
+    "cite": "Hỏi chọn trích dẫn",
+    "files": "Từng {{pattern}}"
+  },
+  "insert": {
+    "button": "Chèn",
+    "groups": {
+      "document": "Tài liệu",
+      "build": "Tệp build",
+      "editor": "Trình soạn thảo",
+      "project": "Dự án",
+      "ask": "Hỏi trước khi chạy"
+    },
+    "text": {
+      "label": "Hỏi một giá trị",
+      "about": "Một ô để nhập"
+    },
+    "choice": {
+      "label": "Yêu cầu chọn",
+      "about": "Một vài tuỳ chọn"
+    },
+    "file": {
+      "label": "Hỏi chọn tệp",
+      "about": "Từ dự án này"
+    },
+    "label": {
+      "label": "Hỏi chọn nhãn",
+      "about": "Từ dự án này"
+    },
+    "cite": {
+      "label": "Hỏi chọn trích dẫn",
+      "about": "Từ tài liệu tham khảo của bạn"
+    },
+    "files": {
+      "label": "Mọi tệp khớp",
+      "about": "Ví dụ từng tệp .tex"
+    }
+  },
+  "keys": {
+    "set": "Đặt phím tắt",
+    "press": "Nhấn các phím",
+    "remove": "Gỡ phím tắt",
+    "needsModifier": "Dùng một phím chức năng, hoặc giữ Ctrl, Cmd hay Alt và Shift cùng một phím khác.",
+    "reserved": "Hệ thống hoặc trình soạn thảo cần các phím đó.",
+    "usedByAction": "{{name}} cũng dùng các phím này. Thao tác của bạn được ưu tiên, sau đó đến thao tác đứng cao hơn trong danh sách."
+  },
+  "editor": {
+    "name": "Tên",
+    "nameHint": "Build kèm bảng thuật ngữ",
+    "nameMissing": "Hãy đặt tên cho thao tác.",
+    "changeIcon": "Đổi biểu tượng",
+    "iconNumber": "Biểu tượng {{number}}",
+    "group": "Nhóm",
+    "newGroup": "Nhóm mới",
+    "newGroupName": "Tên nhóm mới",
+    "inProject": "Chia sẻ cùng dự án này",
+    "showsIn": "Hiện trong",
+    "everyProject": "Mọi dự án",
+    "stepsAbout": "Các bước chạy từ trên xuống và dừng ở lỗi đầu tiên",
+    "asText": "Hiện dạng văn bản",
+    "addStep": "Thêm bước",
+    "stepOptions": "Tuỳ chọn bước",
+    "commandOf": "Lệnh của bước {{step}}",
+    "commandHint": "makeglossaries, latexdiff hoặc dán một lệnh",
+    "promptOf": "Câu lệnh của bước {{step}}",
+    "promptHint": "Rút gọn còn 150 từ và giữ mọi con số",
+    "scriptOf": "Script của bước {{step}}",
+    "scriptLanguage": "Ngôn ngữ script",
+    "arguments": "Đối số",
+    "argumentsHint": "Các giá trị script nhận được. Script cũng đọc OLEAFLY_MAIN_FILE và các biến khác.",
+    "reads": "Đọc",
+    "output": "Đầu ra",
+    "fileName": "Tên tệp",
+    "runsIn": "Nơi chạy",
+    "keepGoing": "Tiếp tục nếu lỗi",
+    "keepsGoing": "Tiếp tục nếu lỗi",
+    "detached": "Không chờ nó đóng",
+    "doesNotWait": "Không chờ",
+    "perSystem": "Khác trên hệ thống khác",
+    "commandOn": "Lệnh trên {{system}}",
+    "sameCommand": "Lệnh ở trên",
+    "onlyIf": "Chỉ khi tệp này thay đổi",
+    "moveUp": "Chuyển lên",
+    "moveDown": "Chuyển xuống",
+    "duplicate": "Nhân bản",
+    "deleteStep": "Xoá bước",
+    "convert": "Chuyển đổi",
+    "legacy_other": "Nội dung này viết cho Texmaker hoặc TeXstudio. Trong Oleafly nó thành {{count}} bước, với đường dẫn trong thư mục build.",
+    "redirect": "Lệnh này lưu đầu ra vào một tệp. Bước có thể tự làm việc đó mà không cần shell.",
+    "saveToFile": "Lưu vào {{file}}",
+    "chained": "Mỗi lệnh có thể là một bước riêng để bạn thấy lệnh nào bị lỗi.",
+    "split_other": "Tách thành {{count}} bước",
+    "shell": "Chương trình khởi động không qua shell nên tên tệp không thể chạy mã. Pipe và $( ) cần một bước script.",
+    "makeScript": "Chuyển thành script",
+    "notFound": "{{program}} không có trên máy tính này.",
+    "valueAsCode": "Ở đây một giá trị trở thành một phần của mã. Bước script dùng đối số sẽ an toàn hơn. Oleafly hỏi trước mỗi lần chạy.",
+    "questions": "Câu hỏi đặt ra trước",
+    "questionLabel": "Nhãn của câu hỏi {{number}}",
+    "startsAs": "Ban đầu là {{value}}",
+    "runs": "Chạy",
+    "asksFirst": "Thao tác có câu hỏi không thể tự chạy. Hãy bỏ câu hỏi hoặc tự chạy thao tác.",
+    "pinAbout": "Hiện biểu tượng bên cạnh các nút định dạng",
+    "confirm": "Xác nhận mọi lần",
+    "confirmAbout": "Cho những việc không thể hoàn tác, như xuất bản",
+    "slash": "Menu slash",
+    "slashAbout": "Gõ / và từ này trong trình soạn thảo để chạy",
+    "sharedKeys": "Thao tác được chia sẻ không có phím tắt",
+    "sharedAbout": "Thao tác được chia sẻ không thể nhận phím tắt, tự chạy hay thay đổi thanh công cụ. Mọi người đều xem lệnh trước lần chạy đầu tiên trên máy tính của mình.",
+    "lastRun": "Lần chạy trước",
+    "runNow": "Chạy ngay",
+    "restore": "Khôi phục",
+    "saved": "Đã lưu {{name}}",
+    "copyName": "Bản sao của {{name}}",
+    "deleted": "Đã xoá {{name}}",
+    "undo": "Hoàn tác",
+    "deleteTitle": "Xoá {{name}}?",
+    "deleteAbout": "Bạn có thể hoàn tác ngay sau đó.",
+    "leaveTitle": "Rời đi mà không lưu?",
+    "leaveAbout": "Các thay đổi của bạn với {{name}} sẽ mất.",
+    "discard": "Rời đi",
+    "fixText": "Hãy sửa các dòng được đánh dấu bên dưới trước.",
+    "tooLong": "Quá nhiều cho một thao tác. Mỗi thao tác có tối đa 50 bước, mỗi tập lệnh tối đa 64.000 ký tự.",
+    "otherHome": "Một bước chạy thao tác ở nơi khác. Thao tác được chia sẻ chỉ chạy được thao tác được chia sẻ, thao tác của bạn chỉ chạy được thao tác của bạn."
+  },
+  "recipe": {
+    "label": "Các bước dạng văn bản",
+    "hint": "Mỗi dòng một bước. Dán lệnh từ TeXstudio, hoặc gõ @ để dùng lệnh Oleafly.",
+    "legacy": "Nội dung này viết cho Texmaker hoặc TeXstudio. Oleafly có thể viết lại với đường dẫn trong thư mục build.",
+    "line": "Dòng {{line}}: {{problem}}",
+    "legend": {
+      "command": "lệnh Oleafly",
+      "variable": "giá trị hoặc câu hỏi",
+      "output": "nơi nhận đầu ra",
+      "input": "nội dung được đọc",
+      "guard": "chỉ khi có thay đổi",
+      "folder": "nơi chạy",
+      "keepGoing": "đặt đầu, để tiếp tục sau lỗi",
+      "detached": "đặt cuối, để không chờ"
+    },
+    "words": {
+      "snippet": "Chèn đoạn mã theo tên",
+      "run": "Chạy thao tác khác",
+      "assistant": "Gửi câu lệnh"
+    },
+    "problems": {
+      "openScript": "Script này không có điểm kết thúc. Hãy đóng bằng ```",
+      "scriptLanguage": "{{language}} không phải ngôn ngữ script. Hãy dùng python, shell, powershell, node hoặc r.",
+      "unknownSnippet": "Không có đoạn mã nào tên {{name}}.",
+      "unknownAction": "Không có thao tác nào tên {{name}}.",
+      "unknownCommand": "Oleafly không có lệnh @{{name}}.",
+      "looseSystem": "Dòng cho {{system}} phải nằm dưới một lệnh.",
+      "comment": "Các bước không giữ được chú thích. Hãy bỏ dòng này."
+    }
+  },
+  "import": {
+    "title": "Nhập từ trình soạn thảo khác",
+    "about": "Mang theo các lệnh, thẻ và macro bạn đã tạo trong Texmaker, TeXstudio hoặc VS Code.",
+    "from": "Từ {{name}}",
+    "looking": "Đang tìm các trình soạn thảo của bạn",
+    "noneFound": "Oleafly không tìm thấy lệnh nào từ trình soạn thảo khác trên máy tính này.",
+    "items_other": "{{count}} mục",
+    "action": "Thao tác",
+    "snippet": "Đoạn mã",
+    "missing": "Chưa cài đặt",
+    "cannot": "Không thể chuyển đổi script viết cho trình soạn thảo khác",
+    "note": "Lệnh trở thành thao tác và thẻ trở thành đoạn mã. Bạn sẽ xem từng lệnh trước lần chạy đầu tiên.",
+    "confirm_other": "Nhập {{count}} mục",
+    "imported": "Đã nhập {{actions}} và {{snippets}}",
+    "countActions_other": "{{count}} thao tác",
+    "countSnippets_other": "{{count}} đoạn mã",
+    "done_other": "Đã nhập {{count}} thao tác",
+    "dropTitle": "Thả tệp vào đây",
+    "dropHint": "Tệp thao tác Oleafly, macro TeXstudio, hoặc texstudio.ini hay texmaker.ini",
+    "nothing": "Oleafly không tìm thấy gì để nhập trong {{file}}.",
+    "unknownFile": "Oleafly không đọc được {{file}}. Hãy chọn tệp .json, .ini hoặc .txsMacro.",
+    "tooLarge": "{{file}} quá lớn."
+  },
+  "packs": {
+    "build": {
+      "name": "Build",
+      "about": "Chạy thêm chỉ mục và tài liệu tham khảo, và build kèm tuỳ chọn"
+    },
+    "check": {
+      "name": "Kiểm tra",
+      "about": "Đếm từ, kiểm tra văn phong và dọn dẹp"
+    },
+    "share": {
+      "name": "Chia sẻ",
+      "about": "Đánh dấu thay đổi, PDF nhỏ hơn, tệp Word và tệp lưu trữ"
+    },
+    "questions": {
+      "language": "Ngôn ngữ",
+      "version": "Phiên bản",
+      "compareWith": "So sánh với",
+      "quality": "Chất lượng",
+      "resolution": "Độ phân giải",
+      "wordFile": "Tệp Word",
+      "savedAs": "Tên tệp mới"
+    },
+    "actions": {
+      "glossaries": "Build với makeglossaries",
+      "xindy": "Lập chỉ mục bằng xindy",
+      "bibtex8": "Tài liệu tham khảo với BibTeX8",
+      "typstVersion": "Build một phiên bản",
+      "quartoAll": "Kết xuất mọi định dạng",
+      "calepinAgain": "Chạy lại mọi khối mã",
+      "wordCount": "Đếm từ bằng TeXcount",
+      "chktex": "Kiểm tra bằng ChkTeX",
+      "tidySelection": "Dọn gọn vùng chọn",
+      "sortLines": "Sắp xếp các dòng đã chọn",
+      "typstHeadings": "Liệt kê các đề mục",
+      "tidyTable": "Căn thẳng bảng",
+      "vale": "Kiểm tra văn bản bằng Vale",
+      "latexdiff": "PDF các thay đổi",
+      "latexpand": "Một tệp để nộp bài",
+      "shrinkPdf": "Thu nhỏ PDF",
+      "openPdf": "Mở PDF bằng ứng dụng khác",
+      "typstPages": "Xuất các trang thành PNG",
+      "typstArchive": "PDF/A để lưu trữ",
+      "word": "Xuất sang Word",
+      "slides": "Trang chiếu với reveal.js",
+      "reviewedWord": "Đọc tệp Word đã được nhận xét",
+      "quartoPublish": "Xuất bản lên GitHub Pages",
+      "calepinScript": "Chỉ mã, cho sinh viên"
+    }
+  },
+  "palette": {
+    "edit": "Sửa",
+    "lastOutput": "Hiện đầu ra gần nhất",
+    "copyCommands": "Sao chép các lệnh",
+    "delete": "Xoá",
+    "copyText": "Sao chép văn bản",
+    "log": "Nhật ký thao tác",
+    "running": "Đang chạy",
+    "worked": "Thành công",
+    "failed": "Thất bại",
+    "files": "Tệp",
+    "once": "Lệnh",
+    "runOnce": "Chạy {{command}}",
+    "saveAs": "Lưu thành thao tác"
+  }
+}

@@ -306,7 +306,8 @@
     "broad_folder": "Oleafly는 {{name}} 전체를 신뢰할 수 없습니다. 더 작은 폴더를 선택하세요.",
     "declined": "폴더를 신뢰하지 않았습니다.",
     "unavailable": "Oleafly가 이 폴더를 신뢰하는지 확인하지 못했습니다.",
-    "notebook": "Quarto나 Calepin으로 컴파일하려면 이 폴더를 신뢰하세요."
+    "notebook": "Quarto나 Calepin으로 컴파일하려면 이 폴더를 신뢰하세요.",
+    "actions": "동작의 프로그램을 실행하려면 이 폴더를 신뢰하세요."
   },
   "open_folder": {
     "not_absolute": "폴더의 전체 경로를 사용하세요.",
@@ -701,5 +702,20 @@
     "no_commits": "이 프로젝트의 Git 저장소에는 아직 커밋이 없습니다. 파일을 한 번 커밋한 다음 다시 시도하거나 전용 사본을 선택하세요.",
     "too_large": "이 프로젝트는 너무 커서 전용 작업 공간을 만들 수 없습니다. 채팅 작업 공간에는 파일 {{files}}개, {{gigabytes}} GB까지 담을 수 있습니다.",
     "missing": "이 채팅의 작업 공간이 없습니다. 버려졌을 수 있습니다."
+  },
+  "actions": {
+    "program_not_found": "Oleafly가 이 컴퓨터에서 {{program}}을(를) 찾을 수 없습니다.",
+    "powershell_script": "{{program}}은(는) PowerShell 스크립트입니다. 스크립트 단계로 실행하거나 powershell -File로 시작하세요.",
+    "not_a_program": "{{program}}은(는) 시작할 수 있는 프로그램이 아닙니다.",
+    "interpreter_missing": "이 스크립트에는 {{program}}이(가) 필요하지만 이 컴퓨터에 없습니다.",
+    "start_failed": "{{program}}이(가) 시작되지 않았습니다.",
+    "folder_missing": "이 단계를 실행할 폴더가 없습니다.",
+    "invalid_step": "이 단계는 지금 작성된 대로는 실행할 수 없습니다.",
+    "script_file": "Oleafly가 스크립트를 임시 파일에 쓰지 못했습니다.",
+    "already_running": "이 동작은 이미 실행 중입니다.",
+    "window": "동작은 프로젝트 창에서만 실행할 수 있습니다.",
+    "no_pdf": "아직 컴파일된 PDF가 없습니다.",
+    "open_pdf_failed": "Oleafly가 다른 앱에서 PDF를 열지 못했습니다.",
+    "interrupted": "이 단계가 예기치 않게 종료되었습니다."
   }
 }

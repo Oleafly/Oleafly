@@ -2914,6 +2914,14 @@
       "previousTab": {
         "label": "Předchozí karta",
         "description": "Přepnout na předchozí otevřený soubor."
+      },
+      "openActions": {
+        "label": "Nabídka akcí",
+        "description": "Otevřít seznam akcí a úryvků. Pište a hledejte v něm."
+      },
+      "runLastAction": {
+        "label": "Spustit poslední akci znovu",
+        "description": "Spustit to, co jste spustili naposledy, se stejným nastavením."
       }
     },
     "application": {

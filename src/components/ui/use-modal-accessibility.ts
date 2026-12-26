@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 import { modalCoordinator, visibleFocusable } from "@oleafly/templates/modal-coordinator";
 import { isFocusTrigger, lastConnectedFocus, lastInputWasKeys, watchFocusHistory } from "@/components/ui/focus-history";
 
@@ -45,9 +45,19 @@ const FOCUSABLE = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 
+function workedInBeforeOpening(): HTMLElement | undefined {
+  return lastInputWasKeys() ? undefined : lastConnectedFocus(true);
+}
+
+/**
+ * `focusNow` moves the focus in the same moment the dialog appears, not a
+ * frame later, for dialogs where a key pressed too early would reach the
+ * document behind them.
+ */
 export function useModalAccessibility<T extends HTMLElement>(
   open: boolean,
   onClose: () => void,
+  { focusNow = false }: { focusNow?: boolean } = {},
 ): {
   dialogRef: RefObject<T | null>;
   onBackdropMouseDown: (event: ReactMouseEvent<HTMLElement>) => void;
@@ -55,14 +65,24 @@ export function useModalAccessibility<T extends HTMLElement>(
   const dialogRef = useRef<T>(null);
   const closeRef = useRef(onClose);
   const modalIdRef = useRef<symbol | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const workedInRef = useRef<HTMLElement | undefined>(undefined);
   closeRef.current = onClose;
 
   useEffect(watchFocusHistory, []);
 
+  useLayoutEffect(() => {
+    if (!open || !focusNow || !dialogRef.current) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    workedInRef.current = workedInBeforeOpening();
+    initialFocusTarget(dialogRef.current).focus({ preventScroll: true });
+  }, [focusNow, open]);
+
   useEffect(() => {
     if (!open) return;
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const workedIn = lastInputWasKeys() ? undefined : lastConnectedFocus(true);
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previouslyFocused = focusNow ? openerRef.current : active;
+    const workedIn = focusNow ? workedInRef.current : workedInBeforeOpening();
     const modalId = modalCoordinator.add(previouslyFocused);
     modalIdRef.current = modalId;
     const frame = requestAnimationFrame(() => {
@@ -114,7 +134,7 @@ export function useModalAccessibility<T extends HTMLElement>(
       const backToWork = wasTop && workedIn?.isConnected && (!restore || isFocusTrigger(restore));
       (backToWork ? workedIn : restore)?.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [focusNow, open]);
 
   return {
     dialogRef,

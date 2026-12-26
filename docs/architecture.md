@@ -41,6 +41,7 @@ making document engines, filesystem policy, and external integrations explicit.
 | `packages/registry/` | Rail tabs, commands, toolsets, and context providers |
 | `packages/search-query/` | GitHub-style search queries: parsing, matching, suggestions, and edits |
 | `packages/snippets/` | Snippet files, layers, trigger matching and body rendering, with no editor or app imports |
+| `packages/actions/` | Action files, command splitting, values, the text form of steps and importers for Texmaker, TeXstudio and LaTeX Workshop, with no app imports |
 | `packages/preflight/` | Source, PDF, ATS, accessibility, and reference rules |
 | `packages/diagram/` | Host-independent diagram composer |
 | `packages/templates/` | Template gallery contracts and host integration |

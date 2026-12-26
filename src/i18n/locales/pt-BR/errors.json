@@ -310,7 +310,8 @@
     "broad_folder": "O Oleafly não pode confiar em toda a pasta {{name}}. Escolha uma pasta menor.",
     "declined": "A pasta não foi marcada como confiável.",
     "unavailable": "O Oleafly não conseguiu verificar se esta pasta é confiável.",
-    "notebook": "Confie nesta pasta para compilar com o Quarto ou o Calepin."
+    "notebook": "Confie nesta pasta para compilar com o Quarto ou o Calepin.",
+    "actions": "Confie nesta pasta para executar programas a partir das ações."
   },
   "open_folder": {
     "not_absolute": "Use o caminho completo da pasta.",
@@ -709,5 +710,20 @@
     "no_commits": "O repositório Git deste projeto ainda não tem commits. Faça o commit dos seus arquivos uma vez e tente de novo, ou escolha Cópia própria.",
     "too_large": "Este projeto é grande demais para ter um espaço de trabalho próprio. O espaço de trabalho de uma conversa comporta até {{files}} arquivos e {{gigabytes}} GB.",
     "missing": "O espaço de trabalho desta conversa não existe mais. Ele pode ter sido descartado."
+  },
+  "actions": {
+    "program_not_found": "O Oleafly não encontra {{program}} neste computador.",
+    "powershell_script": "{{program}} é um script do PowerShell. Execute-o com uma etapa de script ou inicie com powershell -File.",
+    "not_a_program": "{{program}} não é um programa que possa ser iniciado.",
+    "interpreter_missing": "Este script precisa de {{program}}, que não está neste computador.",
+    "start_failed": "{{program}} não iniciou.",
+    "folder_missing": "A pasta em que esta etapa roda não existe.",
+    "invalid_step": "Esta etapa não pode rodar do jeito que está escrita.",
+    "script_file": "O Oleafly não conseguiu gravar o script em um arquivo temporário.",
+    "already_running": "Esta ação já está em execução.",
+    "window": "As ações só rodam a partir de uma janela de projeto.",
+    "no_pdf": "Ainda não há um PDF compilado.",
+    "open_pdf_failed": "O Oleafly não conseguiu abrir o PDF em outro aplicativo.",
+    "interrupted": "Esta etapa terminou de forma inesperada."
   }
 }

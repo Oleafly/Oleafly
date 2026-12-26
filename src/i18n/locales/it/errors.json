@@ -310,7 +310,8 @@
     "broad_folder": "Oleafly non può considerare affidabile tutta la cartella {{name}}. Scegli una cartella più piccola.",
     "declined": "La cartella non è stata considerata affidabile.",
     "unavailable": "Oleafly non è riuscito a verificare se questa cartella è affidabile.",
-    "notebook": "Considera affidabile questa cartella per compilare con Quarto o Calepin."
+    "notebook": "Considera affidabile questa cartella per compilare con Quarto o Calepin.",
+    "actions": "Considera affidabile questa cartella per eseguire programmi dalle azioni."
   },
   "open_folder": {
     "not_absolute": "Usa il percorso completo della cartella.",
@@ -709,5 +710,20 @@
     "no_commits": "Il repository Git di questo progetto non ha ancora commit. Esegui il commit dei tuoi file una volta e riprova, oppure scegli Copia separata.",
     "too_large": "Questo progetto è troppo grande per avere un'area di lavoro propria. L'area di lavoro di una chat può contenere fino a {{files}} file e {{gigabytes}} GB.",
     "missing": "L'area di lavoro di questa chat non esiste più. Potrebbe essere stata scartata."
+  },
+  "actions": {
+    "program_not_found": "Oleafly non trova {{program}} su questo computer.",
+    "powershell_script": "{{program}} è uno script PowerShell. Eseguilo con un passaggio con script, oppure avvialo con powershell -File.",
+    "not_a_program": "{{program}} non è un programma che si può avviare.",
+    "interpreter_missing": "Questo script richiede {{program}}, che non è presente su questo computer.",
+    "start_failed": "{{program}} non si è avviato.",
+    "folder_missing": "La cartella in cui viene eseguito questo passaggio non esiste.",
+    "invalid_step": "Questo passaggio non può essere eseguito così com'è scritto.",
+    "script_file": "Oleafly non è riuscito a scrivere lo script in un file temporaneo.",
+    "already_running": "Questa azione è già in esecuzione.",
+    "window": "Le azioni si eseguono solo da una finestra di progetto.",
+    "no_pdf": "Non c'è ancora un PDF compilato.",
+    "open_pdf_failed": "Oleafly non è riuscito ad aprire il PDF in un'altra app.",
+    "interrupted": "Questo passaggio è terminato in modo imprevisto."
   }
 }

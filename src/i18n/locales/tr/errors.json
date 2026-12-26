@@ -308,7 +308,8 @@
     "broad_folder": "Oleafly {{name}} klasörünün tamamına güvenemez. Daha küçük bir klasör seçin.",
     "declined": "Klasöre güvenilmedi.",
     "unavailable": "Oleafly bu klasöre güvenilip güvenilmediğini denetleyemedi.",
-    "notebook": "Quarto veya Calepin ile derlemek için bu klasöre güvenin."
+    "notebook": "Quarto veya Calepin ile derlemek için bu klasöre güvenin.",
+    "actions": "İşlemlerden program çalıştırmak için bu klasöre güvenin."
   },
   "open_folder": {
     "not_absolute": "Klasörün tam yolunu kullanın.",
@@ -705,5 +706,20 @@
     "no_commits": "Bu projenin Git deposunda henüz işleme yok. Dosyalarınızı bir kez işleyip yeniden deneyin ya da Ayrı kopya'yı seçin.",
     "too_large": "Bu proje, kendine ait bir çalışma alanı için çok büyük. Bir sohbet çalışma alanı en fazla {{files}} dosya ve {{gigabytes}} GB alabilir.",
     "missing": "Bu sohbetin çalışma alanı artık yok. Atılmış olabilir."
+  },
+  "actions": {
+    "program_not_found": "Oleafly bu bilgisayarda {{program}} programını bulamıyor.",
+    "powershell_script": "{{program}} bir PowerShell betiği. Onu bir betik adımıyla çalıştırın veya powershell -File ile başlatın.",
+    "not_a_program": "{{program}} başlatılabilecek bir program değil.",
+    "interpreter_missing": "Bu betik {{program}} gerektiriyor, ancak bu bilgisayarda yok.",
+    "start_failed": "{{program}} başlamadı.",
+    "folder_missing": "Bu adımın çalıştığı klasör yok.",
+    "invalid_step": "Bu adım yazıldığı haliyle çalışamaz.",
+    "script_file": "Oleafly betiği geçici bir dosyaya yazamadı.",
+    "already_running": "Bu işlem zaten çalışıyor.",
+    "window": "İşlemler yalnızca bir proje penceresinden çalışır.",
+    "no_pdf": "Henüz derlenmiş bir PDF yok.",
+    "open_pdf_failed": "Oleafly PDF'i başka bir uygulamada açamadı.",
+    "interrupted": "Bu adım beklenmedik şekilde sona erdi."
   }
 }

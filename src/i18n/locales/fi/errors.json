@@ -308,7 +308,8 @@
     "broad_folder": "Oleafly ei voi luottaa koko kansioon {{name}}. Valitse pienempi kansio.",
     "declined": "Kansioon ei luotettu.",
     "unavailable": "Oleafly ei voinut tarkistaa, onko tähän kansioon luotettu.",
-    "notebook": "Luota tähän kansioon, jotta voit kääntää Quartolla tai Calepinilla."
+    "notebook": "Luota tähän kansioon, jotta voit kääntää Quartolla tai Calepinilla.",
+    "actions": "Luota tähän kansioon, jotta toiminnot voivat suorittaa ohjelmia."
   },
   "open_folder": {
     "not_absolute": "Käytä kansion koko polkua.",
@@ -705,5 +706,20 @@
     "no_commits": "Tämän projektin Git-repositoriossa ei ole vielä committeja. Tee tiedostoistasi commit kerran ja yritä uudelleen, tai valitse Oma kopio.",
     "too_large": "Tämä projekti on liian suuri omaksi työtilakseen. Keskustelun työtilaan mahtuu enintään {{files}} tiedostoa ja {{gigabytes}} Gt.",
     "missing": "Tämän keskustelun työtila on poistunut. Se on ehkä hylätty."
+  },
+  "actions": {
+    "program_not_found": "Oleafly ei löydä ohjelmaa {{program}} tältä tietokoneelta.",
+    "powershell_script": "{{program}} on PowerShell-skripti. Suorita se skriptivaiheella tai käynnistä se komennolla powershell -File.",
+    "not_a_program": "{{program}} ei ole käynnistettävä ohjelma.",
+    "interpreter_missing": "Tämä skripti tarvitsee ohjelman {{program}}, jota ei ole tällä tietokoneella.",
+    "start_failed": "{{program}} ei käynnistynyt.",
+    "folder_missing": "Kansiota, jossa tämä vaihe suoritetaan, ei ole.",
+    "invalid_step": "Tätä vaihetta ei voi suorittaa näin kirjoitettuna.",
+    "script_file": "Oleafly ei voinut kirjoittaa skriptiä väliaikaiseen tiedostoon.",
+    "already_running": "Tämä toiminto on jo käynnissä.",
+    "window": "Toimintoja voi suorittaa vain projekti-ikkunasta.",
+    "no_pdf": "Käännettyä PDF:ää ei vielä ole.",
+    "open_pdf_failed": "Oleafly ei voinut avata PDF:ää toisessa sovelluksessa.",
+    "interrupted": "Tämä vaihe päättyi odottamatta."
   }
 }

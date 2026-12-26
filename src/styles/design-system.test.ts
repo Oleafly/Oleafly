@@ -29,6 +29,8 @@ const PLAIN_TEXT_BLOCKS: Record<string, string> = {
   "src/components/editor/compile-log-details.tsx": "compile log output",
   "src/components/editor/LogPane.tsx": "compile log output",
   "src/components/preflight/ReaderViewDialog.tsx": "a reader view of the document's text",
+  "src/features/actions/ActionDialogs.tsx": "what a program printed, with a Copy button of its own",
+  "src/features/actions/palette-source.tsx": "the end of a run's output",
   "src/components/settings/NotesAppearancePreview.tsx": "an inert sample code block inside the Notes appearance preview",
 };
 const NATIVE_TITLE_ALLOWED: Record<string, string> = {
