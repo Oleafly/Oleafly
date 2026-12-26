@@ -1,0 +1,31 @@
+**
+(main.tex
+LaTeX2e <2021-11-15> patch level 1
+L3 programming layer <2022-02-24> (article.cls
+Document Class: article 2021/10/04 v1.4n Standard LaTeX document class
+) (xpatch.sty
+Package: xpatch 2020/03/25 v0.3a Extending etoolbox patching commands
+) (mathsnotes.sty
+Package: mathsnotes 2026/11/02 Switches for the maths notes
+)
+\c@theorem=\count295
+\c@exercise=\count296
+\c@exponent=\count297
+\c@power=\count298
+
+
+Warning: could not patch \section on input line 71.
+
+\c@totalexercises=\count299
+(main.aux)
+\openout1 = `main.aux'.
+
+\tf@toc=\write3
+\openout3 = `main.toc'.
+
+ [1
+
+] [2] [3] [4] (timetable) [5
+
+] (main.aux) )
+Output written on main.xdv (5 pages, 57832 bytes).

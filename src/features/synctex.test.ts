@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   openProjectLocation: vi.fn(async () => true),
   sendPreviewForward: vi.fn(async () => {}),
   logError: vi.fn(),
+  logWarning: vi.fn(),
   isCompileCheckpointCurrent: vi.fn(() => true),
   compileIsBusy: vi.fn(() => false),
   compiledSnapshot: null as null | {
@@ -80,14 +81,17 @@ vi.mock("@/components/pdf/pdfController", () => ({ gotoRect: mocks.gotoRect, pdf
 vi.mock("@/store/files", () => ({
   useFilesStore: { getState: () => ({ ...mocks.state, openFile: mocks.openFile }) },
 }));
-vi.mock("@/store/project-index", () => ({
-  currentProjectSourcePaths: () =>
-    mocks.state.tree
-      .filter((entry) => !entry.is_dir)
-      .map((entry) => entry.path),
-  useIndexStore: { getState: () => mocks.index },
-}));
-vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
+vi.mock("@/store/project-index", async () => {
+  const { isProjectIntelligencePath } = await import("@/lib/project-intelligence/source");
+  return {
+    currentProjectSourcePaths: () =>
+      mocks.state.tree
+        .filter((entry) => !entry.is_dir && isProjectIntelligencePath(entry.path))
+        .map((entry) => entry.path),
+    useIndexStore: { getState: () => mocks.index },
+  };
+});
+vi.mock("@/lib/log", () => ({ logError: mocks.logError, logWarning: mocks.logWarning }));
 vi.mock("@/lib/open-location", () => ({ openProjectLocation: mocks.openProjectLocation }));
 vi.mock("@/lib/preview-forward", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/preview-forward")>()),
@@ -129,6 +133,7 @@ beforeEach(() => {
     "openFile",
     "gotoRect",
     "logError",
+    "logWarning",
   ] as const)
     mocks[k].mockReset();
   mocks.openProjectLocation.mockClear();
@@ -433,11 +438,29 @@ describe("source locations in projects with repeated or unusual file names", () 
     });
   });
 
-  it("leaves the editor alone for a location in a file outside the project", async () => {
+  it("leaves the editor alone for a location in a file outside the project, and logs it", async () => {
     await openFileAndGotoLine("/usr/local/texlive/2025/texmf-dist/tex/latex/base/article.cls", 40);
     expect(mocks.openProjectLocation).not.toHaveBeenCalled();
     expect(mocks.openFile).not.toHaveBeenCalled();
     expect(mocks.gotoLine).not.toHaveBeenCalled();
+    expect(mocks.logWarning).toHaveBeenCalledExactlyOnceWith(
+      "open compile location",
+      "no project file matches /usr/local/texlive/2025/texmf-dist/tex/latex/base/article.cls",
+    );
+  });
+
+  it("opens an error in an input file whose type the project index does not read", async () => {
+    mocks.state.tree = [
+      { path: "main.tex", is_dir: false },
+      { path: "figures", is_dir: true },
+      { path: "figures/libraries.tikz", is_dir: false },
+    ];
+    await openFileAndGotoLine("figures/libraries.tikz", 35);
+    expect(mocks.openProjectLocation).toHaveBeenCalledExactlyOnceWith({
+      path: "figures/libraries.tikz",
+      line: 35,
+    });
+    expect(mocks.logWarning).not.toHaveBeenCalled();
   });
 
   it("still jumps within the active file for a location without a file", async () => {

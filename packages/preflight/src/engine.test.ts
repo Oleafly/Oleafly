@@ -31,7 +31,7 @@ describe("runPreflight", () => {
     const pages: PositionedText[][] = [
       [
         { str: "Acme", x: 0, y: 100, width: 20 },
-        { str: "phone", x: 300, y: 100, width: 20 },
+        { str: "phone and email on the same line as the name", x: 300, y: 100, width: 220 },
       ],
     ];
     const r = runPreflight({ source: "\\documentclass{article}", pages, meta: { lang: null, title: null, tagged: false } });

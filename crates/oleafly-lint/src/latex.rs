@@ -10,7 +10,7 @@ use oleafly_preflight::latex::novalidate::{
 };
 use oleafly_preflight::messages::MessageRef;
 use oleafly_preflight::msg;
-use oleafly_preflight::text::{index_of_units, js_trim, units_eq_str, SourceText};
+use oleafly_preflight::text::{index_of_units, js_trim, to_units, units_eq_str, SourceText};
 use oleafly_preflight::types::Severity;
 
 use crate::diagnostic::{compare, LintDiagnostic, LintSource};
@@ -24,6 +24,9 @@ const CLOSE_BRACKET: u16 = b']' as u16;
 const OPEN_PAREN: u16 = b'(' as u16;
 const CLOSE_PAREN: u16 = b')' as u16;
 const DOLLAR: u16 = b'$' as u16;
+const SPACE: u16 = b' ' as u16;
+const PLACEHOLDER: u16 = b'x' as u16;
+const MINUS: u16 = b'-' as u16;
 const PERCENT: u16 = b'%' as u16;
 const STAR: u16 = b'*' as u16;
 const NEWLINE: u16 = b'\n' as u16;
@@ -98,6 +101,32 @@ struct OpenMath {
     to: usize,
 }
 
+struct OpenBrace {
+    from: usize,
+    to: usize,
+    outer_math: Option<Vec<OpenMath>>,
+}
+
+const TEXT_MODE_COMMANDS: [&str; 17] = [
+    "text",
+    "mbox",
+    "textrm",
+    "textit",
+    "textbf",
+    "textsf",
+    "texttt",
+    "textup",
+    "textsl",
+    "textsc",
+    "textmd",
+    "textnormal",
+    "emph",
+    "intertext",
+    "shortintertext",
+    "hbox",
+    "fbox",
+];
+
 struct OpenEnvironment {
     name: String,
     from: usize,
@@ -108,12 +137,20 @@ fn is_whitespace(unit: Option<u16>) -> bool {
     matches!(unit, Some(0x20) | Some(0x09) | Some(0x0a) | Some(0x0d))
 }
 
-fn skip_whitespace(text: &[u16], start: usize) -> usize {
+fn skip_spaces_and_comments(text: &[u16], start: usize) -> usize {
     let mut cursor = start;
-    while is_whitespace(text.get(cursor).copied()) {
-        cursor += 1;
+    loop {
+        match text.get(cursor) {
+            Some(&PERCENT) => {
+                cursor = text[cursor..]
+                    .iter()
+                    .position(|&unit| unit == NEWLINE)
+                    .map_or(text.len(), |offset| cursor + offset + 1);
+            }
+            unit if is_whitespace(unit.copied()) => cursor += 1,
+            _ => return cursor,
+        }
     }
-    cursor
 }
 
 fn lossy(units: &[u16]) -> String {
@@ -155,14 +192,14 @@ fn optional_argument_close(text: &[u16], opening: usize) -> Option<usize> {
 }
 
 fn after_optional_arguments(text: &[u16], start: usize) -> Result<usize, usize> {
-    let mut cursor = skip_whitespace(text, start);
+    let mut cursor = skip_spaces_and_comments(text, start);
     if text.get(cursor) == Some(&STAR) {
-        cursor = skip_whitespace(text, cursor + 1);
+        cursor = skip_spaces_and_comments(text, cursor + 1);
     }
     while text.get(cursor) == Some(&OPEN_BRACKET) {
         let opening = cursor;
         match optional_argument_close(text, opening) {
-            Some(close) => cursor = skip_whitespace(text, close),
+            Some(close) => cursor = skip_spaces_and_comments(text, close),
             None => return Err(opening),
         }
     }
@@ -208,7 +245,7 @@ struct DefinitionGroup {
 }
 
 fn definition_group(text: &[u16], start: usize, optional: bool) -> Option<DefinitionGroup> {
-    let from = skip_whitespace(text, start);
+    let from = skip_spaces_and_comments(text, start);
     let to = if optional {
         optional_argument_close(text, from)?
     } else {
@@ -271,7 +308,7 @@ fn required_definition_group(
     kind: GroupKind,
     diagnostics: &mut Vec<LintDiagnostic>,
 ) -> Option<DefinitionGroup> {
-    let from = skip_whitespace(text, start);
+    let from = skip_spaces_and_comments(text, start);
     if text.get(from) != Some(&OPEN_BRACE) {
         let (marker_from, marker_to) = marker(text, from);
         diagnostics.push(error(
@@ -306,7 +343,7 @@ fn optional_definition_group(
     kind: GroupKind,
     diagnostics: &mut Vec<LintDiagnostic>,
 ) -> OptionalGroup {
-    let from = skip_whitespace(text, start);
+    let from = skip_spaces_and_comments(text, start);
     if text.get(from) != Some(&OPEN_BRACKET) {
         return OptionalGroup::Absent;
     }
@@ -370,7 +407,7 @@ fn definition_name_end(
     kinds: DefinitionKinds,
     diagnostics: &mut Vec<LintDiagnostic>,
 ) -> Option<usize> {
-    if kinds.classic_command && text.get(cursor) == Some(&BACKSLASH) {
+    if (kinds.classic_command || kinds.xparse_command) && text.get(cursor) == Some(&BACKSLASH) {
         return control_sequence_name_end(text, cursor, command, diagnostics);
     }
     let kind = if kinds.environment() {
@@ -472,9 +509,9 @@ fn validate_definition(
     if !kinds.classic_command && !kinds.xparse_command && !kinds.environment() {
         return;
     }
-    let mut cursor = skip_whitespace(text, command_end);
+    let mut cursor = skip_spaces_and_comments(text, command_end);
     if text.get(cursor) == Some(&STAR) {
-        cursor = skip_whitespace(text, cursor + 1);
+        cursor = skip_spaces_and_comments(text, cursor + 1);
     }
     let Some(after_name) = definition_name_end(text, cursor, command, kinds, diagnostics) else {
         return;
@@ -512,11 +549,26 @@ fn validate_definition(
 struct Scan<'a> {
     text: &'a [u16],
     diagnostics: Vec<LintDiagnostic>,
-    braces: Vec<(usize, usize)>,
+    braces: Vec<OpenBrace>,
     environments: Vec<OpenEnvironment>,
     math: Vec<OpenMath>,
     labels: HashMap<String, usize>,
     disabled: bool,
+    text_argument_at: Option<usize>,
+}
+
+fn open_math_errors(frames: &[OpenMath]) -> impl Iterator<Item = LintDiagnostic> + '_ {
+    frames.iter().map(|open| {
+        error(
+            open.from,
+            open.to,
+            msg!(
+                "latex.lint.unclosedMathDelimiter",
+                "delimiter" => open.delimiter.text(),
+                "expected" => open.delimiter.closing()
+            ),
+        )
+    })
 }
 
 impl Scan<'_> {
@@ -535,17 +587,33 @@ impl Scan<'_> {
     }
 
     fn close_brace_step(&mut self, cursor: usize) -> usize {
-        if self.braces.pop().is_none() {
-            self.diagnostics.push(error(
+        match self.braces.pop() {
+            None => self.diagnostics.push(error(
                 cursor,
                 cursor + 1,
                 msg!("latex.lint.unmatchedClosingBrace"),
-            ));
+            )),
+            Some(OpenBrace {
+                outer_math: Some(outer),
+                ..
+            }) => {
+                let inner = std::mem::replace(&mut self.math, outer);
+                self.diagnostics.extend(open_math_errors(&inner));
+            }
+            Some(_) => {}
         }
         cursor + 1
     }
 
     fn dollar_math_step(&mut self, cursor: usize) -> usize {
+        if self
+            .math
+            .last()
+            .is_some_and(|top| top.delimiter == MathDelimiter::Dollar)
+        {
+            self.math.pop();
+            return cursor + 1;
+        }
         let delimiter = if self.text.get(cursor + 1) == Some(&DOLLAR) {
             MathDelimiter::DoubleDollar
         } else {
@@ -864,6 +932,13 @@ impl Scan<'_> {
             return Some(self.inline_verbatim_step(cursor, command_end, &command));
         }
         self.validate_command_arguments(cursor, command_end, &command);
+        if !self.math.is_empty() && TEXT_MODE_COMMANDS.contains(&command.as_str()) {
+            if let Ok(start) = after_optional_arguments(text, command_end) {
+                if text.get(start) == Some(&OPEN_BRACE) {
+                    self.text_argument_at = Some(start);
+                }
+            }
+        }
         if command != "begin" && command != "end" && command != "label" {
             return Some(command_end);
         }
@@ -874,7 +949,15 @@ impl Scan<'_> {
         match self.text[cursor] {
             PERCENT => self.comment_step(cursor),
             OPEN_BRACE => {
-                self.braces.push((cursor, cursor + 1));
+                let outer_math = (self.text_argument_at == Some(cursor)).then(|| {
+                    self.text_argument_at = None;
+                    std::mem::take(&mut self.math)
+                });
+                self.braces.push(OpenBrace {
+                    from: cursor,
+                    to: cursor + 1,
+                    outer_math,
+                });
                 Some(cursor + 1)
             }
             CLOSE_BRACE => Some(self.close_brace_step(cursor)),
@@ -885,21 +968,19 @@ impl Scan<'_> {
     }
 
     fn report_unclosed_tokens(&mut self) {
-        for &(from, to) in &self.braces {
-            self.diagnostics
-                .push(error(from, to, msg!("latex.lint.unclosedOpeningBrace")));
-        }
-        for open in &self.math {
+        for brace in &self.braces {
             self.diagnostics.push(error(
-                open.from,
-                open.to,
-                msg!(
-                    "latex.lint.unclosedMathDelimiter",
-                    "delimiter" => open.delimiter.text(),
-                    "expected" => open.delimiter.closing()
-                ),
+                brace.from,
+                brace.to,
+                msg!("latex.lint.unclosedOpeningBrace"),
             ));
         }
+        for brace in &self.braces {
+            if let Some(outer) = &brace.outer_math {
+                self.diagnostics.extend(open_math_errors(outer));
+            }
+        }
+        self.diagnostics.extend(open_math_errors(&self.math));
         for open in &self.environments {
             self.diagnostics.push(error(
                 open.from,
@@ -910,15 +991,103 @@ impl Scan<'_> {
     }
 }
 
+fn is_template_name_unit(unit: u16) -> bool {
+    u8::try_from(unit).is_ok_and(|byte| byte.is_ascii_alphanumeric() || b"_.-/:()".contains(&byte))
+}
+
+fn template_name_end(text: &[u16], from: usize) -> usize {
+    let mut cursor = from;
+    while text
+        .get(cursor)
+        .is_some_and(|&unit| is_template_name_unit(unit))
+    {
+        cursor += 1;
+    }
+    cursor
+}
+
+fn template_tag_end(text: &[u16], at: usize) -> Option<usize> {
+    let first = at + 1;
+    if text.get(first..first + 2) == Some(&[MINUS, MINUS][..]) {
+        return Some(
+            text[first..]
+                .iter()
+                .position(|&unit| unit == NEWLINE)
+                .map_or(text.len(), |offset| first + offset),
+        );
+    }
+    if text.get(first) == Some(&OPEN_BRACE) {
+        let end = template_name_end(text, first + 1);
+        return (end > first + 1 && text.get(end) == Some(&CLOSE_BRACE)).then_some(end + 1);
+    }
+    if !text
+        .get(first)
+        .is_some_and(|&unit| u8::try_from(unit).is_ok_and(|byte| byte.is_ascii_alphabetic()))
+    {
+        return None;
+    }
+    let end = template_name_end(text, first + 1);
+    (text.get(end) == Some(&DOLLAR)).then_some(end + 1)
+}
+
+fn is_pandoc_template(text: &[u16]) -> bool {
+    ["$if(", "$for(", "$endif$", "$endfor$"]
+        .iter()
+        .any(|tag| index_of_units(text, &to_units(tag), 0).is_some())
+}
+
+fn is_template_control(tag: &[u16]) -> bool {
+    [
+        "$--", "$if(", "$elseif(", "$for(", "$else$", "$endif$", "$endfor$", "$sep$",
+    ]
+    .iter()
+    .any(|control| tag.starts_with(&to_units(control)))
+}
+
+fn mask_pandoc_template(text: &[u16]) -> Option<Vec<u16>> {
+    if !is_pandoc_template(text) {
+        return None;
+    }
+    let mut out = text.to_vec();
+    let mut cursor = 0;
+    while cursor < text.len() {
+        if text[cursor] != DOLLAR {
+            cursor += 1;
+            continue;
+        }
+        if let Some(end) = template_tag_end(text, cursor) {
+            let fill = if is_template_control(&text[cursor..end]) {
+                SPACE
+            } else {
+                PLACEHOLDER
+            };
+            for unit in &mut out[cursor..end] {
+                if *unit != NEWLINE {
+                    *unit = fill;
+                }
+            }
+            cursor = end;
+        } else if text.get(cursor + 1) == Some(&DOLLAR) {
+            out[cursor + 1] = SPACE;
+            cursor += 2;
+        } else {
+            cursor += 1;
+        }
+    }
+    Some(out)
+}
+
 pub fn lint_latex_text(text: &SourceText) -> Vec<LintDiagnostic> {
+    let masked = mask_pandoc_template(text.units());
     let mut scan = Scan {
-        text: text.units(),
+        text: masked.as_deref().unwrap_or(text.units()),
         diagnostics: Vec::new(),
         braces: Vec::new(),
         environments: Vec::new(),
         math: Vec::new(),
         labels: HashMap::new(),
         disabled: false,
+        text_argument_at: None,
     };
     let mut cursor = 0;
     while cursor < scan.text.len() {
@@ -963,6 +1132,22 @@ mod tests {
         assert!(names.contains(&"latex.lint.unclosedEnvironment"));
         assert!(names.contains(&"latex.lint.mismatchedMathDelimiter"));
         assert!(names.contains(&"latex.lint.unclosedMathDelimiter"));
+    }
+
+    #[test]
+    fn text_inside_maths_holds_its_own_inline_maths() {
+        let cases = "\\[\n  d(x) =\n  \\begin{cases}\n    1 & \\text{if $x$ is rational,} \\\\\n    0 & \\text{otherwise.}\n  \\end{cases}\n\\]";
+        assert!(keys(cases).is_empty(), "{:?}", keys(cases));
+        let mixed = "\\[ \\mbox{$x$} \\textbf{for \\(y\\)} \\] $a \\text{b $c$} d$";
+        assert!(keys(mixed).is_empty(), "{:?}", keys(mixed));
+        let left_open: Vec<String> = keys("\\[ \\text{if $x} \\]")
+            .into_iter()
+            .map(|(_, _, key)| key)
+            .collect();
+        assert_eq!(
+            left_open,
+            vec!["latex.lint.unclosedMathDelimiter".to_string()]
+        );
     }
 
     #[test]

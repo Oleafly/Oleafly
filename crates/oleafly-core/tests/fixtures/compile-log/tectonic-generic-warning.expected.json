@@ -1,0 +1,12 @@
+{
+ "rootFile": "main.tex",
+ "diagnostics": [
+  {
+   "severity": "warning",
+   "category": "package-warning",
+   "file": "./main.tex",
+   "line": 71,
+   "message": "could not patch \\section."
+  }
+ ]
+}

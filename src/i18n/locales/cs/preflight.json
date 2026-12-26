@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Sloupce se ve výstupu čtou napříč",
-      "detail": "Na této stránce padá text dvou sloupců na stejné řádky, takže je analyzátor čte rovnou napříč do pomíchaného textu a čtečka obrazovky je ohlašuje mimo pořadí. U obsahu, který se má strojově zpracovat, použijte jednosloupcové rozvržení. Podívejte se na čtecí zobrazení níže."
+      "detail": "Na této stránce padá text dvou sloupců na stejné řádky, takže je analyzátor čte rovnou napříč do pomíchaného textu a čtečka obrazovky je ohlašuje mimo pořadí. U obsahu, který se má strojově zpracovat, použijte jednosloupcové rozvržení. Například „{{left}}“ a „{{right}}“ jsou na stejném řádku. Pořadí, ve kterém text dostane parser, uvidíte pod tlačítkem Čtečka obrazovky nahoře v tomto panelu."
     },
     "pdf-garbled": {
       "title": "Poškozený nebo nenamapovaný text ve výstupu",
@@ -134,7 +134,8 @@
       "title_few": "{{count}} přeplněné řádky ve výstupu",
       "title_many": "{{count}} přeplněného řádku ve výstupu",
       "title_other": "{{count}} přeplněných řádků ve výstupu",
-      "detail": "Překladač hlásí obsah přesahující mimo svůj textový rámec, až o {{width}} pt. Prohlédněte si tato místa kvůli oříznutému textu, rovnicím, tabulkám nebo odkazům."
+      "detail": "Překladač hlásí obsah přesahující mimo svůj textový rámec, až o {{width}} pt. Prohlédněte si tato místa kvůli oříznutému textu, rovnicím, tabulkám nebo odkazům.",
+      "locations": "Řádky: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} chybějící glyf",
@@ -720,6 +721,7 @@
     "metadataAdded": "\\DocumentMetadata bylo přidáno jako první řádek (je povinné a musí předcházet \\documentclass). Řádek je uzavřen do kontroly verze: LaTeX starší než {{date}}, včetně vestavěného enginu, jej přeskočí a dokument zkompiluje bez tagů, místo aby selhal.",
     "headerRows": "Nastaveno table/header-rows na 1, takže se první řádek každé tabulky taguje jako buňky záhlaví. Pokud má tabulka jinou hloubku záhlaví, číslo změňte.",
     "unicodeMath": "Přidáno \\usepackage{unicode-math}, které tento engine potřebuje pro tagovanou matematiku.",
+    "eightBitSetupRemoved": "Odebráno: {{packages}}. S unicode-math načítá 8bitové písmo bez matematických písmen, takže by v PDF chyběly symboly jako Ω. Tento engine si s Unicode poradí i bez něj.",
     "altPlaceholders_one": "K {{count}} obrázku byly přidány zástupné alternativní texty. Nahraďte text TODO skutečným popisem.",
     "altPlaceholders_few": "K {{count}} obrázkům byly přidány zástupné alternativní texty. Nahraďte text TODO skutečným popisem.",
     "altPlaceholders_many": "K {{count}} obrázku byly přidány zástupné alternativní texty. Nahraďte text TODO skutečným popisem.",
@@ -930,6 +932,6 @@
     "matches_other": "Odpovídá {{count}} míst v tomto projektu.",
     "save": "Uložit pravidlo",
     "cancel": "Zrušit",
-    "saved": "Pravidlo uloženo. Nyní kontroluje každý soubor v tomto projektu."
+    "saved": "Pravidlo uloženo. Nyní kontroluje každý soubor LaTeXu v tomto projektu."
   }
 }

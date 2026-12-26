@@ -96,10 +96,23 @@ export function treeHasFile(tree: readonly FileEntry[], path: string): boolean {
   return filesOf(tree).exact.has(path);
 }
 
+function treeHasMainDocument(tree: readonly FileEntry[], mainDoc: string): boolean {
+  const files = filesOf(tree);
+  return files.exact.has(mainDoc) || files.folded.has(foldedPath(mainDoc));
+}
+
 export function mainDocumentMissing(state: MainDocumentView): boolean {
   if (state.projectId === null || !isLinkedHome(state.manifestHome)) return false;
-  const files = filesOf(state.tree);
-  return !files.exact.has(state.mainDoc) && !files.folded.has(foldedPath(state.mainDoc));
+  return !treeHasMainDocument(state.tree, state.mainDoc);
+}
+
+export function mainDocumentGone(state: MainDocumentView & { readonly treeTruncated: boolean }): boolean {
+  return (
+    state.projectId !== null &&
+    !state.treeTruncated &&
+    state.tree.length > 0 &&
+    !treeHasMainDocument(state.tree, state.mainDoc)
+  );
 }
 
 export function documentKindLabel(kind: DocumentKind): string {

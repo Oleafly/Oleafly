@@ -88,6 +88,10 @@ function page() {
   return within(document.body);
 }
 
+function folderButton() {
+  return page().getByRole("button", { name: new RegExp(`^${enResearchTools.roots.dialog.folderLabel} `) });
+}
+
 async function fillLabel(value: string) {
   const user = userEvent.setup({ document });
   const input = page().getByLabelText(enResearchTools.roots.dialog.labelLabel);
@@ -133,8 +137,8 @@ describe("ResearchRootsPanel", () => {
     const dialog = () => within(page().getByRole("dialog"));
     expect(dialog().getByRole("button", { name: "Link folder" })).toBeDisabled();
     expect(dialog().getByText(enResearchTools.roots.dialog.readOnlyNote)).toBeInTheDocument();
-    expect(page().getByLabelText(enResearchTools.roots.dialog.folderLabel)).toHaveAttribute("readonly");
-    fireEvent.click(page().getByRole("button", { name: enResearchTools.roots.dialog.chooseFolder }));
+    expect(dialog().queryByRole("textbox", { name: enResearchTools.roots.dialog.folderLabel })).toBeNull();
+    fireEvent.click(folderButton());
     await waitFor(() => expect(page().getByLabelText(enResearchTools.roots.dialog.labelLabel)).toHaveValue("data"));
     expect(native.open).toHaveBeenCalledExactlyOnceWith({ directory: true, multiple: false, title: enResearchTools.roots.dialog.pickerTitle });
     await fillLabel("Study data");
@@ -298,17 +302,17 @@ describe("ResearchRootsPanel", () => {
     await waitFor(() => expect(page().getAllByRole("button", { name: "Link folder" })[0]).toBeEnabled());
     fireEvent.click(page().getAllByRole("button", { name: "Link folder" })[0]);
     const dialog = () => within(page().getByRole("dialog"));
-    fireEvent.click(page().getByRole("button", { name: enResearchTools.roots.dialog.chooseFolder }));
+    fireEvent.click(folderButton());
     await waitFor(() => expect(native.open).toHaveBeenCalledOnce());
-    expect(page().getByLabelText(enResearchTools.roots.dialog.folderLabel)).toHaveValue("");
+    expect(folderButton()).toHaveAccessibleName(`${enResearchTools.roots.dialog.folderLabel} ${enResearchTools.roots.dialog.folderPlaceholder}`);
     expect(dialog().getByRole("button", { name: "Link folder" })).toBeDisabled();
-    fireEvent.click(page().getByRole("button", { name: enResearchTools.roots.dialog.chooseFolder }));
-    await waitFor(() => expect(page().getByLabelText(enResearchTools.roots.dialog.folderLabel)).toHaveValue("/study/data"));
+    fireEvent.click(folderButton());
+    await waitFor(() => expect(folderButton()).toHaveAccessibleName(`${enResearchTools.roots.dialog.folderLabel} /study/data`));
     await fillLabel("Study data");
     select(enResearchTools.roots.dialog.roleAria, enResearchTools.roots.role.references);
     fireEvent.click(dialog().getByRole("button", { name: "Link folder" }));
     await waitFor(() => expect(page().getByRole("alert")).toHaveTextContent("already linked"));
-    expect(page().getByLabelText(enResearchTools.roots.dialog.folderLabel)).toHaveValue("/study/data");
+    expect(folderButton()).toHaveAccessibleName(`${enResearchTools.roots.dialog.folderLabel} /study/data`);
     expect(page().getByLabelText(enResearchTools.roots.dialog.labelLabel)).toHaveValue(enResearchTools.roots.dialog.labelPlaceholder);
     expect(page().getByLabelText(enResearchTools.roots.dialog.roleAria)).toHaveTextContent(enResearchTools.roots.role.references);
     failed = false;

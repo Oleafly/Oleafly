@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -22,6 +22,7 @@ import {
 import { ModalShell } from "./modal-shell";
 
 const STATE_LABEL = "state";
+const FILTER = "Filter";
 
 function Menu({ onExport }: Readonly<{ onExport: () => void }>) {
   const [wrap, setWrap] = useState(false);
@@ -131,6 +132,38 @@ describe("DropdownMenu", () => {
     await user.click(pdf);
 
     expect(onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps typed letters in an open menu so they never reach an editor behind it", () => {
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger>{"View"}</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>{"Print"}</DropdownMenuItem>
+          <input aria-label={FILTER} />
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    openMenu();
+    const menuKey = createEvent.keyPress(screen.getByRole("menuitem", { name: "Print" }), { key: "p", charCode: 112 });
+    fireEvent(screen.getByRole("menuitem", { name: "Print" }), menuKey);
+    expect(menuKey.defaultPrevented).toBe(true);
+    const fieldKey = createEvent.keyPress(screen.getByLabelText(FILTER), { key: "p", charCode: 112 });
+    fireEvent(screen.getByLabelText(FILTER), fieldKey);
+    expect(fieldKey.defaultPrevented).toBe(false);
+  });
+
+  it("caps the menu and its submenus at the room left in the window and scrolls the rest", async () => {
+    const user = userEvent.setup();
+    render(<Menu onExport={vi.fn()} />);
+    openMenu();
+    const scrolls = ["max-h-[var(--radix-dropdown-menu-content-available-height)]", "overflow-y-auto"];
+    expect(screen.getByRole("menu")).toHaveClass(...scrolls);
+    expect(screen.getByRole("menu")).not.toHaveClass("overflow-hidden");
+    screen.getByRole("menuitem", { name: "Export" }).focus();
+    await user.keyboard("{ArrowRight}");
+    const pdf = await screen.findByRole("menuitem", { name: "PDF" });
+    expect(pdf.closest("[role=menu]")).toHaveClass(...scrolls);
   });
 
   it("opens the menu and its submenus above floating panels unless the caller sets a layer", async () => {

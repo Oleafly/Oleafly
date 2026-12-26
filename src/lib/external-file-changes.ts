@@ -195,7 +195,11 @@ function refreshExternalFile(
       const latest = current.files[path];
       if (current.projectId !== projectId || latest?.dirty) return;
       if (latest?.content !== contentBeforeRead) return;
-      current.applyExternalReload(projectId, path, content);
+      if (!current.applyExternalReload(projectId, path, content) || !isProjectIntelligencePath(path)) return;
+      const reloaded = useFilesStore.getState().files[path];
+      const index = useIndexStore.getState();
+      if (index.building) void index.rebuildFromDisk();
+      else if (reloaded) index.updateFile(path, reloaded.content);
     })
     .catch(() => {});
 }

@@ -127,7 +127,8 @@
       "toggleTheme": "Alternar o tema da tela",
       "hideMinimap": "Ocultar minimapa",
       "showMinimap": "Mostrar minimapa",
-      "toggleMinimap": "Alternar minimapa"
+      "toggleMinimap": "Alternar minimapa",
+      "example": "Começar pelo exemplo"
     },
     "palette": {
       "rectangle": "Retângulo",

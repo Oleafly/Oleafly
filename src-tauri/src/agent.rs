@@ -23,10 +23,11 @@ pub mod usage;
 pub mod web;
 use registry::{acquire_request_slot, cancel_request, run_registered};
 #[cfg(test)]
-use registry::{begin_request, cancel_all_requests, finish_request};
+use registry::{begin_request, finish_request};
 pub use subagents::SubagentManager;
 
 const MAX_EARLY_CANCELLATIONS: usize = 256;
+const MAX_RETIRED_SESSIONS: usize = 64;
 const MAX_RUN_STEPS: u32 = 50;
 const MAX_RUN_RETRIES: u32 = 4;
 const MIN_RETRY_BASE_MS: u64 = 100;
@@ -74,7 +75,8 @@ struct RequestRegistry {
     active: HashMap<String, ActiveRequest>,
     early_cancellations: VecDeque<String>,
     next_generation: u64,
-    session_id: Option<String>,
+    window_sessions: HashMap<String, String>,
+    retired_sessions: VecDeque<String>,
     paused_for_update: bool,
 }
 
@@ -370,22 +372,59 @@ pub async fn agent_warm(
 
 #[tauri::command]
 pub async fn agent_cancel_all(
+    webview: tauri::Webview,
     state: State<'_, AgentState>,
     exec_state: State<'_, crate::agent_exec::AgentExecState>,
     app_state: State<'_, crate::state::AppState>,
     session_id: String,
 ) -> Result<(), String> {
-    cancel_session_work(state.inner(), exec_state.inner(), &session_id).await;
-    crate::commands::stop_figure_compile(app_state.inner()).await;
+    if renew_window_session(
+        state.inner(),
+        exec_state.inner(),
+        webview.label(),
+        &session_id,
+    )
+    .await
+    {
+        crate::commands::stop_figure_compile(app_state.inner()).await;
+    }
     Ok(())
 }
 
-pub(crate) async fn cancel_session_work(
+pub(crate) async fn renew_window_session(
     state: &AgentState,
     exec_state: &crate::agent_exec::AgentExecState,
+    window: &str,
     session_id: &str,
-) {
-    cancel_all_work(state, exec_state, Some(session_id)).await;
+) -> bool {
+    let Some(previous) = registry::renew_window_session(state, window, session_id) else {
+        return false;
+    };
+    let in_session =
+        |request_id: &String| registry::request_session_id(request_id) == Some(previous.as_str());
+    let mut runs: Vec<String> = lock_or_recover(&state.run_tokens)
+        .keys()
+        .filter(|request_id| in_session(request_id))
+        .cloned()
+        .collect();
+    runs.extend(
+        registry::active_request_ids(state)
+            .into_iter()
+            .filter(in_session),
+    );
+    runs.sort();
+    runs.dedup();
+    if !runs.is_empty() {
+        crate::logsafe::warning(
+            "agent runs cancelled because the window that started them reloaded",
+            serde_json::json!({ "runs": runs.len() }),
+            serde_json::json!({ "window": window }),
+        );
+    }
+    for request_id in &runs {
+        cancel_request_work(state, exec_state, request_id).await;
+    }
+    true
 }
 
 pub(crate) fn pause_for_update(state: &AgentState) {
@@ -401,19 +440,15 @@ pub(crate) fn resume_after_failed_update(state: &AgentState) {
     lock_or_recover(&state.requests).paused_for_update = false;
 }
 
-pub(crate) async fn cancel_for_update(
+pub(crate) async fn stop_all_agent_work(
     state: &AgentState,
     exec_state: &crate::agent_exec::AgentExecState,
 ) {
     pause_for_update(state);
-    cancel_all_work(state, exec_state, None).await;
+    cancel_all_work(state, exec_state).await;
 }
 
-async fn cancel_all_work(
-    state: &AgentState,
-    exec_state: &crate::agent_exec::AgentExecState,
-    session_id: Option<&str>,
-) {
+async fn cancel_all_work(state: &AgentState, exec_state: &crate::agent_exec::AgentExecState) {
     crate::agent_exec::cancel_all(exec_state);
     let tokens: Vec<_> = {
         let mut tokens = lock_or_recover(&state.run_tokens);
@@ -432,7 +467,7 @@ async fn cancel_all_work(
     for manager in &managers {
         manager.interrupt_all();
     }
-    registry::cancel_requests(state, session_id);
+    registry::cancel_requests(state);
     lock_or_recover(&state.pending_tools).clear();
     for manager in managers {
         manager.cancel_descendants("/root").await;
@@ -448,19 +483,27 @@ pub async fn agent_cancel(
     request_id: String,
     stop_figure: bool,
 ) -> Result<(), String> {
-    let manager = lock_or_recover(&state.subagent_managers)
-        .get(&request_id)
-        .map(|resource| resource.value.clone());
-    crate::agent_exec::cancel_run(exec_state.inner(), &request_id);
-    cancel_run(state.inner(), &request_id);
     if stop_figure {
         crate::commands::stop_figure_compile(app_state.inner()).await;
     }
+    cancel_request_work(state.inner(), exec_state.inner(), &request_id).await;
+    Ok(())
+}
+
+async fn cancel_request_work(
+    state: &AgentState,
+    exec_state: &crate::agent_exec::AgentExecState,
+    request_id: &str,
+) {
+    let manager = lock_or_recover(&state.subagent_managers)
+        .get(request_id)
+        .map(|resource| resource.value.clone());
+    crate::agent_exec::cancel_run(exec_state, request_id);
+    cancel_run(state, request_id);
     if let Some(manager) = manager {
         manager.cancel_descendants("/root").await;
     }
-    crate::agent_exec::cancel_run_and_wait(exec_state.inner(), &request_id).await;
-    Ok(())
+    crate::agent_exec::cancel_run_and_wait(exec_state, request_id).await;
 }
 
 fn cancel_run(state: &AgentState, request_id: &str) {

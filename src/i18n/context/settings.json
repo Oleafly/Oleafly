@@ -52,6 +52,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Shown under the approval rules editor when another part of the app changed the file while it had unsaved edits",
         "discard": "Button that throws away unsaved edits and re-reads the approvals file",
         "reload": "Button that re-reads the approvals file from disk when nothing is edited",
         "saving": "Busy label on the save button while the approvals file is written"

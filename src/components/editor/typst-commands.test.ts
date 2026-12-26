@@ -74,6 +74,7 @@ describe("typst commands", () => {
       en.headings.paragraphHeading,
     ]);
 
+    controller.getEditorView.mockReturnValue(viewAt("Intro\n|\nOutro"));
     insertTypstHeading(TYPST_HEADING_LEVELS[2]);
 
     expect(controller.wrapSelectionOrPlaceholder).toHaveBeenCalledWith(
@@ -81,6 +82,34 @@ describe("typst commands", () => {
       "\n",
       "Subsection",
     );
+  });
+
+  it("turns the caret's line into a heading instead of writing the marker after its text", () => {
+    const view = viewAt("Intro\nObservations|\nOutro");
+    controller.getEditorView.mockReturnValue(view);
+    insertTypstHeading(TYPST_HEADING_LEVELS[1]);
+
+    expect(controller.wrapSelectionOrPlaceholder).not.toHaveBeenCalled();
+    const next = view.state.update(view.dispatch.mock.calls[0][0]).state;
+    expect(next.doc.toString()).toBe("Intro\n== Observations\nOutro");
+    expect(next.selection.main.head).toBe(next.doc.toString().indexOf("\nOutro"));
+  });
+
+  it("changes the level of an existing heading and keeps the indent", () => {
+    const view = viewAt("  === Obs|ervations");
+    controller.getEditorView.mockReturnValue(view);
+    insertTypstHeading(TYPST_HEADING_LEVELS[0]);
+
+    expect(view.state.update(view.dispatch.mock.calls[0][0]).state.doc.toString()).toBe("  = Observations");
+  });
+
+  it("makes every written line of a selection a heading and skips blank ones", () => {
+    const view = viewAt("One\n\nTwo\nThree");
+    const selected = { ...view, state: EditorState.create({ doc: "One\n\nTwo\nThree", selection: EditorSelection.single(1, 9) }) };
+    controller.getEditorView.mockReturnValue(selected);
+    insertTypstHeading(TYPST_HEADING_LEVELS[1]);
+
+    expect(selected.state.update(selected.dispatch.mock.calls[0][0]).state.doc.toString()).toBe("== One\n\n== Two\nThree");
   });
 
   it("wraps the selection for every inline mark", () => {

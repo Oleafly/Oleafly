@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { NavItem } from "./nav-item";
 
 const LABEL = "People";
+const LONG_LABEL = "Almacenamiento de datos";
 
 describe("NavItem", () => {
   it("marks the current section, with no outline", () => {
@@ -17,6 +18,13 @@ describe("NavItem", () => {
     expect(item).toHaveAttribute("type", "button");
     expect(item).toHaveClass("font-medium", "text-primary-foreground");
     expect(item.className).not.toMatch(/\b(outline|ring)-/);
+  });
+
+  it("wraps a label too long for the column instead of cutting it off", () => {
+    render(<NavItem icon={Users} label={LONG_LABEL} active={false} />);
+    const item = screen.getByRole("button", { name: LONG_LABEL });
+    expect(item.className).not.toMatch(/\bwhitespace-nowrap\b/);
+    expect(screen.getByText(LONG_LABEL)).toHaveClass("min-w-0", "break-words");
   });
 
   it("tints an inactive item on hover and keyboard focus and passes clicks and refs through", async () => {

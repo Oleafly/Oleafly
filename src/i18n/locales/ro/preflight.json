@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Coloanele se citesc de-a curmezișul în rezultat",
-      "detail": "Pe această pagină, textul celor două coloane ajunge pe aceleași linii, așa că un program de analiză le citește de-a curmezișul, într-un text amestecat, iar un cititor de ecran le anunță în altă ordine. Folosește un aspect pe o singură coloană pentru conținutul care trebuie analizat automat. Vezi vizualizarea de lectură de mai jos."
+      "detail": "Pe această pagină, textul celor două coloane ajunge pe aceleași linii, așa că un program de analiză le citește de-a curmezișul, într-un text amestecat, iar un cititor de ecran le anunță în altă ordine. Folosește un aspect pe o singură coloană pentru conținutul care trebuie analizat automat. De exemplu, „{{left}}” și „{{right}}” sunt pe același rând. Deschide Cititor de ecran din partea de sus a acestui panou ca să vezi ordinea pe care o primește un parser."
     },
     "pdf-garbled": {
       "title": "Text deformat sau nemapat în rezultat",
@@ -132,7 +132,8 @@
       "title_one": "{{count}} linie prea plină în rezultat",
       "title_few": "{{count}} linii prea pline în rezultat",
       "title_other": "{{count}} de linii prea pline în rezultat",
-      "detail": "Compilatorul raportează conținut care iese din caseta lui de text, cu până la {{width}} pt. Inspectează aceste locuri pentru text, ecuații, tabele sau legături tăiate."
+      "detail": "Compilatorul raportează conținut care iese din caseta lui de text, cu până la {{width}} pt. Inspectează aceste locuri pentru text, ecuații, tabele sau legături tăiate.",
+      "locations": "Rânduri: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} glifă lipsă",
@@ -704,6 +705,7 @@
     "metadataAdded": "S-a adăugat \\DocumentMetadata ca primă linie (obligatoriu, trebuie să preceadă \\documentclass). Linia se află într-o verificare de versiune: un LaTeX mai vechi de {{date}}, inclusiv motorul inclus, o omite și compilează documentul fără etichetare, în loc să eșueze.",
     "headerRows": "S-a setat table/header-rows pe 1, ca primul rând al fiecărui tabel să fie etichetat drept celule de antet. Schimbă numărul dacă un tabel are un antet mai adânc.",
     "unicodeMath": "S-a adăugat \\usepackage{unicode-math}, de care acest motor are nevoie pentru formule etichetate.",
+    "eightBitSetupRemoved": "Am eliminat {{packages}}. Împreună cu unicode-math încarcă un font pe 8 biți fără litere matematice, așa că simboluri precum Ω ar lipsi din PDF. Acest motor lucrează cu Unicode și fără el.",
     "altPlaceholders_one": "S-au adăugat texte alternative de rezervă la {{count}} imagine. Înlocuiește textul TODO cu o descriere reală.",
     "altPlaceholders_few": "S-au adăugat texte alternative de rezervă la {{count}} imagini. Înlocuiește textul TODO cu o descriere reală.",
     "altPlaceholders_other": "S-au adăugat texte alternative de rezervă la {{count}} de imagini. Înlocuiește textul TODO cu o descriere reală.",
@@ -902,6 +904,6 @@
     "matches_other": "Se potrivește cu {{count}} de locuri din acest proiect.",
     "save": "Salvează regula",
     "cancel": "Anulează",
-    "saved": "Regulă salvată. Acum verifică fiecare fișier din acest proiect."
+    "saved": "Regulă salvată. Acum verifică fiecare fișier LaTeX din acest proiect."
   }
 }

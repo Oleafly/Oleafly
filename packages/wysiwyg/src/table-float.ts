@@ -9,7 +9,7 @@ import {
   type TableColumn,
 } from "./latex/table-spec";
 import { wysiwygMessage } from "./messages";
-import { updateNodeAttribute } from "./source-editing";
+import { keepTypedText, updateNodeAttribute } from "./source-editing";
 
 export type CaptionPosition = "above" | "below";
 
@@ -116,6 +116,7 @@ function tableFloatNodeView(): NodeViewRenderer {
     const label = document.createElement("input");
     label.type = "text";
     label.className = "table-float-label";
+    keepTypedText(label);
     label.placeholder = wysiwygMessage("table.labelPlaceholder");
     label.setAttribute("aria-label", wysiwygMessage("table.labelField"));
     labelControl.append(labelCaption, label);

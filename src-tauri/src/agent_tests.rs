@@ -1,12 +1,12 @@
 use super::{
     acquire_request_slot, agent_tool_result, agent_tool_started, agent_tool_waiting,
     allowlisted_tool_runner, approval_classifier, assistant_network_message, await_tool_result,
-    begin_request, cancel_all_requests, cancel_for_update, cancel_request, cancel_run,
-    drop_pending_tools, endpoint_override_allowed, fetch_approval_runner, fetch_needs_approval,
-    fetch_requested, finish_request, hosted_web_for, lock_or_recover, native_agent_tool,
-    native_dispatch_allowed, pause_for_update, pending_command, pending_mcp_arguments,
-    project_is_note, provider_config, require_pending_command, require_pending_tool_call,
-    restricted_tool_runner, resume_after_failed_update, run_registered, sanitized_run_config,
+    begin_request, cancel_request, cancel_run, drop_pending_tools, endpoint_override_allowed,
+    fetch_approval_runner, fetch_needs_approval, fetch_requested, finish_request, hosted_web_for,
+    lock_or_recover, native_agent_tool, native_dispatch_allowed, pause_for_update, pending_command,
+    pending_mcp_arguments, project_is_note, provider_config, renew_window_session,
+    require_pending_command, require_pending_tool_call, restricted_tool_runner,
+    resume_after_failed_update, run_registered, sanitized_run_config, stop_all_agent_work,
     tool_error, tool_key, tool_pipeline, tool_reply_id, tool_risk, unwrap_mcp_text,
     webview_tool_runner, Abortable, AgentState, AppConfig, CompletionRequest, Duration,
     PendingCommand, PendingTool, ProviderConfig, RestrictedConfirm, RunConfig, ToolOutput,
@@ -285,25 +285,41 @@ async fn an_early_cancellation_prevents_work_from_starting() {
 }
 
 #[tokio::test]
-async fn cancel_all_rejects_commands_from_the_previous_renderer_session() {
+async fn a_second_window_leaves_the_first_one_working_and_only_a_reload_retires_a_session() {
     let state = AgentState::default();
-    cancel_all_requests(&state, "new-session");
+    let exec = crate::agent_exec::AgentExecState::default();
+    let ok = |_| async { Ok::<_, String>(()) };
+    assert!(!renew_window_session(&state, &exec, "main", "first").await);
+    let (_, running) = begin_request(&state, "agent:first:1:uuid").unwrap();
 
-    let old_polled = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-    let observed = old_polled.clone();
-    let old = run_registered(&state, "agent:old-session:1:uuid", |_| async move {
+    assert!(!renew_window_session(&state, &exec, "project-2", "second").await);
+    assert!(run_registered(&state, "agent:first:2:uuid", ok)
+        .await
+        .is_ok());
+    assert!(run_registered(&state, "agent:second:1:uuid", ok)
+        .await
+        .is_ok());
+
+    assert!(renew_window_session(&state, &exec, "main", "third").await);
+    assert!(Abortable::new(std::future::pending::<()>(), running)
+        .await
+        .is_err());
+    let polled = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let observed = polled.clone();
+    let stale = run_registered(&state, "agent:first:3:uuid", |_| async move {
         observed.store(true, std::sync::atomic::Ordering::SeqCst);
         Ok::<_, String>(())
     })
     .await;
-    assert!(old.unwrap_err().starts_with("[cancelled]"));
-    assert!(!old_polled.load(std::sync::atomic::Ordering::SeqCst));
-
-    let new = run_registered(&state, "agent:new-session:1:uuid", |_| async {
-        Ok::<_, String>(())
-    })
-    .await;
-    assert!(new.is_ok());
+    assert!(stale.unwrap_err().starts_with("[cancelled]"));
+    assert!(!polled.load(std::sync::atomic::Ordering::SeqCst));
+    assert!(run_registered(&state, "agent:second:2:uuid", ok)
+        .await
+        .is_ok());
+    assert!(run_registered(&state, "agent:third:1:uuid", ok)
+        .await
+        .is_ok());
+    assert!(!renew_window_session(&state, &exec, "main", "third").await);
 }
 
 #[tokio::test]
@@ -1016,7 +1032,7 @@ async fn failed_update_preserves_the_renderer_session_after_cancelling_active_re
     let (_, registration) = begin_request(&state, "agent:renderer-a:1").unwrap();
     pause_for_update(&state);
     assert!(begin_request(&state, "agent:renderer-a:2").is_none());
-    cancel_for_update(&state, &exec).await;
+    stop_all_agent_work(&state, &exec).await;
     assert!(Abortable::new(std::future::pending::<()>(), registration)
         .await
         .is_err());
@@ -1026,11 +1042,6 @@ async fn failed_update_preserves_the_renderer_session_after_cancelling_active_re
         run_registered(&state, "agent:renderer-a:4", |_| async { Ok(()) })
             .await
             .is_ok()
-    );
-    assert!(
-        run_registered(&state, "agent:renderer-b:1", |_| async { Ok(()) })
-            .await
-            .is_err()
     );
 }
 

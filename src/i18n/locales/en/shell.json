@@ -647,6 +647,7 @@
     "descriptionTexMissing": "This project now compiles with latexmk, and this computer can't run it yet. Oleafly can install TinyTeX for you, or you can go back to the built-in Tectonic engine.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX through latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX through latexmk"
     },
     "findingNotes": {
@@ -706,6 +707,10 @@
       "shell-escape": {
         "title": "Shell escape commands",
         "detail": "The source uses \\write18 or another shell escape. Switch to system LaTeX, then allow external commands on this computer only if you trust every project file and the tools it needs are installed."
+      },
+      "tex-capacity": {
+        "title": "The document needs more memory than the built-in engine has",
+        "detail": "The built-in engine has a fixed amount of memory, and this document fills it. LuaLaTeX from a TeX distribution on your computer takes more memory as it needs it."
       }
     },
     "recommended": "Recommended",
@@ -719,8 +724,10 @@
     "systemTex": {
       "found": "A TeX distribution was found on this machine. System TeX can read local files available to your account, so use it only with projects you trust. TeX Live still runs the helpers on its own allow list, like EPS conversion.",
       "missing": "No TeX distribution ({{names}}) was found on this machine.",
+      "switchLualatex": "Switch to LuaLaTeX and recompile",
       "switchPdflatex": "Switch to pdfLaTeX and recompile",
       "title": "Use my system LaTeX (latexmk)",
+      "titleLualatex": "Use LuaLaTeX on my system LaTeX (latexmk)",
       "titlePdflatex": "Use pdfLaTeX on my system LaTeX (latexmk)",
       "use": "Use system LaTeX"
     },

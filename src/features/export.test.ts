@@ -99,7 +99,6 @@ describe("document exports", () => {
       EXPORT_KEY,
       savedMessage("DOCX", "paper.typ"),
       expect.objectContaining({ label: i18n.t(($) => $.core.export.showInFolder) }),
-      true,
     );
     expect(mocks.infoUnique).toHaveBeenCalledTimes(1);
     expect(mocks.dismiss).not.toHaveBeenCalled();
@@ -245,7 +244,7 @@ describe("web page exports", () => {
     expect(mocks.renderNotebookPdf).toHaveBeenCalledExactlyOnceWith("paper-a", "notes/page.qmd");
     expect(mocks.pdfPageToPng).toHaveBeenCalledExactlyOnceWith(new Uint8Array([7, 8]), 1, 2);
     expect(mocks.exportProjectImage).toHaveBeenCalledExactlyOnceWith("paper-a", "/tmp/page.png", "AQ==");
-    expect(resultCalls()).toEqual([[EXPORT_KEY, savedMessage("PNG", "page.png"), expect.any(Object), true]]);
+    expect(resultCalls()).toEqual([[EXPORT_KEY, savedMessage("PNG", "page.png"), expect.any(Object)]]);
     expect(mocks.dismiss).not.toHaveBeenCalled();
   });
 
@@ -298,7 +297,7 @@ describe("compiled exports", () => {
     expect(mocks.notifyError).toHaveBeenCalledOnce();
     await exportFile();
     expect(resultCalls()).toEqual([
-      [EXPORT_KEY, expect.stringContaining("paper.typ"), expect.any(Object), true],
+      [EXPORT_KEY, expect.stringContaining("paper.typ"), expect.any(Object)],
     ]);
   });
   it.each([exportCurrentPdf, exportCurrentImagePng])("refuses to export after changing projects", async (exportFile) => {
@@ -584,7 +583,6 @@ describe("export warnings", () => {
       EXPORT_KEY,
       savedMessage("DOCX", "paper.typ"),
       expect.objectContaining({ label: i18n.t(($) => $.core.export.showInFolder) }),
-      true,
     );
   });
 

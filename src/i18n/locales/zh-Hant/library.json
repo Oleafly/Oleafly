@@ -234,6 +234,8 @@
     "targetRecommended": "{{label}}（建議）",
     "arxivTitle": "匯入 arXiv 論文",
     "arxivDescription": "Oleafly 會下載論文的 LaTeX 原始碼，並解壓縮成一個專案。",
+    "archiveTitle": "此壓縮檔中的專案",
+    "archiveDescription": "此壓縮檔包含多個專案。保持勾選的每個專案都會作為獨立的專案匯入。",
     "arxivInputLabel": "arXiv 編號或論文連結",
     "arxivPlaceholder": "arXiv 編號或 https://arxiv.org/abs/…",
     "arxivHint": "arXiv 上必須有原始檔。如果論文只有 PDF 版本，請改用 PDF 匯入工具。",

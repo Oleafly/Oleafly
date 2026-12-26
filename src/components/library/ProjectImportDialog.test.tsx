@@ -8,6 +8,8 @@ const tauriMocks = vi.hoisted(() => ({
   forgeListRepos: vi.fn(),
   forgeImportRepo: vi.fn(),
   gitCloneProject: vi.fn(),
+  listArchiveProjects: vi.fn(async () => [] as { folder: string; name: string }[]),
+  importOverleafProjectCmd: vi.fn(async (_path: string, _name?: string, folder?: string) => `project-${folder}`),
 }));
 
 const forgeState = vi.hoisted(() => ({
@@ -28,6 +30,8 @@ vi.mock("@/lib/tauri", async (importOriginal) => ({
   forgeListRepos: tauriMocks.forgeListRepos,
   forgeImportRepo: tauriMocks.forgeImportRepo,
   gitCloneProject: tauriMocks.gitCloneProject,
+  listArchiveProjects: tauriMocks.listArchiveProjects,
+  importOverleafProjectCmd: tauriMocks.importOverleafProjectCmd,
 }));
 
 vi.mock("@/features/project-import", async (importOriginal) => ({
@@ -169,6 +173,8 @@ beforeEach(() => {
     .mockImplementation(async (base: string) => page(base === gitlabAccount.base ? GITLAB_REPOS : GITHUB_REPOS));
   tauriMocks.forgeImportRepo.mockReset().mockResolvedValue("imported-repository");
   tauriMocks.gitCloneProject.mockReset().mockResolvedValue("cloned-repository");
+  tauriMocks.listArchiveProjects.mockReset().mockResolvedValue([]);
+  tauriMocks.importOverleafProjectCmd.mockReset().mockImplementation(async (_path: string, _name?: string, folder?: string) => `project-${folder}`);
   useFilesStore.setState({
     refreshProjects: filesActions.refreshProjects,
     openProject: filesActions.openProject,
@@ -188,6 +194,58 @@ describe("ProjectImportDialog", () => {
     await waitFor(() => expect(importSelectedFile).toHaveBeenCalledWith("/tmp/paper.zip"));
     expect(pickOpenPath).toHaveBeenCalledOnce();
     expect(onImported).toHaveBeenCalledOnce();
+  });
+
+  it("lists the projects of an archive that holds several and imports each ticked one on its own", async () => {
+    tauriMocks.listArchiveProjects.mockResolvedValueOnce([
+      { folder: "course/lesson-1", name: "Lesson 1" },
+      { folder: "course/lesson-2", name: "Second lesson" },
+      { folder: "paper", name: "First paper" },
+    ]);
+    const onClose = vi.fn();
+    const onImported = vi.fn();
+    render(<ProjectImportDialog open onClose={onClose} onImported={onImported} />);
+    fireEvent.click(screen.getByTestId("project-import-project"));
+
+    const view = await screen.findByTestId("archive-import-view");
+    expect(screen.getByTestId("project-import-dialog")).toHaveTextContent(enLibrary.import.archiveTitle);
+    expect(within(view).getAllByRole("button", { pressed: true })).toHaveLength(3);
+    expect(screen.getByTestId("archive-selection-summary")).toHaveTextContent("3 projects selected");
+    fireEvent.click(within(view).getByRole("button", { name: fill(enLibrary.import.overleaf.selectProject, { name: "Second lesson" }) }));
+    expect(screen.getByTestId("archive-selection-summary")).toHaveTextContent("2 projects selected");
+    fireEvent.click(screen.getByTestId("archive-import-selected"));
+
+    expect(await screen.findByTestId("archive-run-summary")).toHaveTextContent("Imported 2 projects.");
+    expect(tauriMocks.importOverleafProjectCmd.mock.calls).toEqual([
+      ["/tmp/paper.zip", undefined, "course/lesson-1"],
+      ["/tmp/paper.zip", undefined, "paper"],
+    ]);
+    expect(importSelectedFile).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("archive-project-course/lesson-2")).not.toBeInTheDocument();
+    await waitFor(() => expect(filesActions.refreshProjects).toHaveBeenCalledOnce());
+    fireEvent.click(screen.getByTestId("archive-import-done"));
+    expect(onImported).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a failed archive project on the list with a retry", async () => {
+    tauriMocks.listArchiveProjects.mockResolvedValueOnce([
+      { folder: "one", name: "First paper" },
+      { folder: "two", name: "Second paper" },
+    ]);
+    tauriMocks.importOverleafProjectCmd.mockRejectedValueOnce("no document to compile");
+    render(<ProjectImportDialog open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("project-import-project"));
+    fireEvent.click(await screen.findByTestId("archive-import-selected"));
+
+    expect(await screen.findByTestId("archive-run-summary")).toHaveTextContent(
+      "Imported 1 project. 1 project could not be imported.",
+    );
+    expect(screen.getByTestId("archive-status-one")).toHaveTextContent("no document to compile");
+    fireEvent.click(within(screen.getByTestId("archive-status-one")).getByRole("button", { name: `${enLibrary.import.tryAgain} First paper` }));
+    expect(await screen.findByTestId("archive-run-summary")).toHaveTextContent("Imported 2 projects.");
+    fireEvent.click(within(screen.getByTestId("archive-status-one")).getByRole("button", { name: `${enLibrary.import.overleaf.open} First paper` }));
+    expect(filesActions.openProject).toHaveBeenCalledWith("project-one");
   });
 
   it("lists repositories behind the Git step and imports the chosen one", async () => {
