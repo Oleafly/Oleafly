@@ -11,7 +11,7 @@ import {
 import { flushOpenFilesToDisk } from "@/lib/external-file-changes";
 import { logError } from "@/lib/log";
 import { sharedWriteRefusal } from "@/lib/shared-document-writes";
-import { announceGitChange } from "@/components/git/use-branch-switcher";
+import { announceGitChange } from "@/lib/source-control-events";
 import { stopAcpSession, useAcpSessionsStore } from "@/store/acp-sessions";
 import {
   bindChatTree,

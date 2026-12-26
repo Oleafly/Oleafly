@@ -234,6 +234,8 @@
     "targetRecommended": "{{label}}（推荐）",
     "arxivTitle": "导入 arXiv 论文",
     "arxivDescription": "Oleafly 会下载论文的 LaTeX 源码，并解压为一个项目。",
+    "archiveTitle": "此压缩包中的项目",
+    "archiveDescription": "此压缩包包含多个项目。保持勾选的每个项目都会作为单独的项目导入。",
     "arxivInputLabel": "arXiv 编号或论文链接",
     "arxivPlaceholder": "arXiv 编号或 https://arxiv.org/abs/…",
     "arxivHint": "arXiv 必须提供论文源码。如果论文只有 PDF，请使用 PDF 导入工具。",

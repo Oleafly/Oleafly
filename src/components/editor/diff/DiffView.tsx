@@ -21,6 +21,7 @@ import { DiffToolbar } from "./diff-toolbar";
 import { type DiffLook, mountDiff, type MountedDiff } from "./merge-views";
 import { diffSides } from "./sides";
 import { attachSplitResizer } from "./split-resizer";
+import { GIT_CHANGED_EVENT } from "@/lib/source-control-events";
 
 const BINARY_EXTS = new Set([
   "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "svgz", "pdf", "zip", "gz",
@@ -117,8 +118,8 @@ function GitDiffView({ diff }: Readonly<{ diff: OpenDiff }>) {
         })
         .catch(() => setReloadKey((k) => k + 1));
     };
-    window.addEventListener("oleafly:git-changed", onChanged);
-    return () => window.removeEventListener("oleafly:git-changed", onChanged);
+    window.addEventListener(GIT_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(GIT_CHANGED_EVENT, onChanged);
   }, []);
 
   useEffect(() => {

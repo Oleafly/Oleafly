@@ -5,48 +5,67 @@ import type { Finding, PdfExtractionStatus, PdfFacts, PositionedText, StandardRe
 
 const ROW_TOLERANCE = 3;
 const COLUMN_GAP = 72;
+const EDGE_TOLERANCE = 2;
+const SHORT_VALUE_CHARACTERS = 25;
+const QUOTED_CHARACTERS = 40;
+
+type Row = PositionedText[];
+
+function visualRows(items: PositionedText[]): Row[] {
+  const rows = new Map<number, Row>();
+  for (const it of items) {
+    if (!it.str.trim()) continue;
+    let key: number | null = null;
+    for (const k of rows.keys()) {
+      if (Math.abs(k - it.y) <= ROW_TOLERANCE) {
+        key = k;
+        break;
+      }
+    }
+    key ??= it.y;
+    rows.set(key, [...(rows.get(key) ?? []), it]);
+  }
+  return [...rows.entries()].sort(([above], [below]) => below - above).map(([, row]) => [...row].sort((a, b) => a.x - b.x));
+}
+
+function quoted(items: Row): string {
+  const text = items.map((item) => item.str.trim()).join(" ");
+  return text.length > QUOTED_CHARACTERS ? `${text.slice(0, QUOTED_CHARACTERS - 1)}…` : text;
+}
+
+function columnSplit(row: Row, rightEdge: number): { left: string; right: string } | null {
+  for (let i = 1; i < row.length; i++) {
+    const gap = row[i].x - (row[i - 1].x + row[i - 1].width);
+    if (gap <= COLUMN_GAP) continue;
+    const rest = row.slice(i);
+    const last = rest.at(-1) ?? row[i];
+    const flushRight = last.x + last.width >= rightEdge - EDGE_TOLERANCE;
+    if (flushRight && quoted(rest).length <= SHORT_VALUE_CHARACTERS) continue;
+    return { left: quoted(row.slice(0, i)), right: quoted(rest) };
+  }
+  return null;
+}
 
 export function analyzeReadingOrder(pages: PositionedText[][]): Finding[] {
   const out: Finding[] = [];
   pages.forEach((items, pageIdx) => {
-    const rows = new Map<number, PositionedText[]>();
-    for (const it of items) {
-      if (!it.str.trim()) continue;
-      let key: number | null = null;
-      for (const k of rows.keys()) {
-        if (Math.abs(k - it.y) <= ROW_TOLERANCE) {
-          key = k;
-          break;
-        }
-      }
-      key ??= it.y;
-      const arr = rows.get(key) ?? [];
-      arr.push(it);
-      rows.set(key, arr);
-    }
-    const merged = [...rows.values()].some((row) => {
-      const sorted = [...row].sort((a, b) => a.x - b.x);
-      for (let i = 1; i < sorted.length; i++) {
-        const gap = sorted[i].x - (sorted[i - 1].x + sorted[i - 1].width);
-        if (gap > COLUMN_GAP) return true;
-      }
-      return false;
-    });
-    if (merged) {
-      out.push(
-        annotate(
-          {
-            id: "pdf-reading-order",
-            lens: "both",
-            severity: "error",
-            title: message("rules.pdf-reading-order.title"),
-            detail: message("rules.pdf-reading-order.detail"),
-            page: pageIdx + 1,
-          },
-          "layout-heuristic",
-        ),
-      );
-    }
+    const rows = visualRows(items);
+    const rightEdge = Math.max(...items.map((item) => item.x + item.width));
+    const splits = rows.flatMap((row) => columnSplit(row, rightEdge) ?? []);
+    if (splits.length === 0) return;
+    out.push(
+      annotate(
+        {
+          id: "pdf-reading-order",
+          lens: "both",
+          severity: "error",
+          title: message("rules.pdf-reading-order.title"),
+          detail: message("rules.pdf-reading-order.detail", splits[0]),
+          page: pageIdx + 1,
+        },
+        "layout-heuristic",
+      ),
+    );
   });
   return out;
 }

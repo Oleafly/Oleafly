@@ -192,7 +192,7 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
                   password={reader.pdfPassword || undefined}
                   rotation={reader.rotation}
                   scale={reader.scale}
-                  layout={reader.layout}
+                  layout={reader.viewerLayout}
                   expectText={!isImage}
                   screenReaderMode={reader.screenReaderMode && !isImage}
                   pageColors={reader.pdfPageColors}

@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   recompile: vi.fn(async () => {}),
   setEngine: vi.fn(async (_engine: string, _flavor?: string | null) => {}),
   setShellEscape: vi.fn(async () => {}),
+  toastSuccess: vi.fn(),
   picker: {
     open: true,
     source: "manual" as "manual" | "compile-failure",
@@ -82,15 +83,13 @@ vi.mock("@/store/engine", () => ({
     },
   ),
 }));
-vi.mock("@oleafly/latex", () => ({
+vi.mock("@oleafly/latex", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@oleafly/latex")>()),
   IMPORT_COMPAT_CATALOG: {},
   latexmkFixesFinding: () => false,
-  needsPdflatexFinding: (id: string) =>
-    ["hyperref-pdftex-driver", "eps-image", "pdftex-only"].includes(id),
-  needsShellEscapeFinding: (id: string) => ["minted", "pythontex", "shell-escape"].includes(id),
 }));
 vi.mock("@/lib/toast", () => ({
-  toast: { success: vi.fn(), infoUnique: vi.fn(), errorUnique: vi.fn() },
+  toast: { success: mocks.toastSuccess, infoUnique: vi.fn(), errorUnique: vi.fn() },
 }));
 vi.mock("@/lib/log", () => ({ logError: vi.fn() }));
 vi.mock("@/store/compile", () => ({
@@ -104,6 +103,7 @@ beforeEach(() => {
   mocks.ensureLoaded.mockClear();
   mocks.recompile.mockClear();
   mocks.setShellEscape.mockClear();
+  mocks.toastSuccess.mockClear();
   mocks.setEngine.mockReset().mockImplementation(async (engine: string) => {
     mocks.files.engine = { ...mocks.files.engine, id: engine };
   });
@@ -151,6 +151,34 @@ describe("EnginePickerModal", () => {
     await waitFor(() => expect(mocks.close).toHaveBeenCalled());
     await waitFor(() => expect(mocks.recompile).toHaveBeenCalled());
     expect(mocks.files.engine.id).toBe("latexmk");
+  });
+
+  it("pins LuaLaTeX in one click when the document runs out of memory", async () => {
+    mocks.picker.source = "compile-failure";
+    mocks.picker.findings = [
+      {
+        id: "tex-capacity",
+        level: "blocker",
+        title: enShell.enginePicker.findings["tex-capacity"].title,
+        detail: enShell.enginePicker.findings["tex-capacity"].detail,
+      },
+    ];
+    render(<EnginePickerModal />);
+
+    expect(screen.getByText(enShell.enginePicker.systemTex.titleLualatex)).toBeInTheDocument();
+    expect(screen.queryByText(enShell.enginePicker.shellEscape.included)).not.toBeInTheDocument();
+    const button = screen.getByTestId("engine-picker-use-system");
+    expect(button).toHaveTextContent(enShell.enginePicker.systemTex.switchLualatex);
+    fireEvent.click(button);
+    await waitFor(() => expect(mocks.setEngine).toHaveBeenCalledWith("latexmk", "lualatex"));
+    await waitFor(() => expect(mocks.recompile).toHaveBeenCalled());
+    expect(mocks.setShellEscape).not.toHaveBeenCalled();
+    expect(mocks.toastSuccess).toHaveBeenCalledWith(
+      enShell.enginePicker.switched.replace(
+        "{{engine}}",
+        enShell.enginePicker.engineNames.lualatexViaLatexmk,
+      ),
+    );
   });
 
   it("opens the preview when it recompiles after the switch", async () => {

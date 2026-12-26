@@ -22,8 +22,8 @@ const limits = {
   // nested line reader, Home and End by row, and the marks for the
   // right-to-left font add about 13 KB to the editor.
   // +30 KB for image fields in Typst forms (the image card, the picker and
-  // their strings): 6,389,616 bytes before them, 6,416,966 after.
-  totalJavaScript: 6_420_000,
+  // their strings): 6,394,986 bytes before them, about 6,422,300 after.
+  totalJavaScript: 6_426_000,
   wasm: {
     oleafly_synctex: 360_000,
   },

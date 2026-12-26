@@ -55,6 +55,7 @@ export const BUILT_IN_KEYS = {
   wordPartRight: editor({ mac: "Ctrl-Alt-ArrowRight" }),
   toggleWordWrap: editor({ windows: "Alt-z", linux: "Alt-z" }),
   saveFile: editor("Mod-s"),
+  closeTab: editor("Mod-w"),
   selectAllMatches: editor("Mod-Shift-l"),
   insertBlankLine: editor("Mod-Enter"),
   selectLine: editor({ key: "Alt-l", mac: "Ctrl-l" }),

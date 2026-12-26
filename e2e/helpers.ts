@@ -1958,7 +1958,11 @@ export async function openDiagramComposer(page: Page) {
   // starter drawing has ~27 nodes); wait for the canvas to actually settle so
   // callers that count/select nodes don't race an empty or partial canvas.
   await page.waitForFunction(
-    `document.querySelectorAll('.react-flow__node').length > 0`,
+    `(() => {
+      if (document.querySelectorAll('.react-flow__node').length > 0) return true;
+      document.querySelector('[role="dialog"][data-tour="diagram-composer"] [data-testid="diagram-load-example"]')?.click();
+      return false;
+    })()`,
     15_000,
   );
 }

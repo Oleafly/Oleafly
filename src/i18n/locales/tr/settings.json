@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Dosya siz düzenlerken değişti. Yeni kuralları görmek için dosyayı yeniden yükleyin ya da onları kendi kurallarınızla değiştirmek için kaydedin.",
         "description": "Dosya ~/.oleafly/approvals.toml konumunda durur ve bu cihazdaki her projeye uygulanır. Deny kuralları bir aracı her onay kipinde engeller. Allow kuralları yalnızca Özel kipte etkilidir.",
         "discard": "Değişiklikleri at",
         "emptyFile": "Dosya şu ana kadar boş.",
@@ -1199,6 +1200,10 @@
         "label": "PDF incelemesi",
         "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Asistanın yaptığı her değişikliği kabul edebilir veya geri döndürebilirsiniz."
       },
+      "bookSpreads": {
+        "label": "İki sayfa görünümünde kitap düzeni",
+        "description": "Basılı bir kitaptaki gibi 1. sayfayı sağda tek başına, ardından 2 ve 3, 4 ve 5. sayfaları yan yana gösterir. Kapatırsanız 1 ve 2. sayfalar yan yana durur."
+      },
       "sync": {
         "title": "Proje klasöründeki PDF",
         "byDefault": {
@@ -1848,7 +1853,9 @@
       "detail": "Yönetici izni gerektirmeyen kompakt bir TeX Live. Temel indirme yaklaşık 250 MB'tır. Dergi şablonları sonradan paket ekleyebilir, toplamda yaklaşık 1 GB'a kadar. Önceden kurmak, sistem LaTeX'ini açıkça seçtiğinizde kullanılabilir kılar.",
       "download": "TinyTeX'i indir (~250 MB)",
       "resume": "İndirmeyi sürdür ({{size}} MB tamam)",
-      "update": "Güncelle"
+      "update": "Güncelle",
+      "removeTitle": "TinyTeX'i kaldır",
+      "removeDescription": "Oleafly'ın indirdiği TinyTeX ve ona eklenen tüm paketler kaldırılsın mı? Daha sonra yeniden indirebilirsiniz."
     },
     "typst": {
       "detail": "Oleafly ile birlikte gelir, kurulacak bir şey yoktur. Ağ bağlantısı yalnızca bir belge bir @preview paketini ilk kez içe aktardığında gerekir.",
@@ -2975,7 +2982,8 @@
         "wordPartLeft": "Sözcüğün önceki parçasına git",
         "wordPartRight": "Sözcüğün sonraki parçasına git",
         "toggleWordWrap": "Sözcük kaydırmayı aç/kapat",
-        "saveFile": "Dosyayı kaydet"
+        "saveFile": "Dosyayı kaydet",
+        "closeTab": "Sekmeyi kapat"
       },
       "managed": "Düzenleyici tarafından yönetilir"
     },
@@ -2992,7 +3000,6 @@
     },
     "intro": "Uygulama kısayollarını özelleştirin ve düzenleyiciye özgü tuş birleşimlerini gözden geçirin.",
     "reserved": {
-      "closeWindow": "Pencereyi kapat",
       "copy": "Kopyala",
       "cut": "Kes",
       "hide": "Uygulamayı gizle",

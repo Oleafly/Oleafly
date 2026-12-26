@@ -44,6 +44,8 @@ describe("TableFloat", () => {
     expect(node?.querySelector("table")).not.toBeNull();
     const label = node?.querySelector<HTMLInputElement>("input.table-float-label");
     if (!label) throw new Error("label missing");
+    expect(label).toHaveAttribute("autocapitalize", "off");
+    expect(label).toHaveAttribute("autocorrect", "off");
     label.value = "tab:x";
     label.dispatchEvent(new Event("change"));
     expect((editor.getJSON() as JSONContent).content?.[0].attrs?.label).toBe("tab:x");

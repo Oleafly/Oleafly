@@ -127,7 +127,8 @@
       "toggleTheme": "Bật/tắt chủ đề khung vẽ",
       "hideMinimap": "Ẩn bản đồ thu nhỏ",
       "showMinimap": "Hiện bản đồ thu nhỏ",
-      "toggleMinimap": "Bật/tắt bản đồ thu nhỏ"
+      "toggleMinimap": "Bật/tắt bản đồ thu nhỏ",
+      "example": "Bắt đầu từ ví dụ"
     },
     "palette": {
       "rectangle": "Chữ nhật",

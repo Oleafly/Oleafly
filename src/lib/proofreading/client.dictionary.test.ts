@@ -41,6 +41,7 @@ class WorkerMock {
 vi.stubGlobal("Worker", WorkerMock);
 
 const { cancelProofreading, proofreadDocument } = await import("./client");
+const { clearWordsIgnoredHere, ignoreWordHere, suppressFindingHere } = await import("./ignored");
 
 function input(
   path: string,
@@ -147,5 +148,37 @@ describe("dictionary delivery to the worker", () => {
       preferences: { dictionaryLocale: "de_DE" },
     });
     expect(mocks.readDictionary).not.toHaveBeenCalled();
+  });
+});
+
+describe("findings ignored for now", () => {
+  afterEach(() => clearWordsIgnoredHere());
+
+  it("leaves them out of the worker's results, so its counts match the underlines", async () => {
+    const changes: string[] = [];
+    const listen = () => changes.push("changed");
+    window.addEventListener("oleafly:proofreading-settings-changed", listen);
+    ignoreWordHere("project", "here.tex", "gaugekit");
+    ignoreWordHere("project", "here.tex", "gaugekit");
+    suppressFindingHere("project", "here.tex", "RepeatedWords:abc");
+    window.removeEventListener("oleafly:proofreading-settings-changed", listen);
+
+    void proofreadDocument({ ...input("here.tex"), ignoredWords: ["hydrolog"] }).catch(() => undefined);
+    const request = (await posted()).at(-1);
+
+    expect(changes).toEqual(["changed", "changed"]);
+    expect(request).toMatchObject({
+      type: "proofread",
+      ignoredWords: ["gaugekit", "hydrolog"],
+      suppressions: ["RepeatedWords:abc"],
+    });
+  });
+
+  it("keeps them to the file they were ignored in", async () => {
+    ignoreWordHere("project", "here.tex", "gaugekit");
+
+    void proofreadDocument(input("there.tex")).catch(() => undefined);
+
+    expect((await posted()).at(-1)).toMatchObject({ type: "proofread", ignoredWords: [], suppressions: [] });
   });
 });

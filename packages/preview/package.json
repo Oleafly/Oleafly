@@ -17,6 +17,7 @@
     "./pdfDocumentOptions": "./src/pdfDocumentOptions.ts",
     "./pdfWorkerRuntime": "./src/pdfWorkerRuntime.ts",
     "./pdfStandalone": "./src/pdfStandalone.ts",
+    "./pdfSpread": "./src/pdfSpread.ts",
     "./pdfWords": "./src/pdfWords.ts",
     "./caretAtPoint": "./src/caretAtPoint.ts"
   },

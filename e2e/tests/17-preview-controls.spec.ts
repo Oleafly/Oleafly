@@ -257,12 +257,11 @@ Page three
   await expectPage(tauriPage, "3");
   await stepPage(tauriPage, "Previous page");
   await expectPage(tauriPage, "2");
-  // Pages 1 and 2 share the first row, which goes by the page on its left.
   await selectPageLayout(tauriPage, "Two-page view", "double");
-  await expectPage(tauriPage, "1");
+  await expectPage(tauriPage, "2");
   await selectPageLayout(tauriPage, "Single page view", "single");
   await stepPage(tauriPage, "Next page");
-  await expectPage(tauriPage, "2");
+  await expectPage(tauriPage, "3");
 
   const pageField = tauriPage.locator('[aria-label="Page number"]');
   if (await pageField.isVisible()) {
@@ -280,7 +279,7 @@ Page three
   }
   await selectPageLayout(tauriPage, "Two-page view", "double");
   await stepPage(tauriPage, "Next page");
-  await expectPage(tauriPage, "3");
+  await expectPage(tauriPage, "2");
   await stepPage(tauriPage, "Previous page");
   await expectPage(tauriPage, "1");
   await selectPageLayout(tauriPage, "Single page view", "single");

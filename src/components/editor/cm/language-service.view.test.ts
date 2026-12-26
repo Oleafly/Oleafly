@@ -160,22 +160,62 @@ describe("language service hover", () => {
     });
   });
 
-  it("joins marked strings and reads markup content", async () => {
+  it("reads marked strings as Markdown and their code as code blocks", async () => {
     const text = "\\section{A}";
     activate(text);
     client.requestHover.mockResolvedValueOnce({
-      contents: ["plain", { language: "latex", value: "\\x" }, { language: "typst" }, 3, { value: "" }],
+      contents: ["plain *text*", { language: "latex", value: "\\x ``` y" }, { language: "typst" }, 3, { value: "" }],
     });
     let dom = await hoverDom(editor(text, []), 2);
-    expect([...(dom?.querySelectorAll("p") ?? [])].map((node) => node.textContent)).toEqual([
-      "plain",
-      "\\x",
-      "typst",
-    ]);
+    expect(dom?.querySelector("p")?.textContent).toBe("plain text");
+    expect(dom?.querySelector("em")?.textContent).toBe("text");
+    expect([...(dom?.querySelectorAll("pre") ?? [])].map((node) => node.textContent?.trim())).toEqual(["\\x ``` y"]);
+    expect(dom?.textContent).not.toContain("typst");
 
     client.requestHover.mockResolvedValueOnce({ contents: { kind: "markdown", value: "Markdown" } });
     dom = await hoverDom(editor(text, []), 2);
     expect(dom?.textContent).toBe("Markdown");
+  });
+
+  it("renders a Typst hover's Markdown instead of showing its syntax", async () => {
+    const text = "#let station = 1\n#station";
+    activate(text, "main.typ");
+    client.requestHover.mockResolvedValueOnce({
+      contents: "```typc\nlet station = 1;\n```\n\n---\n\nThe gauge station.\n\n### Sampled Values\n```typc\n1\n```",
+    });
+    const dom = await hoverDom(editor(text, []), text.lastIndexOf("station"));
+
+    expect(dom?.textContent).not.toContain("```");
+    expect(dom?.textContent).not.toContain("###");
+    expect(dom?.querySelector("hr")).not.toBeNull();
+    expect(dom?.querySelector("h3")?.textContent).toBe("Sampled Values");
+    expect([...(dom?.querySelectorAll("pre") ?? [])].map((node) => node.textContent?.trim())).toEqual(["let station = 1;", "1"]);
+    expect(dom?.textContent).toContain("The gauge station.");
+  });
+
+  it("leaves out Tinymist's docs parse error and the package cache path", async () => {
+    const text = "#lq.bar(x, y)";
+    activate(text, "main.typ");
+    client.requestHover.mockResolvedValueOnce({
+      contents: [
+        "```typc\nlet bar(\n  x: array,\n) = any;\n```",
+        "---",
+        "```\nfailed to parse docs: error: label \\`<axis.ticks>\\` does not exist in the document",
+        "   ┌─ /Users/ana/OleaflyDemo/typst/packages-cache/preview/lilaq/0.6.0/__wrap_md_main.typ:16:42",
+        "\n\n```\n\n````typ\nCreates a bar plot.\n\n```typ\n#lq.diagram(lq.bar((1, 2), (3, 4)))\n```\n````\n",
+        "# Positional Parameters\n\n## x\n\n```typc\ntype: array\n```\n\n",
+      ].join("\n\n"),
+    });
+    const dom = await hoverDom(editor(text, []), text.indexOf("bar"));
+
+    expect(dom?.textContent).not.toContain("failed to parse docs");
+    expect(dom?.textContent).not.toContain("/Users/ana");
+    expect(dom?.textContent).not.toContain("Creates a bar plot.");
+    expect(dom?.querySelector("h1")?.textContent).toBe("Positional Parameters");
+    expect([...(dom?.querySelectorAll("pre") ?? [])].map((node) => node.textContent?.trim())).toEqual([
+      "let bar(\n  x: array,\n) = any;",
+      "type: array",
+    ]);
   });
 
   it("shows what a label points at as it is printed", async () => {
@@ -342,6 +382,28 @@ describe("language service diagnostics", () => {
       { from: 0, to: 8, severity: "error", message: "bad section", source: "texlab" },
       { from: 12, to: 16, severity: "info", message: "note", source: "language service" },
     ]);
+  });
+
+  it("leaves out what texlab reports inside a verbatim body", async () => {
+    const text = "\\begin{verbatim}\na } b\n\\end{verbatim}\n\\begin{minted}{python}\nz = }\n\\end{minted}\nc }\n";
+    activate(text);
+    install([
+      diagnostic({ message: "in verbatim", range: range(1, 2, 3) }),
+      diagnostic({ message: "in minted", range: range(4, 4, 5) }),
+      diagnostic({ message: "after", range: range(6, 2, 3) }),
+    ]);
+    const view = editor(text, languageServiceDiagnostics());
+    await settle(view);
+    expect(found(view).map(({ message }) => message)).toEqual(["after"]);
+  });
+
+  it("keeps what texlab reports after a verbatim block that never closes", async () => {
+    const text = "\\begin{verbatim}\na } b\n";
+    activate(text);
+    install([diagnostic({ message: "unclosed", range: range(1, 2, 3) })]);
+    const view = editor(text, languageServiceDiagnostics());
+    await settle(view);
+    expect(found(view).map(({ message }) => message)).toEqual(["unclosed"]);
   });
 
   it.each([

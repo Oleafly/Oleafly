@@ -234,6 +234,8 @@
     "targetRecommended": "{{label}} (đề xuất)",
     "arxivTitle": "Nhập bài báo arXiv",
     "arxivDescription": "Oleafly tải mã nguồn LaTeX của bài báo và giải nén thành dự án.",
+    "archiveTitle": "Các dự án trong tệp lưu trữ này",
+    "archiveDescription": "Tệp lưu trữ này chứa nhiều dự án. Mỗi dự án bạn để được chọn sẽ được nhập thành một dự án riêng.",
     "arxivInputLabel": "arXiv id hoặc liên kết bài báo",
     "arxivPlaceholder": "arXiv id hoặc https://arxiv.org/abs/…",
     "arxivHint": "Tệp nguồn phải có trên arXiv. Nếu bài báo chỉ có dạng PDF, hãy dùng công cụ nhập PDF.",

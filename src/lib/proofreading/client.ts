@@ -21,6 +21,7 @@ import {
   isBundledDictionary,
   normalizeDictionaryLocale,
 } from "./dictionary-catalog";
+import { findingsSuppressedHere, wordsIgnoredHere } from "./ignored";
 import "./actions";
 
 type ProofreadingDocumentInput = Omit<
@@ -257,6 +258,7 @@ class ProofreadingWorkerClient {
   ): Promise<ProofreadingResult> {
     const { cacheKey = "", ...workerInput } = input;
     const lane = laneFor(workerInput.identity);
+    const { projectId, path } = workerInput.identity;
     const identity = {
       ...workerInput.identity,
       requestGeneration: ++this.generation,
@@ -267,9 +269,14 @@ class ProofreadingWorkerClient {
       requestId: ++this.requestId,
       ...workerInput,
       identity,
-      suppressions:
-        workerInput.suppressions ??
-        grammarSuppressionsFor(workerInput.identity.projectId),
+      ignoredWords: [...wordsIgnoredHere(projectId, path), ...workerInput.ignoredWords].slice(
+        0,
+        PROOFREADING_LIMITS.ignoredWords,
+      ),
+      suppressions: [
+        ...findingsSuppressedHere(projectId, path),
+        ...(workerInput.suppressions ?? grammarSuppressionsFor(projectId)),
+      ].slice(0, PROOFREADING_LIMITS.suppressions),
       preferences: {
         ...workerInput.preferences,
         disabledRules:

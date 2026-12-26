@@ -94,11 +94,11 @@ describe("preview_figure in a LaTeX project", () => {
     expect(onImage).not.toHaveBeenCalled();
   });
 
-  it("clears the stale preview and returns the errors when nothing compiled", async () => {
+  it("clears the stale preview and returns the errors without their log excerpts when nothing compiled", async () => {
     const host = makeHost({
       compileIsolated: vi.fn(async () => ({
         ok: false,
-        errors: [{ message: "Undefined control sequence" }],
+        errors: [{ message: "Undefined control sequence", log_excerpt: "! Undefined control sequence.\nl.4 \\drw" }],
         has_pdf: false,
         log: null,
       })),

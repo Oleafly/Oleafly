@@ -9,6 +9,7 @@ import type {
   PdfViewerHandle,
   PdfViewPosition,
 } from "@/components/pdf/PdfViewer";
+import { spreadPages } from "@oleafly/preview/pdfSpread";
 import { useOverlayScrollbar } from "@/hooks/use-overlay-scrollbar";
 import { cssColorToHex, readCssVariable } from "@/lib/css-color";
 import { hexLuminance } from "@/lib/peer-colors";
@@ -107,6 +108,8 @@ export function usePdfReader({
   const [scale, setScale] = useState(1);
   const [fitMode, setFitMode] = useState<PdfFitMode | null>(null);
   const [layout, setLayout] = useState<PdfLayout>("single");
+  const bookSpreads = useSettingsStore((state) => state.pdfBookSpreads);
+  const viewerLayout: PdfLayout = layout === "double" && bookSpreads ? "book" : layout;
   const [rotation, setRotation] = useState<PdfRotation>(0);
   const [rotationPending, setRotationPending] = useState(false);
   const { shown: inverted, setShown: setInverted, colors } = usePdfDarkMode();
@@ -217,23 +220,25 @@ export function usePdfReader({
   }, [page]);
 
   useEffect(() => {
-    if (numPages <= 1 && layout === "double") setLayout("single");
+    if (numPages <= 1 && layout !== "single") setLayout("single");
   }, [layout, numPages]);
 
   // Pages move when the layout changes, and the scroll offset alone would then
   // show a different one.
   const layoutChange = useRef<{ fit: PdfFitMode; place: PdfViewPosition } | null>(null);
+  const singlePageFit = useRef<PdfFitMode | null>(null);
   const chooseLayout = useCallback(
     (next: PdfLayout) => {
       if (next === layout) return;
+      if (layout === "single") singlePageFit.current = fitMode;
       const top = pdfRef.current?.getPosition?.() ?? null;
       layoutChange.current = {
-        fit: next === "double" ? "width" : "height",
+        fit: next === "single" ? (singlePageFit.current ?? "height") : "width",
         place: top?.page === page ? top : { page, fraction: 0 },
       };
       setLayout(next);
     },
-    [layout, page],
+    [fitMode, layout, page],
   );
 
   useEffect(() => {
@@ -300,6 +305,8 @@ export function usePdfReader({
     userZoom,
     layout,
     setLayout,
+    viewerLayout,
+    shownPages: spreadPages(viewerLayout, page, numPages),
     chooseLayout,
     rotation,
     setRotation,

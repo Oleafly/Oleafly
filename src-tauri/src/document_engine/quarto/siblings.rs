@@ -24,6 +24,7 @@ const MISSING_FONT_LOG: &str = "missfont.log";
 const LATEX_CLEAN_KEY: &str = "latex-clean";
 const QUARTO_TEX_OPENING: &str = "% Options for packages loaded elsewhere";
 const QUARTO_TYP_OPENING: &str = "// Simple numbering for non-book documents";
+const RENDER_STATE: &str = ".quarto";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Route {
@@ -363,18 +364,43 @@ fn restore_failure(plan: &Plan, error: std::io::Error) -> String {
 
 pub(crate) struct KnitFiles(Vec<PathBuf>);
 
+fn knit_names(stem: &str) -> [String; 2] {
+    [format!("{stem}.knit.md"), format!("{stem}.rmarkdown")]
+}
+
 pub(crate) fn knit_files(input: &Path) -> KnitFiles {
     let (Some(directory), Some(stem)) = (input.parent(), input.file_stem()) else {
         return KnitFiles(Vec::new());
     };
-    let stem = stem.to_string_lossy();
     KnitFiles(
-        [format!("{stem}.knit.md"), format!("{stem}.rmarkdown")]
+        knit_names(&stem.to_string_lossy())
             .into_iter()
             .map(|name| directory.join(name))
             .filter(|path| std::fs::symlink_metadata(path).is_err())
             .collect(),
     )
+}
+
+pub(super) fn scratch(input: &Path, format: Option<&str>) -> Vec<PathBuf> {
+    let (Some(directory), Some(stem)) = (input.parent(), input.file_stem()) else {
+        return Vec::new();
+    };
+    let stem = stem.to_string_lossy();
+    let planned = format
+        .and_then(|format| plan(input, format))
+        .map(|plan| plan.overwritten())
+        .unwrap_or_default();
+    [
+        RENDER_STATE.to_owned(),
+        format!("{stem}_files"),
+        format!("{stem}.quarto_ipynb"),
+        format!("{stem}.html"),
+    ]
+    .into_iter()
+    .chain(knit_names(&stem))
+    .chain(planned)
+    .map(|name| directory.join(name))
+    .collect()
 }
 
 impl Drop for KnitFiles {

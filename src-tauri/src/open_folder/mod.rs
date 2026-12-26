@@ -601,7 +601,13 @@ fn new_link(folder: &InspectedFolder) -> NewLink {
         identity: folder.identity.clone(),
         volume_kind: folder.volume_kind,
         display_name: None,
+        detected_title: detected_folder_title(&folder.canonical),
     }
+}
+
+fn detected_folder_title(folder: &Path) -> Option<String> {
+    let main = crate::project::infer_main_document(folder).ok();
+    oleafly_core::project_title::found_title(folder, main.as_deref())
 }
 
 #[cfg(test)]

@@ -648,6 +648,7 @@
     "descriptionTexMissing": "Acest proiect se compilează acum cu latexmk, iar acest computer nu îl poate rula încă. Oleafly poate instala TinyTeX pentru tine sau poți reveni la motorul Tectonic inclus.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX prin latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX prin latexmk"
     },
     "findingNotes": {
@@ -707,6 +708,10 @@
       "shell-escape": {
         "title": "Comenzi externe (shell escape)",
         "detail": "Sursa folosește \\write18 sau altă comandă externă (shell escape). Treci la LaTeX-ul din sistem, apoi permite comenzile externe pe acest computer doar dacă ai încredere în fiecare fișier al proiectului și instrumentele de care are nevoie sunt instalate."
+      },
+      "tex-capacity": {
+        "title": "Documentul are nevoie de mai multă memorie decât are motorul inclus",
+        "detail": "Motorul inclus are o cantitate fixă de memorie, iar acest document o umple. LuaLaTeX dintr-o distribuție TeX de pe computerul tău cere mai multă memorie pe măsură ce are nevoie."
       }
     },
     "recommended": "Recomandat",
@@ -720,8 +725,10 @@
     "systemTex": {
       "found": "S-a găsit o distribuție TeX pe această mașină. TeX-ul din sistem poate citi fișierele locale accesibile contului tău, așa că folosește-l doar cu proiecte în care ai încredere. TeX Live rulează în continuare ajutoarele din lista lui proprie de permisiuni, precum conversia EPS.",
       "missing": "Nu s-a găsit nicio distribuție TeX ({{names}}) pe această mașină.",
+      "switchLualatex": "Treci la LuaLaTeX și recompilează",
       "switchPdflatex": "Treci la pdfLaTeX și recompilează",
       "title": "Folosește LaTeX-ul din sistemul meu (latexmk)",
+      "titleLualatex": "Folosește LuaLaTeX din LaTeX-ul sistemului meu (latexmk)",
       "titlePdflatex": "Folosește pdfLaTeX din LaTeX-ul sistemului meu (latexmk)",
       "use": "Folosește LaTeX-ul din sistem"
     },

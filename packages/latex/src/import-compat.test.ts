@@ -4,9 +4,9 @@ import {
   importCompatAction,
   importCompatFinding,
   latexmkFixesFinding,
+  latexmkFlavorFor,
   loadsPackage,
   missingLatexFiles,
-  needsPdflatexFinding,
   needsShellEscapeFinding,
   offlineCacheMiss,
   scanImportCompatibility,
@@ -85,7 +85,7 @@ describe("scanImportCompatibility", () => {
       expect(findings.map((f) => f.id)).toContain("cjk-pdftex-package");
     }
     expect(importCompatAction("cjk-pdftex-package")).toBe("switch-to-pdflatex");
-    expect(needsPdflatexFinding("cjk-pdftex-package")).toBe(true);
+    expect(latexmkFlavorFor([{ id: "cjk-pdftex-package" }])).toBe("pdflatex");
     expect(latexmkFixesFinding("cjk-pdftex-package")).toBe(true);
     const others = scanImportCompatibility({
       texFiles: [{ path: "main.tex", content: String.raw`\usepackage{xeCJK}` }],
@@ -229,7 +229,7 @@ describe("classifyCompileFailure", () => {
       (f) => f.id === "hyperref-pdftex-driver",
     );
     expect(finding).toBeDefined();
-    expect(needsPdflatexFinding("hyperref-pdftex-driver")).toBe(true);
+    expect(latexmkFlavorFor([{ id: "hyperref-pdftex-driver" }])).toBe("pdflatex");
     expect(
       classifyCompileFailure("! Package hyperref Error: Wrong driver option `dvips'."),
     ).toEqual([]);
@@ -389,13 +389,14 @@ describe("taxonomy catalog", () => {
       "eps-image",
       "missing-sty-on-bundled-engine",
       "bundle-fetch-failed",
+      "tex-capacity",
     ] as const) {
       const finding = importCompatFinding(id);
       expect(finding.detail).not.toMatch(/[\u2014\u2013]/);
       expect(importCompatAction(id)).toBeDefined();
     }
     expect(importCompatAction("not-a-real-id")).toBe("switch-to-latexmk");
-    expect(needsPdflatexFinding("minted")).toBe(false);
+    expect(latexmkFlavorFor([{ id: "minted" }])).toBeNull();
   });
 });
 
@@ -474,7 +475,7 @@ describe("classifyCompileFailure log shapes", () => {
   it.each([
     String.raw`! Undefined control sequence. \write18 disabled.`,
     "runsystem(inkscape --export-pdf=fig.pdf fig.svg)...disabled.",
-    "Package shellesc Warning: shell escape is disabled",
+    "! Class standalone Error: Shell escape disabled! Cannot convert file 'fig.tex'.",
   ])("reports shell escape on its own for %j", (log) => {
     expect(classifyCompileFailure(log).map((f) => f.id)).toEqual(["shell-escape"]);
   });
@@ -720,8 +721,128 @@ describe("needsShellEscapeFinding", () => {
     for (const id of ["minted", "pythontex", "shell-escape"]) {
       expect(needsShellEscapeFinding(id)).toBe(true);
     }
-    for (const id of ["pdftex-only", "fontspec", "glossaries-index", "unknown"]) {
+    for (const id of ["pdftex-only", "fontspec", "glossaries-index", "tex-capacity", "unknown"]) {
       expect(needsShellEscapeFinding(id)).toBe(false);
     }
+  });
+});
+
+describe("shell escape notices that packages print on every run", () => {
+  const shellescNotice = [
+    "(shellesc.sty",
+    "Package: shellesc 2019/11/08 v1.0c unified shell escape interface for LaTeX",
+    "",
+    "",
+    "Package shellesc Warning: Shell escape disabled on input line 73.",
+    "",
+    ")",
+  ];
+  const ifplatformNotice = [
+    "Package ifplatform Warning: ",
+    String.raw`    shell escape is disabled, so I can only detect \ifwindows.`,
+    "",
+  ];
+  const ids = (lines: readonly string[]) => classifyCompileFailure(lines.join("\n")).map((f) => f.id);
+
+  it("ignores shellesc's notice when the document loops", () => {
+    expect(
+      ids([
+        ...shellescNotice,
+        "! TeX capacity exceeded, sorry [input stack size=5000].",
+        String.raw`\station ->\station `,
+        String.raw`                    \ weather station`,
+        String.raw`l.6 ... anemometer on the church tower at \station`,
+        "                                                  {} has fed a new logger.",
+        "No pages of output.",
+      ]),
+    ).toEqual([]);
+  });
+
+  it("ignores shellesc's notice in a standalone document with a typo", () => {
+    expect(
+      ids([
+        "Document Class: standalone 2018/03/26 v1.3a Class to compile TeX sub-files stan",
+        "dalone",
+        ...shellescNotice,
+        "! Undefined control sequence.",
+        String.raw`l.3 \foo`,
+        "No pages of output.",
+      ]),
+    ).toEqual([]);
+  });
+
+  it("ignores ifplatform's notice", () => {
+    expect(ids([...ifplatformNotice, "! Undefined control sequence.", String.raw`l.3 Hello \foo`])).toEqual([]);
+  });
+
+  it("ignores both notices in a tufte-handout transcript", () => {
+    expect(
+      ids([
+        ")) (hardwrap.sty",
+        "Package: hardwrap 2011/02/12 v0.2 Hard wrap messages",
+        " (ifplatform.sty",
+        "Package: ifplatform 2017/10/13 v0.4a Testing for the operating system",
+        "",
+        ...shellescNotice,
+        " (pdftexcmds.sty",
+        String.raw`Package pdftexcmds Info: \pdf@primitive is available.`,
+        String.raw`Package pdftexcmds Info: \pdf@ifprimitive is available.`,
+        String.raw`Package pdftexcmds Info: \pdfdraftmode not found.`,
+        ")",
+        "",
+        ...ifplatformNotice,
+        ") (ifxetex.sty",
+        "! Undefined control sequence.",
+        String.raw`l.3 Hello \foo`,
+        "No pages of output.",
+      ]),
+    ).toEqual([]);
+  });
+
+  it("still reports a command the engine refused to run", () => {
+    expect(
+      ids([
+        ...shellescNotice,
+        "runsystem(echo hi > gen2.tex)...disabled.",
+        "",
+        "",
+        "! ! LaTeX Error: File `gen2.tex' not found..",
+      ]),
+    ).toEqual(["shell-escape"]);
+  });
+
+  it("reports the svg package's refusal", () => {
+    expect(
+      ids([
+        ...shellescNotice,
+        "Package svg Warning: You didn't enable `shell escape' (or `write18')",
+        "(svg)                so it wasn't possible to launch the Inkscape export",
+        "(svg)                for `fig.svg' on input line 4.",
+        "",
+        "",
+        "! Package svg Error: File `fig_svg-tex.pdf' is missing.",
+        "",
+        String.raw`l.4 Figure: \includesvg{fig}`,
+      ]),
+    ).toEqual(["shell-escape"]);
+  });
+});
+
+describe("the memory finding", () => {
+  it("asks for LuaLaTeX on system TeX without external commands", () => {
+    expect(importCompatAction("tex-capacity")).toBe("switch-to-lualatex");
+    expect(latexmkFixesFinding("tex-capacity")).toBe(true);
+    expect(latexmkFlavorFor([importCompatFinding("tex-capacity")])).toBe("lualatex");
+  });
+
+  it("keeps pdfLaTeX only for findings that need real pdfTeX", () => {
+    expect(
+      latexmkFlavorFor([importCompatFinding("tex-capacity"), importCompatFinding("hyperref-pdftex-driver")]),
+    ).toBe("lualatex");
+    expect(
+      latexmkFlavorFor([importCompatFinding("tex-capacity"), importCompatFinding("pdftex-only")]),
+    ).toBe("pdflatex");
+    expect(latexmkFlavorFor([importCompatFinding("shell-escape")])).toBeNull();
+    expect(latexmkFlavorFor([])).toBeNull();
   });
 });

@@ -248,7 +248,7 @@ export function runPreflight({
     ...structureOnlyFindings(struct, extraction, meta),
     ...(atsParse ? atsParseFindings(atsParse, facts) : []),
     ...refsFindings,
-    ...runCompileRules(compile, facts),
+    ...runCompileRules(compile, facts, project),
     ...(rules && project ? rules.submission(ruleInput, project) : []),
   ]);
 

@@ -127,7 +127,8 @@
       "toggleTheme": "Bytt lerrettema",
       "hideMinimap": "Skjul minikartet",
       "showMinimap": "Vis minikartet",
-      "toggleMinimap": "Vis eller skjul minikartet"
+      "toggleMinimap": "Vis eller skjul minikartet",
+      "example": "Start fra eksempelet"
     },
     "palette": {
       "rectangle": "Rektangel",

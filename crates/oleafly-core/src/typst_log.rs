@@ -27,12 +27,18 @@ pub struct TypstSpan {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TypstTrace {
+    pub label: String,
+    pub span: TypstSpan,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TypstDiagnostic {
     pub severity: TypstSeverity,
     pub message: String,
     pub span: Option<TypstSpan>,
     pub hints: Vec<String>,
-    pub trace: Vec<TypstSpan>,
+    pub trace: Vec<TypstTrace>,
 }
 
 impl TypstDiagnostic {
@@ -42,6 +48,7 @@ impl TypstDiagnostic {
             span => self
                 .trace
                 .iter()
+                .map(|point| &point.span)
                 .find(|point| !is_typst_package_path(&point.file))
                 .or(span.as_ref()),
         }
@@ -263,9 +270,12 @@ fn source_line(trimmed: &str) -> bool {
     rest.len() < trimmed.len() && (rest.starts_with(" │") || rest.starts_with(" |"))
 }
 
-fn trace_point(trimmed: &str) -> Option<TypstSpan> {
-    let (_, location) = trimmed.rsplit_once(" at ")?;
-    parse_typst_location(location)
+fn trace_point(trimmed: &str) -> Option<TypstTrace> {
+    let (label, location) = trimmed.rsplit_once(" at ")?;
+    Some(TypstTrace {
+        label: label.trim().to_owned(),
+        span: parse_typst_location(location)?,
+    })
 }
 
 fn apply_caret(span: &mut TypstSpan, markers: &str, multiline: &mut bool) {
@@ -303,6 +313,7 @@ fn new_diagnostic(
 fn help_line(
     current: &mut TypstDiagnostic,
     trimmed: &str,
+    label: &str,
     located: bool,
     multiline: &mut bool,
 ) -> bool {
@@ -310,15 +321,18 @@ fn help_line(
         if located {
             return false;
         }
-        let Some(point) = parse_typst_location(location) else {
+        let Some(span) = parse_typst_location(location) else {
             return false;
         };
-        current.trace.push(point);
+        current.trace.push(TypstTrace {
+            label: label.to_owned(),
+            span,
+        });
         return true;
     }
     if let Some(markers) = gutter(trimmed) {
         if let (true, Some(point)) = (located, current.trace.last_mut()) {
-            apply_caret(point, markers, multiline);
+            apply_caret(&mut point.span, markers, multiline);
         }
     }
     false
@@ -362,11 +376,23 @@ fn diagnostic_line(
     None
 }
 
+fn ends_message(line: &str, trimmed: &str) -> bool {
+    trimmed.trim_end().is_empty()
+        || header(line).is_some()
+        || short_line(line).is_some()
+        || locus(trimmed).is_some()
+        || gutter(trimmed).is_some()
+        || source_line(trimmed)
+        || trimmed.starts_with("= hint:")
+}
+
 struct DiagnosticParser {
     diagnostics: Vec<TypstDiagnostic>,
     block: Block,
     multiline: bool,
     hint_indent: Option<usize>,
+    message_open: bool,
+    help_label: String,
 }
 
 impl DiagnosticParser {
@@ -376,13 +402,33 @@ impl DiagnosticParser {
             block: Block::None,
             multiline: false,
             hint_indent: None,
+            message_open: false,
+            help_label: String::new(),
         }
+    }
+
+    fn continues_message(&mut self, line: &str, trimmed: &str) -> bool {
+        if !self.message_open {
+            return false;
+        }
+        if ends_message(line, trimmed) {
+            self.message_open = false;
+            return false;
+        }
+        if let Some(current) = self.diagnostics.last_mut() {
+            current.message.push('\n');
+            current.message.push_str(line.trim_end());
+        }
+        true
     }
 
     fn line(&mut self, raw: &str) {
         let line = raw.trim_end_matches('\r');
         let trimmed = line.trim_start();
         let indent = line.len() - trimmed.len();
+        if self.continues_message(line, trimmed) {
+            return;
+        }
         if trimmed.trim_end().is_empty() || (indent == 0 && source_line(trimmed)) {
             self.hint_indent = None;
         } else if indent == 0 {
@@ -410,10 +456,14 @@ impl DiagnosticParser {
             Some(severity) => {
                 self.diagnostics
                     .push(new_diagnostic(severity, message, None));
+                self.message_open = true;
                 Block::Diagnostic
             }
             None if self.diagnostics.is_empty() => Block::None,
-            None => Block::Help { located: false },
+            None => {
+                message.trim().clone_into(&mut self.help_label);
+                Block::Help { located: false }
+            }
         }
     }
 
@@ -429,7 +479,10 @@ impl DiagnosticParser {
                 .push(new_diagnostic(severity, message, Some(span))),
             None => {
                 if let Some(last) = self.diagnostics.last_mut() {
-                    last.trace.push(span);
+                    last.trace.push(TypstTrace {
+                        label: message.trim().to_owned(),
+                        span,
+                    });
                 }
             }
         }
@@ -442,7 +495,13 @@ impl DiagnosticParser {
         match self.block {
             Block::None => {}
             Block::Help { located } => {
-                if help_line(current, trimmed, located, &mut self.multiline) {
+                if help_line(
+                    current,
+                    trimmed,
+                    &self.help_label,
+                    located,
+                    &mut self.multiline,
+                ) {
                     self.block = Block::Help { located: true };
                 }
             }
