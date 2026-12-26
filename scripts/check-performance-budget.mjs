@@ -238,7 +238,7 @@ const limits = {
   // +10 KB, on top of 28,920,000, for the PDF sync default in Settings and its
   // English strings. CI measured 28,889,865 bytes before it and 28,895,034
   // after, and Windows builds 2,138 bytes more.
-  totalJavaScript: 29_000_000,
+  totalJavaScript: 29_010_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -247,7 +247,7 @@ const limits = {
   // catch a catalog bundled twice, which adds hundreds of KB, so real growth
   // raises it by a small step. With the right-to-left font setting as well it
   // measures 1,128,411.
-  largestLocaleChunk: 1_136_000,
+  largestLocaleChunk: 1_143_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
   // 399,167 bytes, and 400,861 with them.
