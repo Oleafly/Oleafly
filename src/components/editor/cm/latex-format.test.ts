@@ -77,6 +77,13 @@ describe("verbatimEnvironments", () => {
       ]),
     ).toEqual(["box", "box*", "code", "code*", "ex", "ex*", "javacode", "javacode*", "python", "python*", "shell", "shell*"]);
     expect(verbatimEnvironments([String.raw`\newenvironment{plain}{}{}`])).toEqual([]);
+    expect(verbatimEnvironments(["\\newminted [ shell ]\n {bash}{}\\DefineVerbatimEnvironment  {code}{Verbatim}{}"])).toEqual(["code", "code*", "shell", "shell*"]);
+  });
+
+  it("is quick about a command followed by a very long gap", () => {
+    const started = performance.now();
+    expect(verbatimEnvironments([`\\newminted${"\t".repeat(200_000)}`])).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(1_000);
   });
 });
 

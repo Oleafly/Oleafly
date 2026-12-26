@@ -14,7 +14,7 @@ const EXTENSIONS = { latex: () => [], typst: () => typstLanguage(), markdown: ()
 function run(text: string, action: SectionAction, language: SectionLanguage = "latex", chapters = false): string {
   const at = text.indexOf("|");
   const state = EditorState.create({
-    doc: text.replace("|", ""),
+    doc: text.slice(0, at) + text.slice(at + 1),
     selection: { anchor: at },
     extensions: EXTENSIONS[language](),
   });
@@ -68,7 +68,7 @@ describe("moving sections", () => {
   it("never carries the bibliography or the end of the document along", () => {
     const down = run(PAPER, "down");
     expect(down).toContain("\\section*{Three}\nThird.\n\n% ---- the second part ----\n\\section{Two}");
-    expect(down.replace("|", "").endsWith("Deep.\n\\bibliography{refs}\n\\end{document}")).toBe(true);
+    expect(down.replaceAll("|", "").endsWith("Deep.\n\\bibliography{refs}\n\\end{document}")).toBe(true);
   });
 
   it("stops at the first and last section, and inside the parent", () => {

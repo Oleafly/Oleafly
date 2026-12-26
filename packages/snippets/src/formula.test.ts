@@ -37,6 +37,7 @@ describe("snippet formulas", () => {
     ["max(1, 5, 3) - min(4, 2)", "3"],
     ["date('YYYY')", "2026"],
     ["'line\\nnext'", "line\nnext"],
+    ["'it\\'s ' + \"\\\"fine\\\" \\\\\"", 'it\'s "fine" \\'],
   ])("%s", (source, expected) => {
     expect(text(source)).toBe(expected);
   });
@@ -69,6 +70,8 @@ describe("snippet formulas", () => {
     ["for(1, 1, 3, 2)", "starts with a name"],
     ["1 2", "not expected"],
     ["a; b", "not part of a formula"],
+    ["1 + 'open", "not part of a formula"],
+    ["'open\\'", "not part of a formula"],
   ])("explains what is wrong with %j", (source, message) => {
     expect(formulaProblem(source)).toContain(message);
   });

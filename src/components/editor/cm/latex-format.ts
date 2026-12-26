@@ -10,7 +10,7 @@ const LATEX_SOURCE = /\.(?:tex|ltx|latex|sty|cls|bib)$/i;
 const SPACING = /[\s%]/u;
 
 const VERBATIM_DEFINITION =
-  /\\(?:lstnewenvironment|DefineVerbatimEnvironment|(?:re)?newtcblisting|(?:New|Renew|Provide|Declare)TCBListing|newminted)\s*(?:\[([^\]\n]*)\])?\s*\{([^{}\n]+)\}/gu;
+  /\\(?:lstnewenvironment|DefineVerbatimEnvironment|(?:re)?newtcblisting|(?:New|Renew|Provide|Declare)TCBListing|newminted)\s*(?:\[([^\]\n]*)\]\s*)?\{([^{}\n]+)\}/gu;
 
 export function verbatimEnvironments(texts: Iterable<string>): string[] {
   const names = new Set<string>();

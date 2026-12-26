@@ -25,7 +25,7 @@ function editor(text: string, language: MathKeysLanguage = "latex", options: Par
   const view = new EditorView({
     parent: document.body,
     state: EditorState.create({
-      doc: text.replace("|", ""),
+      doc: text.slice(0, at) + text.slice(at + 1),
       selection: { anchor: at },
       extensions: [
         history(),

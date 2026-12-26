@@ -35,7 +35,7 @@ export const useSelectionPreview = create<{ preview: SelectionPreview }>(() => (
 
 const EDGE = /\\(begin|end)[ \t]*\{([^{}\n]*)\}/gu;
 const BEGIN_DOCUMENT = /\\begin[ \t]*\{document\}/u;
-const BEAMER = /\\documentclass[ \t]*(?:\[[^\]]*\])?[ \t]*\{(?:beamer|ltxtalk)\}/u;
+const BEAMER = /\\documentclass[ \t]*(?:\[[^\]]*\][ \t]*)?\{(?:beamer|ltxtalk)\}/u;
 const PLAIN_PREAMBLE = "\\documentclass{article}\n\\usepackage{amsmath,amssymb,graphicx}\n";
 const PADDING = 12;
 const SCALE = 2;

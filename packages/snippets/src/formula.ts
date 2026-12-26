@@ -28,29 +28,46 @@ type Expression =
 
 type Token = { type: "number" | "string" | "name" | "operator" | "capture"; text: string };
 
-const TOKEN =
-  /\s*(?:(\d+(?:\.\d+)?)|("(?:\\[^]|[^"\\])*"|'(?:\\[^]|[^'\\])*')|\[\[(\d+)\]\]|([A-Za-z_]\w*)|(==|!=|<=|>=|&&|\|\||[-+*/%<>!?:(),]))/uy;
+const TOKEN = /(\d+(?:\.\d+)?)|\[\[(\d+)\]\]|([A-Za-z_]\w*)|(==|!=|<=|>=|&&|\|\||[-+*/%<>!?:(),])/uy;
+const BLANK = /\s/u;
 const ESCAPES: Readonly<Record<string, string>> = { n: "\n", t: "\t" };
 const PRECEDENCE: readonly (readonly string[])[] = [["||"], ["&&"], ["==", "!="], ["<", ">", "<=", ">="], ["+", "-"], ["*", "/", "%"]];
 
+function quotedAt(source: string, from: number): { text: string; end: number } | null {
+  const quote = source[from];
+  if (quote !== '"' && quote !== "'") return null;
+  let text = "";
+  for (let at = from + 1; at < source.length; at += 1) {
+    if (source[at] === quote) return { text, end: at + 1 };
+    if (source[at] === "\\" && at + 1 < source.length) {
+      at += 1;
+      text += ESCAPES[source[at]] ?? source[at];
+    } else text += source[at];
+  }
+  return null;
+}
+
 function tokens(source: string): Token[] {
   const found: Token[] = [];
-  TOKEN.lastIndex = 0;
-  while (TOKEN.lastIndex < source.length) {
-    const at = TOKEN.lastIndex;
-    const match = TOKEN.exec(source);
-    if (!match) {
-      if (source.slice(at).trim() === "") break;
-      throw new FormulaError(`"${source.slice(at).trim().slice(0, 12)}" is not part of a formula`);
+  let at = 0;
+  for (;;) {
+    while (at < source.length && BLANK.test(source[at])) at += 1;
+    if (at >= source.length) return found;
+    const quoted = quotedAt(source, at);
+    if (quoted) {
+      found.push({ type: "string", text: quoted.text });
+      at = quoted.end;
+      continue;
     }
+    TOKEN.lastIndex = at;
+    const match = TOKEN.exec(source);
+    if (!match) throw new FormulaError(`"${source.slice(at).trim().slice(0, 12)}" is not part of a formula`);
+    at = TOKEN.lastIndex;
     if (match[1] !== undefined) found.push({ type: "number", text: match[1] });
-    else if (match[2] !== undefined) {
-      found.push({ type: "string", text: match[2].slice(1, -1).replace(/\\([^])/gu, (_, next: string) => ESCAPES[next] ?? next) });
-    } else if (match[3] !== undefined) found.push({ type: "capture", text: match[3] });
-    else if (match[4] !== undefined) found.push({ type: "name", text: match[4] });
-    else found.push({ type: "operator", text: match[5] });
+    else if (match[2] !== undefined) found.push({ type: "capture", text: match[2] });
+    else if (match[3] !== undefined) found.push({ type: "name", text: match[3] });
+    else found.push({ type: "operator", text: match[4] });
   }
-  return found;
 }
 
 class Reader {
