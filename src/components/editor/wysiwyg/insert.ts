@@ -147,7 +147,11 @@ export function insertVisualFigure(view: EditorView, options: CreateFigureOption
   return true;
 }
 
-const trimmed = (source: string): string => source.replace(/\n+$/u, "");
+function trimmed(source: string): string {
+  let end = source.length;
+  while (source[end - 1] === "\n") end -= 1;
+  return source.slice(0, end);
+}
 
 /** On Windows a double click selects the space behind a word too, and `**word **` isn't bold in Markdown. */
 function leaveOutEdges(view: EditorView): void {

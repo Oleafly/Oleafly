@@ -141,20 +141,22 @@ function closesOnlyAtTheEnd(inner: string, after: string): boolean {
 
 /** `**bold**` also starts with the `*` of italics, so a longer run of the same mark isn't this one. */
 function sameMark(run: number, mark: string): boolean {
-  return run === mark.length || (run >= 3 && (mark[0] === "*" || mark[0] === "_"));
+  return run === mark.length || (run >= 3 && (mark.startsWith("*") || mark.startsWith("_")));
+}
+
+/** How many times `char` stands at the end of the text. */
+function runAtEnd(text: string, char: string): number {
+  let run = 0;
+  while (text[text.length - 1 - run] === char) run += 1;
+  return run;
 }
 
 function startsMark(before: string, textBefore: string): boolean {
   const char = before[0];
   if (!char) return true;
-  if (char === "\\") {
-    const slashes = /\\*$/u.exec(textBefore)?.[0].length ?? 0;
-    return slashes % 2 === 0;
-  }
+  if (char === "\\") return runAtEnd(textBefore, char) % 2 === 0;
   if ([...before].some((other) => other !== char)) return true;
-  let run = before.length;
-  for (let index = textBefore.length - 1; index >= 0 && textBefore[index] === char; index -= 1) run += 1;
-  return sameMark(run, before);
+  return sameMark(before.length + runAtEnd(textBefore, char), before);
 }
 
 export interface Wrapping {

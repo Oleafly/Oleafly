@@ -91,6 +91,12 @@ describe("findWrapping", () => {
     expect(findWrapping("word", "\\\\\\hl{", "}", hl)?.outside).toBe(true);
   });
 
+  it("reads a long run of backslashes once", () => {
+    const run = "\\".repeat(200_000);
+    expect(findWrapping("word", `${run}x\\hl{`, "}", hl)?.outside).toBe(true);
+    expect(findWrapping("word", `${run}\\hl{`, "}", hl)?.outside).toBe(true);
+  });
+
   it("tells bold from italics by the length of the run", () => {
     expect(findWrapping("word", "**", "**", italic)).toBeNull();
     expect(findWrapping("**word**", "", "", italic)).toBeNull();
