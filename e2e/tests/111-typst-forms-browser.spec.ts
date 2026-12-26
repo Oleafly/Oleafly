@@ -96,6 +96,27 @@ test.describe("Typst function forms in Visual mode", () => {
     await expect.poll(() => source(page)).toContain("revision: 5,");
   });
 
+  test("captions, moves and removes the images of a list, and writes alt text", async ({ page }) => {
+    await open(page, "?doc=fields");
+    const inspection = card(page, "Inspection").first();
+    const caption = inspection.getByLabel("Caption for fence.jpg", { exact: true });
+    await caption.fill("Side *fence*");
+    await caption.press("ControlOrMeta+Enter");
+    await expect.poll(() => source(page)).toContain('(image: image("/photos/fence.jpg", width: 60%), caption: [Side *fence*]),');
+    await inspection.getByRole("button", { name: "gate.jpg. Drag it" }).press("ArrowRight");
+    await expect
+      .poll(() => source(page))
+      .toMatch(/caption: \[Side \*fence\*\]\),\s+\(image: image\("\/photos\/gate\.jpg"\), caption: \[Entry gate, from the street\]\),/);
+    await inspection.getByRole("button", { name: "Remove gate.jpg" }).click();
+    await expect.poll(() => source(page)).not.toContain("Entry gate");
+
+    const alt = inspection.getByLabel("Alt text for driveway.jpg", { exact: true });
+    await expect(alt).toHaveValue("The driveway from the street");
+    await alt.fill("The driveway, looking north");
+    await alt.press("Enter");
+    await expect.poll(() => source(page)).toContain('cover: image("/photos/driveway.jpg", alt: "The driveway, looking north"),');
+  });
+
   test("stacks labels above their controls in a narrow pane", async ({ page }) => {
     await page.setViewportSize({ width: 560, height: 900 });
     await open(page);

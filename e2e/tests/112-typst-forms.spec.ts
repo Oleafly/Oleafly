@@ -17,6 +17,7 @@ test.describe.configure({ timeout: 300_000 });
 const RUN = Date.now().toString(36);
 const FIXTURE = new URL("../../test/fixtures/typst-forms/", import.meta.url);
 const fixture = (path: string) => readFileSync(new URL(path, FIXTURE), "utf8");
+const PHOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30" fill="teal"/></svg>';
 const VENDORED = "typst-packages/local/acme-report/0.1.0";
 
 async function openVisual(page: Page) {
@@ -93,6 +94,57 @@ test("forms declared by a vendored template show as cards and chips and edit the
   await compileAndWait(tauriPage);
   await expectCompiledPdfContains(tauriPage, "Annual operations report");
   await expectCompiledPdfContains(tauriPage, "Approved");
+});
+
+test("image fields take project images through the picker, with captions", async ({ tauriPage }) => {
+  await createProjectFromTemplate(tauriPage, "blank-typst", `E2E Typst form images ${RUN}`);
+  await writeFixtureProject(tauriPage);
+  for (const name of ["gate", "roof"]) await writeProjectText(tauriPage, `photos/${name}.svg`, PHOTO);
+  await tauriPage.evaluate(`import("/src/store/files.ts").then(({ useFilesStore }) => useFilesStore.getState().refreshTree())`);
+  await replaceEditorSource(tauriPage, '#import "@local/acme-report:0.1.0": site-visit\n\n#site-visit(area: "Driveway", risk: 2)\n');
+  await openVisual(tauriPage);
+
+  await tauriPage.click('button[aria-label="Main photo: Choose image"]');
+  const dialog = tauriPage.locator('[data-testid="form-image-dialog"]');
+  await expect(dialog).toBeVisible({ timeout: 10_000 });
+  await tauriPage.click('[data-testid="form-image-dialog"] button[data-path="photos/roof.svg"]');
+  await tauriPage.click('[data-testid="form-image-dialog-use"]');
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => editorSource(tauriPage), { timeout: 10_000 }).toContain('cover: image("/photos/roof.svg")');
+
+  await tauriPage.click('button[aria-label="Photos: Add images"]');
+  await expect(dialog).toBeVisible({ timeout: 10_000 });
+  for (const name of ["gate", "roof"]) {
+    await tauriPage.click(`[data-testid="form-image-dialog"] button[data-path="photos/${name}.svg"]`);
+  }
+  await tauriPage.click('[data-testid="form-image-dialog-use"]');
+  await expect
+    .poll(() => editorSource(tauriPage), { timeout: 10_000 })
+    .toContain(
+      'photos: ((image: image("/photos/gate.svg"), caption: none), (image: image("/photos/roof.svg"), caption: none))',
+    );
+  await expect(tauriPage.locator(".ofl-visual-form-tiles img")).toHaveCount(2, { timeout: 10_000 });
+
+  await tauriPage.evaluate(`(() => {
+    const caption = document.querySelector('textarea[aria-label="Caption for gate.svg"]');
+    caption.focus();
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(caption, "Entry gate");
+    caption.dispatchEvent(new Event("input", { bubbles: true }));
+    caption.blur();
+  })()`);
+  await expect.poll(() => editorSource(tauriPage), { timeout: 10_000 }).toContain('(image: image("/photos/gate.svg"), caption: [Entry gate])');
+  await tauriPage.evaluate(`(() => {
+    const alt = document.querySelector('input[aria-label="Alt text for roof.svg"]');
+    alt.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(alt, "The roof from the north");
+    alt.dispatchEvent(new Event("input", { bubbles: true }));
+    alt.blur();
+  })()`);
+  await expect
+    .poll(() => editorSource(tauriPage), { timeout: 10_000 })
+    .toContain('cover: image("/photos/roof.svg", alt: "The roof from the north")');
+  await compileAndWait(tauriPage);
+  await expectCompiledPdfContains(tauriPage, "Entry gate");
 });
 
 test("editing oleafly-forms.toml updates the cards and marks a broken definition", async ({ tauriPage }) => {

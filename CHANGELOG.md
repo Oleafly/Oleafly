@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sync PDF on compiles can be the default for every new project. Turn on Sync PDF on compiles by default in Settings > Appearance > PDF Preview, and each project you create, import or start from a template keeps an up-to-date PDF in its folder. A project can still choose for itself in the preview's Export menu. Turn on for all does the same for the projects you already have, without changing the order of your Library.
 - Scrollbars can stay in view all the time. Turn on Always show scrollbars in Settings > Appearance > App, and every area that can scroll keeps its scrollbar visible, in every window. It's off by default. (#681)
 - A form field can be a slider with `kind = "scale"`, for a value on a scale. It needs `min` and `max`, takes `step` and `default`, and writes the value once, when you let go.
+- A form field can hold images with `kind = "image"`: a preview with Replace and a remove button, or with `multiple = true` thumbnails you add from the project, drag into order and remove, limited by `min-items` and `max-items`. Each image has an Alt text box, written as `alt:` in its `image()` call. With `caption = true`, each image also has a caption, and the value is a dictionary, `(image: image("/photos/gate.jpg"), caption: [Entry gate])`. Picked images are written from the project root.
 
 ### Changed
 

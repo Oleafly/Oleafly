@@ -66,6 +66,7 @@ import { getEditorView } from "./cm/controller";
 import { createSnippetPort } from "@/features/snippets/port";
 import type { SnippetPort } from "@oleafly/editor";
 import { resolveVisualAsset } from "./wysiwyg/asset-url";
+import { useFormImagePickerStore } from "@/store/form-image-picker";
 import { openVisualFigureEditor } from "./visual-figure-edit";
 import { referenceKindIn } from "./visual-reference-kind";
 import { completionSyntaxForPath, formattingForPath, formattingProfileForPath } from "@/lib/document-engine";
@@ -233,6 +234,10 @@ const VISUAL_PORTS: VisualPorts = {
     resolveVisualAsset(path).then((asset) =>
       asset ? { url: asset.url, kind: imageKind(asset.path) } : null,
     ),
+  pickImages: async (options) => {
+    const paths = await useFormImagePickerStore.getState().pick(options);
+    return paths.map((path) => `/${path.replace(/^\/+/u, "")}`);
+  },
   openFigureEditor: (range) => {
     void openVisualFigureEditor(range);
   },

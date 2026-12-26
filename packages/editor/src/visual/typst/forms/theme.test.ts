@@ -24,7 +24,7 @@ describe("the forms theme", () => {
   });
 
   it("turns the browser's focus outline off on every control that can take focus", () => {
-    for (const selector of [".ofl-visual-form-input", ".ofl-visual-form-switch", ".ofl-visual-form-scale", ".ofl-visual-form-action", ".ofl-visual-form-chip-button"]) {
+    for (const selector of [".ofl-visual-form-input", ".ofl-visual-form-switch", ".ofl-visual-form-scale", ".ofl-visual-form-tile-button", ".ofl-visual-form-image-remove", ".ofl-visual-form-action", ".ofl-visual-form-chip-button"]) {
       expect((typstFormsThemeSpec as unknown as Record<string, Record<string, string>>)[selector]?.outline, selector).toBe("none");
     }
   });

@@ -741,6 +741,80 @@ fn a_scale_needs_both_ends() {
 }
 
 #[test]
+fn an_image_field_takes_whole_item_limits_only_with_multiple() {
+    let form = |fields: &str| {
+        format!(
+            "[tool.oleafly]\nschema = 1\n\n[[tool.oleafly.forms]]\nfunction = \"visit\"\nfields = [{fields}]\n"
+        )
+    };
+    let (forms, diagnostics) = parse_package_forms(
+        &form(
+            r#"{ arg = "cover", kind = "image", label = "Cover" }, { arg = "photos", kind = "image", label = "Photos", multiple = true, caption = true, min-items = 1, max-items = 6 }"#,
+        ),
+        SPEC,
+    );
+    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+    let fields = serde_json::to_value(&forms[0].fields).unwrap();
+    assert_eq!(
+        fields[0]["kind"],
+        json!({ "type": "image", "multiple": false, "caption": false, "minItems": null, "maxItems": null })
+    );
+    assert_eq!(
+        fields[1]["kind"],
+        json!({ "type": "image", "multiple": true, "caption": true, "minItems": 1, "maxItems": 6 })
+    );
+
+    for (limits, message) in [
+        (
+            "min-items = 1.5",
+            DiagnosticMessage::NotWholeNumber {
+                key: "min-items".into(),
+            },
+        ),
+        (
+            "max-items = -1",
+            DiagnosticMessage::NotWholeNumber {
+                key: "max-items".into(),
+            },
+        ),
+        (
+            "min-items = 3, max-items = 2",
+            DiagnosticMessage::MaxItemsBelowMinItems {
+                min: "3".into(),
+                max: "2".into(),
+            },
+        ),
+    ] {
+        let (forms, diagnostics) = parse_package_forms(
+            &form(&format!(
+                r#"{{ arg = "photos", kind = "image", label = "Photos", multiple = true, {limits} }}"#
+            )),
+            SPEC,
+        );
+        assert!(forms.is_empty(), "{limits}");
+        assert_eq!(diagnostics.len(), 1, "{limits}");
+        assert_eq!(diagnostics[0].code, DiagnosticCode::InvalidValue);
+        assert_eq!(diagnostics[0].message, message);
+    }
+
+    let (forms, diagnostics) = parse_package_forms(
+        &form(r#"{ arg = "cover", kind = "image", label = "Cover", max-items = 2 }"#),
+        SPEC,
+    );
+    assert_eq!(forms.len(), 1);
+    assert_eq!(diagnostics.len(), 1);
+    assert_eq!(diagnostics[0].severity, Severity::Warning);
+    assert_eq!(
+        diagnostics[0].message,
+        DiagnosticMessage::ItemsNeedMultiple {
+            key: "max-items".into()
+        }
+    );
+    let fields = serde_json::to_value(&forms[0].fields).unwrap();
+    assert_eq!(fields[0]["kind"]["maxItems"], Json::Null);
+}
+
+#[test]
 fn sources_that_cannot_be_read_get_one_diagnostic_each() {
     let catalog = assemble_catalog(vec![
         SourceRead {
@@ -1034,6 +1108,12 @@ fn every_message() -> Vec<DiagnosticMessage> {
         },
         DiagnosticMessage::MaxEqualsMin { value: text() },
         DiagnosticMessage::StepNotPositive,
+        DiagnosticMessage::NotWholeNumber { key: text() },
+        DiagnosticMessage::MaxItemsBelowMinItems {
+            min: text(),
+            max: text(),
+        },
+        DiagnosticMessage::ItemsNeedMultiple { key: text() },
         DiagnosticMessage::OptionsNotList { found },
         DiagnosticMessage::NoOptions,
         DiagnosticMessage::OptionNotStringOrTable { found },
