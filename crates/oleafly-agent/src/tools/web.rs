@@ -67,6 +67,10 @@ pub enum WebError {
         provider: &'static str,
         status: Option<u16>,
     },
+    SearchFailed {
+        provider: &'static str,
+        reason: String,
+    },
 }
 
 impl std::fmt::Display for WebError {
@@ -104,6 +108,9 @@ impl std::fmt::Display for WebError {
                 provider,
                 status: None,
             } => write!(f, "Could not reach {provider}."),
+            WebError::SearchFailed { provider, reason } => {
+                write!(f, "{provider} could not run the search: {reason}")
+            }
         }
     }
 }
@@ -150,11 +157,12 @@ pub enum SearchKey {
     Perplexity(String),
     Parallel(String),
     Firecrawl(String),
+    SearchApi(String),
 }
 
 type SearchConnector = (&'static str, fn(String) -> SearchKey);
 
-const SEARCH_CONNECTORS: [SearchConnector; 8] = [
+const SEARCH_CONNECTORS: [SearchConnector; 9] = [
     ("brave-search", SearchKey::Brave),
     ("tavily", SearchKey::Tavily),
     ("serper", SearchKey::Serper),
@@ -163,6 +171,7 @@ const SEARCH_CONNECTORS: [SearchConnector; 8] = [
     ("perplexity-search", SearchKey::Perplexity),
     ("parallel", SearchKey::Parallel),
     ("firecrawl", SearchKey::Firecrawl),
+    ("searchapi", SearchKey::SearchApi),
 ];
 
 impl SearchKey {

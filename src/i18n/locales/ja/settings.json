@@ -3476,7 +3476,7 @@
     "keyRemoved": "{{name}} API キーを削除しました",
     "keySaveFailed": "{{name}} API キーを保存できませんでした。",
     "keySaved": "{{name}} API キーを保存しました",
-    "providerDescription": "自動では、保存済みのキーを Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel、Firecrawl の順に探し、最初に見つかったものを使います。",
+    "providerDescription": "自動では、保存済みのキーを Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel、Firecrawl、SearchApi の順に探し、最初に見つかったものを使います。",
     "providerLabel": "ウェブ検索のプロバイダー",
     "providerSaveFailed": "ウェブ検索のプロバイダーを変更できませんでした。",
     "title": "ウェブ検索"

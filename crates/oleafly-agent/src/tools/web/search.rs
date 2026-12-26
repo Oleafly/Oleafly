@@ -11,6 +11,10 @@ const EXA_URL: &str = "https://api.exa.ai/search";
 const PERPLEXITY_URL: &str = "https://api.perplexity.ai/search";
 const PARALLEL_URL: &str = "https://api.parallel.ai/v1/search";
 const FIRECRAWL_URL: &str = "https://api.firecrawl.dev/v2/search";
+const SEARCHAPI_URL: &str = "https://www.searchapi.io/api/v1/search";
+/// SearchApi answers HTTP 200 with this `error` when Google had nothing for
+/// the query. Any other `error` on a 200 means the search did not run.
+const SEARCHAPI_NO_RESULTS: &str = "Google didn't return any results.";
 const SNIPPET_CHARS: usize = 500;
 
 fn text(value: &Value, key: &str) -> String {
@@ -147,6 +151,59 @@ pub(crate) fn parse_firecrawl(body: &Value) -> Vec<SearchHit> {
     })
 }
 
+/// Google results from SearchApi: `organic_results[].{title, link, snippet,
+/// date}`. Some links, often among the first, are `google.com/goto?url=…`
+/// redirects rather than the page's address; those rows name the site at the
+/// end of the snippet, from SearchApi's `domain` field or, when a row has
+/// none, its `source` label. A row without a title keeps its link as the
+/// title. Everything else in the reply (favicons and
+/// thumbnails as inline images, side blocks) is not read.
+pub(crate) fn parse_searchapi(body: &Value) -> Vec<SearchHit> {
+    hits(body.get("organic_results"), |result| {
+        let url = text(result, "link");
+        let title = match text(result, "title") {
+            title if title.is_empty() => url.clone(),
+            title => title,
+        };
+        let mut snippet = clipped(text(result, "snippet"));
+        if is_google_redirect(&url) {
+            if let Some(site) = optional(result, "domain").or_else(|| optional(result, "source")) {
+                if !snippet.is_empty() {
+                    snippet.push(' ');
+                }
+                snippet.push_str(&format!("(site: {site})"));
+            }
+        }
+        SearchHit {
+            title,
+            url,
+            snippet,
+            published: optional(result, "date"),
+        }
+    })
+}
+
+fn is_google_redirect(url: &str) -> bool {
+    reqwest::Url::parse(url).is_ok_and(|url| {
+        url.host_str()
+            .is_some_and(|host| host == "google.com" || host.ends_with(".google.com"))
+            && url.path() == "/goto"
+    })
+}
+
+/// A SearchApi reply that is HTTP 200 but did not search: anything in `error`
+/// other than Google's own "no results" sentence.
+pub(crate) fn searchapi_failure(body: &Value) -> Option<WebError> {
+    let reason = body.get("error").and_then(Value::as_str)?.trim();
+    if reason.is_empty() || reason == SEARCHAPI_NO_RESULTS {
+        return None;
+    }
+    Some(WebError::SearchFailed {
+        provider: "SearchApi",
+        reason: reason.to_string(),
+    })
+}
+
 pub(crate) fn search_error(provider: &'static str, status: u16, _body: &str) -> WebError {
     WebError::Search {
         provider,
@@ -164,6 +221,7 @@ pub(crate) fn provider_name(key: &SearchKey) -> &'static str {
         SearchKey::Perplexity(_) => "Perplexity",
         SearchKey::Parallel(_) => "Parallel",
         SearchKey::Firecrawl(_) => "Firecrawl",
+        SearchKey::SearchApi(_) => "SearchApi",
     }
 }
 
@@ -249,6 +307,20 @@ fn request(
                 "highlights": { "maxCharacters": SNIPPET_CHARS },
                 "origin": "oleafly",
             })),
+        SearchKey::SearchApi(token) => {
+            // Google no longer takes a result count: a page is up to ten
+            // results, so `search` trims to `count` instead of sending `num`.
+            let mut url =
+                reqwest::Url::parse(SEARCHAPI_URL).map_err(|_| unreachable(provider_name(key)))?;
+            url.query_pairs_mut()
+                .append_pair("engine", "google")
+                .append_pair("q", query);
+            client
+                .api
+                .get(url)
+                .header("Accept", "application/json")
+                .header("Authorization", sensitive(&format!("Bearer {token}"))?)
+        }
     })
 }
 
@@ -285,6 +357,14 @@ pub(crate) async fn search(
         SearchKey::Perplexity(_) => parse_perplexity(&value),
         SearchKey::Parallel(_) => parse_parallel(&value),
         SearchKey::Firecrawl(_) => parse_firecrawl(&value),
+        SearchKey::SearchApi(_) => {
+            if let Some(failure) = searchapi_failure(&value) {
+                return Err(failure);
+            }
+            let mut hits = parse_searchapi(&value);
+            hits.truncate(count.clamp(1, MAX_SEARCH_RESULTS));
+            hits
+        }
     })
 }
 
@@ -415,6 +495,11 @@ mod tests {
                 FIRECRAWL_URL,
                 "Authorization",
             ),
+            (
+                SearchKey::SearchApi("k".into()),
+                SEARCHAPI_URL,
+                "Authorization",
+            ),
         ] {
             let request = request(&client, "q", &key, 3).unwrap().build().unwrap();
             assert!(request.url().as_str().starts_with(url), "{}", request.url());
@@ -520,5 +605,114 @@ mod tests {
             search_error("Firecrawl", 401, r#"{"error":"Unauthorized: fc-secret"}"#).to_string(),
             "Firecrawl rejected the web search key."
         );
+        assert_eq!(
+            search_error("SearchApi", 401, r#"{"error":"Invalid API key."}"#).to_string(),
+            "SearchApi rejected the web search key."
+        );
+        assert_eq!(
+            search_error("SearchApi", 429, "").to_string(),
+            "SearchApi is rate-limiting searches. Try again later."
+        );
+    }
+
+    #[test]
+    fn searchapi_reads_only_the_text_of_each_google_result() {
+        // A Google reply as SearchApi returns it, with a base64 favicon and
+        // thumbnail on the rows and image side blocks around them.
+        let body: Value = serde_json::from_str(include_str!(
+            "../../../tests/fixtures/searchapi-google.json"
+        ))
+        .unwrap();
+        assert!(body.to_string().matches("data:image/").count() >= 6);
+        let hits = parse_searchapi(&body);
+        assert_eq!(hits.len(), 4);
+        assert_eq!(hits[0].title, "Claude Shannon - Wikipedia");
+        assert_eq!(hits[0].url, "https://en.wikipedia.org/wiki/Claude_Shannon");
+        assert_eq!(
+            hits[0].snippet,
+            "Claude Elwood Shannon was an American mathematician."
+        );
+        assert_eq!(hits[0].published.as_deref(), Some("Apr 30, 2026"));
+        assert!(hits[1].url.starts_with("https://www.google.com/goto?url="));
+        assert_eq!(
+            hits[1].snippet,
+            "The 1948 paper. (site: ieeexplore.ieee.org)"
+        );
+        assert_eq!(hits[1].published, None);
+        assert_eq!(hits[2].title, "https://untitled.org/paper.pdf");
+        assert_eq!(hits[2].snippet, "A row with no title keeps its link.");
+        assert_eq!(
+            hits[3].snippet,
+            "A redirect row with no domain names its source. (site: Medium · Trek)"
+        );
+        // What the model reads is the serialized hits: no inline image and no
+        // other field of the reply gets there.
+        let read = serde_json::to_string(&hits).unwrap();
+        assert!(!read.contains("data:image"), "{read}");
+        assert!(!read.contains("favicon") && !read.contains("thumbnail"));
+        assert!(!read.contains("snippet_highlighted_words") && !read.contains("Who was"));
+        assert!(searchapi_failure(&body).is_none());
+
+        let long = "x".repeat(SNIPPET_CHARS + 50);
+        let clipped = parse_searchapi(
+            &json!({"organic_results":[{"title":"L","link":"https://l.org","snippet": long}]}),
+        );
+        assert_eq!(clipped[0].snippet.chars().count(), SNIPPET_CHARS + 1);
+        assert!(clipped[0].snippet.ends_with('…'));
+    }
+
+    #[test]
+    fn searchapi_tells_no_results_from_a_search_that_did_not_run() {
+        // Google had nothing: HTTP 200 with its own sentence, or a Success
+        // reply with no list at all. Both are an empty result, not an error.
+        let nothing =
+            json!({"search_metadata": {"status": "Success"}, "error": SEARCHAPI_NO_RESULTS});
+        assert!(searchapi_failure(&nothing).is_none());
+        assert!(parse_searchapi(&nothing).is_empty());
+        let bare = json!({"search_metadata": {"status": "Success"}});
+        assert!(searchapi_failure(&bare).is_none());
+        assert!(parse_searchapi(&bare).is_empty());
+        // Any other `error` on a 200 is a failure that reaches the model as one.
+        let failed = json!({"error": "Unsupported value `xx` in gl parameter."});
+        assert_eq!(
+            searchapi_failure(&failed).unwrap().to_string(),
+            "SearchApi could not run the search: Unsupported value `xx` in gl parameter."
+        );
+        assert!(parse_searchapi(&json!({"organic_results": "not a list"})).is_empty());
+    }
+
+    #[test]
+    fn searchapi_asks_google_for_the_query_only_and_trims_on_its_side() {
+        let client = WebClient::for_tests();
+        let request = request(
+            &client,
+            "claude shannon & entropy",
+            &SearchKey::SearchApi("sa-key".into()),
+            3,
+        )
+        .unwrap()
+        .build()
+        .unwrap();
+        assert_eq!(request.method(), reqwest::Method::GET);
+        assert_eq!(request.headers()["Authorization"], "Bearer sa-key");
+        assert!(request.headers()["Authorization"].is_sensitive());
+        let pairs: Vec<(String, String)> = request
+            .url()
+            .query_pairs()
+            .map(|(k, v)| (k.into_owned(), v.into_owned()))
+            .collect();
+        assert_eq!(
+            pairs,
+            vec![
+                ("engine".to_string(), "google".to_string()),
+                ("q".to_string(), "claude shannon & entropy".to_string()),
+            ]
+        );
+        assert!(request.body().is_none());
+        let eleven: Vec<Value> = (0..11)
+            .map(|i| json!({"title": format!("r{i}"), "link": format!("https://r.org/{i}"), "snippet": "s"}))
+            .collect();
+        let page = parse_searchapi(&json!({"organic_results": eleven}));
+        assert_eq!(page.len(), MAX_SEARCH_RESULTS);
     }
 }

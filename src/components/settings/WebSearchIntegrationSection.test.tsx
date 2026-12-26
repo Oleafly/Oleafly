@@ -47,6 +47,7 @@ function renderSection() {
     "perplexity-search",
     "parallel",
     "firecrawl",
+    "searchapi",
   ]) {
     fireEvent.click(screen.getByTestId(`${connector}-web-search-toggle`));
   }
@@ -99,6 +100,7 @@ describe("WebSearchIntegrationSection", () => {
     ["Perplexity", "perplexity-search"],
     ["Parallel", "parallel"],
     ["Firecrawl", "firecrawl"],
+    ["SearchApi", "searchapi"],
   ])("saves the %s key under %s", async (name, connector) => {
     const user = renderSection();
 
@@ -138,24 +140,25 @@ describe("WebSearchIntegrationSection", () => {
         named(webSearch.docsLink, "Firecrawl"),
         "https://docs.firecrawl.dev/features/search?utm_source=oleafly&utm_medium=integration",
       ],
+      [named(webSearch.docsLink, "SearchApi"), "https://www.searchapi.io/docs/google"],
     ]);
   });
 
   it("offers only the providers that have a saved key", async () => {
-    savedKeys("tavily", "serper", "keenable", "exa", "parallel", "firecrawl");
+    savedKeys("tavily", "serper", "keenable", "exa", "parallel", "firecrawl", "searchapi");
     const user = renderSection();
 
     const picker = await screen.findByLabelText(webSearch.providerLabel);
     expect(picker).toHaveTextContent(webSearch.automatic);
-    await waitFor(() => expect(mocks.connectorKeySaved).toHaveBeenCalledWith("firecrawl"));
+    await waitFor(() => expect(mocks.connectorKeySaved).toHaveBeenCalledWith("searchapi"));
     await user.click(picker);
-    const names = [webSearch.automatic, "Tavily", "Serper", "Keenable", "Exa", "Parallel", "Firecrawl"];
+    const names = [webSearch.automatic, "Tavily", "Serper", "Keenable", "Exa", "Parallel", "Firecrawl", "SearchApi"];
     await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(names.length));
     for (const [index, option] of screen.getAllByRole("option").entries()) expect(option).toHaveAccessibleName(names[index]);
 
-    await user.click(screen.getByRole("option", { name: "Firecrawl" }));
-    expect(mocks.setWebSearchProvider).toHaveBeenCalledWith("firecrawl");
-    expect(picker).toHaveTextContent("Firecrawl");
+    await user.click(screen.getByRole("option", { name: "SearchApi" }));
+    expect(mocks.setWebSearchProvider).toHaveBeenCalledWith("searchapi");
+    expect(picker).toHaveTextContent("SearchApi");
 
     await user.click(picker);
     await user.click(await screen.findByRole("option", { name: webSearch.automatic }));

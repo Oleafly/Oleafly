@@ -3546,7 +3546,7 @@
     "keyRemoved": "Clé {{name}} API retirée",
     "keySaveFailed": "Impossible d'enregistrer la clé {{name}} API.",
     "keySaved": "Clé {{name}} API enregistrée",
-    "providerDescription": "Automatique utilise la première clé enregistrée dans cet ordre : Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
+    "providerDescription": "Automatique utilise la première clé enregistrée dans cet ordre : Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi.",
     "providerLabel": "Fournisseur de recherche web",
     "providerSaveFailed": "Impossible de changer le fournisseur de recherche web.",
     "title": "Recherche web"

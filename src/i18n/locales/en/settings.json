@@ -3511,7 +3511,7 @@
     "keyRemoved": "{{name}} API key removed",
     "keySaveFailed": "Could not save the {{name}} API key.",
     "keySaved": "{{name}} API key saved",
-    "providerDescription": "Automatic uses the first saved key in this order: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
+    "providerDescription": "Automatic uses the first saved key in this order: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi.",
     "providerLabel": "Web search provider",
     "providerSaveFailed": "Could not change the web search provider.",
     "title": "Web search"

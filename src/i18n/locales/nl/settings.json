@@ -3511,7 +3511,7 @@
     "keyRemoved": "{{name}} API-sleutel verwijderd",
     "keySaveFailed": "Kon de {{name}} API-sleutel niet opslaan.",
     "keySaved": "{{name}} API-sleutel opgeslagen",
-    "providerDescription": "Automatisch gebruikt de eerste opgeslagen sleutel in deze volgorde: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
+    "providerDescription": "Automatisch gebruikt de eerste opgeslagen sleutel in deze volgorde: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi.",
     "providerLabel": "Provider voor zoeken op het web",
     "providerSaveFailed": "Kon de provider voor zoeken op het web niet wijzigen.",
     "title": "Zoeken op het web"

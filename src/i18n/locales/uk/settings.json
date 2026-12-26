@@ -3581,7 +3581,7 @@
     "keyRemoved": "Ключ {{name}} API видалено",
     "keySaveFailed": "Не вдалося зберегти ключ {{name}} API.",
     "keySaved": "Ключ {{name}} API збережено",
-    "providerDescription": "В автоматичному режимі використовується перший збережений ключ у такому порядку: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
+    "providerDescription": "В автоматичному режимі використовується перший збережений ключ у такому порядку: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi.",
     "providerLabel": "Постачальник вебпошуку",
     "providerSaveFailed": "Не вдалося змінити постачальника вебпошуку.",
     "title": "Вебпошук"
