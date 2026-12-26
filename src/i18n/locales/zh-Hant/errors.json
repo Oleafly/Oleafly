@@ -214,7 +214,8 @@
     "timed_out": "編譯執行超過 {{minutes}} 分鐘，因此 Oleafly 已將它停止。第一次編譯在下載套件時可能花更久。請重新編譯，或將草稿的「編譯模式」設為「快速」。",
     "timed_out_downloading": "Oleafly 在 {{minutes}} 分鐘後停止編譯時，TeX 套件仍在下載。請重新編譯，下載會從中斷的地方繼續。",
     "tool_blocked": "{{tool}} 無法啟動。如果是防毒軟體封鎖了它，請允許它後再試一次，或重新安裝。",
-    "tool_missing": "Oleafly 的 {{tool}} 不見了。請重新安裝 Oleafly。如果再次發生，請檢查你的防毒軟體是否把它隔離了。"
+    "tool_missing": "Oleafly 的 {{tool}} 不見了。請重新安裝 Oleafly。如果再次發生，請檢查你的防毒軟體是否把它隔離了。",
+    "main_missing": "主要文件 {{file}} 已不在專案中。要編譯其他檔案，請在「編譯」選單中選擇「變更主要文件」。"
   },
   "export": {
     "bibliography_unreadable": "Oleafly 無法讀取參考文獻 {{name}}。請檢查其中是否有損壞的條目，然後重新匯出。",

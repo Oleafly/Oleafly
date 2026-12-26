@@ -217,7 +217,8 @@
     "timed_out": "Kompilacja trwała dłużej niż {{minutes}} min, więc Oleafly ją zatrzymał. Pierwsza kompilacja może trwać dłużej, gdy pobierane są pakiety. Skompiluj ponownie albo ustaw Tryb kompilacji na Szybki dla szkiców.",
     "timed_out_downloading": "Pakiety TeX wciąż się pobierały, gdy Oleafly zatrzymał kompilację po {{minutes}} min. Skompiluj ponownie, a pobieranie wznowi się od miejsca, w którym się zatrzymało.",
     "tool_blocked": "{{tool}} nie mógł się uruchomić. Jeśli zablokował go antywirus, zezwól na niego i spróbuj ponownie albo zainstaluj go ponownie.",
-    "tool_missing": "Brakuje narzędzia {{tool}} dołączonego do Oleafly. Zainstaluj Oleafly ponownie. Jeśli to się powtórzy, sprawdź, czy antywirus go nie objął kwarantanną."
+    "tool_missing": "Brakuje narzędzia {{tool}} dołączonego do Oleafly. Zainstaluj Oleafly ponownie. Jeśli to się powtórzy, sprawdź, czy antywirus go nie objął kwarantanną.",
+    "main_missing": "Dokumentu głównego {{file}} nie ma już w projekcie. Aby skompilować inny plik, wybierz Zmień dokument główny w menu Kompilacja."
   },
   "export": {
     "bibliography_unreadable": "Oleafly nie mógł odczytać bibliografii {{name}}. Sprawdź, czy nie ma w niej uszkodzonego wpisu, a potem wyeksportuj ponownie.",

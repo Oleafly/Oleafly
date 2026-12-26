@@ -2321,12 +2321,15 @@ function maybeOfferCompilerSwitch(ctx: CompileApplyContext, errors: readonly Com
   }
 }
 
-function codeNeededErrors(
+const MAIN_DOCUMENT_MISSING = "compile.main_missing";
+const CODES_SHOWN_AS_CARDS: ReadonlySet<string> = new Set([NOTEBOOK_CODE_NEEDED, MAIN_DOCUMENT_MISSING]);
+
+function cardErrors(
   code: string | undefined,
   message: string,
   params: Record<string, string> = {},
 ): CompileError[] | null {
-  if (code !== NOTEBOOK_CODE_NEEDED) return null;
+  if (code === undefined || !CODES_SHOWN_AS_CARDS.has(code)) return null;
   return explainCodedCompileErrors([{ kind: "error", code, message, params, line: null, file: null, explanation: null }]);
 }
 
@@ -2355,7 +2358,7 @@ function handleCompileException(ctx: CompileApplyContext, e: unknown): void {
     return;
   }
   const message = appError ? describeError(e) : String(e);
-  const codeNeeded = codeNeededErrors(appError?.code, message, appError?.params);
+  const codeNeeded = cardErrors(appError?.code, message, appError?.params);
   const failedWithReason = i18n.t(($) => $.core.compile.failedWithReason, { message });
   ctx.set((state) => {
     if (

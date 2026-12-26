@@ -215,7 +215,8 @@
     "timed_out": "Kompileringen varede længere end {{minutes}} minutter, så Oleafly stoppede den. En første kompilering kan tage længere tid, mens pakker downloades. Kompiler igen, eller sæt Kompileringstilstand til Hurtig for udkast.",
     "timed_out_downloading": "TeX-pakker var stadig ved at blive downloadet, da Oleafly stoppede kompileringen efter {{minutes}} minutter. Kompiler igen, så fortsætter downloaden, hvor den slap.",
     "tool_blocked": "{{tool}} kunne ikke starte. Hvis dit antivirusprogram blokerede det, så tillad det og prøv igen, eller geninstaller det.",
-    "tool_missing": "Oleaflys {{tool}} mangler. Geninstaller Oleafly. Hvis det sker igen, så tjek, om dit antivirusprogram har sat den i karantæne."
+    "tool_missing": "Oleaflys {{tool}} mangler. Geninstaller Oleafly. Hvis det sker igen, så tjek, om dit antivirusprogram har sat den i karantæne.",
+    "main_missing": "Hoveddokumentet {{file}} er ikke længere i projektet. Vælg Skift hoveddokument i menuen Kompilering for at kompilere en anden fil."
   },
   "export": {
     "bibliography_unreadable": "Oleafly kunne ikke læse litteraturlistefilen {{name}}. Tjek, om den har en defekt post, og eksporter så igen.",

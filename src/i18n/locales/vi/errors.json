@@ -214,7 +214,8 @@
     "timed_out": "Lần biên dịch chạy lâu hơn {{minutes}} phút, nên Oleafly đã dừng nó. Lần biên dịch đầu tiên có thể lâu hơn khi các gói đang tải. Hãy biên dịch lại, hoặc đặt Chế độ biên dịch thành Nhanh cho bản nháp.",
     "timed_out_downloading": "Các gói TeX vẫn đang tải khi Oleafly dừng lần biên dịch sau {{minutes}} phút. Hãy biên dịch lại, và quá trình tải sẽ tiếp tục từ chỗ đã dừng.",
     "tool_blocked": "{{tool}} không thể khởi động. Nếu phần mềm diệt virus đã chặn nó, hãy cho phép nó rồi thử lại, hoặc cài lại.",
-    "tool_missing": "{{tool}} của Oleafly bị thiếu. Hãy cài lại Oleafly. Nếu vẫn xảy ra, hãy kiểm tra xem phần mềm diệt virus có cách ly nó không."
+    "tool_missing": "{{tool}} của Oleafly bị thiếu. Hãy cài lại Oleafly. Nếu vẫn xảy ra, hãy kiểm tra xem phần mềm diệt virus có cách ly nó không.",
+    "main_missing": "Tài liệu chính {{file}} không còn trong dự án. Chọn Đổi tài liệu chính trong menu Biên dịch để biên dịch một tệp khác."
   },
   "export": {
     "bibliography_unreadable": "Oleafly không thể đọc thư mục {{name}}. Hãy kiểm tra mục bị hỏng, rồi xuất lại.",

@@ -217,7 +217,8 @@
     "timed_out": "Kompilace trvala déle než {{minutes}} min, a proto ji Oleafly zastavil. První kompilace může trvat déle, protože se stahují balíčky. Spusťte kompilaci znovu, nebo pro koncepty nastavte Režim kompilace na Rychlý.",
     "timed_out_downloading": "Balíčky TeXu se ještě stahovaly, když Oleafly po {{minutes}} min kompilaci zastavil. Spusťte kompilaci znovu a stahování naváže tam, kde skončilo.",
     "tool_blocked": "{{tool}} se nepodařilo spustit. Pokud jej zablokoval antivirus, povolte jej a zkuste to znovu, nebo jej přeinstalujte.",
-    "tool_missing": "Nástroj {{tool}} aplikace Oleafly chybí. Přeinstalujte Oleafly. Pokud se to bude opakovat, zkontrolujte, zda jej antivirus nepřesunul do karantény."
+    "tool_missing": "Nástroj {{tool}} aplikace Oleafly chybí. Přeinstalujte Oleafly. Pokud se to bude opakovat, zkontrolujte, zda jej antivirus nepřesunul do karantény.",
+    "main_missing": "Hlavní dokument {{file}} už v projektu není. Pokud chcete zkompilovat jiný soubor, zvolte v nabídce Kompilace Změnit hlavní dokument."
   },
   "export": {
     "bibliography_unreadable": "Oleafly nedokázal přečíst soubor bibliografie {{name}}. Zkontrolujte, zda neobsahuje poškozený záznam, a pak exportujte znovu.",

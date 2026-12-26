@@ -336,6 +336,28 @@ describe("a compile that writes a web page", () => {
   });
 });
 
+describe("a compile whose main document is gone from the folder", () => {
+  it("names the file on an error card and in the banner", async () => {
+    mocks.compileProject.mockRejectedValue(appError("compile.main_missing", { file: "main.qmd" }));
+    await useCompileStore.getState().recompile();
+    const message = enErrors.compile.main_missing.replace("{{file}}", "main.qmd");
+    const state = useCompileStore.getState();
+    expect(state.status).toBe("error");
+    expect(state.errors).toEqual([
+      {
+        kind: "error",
+        code: "compile.main_missing",
+        message,
+        params: { file: "main.qmd" },
+        line: null,
+        file: null,
+        explanation: message,
+      },
+    ]);
+    expect(state.failureReason).toBe(message);
+  });
+});
+
 describe("a compile that needs code to run", () => {
   it("puts the refusal in the errors so the log and the banner show it", async () => {
     mocks.compileProject.mockRejectedValue(appError("notebook.code_needed", { engine: "Quarto" }));

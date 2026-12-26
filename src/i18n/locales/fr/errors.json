@@ -216,7 +216,8 @@
     "timed_out": "La compilation a duré plus de {{minutes}} minutes, Oleafly l'a donc arrêtée. Une première compilation peut être plus longue pendant le téléchargement des paquets. Compilez à nouveau, ou réglez le mode de compilation sur Rapide pour les brouillons.",
     "timed_out_downloading": "Des paquets TeX étaient encore en cours de téléchargement quand Oleafly a arrêté la compilation au bout de {{minutes}} minutes. Compilez à nouveau, et le téléchargement reprend là où il s'était arrêté.",
     "tool_blocked": "{{tool}} n'a pas pu démarrer. Si votre antivirus l'a bloqué, autorisez-le et réessayez, ou réinstallez-le.",
-    "tool_missing": "L'outil {{tool}} d'Oleafly est introuvable. Réinstallez Oleafly. Si cela se reproduit, vérifiez si votre antivirus l'a mis en quarantaine."
+    "tool_missing": "L'outil {{tool}} d'Oleafly est introuvable. Réinstallez Oleafly. Si cela se reproduit, vérifiez si votre antivirus l'a mis en quarantaine.",
+    "main_missing": "Le document principal, {{file}}, n'est plus dans le projet. Choisissez Changer de document principal dans le menu Compilation pour compiler un autre fichier."
   },
   "export": {
     "bibliography_unreadable": "Oleafly n'a pas pu lire la bibliographie {{name}}. Vérifiez qu'aucune entrée n'est endommagée, puis exportez à nouveau.",

@@ -216,7 +216,8 @@
     "timed_out": "Compilarea a durat mai mult de {{minutes}} minute, așa că Oleafly a oprit-o. O primă compilare poate dura mai mult cât se descarcă pachetele. Compilează din nou sau setează Modul de compilare pe Rapid pentru ciorne.",
     "timed_out_downloading": "Pachetele TeX încă se descărcau când Oleafly a oprit compilarea după {{minutes}} minute. Compilează din nou, iar descărcarea continuă de unde s-a oprit.",
     "tool_blocked": "{{tool}} nu a putut porni. Dacă antivirusul l-a blocat, permite-l și încearcă din nou sau reinstalează-l.",
-    "tool_missing": "{{tool}} al Oleafly lipsește. Reinstalează Oleafly. Dacă se repetă, verifică dacă antivirusul l-a pus în carantină."
+    "tool_missing": "{{tool}} al Oleafly lipsește. Reinstalează Oleafly. Dacă se repetă, verifică dacă antivirusul l-a pus în carantină.",
+    "main_missing": "Documentul principal, {{file}}, nu mai este în proiect. Alege Schimbă documentul principal din meniul Compilare ca să compilezi alt fișier."
   },
   "export": {
     "bibliography_unreadable": "Oleafly nu a putut citi bibliografia {{name}}. Verifică dacă are o intrare defectă, apoi exportă din nou.",

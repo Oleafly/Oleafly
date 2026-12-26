@@ -216,7 +216,8 @@
     "timed_out": "La compilazione è durata più di {{minutes}} minuti, quindi Oleafly l'ha interrotta. La prima compilazione può richiedere più tempo mentre i pacchetti vengono scaricati. Compila di nuovo, oppure imposta la Modalità di compilazione su Veloce per le bozze.",
     "timed_out_downloading": "I pacchetti TeX si stavano ancora scaricando quando Oleafly ha interrotto la compilazione dopo {{minutes}} minuti. Compila di nuovo e il download riprende da dove si era interrotto.",
     "tool_blocked": "{{tool}} non è riuscito ad avviarsi. Se il tuo antivirus lo ha bloccato, consentilo e riprova, oppure reinstallalo.",
-    "tool_missing": "{{tool}} di Oleafly non si trova. Reinstalla Oleafly. Se succede di nuovo, controlla se il tuo antivirus lo ha messo in quarantena."
+    "tool_missing": "{{tool}} di Oleafly non si trova. Reinstalla Oleafly. Se succede di nuovo, controlla se il tuo antivirus lo ha messo in quarantena.",
+    "main_missing": "Il documento principale, {{file}}, non è più nel progetto. Scegli Cambia documento principale nel menu Compilazione per compilare un altro file."
   },
   "export": {
     "bibliography_unreadable": "Oleafly non è riuscito a leggere la bibliografia {{name}}. Controlla che non contenga voci danneggiate, poi esporta di nuovo.",

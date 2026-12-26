@@ -215,7 +215,8 @@
     "timed_out": "Käännös kesti yli {{minutes}} minuuttia, joten Oleafly pysäytti sen. Ensimmäinen käännös voi kestää kauemmin pakettien latautuessa. Käännä uudelleen tai aseta Käännöstilaksi Nopea luonnoksia varten.",
     "timed_out_downloading": "TeX-paketteja ladattiin yhä, kun Oleafly pysäytti käännöksen {{minutes}} minuutin kuluttua. Käännä uudelleen, niin lataus jatkuu siitä, mihin se jäi.",
     "tool_blocked": "{{tool}} ei käynnistynyt. Jos virustentorjuntaohjelma esti sen, salli se ja yritä uudelleen tai asenna se uudelleen.",
-    "tool_missing": "Oleaflyn {{tool}} puuttuu. Asenna Oleafly uudelleen. Jos tämä toistuu, tarkista, onko virustentorjuntaohjelma siirtänyt sen karanteeniin."
+    "tool_missing": "Oleaflyn {{tool}} puuttuu. Asenna Oleafly uudelleen. Jos tämä toistuu, tarkista, onko virustentorjuntaohjelma siirtänyt sen karanteeniin.",
+    "main_missing": "Päädokumentti {{file}} ei ole enää projektissa. Valitse Kääntäminen-valikosta Vaihda päädokumentti, jos haluat kääntää toisen tiedoston."
   },
   "export": {
     "bibliography_unreadable": "Oleafly ei voinut lukea lähdeluettelotiedostoa {{name}}. Tarkista, onko siinä virheellinen merkintä, ja vie sitten uudelleen.",

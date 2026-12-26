@@ -215,7 +215,8 @@
     "timed_out": "Het compileren duurde langer dan {{minutes}} minuten, dus Oleafly heeft het gestopt. Een eerste compilatie kan langer duren terwijl pakketten worden gedownload. Compileer opnieuw, of zet Compileermodus op Snel voor concepten.",
     "timed_out_downloading": "TeX-pakketten werden nog gedownload toen Oleafly het compileren na {{minutes}} minuten stopte. Compileer opnieuw, dan gaat de download verder waar hij was gebleven.",
     "tool_blocked": "{{tool}} kon niet starten. Heeft je antivirussoftware het geblokkeerd, sta het dan toe en probeer het opnieuw, of installeer het opnieuw.",
-    "tool_missing": "De {{tool}} van Oleafly ontbreekt. Installeer Oleafly opnieuw. Gebeurt het weer, kijk dan of je antivirussoftware het in quarantaine heeft geplaatst."
+    "tool_missing": "De {{tool}} van Oleafly ontbreekt. Installeer Oleafly opnieuw. Gebeurt het weer, kijk dan of je antivirussoftware het in quarantaine heeft geplaatst.",
+    "main_missing": "Het hoofddocument {{file}} staat niet meer in het project. Kies Hoofddocument wijzigen in het menu Compileren om een ander bestand te compileren."
   },
   "export": {
     "bibliography_unreadable": "Oleafly kon de bibliografie {{name}} niet lezen. Kijk of er een beschadigd item in staat en exporteer daarna opnieuw.",

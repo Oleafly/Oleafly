@@ -215,7 +215,8 @@
     "timed_out": "Derleme {{minutes}} dakikadan uzun sürdüğü için Oleafly onu durdurdu. İlk derleme, paketler indirilirken daha uzun sürebilir. Yeniden derleyin ya da taslaklar için Derleme kipini Hızlı yapın.",
     "timed_out_downloading": "Oleafly derlemeyi {{minutes}} dakika sonra durdurduğunda TeX paketleri hâlâ iniyordu. Yeniden derleyin, indirme kaldığı yerden devam eder.",
     "tool_blocked": "{{tool}} başlatılamadı. Antivirüsünüz engellediyse buna izin verip yeniden deneyin ya da yeniden kurun.",
-    "tool_missing": "Oleafly'nin {{tool}} bileşeni eksik. Oleafly'yi yeniden kurun. Tekrar olursa antivirüsünüzün onu karantinaya alıp almadığını denetleyin."
+    "tool_missing": "Oleafly'nin {{tool}} bileşeni eksik. Oleafly'yi yeniden kurun. Tekrar olursa antivirüsünüzün onu karantinaya alıp almadığını denetleyin.",
+    "main_missing": "Ana belge {{file}} artık projede değil. Başka bir dosyayı derlemek için Derleme menüsünden Ana belgeyi değiştir'i seçin."
   },
   "export": {
     "bibliography_unreadable": "Oleafly {{name}} kaynakçasını okuyamadı. Bozuk bir girdi olup olmadığını denetleyin, ardından yeniden dışa aktarın.",

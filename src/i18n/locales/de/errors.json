@@ -215,7 +215,8 @@
     "timed_out": "Das Kompilieren dauerte länger als {{minutes}} Minuten, deshalb hat Oleafly es gestoppt. Ein erstes Kompilieren kann länger dauern, während Pakete heruntergeladen werden. Kompilieren Sie erneut oder stellen Sie den Kompiliermodus für Entwürfe auf Schnell.",
     "timed_out_downloading": "TeX-Pakete wurden noch heruntergeladen, als Oleafly das Kompilieren nach {{minutes}} Minuten gestoppt hat. Kompilieren Sie erneut, dann macht der Download dort weiter, wo er angehalten hat.",
     "tool_blocked": "{{tool}} ließ sich nicht starten. Hat Ihr Virenscanner es blockiert, erlauben Sie es und versuchen Sie es erneut oder installieren Sie es neu.",
-    "tool_missing": "{{tool}} fehlt in Oleafly. Installieren Sie Oleafly neu. Passiert es erneut, prüfen Sie, ob Ihr Virenscanner die Datei in Quarantäne verschoben hat."
+    "tool_missing": "{{tool}} fehlt in Oleafly. Installieren Sie Oleafly neu. Passiert es erneut, prüfen Sie, ob Ihr Virenscanner die Datei in Quarantäne verschoben hat.",
+    "main_missing": "Das Hauptdokument {{file}} ist nicht mehr im Projekt. Wählen Sie im Menü Kompilieren Hauptdokument ändern, um eine andere Datei zu kompilieren."
   },
   "export": {
     "bibliography_unreadable": "Oleafly konnte die Bibliografiedatei {{name}} nicht lesen. Prüfen Sie sie auf einen fehlerhaften Eintrag und exportieren Sie dann erneut.",

@@ -215,7 +215,8 @@
     "timed_out": "The compile ran longer than {{minutes}} minutes, so Oleafly stopped it. A first compile can take longer while packages download. Compile again, or set Compile mode to Fast for drafts.",
     "timed_out_downloading": "TeX packages were still downloading when Oleafly stopped the compile after {{minutes}} minutes. Compile again, and the download picks up where it stopped.",
     "tool_blocked": "{{tool}} couldn't start. If your antivirus blocked it, allow it and try again, or reinstall it.",
-    "tool_missing": "Oleafly's {{tool}} is missing. Reinstall Oleafly. If it happens again, check whether your antivirus quarantined it."
+    "tool_missing": "Oleafly's {{tool}} is missing. Reinstall Oleafly. If it happens again, check whether your antivirus quarantined it.",
+    "main_missing": "The main document, {{file}}, is no longer in the project. Choose Change main document in the Compile menu to compile another file."
   },
   "export": {
     "bibliography_unreadable": "Oleafly couldn't read the bibliography {{name}}. Check it for a broken entry, then export again.",

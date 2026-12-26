@@ -649,6 +649,24 @@ fn compile_fingerprint_root(project_id: &str) -> Result<Option<std::path::PathBu
     Ok((location.kind == crate::project_location::ProjectKind::Library).then_some(location.root))
 }
 
+async fn require_main_document(
+    workspace: &oleafly_core::Workspace,
+    main_doc: &str,
+) -> Result<(), String> {
+    let path = workspace
+        .resolve(main_doc)
+        .map_err(|error| error.to_string())?;
+    if tokio::fs::metadata(&path)
+        .await
+        .is_ok_and(|metadata| metadata.is_file())
+    {
+        return Ok(());
+    }
+    Err(AppError::new("compile.main_missing")
+        .param("file", main_doc)
+        .into())
+}
+
 fn desktop_workspace(
     location: &crate::project_location::ProjectLocation,
     meta: &crate::project::ProjectMeta,
@@ -726,6 +744,7 @@ impl MainCompile {
             .map_err(|error| format!("failed to resolve the Typst version: {error}"))??
         };
         let workspace = desktop_workspace(&location, &root, main_doc)?;
+        require_main_document(&workspace, main_doc).await?;
         let prepared = workspace
             .prepare_build()
             .map_err(|error| error.to_string())?;
@@ -1950,6 +1969,34 @@ mod tests {
         );
         assert_eq!(workspace.manifest().typst_version_pin(), Some("0.13.1"));
         assert_eq!(workspace.manifest().typst, meta.typst);
+    }
+
+    #[tokio::test]
+    async fn a_main_document_gone_from_the_folder_is_a_coded_error_naming_it() {
+        let directory = tempfile::tempdir().unwrap();
+        std::fs::write(directory.path().join("index.qmd"), "# Home").unwrap();
+        std::fs::create_dir(directory.path().join("notes.qmd")).unwrap();
+        let meta = crate::project::ProjectMeta {
+            name: "Site".into(),
+            main_doc: "main.qmd".into(),
+            engine: "quarto".into(),
+            ..crate::project::ProjectMeta::default()
+        };
+        let location = crate::project_location::ProjectLocation::library_at(
+            "site",
+            directory.path().to_path_buf(),
+        );
+        for gone in ["main.qmd", "notes.qmd"] {
+            let workspace = desktop_workspace(&location, &meta, gone).unwrap();
+            assert_eq!(
+                require_main_document(&workspace, gone).await,
+                Err(String::from(
+                    AppError::new("compile.main_missing").param("file", gone)
+                ))
+            );
+        }
+        let workspace = desktop_workspace(&location, &meta, "index.qmd").unwrap();
+        assert_eq!(require_main_document(&workspace, "index.qmd").await, Ok(()));
     }
 
     #[test]
