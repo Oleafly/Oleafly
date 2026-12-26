@@ -47,8 +47,8 @@ function continueList(state: EditorState, range: SelectionRange, list: SyntaxNod
   let insert = `\n${listItemText(state, from)}`;
   let pos: number;
   if (listEnvironmentName(state, list) === "description") {
-    insert = insert.replace(/\\item $/u, String.raw`\item[] `);
-    pos = from + insert.length - 2;
+    insert = insert.replace(/\\item $/u, String.raw`\item[]`);
+    pos = from + insert.length - 1;
   } else {
     pos = from + insert.length + whitespaceAfter(state, from);
   }

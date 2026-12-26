@@ -522,6 +522,7 @@
     "trigger": "Projeden atıf ver",
     "filterPlaceholder": "Anahtar, yazar veya başlık…",
     "filterLabel": "Proje atıflarını filtrele",
+    "listLabel": "Proje atıfları",
     "partialCatalog": "Kısmi katalog. Bozuk veya okunamayan kaynakça dosyaları dışarıda kalabilir.",
     "updatingList": "Proje atıfları güncelleniyor…",
     "unavailable": "Atıf çözümlemesi kullanılamıyor.",

@@ -127,7 +127,8 @@
       "toggleTheme": "캔버스 테마 전환",
       "hideMinimap": "미니맵 숨기기",
       "showMinimap": "미니맵 표시",
-      "toggleMinimap": "미니맵 전환"
+      "toggleMinimap": "미니맵 전환",
+      "example": "예제로 시작"
     },
     "palette": {
       "rectangle": "사각형",

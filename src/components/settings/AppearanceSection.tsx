@@ -1437,6 +1437,8 @@ function PdfPreviewTab() {
   const setHtmlDarkMode = useSettingsStore((state) => state.setHtmlDarkMode);
   const pdfReview = useSettingsStore((state) => state.pdfReview);
   const setPdfReview = useSettingsStore((state) => state.setPdfReview);
+  const pdfBookSpreads = useSettingsStore((state) => state.pdfBookSpreads);
+  const setPdfBookSpreads = useSettingsStore((state) => state.setPdfBookSpreads);
   return (
     <div className="space-y-3">
       <SettingsRow
@@ -1474,6 +1476,13 @@ function PdfPreviewTab() {
         description={t(($) => $.settings.appearance.preview.review.description)}
         checked={pdfReview}
         onChange={setPdfReview}
+      />
+      <SettingsToggleRow
+        testId="settings-pdf-book-spreads"
+        label={t(($) => $.settings.appearance.preview.bookSpreads.label)}
+        description={t(($) => $.settings.appearance.preview.bookSpreads.description)}
+        checked={pdfBookSpreads}
+        onChange={setPdfBookSpreads}
       />
       <PdfSyncSettings />
       <SettingsGroup title={t(($) => $.settings.appearance.preview.html.title)}>

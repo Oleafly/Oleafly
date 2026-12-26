@@ -515,6 +515,7 @@
     "trigger": "從專案引用",
     "filterPlaceholder": "引用鍵、作者或標題…",
     "filterLabel": "篩選專案引用",
+    "listLabel": "專案引用",
     "partialCatalog": "目錄不完整。格式有誤或無法讀取的參考文獻檔案可能已被略過。",
     "updatingList": "更新專案引用中…",
     "unavailable": "引用分析無法使用。",

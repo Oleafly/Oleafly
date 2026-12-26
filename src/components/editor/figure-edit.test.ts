@@ -10,9 +10,7 @@ const controller = vi.hoisted(() => ({
 vi.mock("@/components/editor/cm/controller", () => controller);
 
 const packages = vi.hoisted(() => ({
-  latexMainDocument: vi.fn<() => string | null>(() => "main.tex"),
-  documentPackages: vi.fn(async () => new Set<string>()),
-  insertUsepackages: vi.fn(async () => {}),
+  ensureLatexPreamble: vi.fn(async (_packages: readonly string[], _libraries?: readonly string[]) => {}),
 }));
 
 vi.mock("@/components/packages/latex-document", () => packages);
@@ -51,8 +49,7 @@ const GRID: FigureGridSpec = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  packages.latexMainDocument.mockReturnValue("main.tex");
-  packages.documentPackages.mockResolvedValue(new Set());
+  packages.ensureLatexPreamble.mockResolvedValue(undefined);
   controller.getEditorView.mockReturnValue(null);
   useFigureDialogStore.setState({ open: false, edit: null });
 });
@@ -156,34 +153,25 @@ describe("applyFigureEdit", () => {
 describe("writeFigureGrid", () => {
   const grid = figureGridSource(GRID, (path) => path);
 
-  it("inserts the grid at the cursor and adds only the packages the document lacks", async () => {
-    packages.documentPackages.mockResolvedValue(new Set(["graphicx", "amsmath"]));
+  it("inserts the grid at the cursor and asks for the packages it needs", async () => {
     await writeFigureGrid(grid, null);
     expect(controller.insertAtCursor).toHaveBeenCalledWith(`${grid.source}\n`);
     expect(controller.replaceRange).not.toHaveBeenCalled();
-    expect(packages.documentPackages).toHaveBeenCalledWith("main.tex");
-    expect(packages.insertUsepackages).toHaveBeenCalledWith("main.tex", [{ name: "tikz", options: "" }]);
+    expect(packages.ensureLatexPreamble).toHaveBeenCalledWith(["graphicx", "tikz"], []);
   });
 
   it("replaces the grid it was opened on", async () => {
     await writeFigureGrid(grid, { from: 3, to: 90 });
     expect(controller.replaceRange).toHaveBeenCalledWith(3, 90, grid.source);
     expect(controller.insertAtCursor).not.toHaveBeenCalled();
-    expect(packages.insertUsepackages).toHaveBeenCalledWith("main.tex", [
-      { name: "graphicx", options: "" },
-      { name: "tikz", options: "" },
-    ]);
+    expect(packages.ensureLatexPreamble).toHaveBeenCalledWith(["graphicx", "tikz"], []);
   });
 
-  it("skips the preamble without a main document and logs a failed package write", async () => {
-    packages.latexMainDocument.mockReturnValue(null);
-    await writeFigureGrid(grid, null);
-    expect(packages.insertUsepackages).not.toHaveBeenCalled();
-
-    packages.latexMainDocument.mockReturnValue("main.tex");
+  it("logs a failed package write", async () => {
     const failure = new Error("read failed");
-    packages.documentPackages.mockRejectedValue(failure);
+    packages.ensureLatexPreamble.mockRejectedValue(failure);
     await writeFigureGrid(grid, null);
-    expect(log.logError).toHaveBeenCalledWith("add figure grid packages", failure);
+    expect(log.logError).toHaveBeenCalledWith("add the packages an insert needs", failure);
   });
 });
+

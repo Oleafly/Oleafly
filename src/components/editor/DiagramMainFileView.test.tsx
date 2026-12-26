@@ -179,7 +179,8 @@ it("draws a Markdown diagram project, keeps the text around the block and refres
   const source = `# Pipeline\n\n${block}\nMore notes.\n`;
   await open(source, "main.md");
   expect(mocks.readOnly).toBe(false);
-  expect(currentModel()).toEqual(TYPST_DRAWING);
+  const withMermaidBorders = { ...TYPST_DRAWING, nodes: TYPST_DRAWING.nodes.map((node) => ({ stroke: "#9370DB", ...node })) };
+  expect(currentModel()).toEqual(withMermaidBorders);
   vi.useFakeTimers();
   try {
     const next = structuredClone(currentModel()); next.nodes[0].label = "Input";

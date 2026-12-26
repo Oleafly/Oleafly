@@ -34,6 +34,7 @@ function props(overrides: Partial<PdfToolbarControlsProps> = {}): PdfToolbarCont
     jumpToPage: noop,
     pdfRef: createRef(),
     layout: "single",
+    shownPages: [4],
     setLayout: noop,
     outlineOpen: false,
     setOutlineOpen: noop,

@@ -663,7 +663,97 @@ pub fn export_args(
 /// bibliography's title, since Typst adds its own heading.
 pub fn fixup_typst_source(source: &str) -> String {
     let fixed = source.replace("font: (),", "font: (\"New Computer Modern\",),");
-    title_bibliography_from_heading(&fixed).unwrap_or(fixed)
+    let titled = title_bibliography_from_heading(&fixed).unwrap_or(fixed);
+    unlink_missing_labels(&titled)
+}
+
+const LINK_TO_LABEL: &str = "#link(<";
+
+fn label_name_end(text: &str, start: usize) -> Option<usize> {
+    let end = start + text[start..].find('>')?;
+    let name = &text[start..end];
+    let valid = !name.is_empty()
+        && name
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | ':' | '.'));
+    valid.then_some(end)
+}
+
+fn defined_labels(source: &str) -> std::collections::HashSet<&str> {
+    let bytes = source.as_bytes();
+    let mut labels = std::collections::HashSet::new();
+    let mut at = 0;
+    while let Some(offset) = source[at..].find('<') {
+        let open = at + offset;
+        at = open + 1;
+        if open > 0 && matches!(bytes[open - 1], b'(' | b'\\') {
+            continue;
+        }
+        if let Some(end) = label_name_end(source, open + 1) {
+            labels.insert(&source[open + 1..end]);
+        }
+    }
+    labels
+}
+
+fn bracket_end(text: &str, open: usize) -> Option<usize> {
+    let mut depth = 0_usize;
+    let mut chars = text[open..].char_indices();
+    while let Some((offset, character)) = chars.next() {
+        match character {
+            '\\' => {
+                chars.next();
+            }
+            '[' => depth += 1,
+            ']' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(open + offset);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Pandoc's Word reader drops the bookmarks of figures, tables, equations and
+/// headings but keeps the links to them, so `#link(<name>)` points at a label
+/// Typst refuses to compile without. Such a link keeps only its text.
+fn unlink_missing_labels(source: &str) -> String {
+    let defined = defined_labels(source);
+    let mut out = String::with_capacity(source.len());
+    let mut at = 0;
+    while let Some(offset) = source[at..].find(LINK_TO_LABEL) {
+        let start = at + offset;
+        let name_start = start + LINK_TO_LABEL.len();
+        let Some(name_end) = label_name_end(source, name_start) else {
+            out.push_str(&source[at..name_start]);
+            at = name_start;
+            continue;
+        };
+        let close = name_end + 1;
+        if defined.contains(&source[name_start..name_end]) || !source[close..].starts_with(')') {
+            out.push_str(&source[at..close]);
+            at = close;
+            continue;
+        }
+        out.push_str(&source[at..start]);
+        let after = close + 1;
+        match source[after..]
+            .starts_with('[')
+            .then(|| bracket_end(source, after))
+            .flatten()
+        {
+            Some(end) => {
+                out.push_str(&source[after + 1..end]);
+                at = end + 1;
+            }
+            None => at = after,
+        }
+    }
+    out.push_str(&source[at..]);
+    out
 }
 
 fn typst_call_end(text: &str, open: usize) -> Option<usize> {
@@ -1200,6 +1290,22 @@ mod tests {
         ] {
             assert_eq!(drop_false_bibliography(untouched), untouched);
         }
+    }
+
+    #[test]
+    fn typst_links_to_labels_a_word_file_lost_keep_their_text() {
+        let source = "=== 1.1 Site\n<site>\nThe gauge is in #link(<fig-gauge>)[Figure~1] and #link(<tab-read>)[Table~1].\nSee #link(<site>)[Section~1.1] and #link(<loc-1>)[\\[1\\]], #link(<eq-flow>) or \\<kept>.\n";
+        let fixed = fixup_typst_source(source);
+        assert_eq!(
+            fixed,
+            "=== 1.1 Site\n<site>\nThe gauge is in Figure~1 and Table~1.\nSee #link(<site>)[Section~1.1] and \\[1\\],  or \\<kept>.\n"
+        );
+        assert_eq!(fixup_typst_source(&fixed), fixed);
+        let nested = "#link(<gone>)[see [the] part]\n#figure([x]) <fig>\n#link(<fig>)[Fig]\n";
+        assert_eq!(
+            fixup_typst_source(nested),
+            "see [the] part\n#figure([x]) <fig>\n#link(<fig>)[Fig]\n"
+        );
     }
 
     #[test]

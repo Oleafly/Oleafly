@@ -231,6 +231,9 @@ interface ActiveRuntime {
   stableHandle: unknown;
   intelligenceHandle: unknown;
   restHandle: unknown;
+  diskRecheckHandle: unknown;
+  diskRecheckStep: number;
+  diskRecheckFiles: Map<string, FileEvent>;
   intelligenceIdentityKey: string | null;
   deactivateInteractive: (() => void) | null;
   profile: LanguageServiceRuntimeProfile | null;
@@ -244,6 +247,7 @@ const RUNTIME_TIMERS = [
   "stableHandle",
   "intelligenceHandle",
   "restHandle",
+  "diskRecheckHandle",
 ] as const;
 type RuntimeTimer = (typeof RUNTIME_TIMERS)[number];
 
@@ -386,6 +390,7 @@ export function languageServiceLanguageIdForPath(
 }
 
 const TEXLAB_DISK_DOCUMENT = /\.(?:tex|ltx|latex|sty|cls|bib)$/i;
+const TEXLAB_WATCHER_RECHECK_MS = [1_300, 2_600, 5_200] as const;
 
 function diskDocumentPattern(kind: LanguageServiceKind): RegExp | null {
   return kind === "texlab" ? TEXLAB_DISK_DOCUMENT : null;
@@ -1589,6 +1594,9 @@ export class LanguageServiceController {
       stableHandle: null,
       intelligenceHandle: null,
       restHandle: null,
+      diskRecheckHandle: null,
+      diskRecheckStep: 0,
+      diskRecheckFiles: new Map(),
       intelligenceIdentityKey: null,
       deactivateInteractive: null,
       profile: runtimeProfile,
@@ -1838,12 +1846,11 @@ export class LanguageServiceController {
   ): Promise<boolean> {
     const previous = runtime.syncedTexts;
     runtime.syncedTexts = context.targetTexts;
-    const didChangeWatchedFiles = runtime.client.didChangeWatchedFiles;
     const pattern = diskDocumentPattern(runtime.kind);
     if (
       !previous ||
       previous === context.targetTexts ||
-      !didChangeWatchedFiles ||
+      !runtime.client.didChangeWatchedFiles ||
       !pattern
     ) {
       return true;
@@ -1858,8 +1865,66 @@ export class LanguageServiceController {
       if (!wanted.has(uri)) changes.push({ uri, type: 2 });
     }
     if (changes.length === 0) return true;
-    await didChangeWatchedFiles.call(runtime.client, { changes });
+    await this.tellServerFilesChanged(runtime, changes);
     return this.syncTargetIsCurrent(runtime, context);
+  }
+
+  private async tellServerFilesChanged(
+    runtime: ActiveRuntime,
+    changes: FileEvent[],
+  ): Promise<void> {
+    const didChangeWatchedFiles = runtime.client.didChangeWatchedFiles;
+    if (!didChangeWatchedFiles || changes.length === 0) return;
+    for (const change of changes) {
+      runtime.diskRecheckFiles.set(change.uri, change);
+    }
+    if (runtime.diskRecheckHandle === null || runtime.diskRecheckStep > 0) {
+      this.clearTimers(runtime, "diskRecheckHandle");
+      this.armDiskRecheck(runtime, 0);
+    }
+    await didChangeWatchedFiles.call(runtime.client, { changes });
+  }
+
+  private armDiskRecheck(runtime: ActiveRuntime, step: number): void {
+    runtime.diskRecheckStep = step;
+    runtime.diskRecheckHandle = this.scheduler.setTimeout(
+      () => this.recheckDiskFiles(runtime),
+      TEXLAB_WATCHER_RECHECK_MS[step] -
+        (step === 0 ? 0 : TEXLAB_WATCHER_RECHECK_MS[step - 1]),
+    );
+  }
+
+  private recheckDiskFiles(runtime: ActiveRuntime): void {
+    runtime.diskRecheckHandle = null;
+    const files = runtime.diskRecheckFiles;
+    for (const uri of files.keys()) {
+      if (runtime.documents.has(uri)) files.delete(uri);
+    }
+    const didChangeWatchedFiles = runtime.client.didChangeWatchedFiles;
+    if (
+      this.disposed ||
+      !didChangeWatchedFiles ||
+      !this.runtimeAcceptsRequests(runtime) ||
+      files.size === 0
+    ) {
+      files.clear();
+      return;
+    }
+    const changes = [...files.values()];
+    const step = runtime.diskRecheckStep + 1;
+    if (step < TEXLAB_WATCHER_RECHECK_MS.length) {
+      this.armDiskRecheck(runtime, step);
+    } else {
+      files.clear();
+    }
+    void didChangeWatchedFiles
+      .call(runtime.client, { changes })
+      .catch((error: unknown) =>
+        logError(
+          `language service ${runtime.kind} could not report changed files again`,
+          error,
+        ),
+      );
   }
 
   private async syncDocuments(
@@ -2299,11 +2364,12 @@ export class LanguageServiceController {
       this.pendingSaves.delete(path);
       void saveDocument?.call(runtime.client, tracked.uri).catch(() => {});
     }
-    if (changes.length > 0) {
-      void didChangeWatchedFiles
-        ?.call(runtime.client, { changes })
-        .catch(() => {});
-    }
+    void this.tellServerFilesChanged(runtime, changes).catch((error: unknown) =>
+      logError(
+        `language service ${runtime.kind} could not report saved files`,
+        error,
+      ),
+    );
   }
 
   private scheduleLanguageServiceIntelligence(
@@ -2436,7 +2502,13 @@ export class LanguageServiceController {
     runtime.ready = false;
     runtime.deactivateInteractive?.();
     runtime.deactivateInteractive = null;
-    this.clearTimers(runtime, "stableHandle", "intelligenceHandle", "restHandle");
+    this.clearTimers(
+      runtime,
+      "stableHandle",
+      "intelligenceHandle",
+      "restHandle",
+      "diskRecheckHandle",
+    );
     const failure = normalizeAnalysisFailure(
       event.error ?? analysisReasonError({ key: "processExited" }),
     );
@@ -2613,7 +2685,6 @@ export class LanguageServiceController {
       .markFeaturesNotRun(PROJECT_ANALYSIS_FEATURES, reason);
   }
 
-  // The status only says the service stopped. The server's last output says why.
   private logServerFailure(runtime: ActiveRuntime, message: string): void {
     const detail = `${message}\n${runtime.stderrTail}`.trim();
     void logError(`language service ${runtime.kind} stopped`, detail);

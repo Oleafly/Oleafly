@@ -4,6 +4,7 @@ import type { CompileError } from "@/lib/tauri";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { compilePathResolver } from "@/lib/compile-file-path";
+import { FOLLOW_ON_CODE } from "@/lib/compile-error-codes";
 
 function nextCharacterEnd(line: Line, offset: number): number {
   const codePoint = line.text.codePointAt(offset - line.from);
@@ -29,7 +30,7 @@ export function createCompileErrorLinter() {
     ]);
     const diags: Diagnostic[] = [];
     for (const err of useCompileStore.getState().errors) {
-      if (err.line == null) continue;
+      if (err.line == null || err.code === FOLLOW_ON_CODE) continue;
       if (err.file && resolve(err.file) !== activePath) continue;
       const lineNo = Math.min(Math.max(1, err.line), view.state.doc.lines);
       const lineObj = view.state.doc.line(lineNo);

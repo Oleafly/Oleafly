@@ -34,6 +34,7 @@ mod pandoc_log;
 pub mod pdf_sync;
 pub mod portable;
 pub mod process_probe;
+pub mod project_title;
 pub mod sidecar;
 pub mod source_places;
 pub mod templates;

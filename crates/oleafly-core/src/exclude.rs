@@ -78,6 +78,10 @@ pub fn is_oleafly_owned_name(name: &str) -> bool {
         || (name.starts_with('.') && name.ends_with(".tmp") && name.contains(".oleafly-"))
 }
 
+pub fn is_calepin_entry_name(name: &str) -> bool {
+    name.starts_with(".calepin-entry.")
+}
+
 pub fn is_os_metadata_name(name: &str) -> bool {
     name.starts_with("._")
         || OS_METADATA_FILES

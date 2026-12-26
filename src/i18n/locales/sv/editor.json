@@ -522,6 +522,7 @@
     "trigger": "Citera från projektet",
     "filterPlaceholder": "Nyckel, författare eller titel…",
     "filterLabel": "Filtrera projektets citeringar",
+    "listLabel": "Projektets citeringar",
     "partialCatalog": "Ofullständig katalog. Felformade bibliografifiler eller filer som inte går att läsa kan saknas.",
     "updatingList": "Uppdaterar projektets citeringar…",
     "unavailable": "Citeringsanalys är inte tillgänglig.",

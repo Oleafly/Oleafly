@@ -646,6 +646,7 @@
     "descriptionTexMissing": "이 프로젝트는 이제 latexmk로 컴파일하는데, 이 컴퓨터에서는 아직 실행할 수 없습니다. Oleafly가 TinyTeX를 대신 설치하거나, 내장 Tectonic 엔진으로 되돌릴 수 있습니다.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "latexmk를 통한 LuaLaTeX",
       "pdflatexViaLatexmk": "latexmk를 통한 pdfLaTeX"
     },
     "findingNotes": {
@@ -705,6 +706,10 @@
       "shell-escape": {
         "title": "Shell escape 명령",
         "detail": "소스가 \\write18이나 다른 shell escape를 사용합니다. 시스템 LaTeX로 바꾼 다음, 프로젝트의 모든 파일을 신뢰하고 필요한 도구가 설치되어 있을 때만 이 컴퓨터에서 외부 명령을 허용하세요."
+      },
+      "tex-capacity": {
+        "title": "문서에 내장 엔진보다 많은 메모리 필요",
+        "detail": "내장 엔진은 메모리 양이 정해져 있는데, 이 문서가 그 메모리를 다 채웁니다. 이 컴퓨터의 TeX 배포판에 있는 LuaLaTeX는 필요한 만큼 메모리를 더 씁니다."
       }
     },
     "recommended": "권장",
@@ -718,8 +723,10 @@
     "systemTex": {
       "found": "이 컴퓨터에서 TeX 배포판을 찾았습니다. 시스템 TeX는 계정이 접근할 수 있는 로컬 파일을 읽을 수 있으므로 신뢰하는 프로젝트에만 쓰세요. EPS 변환처럼 TeX Live가 자체 허용 목록에 둔 보조 도구는 그대로 실행됩니다.",
       "missing": "이 컴퓨터에서 TeX 배포판({{names}})을 찾지 못했습니다.",
+      "switchLualatex": "LuaLaTeX로 바꾸고 다시 컴파일",
       "switchPdflatex": "pdfLaTeX로 바꾸고 다시 컴파일",
       "title": "내 시스템 LaTeX 사용(latexmk)",
+      "titleLualatex": "내 시스템 LaTeX에서 LuaLaTeX 사용(latexmk)",
       "titlePdflatex": "내 시스템 LaTeX에서 pdfLaTeX 사용(latexmk)",
       "use": "시스템 LaTeX 사용"
     },

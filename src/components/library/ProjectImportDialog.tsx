@@ -26,6 +26,8 @@ import {
   importForgeRepository,
   importSelectedFile,
   importTargetsForKind,
+  projectsInArchive,
+  type ProjectArchive,
   type ProjectImportFileKind,
 } from "@/features/project-import";
 import { cancelRepositoryImport } from "@/lib/forge";
@@ -45,12 +47,17 @@ const OverleafImportView = lazy(() =>
     default: module.OverleafImportView,
   })), { warm: true });
 
+const ArchiveImportView = lazy(() =>
+  import("@/components/library/ArchiveImportView").then((module) => ({
+    default: module.ArchiveImportView,
+  })), { warm: true });
+
 const GitImportView = lazy(() =>
   import("@/components/library/GitImportView").then((module) => ({
     default: module.GitImportView,
   })), { warm: true });
 
-type ImportView = "sources" | "git" | "target" | "arxiv" | "overleaf";
+type ImportView = "sources" | "git" | "target" | "arxiv" | "overleaf" | "archive";
 
 const VIEW_WIDTH: Record<ImportView, string> = {
   sources: "max-w-3xl",
@@ -58,6 +65,7 @@ const VIEW_WIDTH: Record<ImportView, string> = {
   git: "max-w-xl",
   target: "max-w-xl",
   arxiv: "max-w-xl",
+  archive: "max-w-2xl",
 };
 
 const SOURCE_ART: Record<ProjectImportFileKind, string> = {
@@ -89,11 +97,13 @@ export function ProjectImportDialog({
   onClose,
   onImported,
   initialView = "sources",
+  initialArchive = null,
 }: Readonly<{
   open: boolean;
   onClose: () => void;
   onImported?: () => void;
-  initialView?: "sources" | "arxiv" | "overleaf" | "git";
+  initialView?: "sources" | "arxiv" | "overleaf" | "git" | "archive";
+  initialArchive?: ProjectArchive | null;
 }>) {
   const { t } = useTranslation(["library", "common"]);
   const sourceCopy: Record<ProjectImportFileKind, { title: string; description: string }> = {
@@ -123,6 +133,7 @@ export function ProjectImportDialog({
     initialView,
   );
   const [pendingPath, setPendingPath] = useState<string | null>(null);
+  const [archive, setArchive] = useState<ProjectArchive | null>(initialArchive);
   const [arxivId, setArxivId] = useState("");
   const [busy, setBusy] = useState(false);
   const [busyKind, setBusyKind] = useState<ProjectImportFileKind | null>(null);
@@ -139,11 +150,12 @@ export function ProjectImportDialog({
     sessionRef.current += 1;
     setView(initialView);
     setPendingPath(null);
+    setArchive(initialArchive);
     setErrorMessage(null);
     setAlsoTemplate(false);
     if (!open) setArxivId("");
     return () => { sessionRef.current += 1; };
-  }, [open, initialView]);
+  }, [open, initialView, initialArchive]);
 
   useEffect(() => {
     if (open) void useForgeAccountsStore.getState().ensureLoaded();
@@ -212,6 +224,14 @@ export function ProjectImportDialog({
         setView("target");
         selection = null;
       }
+      const several = selection ? await projectsInArchive(selection) : null;
+      if (session !== sessionRef.current) {
+        selection = null;
+      } else if (several) {
+        setArchive(several);
+        setView("archive");
+        selection = null;
+      }
     } catch (error) {
       reportError(error);
       selection = null;
@@ -268,6 +288,7 @@ export function ProjectImportDialog({
     target: t(($) => $.library.import.targetTitle),
     arxiv: t(($) => $.library.import.arxivTitle),
     overleaf: t(($) => $.library.import.overleaf.title),
+    archive: t(($) => $.library.import.archiveTitle),
   };
   const viewDescriptions: Record<ImportView, string> = {
     sources: t(($) => $.library.import.description),
@@ -275,9 +296,30 @@ export function ProjectImportDialog({
     target: t(($) => $.library.import.targetDescription),
     arxiv: t(($) => $.library.import.arxivDescription),
     overleaf: t(($) => $.library.import.overleaf.description),
+    archive: t(($) => $.library.import.archiveDescription),
+  };
+
+  const openImported = (projectId: string) => {
+    onClose();
+    void useFilesStore.getState().openProject(projectId);
   };
 
   const renderBody = () => {
+    if (view === "archive") {
+      return archive ? (
+        <Suspense fallback={<Spinner />}>
+          <ArchiveImportView
+            key={archive.path}
+            archive={archive}
+            onOpenProject={openImported}
+            onDone={() => {
+              onImported?.();
+              onClose();
+            }}
+          />
+        </Suspense>
+      ) : null;
+    }
     if (view === "overleaf") {
       return (
             <Suspense
@@ -287,13 +329,7 @@ export function ProjectImportDialog({
                 </output>
               }
             >
-              <OverleafImportView
-                onDone={onClose}
-                onOpenProject={(projectId) => {
-                  onClose();
-                  void useFilesStore.getState().openProject(projectId);
-                }}
-              />
+              <OverleafImportView onDone={onClose} onOpenProject={openImported} />
             </Suspense>
       );
     }
@@ -494,7 +530,7 @@ export function ProjectImportDialog({
                 aria-label={t(($) => $.library.import.back)}
                 data-testid="project-import-back"
                 disabled={busy}
-                onClick={() => { setView("sources"); setErrorMessage(null); setPendingPath(null); }}
+                onClick={() => { setView("sources"); setErrorMessage(null); setPendingPath(null); setArchive(null); }}
                 className="rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
               >
                 <ChevronLeft aria-hidden="true" className="size-4" />

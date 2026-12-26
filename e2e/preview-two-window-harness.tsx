@@ -864,7 +864,7 @@ async function mainFrame() {
       compiledSources: null,
       failureReason: "The compile stopped at line 4: Undefined control sequence.",
       log: "! Undefined control sequence.\nl.4 \\foo",
-      errors: [{ kind: "error", message: "Undefined control sequence.", file: MAIN_DOC, line: 4, explanation: "LaTeX does not recognize this command." } as never],
+      errors: [{ kind: "error", message: "Undefined control sequence.", file: MAIN_DOC, line: 4, explanation: "LaTeX does not recognize this command.", log_excerpt: "! Undefined control sequence.\nl.4 \\foo" } as never],
       offer: { kind: "engine-gap", projectId: PROJECT, findings: [] },
     });
   }

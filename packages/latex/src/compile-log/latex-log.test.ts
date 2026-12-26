@@ -37,6 +37,28 @@ describe("parseLatexLog", () => {
     }
   });
 
+  it("reads no error from the line that ends a \\showbox report, and still reads a real one after it", () => {
+    const log = [
+      "(./main.tex",
+      "> \\box0=",
+      "\\hbox(6.83331+0.0)x7.50002",
+      "",
+      "! OK.",
+      "l.10 \\showbox0",
+      "",
+      "! OK (see the transcript file).",
+      "l.11 \\showlists",
+      "",
+      "! Undefined control sequence.",
+      "l.20 Text \\undefinedmacro",
+      "",
+      ")",
+    ].join("\n");
+    expect(parseLatexLog(log).map((row) => [row.severity, row.line, row.message])).toEqual([
+      ["error", 20, "Undefined control sequence."],
+    ]);
+  });
+
   it("parses a bang-style error with its l.<n> context excerpt", () => {
     const log = [
       "! Undefined control sequence.",
@@ -157,6 +179,40 @@ describe("parseLatexLog", () => {
     expect(d.message).toBe(
       "Package hyperref: Token not allowed in a PDF string (Unicode):\n(hyperref)\tremoving `math shift'."
     );
+  });
+
+  it("lists the shell escape notices packages print on load as info", () => {
+    const diags = parseLatexLog(
+      [
+        "(./shellesc.sty",
+        "Package shellesc Warning: Shell escape disabled on input line 73.",
+        "",
+        ") (./ifplatform.sty",
+        "Package ifplatform Warning: ",
+        String.raw`    shell escape is disabled, so I can only detect \ifwindows.`,
+        "",
+        ") (./svg.sty",
+        "Package svg Warning: You didn't enable `shell escape' (or `write18')",
+        "(svg)                so the export of `fig.svg' cannot be executed on input line 3.",
+        "",
+        ")",
+      ].join("\n"),
+    );
+    expect(diags.map((d) => [d.severity, d.category])).toEqual([
+      ["info", "info"],
+      ["info", "info"],
+      ["warning", "package-warning"],
+    ]);
+    expect(diags[1].message).toBe(
+      "Package ifplatform: \n    shell escape is disabled, so I can only detect \\ifwindows.",
+    );
+    const notices = golden("tectonic-shell-escape-notices").actual.filter((d) =>
+      /shellesc|ifplatform/.test(d.message),
+    );
+    expect(notices.map((d) => [d.severity, d.line])).toEqual([
+      ["info", 73],
+      ["info", null],
+    ]);
   });
 
   it("parses missing character warnings", () => {
@@ -358,6 +414,35 @@ describe("parseLatexLog", () => {
     const errDiags = parseLatexLog(error, "/proj/main.tex");
     expect(errDiags).toHaveLength(1);
     expect(errDiags[0].file).toBe("/proj/main.tex");
+  });
+
+  it("counts a bare warning only in the shape \\GenericWarning writes", () => {
+    const rows = parseLatexLog(
+      [
+        "(./main.tex",
+        "",
+        "Warning: could not patch \\section on input line 71.",
+        "",
+        "Warning:   on input line 9.",
+        "",
+        "Warning: Indentation ends at level 1 in codebox on page 3.",
+        "! Undefined control sequence.",
+        "l.20 \\undefinedmacro",
+        "",
+        "Warning: more than one edge given for a single child (./chapter2.tex",
+        "! Undefined control sequence.",
+        "l.5 \\inchapter",
+        "",
+        ")",
+        ")",
+      ].join("\n"),
+    );
+    expect(rows.map((row) => [row.severity, row.file, row.line])).toEqual([
+      ["warning", "./main.tex", 71],
+      ["error", "./main.tex", 20],
+      ["error", "./chapter2.tex", 5],
+    ]);
+    expect(rows[0].message).toBe("could not patch \\section.");
   });
 
   it("matches the golden logs shared with the Rust parser", () => {

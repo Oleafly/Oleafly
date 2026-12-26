@@ -666,6 +666,13 @@ describe("editor appearance migration", () => {
 describe("file tree visibility settings", () => {
   it("matches generated files and hidden folders at any path depth", () => {
     expect(fileTreePathIsHidden("paper.aux", DEFAULT_HIDDEN_FILE_PATTERNS)).toBe(true);
+    const files = new Set(["paper.tex", "paper.aux", "build-example/main.aux", "build-example/main.bbl", "notes.ltx"]);
+    expect(fileTreePathIsHidden("paper.aux", DEFAULT_HIDDEN_FILE_PATTERNS, files)).toBe(true);
+    expect(fileTreePathIsHidden("notes.synctex.gz", DEFAULT_HIDDEN_FILE_PATTERNS, files)).toBe(true);
+    expect(fileTreePathIsHidden("build-example/main.aux", DEFAULT_HIDDEN_FILE_PATTERNS, files)).toBe(false);
+    expect(fileTreePathIsHidden("build-example/main.bbl", DEFAULT_HIDDEN_FILE_PATTERNS, files)).toBe(false);
+    expect(fileTreePathIsHidden("build-example/.DS_Store", DEFAULT_HIDDEN_FILE_PATTERNS, files)).toBe(true);
+    expect(fileTreePathIsHidden("notes.log", DEFAULT_HIDDEN_FILE_PATTERNS, files)).toBe(true);
     expect(fileTreePathIsHidden("build/paper.run.xml", DEFAULT_HIDDEN_FILE_PATTERNS)).toBe(true);
     expect(fileTreePathIsHidden("chapters/.git/config", DEFAULT_HIDDEN_FILE_PATTERNS)).toBe(true);
     expect(fileTreePathIsHidden("chapters/results.tex", DEFAULT_HIDDEN_FILE_PATTERNS)).toBe(false);

@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Kolommen lezen in de uitvoer dwars door elkaar",
-      "detail": "Op deze pagina komt de tekst van twee kolommen op dezelfde regels terecht, dus een parser leest ze recht door tot warrige tekst en een schermlezer kondigt ze in de verkeerde volgorde aan. Gebruik één kolom voor inhoud die gelezen moet kunnen worden. Zie de leesweergave hieronder."
+      "detail": "Op deze pagina komt de tekst van twee kolommen op dezelfde regels terecht, dus een parser leest ze recht door tot warrige tekst en een schermlezer kondigt ze in de verkeerde volgorde aan. Gebruik één kolom voor inhoud die gelezen moet kunnen worden. Zo staan \"{{left}}\" en \"{{right}}\" op dezelfde regel. Open Schermlezer boven in dit paneel om de volgorde te zien die een parser krijgt."
     },
     "pdf-garbled": {
       "title": "Onleesbare of niet-gekoppelde tekst in de uitvoer",
@@ -130,7 +130,8 @@
     "compile-overfull-box": {
       "title_one": "{{count}} te volle regel in de uitvoer",
       "title_other": "{{count}} te volle regels in de uitvoer",
-      "detail": "De compiler meldt inhoud die tot {{width}} pt buiten het tekstkader loopt. Bekijk deze plekken op afgesneden tekst, vergelijkingen, tabellen of links."
+      "detail": "De compiler meldt inhoud die tot {{width}} pt buiten het tekstkader loopt. Bekijk deze plekken op afgesneden tekst, vergelijkingen, tabellen of links.",
+      "locations": "Regels: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} ontbrekende glyph",
@@ -688,6 +689,7 @@
     "metadataAdded": "\\DocumentMetadata is als eerste regel toegevoegd (verplicht, moet vóór \\documentclass staan). Het staat in een versiecontrole: LaTeX ouder dan {{date}}, inclusief de meegeleverde engine, slaat het over en compileert het document ongetagd in plaats van te falen.",
     "headerRows": "table/header-rows is op 1 gezet, zodat de eerste rij van elke tabel als kopcellen wordt getagd. Wijzig het getal als een tabel een andere kopdiepte heeft.",
     "unicodeMath": "\\usepackage{unicode-math} is toegevoegd, dat deze engine nodig heeft voor getagde wiskunde.",
+    "eightBitSetupRemoved": "{{packages}} verwijderd. Samen met unicode-math laadt het een 8-bits lettertype zonder wiskundige letters, waardoor symbolen zoals Ω in de PDF zouden ontbreken. Deze engine kan Unicode ook zonder.",
     "altPlaceholders_one": "Er zijn plaatshouders voor alt-tekst toegevoegd aan {{count}} afbeelding. Vervang de TODO-tekst door een echte beschrijving.",
     "altPlaceholders_other": "Er zijn plaatshouders voor alt-tekst toegevoegd aan {{count}} afbeeldingen. Vervang de TODO-tekst door een echte beschrijving.",
     "titleRequired": "PDF/UA heeft een documenttitel nodig die de lezer toont. Laad hyperref en stel \\hypersetup{pdftitle={Jouw titel}, pdfdisplaydoctitle=true} in.",
@@ -874,6 +876,6 @@
     "matches_other": "Komt overeen op {{count}} plekken in dit project.",
     "save": "Regel opslaan",
     "cancel": "Annuleren",
-    "saved": "Regel opgeslagen. Hij controleert nu elk bestand in dit project."
+    "saved": "Regel opgeslagen. Hij controleert nu elk LaTeX-bestand in dit project."
   }
 }

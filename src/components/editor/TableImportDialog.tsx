@@ -4,13 +4,14 @@ import { useTranslation } from "react-i18next";
 import { Copy, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  closeDialogThen,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Switch } from "@/components/ui/switch";
 import { pickTableImportPath } from "@/lib/native-file-dialog";
@@ -200,8 +201,7 @@ export function TableImportDialog() {
     }
     const tableSource = source();
     if (!tableSource) return;
-    setOpen(false);
-    insertAtCursor(`\n${tableSource}\n`);
+    closeDialogThen(() => setOpen(false), () => insertAtCursor(`\n${tableSource}\n`));
     toast.success(
       tableContext.target === "typst"
         ? t(($) => $.editor.tableImport.insertedTypst)
@@ -240,8 +240,7 @@ export function TableImportDialog() {
       setError(t(($) => $.editor.tableImport.activeChangedInsert));
       return;
     }
-    setOpen(false);
-    insertAtCursor(`\n${tableSource}\n`);
+    closeDialogThen(() => setOpen(false), () => insertAtCursor(`\n${tableSource}\n`));
     toast.success(
       context.target === "typst"
         ? t(($) => $.editor.tableImport.insertedLinked, { path: plan.dataPath })
@@ -342,7 +341,7 @@ export function TableImportDialog() {
               </div>
               <div className="grid gap-2">
                 <label htmlFor="table-import-label" className="text-xs text-muted-foreground">{t(($) => $.editor.tableImport.labelLabel)}</label>
-                <Input id="table-import-label" value={label} onChange={(event) => { setLabel(event.target.value); setError(null); }} placeholder={t(($) => $.editor.tableImport.labelPlaceholder)} />
+                <Input {...LITERAL_INPUT} id="table-import-label" value={label} onChange={(event) => { setLabel(event.target.value); setError(null); }} placeholder={t(($) => $.editor.tableImport.labelPlaceholder)} />
               </div>
               {error && <p role="alert" className="select-text text-sm text-destructive">{error}</p>}
             </div>

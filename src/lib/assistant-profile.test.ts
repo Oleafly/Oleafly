@@ -102,11 +102,14 @@ describe("profileTools", () => {
   it("gives a compile fix a one-shot compile that reports only the first errors", async () => {
     const errors = Array.from({ length: 10 }, (_, index) => ({
       file: "main.tex",
-      line: index + 1,
+      line: 1,
+      column: index + 1,
+      end_column: index + 2,
       message: `Error ${index + 1}`,
       kind: "error",
       explanation: "A long explanation.",
       source_line: "\\documentclasst[11pt]{article}",
+      log_excerpt: `! Error ${index + 1}`,
     }));
     const compile = vi.fn(() =>
       Promise.resolve({
@@ -125,7 +128,9 @@ describe("profileTools", () => {
       success: false,
       has_pdf: false,
       document: "main.tex",
-      errors: errors.slice(0, 8).map(({ file, line, message, source_line }) => ({ file, line, message, source_line })),
+      errors: errors
+        .slice(0, 8)
+        .map(({ file, line, column, end_column, message, source_line }) => ({ file, line, column, end_column, message, source_line })),
       more_errors: 2,
       next_step: expect.stringContaining("Make no more tool calls. Reply to the user now"),
     });

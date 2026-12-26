@@ -187,6 +187,18 @@
     }
   ],
   "comment-hides-math": [],
+  "comment-instead-of-begin-body": [
+    {
+      "from": 29,
+      "key": "latex.lint.bracedBeginBody",
+      "params": {
+        "command": "newenvironment"
+      },
+      "severity": "error",
+      "to": 30
+    }
+  ],
+  "comments-between-definition-arguments": [],
   "control-sequence-cut-at-eof": [
     {
       "from": 11,
@@ -248,7 +260,19 @@
       "to": 19
     }
   ],
+  "display-math-right-after-inline": [],
   "distinct-labels": [],
+  "documentcommand-name-missing": [
+    {
+      "from": 18,
+      "key": "latex.lint.bracedCommandName",
+      "params": {
+        "command": "NewDocumentCommand"
+      },
+      "severity": "error",
+      "to": 19
+    }
+  ],
   "dollar-closes-paren": [
     {
       "from": 0,
@@ -392,6 +416,7 @@
       "to": 29
     }
   ],
+  "inline-maths-back-to-back": [],
   "label-empty-argument": [
     {
       "from": 6,
@@ -665,6 +690,21 @@
     }
   ],
   "package-options-with-braces": [],
+  "pandoc-template-keeps-real-errors": [
+    {
+      "from": 10,
+      "key": "latex.lint.unclosedMathDelimiter",
+      "params": {
+        "delimiter": "\\(",
+        "expected": "\\)"
+      },
+      "severity": "error",
+      "to": 12
+    }
+  ],
+  "pandoc-template-literal-dollars": [],
+  "pandoc-template-tags": [],
+  "pandoc-template-variable-arguments": [],
   "range-and-full-reference-keys": [],
   "replacement-body-missing": [
     {
@@ -889,6 +929,7 @@
       "to": 25
     }
   ],
+  "xparse-unbraced-command-names": [],
   "xparse-unknown-type": [
     {
       "from": 28,

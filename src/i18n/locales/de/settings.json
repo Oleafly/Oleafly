@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Die Datei wurde geändert, während Sie sie bearbeitet haben. Laden Sie sie neu, um die neuen Regeln zu sehen, oder speichern Sie, um sie durch Ihre zu ersetzen.",
         "description": "Die Datei liegt unter ~/.oleafly/approvals.toml und gilt für jedes Projekt auf diesem Gerät. Deny-Regeln sperren ein Werkzeug in jedem Freigabemodus. Allow-Regeln greifen nur im Modus Eigene Regeln.",
         "discard": "Änderungen verwerfen",
         "emptyFile": "Die Datei ist bislang leer.",
@@ -1199,6 +1200,10 @@
         "label": "PDF-Durchsicht",
         "description": "Kommentieren Sie das kompilierte PDF: Markieren Sie Text oder ziehen Sie einen Rahmen um eine Formel oder Abbildung, und schreiben Sie einen Kommentar. Senden Sie Ihre Anmerkungen mit den Quellzeilen, auf die sie verweisen, an den Assistenten. Anmerkungen bleiben auf diesem Computer. Sie können außerdem jede Änderung des Assistenten annehmen oder zurücksetzen."
       },
+      "bookSpreads": {
+        "label": "Buchdoppelseiten in der Doppelseitenansicht",
+        "description": "Seite 1 steht allein rechts, danach die Seiten 2 und 3, 4 und 5, wie in einem gedruckten Buch. Ausgeschaltet stehen die Seiten 1 und 2 nebeneinander."
+      },
       "sync": {
         "title": "PDF im Projektordner",
         "byDefault": {
@@ -1848,7 +1853,9 @@
       "detail": "Ein kompaktes TeX Live, das keine Administratorrechte braucht. Der Kern-Download ist rund 250 MB groß. Zeitschriftenvorlagen können später Pakete ergänzen, insgesamt bis etwa 1 GB. Wer vorab installiert, hat System-LaTeX bereit, sobald er es ausdrücklich wählt.",
       "download": "TinyTeX herunterladen (~250 MB)",
       "resume": "Download fortsetzen ({{size}} MB erledigt)",
-      "update": "Aktualisieren"
+      "update": "Aktualisieren",
+      "removeTitle": "TinyTeX entfernen",
+      "removeDescription": "Das von Oleafly heruntergeladene TinyTeX samt aller hinzugefügten Pakete entfernen? Es lässt sich später erneut herunterladen."
     },
     "typst": {
       "detail": "Liegt Oleafly bei, Sie müssen also nichts einrichten. Eine Netzwerkverbindung braucht es nur, wenn ein Dokument zum ersten Mal ein @preview-Paket importiert.",
@@ -2975,7 +2982,8 @@
         "wordPartLeft": "Zum vorherigen Wortteil springen",
         "wordPartRight": "Zum nächsten Wortteil springen",
         "toggleWordWrap": "Zeilenumbruch ein- oder ausschalten",
-        "saveFile": "Datei speichern"
+        "saveFile": "Datei speichern",
+        "closeTab": "Tab schließen"
       },
       "managed": "Vom Editor verwaltet"
     },
@@ -2992,7 +3000,6 @@
     },
     "intro": "Passen Sie die Kürzel der Anwendung an und sehen Sie sich die Tastenkombinationen des Editors an.",
     "reserved": {
-      "closeWindow": "Fenster schließen",
       "copy": "Kopieren",
       "cut": "Ausschneiden",
       "hide": "App ausblenden",

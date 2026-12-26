@@ -127,7 +127,8 @@
       "toggleTheme": "Skift lærredets tema",
       "hideMinimap": "Skjul oversigtskortet",
       "showMinimap": "Vis oversigtskortet",
-      "toggleMinimap": "Vis eller skjul oversigtskortet"
+      "toggleMinimap": "Vis eller skjul oversigtskortet",
+      "example": "Start fra eksemplet"
     },
     "palette": {
       "rectangle": "Rektangel",

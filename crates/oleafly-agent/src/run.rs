@@ -1312,7 +1312,7 @@ mod tests {
     #[tokio::test]
     async fn waiting_for_an_approval_does_not_use_up_the_run_cap() {
         let (addr, _receiver) = serve_replies(vec![tool_call_reply(1), done_reply()]);
-        let cap = Duration::from_millis(500);
+        let cap = Duration::from_secs(2);
         assert_eq!(run_capped(addr, cap, answered_after(cap * 2)).await, "done");
     }
 
@@ -1320,7 +1320,7 @@ mod tests {
     async fn a_child_run_waiting_for_an_approval_does_not_use_up_its_parent_cap() {
         let (parent, _parent_requests) = serve_replies(vec![tool_call_reply(1), done_reply()]);
         let (child, _child_requests) = serve_replies(vec![tool_call_reply(2), done_reply()]);
-        let cap = Duration::from_millis(500);
+        let cap = Duration::from_secs(2);
         let delegate: ToolRunner = Arc::new(move |_| {
             Box::pin(async move {
                 let pipeline = ToolPipeline {

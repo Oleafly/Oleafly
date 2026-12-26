@@ -166,29 +166,28 @@ function LinkFolderDialog({
 
         <div className="grid gap-4">
           <div className="grid gap-1.5">
-            <label htmlFor="new-research-root-path" className="text-xs font-medium">
+            <span id="new-research-root-path-label" className="text-xs font-medium">
               {t(($) => $.researchTools.roots.dialog.folderLabel)}
-            </label>
-            <div className="flex gap-2">
-              <Input
-                id="new-research-root-path"
-                value={displayPath(path)}
-                readOnly
-                placeholder={t(($) => $.researchTools.roots.dialog.folderPlaceholder)}
-                className="font-mono text-xs"
-              />
-              {editing ? null : (
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t(($) => $.researchTools.roots.dialog.chooseFolder)}
-                  disabled={busy}
-                  onClick={chooseFolder}
-                >
-                  <FolderPlus />
-                </Button>
-              )}
-            </div>
+            </span>
+            {editing ? (
+              <p className="truncate font-mono text-xs text-muted-foreground">
+                {displayPath(path)}
+              </p>
+            ) : (
+              <Button
+                variant="outline"
+                aria-labelledby="new-research-root-path-label new-research-root-path"
+                data-testid="research-root-folder"
+                className="w-full justify-start font-normal"
+                disabled={busy}
+                onClick={chooseFolder}
+              >
+                <FolderPlus />
+                <span id="new-research-root-path" className={path ? "truncate font-mono text-xs" : "truncate text-muted-foreground"}>
+                  {path ? displayPath(path) : t(($) => $.researchTools.roots.dialog.folderPlaceholder)}
+                </span>
+              </Button>
+            )}
           </div>
 
           <div className="grid gap-1.5">

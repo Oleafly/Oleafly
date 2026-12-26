@@ -6,6 +6,8 @@ import {
 import { summarizeBibliographyEntry } from "./bibliography-summary";
 import {
   buildLatexUnits,
+  combineUnits,
+  typstDocumentUnits,
   latexSearchFolders,
   latexUnitScope,
   type LatexUnitScope,
@@ -14,6 +16,7 @@ import {
   definitionCandidatesForUse,
   definitionFile,
   definitionsByKey,
+  isProjectWideKey,
   resolutionForUse,
 } from "./resolution";
 import type { LatexSearchPaths } from "@oleafly/editor/file-references";
@@ -541,10 +544,46 @@ function resolveEdgeIn(
   return withCandidates(edge, filesInDirectories(edge, directories, known, knownByLower));
 }
 
+const DISTRIBUTED_EXAMPLES = new Set([
+  "example-grid-100x100bp",
+  "example-grid-100x100pt",
+  "example-image",
+  "example-image-1x1",
+  "example-image-4x3",
+  "example-image-9x16",
+  "example-image-10x16",
+  "example-image-16x9",
+  "example-image-16x10",
+  "example-image-a",
+  "example-image-a3",
+  "example-image-a3-landscape",
+  "example-image-a4",
+  "example-image-a4-landscape",
+  "example-image-a4-numbered",
+  "example-image-a5",
+  "example-image-a5-landscape",
+  "example-image-b",
+  "example-image-c",
+  "example-image-empty",
+  "example-image-golden",
+  "example-image-golden-upright",
+  "example-image-letter",
+  "example-image-letter-landscape",
+  "example-image-letter-numbered",
+  "example-image-plain",
+  "example-movie",
+]);
+
+function distributedExample(edge: ProjectEdge): boolean {
+  if (edge.kind !== "asset") return false;
+  return DISTRIBUTED_EXAMPLES.has(edge.rawTarget.trim().replace(/\.(?:pdf|png|jpe?g|eps|mp4)$/i, ""));
+}
+
 function withCandidates(edge: ProjectEdge, candidates: readonly string[]): ProjectEdge {
-  const resolution: ResolutionStatus = resolutionForCandidateCount(
-    candidates.length,
-  );
+  const resolution: ResolutionStatus =
+    candidates.length === 0 && distributedExample(edge)
+      ? "external"
+      : resolutionForCandidateCount(candidates.length);
   return {
     ...edge,
     targetFile: candidates.length === 1 ? candidates[0] : edge.targetFile,
@@ -749,7 +788,8 @@ function duplicateDefinitionDiagnostics(
   scope: LatexUnitScope | undefined,
 ): ProjectDiagnostic[] {
   const out: ProjectDiagnostic[] = [];
-  for (const candidates of byKey.values()) {
+  for (const [key, candidates] of byKey) {
+    if (isProjectWideKey(key)) continue;
     if (
       candidates.length < 2 ||
       !candidates.every((definition) =>
@@ -763,16 +803,26 @@ function duplicateDefinitionDiagnostics(
     if (candidates.every((definition) => definition.kind === "macro")) {
       continue;
     }
-    for (const definition of candidates) {
-      const peers = scope
-        ? scope.peers(definition.location.file, candidates, definitionFile)
-        : candidates;
-      if (peers.length > 1) {
-        out.push(diagnosticForDefinitionDuplicate(definition, peers));
-      }
+    if (
+      candidates.every(
+        (definition) => definition.engine === "typst" && definition.kind === "label",
+      )
+    ) {
+      continue;
     }
+    out.push(...duplicatesWithinScope(candidates, scope));
   }
   return out;
+}
+
+function duplicatesWithinScope(
+  candidates: readonly ProjectDefinition[],
+  scope: LatexUnitScope | undefined,
+): ProjectDiagnostic[] {
+  return candidates.flatMap((definition) => {
+    const peers = scope ? scope.peers(definition.location.file, candidates, definitionFile) : candidates;
+    return peers.length > 1 ? [diagnosticForDefinitionDuplicate(definition, peers)] : [];
+  });
 }
 
 function unresolvedUseDiagnostics(
@@ -865,6 +915,74 @@ function projectLatexUnits(
   });
 }
 
+const NO_UNITS: LatexUnits = { roots: [], groups: [], fileGroups: {}, openUnits: [] };
+
+function linkedFiles(start: string, neighbours: ReadonlyMap<string, readonly string[]>, seen: Set<string>): string[] {
+  const files: string[] = [];
+  const pending = [start];
+  for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+    if (seen.has(file)) continue;
+    seen.add(file);
+    files.push(file);
+    pending.push(...(neighbours.get(file) ?? []));
+  }
+  return files;
+}
+
+function documentBibliographies(edges: readonly ProjectEdge[]): Record<string, readonly string[]> {
+  const neighbours = new Map<string, string[]>();
+  const named = new Map<string, string[]>();
+  const add = (map: Map<string, string[]>, key: string, value: string) => {
+    const values = map.get(key);
+    if (values) values.push(value);
+    else map.set(key, [value]);
+  };
+  for (const edge of edges) {
+    if (edge.resolution !== "resolved" || !edge.targetFile) continue;
+    if (edge.kind === "bibliography") {
+      add(named, edge.fromFile, edge.targetFile);
+    } else if (edge.kind === "include" || edge.kind === "import") {
+      add(neighbours, edge.fromFile, edge.targetFile);
+      add(neighbours, edge.targetFile, edge.fromFile);
+    }
+  }
+  const bibliographies: Record<string, readonly string[]> = {};
+  const seen = new Set<string>();
+  for (const start of named.keys()) {
+    if (seen.has(start)) continue;
+    const document = linkedFiles(start, neighbours, seen);
+    const files = [...new Set(document.flatMap((file) => named.get(file) ?? []))].sort((a, b) => Number(a > b) - Number(a < b));
+    for (const file of document) bibliographies[file] = files;
+  }
+  return bibliographies;
+}
+
+function withBibliographies(
+  units: LatexUnits | undefined,
+  bibliographies: Record<string, readonly string[]>,
+): LatexUnits | undefined {
+  if (Object.keys(bibliographies).length === 0) return units;
+  return { ...(units ?? NO_UNITS), bibliographies };
+}
+
+function projectTypstUnits(
+  files: readonly FileAnalysis[],
+  edges: readonly ProjectEdge[],
+  mainDocument: string | undefined,
+): LatexUnits | undefined {
+  const typst = new Set(files.filter((file) => file.engine === "typst").map((file) => file.file));
+  const includes = new Map<string, string[]>();
+  for (const edge of edges) {
+    if (edge.kind !== "include" && edge.kind !== "import") continue;
+    if (edge.resolution !== "resolved" || !edge.targetFile) continue;
+    if (!typst.has(edge.fromFile) || !typst.has(edge.targetFile)) continue;
+    const targets = includes.get(edge.fromFile) ?? [];
+    targets.push(edge.targetFile);
+    includes.set(edge.fromFile, targets);
+  }
+  return typstDocumentUnits([...typst], includes, mainDocument);
+}
+
 export function assembleProjectIntelligenceResult(
   input: AssembleProjectIntelligenceInput,
 ): AssembledProjectIntelligence {
@@ -889,8 +1007,6 @@ export function assembleProjectIntelligenceResult(
 
   const { known, knownByLower } = knownFileIndex(input.knownFiles);
   const compileFolder = input.compileFolder ?? "";
-  const latexUnits = projectLatexUnits(fileList, known, input.mainDocument, compileFolder);
-  const scope = latexUnitScope(latexUnits);
   const { linked, mainDocumentFiles } = linkDocuments(
     fileList.flatMap((file) => file.edges),
     input.mainDocument,
@@ -898,6 +1014,14 @@ export function assembleProjectIntelligenceResult(
     known,
     knownByLower,
   );
+  const latexUnits = withBibliographies(
+    combineUnits(
+      projectLatexUnits(fileList, known, input.mainDocument, compileFolder),
+      projectTypstUnits(fileList, linked, input.mainDocument),
+    ),
+    documentBibliographies(linked),
+  );
+  const scope = latexUnitScope(latexUnits);
   const search: AssetSearch = {
     folders: (file) => latexSearchFolders(compileFolder, input.mainDocument ?? "", file),
     mainDocumentFiles,

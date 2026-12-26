@@ -646,6 +646,7 @@
     "descriptionTexMissing": "Dự án này giờ biên dịch bằng latexmk, và máy tính này chưa chạy được nó. Oleafly có thể cài TinyTeX cho bạn, hoặc bạn có thể quay lại engine Tectonic tích hợp sẵn.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX qua latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX qua latexmk"
     },
     "findingNotes": {
@@ -705,6 +706,10 @@
       "shell-escape": {
         "title": "Lệnh shell escape",
         "detail": "Mã nguồn dùng \\write18 hoặc một shell escape khác. Hãy chuyển sang LaTeX hệ thống, rồi chỉ cho phép lệnh bên ngoài trên máy tính này nếu bạn tin cậy mọi tệp trong dự án và các công cụ nó cần đã được cài."
+      },
+      "tex-capacity": {
+        "title": "Tài liệu cần nhiều bộ nhớ hơn engine tích hợp sẵn có",
+        "detail": "Engine tích hợp sẵn có một lượng bộ nhớ cố định, và tài liệu này dùng hết lượng đó. LuaLaTeX từ bản phân phối TeX trên máy tính của bạn lấy thêm bộ nhớ khi cần."
       }
     },
     "recommended": "Khuyến nghị",
@@ -718,8 +723,10 @@
     "systemTex": {
       "found": "Đã tìm thấy bản phân phối TeX trên máy này. TeX hệ thống có thể đọc những tệp cục bộ mà tài khoản của bạn truy cập được, nên chỉ dùng với dự án tin cậy. TeX Live vẫn chạy các trợ thủ trong danh sách cho phép của riêng nó, như chuyển đổi EPS.",
       "missing": "Không tìm thấy bản phân phối TeX nào ({{names}}) trên máy này.",
+      "switchLualatex": "Chuyển sang LuaLaTeX và biên dịch lại",
       "switchPdflatex": "Chuyển sang pdfLaTeX và biên dịch lại",
       "title": "Dùng LaTeX hệ thống của tôi (latexmk)",
+      "titleLualatex": "Dùng LuaLaTeX trên LaTeX hệ thống của tôi (latexmk)",
       "titlePdflatex": "Dùng pdfLaTeX trên LaTeX hệ thống của tôi (latexmk)",
       "use": "Dùng LaTeX hệ thống"
     },

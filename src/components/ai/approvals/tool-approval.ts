@@ -12,6 +12,7 @@ import { i18n } from "@/i18n";
 import type { ToolApprovalRequest } from "@/lib/ai-tools";
 import { displayPath, displayText } from "@/lib/display-path";
 import type { McpApprovalDetails } from "@/lib/mcp-agent-tools";
+import { FILE_CHANGE_TOOLS } from "@/components/ai/approvals/session-allowance";
 import { openProjectLocation } from "@/lib/open-location";
 import { objectKey } from "@/lib/react-key";
 import { diffLineCounts } from "@/store/agent-file-changes";
@@ -55,15 +56,6 @@ interface ChangedFile {
   readonly line: number;
 }
 
-const FILE_TOOLS = new Set([
-  "write_file",
-  "replace_in_file",
-  "create_file",
-  "rename_file",
-  "delete_file",
-  "set_main_doc",
-  "insert_figure",
-]);
 const DIFF_TOOLS = new Set(["write_file", "replace_in_file"]);
 const EDITABLE = "[contenteditable]:not([contenteditable='false'])";
 
@@ -113,7 +105,7 @@ function kindOf(req: ToolApprovalRequest, parsed: ParsedRequest): ApprovalKind {
   if (parsed.researchTask) return "task";
   if (parsed.noteDraft || req.tool === "create_note") return "note";
   if (toolRisk(req.tool) === "network") return "internet";
-  return FILE_TOOLS.has(req.tool) ? "edit" : "permission";
+  return FILE_CHANGE_TOOLS.has(req.tool) ? "edit" : "permission";
 }
 
 function changedFile(req: ToolApprovalRequest): ChangedFile | null {

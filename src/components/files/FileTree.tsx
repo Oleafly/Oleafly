@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { DragMark } from "@oleafly/workspace/DragMark";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
 import { ModalShell } from "@/components/ui/modal-shell";
@@ -93,6 +93,8 @@ import { carriesFilePaths, carriesFiles } from "@/lib/external-drop-guard";
 import { logError } from "@/lib/log";
 import { buildPathTree } from "./path-tree";
 import { carriesTreePath, TREE_DRAG_TYPE } from "@/lib/tree-drag";
+import { useWorkingTreeChanges } from "@/hooks/use-working-tree-changes";
+import { GIT_CHANGED_EVENT } from "@/lib/source-control-events";
 import { linkLanguageFor } from "@/lib/file-links";
 import { importDroppedItems, takeDroppedItems, type DroppedItem } from "@/features/dropped-files";
 import {
@@ -249,7 +251,6 @@ function dropExternal(
   return true;
 }
 const EMPTY_EXTENSIONS: string[] = [];
-const GIT_REFRESH_AFTER_SAVE_MS = 300;
 
 function conflictBodyKey(
   op: "rename" | "create",
@@ -398,23 +399,22 @@ export function FileTree({
       (entry) => entry.is_dir && entry.path.toLowerCase() === conflict.to.toLowerCase(),
     );
 
-  const nodes = useMemo(
-    () =>
-      buildPathTree<(typeof tree)[number], TreeNode>(
-        tree.filter((entry) => !fileTreePathIsHidden(entry.path, hiddenFilePatterns)),
-        (entry) => entry.is_dir,
-        (name, path, isDir, entry) => ({
-          name,
-          path,
-          isDir,
-          unreadable: entry?.unreadable === true,
-          readOnly: entry?.read_only === true,
-          partial: entry?.partial === true,
-          children: [],
-        }),
-      ),
-    [hiddenFilePatterns, tree],
-  );
+  const nodes = useMemo(() => {
+    const paths = new Set(tree.map((entry) => entry.path));
+    return buildPathTree<(typeof tree)[number], TreeNode>(
+      tree.filter((entry) => !fileTreePathIsHidden(entry.path, hiddenFilePatterns, paths)),
+      (entry) => entry.is_dir,
+      (name, path, isDir, entry) => ({
+        name,
+        path,
+        isDir,
+        unreadable: entry?.unreadable === true,
+        readOnly: entry?.read_only === true,
+        partial: entry?.partial === true,
+        children: [],
+      }),
+    );
+  }, [hiddenFilePatterns, tree]);
   const directories = useMemo(() => directoryPaths(nodes), [nodes]);
   const gitProjectId = useGitStatusStore((s) => s.projectId);
   const gitChanges = useGitStatusStore((s) => s.changes);
@@ -422,30 +422,11 @@ export function FileTree({
     () => gitDecorations(gitProjectId === projectId ? gitChanges : []),
     [gitChanges, gitProjectId, projectId],
   );
+  useWorkingTreeChanges(projectId, () => void useGitStatusStore.getState().refresh(projectId));
   useEffect(() => {
-    if (!projectId) return;
-    let timer: number | undefined;
-    const unsubscribe = useFilesStore.subscribe((state, previous) => {
-      if (state.projectId !== projectId || state.files === previous.files) return;
-      const saved = Object.keys(state.files).filter(
-        (path) => previous.files[path]?.dirty && !state.files[path]?.dirty,
-      );
-      if (saved.length === 0) return;
-      const status = useGitStatusStore.getState();
-      const listed = status.projectId === projectId ? status.changes : [];
-      const known = (path: string) =>
-        listed.some((change) => change.path === path && !change.staged);
-      if (saved.every(known)) return;
-      window.clearTimeout(timer);
-      timer = window.setTimeout(
-        () => void useGitStatusStore.getState().refresh(projectId),
-        GIT_REFRESH_AFTER_SAVE_MS,
-      );
-    });
-    return () => {
-      unsubscribe();
-      window.clearTimeout(timer);
-    };
+    const changed = () => void useGitStatusStore.getState().refresh(projectId);
+    window.addEventListener(GIT_CHANGED_EVENT, changed);
+    return () => window.removeEventListener(GIT_CHANGED_EVENT, changed);
   }, [projectId]);
   const collapsed = controlledCollapsed ?? uncontrolledCollapsed;
 
@@ -1265,6 +1246,7 @@ export function NewEntryInput({
         {newEntryLabel()}
       </label>
       <Input
+        {...LITERAL_INPUT}
         id={inputId}
         ref={inputRef}
         value={value}
@@ -1308,6 +1290,7 @@ export function RenameEntryInput({
   return (
     <div style={{ paddingLeft: `${depth * 12 + 0}px` }} className="py-0.5">
       <Input
+        {...LITERAL_INPUT}
         ref={inputRef}
         aria-label={t(($) => $.workspace.files.renameAriaLabel)}
         value={value}

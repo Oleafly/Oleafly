@@ -225,6 +225,30 @@ describe("notationEntries", () => {
     ]);
   });
 
+  it("splits two definitions in one clause and gives listed symbols their shared meaning", () => {
+    const body = (text: string) => ({ "main.tex": `\\documentclass{article}\n\\begin{document}\n${text}\n\\end{document}\n` });
+    expect(
+      notationEntries(files(body(String.raw`The bed load is $q_s$, where $\theta$ is the Shields number and $d$ the median grain size.`)), "main.tex"),
+    ).toEqual([
+      { symbol: "\\theta", meaning: "the Shields number" },
+      { symbol: "d", meaning: "the median grain size" },
+    ]);
+    expect(
+      notationEntries(files(body(String.raw`where $a$ is the slope, $b$ the intercept and $c$ the offset.`)), "main.tex"),
+    ).toEqual([
+      { symbol: "a", meaning: "the slope" },
+      { symbol: "b", meaning: "the intercept" },
+      { symbol: "c", meaning: "the offset" },
+    ]);
+    expect(notationEntries(files(body(String.raw`where $x$ and $y$ are the inputs.`)), "main.tex")).toEqual([
+      { symbol: "x", meaning: "the inputs" },
+      { symbol: "y", meaning: "the inputs" },
+    ]);
+    expect(notationEntries(files(body(String.raw`where $q_b$ is the flux per unit width $w$.`)), "main.tex")).toEqual([
+      { symbol: "q_b", meaning: "the flux per unit width $w$" },
+    ]);
+  });
+
   it("returns nothing when no symbol is defined", () => {
     expect(notationEntries(files({ "main.tex": "\\begin{document}\nWe write $x$, the input.\n\\end{document}" }), "main.tex")).toEqual([]);
   });

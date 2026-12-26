@@ -857,7 +857,7 @@ mod tests {
         );
         let foreign_meta = crate::project::read_meta(&foreign_copy).unwrap();
         assert_eq!(foreign_meta.main_doc, "paper.tex");
-        assert_eq!(foreign_meta.name, "workspace");
+        assert_eq!(foreign_meta.name, "Workspace");
         let declared_meta = crate::project::read_meta(&declared_copy).unwrap();
         assert_eq!(
             (declared_meta.name.as_str(), declared_meta.main_doc.as_str()),

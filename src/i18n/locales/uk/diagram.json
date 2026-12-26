@@ -127,7 +127,8 @@
       "toggleTheme": "Перемкнути тему полотна",
       "hideMinimap": "Сховати мінікарту",
       "showMinimap": "Показати мінікарту",
-      "toggleMinimap": "Перемкнути мінікарту"
+      "toggleMinimap": "Перемкнути мінікарту",
+      "example": "Почати з прикладу"
     },
     "palette": {
       "rectangle": "Прямокутник",

@@ -515,6 +515,7 @@
     "trigger": "从项目引用",
     "filterPlaceholder": "键、作者或标题…",
     "filterLabel": "筛选项目引用",
+    "listLabel": "项目引用",
     "partialCatalog": "目录不完整。格式错误或无法读取的参考文献文件可能被省略。",
     "updatingList": "正在更新项目引用…",
     "unavailable": "引用分析不可用。",

@@ -127,7 +127,8 @@
       "toggleTheme": "キャンバスのテーマを切り替え",
       "hideMinimap": "ミニマップを隠す",
       "showMinimap": "ミニマップを表示",
-      "toggleMinimap": "ミニマップの表示を切り替え"
+      "toggleMinimap": "ミニマップの表示を切り替え",
+      "example": "サンプルから始める"
     },
     "palette": {
       "rectangle": "長方形",

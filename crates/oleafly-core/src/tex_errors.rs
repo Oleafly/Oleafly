@@ -22,6 +22,19 @@ pub struct CompileError {
     pub code: Option<String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub params: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub log_excerpt: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub trace: Vec<CompileTrace>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
+pub struct CompileTrace {
+    pub label: String,
+    pub file: String,
+    pub line: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub column: Option<u32>,
 }
 
 // A TeX log token after `(` looks like an input file if it carries a path
@@ -133,8 +146,28 @@ fn current_tex_file(stack: &[String]) -> Option<String> {
         .cloned()
 }
 
+pub(crate) const NATBIB_NOT_AUTHOR_YEAR: &str =
+    "Bibliography not compatible with author-year citations";
+const CAPACITY_EXCEEDED: &str = "TeX capacity exceeded, sorry [";
+const CAPACITY_LOOPS: [&str; 4] = [
+    "input stack size",
+    "parameter stack size",
+    "grouping levels",
+    "expansion depth",
+];
+const CAPACITY_MEMORY: [&str; 3] = ["main memory size", "pool size", "save size"];
+
 pub fn humanize_tex_error(message: &str) -> Option<(&'static str, &'static str)> {
     let m = message.trim().trim_start_matches("! ");
+    if let Some(store) = m.strip_prefix(CAPACITY_EXCEEDED) {
+        let store = store.split('=').next().unwrap_or_default();
+        if CAPACITY_LOOPS.contains(&store) {
+            return Some(("tex.explain.capacity_loop", "A command calls itself, so TeX kept expanding it until it ran out of room. This usually happens when a command's new definition uses its own name. Copy the old command first with \\NewCommandCopy and use the copy inside the new one. Another engine won't fix this."));
+        }
+        if CAPACITY_MEMORY.contains(&store) {
+            return Some(("tex.explain.capacity_memory", "TeX ran out of memory. Its memory has a fixed size, and a very large plot or table can fill it. So can thousands of definitions inside one group. Make the data smaller before LaTeX reads it, or compile with LuaLaTeX, which takes more memory as it needs it."));
+        }
+    }
     if m.starts_with("Undefined control sequence") {
         return Some(("tex.explain.undefined_control_sequence", "LaTeX does not recognize this command. Check for a typo, or load the package that defines it."));
     }
@@ -179,36 +212,55 @@ pub fn humanize_tex_error(message: &str) -> Option<(&'static str, &'static str)>
     {
         return Some(("tex.explain.no_line_to_end", "\\\\ was used where LaTeX did not expect a line break, for example in ordinary paragraph text. Remove it, or leave a blank line to start a new paragraph."));
     }
-    if let Some(rest) = m.strip_prefix("LaTeX Error: ") {
-        if rest.starts_with("Unicode character") {
-            return Some(("tex.explain.unicode_character", "pdfLaTeX has no setup for this character. Switch this project to Tectonic or XeLaTeX, which read Unicode text as it is typed."));
-        }
-        if rest.starts_with("Too many unprocessed floats") {
-            return Some(("tex.explain.too_many_floats", "LaTeX ran out of room to place figures and tables. Add a \\clearpage before continuing, shrink the floats, or use [htbp] placement so they can move."));
-        }
-        if rest.contains("not found") {
-            return Some((FILE_NOT_FOUND_CODE, "A file or package could not be found. Check the name and path, or install the missing package."));
-        }
-        if rest.starts_with("Environment ") && rest.contains("undefined") {
-            return Some(("tex.explain.environment_undefined", "This environment is not defined. Check the spelling, or load the package that provides it."));
-        }
-        if rest.starts_with("\\begin{") && rest.contains("ended by") {
-            return Some((
-                "tex.explain.environment_mismatch",
-                "A \\begin{...} was closed by a different \\end{...}. Give the \\end the same name as its \\begin, or close the inner environment first.",
-            ));
-        }
-        if rest.contains("missing \\item") {
-            return Some((
-                "tex.explain.missing_item",
-                "A list (itemize, enumerate or description) has text before its first \\item. Move that text after the first \\item, or above the list.",
-            ));
-        }
+    if let Some(found) = m
+        .strip_prefix("LaTeX Error: ")
+        .and_then(latex_error_explanation)
+    {
+        return Some(found);
+    }
+    if m.strip_prefix("Package natbib Error: ")
+        .is_some_and(|rest| rest.starts_with(NATBIB_NOT_AUTHOR_YEAR))
+    {
+        return Some(("tex.explain.natbib_numbered_style", "The bibliography style numbers its entries, but natbib is set up for author-year citations, so citations print as (author?). For numbered citations, add the numbers option to \\usepackage{natbib}, or put \\setcitestyle{numbers} in the preamble if the class loads natbib. For author-year citations, choose a style made for natbib, such as plainnat or IEEEtranN."));
     }
     if m.starts_with("Package ") && m.contains(" Error:") {
         return Some((
             "tex.explain.package_error",
             "A LaTeX package reported an error. The package name and detail follow in the log.",
+        ));
+    }
+    None
+}
+
+fn latex_error_explanation(rest: &str) -> Option<(&'static str, &'static str)> {
+    if rest.starts_with("Unicode character") {
+        return Some(("tex.explain.unicode_character", "pdfLaTeX has no setup for this character. Switch this project to Tectonic or XeLaTeX, which read Unicode text as it is typed."));
+    }
+    if rest.starts_with("Too many unprocessed floats") {
+        return Some(("tex.explain.too_many_floats", "LaTeX ran out of room to place figures and tables. Add a \\clearpage before continuing, shrink the floats, or use [htbp] placement so they can move."));
+    }
+    if rest.contains("not found") {
+        return Some((FILE_NOT_FOUND_CODE, "A file or package could not be found. Check the name and path, or install the missing package."));
+    }
+    if rest.starts_with("Environment ") && rest.contains("undefined") {
+        return Some(("tex.explain.environment_undefined", "This environment is not defined. Check the spelling, or load the package that provides it."));
+    }
+    if rest.starts_with("\\begin{") && rest.contains("ended by") {
+        return Some((
+            "tex.explain.environment_mismatch",
+            "A \\begin{...} was closed by a different \\end{...}. Give the \\end the same name as its \\begin, or close the inner environment first.",
+        ));
+    }
+    if rest.starts_with("\\verb illegal in argument") {
+        return Some((
+            VERB_IN_ARGUMENT_CODE,
+            "\\verb doesn't work inside another command's argument, or in an environment that reads its whole body at once, such as one defined with a +b argument. Move the \\verb out, or write the text with \\texttt{...} instead.",
+        ));
+    }
+    if rest.contains("missing \\item") {
+        return Some((
+            "tex.explain.missing_item",
+            "A list (itemize, enumerate or description) has text before its first \\item. Move that text after the first \\item, or above the list.",
         ));
     }
     None
@@ -440,13 +492,18 @@ fn log_reads_unicode(lines: &[&str]) -> bool {
 }
 
 pub const ENGINE_OUTPUT_MARKER: &str = "[Oleafly] Engine output:";
+const LOG_EXCERPT_LINES: usize = 12;
+const LOG_EXCERPT_REACH: usize = 20;
 const TEX_LOG_LINE_WIDTH: usize = 79;
+pub(crate) const VERB_IN_ARGUMENT_CODE: &str = "tex.explain.verb_in_argument";
 const FILE_NOT_FOUND_CODE: &str = "tex.explain.file_not_found";
+pub const SHOW_REPORT_CODE: &str = "tex.show_report";
+const SHOW_REPORT: &str = "\\showbox, \\showlists, \\showgroups and \\showifs end their report with this line. The report itself is in Raw logs. Nothing is wrong with the document, but TeX still counts the line as an error. Once you have read the report, remove the command or switch it off.";
 const FILE_NOT_FOUND_TECTONIC_CODE: &str = "tex.explain.file_not_found_tectonic";
 const FILE_NOT_FOUND_TECTONIC_TEXT: &str = "A file or package could not be found. Check the name and path. Tectonic can't install packages, so add the file to the project or switch this project to latexmk.";
 
-fn missing_font_metrics(lines: &[&str], index: usize) -> Option<String> {
-    let mut text = lines[index].strip_prefix("! Font ")?.to_owned();
+fn unwrapped(lines: &[&str], index: usize) -> String {
+    let mut text = lines[index].to_owned();
     let mut last = index;
     while lines[last].len() == TEX_LOG_LINE_WIDTH && last - index < 3 {
         last += 1;
@@ -455,7 +512,14 @@ fn missing_font_metrics(lines: &[&str], index: usize) -> Option<String> {
         };
         text.push_str(next);
     }
-    let (font, reason) = text.split_once(" not loadable: ")?;
+    text
+}
+
+fn missing_font_metrics(lines: &[&str], index: usize) -> Option<String> {
+    let text = unwrapped(lines, index);
+    let (font, reason) = text
+        .strip_prefix("! Font ")?
+        .split_once(" not loadable: ")?;
     if !reason.starts_with("Metric (TFM)") {
         return None;
     }
@@ -465,6 +529,105 @@ fn missing_font_metrics(lines: &[&str], index: usize) -> Option<String> {
     let name = name.split([']', '"']).next()?;
     let name = name.split("/OT").next()?;
     (!name.is_empty() && name != "nullfont").then(|| name.to_owned())
+}
+
+const UNKNOWN_TIKZ_KEY: &str = "! Package pgfkeys Error: I do not know the key '/tikz/";
+const UNKNOWN_OF: [&str; 2] = [
+    "! Package PGF Math Error: Unknown function `of'",
+    "! Package PGF Math Error: Unknown operator `o' or `of'",
+];
+const QUOTED_LABEL: &str = "\"...\"";
+const TIKZ_LIBRARY_KEYS: [(&str, &[&str]); 15] = [
+    ("fit", &["fit"]),
+    (
+        "positioning",
+        &[
+            "on grid",
+            "base left",
+            "base right",
+            "mid left",
+            "mid right",
+        ],
+    ),
+    (
+        "matrix",
+        &[
+            "matrix of nodes",
+            "matrix of math nodes",
+            "nodes in empty cells",
+        ],
+    ),
+    (
+        "backgrounds",
+        &["on background layer", "show background rectangle", "framed"],
+    ),
+    (
+        "shapes.geometric",
+        &[
+            "ellipse",
+            "diamond",
+            "trapezium",
+            "regular polygon",
+            "star",
+            "cylinder",
+            "isosceles triangle",
+            "semicircle",
+            "kite",
+            "dart",
+            "circular sector",
+        ],
+    ),
+    (
+        "shapes.misc",
+        &[
+            "rounded rectangle",
+            "cross out",
+            "strike out",
+            "chamfered rectangle",
+        ],
+    ),
+    ("shapes.symbols", &["cloud", "starburst", "signal", "tape"]),
+    ("shapes.arrows", &["single arrow", "double arrow"]),
+    ("shapes.multipart", &["rectangle split", "circle split"]),
+    (
+        "shadows",
+        &[
+            "drop shadow",
+            "copy shadow",
+            "double copy shadow",
+            "circular drop shadow",
+        ],
+    ),
+    (
+        "trees",
+        &[
+            "grow cyclic",
+            "grow via three points",
+            "edge from parent fork down",
+        ],
+    ),
+    ("through", &["circle through"]),
+    ("intersections", &["name path", "name intersections"]),
+    ("automata", &["state", "accepting"]),
+    ("chains", &["start chain", "on chain"]),
+];
+
+fn tikz_library(lines: &[&str], index: usize) -> Option<(String, &'static str)> {
+    if UNKNOWN_OF
+        .iter()
+        .any(|start| lines[index].starts_with(start))
+    {
+        return Some(("=of".to_owned(), "positioning"));
+    }
+    let text = unwrapped(lines, index);
+    let key = text.strip_prefix(UNKNOWN_TIKZ_KEY)?.split('\'').next()?;
+    if key.starts_with('"') {
+        return Some((QUOTED_LABEL.to_owned(), "quotes"));
+    }
+    TIKZ_LIBRARY_KEYS
+        .iter()
+        .find(|(_, keys)| keys.contains(&key))
+        .map(|(library, _)| (key.to_owned(), *library))
 }
 
 fn push_bib_syntax_error(out: &mut Vec<CompileError>, line: &str, source: Option<&str>) {
@@ -496,14 +659,13 @@ fn named_input_line(text: &str) -> Option<u32> {
         .ok()
 }
 
-// TeX prints no `l.N` for an error that stops the run at once, such as a file
-// it cannot find in nonstop mode. The `l.N` then follows the `! Emergency
-// stop.` it raises next.
-fn reported_line_number(lines: &[&str], index: usize) -> Option<u32> {
-    for following in lines
+fn reported_line<S: AsRef<str>>(lines: &[S], index: usize) -> Option<(usize, u32)> {
+    for (at, following) in lines
         .iter()
+        .map(AsRef::as_ref)
+        .enumerate()
         .skip(index + 1)
-        .take(20.min(lines.len().saturating_sub(index + 1)))
+        .take(LOG_EXCERPT_REACH)
     {
         if following.starts_with(EMERGENCY_STOP) {
             continue;
@@ -514,15 +676,52 @@ fn reported_line_number(lines: &[&str], index: usize) -> Option<u32> {
         if let Some(rest) = following.strip_prefix("l.") {
             let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
             if let Ok(number) = digits.parse::<u32>() {
-                return Some(number);
+                return Some((at, number));
             }
         }
     }
     None
 }
 
+pub fn log_excerpt<S: AsRef<str>>(lines: &[S], index: usize) -> Option<String> {
+    let block: Vec<&str> = lines
+        .get(index..)?
+        .iter()
+        .map(AsRef::as_ref)
+        .take(LOG_EXCERPT_REACH)
+        .take_while(|line| line.trim_end() != ENGINE_OUTPUT_MARKER)
+        .collect();
+    let mut end = 0;
+    for line in block.iter().take(LOG_EXCERPT_LINES) {
+        if end > 0 && line.starts_with('!') {
+            break;
+        }
+        end += 1;
+        if end > 2 && line.trim().is_empty() {
+            break;
+        }
+    }
+    if let Some((at, _)) = reported_line(&block, 0) {
+        let continued = block.get(at + 1).is_some_and(|line| !line.starts_with('!'));
+        end = end.max(at + 1 + usize::from(continued));
+    }
+    Some(block[..end].join("\n").trim_end().to_owned()).filter(|text| !text.is_empty())
+}
+
 /// Errors (`! ...` with their `l.NN` line), float warnings and lost characters
 /// in a TeX log, attributed to the innermost open input file.
+fn unopened_file_error(path: &str) -> CompileError {
+    let note = crate::compile_log::unopened_file_note(path);
+    CompileError {
+        message: note.clone(),
+        kind: "error".to_owned(),
+        explanation: Some(note),
+        code: Some("tex.explain.file_not_opened".to_owned()),
+        params: BTreeMap::from([("file".to_owned(), path.to_owned())]),
+        ..Default::default()
+    }
+}
+
 pub fn parse_tex_log_errors(log: &str) -> Vec<CompileError> {
     let mut out = Vec::new();
     let lines: Vec<&str> = log.lines().collect();
@@ -533,6 +732,10 @@ pub fn parse_tex_log_errors(log: &str) -> Vec<CompileError> {
     for i in 0..lines.len() {
         crate::compile_log::note_biber_source(lines[i].trim_end(), &mut biber_source);
         push_bib_syntax_error(&mut out, lines[i].trim_end(), biber_source.as_deref());
+        out.extend(
+            crate::compile_log::tectonic_unopened_path(lines[i].trim_end())
+                .map(unopened_file_error),
+        );
         if lines[i].trim_end() == ENGINE_OUTPUT_MARKER {
             in_engine_output = true;
             continue;
@@ -557,22 +760,41 @@ pub fn parse_tex_log_errors(log: &str) -> Vec<CompileError> {
             });
             continue;
         }
+        if crate::compile_log::is_show_report(lines[i]) {
+            out.push(CompileError {
+                message: lines[i][2..].to_owned(),
+                kind: "warning".to_owned(),
+                explanation: Some(SHOW_REPORT.to_owned()),
+                code: Some(SHOW_REPORT_CODE.to_owned()),
+                log_excerpt: log_excerpt(&lines, i),
+                ..Default::default()
+            });
+            continue;
+        }
         if let Some(message) = lines[i].strip_prefix("! ") {
-            let line_no = reported_line_number(&lines, i);
             let explained = humanize_tex_error(message);
             let mut error = CompileError {
-                line: line_no,
+                line: reported_line(&lines, i).map(|(_, number)| number),
                 file: current_tex_file(&stack),
                 message: message.to_owned(),
                 kind: "error".to_owned(),
                 explanation: explained.map(|(_, text)| text.to_owned()),
                 code: explained.map(|(code, _)| code.to_owned()),
+                log_excerpt: log_excerpt(&lines, i),
                 ..Default::default()
             };
             if let Some(font) = missing_font_metrics(&lines, i) {
                 error.explanation = Some(format!("LaTeX can't find the font files for {font}. Install the package that provides them, or use a font your TeX distribution has."));
                 error.code = Some("tex.explain.font_metrics_missing".to_owned());
                 error.params = BTreeMap::from([("font".to_owned(), font)]);
+            }
+            if let Some((key, library)) = tikz_library(&lines, i) {
+                error.explanation = Some(format!("{key} comes from TikZ's {library} library, which this document doesn't load. Add {library} to \\usetikzlibrary in the preamble."));
+                error.code = Some("tex.explain.tikz_library".to_owned());
+                error.params = BTreeMap::from([
+                    ("key".to_owned(), key),
+                    ("library".to_owned(), library.to_owned()),
+                ]);
             }
             out.push(error);
         }
@@ -1059,6 +1281,32 @@ mod tests {
     }
 
     #[test]
+    fn a_path_tectonic_cannot_open_is_one_card_worded_like_its_log_entry() {
+        let log = format!(
+            "(main.tex)\n{ENGINE_OUTPUT_MARKER}\nnote: Running external tool tectonic-biber ...\nerror: can't open path `refs`\ncaused by: not found\n"
+        );
+        let errors = parse_tex_log_errors(&log);
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].kind, "error");
+        assert_eq!(
+            errors[0].code.as_deref(),
+            Some("tex.explain.file_not_opened")
+        );
+        assert_eq!(
+            errors[0].params.get("file").map(String::as_str),
+            Some("refs")
+        );
+        let entries = crate::compile_log::parse_latex_log(&log, Some("main.tex"));
+        assert_eq!(
+            entries
+                .iter()
+                .map(|entry| entry.message.as_str())
+                .collect::<Vec<_>>(),
+            [errors[0].message.as_str()]
+        );
+    }
+
+    #[test]
     fn biber_notes_after_the_engine_output_are_read_the_same_way() {
         let log = "[Oleafly] Biber messages (_oleafly_entry.blg):\nINFO - Found BibTeX data source 'refs.bib'\nERROR - BibTeX subsystem: /tmp/biber_tmp/a.utf8, line 3, syntax error: found \"}\"\n";
         let errors = parse_tex_log_errors(log);
@@ -1146,7 +1394,7 @@ mod tests {
             .contains("does not recognize"));
     }
 
-    const EXPLAINED_MESSAGES: [(&str, &str); 18] = [
+    const EXPLAINED_MESSAGES: [(&str, &str); 27] = [
         (
             "LaTeX Error: Unicode character \u{26a} (U+026A)",
             "unicode_character",
@@ -1188,7 +1436,43 @@ mod tests {
             "LaTeX Error: Something's wrong--perhaps a missing \\item.",
             "missing_item",
         ),
+        (
+            "LaTeX Error: \\verb illegal in argument.",
+            "verb_in_argument",
+        ),
         ("Package babel Error: Unknown option.", "package_error"),
+        (
+            "Package natbib Error: Bibliography not compatible with author-year citations.",
+            "natbib_numbered_style",
+        ),
+        (
+            "TeX capacity exceeded, sorry [input stack size=5000].",
+            "capacity_loop",
+        ),
+        (
+            "TeX capacity exceeded, sorry [parameter stack size=10000].",
+            "capacity_loop",
+        ),
+        (
+            "TeX capacity exceeded, sorry [grouping levels=255].",
+            "capacity_loop",
+        ),
+        (
+            "TeX capacity exceeded, sorry [expansion depth=10000].",
+            "capacity_loop",
+        ),
+        (
+            "TeX capacity exceeded, sorry [main memory size=5000000].",
+            "capacity_memory",
+        ),
+        (
+            "TeX capacity exceeded, sorry [save size=80000].",
+            "capacity_memory",
+        ),
+        (
+            "TeX capacity exceeded, sorry [pool size=6250000].",
+            "capacity_memory",
+        ),
     ];
 
     fn english_catalog() -> serde_json::Value {
@@ -1209,6 +1493,21 @@ mod tests {
     }
 
     #[test]
+    fn the_tikz_library_explanation_matches_the_catalog_word_for_word() {
+        let catalog = english_catalog();
+        let error = parse_tex_log_errors(
+            "! Package pgfkeys Error: I do not know the key '/tikz/fit', to which you passed\n",
+        )
+        .remove(0);
+        let expected = catalog["tex"]["explain"]["tikz_library"]
+            .as_str()
+            .unwrap()
+            .replace("{{key}}", "fit")
+            .replace("{{library}}", "fit");
+        assert_eq!(error.explanation.as_deref(), Some(expected.as_str()));
+    }
+
+    #[test]
     fn a_parsed_error_carries_the_explanation_code_with_no_params() {
         let errors = parse_tex_log_errors("! Undefined control sequence.\nl.42 \\foo\n");
         assert_eq!(
@@ -1222,6 +1521,85 @@ mod tests {
     fn an_unexplained_error_stays_uncoded() {
         let errors = parse_tex_log_errors("! Some novel engine failure.\nl.3 x\n");
         assert_eq!(errors[0].code, None);
+    }
+
+    #[test]
+    fn other_natbib_errors_and_other_capacity_limits_keep_what_they_had() {
+        assert_eq!(
+            humanize_tex_error(
+                "Package natbib Error: The `citeref' package must be loaded after natbib."
+            )
+            .map(|(code, _)| code),
+            Some("tex.explain.package_error")
+        );
+        assert_eq!(
+            humanize_tex_error("TeX capacity exceeded, sorry [text input levels=15]."),
+            None
+        );
+    }
+
+    #[test]
+    fn a_capacity_error_says_whether_the_document_loops_or_fills_the_memory() {
+        let recursion = concat!(
+            "(recursion.tex\n",
+            "L3 programming layer <2022-02-24> (article.cls\n",
+            "Document Class: article 2021/10/04 v1.4n Standard LaTeX document class\n",
+            ") (shellesc.sty\n",
+            "Package: shellesc 2019/11/08 v1.0c unified shell escape interface for LaTeX\n",
+            "\n",
+            "\n",
+            "Package shellesc Warning: Shell escape disabled on input line 73.\n",
+            "\n",
+            ") (recursion.aux)\n",
+            "\\openout1 = `recursion.aux'.\n",
+            "\n",
+            "! TeX capacity exceeded, sorry [input stack size=5000].\n",
+            "\\station ->\\station \n",
+            "                    \\ weather station\n",
+            "l.6 ... anemometer on the church tower at \\station\n",
+            "                                                  {} has fed a new logger.\n",
+            "No pages of output.\n",
+        );
+        let parameters = concat!(
+            "(stage2.tex\n",
+            "LaTeX Font Info:    External font `cmex10' loaded for size\n",
+            "(Font)              <6> on input line 18.\n",
+            "! TeX capacity exceeded, sorry [parameter stack size=10000].\n",
+            "\\XC@c@@cR #1#2#3#4#5#6:->\n",
+            "                         #1#2#3#4#5\n",
+            "l.24 ...ngest gust of the fortnight, \\textbf{23.6}\n",
+            "                                                  ~m/s, came at 03:40 on 14 ...\n",
+            "No pages of output.\n",
+        );
+        let memory = concat!(
+            "(stage3.tex\n",
+            "PGFPlots: reading {data/wind-by-minute.csv}\n",
+            "Runaway definition?\n",
+            "->\\pgfsyssoftpath@movetotoken {0.0pt}{23.98615pt}\\pgfsyssoftpath@linetotoken \\E\n",
+            "TC.\n",
+            "! TeX capacity exceeded, sorry [main memory size=5000000].\n",
+            "\\pgfsyssoftpath@thepath ...etotoken {20.52492pt}{6\n",
+            "                                                  2.78726pt}\\pgfsyssoftpath@...\n",
+            "l.39     \\end{axis}\n",
+            "                   \n",
+            "No pages of output.\n",
+        );
+        for (log, file, line, code) in [
+            (recursion, "recursion.tex", 6, "tex.explain.capacity_loop"),
+            (parameters, "stage2.tex", 24, "tex.explain.capacity_loop"),
+            (memory, "stage3.tex", 39, "tex.explain.capacity_memory"),
+        ] {
+            let errors = parse_tectonic_log_errors(log);
+            assert_eq!(errors.len(), 1, "{errors:?}");
+            assert_eq!(
+                (
+                    errors[0].file.as_deref(),
+                    errors[0].line,
+                    errors[0].code.as_deref()
+                ),
+                (Some(file), Some(line), Some(code))
+            );
+        }
     }
 
     #[test]
@@ -1709,6 +2087,112 @@ mod tests {
     }
 
     #[test]
+    fn a_show_report_is_an_unplaced_warning_and_a_real_error_after_it_still_counts() {
+        let cards: Vec<_> = parse_tectonic_log_errors(include_str!(
+            "../tests/fixtures/compile-log/tectonic-show-reports.log"
+        ))
+        .into_iter()
+        .map(|error| {
+            (
+                error.kind,
+                error.code,
+                error.file,
+                error.line,
+                error.message,
+            )
+        })
+        .collect();
+        let report = (
+            "warning".to_owned(),
+            Some(SHOW_REPORT_CODE.to_owned()),
+            None,
+            None,
+            "OK.".to_owned(),
+        );
+        assert_eq!(cards[..5], vec![report; 5]);
+        assert_eq!(
+            cards[5],
+            (
+                "error".to_owned(),
+                Some("tex.explain.undefined_control_sequence".to_owned()),
+                Some("main.tex".to_owned()),
+                Some(20),
+                "Undefined control sequence.".to_owned()
+            )
+        );
+        assert_eq!(cards.len(), 6);
+    }
+
+    #[test]
+    fn the_terminal_form_of_a_show_report_is_a_warning_too() {
+        let errors =
+            parse_tex_log_errors("(./main.tex\n! OK (see the transcript file).\nl.4 \\showlists\n");
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].kind, "warning");
+        assert_eq!(errors[0].code.as_deref(), Some(SHOW_REPORT_CODE));
+        assert_eq!(errors[0].message, "OK (see the transcript file).");
+        let catalog = english_catalog();
+        assert_eq!(
+            catalog["tex"]["show_report"].as_str(),
+            errors[0].explanation.as_deref()
+        );
+    }
+
+    #[test]
+    fn verb_in_an_argument_says_why_it_failed() {
+        let log = "(./main.tex\n! LaTeX Error: \\verb illegal in argument.\n\nl.8 \\end\n          {boxednote}\n)\n";
+        let errors = parse_tex_log_errors(log);
+        assert_eq!(errors[0].code.as_deref(), Some(VERB_IN_ARGUMENT_CODE));
+        assert!(errors[0]
+            .explanation
+            .as_deref()
+            .unwrap()
+            .contains("+b argument"));
+    }
+
+    #[test]
+    fn a_tikz_key_from_an_unloaded_library_names_the_library() {
+        let explained = |log: &str| {
+            let error = parse_tex_log_errors(log).remove(0);
+            (
+                error.code,
+                error.params.get("key").cloned(),
+                error.params.get("library").cloned(),
+            )
+        };
+        let library = |key: &str, library: &str| {
+            (
+                Some("tex.explain.tikz_library".to_owned()),
+                Some(key.to_owned()),
+                Some(library.to_owned()),
+            )
+        };
+        assert_eq!(
+            explained("! Package pgfkeys Error: I do not know the key '/tikz/fit', to which you passed\n'(vane) (hut)', and I am going to ignore it. Perhaps you misspelled it.\n"),
+            library("fit", "fit")
+        );
+        assert_eq!(
+            explained("! Package pgfkeys Error: I do not know the key '/tikz/edge from parent fork dow\nn' and I am going to ignore it. Perhaps you misspelled it.\n"),
+            library("edge from parent fork down", "trees")
+        );
+        assert_eq!(
+            explained("! Package PGF Math Error: Unknown function `of' (in 'of a').\n"),
+            library("=of", "positioning")
+        );
+        assert_eq!(
+            explained("! Package PGF Math Error: Unknown operator `o' or `of' (in '1cm of a').\n"),
+            library("=of", "positioning")
+        );
+        assert_eq!(
+            explained("! Package pgfkeys Error: I do not know the key '/tikz/\"it's here\"' and I am goi\nng to ignore it. Perhaps you misspelled it.\n"),
+            library("\"...\"", "quotes")
+        );
+        let unknown = parse_tex_log_errors("! Package pgfkeys Error: I do not know the key '/tikz/colr', to which you passed\n'red', and I am going to ignore it. Perhaps you misspelled it.\n").remove(0);
+        assert_eq!(unknown.code.as_deref(), Some("tex.explain.package_error"));
+        assert!(unknown.params.is_empty());
+    }
+
+    #[test]
     fn missing_font_metrics_explain_themselves_even_when_the_log_wraps_the_line() {
         let log = "! Font C70/mj/m/n/10/31=uwmj31 at 10.0pt not loadable: Metric (TFM) file not fo\nund.\n<to be read again>\nl.6 x\n";
         let errors = parse_tex_log_errors(log);
@@ -1904,6 +2388,154 @@ mod tests {
             (Some("main.tex"), Some(5))
         );
         assert_eq!(errors[1].line, Some(5));
+        assert!(
+            errors[0].log_excerpt.as_deref().is_some_and(
+                |excerpt| excerpt.ends_with("l.5 \\input{nofile}\n                  ^^M")
+            )
+        );
+    }
+
+    const UNDEFINED_HELP: &str = concat!(
+        "The control sequence at the end of the top line\n",
+        "of your error message was never \\def'ed. If you have\n",
+        "misspelled it (e.g., `\\hobx'), type `I' and the correct\n",
+        "spelling (e.g., `I\\hbox'). Otherwise just continue,\n",
+        "and I'll forget about whatever was undefined.\n",
+        "\n",
+    );
+
+    fn excerpts(errors: &[CompileError]) -> Vec<&str> {
+        errors
+            .iter()
+            .map(|error| error.log_excerpt.as_deref().unwrap_or_default())
+            .collect()
+    }
+
+    #[test]
+    fn each_error_quotes_its_own_lines_of_the_log() {
+        let reads = [
+            (
+                "l.15 ...anemometer on the church tower logged \\qty",
+                "                                                  {23.6}{\\metre\\per\\second} ...",
+            ),
+            (
+                "l.15 ... the church tower logged \\qty{23.6}{\\metre",
+                "                                                  \\per\\second} from the sout...",
+            ),
+            (
+                "l.15 ... church tower logged \\qty{23.6}{\\metre\\per",
+                "                                                  \\second} from the south-west.",
+            ),
+            (
+                "l.15 ... tower logged \\qty{23.6}{\\metre\\per\\second",
+                "                                                  } from the south-west.",
+            ),
+            (
+                "l.17 The wind vane was \\textti",
+                "                              {reset} the next morning, after the gale had t...",
+            ),
+        ];
+        let log: String = reads
+            .iter()
+            .map(|(read, rest)| {
+                format!("! Undefined control sequence.\n{read}\n{rest}\n{UNDEFINED_HELP}")
+            })
+            .collect();
+        let errors = parse_tex_log_errors(&format!("(./main.tex\n{log})\n"));
+        let quoted: Vec<_> = excerpts(&errors)
+            .into_iter()
+            .map(|excerpt| excerpt.lines().nth(1).unwrap_or_default())
+            .collect();
+        let expected: Vec<_> = reads.iter().map(|(read, _)| *read).collect();
+        assert_eq!(quoted, expected);
+        assert!(excerpts(&errors)
+            .into_iter()
+            .all(|excerpt| excerpt.ends_with("and I'll forget about whatever was undefined.")));
+    }
+
+    #[test]
+    fn the_same_message_at_two_lines_keeps_two_excerpts() {
+        let missing = "! Missing character: There is no \u{3bb} (U+03BB) in font [lmmono8-regular]:.\n\\leavevmode ->\\unhbox \n                      \\voidb@x \n";
+        let log = format!(
+            "(./main.tex\n{missing}l.63 \\end{{verbatim}}\n                   \n\n\nOverfull \\hbox (9.22261pt too wide) in paragraph at lines 63--63\n[1\n\n]\n\n{missing}l.101 \\end{{verbatim}}\n                    \n\n\nOverfull \\hbox (9.22261pt too wide) in paragraph at lines 101--101\n[]\\TU/lmtt/m/n/8 ! Missing character: There is no \u{3bb} (U+03BB) in font [lmroman10\n-regular]:mapping[] \n []\n\n{missing}l.101 \\end{{verbatim}}\n                    \n\n)\n"
+        );
+        let errors = parse_tex_log_errors(&log);
+        let quoted = excerpts(&errors);
+        assert_eq!(quoted.len(), 3, "{errors:?}");
+        assert!(quoted[0].ends_with("l.63 \\end{verbatim}") && !quoted[0].contains("l.101"));
+        assert!(
+            quoted[1..]
+                .iter()
+                .all(|excerpt| excerpt.ends_with("l.101 \\end{verbatim}")
+                    && !excerpt.contains("l.63"))
+        );
+    }
+
+    #[test]
+    fn an_excerpt_stops_at_a_blank_line_the_next_error_or_twelve_lines() {
+        let errors = parse_tex_log_errors(
+            "(./main.tex\n! Undefined control sequence.\nl.12 \\foo\n{bar}\n\nAfterwards.\n! Missing $ inserted.\nl.20 x^2\n! Emergency stop.\n",
+        );
+        assert_eq!(
+            excerpts(&errors),
+            [
+                "! Undefined control sequence.\nl.12 \\foo\n{bar}",
+                "! Missing $ inserted.\nl.20 x^2",
+                "! Emergency stop.",
+            ]
+        );
+        let long = format!(
+            "! Undefined control sequence.\n{}",
+            "<argument> \\bad\n".repeat(20)
+        );
+        let long = parse_tex_log_errors(&long);
+        assert_eq!(
+            long[0]
+                .log_excerpt
+                .as_deref()
+                .map(|text| text.lines().count()),
+            Some(12)
+        );
+        let float = "(./main.tex\nLaTeX Warning: `h' float specifier changed to `ht'.\n)\n";
+        let quiet: Vec<_> = [float, TECTONIC_LOST_HAN]
+            .into_iter()
+            .flat_map(parse_tex_log_errors)
+            .collect();
+        assert!(!quiet.is_empty());
+        assert!(
+            quiet.iter().all(|card| card.log_excerpt.is_none()),
+            "{quiet:?}"
+        );
+    }
+
+    #[test]
+    fn an_excerpt_reads_on_to_the_line_tex_names_but_not_into_engine_output() {
+        let unicode = parse_tex_log_errors(concat!(
+            "(./main.tex\n",
+            "! LaTeX Error: Unicode character \u{200b} (U+200B)\n",
+            "               not set up for use with LaTeX.\n",
+            "\n",
+            "See the LaTeX manual or LaTeX Companion for explanation.\n",
+            "Type  H <return>  for immediate help.\n",
+            " ...                                              \n",
+            "                                                  \n",
+            "l.21 ...ecords the wind every ten minutes.\\foot\u{200b}\n",
+            "                                                  note{The logger stores the...\n",
+            "You may provide a definition with\n",
+            "\\DeclareUnicodeCharacter \n",
+            "\n",
+            ")\n",
+        ));
+        let excerpt = unicode[0].log_excerpt.as_deref().unwrap_or_default();
+        assert!(excerpt.contains("\nl.21 ...ecords the wind every ten minutes.\\foot\u{200b}\n"));
+        assert!(excerpt.ends_with("note{The logger stores the..."));
+        let cut = parse_tex_log_errors(&format!(
+            "(./main.tex\n! Undefined control sequence.\n<argument> \\bad\n{ENGINE_OUTPUT_MARKER}\nl.3 \\section{{\\bad}}\n"
+        ));
+        assert_eq!(
+            excerpts(&cut),
+            ["! Undefined control sequence.\n<argument> \\bad"]
+        );
     }
 
     #[test]

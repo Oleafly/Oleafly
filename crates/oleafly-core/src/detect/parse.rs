@@ -615,19 +615,35 @@ fn include_target(text: &str) -> Option<&str> {
     (!target.is_empty()).then_some(target)
 }
 
-pub(super) fn markdown_title(text: &str) -> Option<String> {
+fn front_matter_lines(text: &str) -> impl Iterator<Item = &str> {
     let mut lines = text.lines();
-    if lines.next().map(str::trim_end) == Some("---") {
-        for line in lines.by_ref() {
-            let line = line.trim_end();
-            if line == "---" || line == "..." {
-                break;
-            }
-            if let Some(value) = line.strip_prefix("title:") {
-                let title = clean_title(value.trim().trim_matches(['"', '\'']));
-                if !title.is_empty() {
-                    return Some(title);
-                }
+    let opened = lines.next().map(str::trim_end) == Some("---");
+    lines
+        .take(if opened { usize::MAX } else { 0 })
+        .map(str::trim_end)
+        .take_while(|line| *line != "---" && *line != "...")
+}
+
+pub(super) fn markdown_has_bibliography(text: &str) -> bool {
+    front_matter_lines(text)
+        .any(|line| line.starts_with("bibliography:") || line.starts_with("references:"))
+}
+
+pub(super) fn typst_has_bibliography(masked: &str) -> bool {
+    masked.match_indices("bibliography(").any(|(at, _)| {
+        masked[..at]
+            .chars()
+            .next_back()
+            .is_none_or(|before| !(before.is_alphanumeric() || matches!(before, '_' | '-' | '.')))
+    })
+}
+
+pub(super) fn markdown_title(text: &str) -> Option<String> {
+    for line in front_matter_lines(text) {
+        if let Some(value) = line.strip_prefix("title:") {
+            let title = clean_title(value.trim().trim_matches(['"', '\'']));
+            if !title.is_empty() {
+                return Some(title);
             }
         }
     }

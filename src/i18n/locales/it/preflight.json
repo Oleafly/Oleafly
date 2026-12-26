@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Nell'output le colonne si leggono in orizzontale",
-      "detail": "In questa pagina il testo di due colonne finisce sulle stesse righe, quindi un parser le legge di seguito ottenendo testo confuso e uno screen reader le annuncia fuori ordine. Usa un layout a colonna singola per i contenuti che devono essere letti automaticamente. Vedi la vista lettura qui sotto."
+      "detail": "In questa pagina il testo di due colonne finisce sulle stesse righe, quindi un parser le legge di seguito ottenendo testo confuso e uno screen reader le annuncia fuori ordine. Usa un layout a colonna singola per i contenuti che devono essere letti automaticamente. Per esempio, «{{left}}» e «{{right}}» stanno sulla stessa riga. Apri Lettore di schermo in cima a questo pannello per vedere l'ordine che riceve un parser."
     },
     "pdf-garbled": {
       "title": "Testo confuso o non mappato nell'output",
@@ -132,7 +132,8 @@
       "title_one": "{{count}} riga troppo lunga nell'output",
       "title_many": "{{count}} righe troppo lunghe nell'output",
       "title_other": "{{count}} righe troppo lunghe nell'output",
-      "detail": "Il compilatore segnala contenuti che escono dal loro riquadro di testo, fino a {{width}} pt. Controlla in quei punti se ci sono testo, equazioni, tabelle o collegamenti tagliati."
+      "detail": "Il compilatore segnala contenuti che escono dal loro riquadro di testo, fino a {{width}} pt. Controlla in quei punti se ci sono testo, equazioni, tabelle o collegamenti tagliati.",
+      "locations": "Righe: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} glifo mancante",
@@ -704,6 +705,7 @@
     "metadataAdded": "Aggiunto \\DocumentMetadata come prima riga (obbligatorio, deve precedere \\documentclass). È racchiuso in un controllo di versione: un LaTeX precedente a {{date}}, compreso il motore incluso, lo salta e compila il documento senza tag invece di fallire.",
     "headerRows": "Impostato table/header-rows a 1, così la prima riga di ogni tabella viene taggata come celle di intestazione. Cambia il numero se una tabella ha un'intestazione di profondità diversa.",
     "unicodeMath": "Aggiunto \\usepackage{unicode-math}, che questo motore richiede per la matematica taggata.",
+    "eightBitSetupRemoved": "Rimosso {{packages}}. Con unicode-math carica un font a 8 bit senza lettere matematiche, quindi simboli come Ω mancherebbero nel PDF. Questo motore gestisce Unicode anche senza.",
     "altPlaceholders_one": "Aggiunti segnaposto di testo alternativo a {{count}} immagine. Sostituisci il testo TODO con una descrizione reale.",
     "altPlaceholders_many": "Aggiunti segnaposto di testo alternativo a {{count}} immagini. Sostituisci il testo TODO con una descrizione reale.",
     "altPlaceholders_other": "Aggiunti segnaposto di testo alternativo a {{count}} immagini. Sostituisci il testo TODO con una descrizione reale.",
@@ -902,6 +904,6 @@
     "matches_other": "Corrisponde a {{count}} punti di questo progetto.",
     "save": "Salva la regola",
     "cancel": "Annulla",
-    "saved": "Regola salvata. Ora controlla ogni file di questo progetto."
+    "saved": "Regola salvata. Ora controlla ogni file LaTeX di questo progetto."
   }
 }

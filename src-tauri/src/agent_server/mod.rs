@@ -346,7 +346,9 @@ mod tests {
             import_chat_into_thread(&root, &chats, "proj", "nope", "thread-import-missing");
 
         assert!(result.unwrap_err().contains("was not found"));
-        assert!(crate::rollout::read_turns(&root, "thread-import-missing").is_err());
+        assert!(crate::rollout::read_turns(&root, "thread-import-missing")
+            .unwrap()
+            .is_empty());
         let _ = std::fs::remove_dir_all(&root);
     }
 

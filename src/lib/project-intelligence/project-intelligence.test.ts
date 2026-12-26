@@ -345,9 +345,9 @@ Dvo\v{r}\'ak \výsledek \αβ`,
     }
   });
 
-  it("still reports a label defined twice by the same engine", () => {
+  it("reports a Typst label on two elements only where a reference reads it, as Typst does", () => {
     const value = snapshot({
-      "a.typ": "= A <same>\n@same\n",
+      "a.typ": '#include "b.typ"\n= A <same>\n@same\n',
       "b.typ": "= B <same>\n",
       "c.tex": String.raw`\label{same}`,
     });
@@ -355,8 +355,53 @@ Dvo\v{r}\'ak \výsledek \αβ`,
     expect(
       value.diagnostics
         .filter((diagnostic) => diagnostic.code === "duplicate-definition")
-        .map((diagnostic) => diagnostic.location.file),
-    ).toEqual(["a.typ", "a.typ", "b.typ"]);
+        .map((diagnostic) => [diagnostic.location.file, diagnostic.message.key]),
+    ).toEqual([["a.typ", "referenceHasManyDefinitions"]]);
+  });
+
+  it("allows one Typst label on several elements and in show rules when nothing references it", () => {
+    const value = snapshot({
+      "main.typ": [
+        '#show <safety>: set block(fill: rgb("#fbefe6"), inset: 10pt, radius: 3pt, width: 100%)',
+        "#show <safety>: set par(justify: false)",
+        "#block[Stay on the boardwalk.] <safety>",
+        "#block[Check the tide table.] <safety>",
+      ].join("\n"),
+    });
+
+    expect(value.diagnostics).toEqual([]);
+    expect(value.definitions.filter((definition) => definition.kind === "label")).toHaveLength(2);
+  });
+
+  it("reads cite(<key>) in a multi-line table as a use, not a second definition of the key", () => {
+    const value = snapshot({
+      "main.typ": [
+        "Our scans give the leaf area of each tree @murthy2024.",
+        "#{",
+        "  table(",
+        '    [#raw("apa") \\ #text(fill: luma(90), [APA])],',
+        '    cite(<murthy2024>, style: "apa"),',
+        '    cite(<murthy2024>, form: "full", style: "apa"),',
+        "  )",
+        "}",
+        '#bibliography("refs.bib")',
+      ].join("\n"),
+      "refs.bib":
+        "@article{murthy2024, author = {Murthy, Prajwal}, title = {Leaf area of street trees}, journal = {Arboricultural Notes}, year = {2024}}",
+    });
+
+    expect(value.diagnostics).toEqual([]);
+    expect(value.definitions.filter((definition) => definition.kind === "label")).toEqual([]);
+  });
+
+  it("still reports a LaTeX label defined twice", () => {
+    const value = snapshot({ "main.tex": String.raw`\section{A}\label{same}\section{B}\label{same}` });
+
+    expect(
+      value.diagnostics
+        .filter((diagnostic) => diagnostic.code === "duplicate-definition")
+        .map((diagnostic) => diagnostic.message.key),
+    ).toEqual(["duplicateTargetDefined", "duplicateTargetDefined"]);
   });
 
   it("keeps engine scoping when language-service results are merged", () => {
@@ -816,6 +861,222 @@ email@example.com and \@escaped
       ),
     ).toBe(false);
     expect(value.diagnostics).toEqual([]);
+  });
+
+  it("reads Pandoc example labels as examples, not citations", () => {
+    const value = snapshot({
+      "readings.md": [
+        "(@) A normal summer reading.",
+        "(@low-flow) A low-flow reading.",
+        "",
+        "If a reading looks like example (@low-flow), ring before you leave.",
+        "",
+        "  (@weed) A reading with weed on the weir crest.",
+        "",
+        "Mark readings like (@weed) and @weed, and cite @alpha but not (@missing).",
+      ].join("\n"),
+      "references.bib": "@misc{alpha, title={Alpha}}",
+    });
+
+    expect(uses(value, "citation").map((use) => [use.name, use.resolution])).toEqual([
+      ["alpha", "resolved"],
+      ["missing", "unresolved"],
+    ]);
+    expect(value.diagnostics.map((diagnostic) => diagnostic.message.key)).toEqual(["citationUnresolved"]);
+  });
+
+  it("checks raw LaTeX references against ids and labels in the Markdown file", () => {
+    const value = snapshot({
+      "report.md": [
+        "# Water balance",
+        "",
+        "| Month | Rain |",
+        "|---|---|",
+        "| May | 41 |",
+        "",
+        "Table: Monthly water balance. {#tbl-balance}",
+        "",
+        "$$ P = Q + E \\label{eq:balance} $$",
+        "",
+        String.raw`Table\ \ref{tbl-balance}, Section \ref{water-balance}, \eqref{eq:balance} and \cref{tbl-balance,eq:balance}.`,
+        String.raw`Table\ \ref{tbl-balnce} and \pageref{eq:missing}.`,
+        "",
+        String.raw`Figure \ref{fig:trial} shows each day.`,
+        "",
+        "```{=latex}",
+        String.raw`\begin{figure}\caption{Trial}\label{fig:trial}\end{figure}`,
+        "```",
+        "",
+        "```",
+        String.raw`\label{only-shown-as-code}`,
+        "```",
+      ].join("\n"),
+    });
+
+    expect(
+      uses(value, "reference").map((use) => [use.name, use.resolution]),
+    ).toEqual([
+      ["tbl-balance", "resolved"],
+      ["water-balance", "resolved"],
+      ["eq:balance", "resolved"],
+      ["tbl-balance", "resolved"],
+      ["eq:balance", "resolved"],
+      ["tbl-balnce", "unresolved"],
+      ["eq:missing", "unresolved"],
+      ["fig:trial", "resolved"],
+    ]);
+    expect(
+      value.diagnostics.map((diagnostic) => [diagnostic.message.key, diagnostic.message.params?.name]),
+    ).toEqual([
+      ["referenceUnresolved", "tbl-balnce"],
+      ["referenceUnresolved", "eq:missing"],
+    ]);
+  });
+
+  it("finds a raw LaTeX reference's id in another chapter, and counts no duplicate across files", () => {
+    const value = snapshot({
+      "chapters/01-introduction.md": String.raw`# Introduction {#ch-intro}
+
+Chapter \ref{ch-study} covers the catchment and Table \ref{tbl-gauges} lists the gauges.`,
+      "chapters/02-study-area.md": "# Study area {#ch-study}\n\nTable: Gauges. {#tbl-gauges}\n",
+      "start.md": "# Study area {#ch-study}\n",
+    });
+
+    expect(uses(value, "reference").map((use) => [use.name, use.resolution])).toEqual([
+      ["ch-study", "resolved"],
+      ["tbl-gauges", "resolved"],
+    ]);
+    expect(value.diagnostics).toEqual([]);
+  });
+
+  it("reads a Calepin chunk's label as a Typst label, and only in a Calepin document", () => {
+    const body = [
+      "Three gauges, as @fig-peaks-by-year shows, and @fig-missing.",
+      "",
+      "```r",
+      "#| label: fig-peaks-by-year",
+      "#| fig-cap: Peaks by year.",
+      "plot(peaks)",
+      "```",
+      "",
+      "```python",
+      "x = 1",
+      "#| label: not-an-option",
+      "```",
+    ];
+    const unresolved = (source: string) =>
+      snapshot({ "main.typ": source })
+        .diagnostics.filter((diagnostic) => diagnostic.message.key === "referenceUnresolved")
+        .map((diagnostic) => diagnostic.message.params?.name);
+    const calepin = ['#import "/.calepin/calepin.typ" as calepin', "#show: calepin.document", ...body].join("\n");
+    expect(unresolved(calepin)).toEqual(["fig-missing"]);
+    expect(unresolved(body.join("\n"))).toEqual(["fig-peaks-by-year", "fig-missing"]);
+  });
+
+  it("reads footnote definitions as footnotes and reports a footnote with no definition", () => {
+    const value = snapshot({
+      "notes.md": [
+        "The chart[^chart] shows the wrack line[^wrack] and the tide[^tide].",
+        "",
+        "[^chart]: The chart was drawn from the 2024 survey.",
+        "   [^tide]: Read from the harbour gauge.",
+        "[^unused]: Nothing points here.",
+      ].join("\n"),
+    });
+
+    expect(uses(value, "link")).toEqual([]);
+    expect(
+      value.diagnostics.map((diagnostic) => [
+        diagnostic.message.key,
+        diagnostic.message.params?.name,
+        diagnostic.location.range.startLine,
+      ]),
+    ).toEqual([["referenceUnresolved", "^wrack", 1]]);
+  });
+
+  it("resolves a citation against the bibliography its document names, not every .bib in the project", () => {
+    const entry = (title: string) => `@book{knuth1984,\n  author = {Knuth},\n  title = {${title}},\n  year = {1984}\n}\n`;
+    const value = snapshot({
+      "latex/main.tex": "\\documentclass{article}\n\\begin{document}\n\\input{chapter}\n\\bibliography{refs}\n\\end{document}\n",
+      "latex/chapter.tex": "As \\cite{knuth1984} shows, and \\cite{only-typst}.\n",
+      "latex/refs.bib": `${entry("LaTeX copy")}${entry("Twice in one file")}`,
+      "typst/main.typ": '= Paper\nSee @knuth1984.\n#bibliography("refs.bib")\n',
+      "typst/refs.bib": `${entry("Typst copy")}@book{only-typst,\n  title = {T},\n  year = {2020}\n}\n`,
+      "markdown/main.md": "---\nbibliography: refs.bib\n---\n\nSee [@knuth1984].\n",
+      "markdown/refs.bib": entry("Markdown copy"),
+      "notes.md": "Loose notes about [@knuth1984].\n",
+    });
+    const problems = value.diagnostics
+      .filter((diagnostic) => ["knuth1984", "only-typst"].includes(String(diagnostic.message.params?.name)))
+      .map((diagnostic) => `${diagnostic.location.file}:${diagnostic.message.key}:${diagnostic.message.params?.name}`);
+    expect(problems).toEqual([
+      "latex/chapter.tex:citationHasManyDefinitions:knuth1984",
+      "latex/chapter.tex:citationUnresolved:only-typst",
+      "latex/refs.bib:citationKeyDuplicated:knuth1984",
+      "latex/refs.bib:citationKeyDuplicated:knuth1984",
+      "notes.md:citationHasManyDefinitions:knuth1984",
+    ]);
+  });
+
+  it("resolves a citation to an entry in the front matter references list", () => {
+    const value = snapshot({
+      "paper.md": [
+        "---",
+        "title: Weirs",
+        "references:",
+        "- id: murthy2025",
+        "  type: article-journal",
+        "  author:",
+        "    - family: Murthy",
+        "- type: book",
+        '  id: "minder2010"',
+        "bibliography: refs.bib",
+        "---",
+        "",
+        "See [@murthy2025; @minder2010], @smith2020 and @nowhere.",
+      ].join("\n"),
+      "refs.bib": "@misc{smith2020, title={Smith}}",
+    });
+
+    expect(uses(value, "citation").map((use) => [use.name, use.resolution])).toEqual([
+      ["murthy2025", "resolved"],
+      ["minder2010", "resolved"],
+      ["smith2020", "resolved"],
+      ["nowhere", "unresolved"],
+    ]);
+    expect(
+      value.definitions
+        .filter((definition) => definition.location.file === "paper.md" && definition.kind === "bibentry")
+        .map((definition) => [definition.name, definition.location.range.startLine]),
+    ).toEqual([
+      ["murthy2025", 4],
+      ["minder2010", 9],
+    ]);
+  });
+
+  it("reads a references block at the end of the file, and leaves a rule before text alone", () => {
+    const value = snapshot({
+      "report.md": [
+        "We chose the sites [@murthy2025].",
+        "",
+        "---",
+        "The summit station was moved, see @moved2026.",
+        "",
+        "# References {-}",
+        "",
+        "---",
+        "references:",
+        "  - id: murthy2025",
+        "    type: report",
+        "...",
+      ].join("\n"),
+    });
+
+    expect(uses(value, "citation").map((use) => [use.name, use.resolution])).toEqual([
+      ["murthy2025", "resolved"],
+      ["moved2026", "unresolved"],
+    ]);
+    expect(value.diagnostics.map((diagnostic) => diagnostic.message.key)).toEqual(["citationUnresolved"]);
   });
 
   it("strips malformed nested-looking HTML tags before creating Markdown anchors", () => {
@@ -1561,6 +1822,28 @@ describe("project paths in different Unicode normal forms", () => {
     );
   });
 
+  it("leaves the example images every TeX distribution ships to the distribution", () => {
+    const value = snapshot(
+      {
+        "main.tex": [
+          "\\documentclass{article}",
+          "\\usepackage{graphicx}",
+          "\\begin{document}",
+          "\\includegraphics{example-image-a}",
+          "\\includegraphics[width=3cm]{example-image-golden.pdf}",
+          "\\includegraphics{example-image-z}",
+          "\\end{document}",
+        ].join("\n"),
+      },
+      ["main.tex"],
+    );
+    expect(
+      value.diagnostics
+        .filter((found) => found.code === "unresolved-target")
+        .map((found) => found.message.params),
+    ).toEqual([{ kind: "asset", target: "example-image-z" }]);
+  });
+
   it("resolves a composed Typst image path to a decomposed file name", () => {
     const image = "obra\u0301zky/graf.png";
     const value = snapshot(
@@ -1994,5 +2277,50 @@ See \ref{sec:intro}.
 
     expect(rootsOf(value, "notes.tex")).toBeUndefined();
     expect(referenceTargets(value)).toEqual([["notes.tex", "resolved", ["main.tex"]]]);
+  });
+
+  it("counts a Typst label only in the document that includes it", () => {
+    const value = snapshot({
+      "main.typ": '#include "chapter.typ"\n= Method <sec:method>\nSee @sec:method and @sec:intro.',
+      "chapter.typ": "= Introduction <sec:intro>",
+      "converted.typ": "= Introduction <sec:intro>\n= Method <sec:method>\nSee @sec:method and @sec:intro.",
+    });
+
+    expect(rootsOf(value, "chapter.typ")).toEqual(["main.typ"]);
+    expect(value.diagnostics).toEqual([]);
+    expect(referenceTargets(value)).toEqual([
+      ["converted.typ", "resolved", ["converted.typ"]],
+      ["converted.typ", "resolved", ["converted.typ"]],
+      ["main.typ", "resolved", ["main.typ"]],
+      ["main.typ", "resolved", ["chapter.typ"]],
+    ]);
+  });
+
+  it("still finds a Typst label in a file no include reaches", () => {
+    const value = snapshot({
+      "main.typ": "See @sec:extra.",
+      "notes.typ": "= Extra <sec:extra>",
+    });
+
+    expect(value.diagnostics).toEqual([]);
+    expect(referenceTargets(value)).toEqual([["main.typ", "resolved", ["notes.typ"]]]);
+  });
+
+  it("keeps LaTeX documents and Typst documents apart in one project", () => {
+    const value = snapshot({
+      "a.tex": REVISION,
+      "b.tex": REVISION,
+      "main.typ": "= Introduction <sec:intro>\nSee @sec:intro.",
+      "other.typ": "= Introduction <sec:intro>\nSee @sec:intro.",
+    });
+
+    expect(value.latexUnits?.roots).toEqual(["a.tex", "b.tex", "main.typ", "other.typ"]);
+    expect(value.diagnostics).toEqual([]);
+    expect(referenceTargets(value)).toEqual([
+      ["a.tex", "resolved", ["a.tex"]],
+      ["b.tex", "resolved", ["b.tex"]],
+      ["main.typ", "resolved", ["main.typ"]],
+      ["other.typ", "resolved", ["other.typ"]],
+    ]);
   });
 });

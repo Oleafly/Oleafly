@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Các cột bị đọc ngang trong đầu ra",
-      "detail": "Trên trang này văn bản của hai cột nằm trên cùng các dòng, nên bộ phân tích đọc ngang thành văn bản lộn xộn và trình đọc màn hình thông báo sai thứ tự. Hãy dùng bố cục một cột cho nội dung cần phân tích. Xem chế độ trình đọc bên dưới."
+      "detail": "Trên trang này văn bản của hai cột nằm trên cùng các dòng, nên bộ phân tích đọc ngang thành văn bản lộn xộn và trình đọc màn hình thông báo sai thứ tự. Hãy dùng bố cục một cột cho nội dung cần phân tích. Ví dụ, \"{{left}}\" và \"{{right}}\" nằm trên cùng một dòng. Mở Trình đọc màn hình ở đầu bảng này để xem thứ tự mà trình phân tích nhận được."
     },
     "pdf-garbled": {
       "title": "Văn bản lộn xộn hoặc chưa ánh xạ trong đầu ra",
@@ -128,7 +128,8 @@
     },
     "compile-overfull-box": {
       "title_other": "{{count}} dòng tràn trong đầu ra",
-      "detail": "Trình biên dịch báo nội dung vượt hộp văn bản, tới {{width}} pt. Hãy kiểm tra các vị trí này để tìm văn bản, công thức, bảng hoặc liên kết bị cắt."
+      "detail": "Trình biên dịch báo nội dung vượt hộp văn bản, tới {{width}} pt. Hãy kiểm tra các vị trí này để tìm văn bản, công thức, bảng hoặc liên kết bị cắt.",
+      "locations": "Các dòng: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_other": "{{count}} glyph bị thiếu",
@@ -672,6 +673,7 @@
     "metadataAdded": "Đã thêm \\DocumentMetadata làm dòng đầu (bắt buộc, phải đứng trước \\documentclass). Dòng này nằm trong một bước kiểm tra phiên bản: LaTeX cũ hơn {{date}}, kể cả engine đi kèm, sẽ bỏ qua nó và biên dịch tài liệu không có thẻ thay vì báo lỗi.",
     "headerRows": "Đã đặt table/header-rows thành 1 để hàng đầu của mỗi bảng được gắn thẻ là ô tiêu đề. Hãy đổi số nếu bảng có độ sâu tiêu đề khác.",
     "unicodeMath": "Đã thêm \\usepackage{unicode-math}, thứ engine này cần cho toán có thẻ.",
+    "eightBitSetupRemoved": "Đã gỡ {{packages}}. Khi đi cùng unicode-math, nó nạp một phông 8 bit không có chữ toán học, nên các ký hiệu như Ω sẽ bị thiếu trong PDF. Engine này xử lý Unicode mà không cần nó.",
     "altPlaceholders_other": "Đã thêm chỗ giữ chỗ văn bản thay thế cho {{count}} hình. Hãy thay văn bản TODO bằng mô tả thật.",
     "titleRequired": "PDF/UA cần tiêu đề tài liệu mà trình đọc hiển thị. Hãy nạp hyperref và đặt \\hypersetup{pdftitle={Tiêu đề của bạn}, pdfdisplaydoctitle=true}.",
     "incompatiblePackages_other": "Các gói này không tương thích với gắn thẻ: {{packages}}. Nội dung từ chúng có thể vào PDF mà không có thẻ. Hãy thay thế những gì có thể.",
@@ -846,6 +848,6 @@
     "matches_other": "Khớp {{count}} chỗ trong dự án này.",
     "save": "Lưu quy tắc",
     "cancel": "Huỷ",
-    "saved": "Đã lưu quy tắc. Từ giờ nó kiểm tra mọi tệp trong dự án này."
+    "saved": "Đã lưu quy tắc. Từ giờ nó kiểm tra mọi tệp LaTeX trong dự án này."
   }
 }

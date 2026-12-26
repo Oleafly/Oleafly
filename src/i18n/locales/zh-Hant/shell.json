@@ -646,6 +646,7 @@
     "descriptionTexMissing": "這個專案現在使用 latexmk 編譯，而這台電腦還無法執行它。Oleafly 可以替你安裝 TinyTeX，你也可以改回內建的 Tectonic 引擎。",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "透過 latexmk 執行的 LuaLaTeX",
       "pdflatexViaLatexmk": "透過 latexmk 執行 pdfLaTeX"
     },
     "findingNotes": {
@@ -705,6 +706,10 @@
       "shell-escape": {
         "title": "Shell escape 命令",
         "detail": "原始碼使用了 \\write18 或其他 shell escape。請切換到系統 LaTeX，並且只有在你信任每個專案檔案，且所需工具都已安裝時，才在這台電腦上允許外部命令。"
+      },
+      "tex-capacity": {
+        "title": "文件需要的記憶體超出內建引擎的容量",
+        "detail": "內建引擎的記憶體大小是固定的，而這份文件已把它用滿。你電腦上的 TeX 發行版所提供的 LuaLaTeX 會視需要使用更多記憶體。"
       }
     },
     "recommended": "推薦",
@@ -718,8 +723,10 @@
     "systemTex": {
       "found": "這台電腦上找到了 TeX 發行版。系統 TeX 可以讀取你的帳戶可存取的本機檔案，因此請只用於你信任的專案。TeX Live 仍會執行自己允許清單中的輔助工具，例如 EPS 轉換。",
       "missing": "這台電腦上找不到 TeX 發行版（{{names}}）。",
+      "switchLualatex": "切換至 LuaLaTeX 並重新編譯",
       "switchPdflatex": "切換至 pdfLaTeX 並重新編譯",
       "title": "使用我的系統 LaTeX（latexmk）",
+      "titleLualatex": "在我的系統 LaTeX 上使用 LuaLaTeX（latexmk）",
       "titlePdflatex": "在我的系統 LaTeX 上使用 pdfLaTeX（latexmk）",
       "use": "使用系統 LaTeX"
     },

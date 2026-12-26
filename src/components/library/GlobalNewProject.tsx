@@ -30,6 +30,12 @@ export function GlobalNewProject() {
   );
 }
 
+function reloadTemplates(apply: (templates: TemplateInfo[]) => void): void {
+  void listTemplates()
+    .then(apply)
+    .catch((e) => void logError("load templates", e));
+}
+
 function NewProjectFlow() {
   const { t } = useTranslation(["library"]);
   const open = useSettingsStore((s) => s.newProjectOpen);
@@ -45,18 +51,11 @@ function NewProjectFlow() {
   }, []);
 
   useEffect(() => {
-    if (open && templates.length === 0) {
-      void listTemplates()
-        .then(setTemplates)
-        .catch((e) => void logError("load templates", e));
-    }
-  }, [open, templates.length]);
+    if (open) reloadTemplates(setTemplates);
+  }, [open]);
 
   useEffect(() => {
-    if (!requestedTemplateId) return;
-    void listTemplates()
-      .then(setTemplates)
-      .catch((e) => void logError("load templates", e));
+    if (requestedTemplateId) reloadTemplates(setTemplates);
   }, [requestedTemplateId]);
 
   useEffect(() => {
@@ -131,11 +130,7 @@ function NewProjectFlow() {
         finishHomeTourAfterProjectCreation(useTourStore.getState());
         setOpen(false);
       }}
-      onTemplatesChanged={() => {
-        void listTemplates()
-          .then(setTemplates)
-          .catch((e) => void logError("load templates", e));
-      }}
+      onTemplatesChanged={() => reloadTemplates(setTemplates)}
     />
   );
 }

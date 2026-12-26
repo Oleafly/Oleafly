@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { MenuKeys } from "@/components/ui/kbd";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
-import { MENU_OPEN_SUBMENU, MENU_ROW_HIGHLIGHT, markInput } from "@/components/ui/dropdown-menu";
+import { MENU_OPEN_SUBMENU, MENU_ROW_HIGHLIGHT, keepTypingInMenu, markInput } from "@/components/ui/dropdown-menu";
 import { cn, FROSTED } from "@/lib/utils";
 
 const ContextMenu = ContextMenuPrimitive.Root;
@@ -47,6 +47,7 @@ const ContextMenuSubContent = React.forwardRef<
           markInput(event);
           onKeyDown?.(event);
         }}
+        onKeyPress={keepTypingInMenu}
         onPointerMove={(event) => {
           markInput(event);
           onPointerMove?.(event);
@@ -75,6 +76,7 @@ const ContextMenuContent = React.forwardRef<
           markInput(event);
           onKeyDown?.(event);
         }}
+        onKeyPress={keepTypingInMenu}
         onPointerMove={(event) => {
           markInput(event);
           onPointerMove?.(event);

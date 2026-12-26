@@ -1,0 +1,26 @@
+{
+ "rootFile": "main.tex",
+ "diagnostics": [
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./_oleafly_entry.trl",
+   "line": 4,
+   "message": "LaTeX Font: External font `cmex10' loaded for size\n(Font)\t<10.95>."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./main.tex",
+   "line": 146,
+   "message": "LaTeX Font: External font `cmex10' loaded for size\n(Font)\t<7>."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./main.tex",
+   "line": 146,
+   "message": "LaTeX Font: External font `cmex10' loaded for size\n(Font)\t<5>.\n\\openout3 = `_oleafly_entry.trl'."
+  }
+ ]
+}

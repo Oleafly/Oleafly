@@ -356,7 +356,7 @@ export const closeEnvironmentOnEnter: Command = (view) => {
   const inner = indentString(state, columns + getIndentUnit(state));
   const base = environmentBase(begin.name);
   const itemMarker =
-    base === "description" ? String.raw`\item[] ` : String.raw`\item `;
+    base === "description" ? String.raw`\item[]` : String.raw`\item `;
   const marker = ITEM_ENVIRONMENTS.has(base) ? itemMarker : "";
   const caret = base === "description" ? String.raw`\item[`.length : marker.length;
   view.dispatch({

@@ -496,10 +496,7 @@ pub async fn import_arxiv_eprint(
         .trim()
         .to_string();
     validate_arxiv_id(&id)?;
-    let fallback_name = format!("arXiv:{id}");
-    let project_name = name
-        .filter(|candidate| !candidate.trim().is_empty())
-        .unwrap_or(fallback_name);
+    let project_name = name.filter(|candidate| !candidate.trim().is_empty());
     let bytes = download_eprint(&id).await?;
     let project_id = tauri::async_runtime::spawn_blocking(move || {
         import_eprint_bytes(project_name, &id, &bytes)
@@ -510,7 +507,11 @@ pub async fn import_arxiv_eprint(
     Ok(project_id)
 }
 
-fn import_eprint_bytes(project_name: String, id: &str, bytes: &[u8]) -> Result<String, String> {
+fn import_eprint_bytes(
+    project_name: Option<String>,
+    id: &str,
+    bytes: &[u8],
+) -> Result<String, String> {
     if bytes.starts_with(b"%PDF") {
         return Err(format!(
             "arXiv only publishes a PDF for {id}, so there is no LaTeX source to import."
@@ -541,6 +542,14 @@ fn import_eprint_bytes(project_name: String, id: &str, bytes: &[u8]) -> Result<S
         return Err(error);
     }
     let staging_str = staging.to_string_lossy().into_owned();
+    let project_name = project_name.unwrap_or_else(|| {
+        let main = previewed_main_document(&staging);
+        oleafly_core::project_title::imported_project_title(
+            &staging,
+            main.as_deref(),
+            &format!("arXiv:{id}"),
+        )
+    });
     let imported = crate::project::import_project_directory_blocking(
         Some(project_name),
         &staging_str,
@@ -797,9 +806,13 @@ mod tests {
         let mut gzip = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
         gzip.write_all(b"\\input harvmac\n\\Title{Plain}\n\\bye\n")
             .unwrap();
-        let single = import_eprint_bytes("Plain".into(), "hep-th/9901001", &gzip.finish().unwrap());
+        let single = import_eprint_bytes(
+            Some("Plain".into()),
+            "hep-th/9901001",
+            &gzip.finish().unwrap(),
+        );
         let split = import_eprint_bytes(
-            "Split".into(),
+            Some("Split".into()),
             "hep-th/9901002",
             &source_archive(&[
                 ("defs.tex", b"\\def\\version{2}\n"),
@@ -817,6 +830,35 @@ mod tests {
         assert_eq!(
             mains,
             [Ok("main.tex".to_string()), Ok("paper.tex".to_string())]
+        );
+    }
+
+    #[test]
+    fn an_eprint_is_named_by_its_paper_title_or_its_id() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let names = [
+            source_archive(&[(
+                "paper.tex",
+                b"\\documentclass{article}\n\\title{Attention over tides}\n\\begin{document}\n\\end{document}\n",
+            )]),
+            source_archive(&[(
+                "paper.tex",
+                b"\\documentclass{article}\n\\begin{document}\n\\end{document}\n",
+            )]),
+        ]
+        .map(|archive| {
+            import_eprint_bytes(None, "2401.01234", &archive)
+                .and_then(|project| crate::project::read_meta(&project).map(|meta| meta.name))
+        });
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+        assert_eq!(
+            names,
+            [
+                Ok("Attention over tides".to_string()),
+                Ok("arXiv:2401.01234".to_string())
+            ]
         );
     }
 

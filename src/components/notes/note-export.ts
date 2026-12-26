@@ -119,7 +119,6 @@ export async function exportNote(source: NoteExportSource, format: NoteExportFor
     EXPORT_TOAST_KEY,
     i18n.t(($) => $.core.export.saved, { kind: target.kind, fileName: basename(destination) }),
     { label: i18n.t(($) => $.core.export.showInFolder), onClick: () => void revealInDir(destination).catch(() => toast.info(i18n.t(($) => $.core.export.revealFailed))) },
-    true,
   );
   return destination;
 }

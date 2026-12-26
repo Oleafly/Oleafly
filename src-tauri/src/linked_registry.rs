@@ -22,6 +22,8 @@ pub(crate) struct LinkRecord {
     pub(crate) weak_identity: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) display_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) detected_title: Option<String>,
     pub(crate) created_at: u64,
     pub(crate) last_opened_at: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -779,6 +781,7 @@ mod management {
         pub(crate) identity: FsIdentity,
         pub(crate) volume_kind: VolumeKind,
         pub(crate) display_name: Option<String>,
+        pub(crate) detected_title: Option<String>,
     }
 
     #[cfg(test)]
@@ -949,6 +952,7 @@ mod management {
                 weak_identity: link.identity.weak,
                 identity: link.identity,
                 display_name: link.display_name,
+                detected_title: link.detected_title,
                 created_at: now,
                 last_opened_at: now,
                 changed_at: None,
@@ -1039,6 +1043,7 @@ mod management {
             identity: observed.identity,
             volume_kind: observed.volume_kind,
             display_name: None,
+            detected_title: None,
         })
         .unwrap()
         .record()
@@ -1083,6 +1088,7 @@ mod tests {
             weak_identity: observed.identity.weak,
             identity: observed.identity,
             display_name: None,
+            detected_title: None,
             created_at: 1,
             last_opened_at: 1,
             changed_at: None,
@@ -1383,6 +1389,7 @@ mod tests {
                 identity: observed.identity.clone(),
                 volume_kind: observed.volume_kind,
                 display_name: None,
+                detected_title: None,
             })
         };
 
@@ -1431,6 +1438,7 @@ mod tests {
                 identity: observed.identity,
                 volume_kind: observed.volume_kind,
                 display_name: None,
+                detected_title: None,
             })
         };
 
@@ -1528,6 +1536,7 @@ mod tests {
                 identity,
                 volume_kind: observed.volume_kind,
                 display_name: None,
+                detected_title: None,
             })
             .unwrap()
         };

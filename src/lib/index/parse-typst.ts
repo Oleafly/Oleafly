@@ -176,7 +176,7 @@ function typstSections(text: string, code: string): TypstSection[] {
 }
 
 export function parseTypstFile(path: string, rawText: string): FileSymbols {
-  const { text, code } = maskTypstSource(rawText);
+  const { text, code, codeAngleBrackets } = maskTypstSource(rawText);
   const defs: Sym[] = [];
   const uses: Sym[] = [];
   const starts = [0];
@@ -201,7 +201,7 @@ export function parseTypstFile(path: string, rawText: string): FileSymbols {
 
   const label = new RegExp(`<(${TYPST_LABEL_PATTERN})>`, "gu");
   for (const match of code.matchAll(label)) {
-    if (isTypstEscaped(code, match.index)) continue;
+    if (isTypstEscaped(code, match.index) || codeAngleBrackets.has(match.index)) continue;
     const nameFrom = match.index + 1;
     push(defs, "label", match[1], {
       from: match.index,

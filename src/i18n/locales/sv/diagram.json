@@ -127,7 +127,8 @@
       "toggleTheme": "Växla arbetsytans tema",
       "hideMinimap": "Dölj miniatyrkartan",
       "showMinimap": "Visa miniatyrkartan",
-      "toggleMinimap": "Växla miniatyrkartan"
+      "toggleMinimap": "Växla miniatyrkartan",
+      "example": "Börja med exemplet"
     },
     "palette": {
       "rectangle": "Rektangel",

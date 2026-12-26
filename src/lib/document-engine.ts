@@ -138,7 +138,7 @@ export function completionSyntaxForPath(
   sourceFormat: DocumentEngineDescriptor["source_format"],
 ): CompletionSyntax {
   if (path && /\.bib$/iu.test(path)) return "bibtex";
-  if (path && /\.(?:sty|cls)$/iu.test(path)) return "latex";
+  if (path && /\.(?:sty|cls|tikz|pgf)$/iu.test(path)) return "latex";
   const language = sourceLanguageForPath(path);
   if (language) return language;
   return sourceFormat === "latex" || sourceFormat === "markdown" || sourceFormat === "typst"

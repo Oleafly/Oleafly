@@ -127,7 +127,8 @@
       "toggleTheme": "Přepnout motiv plátna",
       "hideMinimap": "Skrýt minimapu",
       "showMinimap": "Zobrazit minimapu",
-      "toggleMinimap": "Přepnout minimapu"
+      "toggleMinimap": "Přepnout minimapu",
+      "example": "Začít z ukázky"
     },
     "palette": {
       "rectangle": "Obdélník",

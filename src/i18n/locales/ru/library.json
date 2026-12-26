@@ -249,6 +249,8 @@
     "targetRecommended": "{{label}} (рекомендуется)",
     "arxivTitle": "Импорт статьи с arXiv",
     "arxivDescription": "Oleafly скачивает исходник статьи на LaTeX и распаковывает его как проект.",
+    "archiveTitle": "Проекты в этом архиве",
+    "archiveDescription": "В этом архиве несколько проектов. Каждый отмеченный проект импортируется как отдельный.",
     "arxivInputLabel": "ID arXiv или ссылка на статью",
     "arxivPlaceholder": "ID arXiv или https://arxiv.org/abs/…",
     "arxivHint": "Исходные файлы должны быть доступны на arXiv. Если статья доступна только в PDF, воспользуйтесь инструментом импорта PDF.",

@@ -76,44 +76,34 @@ describe("preflightDiagnostics", () => {
     expect(diagnostics.map((diagnostic) => diagnostic.from)).toEqual([text.indexOf("\\href")]);
   });
 
-  it("leaves LaTeX alt text out of the editor until the document asks for a tagged PDF", async () => {
-    expect(await preflightDiagnostics("\\includegraphics{plot.png}", "latex")).toEqual([]);
-    expect(
-      await preflightDiagnostics("\\DocumentMetadata{pdfversion=2.0}\n\\includegraphics{plot.png}", "latex"),
-    ).toEqual([]);
-    const tagged = "\\DocumentMetadata{lang=en,tagging=on}\n\\includegraphics{plot.png}";
-    const diagnostics = await preflightDiagnostics(tagged, "latex");
-    expect(diagnostics.map((diagnostic) => tagged.slice(diagnostic.from, diagnostic.to))).toEqual([
-      "\\includegraphics{plot.png}",
+  it("marks missing LaTeX alt text whenever the Preflight panel lists it", async () => {
+    const text = "\\documentclass{article}\n\\includegraphics[width=0.75\\linewidth]{figures/x.png}\n\\textcolor{red}{Stable} runs.";
+    const diagnostics = await preflightDiagnostics(text, "latex");
+    expect(diagnostics.map((diagnostic) => text.slice(diagnostic.from, diagnostic.to))).toEqual([
+      "\\includegraphics[width=0.75\\linewidth]{figures/x.png}",
+      "\\textcolor{",
     ]);
     expect(diagnostics[0].message).toContain("alt text");
-    const universal = await preflightDiagnostics(
-      "\\DocumentMetadata{pdfstandard=ua-2}\n\\includegraphics{plot.png}",
-      "latex",
-    );
-    expect(universal.some((diagnostic) => diagnostic.message.includes("alt text"))).toBe(true);
     expect(
-      await preflightDiagnostics("% \\DocumentMetadata{tagging=on}\n\\includegraphics{plot.png}", "latex"),
+      await preflightDiagnostics("% \\includegraphics{plot.png}\n\\includegraphics[alt={A chart}]{plot.png}", "latex"),
     ).toEqual([]);
   });
+});
 
-  it("asks for alt text in a chapter when the main document is tagged", async () => {
-    useFilesStore.setState({ mainDoc: "main.tex" });
-    useIndexStore.setState({
-      texts: { "main.tex": "\\DocumentMetadata{tagging=on}\n\\documentclass{article}" },
-    });
-    expect(await preflightDiagnostics("\\includegraphics{plot.png}", "latex")).toHaveLength(1);
-    useIndexStore.setState({ texts: { "main.tex": "\\documentclass{article}" } });
-    expect(await preflightDiagnostics("\\includegraphics{plot.png}", "latex")).toEqual([]);
+describe("resume checks", () => {
+  const TABLE = "\\begin{tabular}{ll}\nGarden & Count \\\\\n\\end{tabular}";
+  const resumeHint = (diagnostics: readonly { message: string }[]) => diagnostics.some((diagnostic) => diagnostic.message.includes("resume fields"));
+
+  it("leaves them out of a report", async () => {
+    const report = `\\documentclass[a4paper,notitlepage]{report}\n\\begin{document}\n${TABLE}\n\\end{document}`;
+    expect(resumeHint(await preflightDiagnostics(report, "latex"))).toBe(false);
   });
 
-  it("reads the open main document before the saved copy", async () => {
-    useFilesStore.setState({
-      mainDoc: "main.tex",
-      files: { "main.tex": { content: "\\DocumentMetadata{tagging=on}\n\\documentclass{article}" } } as never,
-    });
-    useIndexStore.setState({ texts: { "main.tex": "\\documentclass{article}" } });
-    expect(await preflightDiagnostics("\\includegraphics{plot.png}", "latex")).toHaveLength(1);
+  it("keeps them in a resume, and in a file of a resume project", async () => {
+    const resume = `\\documentclass{resume}\n\\begin{document}\n${TABLE}\n\\end{document}`;
+    expect(resumeHint(await preflightDiagnostics(resume, "latex"))).toBe(true);
+    useFilesStore.setState({ files: { "main.tex": { content: resume, dirty: false } } } as never);
+    expect(resumeHint(await preflightDiagnostics(TABLE, "latex"))).toBe(true);
   });
 });
 

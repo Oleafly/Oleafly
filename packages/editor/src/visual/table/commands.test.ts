@@ -139,7 +139,7 @@ describe("merging", () => {
   it("merges cells in one row into a multicolumn and unmerges them again", () => {
     const { state, parsed } = fixtureOf(BASIC);
     const selection = new CellSelection({ row: 0, column: 0 }, { row: 0, column: 1 });
-    const merged = applied(state, mergeCellsEdit(parsed, selection));
+    const merged = applied(state, mergeCellsEdit(state, parsed, selection));
     expect(tabularSource(merged)).toContain("\\multicolumn{2}{c}{A B} & C \\\\");
     const next = fixtureOf(merged);
     const restored = applied(next.state, unmergeCellsEdit(next.parsed, CellSelection.cell(0, 0).expand(next.parsed.model)));
@@ -147,9 +147,21 @@ describe("merging", () => {
   });
 
   it("uses bordered multicolumn specifications in fully bordered tables", () => {
-    const { parsed } = fixtureOf(BORDERED);
-    const edit = mergeCellsEdit(parsed, new CellSelection({ row: 1, column: 1 }, { row: 1, column: 2 }));
+    const { state, parsed } = fixtureOf(BORDERED);
+    const edit = mergeCellsEdit(state, parsed, new CellSelection({ row: 1, column: 1 }, { row: 1, column: 2 }));
     expect(edit?.changes[0]).toMatchObject({ insert: "\\multicolumn{2}{|c|}{2 3}" });
+  });
+});
+
+describe("merging next to an empty cell", () => {
+  it("keeps the space before the next separator", () => {
+    const row = String.raw`     & With feeders & & Without feeders & \\`;
+    const doc = `\\begin{tabular}{lcccc}\n${row}\n    Species & 2019 & 2026 & 2019 & 2026 \\\\\n\\end{tabular}\n`;
+    const first = fixtureOf(doc);
+    const once = applied(first.state, mergeCellsEdit(first.state, first.parsed, new CellSelection({ row: 0, column: 1 }, { row: 0, column: 2 })));
+    const second = fixtureOf(once);
+    const twice = applied(second.state, mergeCellsEdit(second.state, second.parsed, new CellSelection({ row: 0, column: 3 }, { row: 0, column: 4 })));
+    expect(twice.split("\n")[1]).toBe(String.raw`     & \multicolumn{2}{c}{With feeders} & \multicolumn{2}{c}{Without feeders} \\`);
   });
 });
 
@@ -188,6 +200,22 @@ describe("border presets", () => {
     const next = fixtureOf(bordered);
     expect(next.parsed.model.borderPreset()).toBe("all");
     expect(tabularSource(applied(next.state, borderPresetEdit(next.state, next.parsed, "none")))).toBe(tabularSource(BASIC));
+  });
+
+  it("leaves the column spec as written when only the rules change", () => {
+    const spec = "@{}l r@{${}\\pm{}$}l@{\\hspace{2.5em}}r@{}";
+    const rows = String.raw`  \hline
+  Species & Mean & SD & Highest \\
+  \hline
+  House sparrow & 6.8 & 5.9 & 31 \\
+  \hline
+\end{tabular}
+`;
+    const { state, parsed } = fixtureOf(`\\begin{tabular}{${spec}}\n${rows}`);
+    const result = tabularSource(applied(state, borderPresetEdit(state, parsed, "booktabs")));
+    expect(result.startsWith(`\\begin{tabular}{${spec}}`)).toBe(true);
+    expect(result).toContain(String.raw`\toprule`);
+    expect(result).toContain(String.raw`\bottomrule`);
   });
 
   it("applies booktabs rules", () => {

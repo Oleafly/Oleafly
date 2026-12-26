@@ -2,7 +2,7 @@ import { CircleAlert, TriangleAlert } from "lucide-react";
 import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { getEditorDocumentPath } from "@oleafly/editor";
-import { bibEntryRangeAt } from "@/components/editor/cm/bib-cite-gutter";
+import { bibEntryRemovalAt } from "@/components/editor/cm/bib-cite-gutter";
 import { getEditorView } from "@/components/editor/cm/controller";
 import { editorCursorRevision, subscribeEditorCursor } from "@/components/editor/cm/cursor-signal";
 import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
@@ -46,12 +46,12 @@ function entryAt(rows: readonly BibRow[], head: number | null): number {
   return found;
 }
 
-function removeEntryAt(path: string, from: number): void {
+function removeEntryAt(path: string, from: number, key: string): void {
   const view = getEditorView();
   if (!view || getEditorDocumentPath() !== path) return;
-  const entry = bibEntryRangeAt(view.state.doc, from);
-  if (!entry) return;
-  view.dispatch({ changes: { from: entry.from, to: entry.to }, userEvent: "delete" });
+  const removal = bibEntryRemovalAt(view.state.doc, from, key);
+  if (!removal) return;
+  view.dispatch({ changes: removal, userEvent: "delete" });
   view.focus();
 }
 
@@ -125,7 +125,7 @@ function EntryCard({
           live={false}
           icon={TriangleAlert}
           actions={
-            <Button variant="ghost" size="xs" onClick={() => removeEntryAt(path, row.from)}>
+            <Button variant="ghost" size="xs" onClick={() => removeEntryAt(path, row.from, row.key)}>
               {t(($) => $.common.actions.remove)}
             </Button>
           }

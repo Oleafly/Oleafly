@@ -55,6 +55,21 @@ function countText(): string {
 }
 
 describe("VS Code-style search panel", () => {
+  it("takes focus back from another find field when Find is used again while it is open", () => {
+    const editor = setup("alpha beta alpha");
+    const pdfFind = document.createElement("input");
+    document.body.append(pdfFind);
+    pdfFind.focus();
+    expect(document.activeElement).toBe(pdfFind);
+
+    editor.dispatch({ selection: { anchor: 6, head: 10 } });
+    expect(openSearchPanel(editor)).toBe(true);
+
+    const find = control<HTMLInputElement>("Find");
+    expect(document.activeElement).toBe(find);
+    expect(find.value).toBe("beta");
+  });
+
   it("keeps the find and replace fields literal, without autocorrect, capitals, spelling or autofill", () => {
     setup("Token");
     for (const label of ["Find", "Replace"]) {
@@ -64,6 +79,36 @@ describe("VS Code-style search panel", () => {
       expect(field).toHaveAttribute("autocapitalize", "off");
       expect(field).toHaveAttribute("autocomplete", "off");
     }
+  });
+
+  it("keeps two spaces when macOS turns the second one into a full stop", () => {
+    setup("0.470  | 0.471\n0.470  | 0.472\n0.470. | 0.473");
+    for (const label of ["Find", "Replace"]) {
+      for (const selected of [false, true]) {
+        const field = control<HTMLInputElement>(label);
+        field.value = "0.470 ";
+        field.setSelectionRange(selected ? 5 : 6, 6);
+        const substitution = new InputEvent("beforeinput", {
+          inputType: "insertText",
+          data: ". ",
+          bubbles: true,
+          cancelable: true,
+        });
+        field.dispatchEvent(substitution);
+        expect(substitution.defaultPrevented).toBe(true);
+        expect(field.value).toBe("0.470  ");
+        expect(field.selectionStart).toBe(7);
+      }
+    }
+    fill("Find", "0.470 ");
+    const find = control<HTMLInputElement>("Find");
+    find.setSelectionRange(6, 6);
+    find.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertText", data: ". ", bubbles: true, cancelable: true }));
+    expect(find.value).toBe("0.470  ");
+    expect(countText()).toBe("1 of 2");
+    const typed = new InputEvent("beforeinput", { inputType: "insertText", data: ".", bubbles: true, cancelable: true });
+    find.dispatchEvent(typed);
+    expect(typed.defaultPrevented).toBe(false);
   });
 
   it("exposes accessible disclosure, toggle, status, and input semantics", () => {

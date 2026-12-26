@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Les colonnes se lisent en travers dans la sortie",
-      "detail": "Sur cette page, le texte de deux colonnes tombe sur les mêmes lignes : un analyseur les lit donc en travers, ce qui brouille le texte, et un lecteur d'écran les annonce dans le désordre. Utilisez une mise en page à une colonne pour le contenu qui doit être analysé. Voir la vue lecture ci-dessous."
+      "detail": "Sur cette page, le texte de deux colonnes tombe sur les mêmes lignes : un analyseur les lit donc en travers, ce qui brouille le texte, et un lecteur d'écran les annonce dans le désordre. Utilisez une mise en page à une colonne pour le contenu qui doit être analysé. Par exemple, « {{left}} » et « {{right}} » sont sur la même ligne. Ouvrez Lecteur d'écran en haut de ce panneau pour voir l'ordre que reçoit un analyseur."
     },
     "pdf-garbled": {
       "title": "Texte brouillé ou non associé dans la sortie",
@@ -132,7 +132,8 @@
       "title_one": "{{count}} ligne trop pleine dans la sortie",
       "title_many": "{{count}} lignes trop pleines dans la sortie",
       "title_other": "{{count}} lignes trop pleines dans la sortie",
-      "detail": "Le compilateur signale du contenu qui dépasse sa boîte de texte, jusqu'à {{width}} pt. Examinez ces emplacements à la recherche de texte, d'équations, de tableaux ou de liens rognés."
+      "detail": "Le compilateur signale du contenu qui dépasse sa boîte de texte, jusqu'à {{width}} pt. Examinez ces emplacements à la recherche de texte, d'équations, de tableaux ou de liens rognés.",
+      "locations": "Lignes : {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} glyphe manquant",
@@ -704,6 +705,7 @@
     "metadataAdded": "\\DocumentMetadata a été ajouté en première ligne (obligatoire, doit précéder \\documentclass). Il est placé dans une vérification de version : un LaTeX antérieur à {{date}}, y compris le moteur fourni, l'ignore et compile le document sans balisage au lieu d'échouer.",
     "headerRows": "table/header-rows a été mis à 1 pour que la première ligne de chaque tableau soit balisée en cellules d'en-tête. Changez le nombre si un tableau a une profondeur d'en-tête différente.",
     "unicodeMath": "\\usepackage{unicode-math} a été ajouté, ce moteur en a besoin pour des maths balisées.",
+    "eightBitSetupRemoved": "{{packages}} supprimé. Avec unicode-math, il charge une police 8 bits sans lettres mathématiques, si bien que des symboles comme Ω manqueraient dans le PDF. Ce moteur gère l'Unicode sans lui.",
     "altPlaceholders_one": "Des textes alternatifs de remplacement ont été ajoutés à {{count}} image. Remplacez le texte TODO par une vraie description.",
     "altPlaceholders_many": "Des textes alternatifs de remplacement ont été ajoutés à {{count}} images. Remplacez le texte TODO par une vraie description.",
     "altPlaceholders_other": "Des textes alternatifs de remplacement ont été ajoutés à {{count}} images. Remplacez le texte TODO par une vraie description.",
@@ -902,6 +904,6 @@
     "matches_other": "Correspond à {{count}} endroits de ce projet.",
     "save": "Enregistrer la règle",
     "cancel": "Annuler",
-    "saved": "Règle enregistrée. Elle vérifie maintenant chaque fichier de ce projet."
+    "saved": "Règle enregistrée. Elle vérifie maintenant chaque fichier LaTeX de ce projet."
   }
 }

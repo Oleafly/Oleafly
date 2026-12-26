@@ -12,6 +12,7 @@ import {
   MAX_COMPILE_LOG_BYTES,
 } from "./types";
 
+const showReport = /^! OK(?: \(see the transcript file\))?\.$/;
 const latexError = /^(?!.*ignored error)(?:(.*):(\d+):|!)(?:\s?(.+) [Ee]rror:)? (.+?)$/;
 const latexOverfullBox = /^(Overfull \\[vh]box \([^)]*\)) in paragraph at lines (\d+)--(\d+)$/;
 const latexOverfullBoxAlt = /^(Overfull \\[vh]box \([^)]*\)) detected at line (\d+)$/;
@@ -25,6 +26,7 @@ const latexInfo =
   /^((?:(?:Class|Package|Module) \S*)|LaTeX(?: \S*)?|LaTeX3) (Info):\s+(.*?)(?: on(?: input)? line (\d+))?([.?]?)$/;
 const latexWarn =
   /^((?:(?:Class|Package|Module) \S*)|LaTeX(?: \S*)?|LaTeX3) (Warning):\s+(.*?)(?: on(?: input)? line (\d+))?([.?]?)$/;
+const genericWarn = /^Warning:\s+(\S.*?) on input line (\d+)\.$/;
 const latexPackageWarningExtraLines = /^\((.*)\)\s+(.*?)(?: +on input line (\d+))?(\.)?$/;
 const latexMissChar = /^\s*(Missing character:.*)/;
 const MAX_MISSING_CHAR_TAIL = 3;
@@ -39,6 +41,10 @@ const bibEmptyPrefix = "Empty `thebibliography' environment";
 const biblatexRerunBiber = "Package biblatex Warning: Please (re)run Biber on the file:";
 const biberRerunMessage =
   "Bibliography needs Biber (biblatex). If citations stay undefined, check the Biber messages in this log.";
+const shellEscapeNotices = [
+  "Package shellesc: Shell escape disabled",
+  "Package ifplatform: shell escape is disabled",
+];
 const oleaflyBiberModeA = "[Oleafly] Biber was not found (mode A)";
 const oleaflyBiberModeB = "[Oleafly] Biber/biblatex version mismatch (mode B)";
 const oleaflyBiberGap = "[Oleafly] Bibliography needs Biber";
@@ -131,8 +137,17 @@ function unwrapWarning(entry: MutableEntry) {
   }
 }
 
+function isShellEscapeNotice(text: string): boolean {
+  const words = text.split(/\s+/).filter(Boolean).join(" ");
+  return shellEscapeNotices.some((notice) => words.startsWith(notice));
+}
+
 function finalize(entry: MutableEntry): LogDiagnostic {
   unwrapWarning(entry);
+  if (entry.category === "package-warning" && isShellEscapeNotice(entry.text)) {
+    entry.severity = "info";
+    entry.category = "info";
+  }
   const context = entry.contextLines?.join("\n").trimEnd();
   return {
     severity: entry.severity,
@@ -243,34 +258,20 @@ function parseLine(line: string, state: ParserState) {
     continueCurrentEntry(line, state);
     return;
   }
-  if (tectonicSummaryLine.test(line)) {
-    return;
-  }
-  if (parseUndefinedReference(line, filename, state)) {
-    return;
-  }
-  if (parseBadBox(line, filename, state)) {
-    return;
-  }
-  if (parseNoPageOutput(line, filename, state)) {
-    return;
-  }
-  if (parseMissingCharacter(line, filename, state)) {
-    return;
-  }
-  if (parseLatexInfo(line, filename, state)) {
-    return;
-  }
-  if (parseLatexWarning(line, filename, state)) {
-    return;
-  }
-  if (parseBiberWarning(line, state)) {
-    return;
-  }
-  if (parseEngineFailure(line, state)) {
-    return;
-  }
-  if (parseLatexError(line, filename, state)) {
+  if (
+    tectonicSummaryLine.test(line) ||
+    showReport.test(line) ||
+    parseUndefinedReference(line, filename, state) ||
+    parseBadBox(line, filename, state) ||
+    parseNoPageOutput(line, filename, state) ||
+    parseMissingCharacter(line, filename, state) ||
+    parseLatexInfo(line, filename, state) ||
+    parseLatexWarning(line, filename, state) ||
+    parseGenericWarning(line, filename, state) ||
+    parseBiberWarning(line, state) ||
+    parseEngineFailure(line, state) ||
+    parseLatexError(line, filename, state)
+  ) {
     return;
   }
   state.nested = parseLaTeXFileStack(line, state.fileStack, state.nested);
@@ -316,6 +317,7 @@ function startsNewEntry(line: string, insideError: boolean): boolean {
     UNDEFINED_REFERENCE.test(line) ||
     latexInfo.test(line) ||
     latexWarn.test(line) ||
+    genericWarn.test(line) ||
     latexNoPageOutput.test(line) ||
     latexMissChar.test(line) ||
     [...overfullBoxRegexes, ...underfullBoxRegexes].some((regex) => regex.test(line))
@@ -524,6 +526,23 @@ function parseLatexWarning(line: string, filename: string | null, state: ParserS
     text: `${result[1]}: ${result[3]}${result[5]}`,
   };
   state.searchEmptyLine = true;
+  return true;
+}
+
+function parseGenericWarning(line: string, filename: string | null, state: ParserState): boolean {
+  const result = genericWarn.exec(line);
+  if (result === null) {
+    return false;
+  }
+  pushCurrent(state);
+  state.current = {
+    severity: "warning",
+    category: "package-warning",
+    file: filename,
+    line: Number.parseInt(result[2], 10),
+    text: `${result[1]}.`,
+  };
+  state.searchEmptyLine = false;
   return true;
 }
 

@@ -13,6 +13,10 @@ pub(crate) const MISSING_CHARACTER: &str = "Missing character: There is no ";
 const FONT_CLAUSE: &str = " in font ";
 
 const BIBER_RERUN_MESSAGE: &str = "Bibliography needs Biber (biblatex). If citations stay undefined, check the Biber messages in this log.";
+const SHELL_ESCAPE_NOTICES: [&str; 2] = [
+    "Package shellesc: Shell escape disabled",
+    "Package ifplatform: shell escape is disabled",
+];
 
 const ANY: &str = r"[^\r\n\u{2028}\u{2029}]";
 
@@ -77,6 +81,7 @@ struct Patterns {
     underfull_box_output: Regex,
     latex_info: Regex,
     latex_warn: Regex,
+    generic_warn: Regex,
     package_warning_extra_lines: Regex,
     missing_char: Regex,
     bib_empty: Regex,
@@ -87,7 +92,6 @@ struct Patterns {
     biber_bibtex_line: Regex,
     biber_data_source: Regex,
     biber_other_error: Regex,
-    tectonic_cannot_open: Regex,
     biblatex_rerun_biber: Regex,
     oleafly_biber_mode_a: Regex,
     oleafly_biber_mode_b: Regex,
@@ -146,6 +150,9 @@ fn patterns() -> &'static Patterns {
         latex_warn: compile(format!(
             r"^((?:(?:Class|Package|Module) {NON_SPACE}*)|LaTeX(?: {NON_SPACE}*)?|LaTeX3) (Warning):{SPACE}+({ANY}*?)(?: on(?: input)? line ([0-9]+))?(\.|\?|)$"
         )),
+        generic_warn: compile(format!(
+            r"^Warning:{SPACE}+({NON_SPACE}{ANY}*?) on input line ([0-9]+)\.$"
+        )),
         package_warning_extra_lines: compile(format!(
             r"^\(({ANY}*)\){SPACE}+({ANY}*?)(?: +on input line ([0-9]+))?(\.)?$"
         )),
@@ -167,7 +174,6 @@ fn patterns() -> &'static Patterns {
         ),
         biber_data_source: compile(r"^INFO - Found BibTeX data source '(.+)'$".into()),
         biber_other_error: compile(r"^ERROR - (.+)$".into()),
-        tectonic_cannot_open: compile(r"^error: can't open path `([^`]+)`".into()),
         biblatex_rerun_biber: compile(
             r"^Package biblatex Warning: Please \(re\)run Biber on the file:".into(),
         ),
@@ -253,6 +259,10 @@ impl Entry {
 
     fn finalize(mut self) -> LogDiagnostic {
         self.unwrap_warning();
+        if self.category == LogCategory::PackageWarning && is_shell_escape_notice(&self.text) {
+            self.severity = LogSeverity::Info;
+            self.category = LogCategory::Info;
+        }
         let error_context = self
             .context
             .map(|lines| trim_end_js(&lines.join("\n")).to_string())
@@ -312,6 +322,17 @@ fn trim_end_js(text: &str) -> &str {
     text.trim_end_matches(is_js_space)
 }
 
+fn is_shell_escape_notice(text: &str) -> bool {
+    let words: Vec<&str> = text
+        .split(is_js_space)
+        .filter(|word| !word.is_empty())
+        .collect();
+    let text = words.join(" ");
+    SHELL_ESCAPE_NOTICES
+        .iter()
+        .any(|notice| text.starts_with(notice))
+}
+
 fn parse_number(capture: Option<regex::Match<'_>>) -> Option<u32> {
     capture.and_then(|m| m.as_str().parse::<u32>().ok())
 }
@@ -325,6 +346,12 @@ pub(crate) fn head(log: &str) -> &str {
         end -= 1;
     }
     &log[..end]
+}
+
+const SHOW_REPORT_LINES: [&str; 2] = ["! OK.", "! OK (see the transcript file)."];
+
+pub(crate) fn is_show_report(line: &str) -> bool {
+    SHOW_REPORT_LINES.contains(&line)
 }
 
 pub fn is_nullfont_missing_character(message: &str) -> bool {
@@ -357,6 +384,17 @@ pub(crate) fn missing_character_key(message: &str) -> Option<&str> {
         .find('!')
         .map_or(rest.len(), |end| font + end + 1);
     Some(&rest[code..end])
+}
+
+pub(crate) fn tectonic_unopened_path(line: &str) -> Option<&str> {
+    let (path, _) = line
+        .strip_prefix("error: can't open path `")?
+        .split_once('`')?;
+    (!path.is_empty()).then_some(path)
+}
+
+pub(crate) fn unopened_file_note(path: &str) -> String {
+    format!("The compile could not open {path}. Check the file name and that the file is in the project.")
 }
 
 pub(crate) fn missing_bib_entry_note(key: &str) -> String {
@@ -594,7 +632,7 @@ impl Parser<'_> {
         self.awaited_lines = 0;
     }
 
-    fn skip_engine_output(&mut self, p: &Patterns, line: &str) -> bool {
+    fn skip_engine_output(&mut self, line: &str) -> bool {
         if trim_end_js(line) == ENGINE_OUTPUT_MARKER {
             self.push_current();
             self.end_entry();
@@ -608,7 +646,7 @@ impl Parser<'_> {
             self.in_engine_output = false;
             return false;
         }
-        !p.tectonic_cannot_open.is_match(line) && !line.starts_with("ERROR - ")
+        tectonic_unopened_path(line).is_none() && !line.starts_with("ERROR - ")
     }
 
     fn starts_new_entry(p: &Patterns, line: &str, inside_error: bool) -> bool {
@@ -622,6 +660,7 @@ impl Parser<'_> {
             || p.undefined_reference.is_match(line)
             || p.latex_info.is_match(line)
             || p.latex_warn.is_match(line)
+            || p.generic_warn.is_match(line)
             || line == "No pages of output."
             || p.missing_char.is_match(line)
             || [
@@ -749,6 +788,36 @@ impl Parser<'_> {
         true
     }
 
+    fn parse_latex_error(&mut self, p: &Patterns, line: &str, filename: Option<String>) -> bool {
+        if !(line.starts_with('!') || line.contains(':')) || line.contains("ignored error") {
+            return false;
+        }
+        let Some(caps) = p.latex_error.captures(line) else {
+            return false;
+        };
+        let text = match caps.get(3) {
+            Some(kind) if kind.as_str() != "LaTeX" => format!("{}: {}", kind.as_str(), &caps[4]),
+            _ => caps[4].to_string(),
+        };
+        let file = caps
+            .get(1)
+            .map(|m| m.as_str())
+            .filter(|value| !value.is_empty())
+            .map(str::to_string)
+            .or(filename);
+        self.start(Entry {
+            severity: LogSeverity::Error,
+            category: LogCategory::Error,
+            file,
+            line: parse_number(caps.get(2)),
+            text,
+            context: Some(vec![line.to_string()]),
+        });
+        self.search_empty_line = true;
+        self.inside_error = true;
+        true
+    }
+
     fn parse_latex_warning(&mut self, p: &Patterns, line: &str, file: Option<String>) -> bool {
         let Some(caps) = line
             .contains(" Warning:")
@@ -794,7 +863,7 @@ impl Parser<'_> {
             self.inside_box_warn = false;
             return Step::Stop;
         }
-        if self.skip_engine_output(p, line) || self.continue_missing_character(line) {
+        if self.skip_engine_output(line) || self.continue_missing_character(line) {
             return Step::Stop;
         }
         if let Some(entry) = oleafly_note(p, line) {
@@ -806,7 +875,7 @@ impl Parser<'_> {
         if self.search_empty_line {
             return self.continue_current(line);
         }
-        if p.tectonic_summary.is_match(line) {
+        if p.tectonic_summary.is_match(line) || is_show_report(line) {
             return Step::Stop;
         }
         if self.parse_undefined_reference(line, filename.as_deref()) {
@@ -855,6 +924,18 @@ impl Parser<'_> {
         if self.parse_latex_warning(p, line, filename.clone()) {
             return Step::Stop;
         }
+        if let Some(caps) = p.generic_warn.captures(line) {
+            self.start(Entry {
+                severity: LogSeverity::Warning,
+                category: LogCategory::PackageWarning,
+                file: filename,
+                line: parse_number(caps.get(2)),
+                text: format!("{}.", &caps[1]),
+                context: None,
+            });
+            self.search_empty_line = false;
+            return Step::Stop;
+        }
         if let Some(caps) = line
             .starts_with("Biber warning:")
             .then(|| p.biber_warn.captures(line))
@@ -872,16 +953,13 @@ impl Parser<'_> {
             let end = caps.get(0).map_or(line.len(), |m| m.end());
             return Step::Resume(end);
         }
-        if let Some(caps) = p.tectonic_cannot_open.captures(line) {
+        if let Some(path) = tectonic_unopened_path(line) {
             self.start(Entry {
                 severity: LogSeverity::Error,
                 category: LogCategory::Error,
                 file: None,
                 line: None,
-                text: format!(
-                    "The compile could not open {}. Check the file name and that the file is in the project.",
-                    &caps[1]
-                ),
+                text: unopened_file_note(path),
                 context: None,
             });
             self.search_empty_line = false;
@@ -897,32 +975,8 @@ impl Parser<'_> {
                 return Step::Stop;
             }
         }
-        if (line.starts_with('!') || line.contains(':')) && !line.contains("ignored error") {
-            if let Some(caps) = p.latex_error.captures(line) {
-                let text = match caps.get(3) {
-                    Some(kind) if kind.as_str() != "LaTeX" => {
-                        format!("{}: {}", kind.as_str(), &caps[4])
-                    }
-                    _ => caps[4].to_string(),
-                };
-                let file = caps
-                    .get(1)
-                    .map(|m| m.as_str())
-                    .filter(|value| !value.is_empty())
-                    .map(str::to_string)
-                    .or(filename);
-                self.start(Entry {
-                    severity: LogSeverity::Error,
-                    category: LogCategory::Error,
-                    file,
-                    line: parse_number(caps.get(2)),
-                    text,
-                    context: Some(vec![line.to_string()]),
-                });
-                self.search_empty_line = true;
-                self.inside_error = true;
-                return Step::Stop;
-            }
+        if self.parse_latex_error(p, line, filename) {
+            return Step::Stop;
         }
         self.nested = parse_file_stack(line, &mut self.file_stack, self.nested);
         if self.file_stack.is_empty() {

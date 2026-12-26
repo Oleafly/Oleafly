@@ -198,13 +198,11 @@ describe("what stays exactly as it was", () => {
     );
     expect(codes(snapshot).filter((code) => code.endsWith("paper.typ"))).toEqual([
       "duplicate-definition paper.typ",
-      "duplicate-definition paper.typ",
-      "duplicate-definition paper.typ",
     ]);
     expect(codes(snapshot).filter((code) => code.endsWith(".tex"))).toEqual([]);
   });
 
-  it("keeps .bib keys pooled", () => {
+  it("keeps each document's .bib keys to the document that names the file", () => {
     const entry = "@misc{k, title={T}}\n";
     const snapshot = project({
       "a.tex": paper("\\bibliography{a}\\cite{k}"),
@@ -212,10 +210,7 @@ describe("what stays exactly as it was", () => {
       "a.bib": entry,
       "b.bib": entry,
     });
-    expect(codes(snapshot).filter((code) => code.includes(".bib"))).toEqual([
-      "duplicate-citation-key a.bib",
-      "duplicate-citation-key b.bib",
-    ]);
+    expect(codes(snapshot)).toEqual([]);
   });
 });
 

@@ -197,6 +197,8 @@ pub(crate) struct NotebookToolchainStatus {
     quarto: ToolStatus,
     calepin: ToolStatus,
     runtimes: Vec<LanguageRuntime>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    calepin_python: Option<LanguageRuntime>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -768,11 +770,23 @@ pub(crate) fn calepin_runtime_variables(project_dir: &Path) -> Vec<(&'static str
 }
 
 fn current_status() -> NotebookToolchainStatus {
+    let runtimes = runtimes();
     NotebookToolchainStatus {
         quarto: tool_status(NotebookTool::Quarto),
         calepin: tool_status(NotebookTool::Calepin),
-        runtimes: runtimes(),
+        calepin_python: calepin_python(&runtimes, python()),
+        runtimes,
     }
+}
+
+fn calepin_python(runtimes: &[LanguageRuntime], path: Option<PathBuf>) -> Option<LanguageRuntime> {
+    let path = path?;
+    let shared = runtimes
+        .iter()
+        .find(|runtime| runtime.name == RuntimeName::Python)
+        .and_then(|runtime| runtime.path.as_deref());
+    (shared != Some(path.to_string_lossy().as_ref()))
+        .then(|| runtime(RuntimeName::Python, Some(path)))
 }
 
 fn tool_error(code: &'static str, tool: NotebookTool) -> String {
@@ -1388,6 +1402,44 @@ mod tests {
         assert!(quarto_python_variables(project.path(), true).is_empty());
         std::fs::write(project.path().join("_environment"), "OTHER=1\n").unwrap();
         assert!(!names_quarto_python(project.path()));
+    }
+
+    #[test]
+    fn calepin_keeps_the_python_on_path_and_settings_say_which_one_it_is() {
+        let _library = crate::collab::testing::TempLibrary::new();
+        let environment = tools_root().unwrap().join("python-environment");
+        let (managed, site) = if cfg!(windows) {
+            (
+                environment.join("Scripts").join("python.exe"),
+                environment.join("Lib").join("site-packages"),
+            )
+        } else {
+            (
+                environment.join("bin").join("python3"),
+                environment
+                    .join("lib")
+                    .join("python3.12")
+                    .join("site-packages"),
+            )
+        };
+        std::fs::create_dir_all(managed.parent().unwrap()).unwrap();
+        std::fs::write(&managed, "").unwrap();
+        std::fs::create_dir_all(site.join("pip")).unwrap();
+        std::fs::write(environment.join("pyvenv.cfg"), "home = /usr/bin\n").unwrap();
+        let project = tempfile::tempdir().unwrap();
+        let calepin = calepin_runtime_variables(project.path());
+        let on_path = python().map(|path| path.to_string_lossy().into_owned());
+        assert_eq!(variable(&calepin, "CALEPIN_PYTHON"), on_path.as_deref());
+
+        let shared = vec![runtime(RuntimeName::Python, Some(managed.clone()))];
+        let elsewhere = std::path::PathBuf::from("/opt/elsewhere/python3");
+        let own = calepin_python(&shared, Some(elsewhere.clone())).unwrap();
+        assert_eq!(
+            own.path.as_deref(),
+            Some(elsewhere.to_string_lossy().as_ref())
+        );
+        assert_eq!(calepin_python(&shared, Some(managed)), None);
+        assert_eq!(calepin_python(&shared, None), None);
     }
 
     #[test]

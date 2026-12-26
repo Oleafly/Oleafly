@@ -529,6 +529,7 @@
     "trigger": "Citar desde el proyecto",
     "filterPlaceholder": "Clave, autor o título…",
     "filterLabel": "Filtrar las citas del proyecto",
+    "listLabel": "Citas del proyecto",
     "partialCatalog": "Catálogo parcial. Puede que se omitan los archivos de bibliografía mal formados o ilegibles.",
     "updatingList": "Actualizando las citas del proyecto…",
     "unavailable": "El análisis de citas no está disponible.",

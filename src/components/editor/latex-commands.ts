@@ -5,6 +5,7 @@ import {
   wrapSelectionOrPlaceholder,
 } from "@/components/editor/cm/controller";
 import { i18n } from "@/i18n";
+import { insertWithPackages, warmPackageIndex } from "@/components/editor/figure-edit";
 import { latexGraphicsPath } from "@/components/editor/figure-import";
 import { useFigureDialogStore } from "@/store/figure-dialog";
 import { useFilesStore } from "@/store/files";
@@ -125,10 +126,11 @@ export function figureSnippet(options: FigureSnippetOptions): FigureSnippet {
 export function insertFigurePlaceholder() {
   const template = `\\begin{figure}[h]\n  \\centering\n  \\includegraphics[width=0.8\\textwidth]{${PLACEHOLDER_FIGURE_FILE}}\n  \\caption{Caption text}\n  \\label{fig:label}\n\\end{figure}\n`;
   const start = template.indexOf(PLACEHOLDER_FIGURE_FILE);
-  insertTemplate(template, start, start + PLACEHOLDER_FIGURE_FILE.length);
+  insertWithPackages(template, start, start + PLACEHOLDER_FIGURE_FILE.length, ["graphicx"]);
 }
 
 export function insertFigure() {
+  warmPackageIndex();
   useFigureDialogStore.getState().setOpen(true);
 }
 
@@ -142,7 +144,7 @@ export interface FigureInsertOptions {
 export function insertFigureFromDialog(options: FigureInsertOptions) {
   const path = latexGraphicsPath(options.path, useFilesStore.getState().mainDoc);
   const snippet = figureSnippet({ path, width: options.width, caption: options.caption, label: options.label });
-  insertTemplate(snippet.template, snippet.selStart, snippet.selEnd);
+  insertWithPackages(snippet.template, snippet.selStart, snippet.selEnd, ["graphicx"]);
 }
 
 export function insertAlign() {

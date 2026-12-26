@@ -529,6 +529,7 @@
     "trigger": "Cita dal progetto",
     "filterPlaceholder": "Chiave, autore o titolo…",
     "filterLabel": "Filtra le citazioni del progetto",
+    "listLabel": "Citazioni del progetto",
     "partialCatalog": "Catalogo parziale. I file bibliografici malformati o illeggibili possono essere esclusi.",
     "updatingList": "Aggiornamento delle citazioni del progetto…",
     "unavailable": "L'analisi delle citazioni non è disponibile.",

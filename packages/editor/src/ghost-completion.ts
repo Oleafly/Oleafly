@@ -359,8 +359,14 @@ export function acceptGhostSuggestion(view: EditorView, kind: "snippet" | "ai-or
 
 export function clearGhostCompletion(view: EditorView): boolean {
   const ghost = view.state.field(ghostField, false);
-  if (!ghost) return false;
   const popupOpen = completionStatus(view.state) === "active";
+  if (!ghost) {
+    const caret = view.state.selection.main;
+    if (popupOpen && caret.empty) {
+      view.dispatch({ effects: setDismissed.of(caret.head) });
+    }
+    return false;
+  }
   view.dispatch({
     effects: [
       setGhost.of(null),

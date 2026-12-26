@@ -4554,6 +4554,7 @@ ${sandboxedCustom}`;
                 onApproveProject: () =>
                   approvalsSet(projectId, req.tool, "allow").then(
                     () => {
+                      useApprovalModeStore.getState().fileChanged();
                       projectApprovalsRef.current = { ...projectApprovalsRef.current, [req.tool]: "allow" };
                       resolve(true, "approvedProject");
                     },

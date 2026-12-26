@@ -340,8 +340,8 @@ test("Typst context menu activates every profile-appropriate action", async ({
   await exerciseSimpleProfile(tauriPage, [
     [["Format", "Bold"], "CONTEXTTARGET*text*"],
     [["Format", "Italic"], "CONTEXTTARGET_text_"],
-    [["Insert", "Heading", "Title"], "= Title\n"],
-    [["Insert", "Heading", "Section"], "== Section\n"],
+    [["Insert", "Heading", "Title"], "= CONTEXTTARGET"],
+    [["Insert", "Heading", "Section"], "== CONTEXTTARGET"],
     [["Insert", "List", "Bulleted list"], "- Item\n"],
     [["Insert", "List", "Numbered list"], "+ Item\n"],
   ]);

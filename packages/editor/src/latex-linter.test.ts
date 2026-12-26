@@ -333,6 +333,26 @@ describe("lintLatexText: bracket math delimiters", () => {
     }
   });
 
+  it("lets text inside maths hold its own inline maths", () => {
+    const cases = String.raw`\[
+  d(x) =
+  \begin{cases}
+    1 & \text{if $x$ is rational,} \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]`;
+    expect(lintLatexText(cases)).toEqual([]);
+    expect(lintLatexText(String.raw`\[ \mbox{$x$} \textbf{for \(y\)} \] $a \text{b $c$} d$ \begin{align} x \intertext{so $y$} \end{align}`)).toEqual([]);
+  });
+
+  it("still reports maths left open inside text and keeps the outer maths open after it", () => {
+    expect(findings(String.raw`\[ \text{if $x} \]`)).toEqual([["$", String.raw`Unclosed math delimiter $. Expected $`]]);
+    expect(findings(String.raw`$a \text{b} \]`).map(([, message]) => message)).toEqual([
+      String.raw`Unclosed math delimiter $. Expected $`,
+      String.raw`Mismatched math delimiter: expected $, got \]`,
+    ]);
+  });
+
   it("reports a dollar that closes the wrong delimiter", () => {
     expect(findings(String.raw`\(a$`)).toEqual([
       [String.raw`\(`, String.raw`Unclosed math delimiter \(. Expected \)`],
@@ -410,7 +430,24 @@ describe("lintLatexText: definition forms", () => {
       String.raw`Unclosed command name for \newcommand`,
     ]);
     expect(findings(String.raw`\newcommand`)).toEqual([["d", String.raw`\newcommand requires a braced command name`]]);
+    expect(findings(String.raw`\NewDocumentCommand`)).toEqual([
+      ["d", String.raw`\NewDocumentCommand requires a braced command name`],
+    ]);
   });
+
+  it.each(["NewDocumentCommand", "RenewDocumentCommand", "ProvideDocumentCommand", "DeclareDocumentCommand"])(
+    "accepts an unbraced command name after \\%s, with or without a space",
+    (command) => {
+      const source = `\\${command}\\survey{m}{#1}
+\\${command} \\quadrat { m O{} }
+  { \\survey_quadrat:n { transect = #1 , #2 } }
+\\${command} \\addcover { m m m }
+  { \\prop_gput:Nnn \\g_survey_cover_prop {#1} { {#2} {#3} } }
+\\${command} \\covertable { }
+  { \\l_tmpa_tl }`;
+      expect(lintLatexText(source)).toEqual([]);
+    },
+  );
 
   it("reports missing bodies and empty environment names", () => {
     expect(findings(String.raw`\newcommand\x`).map(([, message]) => message)).toEqual([
@@ -424,6 +461,39 @@ describe("lintLatexText: definition forms", () => {
     ]);
     expect(findings(String.raw`\newenvironment{}{a}{b}`)).toEqual([
       ["{}", String.raw`\newenvironment environment name cannot be empty`],
+    ]);
+  });
+});
+
+describe("lintLatexText: Pandoc's citeproc preamble", () => {
+  it("accepts the definitions Pandoc writes for citeproc citations", () => {
+    const preamble = String.raw`% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+  \fi
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}`;
+    expect(lintLatexText(preamble)).toEqual([]);
+  });
+
+  it("reads past a comment between any two definition arguments", () => {
+    expect(lintLatexText("\\newcommand % name\n{\\x} % count\n[1] % body\n{#1}")).toEqual([]);
+    expect(lintLatexText("\\RenewDocumentCommand\\y % spec\n{m} % body\n{#1}")).toEqual([]);
+  });
+
+  it("still reports a body that only a comment stands in for", () => {
+    expect(findings("\\newenvironment{x}[2] % {a}{b}").map(([, message]) => message)).toEqual([
+      String.raw`\newenvironment requires a braced begin body`,
+    ]);
+    expect(findings(String.raw`\NewDocumentCommand\x`).map(([, message]) => message)).toEqual([
+      String.raw`\NewDocumentCommand requires a braced argument specification`,
     ]);
   });
 });

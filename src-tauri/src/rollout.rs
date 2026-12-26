@@ -93,7 +93,11 @@ pub fn append_turn(
 
 pub fn read_turns(sessions_root: &Path, thread_id: &str) -> Result<Vec<TurnRecord>, String> {
     let path = rollout_path(sessions_root, thread_id)?;
-    let file = File::open(&path).map_err(|e| e.to_string())?;
+    let file = match File::open(&path) {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(error.to_string()),
+    };
     let lines: Vec<String> = BufReader::new(file)
         .lines()
         .collect::<std::io::Result<_>>()
@@ -399,6 +403,16 @@ mod tests {
         assert!(rollout_path(Path::new("/tmp"), "../escape").is_err());
         assert!(rollout_path(Path::new("/tmp"), "").is_err());
         assert!(rollout_path(Path::new("/tmp"), "thread_ok-1").is_ok());
+    }
+
+    #[test]
+    fn a_thread_whose_first_turn_never_ran_reads_as_empty_and_can_be_forked() {
+        let root = temp_root();
+        assert!(read_turns(&root, "t-never").unwrap().is_empty());
+        assert!(fork_turns(&root, "t-never", "t-never-fork", 0)
+            .unwrap()
+            .is_empty());
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

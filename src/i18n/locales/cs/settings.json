@@ -243,6 +243,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Soubor se změnil, zatímco jste ho upravovali. Načtěte ho znovu a uvidíte nová pravidla, nebo je uložením nahraďte svými.",
         "description": "Soubor leží v ~/.oleafly/approvals.toml a platí pro každý projekt v tomto zařízení. Pravidla deny blokují nástroj ve všech režimech schvalování. Pravidla allow se uplatní jen ve vlastním režimu.",
         "discard": "Zahodit změny",
         "emptyFile": "Soubor je zatím prázdný.",
@@ -1219,6 +1220,10 @@
         "label": "Revize PDF",
         "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. Každou změnu od asistenta můžete také přijmout nebo vrátit."
       },
+      "bookSpreads": {
+        "label": "Knižní dvojstrany v zobrazení dvou stránek",
+        "description": "Strana 1 je samotná vpravo, potom strany 2 a 3, 4 a 5, jako v tištěné knize. Po vypnutí budou vedle sebe strany 1 a 2."
+      },
       "sync": {
         "title": "PDF ve složce projektu",
         "byDefault": {
@@ -1874,7 +1879,9 @@
       "detail": "Kompaktní TeX Live, který nepotřebuje práva správce. Základní stažení má asi 250 MB. Šablony časopisů mohou později přidat balíčky, dohromady zhruba do 1 GB. Předchozí instalace zpřístupní systémový LaTeX ve chvíli, kdy jej sami zvolíte.",
       "download": "Stáhnout TinyTeX (~250 MB)",
       "resume": "Pokračovat ve stahování (hotovo {{size}} MB)",
-      "update": "Aktualizovat"
+      "update": "Aktualizovat",
+      "removeTitle": "Odebrat TinyTeX",
+      "removeDescription": "Odebrat TinyTeX, který Oleafly stáhl, i se všemi balíčky, které do něj přibyly? Později ho můžete stáhnout znovu."
     },
     "typst": {
       "detail": "Dodává se s Oleafly, takže není co nastavovat. Připojení k internetu potřebuje jen poprvé, když dokument importuje balíček @preview.",
@@ -3023,7 +3030,8 @@
         "wordPartLeft": "Přejít na předchozí část slova",
         "wordPartRight": "Přejít na další část slova",
         "toggleWordWrap": "Přepnout zalamování řádků",
-        "saveFile": "Uložit soubor"
+        "saveFile": "Uložit soubor",
+        "closeTab": "Zavřít kartu"
       },
       "managed": "Spravuje editor"
     },
@@ -3040,7 +3048,6 @@
     },
     "intro": "Přizpůsobte si zkratky aplikace a projděte si klávesové kombinace vestavěné v editoru.",
     "reserved": {
-      "closeWindow": "Zavřít okno",
       "copy": "Kopírovat",
       "cut": "Vyjmout",
       "hide": "Skrýt aplikaci",

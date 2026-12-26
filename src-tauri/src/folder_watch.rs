@@ -3,8 +3,9 @@ use notify::event::ModifyKind;
 use notify::{Config, Event, EventKind, PollWatcher, RecommendedWatcher, RecursiveMode, Watcher};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 pub(crate) const FOLDER_CHANGED_EVENT: &str = "project-folder-changed";
@@ -13,6 +14,7 @@ const MAX_LATENCY: Duration = Duration::from_millis(1_500);
 const NETWORK_POLL_INTERVAL: Duration = Duration::from_secs(3);
 const MAX_BATCH_PATHS: usize = 256;
 const ROOT_POLL: Duration = Duration::from_secs(1);
+const BUILD_RECHECK: Duration = Duration::from_millis(250);
 
 pub use oleafly_live::live::payloads::FolderChange;
 
@@ -271,6 +273,47 @@ pub(crate) use oleafly_core::own_writes::{
     is_own as is_own_write, note_removal as note_own_removal, note_write as note_own_write,
 };
 
+static BUILD_SCRATCH: Mutex<Vec<(u64, Vec<PathBuf>)>> = Mutex::new(Vec::new());
+static NEXT_BUILD_SCRATCH: AtomicU64 = AtomicU64::new(1);
+
+fn build_scratch() -> MutexGuard<'static, Vec<(u64, Vec<PathBuf>)>> {
+    BUILD_SCRATCH.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+#[must_use]
+pub(crate) struct BuildScratch(u64);
+
+pub(crate) fn hold_build_scratch(paths: impl IntoIterator<Item = PathBuf>) -> BuildScratch {
+    let id = NEXT_BUILD_SCRATCH.fetch_add(1, Ordering::Relaxed);
+    let paths = paths
+        .into_iter()
+        .flat_map(|path| {
+            let canonical = path
+                .parent()
+                .and_then(|parent| parent.canonicalize().ok())
+                .zip(path.file_name())
+                .map(|(parent, name)| parent.join(name))
+                .filter(|canonical| *canonical != path);
+            std::iter::once(path).chain(canonical)
+        })
+        .collect();
+    build_scratch().push((id, paths));
+    BuildScratch(id)
+}
+
+impl Drop for BuildScratch {
+    fn drop(&mut self) {
+        build_scratch().retain(|(id, _)| *id != self.0);
+    }
+}
+
+pub(crate) fn is_build_scratch(path: &Path) -> bool {
+    build_scratch()
+        .iter()
+        .flat_map(|(_, paths)| paths)
+        .any(|scratch| path.starts_with(scratch))
+}
+
 fn is_structural(kind: &EventKind) -> bool {
     !matches!(
         kind,
@@ -330,6 +373,7 @@ fn vanished_during_scan(root: &Path, error: &notify::Error) -> bool {
 #[derive(Default)]
 pub(crate) struct Batch {
     paths: BTreeMap<String, bool>,
+    held: BTreeMap<String, bool>,
     rescan: bool,
     root_changed: bool,
     first: Option<Instant>,
@@ -377,10 +421,41 @@ impl Batch {
     }
 
     pub(crate) fn wait(&self, now: Instant) -> Option<Duration> {
-        let (first, last) = (self.first?, self.last?);
-        let quiet = (last + DEBOUNCE).saturating_duration_since(now);
-        let latest = (first + MAX_LATENCY).saturating_duration_since(now);
-        Some(quiet.min(latest))
+        let pending = self.first.zip(self.last).map(|(first, last)| {
+            let quiet = (last + DEBOUNCE).saturating_duration_since(now);
+            let latest = (first + MAX_LATENCY).saturating_duration_since(now);
+            quiet.min(latest)
+        });
+        if self.held.is_empty() {
+            pending
+        } else {
+            Some(pending.map_or(BUILD_RECHECK, |wait| wait.min(BUILD_RECHECK)))
+        }
+    }
+
+    pub(crate) fn hold_back(&mut self, building: &dyn Fn(&str) -> bool) {
+        let (held, rest): (BTreeMap<_, _>, BTreeMap<_, _>) = std::mem::take(&mut self.paths)
+            .into_iter()
+            .partition(|(path, _)| building(path));
+        self.paths = rest;
+        for (path, structural) in held {
+            *self.held.entry(path).or_default() |= structural;
+        }
+    }
+
+    pub(crate) fn release(&mut self, building: &dyn Fn(&str) -> bool, now: Instant) {
+        let (held, done): (BTreeMap<_, _>, BTreeMap<_, _>) = std::mem::take(&mut self.held)
+            .into_iter()
+            .partition(|(path, _)| building(path));
+        self.held = held;
+        if done.is_empty() {
+            return;
+        }
+        for (path, structural) in done {
+            *self.paths.entry(path).or_default() |= structural;
+        }
+        self.first.get_or_insert(now);
+        self.last = Some(now);
     }
 
     pub(crate) fn take(
@@ -389,6 +464,7 @@ impl Batch {
         ours: &dyn Fn(&str) -> bool,
     ) -> Option<FolderChange> {
         let mut batch = std::mem::take(self);
+        self.held = std::mem::take(&mut batch.held);
         if !batch.rescan {
             batch.paths.retain(|path, _| !ours(path));
         }
@@ -473,6 +549,7 @@ fn deliver(
     on_root_changed: &dyn Fn(),
 ) {
     let root_changed = batch.root_changed;
+    batch.hold_back(&|relative| is_build_scratch(&root.join(relative)));
     if let Some(change) = batch.take(project_id, &unwanted(root, project_id)) {
         if still_active(project_id, token) {
             sink(change);
@@ -503,6 +580,10 @@ fn run(
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => return,
         }
+        batch.release(
+            &|relative| is_build_scratch(&root.join(relative)),
+            Instant::now(),
+        );
         if batch.wait(Instant::now()) == Some(Duration::ZERO) {
             deliver(
                 &mut batch,
@@ -1289,6 +1370,39 @@ mod tests {
     }
 
     #[test]
+    fn files_a_build_writes_wait_until_the_build_is_over() {
+        let root = Path::new("/folders/report");
+        let now = Instant::now();
+        let mut batch = Batch::default();
+        for path in ["main.typ", "main_files/figure-typst/plot.svg", "notes.md"] {
+            batch.absorb(
+                root,
+                &event(EventKind::Create(CreateKind::File), &[&root.join(path)]),
+                now,
+            );
+        }
+        let building = |path: &str| path == "main.typ" || path.starts_with("main_files/");
+        batch.hold_back(&building);
+        let change = batch.take("render", &|_| false).unwrap();
+        assert_eq!(change.paths, ["notes.md"]);
+        assert_eq!(batch.wait(now), Some(BUILD_RECHECK));
+
+        batch.release(&building, now);
+        assert_eq!(batch.wait(now), Some(BUILD_RECHECK));
+
+        let later = now + Duration::from_secs(3);
+        batch.release(&|_| false, later);
+        assert_eq!(batch.wait(later), Some(DEBOUNCE));
+        let change = batch.take("render", &|_| false).unwrap();
+        assert_eq!(
+            change.paths,
+            ["main.typ", "main_files/figure-typst/plot.svg"]
+        );
+        assert!(change.structural);
+        assert_eq!(batch.wait(later), None);
+    }
+
+    #[test]
     fn a_recorded_write_matches_only_until_the_file_changes_again() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().canonicalize().unwrap().join("main.tex");
@@ -1518,6 +1632,45 @@ mod tests {
             change.rescan || change.paths.contains(&"notes.md".to_string()),
             "{change:?}"
         );
+    }
+
+    #[test]
+    fn files_a_render_writes_and_removes_beside_its_source_are_reported_once_it_is_over() {
+        let _guard = crate::paths::data_dir_env_lock();
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().canonicalize().unwrap();
+        std::fs::write(root.join("main.qmd"), "# Report\n").unwrap();
+        age(&root.join("main.qmd"));
+        let (sink, receiver) = recorder();
+        let token = start(
+            "render-scratch-watch",
+            &root,
+            WatchMode::Poll(Duration::from_millis(50)),
+            sink,
+            Box::new(|| {}),
+        )
+        .unwrap();
+        std::thread::sleep(Duration::from_millis(200));
+
+        let render =
+            hold_build_scratch(["main.typ", "main_files", ".quarto"].map(|name| root.join(name)));
+        std::fs::create_dir_all(root.join("main_files/figure-typst")).unwrap();
+        std::fs::write(root.join("main_files/figure-typst/plot.svg"), "<svg/>").unwrap();
+        std::fs::write(root.join("main.typ"), "= Report").unwrap();
+        let during = receiver.recv_timeout(MAX_LATENCY + Duration::from_millis(500));
+        std::fs::remove_file(root.join("main.typ")).unwrap();
+        std::fs::remove_dir_all(root.join("main_files")).unwrap();
+        std::thread::sleep(Duration::from_millis(200));
+        let before_the_end = receiver.try_recv();
+        drop(render);
+        let after = next_change(&receiver);
+        stop("render-scratch-watch", Some(token));
+
+        assert!(during.is_err(), "{during:?}");
+        assert!(before_the_end.is_err(), "{before_the_end:?}");
+        let after = after.expect("the render's files are reported once it is over");
+        assert!(after.paths.contains(&"main.typ".to_owned()), "{after:?}");
+        assert!(!is_build_scratch(&root.join("main.typ")));
     }
 
     #[test]

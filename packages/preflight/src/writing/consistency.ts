@@ -213,6 +213,14 @@ const DEFINITION_PATTERNS = [
     "g",
   ),
 ];
+const ARTICLE_AHEAD = String.raw`(?=\s+(?:the|a|an|our|its|their)\s)`;
+const SHARED_MEANING = new RegExp(
+  String.raw`((?:${INLINE_MATH}\s*,\s*)*${INLINE_MATH}\s*,?\s+and\s+${INLINE_MATH})\s+are${ARTICLE_AHEAD}\s*`,
+  "g",
+);
+const CONTINUED_DEFINITION = new RegExp(String.raw`(?:,|\band)\s+${INLINE_MATH}(?:\s+is)?${ARTICLE_AHEAD}\s*`, "g");
+const LISTED_MATH = new RegExp(INLINE_MATH, "g");
+const CLAUSE_END = /[.;:](?=\s|$)|\n[ \t]*\n/g;
 const MEANING_MATH = /(?<!\\)\$[^$]+\$|\\\([\s\S]*?\\\)/y;
 const MEANING_WORD = /[A-Za-z0-9][A-Za-z0-9'-]*/y;
 const MEANING_TEXT_COMMAND = /\\(?:emph|textit|textbf|textsc|textrm|textnormal|text)\s*\{/y;
@@ -257,20 +265,60 @@ function symbolKey(math: string): string {
   return math.split(/=|:|\\(?:in|colon|subseteq|subset|sim)(?![A-Za-z])/)[0].trim();
 }
 
+function mathCandidate(
+  file: ViewedFile,
+  match: RegExpExecArray | RegExpMatchArray,
+  at: number,
+  start: number,
+  proseUntil = start,
+): Candidate | null {
+  const body = match[1] ?? match[2];
+  const from = at + match[0].search(/(?<!\\)\$|\\\(/);
+  const to = from + body.length + (match[1] === undefined ? 4 : 2);
+  if (from < file.view.bodyStart || file.view.prose.slice(from, to).trim() !== "") return null;
+  if (!isProse(file.view, at, from) || !isProse(file.view, to, proseUntil)) return null;
+  return { from, start, math: normalizeMath(body) };
+}
+
+function continuedDefinition(file: ViewedFile, after: Candidate, until: number): Candidate | null {
+  CLAUSE_END.lastIndex = after.start;
+  const end = Math.min(until, CLAUSE_END.exec(file.source)?.index ?? file.source.length);
+  CONTINUED_DEFINITION.lastIndex = after.start;
+  for (let match = CONTINUED_DEFINITION.exec(file.source); match && match.index < end; match = CONTINUED_DEFINITION.exec(file.source)) {
+    const next = mathCandidate(file, match, match.index, match.index + match[0].length);
+    if (next) return next;
+  }
+  return null;
+}
+
 function candidates(file: ViewedFile): Candidate[] {
-  const out: Candidate[] = [];
+  const found: Candidate[] = [];
   for (const pattern of DEFINITION_PATTERNS) {
     for (const match of file.source.matchAll(pattern)) {
-      const body = match[1] ?? match[2];
-      const from = match.index + match[0].search(/(?<!\\)\$|\\\(/);
-      const to = from + body.length + (match[1] === undefined ? 4 : 2);
-      const start = match.index + match[0].length;
-      if (from < file.view.bodyStart || file.view.prose.slice(from, to).trim() !== "") continue;
-      if (!isProse(file.view, match.index, from) || !isProse(file.view, to, start)) continue;
-      out.push({ from, start, math: normalizeMath(body) });
+      const candidate = mathCandidate(file, match, match.index, match.index + match[0].length);
+      if (candidate) found.push(candidate);
     }
   }
-  return out.sort((left, right) => left.from - right.from);
+  for (const match of file.source.matchAll(SHARED_MEANING)) {
+    const start = match.index + match[0].length;
+    const listed = [...match[1].matchAll(LISTED_MATH)];
+    listed.forEach((math, index) => {
+      const gapEnd = index + 1 < listed.length ? match.index + listed[index + 1].index : start;
+      const candidate = mathCandidate(file, math, match.index + math.index, start, gapEnd);
+      if (candidate) found.push(candidate);
+    });
+  }
+  found.sort((left, right) => left.from - right.from);
+  const out = found;
+  for (let index = 0; index < out.length; index += 1) {
+    const until = out.find((other) => other.from > out[index].start)?.from ?? file.source.length;
+    const next = continuedDefinition(file, out[index], until);
+    if (next && !out.some((other) => other.from === next.from)) {
+      out.splice(index + 1, 0, next);
+      out.sort((left, right) => left.from - right.from);
+    }
+  }
+  return out;
 }
 
 interface MeaningToken {
@@ -334,9 +382,10 @@ function definitions(files: readonly ViewedFile[]): Definition[] {
   const out: Definition[] = [];
   for (const file of files) {
     const found = candidates(file);
-    found.forEach((candidate, index) => {
+    found.forEach((candidate) => {
       const symbol = symbolKey(candidate.math);
-      const meaning = meaningAt(file.source, candidate.start, found[index + 1]?.from ?? file.source.length);
+      const until = found.find((other) => other.from >= candidate.start)?.from ?? file.source.length;
+      const meaning = meaningAt(file.source, candidate.start, until);
       const words = comparable(meaning.words);
       if (!symbol || words.length === 0) return;
       out.push({ file, from: candidate.from, to: meaning.to, math: candidate.math, symbol, meaning: meaning.words.join(" "), words });

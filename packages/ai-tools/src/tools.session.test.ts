@@ -43,13 +43,19 @@ describe("multi-agent tools outside an agentic run", () => {
 });
 
 describe("compile", () => {
-  it("returns the build outcome with the tail of the log", async () => {
+  it("returns the build outcome with the tail of the log and no log excerpt on each error", async () => {
     const log = `${"a".repeat(5000)}END`;
     const host = makeHost({
-      recompile: vi.fn(async () => ({ ok: false, errors: [{ line: 3 }], has_pdf: false, log })),
+      recompile: vi.fn(async () => ({
+        ok: false,
+        errors: [{ line: 3, log_excerpt: "! Undefined control sequence.\nl.3 \\foo" }],
+        has_pdf: false,
+        log,
+      })),
     });
     const result = (await createOleaflyTools(host).compile.execute({})) as Record<string, unknown>;
-    expect(result).toMatchObject({ success: false, errors: [{ line: 3 }], has_pdf: false });
+    expect(result).toMatchObject({ success: false, has_pdf: false });
+    expect(result.errors).toEqual([{ line: 3 }]);
     expect(result.log_tail).toHaveLength(4000);
     expect(String(result.log_tail).endsWith("END")).toBe(true);
   });

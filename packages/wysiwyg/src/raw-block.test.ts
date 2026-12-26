@@ -119,6 +119,7 @@ describe("RawBlock node view", () => {
     expect(input.rows).toBe(3);
     expect(input).toHaveAttribute("aria-label", "block.inputLabel");
     expect(input.spellcheck).toBe(false);
+    expect(input).toHaveAttribute("autocapitalize", "off");
     expect(view.summary().hidden).toBe(true);
     expect(document.activeElement).toBe(input);
     view.teardown();

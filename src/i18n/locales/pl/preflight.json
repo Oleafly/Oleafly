@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Kolumny czytają się w poprzek wyniku",
-      "detail": "Na tej stronie tekst dwóch kolumn trafia w te same wiersze, więc parser odczytuje go w poprzek jako pomieszany tekst, a czytnik ekranu zapowiada go w złej kolejności. Dla treści, która ma być przetwarzana maszynowo, używaj układu jednokolumnowego. Zobacz widok czytnika poniżej."
+      "detail": "Na tej stronie tekst dwóch kolumn trafia w te same wiersze, więc parser odczytuje go w poprzek jako pomieszany tekst, a czytnik ekranu zapowiada go w złej kolejności. Dla treści, która ma być przetwarzana maszynowo, używaj układu jednokolumnowego. Na przykład „{{left}}” i „{{right}}” są w tym samym wierszu. Otwórz Czytnik ekranu u góry tego panelu, aby zobaczyć kolejność, jaką dostaje parser."
     },
     "pdf-garbled": {
       "title": "Zniekształcony lub nieodwzorowany tekst w wyniku",
@@ -134,7 +134,8 @@
       "title_few": "{{count}} przepełnione wiersze w wyniku",
       "title_many": "{{count}} przepełnionych wierszy w wyniku",
       "title_other": "{{count}} przepełnionego wiersza w wyniku",
-      "detail": "Kompilator zgłasza treść wychodzącą poza swoje pole tekstowe, nawet o {{width}} pt. Sprawdź te miejsca pod kątem obciętego tekstu, wzorów, tabel i odsyłaczy."
+      "detail": "Kompilator zgłasza treść wychodzącą poza swoje pole tekstowe, nawet o {{width}} pt. Sprawdź te miejsca pod kątem obciętego tekstu, wzorów, tabel i odsyłaczy.",
+      "locations": "Wiersze: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} brakujący glif",
@@ -720,6 +721,7 @@
     "metadataAdded": "Dodano \\DocumentMetadata jako pierwszy wiersz (wymagane, musi poprzedzać \\documentclass). Znajduje się w sprawdzeniu wersji: LaTeX starszy niż {{date}}, w tym wbudowany silnik, pomija go i kompiluje dokument bez tagów zamiast zgłosić błąd.",
     "headerRows": "Ustawiono table/header-rows na 1, aby pierwszy wiersz każdej tabeli był tagowany jako komórki nagłówkowe. Zmień tę liczbę, jeśli tabela ma nagłówek innej głębokości.",
     "unicodeMath": "Dodano \\usepackage{unicode-math}, którego ten silnik potrzebuje do tagowanych wzorów.",
+    "eightBitSetupRemoved": "Usunięto {{packages}}. Razem z unicode-math wczytuje 8-bitową czcionkę bez liter matematycznych, więc w PDF brakowałoby symboli takich jak Ω. Ten silnik obsługuje Unicode bez tego.",
     "altPlaceholders_one": "Dodano zastępczy tekst alternatywny do {{count}} obrazu. Zastąp tekst TODO prawdziwym opisem.",
     "altPlaceholders_few": "Dodano zastępcze teksty alternatywne do {{count}} obrazów. Zastąp tekst TODO prawdziwym opisem.",
     "altPlaceholders_many": "Dodano zastępcze teksty alternatywne do {{count}} obrazów. Zastąp tekst TODO prawdziwym opisem.",
@@ -930,6 +932,6 @@
     "matches_other": "Pasuje do {{count}} miejsca w tym projekcie.",
     "save": "Zapisz regułę",
     "cancel": "Anuluj",
-    "saved": "Reguła zapisana. Teraz sprawdza każdy plik w tym projekcie."
+    "saved": "Reguła zapisana. Teraz sprawdza każdy plik LaTeX w tym projekcie."
   }
 }

@@ -94,6 +94,33 @@ describe("Quarto sources", () => {
     expect(definitionNames(snapshot({ "paper.qmd": source }), "anchor")).toEqual(["fig-one"]);
   });
 
+  it("resolves a custom cross-reference kind to its div, in the file or another chapter", () => {
+    const value = snapshot({
+      "main.qmd": [
+        "---",
+        "crossref:",
+        "  custom:",
+        "    - kind: float",
+        "      key: box",
+        "      reference-prefix: Box",
+        "---",
+        "",
+        "Boxes [-@box-rain-gauge] and @box-snow, then @box-rain-gaug and @smith2020.",
+        "",
+        "::: {#box-rain-gauge}",
+        "Read the gauge.",
+        ":::",
+        "",
+      ].join("\n"),
+      "winter.qmd": "::: {#box-snow}\nSweep the snow.\n:::\n",
+      "notes.md": "::: {#box-hail}\nCount.\n:::\n\nSee @box-hail.\n",
+    });
+    const unresolved = value.diagnostics
+      .filter((diagnostic) => diagnostic.code === "unresolved-citation")
+      .map((diagnostic) => `${diagnostic.location.file}:${diagnostic.message.params?.name}`);
+    expect(unresolved).toEqual(["main.qmd:box-rain-gaug", "main.qmd:smith2020", "notes.md:box-hail"]);
+  });
+
   it("leaves Pandoc Markdown citations that look like cross-references alone", () => {
     const value = snapshot({ "notes.md": "See @fig-scatter.\n" });
     expect(useNames(value, "citation")).toEqual(["fig-scatter"]);

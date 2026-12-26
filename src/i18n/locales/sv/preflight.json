@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Spalterna läses tvärs över i utdatan",
-      "detail": "På den här sidan hamnar texten från två spalter på samma rader, så en parser läser dem rakt över till oordnad text och en skärmläsare läser upp dem i fel ordning. Använd en enspaltig layout för innehåll som måste kunna tolkas. Se läsvyn nedan."
+      "detail": "På den här sidan hamnar texten från två spalter på samma rader, så en parser läser dem rakt över till oordnad text och en skärmläsare läser upp dem i fel ordning. Använd en enspaltig layout för innehåll som måste kunna tolkas. Till exempel står \"{{left}}\" och \"{{right}}\" på samma rad. Öppna Skärmläsare högst upp i den här panelen för att se ordningen en parser får."
     },
     "pdf-garbled": {
       "title": "Förvanskad eller okartlagd text i utdatan",
@@ -130,7 +130,8 @@
     "compile-overfull-box": {
       "title_one": "{{count}} överfull rad i utdatan",
       "title_other": "{{count}} överfulla rader i utdatan",
-      "detail": "Kompilatorn rapporterar innehåll som sträcker sig utanför sin textruta, upp till {{width}} pt. Granska de här ställena efter beskuren text, ekvationer, tabeller eller länkar."
+      "detail": "Kompilatorn rapporterar innehåll som sträcker sig utanför sin textruta, upp till {{width}} pt. Granska de här ställena efter beskuren text, ekvationer, tabeller eller länkar.",
+      "locations": "Rader: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} saknad glyf",
@@ -688,6 +689,7 @@
     "metadataAdded": "Lade till \\DocumentMetadata som första rad (krävs, måste stå före \\documentclass). Raden ligger inuti en versionskontroll: LaTeX äldre än {{date}}, inklusive den medföljande motorn, hoppar över den och kompilerar dokumentet utan taggning i stället för att misslyckas.",
     "headerRows": "Satte table/header-rows till 1 så att första raden i varje tabell taggas som rubrikceller. Ändra siffran om en tabell har ett annat rubrikdjup.",
     "unicodeMath": "Lade till \\usepackage{unicode-math}, som den här motorn behöver för taggad matematik.",
+    "eightBitSetupRemoved": "Tog bort {{packages}}. Tillsammans med unicode-math läser det in ett 8-bitarstypsnitt utan matematiska bokstäver, så symboler som Ω skulle saknas i PDF:en. Den här motorn hanterar Unicode utan det.",
     "altPlaceholders_one": "Lade till platshållare för alt-text i {{count}} bild. Ersätt TODO-texten med en riktig beskrivning.",
     "altPlaceholders_other": "Lade till platshållare för alt-text i {{count}} bilder. Ersätt TODO-texten med en riktig beskrivning.",
     "titleRequired": "PDF/UA kräver en dokumenttitel som läsaren visar. Läs in hyperref och ange \\hypersetup{pdftitle={Din titel}, pdfdisplaydoctitle=true}.",
@@ -874,6 +876,6 @@
     "matches_other": "Träffar {{count}} ställen i det här projektet.",
     "save": "Spara regel",
     "cancel": "Avbryt",
-    "saved": "Regeln sparades. Den kontrollerar nu varje fil i det här projektet."
+    "saved": "Regeln sparades. Den kontrollerar nu varje LaTeX-fil i det här projektet."
   }
 }

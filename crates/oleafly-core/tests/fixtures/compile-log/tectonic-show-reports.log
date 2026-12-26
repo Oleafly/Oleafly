@@ -1,0 +1,179 @@
+**
+(main.tex
+LaTeX2e <2021-11-15> patch level 1
+L3 programming layer <2022-02-24> (article.cls
+Document Class: article 2021/10/04 v1.4n Standard LaTeX document class
+(size10.clo
+File: size10.clo 2021/10/04 v1.4n Standard LaTeX file (size option)
+)
+\c@part=\count181
+\c@section=\count182
+\c@subsection=\count183
+\c@subsubsection=\count184
+\c@paragraph=\count185
+\c@subparagraph=\count186
+\c@figure=\count187
+\c@table=\count188
+\abovecaptionskip=\skip47
+\belowcaptionskip=\skip48
+\bibindent=\dimen138
+) (l3backend-xetex.def
+File: l3backend-xetex.def 2022-02-07 L3 backend support: XeTeX
+\c__kernel_sys_dvipdfmx_version_int=\count189
+\l__color_backend_stack_int=\count190
+\g__color_backend_stack_int=\count191
+\g__graphics_track_int=\count192
+\l__pdf_internal_box=\box50
+\g__pdf_backend_object_int=\count193
+\g__pdf_backend_annotation_int=\count194
+\g__pdf_backend_link_int=\count195
+) (main.aux)
+\openout1 = `main.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 5.
+LaTeX Font Info:    Trying to load font information for TS1+cmr on input line 5
+.
+ (ts1cmr.fd
+File: ts1cmr.fd 2019/12/16 v2.5j Standard LaTeX font definitions
+)
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+
+> \foo=\long macro:
+->bar.
+l.7 \show\foo
+             
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+And type `I\tracingonline=1\show...' to show boxes and
+lists on your terminal as well as in the transcript file.
+
+> 345.0pt.
+l.8 \showthe\textwidth
+                      
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+And type `I\tracingonline=1\show...' to show boxes and
+lists on your terminal as well as in the transcript file.
+
+> \box0= []
+
+! OK.
+l.10 \showbox0
+              
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+And type `I\tracingonline=1\show...' to show boxes and
+lists on your terminal as well as in the transcript file.
+
+
+### vertical mode entered at line 0
+### current page: []
+
+prevdepth 0.0
+
+! OK.
+l.11 \showlists
+               
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+And type `I\tracingonline=1\show...' to show boxes and
+lists on your terminal as well as in the transcript file.
+
+
+### bottom level
+
+! OK.
+l.12 \showgroups
+                
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+And type `I\tracingonline=1\show...' to show boxes and
+lists on your terminal as well as in the transcript file.
+
+> x y.
+l.13 \showtokens{x y}
+                     
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+And type `I\tracingonline=1\show...' to show boxes and
+lists on your terminal as well as in the transcript file.
+
+
+### no active conditionals
+
+! OK.
+l.14 \showifs
+             
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+And type `I\tracingonline=1\show...' to show boxes and
+lists on your terminal as well as in the transcript file.
+
+> \l_tmpa_tl=abc.
+<recently read> }
+                 
+l.16 \tl_show:N \l_tmpa_tl
+                          
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+And type `I\tracingonline=1\show...' to show boxes and
+lists on your terminal as well as in the transcript file.
+
+> \box13=void
+
+! OK.
+<argument> \l_tmpa_box 
+                       
+l.17 \box_show:N \l_tmpa_box
+                            
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+
+> \foo=\long macro:
+->bar.
+<argument> \foo 
+                
+l.19 \ShowCommand\foo
+                     
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+And type `I\tracingonline=1\show...' to show boxes and
+lists on your terminal as well as in the transcript file.
+
+! Undefined control sequence.
+l.20 Text \undefinedmacro
+                         .
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+[1
+
+] (main.aux) )
+Output written on main.xdv (1 page, 372 bytes).

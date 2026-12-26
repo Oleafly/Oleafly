@@ -249,6 +249,8 @@
     "targetRecommended": "{{label}} (doporučeno)",
     "arxivTitle": "Import článku z arXiv",
     "arxivDescription": "Oleafly stáhne zdrojový kód článku v LaTeXu a rozbalí jej jako projekt.",
+    "archiveTitle": "Projekty v tomto archivu",
+    "archiveDescription": "Tento archiv obsahuje více projektů. Každý zaškrtnutý se importuje jako samostatný projekt.",
     "arxivInputLabel": "Identifikátor arXiv nebo odkaz na článek",
     "arxivPlaceholder": "arXiv id nebo https://arxiv.org/abs/…",
     "arxivHint": "Zdrojové soubory musí být na arXiv k dispozici. Pokud je článek dostupný jen jako PDF, použijte nástroj pro import PDF.",

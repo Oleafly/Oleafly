@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "The file changed while you were editing it. Reload to see the new rules, or save to replace them with yours.",
         "description": "The file lives at ~/.oleafly/approvals.toml and covers every project on this device. Deny rules block a tool in every approval mode. Allow rules only take effect in Custom mode.",
         "discard": "Discard changes",
         "emptyFile": "The file is empty so far.",
@@ -1199,6 +1200,10 @@
         "label": "PDF review",
         "description": "Annotate the compiled PDF: select text, or drag a box around an equation or figure, and write a comment. Send your annotations to the assistant with the source lines they point at. Annotations stay on this computer. You can also accept or revert each change the assistant makes."
       },
+      "bookSpreads": {
+        "label": "Book spreads in two-page view",
+        "description": "Show page 1 on its own on the right, then pages 2 and 3, 4 and 5, as in a printed book. Turn it off to pair pages 1 and 2."
+      },
       "sync": {
         "title": "PDF in the project folder",
         "byDefault": {
@@ -1848,7 +1853,9 @@
       "detail": "A compact TeX Live that needs no admin rights. The core download is about 250 MB. Journal templates can add packages later, up to about 1 GB in total. Installing ahead of time makes system LaTeX available when you explicitly choose it.",
       "download": "Download TinyTeX (~250 MB)",
       "resume": "Resume download ({{size}} MB done)",
-      "update": "Update"
+      "update": "Update",
+      "removeTitle": "Remove TinyTeX",
+      "removeDescription": "Remove the TinyTeX that Oleafly downloaded and every package added to it? You can download it again later."
     },
     "typst": {
       "detail": "Ships with Oleafly, so there is nothing to set up. It needs a network connection only the first time a document imports an @preview package.",
@@ -2975,7 +2982,8 @@
         "wordPartLeft": "Move to the previous word part",
         "wordPartRight": "Move to the next word part",
         "toggleWordWrap": "Toggle word wrap",
-        "saveFile": "Save the file"
+        "saveFile": "Save the file",
+        "closeTab": "Close the tab"
       },
       "managed": "Managed by the editor"
     },
@@ -2992,7 +3000,6 @@
     },
     "intro": "Customize application shortcuts and review editor-native key combinations.",
     "reserved": {
-      "closeWindow": "Close window",
       "copy": "Copy",
       "cut": "Cut",
       "hide": "Hide app",

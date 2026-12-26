@@ -97,13 +97,29 @@ function applyDocumentMetadata(
   };
 }
 
+const UNICODE_MATH = /\\usepackage(?:\[[^\]]{0,500}\])?\{unicode-math\}/;
+const EIGHT_BIT_SETUP =
+  /\\usepackage\s{0,20}(?:\[\s{0,20}T1\s{0,20}\]\s{0,20}\{fontenc\}|\[[^\]\n]{0,50}\]\s{0,20}\{inputenc\})[ \t]*(?:\r?\n)?/g;
+
 function applyUnicodeMath(source: string, engine: PreflightEngine): string | null {
   const masked = maskComments(source);
-  const hasUnicodeMath = /\\usepackage(?:\[[^\]]{0,500}\])?\{unicode-math\}/.test(masked);
+  const hasUnicodeMath = UNICODE_MATH.test(masked);
   const dc = /\\documentclass\s{0,20}(?:\[[^\]]{0,500}\])?\s{0,20}\{[^}]{0,500}\}/.exec(masked);
   if (hasUnicodeMath || !dc || !UNICODE_MATH_ENGINES.has(engine)) return null;
   const insertAt = dc.index + dc[0].length;
   return `${source.slice(0, insertAt)}\n\\usepackage{unicode-math}${source.slice(insertAt)}`;
+}
+
+function withoutEightBitSetup(source: string): { out: string; removed: string[] } {
+  const masked = maskComments(source);
+  if (!UNICODE_MATH.test(masked)) return { out: source, removed: [] };
+  const matches = [...masked.matchAll(EIGHT_BIT_SETUP)];
+  let out = source;
+  for (let index = matches.length - 1; index >= 0; index--) {
+    const { index: at, 0: text } = matches[index];
+    out = out.slice(0, at) + out.slice(at + text.length);
+  }
+  return { out, removed: matches.map((match) => match[0].trim()) };
 }
 
 function applyAltPlaceholders(source: string): { out: string; added: number } {
@@ -172,7 +188,16 @@ function applyRootOnlyChanges(
   if (withUnicodeMath !== null) {
     changes.push({ kind: "add", summary: message("prep.unicodeMath") });
   }
-  return { out: withUnicodeMath ?? metadata.out, changes };
+  const unicode = withUnicodeMath ?? metadata.out;
+  if (!UNICODE_MATH_ENGINES.has(engine)) return { out: unicode, changes };
+  const unicodeOnly = withoutEightBitSetup(unicode);
+  if (unicodeOnly.removed.length > 0) {
+    changes.push({
+      kind: "modify",
+      summary: message("prep.eightBitSetupRemoved", { packages: list(unicodeOnly.removed) }),
+    });
+  }
+  return { out: unicodeOnly.out, changes };
 }
 
 export function prepareAccessibleSource(source: string, opts?: PrepOptions): PrepResult {

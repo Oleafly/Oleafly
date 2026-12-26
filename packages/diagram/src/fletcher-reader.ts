@@ -1206,6 +1206,9 @@ function applyEdgeRouting(
     const signedBend = reversed ? -bend : bend;
     model.sourceHandle = handleAt(chord + signedBend);
     model.targetHandle = handleAt(chord - signedBend - 180);
+  } else {
+    model.sourceHandle = handleToward(source.center, target.center);
+    model.targetHandle = handleToward(target.center, source.center);
   }
 }
 

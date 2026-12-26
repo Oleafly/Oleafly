@@ -1,6 +1,6 @@
 import { useShallow } from "zustand/react/shallow";
 import type { SourceFamily } from "@/lib/folder-detection";
-import { documentFamily, isRepositoryNote, mainDocumentMissing, treeHasFile } from "@/lib/main-document";
+import { documentFamily, isRepositoryNote, mainDocumentGone, mainDocumentMissing, treeHasFile } from "@/lib/main-document";
 import { basename } from "@/lib/path-utils";
 import { isLibraryProject } from "@/lib/project-location";
 import { resolveProjectPath } from "@/lib/project-intelligence/source";
@@ -229,12 +229,22 @@ function standaloneRoot(files: FilesState, projectId: string, path: string, stor
   const parts = useCompileRootStore.getState().parts;
   const known = parts?.projectId === projectId ? parts.files : null;
   if (known?.has(path)) return null;
-  if (family === "typst" ? known === null : basename(path).startsWith("_") || insideQuartoProject(files.tree, path)) {
+  if (family !== "typst" && basename(path).startsWith("_")) return null;
+  if (!mainDocumentGone({ ...files, mainDoc: stored }) && mayBelongToMain(files.tree, path, family, known)) {
     return null;
   }
   const text = files.files[path]?.content;
   if (family === "typst" && (text === undefined || PANDOC_TEMPLATE.test(text))) return null;
   return path;
+}
+
+function mayBelongToMain(
+  tree: FilesState["tree"],
+  path: string,
+  family: SourceFamily,
+  known: ReadonlySet<string> | null,
+): boolean {
+  return family === "typst" ? known === null : insideQuartoProject(tree, path);
 }
 
 function followedRootFor(files: FilesState, projectId: string, path: string, stored: string): FollowedRoot | null {

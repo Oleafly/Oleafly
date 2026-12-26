@@ -51,6 +51,7 @@ export interface NotebookToolchainStatus {
   quarto: NotebookToolStatus;
   calepin: NotebookToolStatus;
   runtimes: LanguageRuntime[];
+  calepinPython?: LanguageRuntime;
 }
 
 export type NotebookInstallPhase = "downloading" | "verifying" | "extracting" | "done";

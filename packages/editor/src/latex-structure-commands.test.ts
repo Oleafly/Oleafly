@@ -92,7 +92,7 @@ describe("continueListOnEnter", () => {
     const cursor = doc.indexOf("|");
     const result = applied(state, continueListOnEnter(state)!);
     expect(result.doc).toBe(
-      "\\begin{description}\n  \\item[term] definition\n  \\item[] ",
+      "\\begin{description}\n  \\item[term] definition\n  \\item[]",
     );
     expect(result.head).toBe(cursor + "\n  \\item[".length);
   });
@@ -105,7 +105,7 @@ describe("continueListOnEnter", () => {
     expect(spec).not.toBeNull();
     const result = applied(state, spec!);
     expect(result.doc).toBe(
-      "\\begin{description}\n  \\item[term] [reference] body\n  \\item[] ",
+      "\\begin{description}\n  \\item[term] [reference] body\n  \\item[]",
     );
     expect(result.head).toBe(cursor + "\n  \\item[".length);
   });
@@ -118,7 +118,7 @@ describe("continueListOnEnter", () => {
     expect(spec).not.toBeNull();
     const result = applied(state, spec!);
     expect(result.doc).toBe(
-      "\\begin{description}\n  \\item [term] body\n  \\item[] ",
+      "\\begin{description}\n  \\item [term] body\n  \\item[]",
     );
     expect(result.head).toBe(cursor + "\n  \\item[".length);
   });
@@ -221,6 +221,13 @@ describe("continueListOnEnter", () => {
     expect(result.head).toBe(result.doc.length);
   });
 
+  it("exits a description list on Return in the empty label of a new item", () => {
+    const state = stateAt("\\begin{description}\n  \\item[term] text\n  \\item[|] \n\\end{description}");
+    const result = applied(state, continueListOnEnter(state)!);
+    expect(result.doc).toBe("\\begin{description}\n  \\item[term] text\n\n\n\\end{description}");
+    expect(result.head).toBe("\\begin{description}\n  \\item[term] text\n\n".length);
+  });
+
   it("exits on an empty \\item line with no trailing space", () => {
     const state = stateAt("\\begin{itemize}\n  \\item|");
     const result = applied(state, continueListOnEnter(state)!);
@@ -237,6 +244,10 @@ describe("continueListOnEnter", () => {
     { name: "\\item-prefixed command word", doc: "\\begin{itemize}\n  \\itemsep text|" },
     { name: "cursor at line start", doc: "\\begin{itemize}\n|  \\item first" },
     { name: "cursor inside the marker", doc: "\\begin{itemize}\n  \\it|em text" },
+    {
+      name: "cursor inside an empty description label with a body after it",
+      doc: "\\begin{description}\n  \\item[|] text",
+    },
     {
       name: "cursor inside a description label",
       doc: "\\begin{description}\n  \\item[la|bel] text",

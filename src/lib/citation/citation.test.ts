@@ -94,6 +94,12 @@ describe("generateCiteKey", () => {
     const fields = { author: "Smith, Jane and Doe, John", year: "2021", title: "Deep learning of things" };
     expect(generateCiteKey(fields, new Set())).toBe("smith2021deep");
   });
+  it("keys a braced corporate author by its first word, as the cleaner does", () => {
+    expect(generateCiteKey({ author: "{Fenwick Soil Laboratory}", year: "2023", title: "Notes on rain" }, new Set())).toBe(
+      "fenwick2023notes",
+    );
+    expect(generateCiteKey({ author: "{\\'E}mile Zola", year: "1880", title: "Nana" }, new Set())).toBe("zola1880nana");
+  });
   it("dedupes against existing keys with a letter suffix", () => {
     const fields = { author: "Smith, Jane", year: "2021", title: "Deep nets" };
     expect(generateCiteKey(fields, new Set(["smith2021deep"]))).toBe("smith2021deepa");

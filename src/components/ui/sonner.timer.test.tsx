@@ -7,6 +7,9 @@ import { toast } from "@/lib/toast";
 import { TOAST_DURATION_MS, useToastStore } from "@/store/toast";
 
 const SAVE_FAILED = "Could not save main.tex.";
+const EXPORTING = "Exporting PDF";
+const EXPORTED = "PDF saved · paper.pdf";
+const SHOW_IN_FOLDER = { label: "Show in folder", onClick: () => undefined };
 
 const shown = () => document.querySelectorAll("[data-sonner-toast]");
 
@@ -50,6 +53,24 @@ describe("Toaster timing with sonner", () => {
     act(() => {
       toast.error(SAVE_FAILED);
     });
+    expect(useToastStore.getState().toasts).toEqual([]);
+  });
+
+  it("closes a result on time when it takes over a sticky progress toast", async () => {
+    render(<Toaster />);
+    act(() => {
+      toast.infoUnique("export", EXPORTING, undefined, true);
+    });
+    await advance(TOAST_DURATION_MS * 3);
+    expect(shown()).toHaveLength(1);
+
+    act(() => {
+      toast.successUnique("export", EXPORTED, SHOW_IN_FOLDER);
+    });
+    await advance(100);
+    expect(shown()[0]?.textContent).toContain(EXPORTED);
+
+    await advance(TOAST_DURATION_MS + 1000);
     expect(useToastStore.getState().toasts).toEqual([]);
   });
 });

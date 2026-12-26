@@ -239,6 +239,8 @@
     "targetRecommended": "{{label}} (recommended)",
     "arxivTitle": "Import an arXiv paper",
     "arxivDescription": "Oleafly downloads the paper's LaTeX source and unpacks it as a project.",
+    "archiveTitle": "Projects in this archive",
+    "archiveDescription": "This archive holds more than one project. Each one you leave ticked is imported as a project of its own.",
     "arxivInputLabel": "arXiv id or paper link",
     "arxivPlaceholder": "arXiv id or https://arxiv.org/abs/…",
     "arxivHint": "Source files must be available on arXiv. If the paper is only available as a PDF, use the PDF import tool.",

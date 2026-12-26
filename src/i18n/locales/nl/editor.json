@@ -522,6 +522,7 @@
     "trigger": "Citeren uit het project",
     "filterPlaceholder": "Sleutel, auteur of titel…",
     "filterLabel": "Citaties van het project filteren",
+    "listLabel": "Citaties van het project",
     "partialCatalog": "Gedeeltelijke catalogus. Onjuiste of onleesbare bibliografiebestanden kunnen ontbreken.",
     "updatingList": "Citaties van het project bijwerken…",
     "unavailable": "Citatieanalyse is niet beschikbaar.",

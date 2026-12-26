@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import type { DiagEdge, DiagNode, DiagramModel } from "@oleafly/latex";
+import { modelToTikz, type DiagEdge, type DiagNode, type DiagramModel } from "@oleafly/latex";
+import { modelToFletcher } from "./fletcher";
 import { readModelMark } from "./languages/model-mark";
 import type { DiagramNote } from "./languages/types";
 import {
   MERMAID_COMMENT,
   MERMAID_NOTE_ENGLISH,
   type MermaidExtras,
+  MERMAID_NODE_STROKE,
   mermaidBlocks,
   mermaidFence,
   mermaidFileSource,
@@ -15,7 +17,8 @@ import {
 } from "./mermaid";
 
 function node(overrides: Partial<DiagNode> & { id: string }): DiagNode {
-  return { shape: "rectangle", x: 0, y: 0, w: 120, h: 56, label: overrides.id, ...overrides };
+  const drawn = overrides.shape === "text" ? {} : { stroke: MERMAID_NODE_STROKE };
+  return { shape: "rectangle", x: 0, y: 0, w: 120, h: 56, label: overrides.id, ...drawn, ...overrides };
 }
 
 function edge(overrides: Partial<DiagEdge> & { id: string; source: string; target: string }): DiagEdge {
@@ -46,7 +49,7 @@ const FULL = model(
     node({ id: "dia", shape: "diamond", label: "Yes?", x: 300, y: 40, w: 92, h: 92, stroke: "#aa0000", fontFamily: "serif" }),
     node({ id: "para", shape: "parallelogram", label: "In/Out", x: 300, y: 200, w: 140, h: 60 }),
     node({ id: "txt", shape: "text", label: "Note #1 <b>", x: 300, y: 320, w: 90, h: 32, textColor: "#555555" }),
-    node({ id: "grp", shape: "roundrect", label: "Group", x: 600, y: 0, w: 400, h: 300, fill: "#eeeeff" }),
+    node({ id: "grp", shape: "roundrect", label: "Group", x: 600, y: 0, w: 400, h: 300, fill: "#eeeeff", stroke: undefined }),
     node({ id: "g1", label: "Inside", x: 620, y: 60 }),
     node({ id: "g2", shape: "roundrect", label: "Two\nlines", x: 820, y: 60 }),
     node({ id: "n7_ab3cd", label: "", x: 40, y: 520 }),
@@ -829,20 +832,20 @@ describe("pinned reader, layout and writer cases", () => {
       "graph", "raw",
     ]);
     expect(m.nodes.map((n) => [n.id, n.shape, n.label, n.fill ?? null, n.stroke ?? null])).toEqual([
-      ["classDef", "rectangle", "classDef", null, null],
-      ["style", "rectangle", "style", null, null],
+      ["classDef", "rectangle", "classDef", null, MERMAID_NODE_STROKE],
+      ["style", "rectangle", "style", null, MERMAID_NODE_STROKE],
       ["S1", "roundrect", "Group one", "#eeeeee", "#333333"],
-      ["X", "rectangle", "X", null, null],
-      ["Y", "rectangle", "Y", null, null],
+      ["X", "rectangle", "X", null, MERMAID_NODE_STROKE],
+      ["Y", "rectangle", "Y", null, MERMAID_NODE_STROKE],
       ["subGraph1", "roundrect", "spaced title", null, null],
-      ["Z", "rectangle", "Z", null, null],
-      ["P", "rectangle", "P", "#ff0000", null],
-      ["Q", "rectangle", "Q", null, null],
-      ["R", "rectangle", "R", null, null],
-      ["V", "circle", "V", null, null],
-      ["W", "rectangle", "W", null, null],
+      ["Z", "rectangle", "Z", null, MERMAID_NODE_STROKE],
+      ["P", "rectangle", "P", "#ff0000", MERMAID_NODE_STROKE],
+      ["Q", "rectangle", "Q", null, MERMAID_NODE_STROKE],
+      ["R", "rectangle", "R", null, MERMAID_NODE_STROKE],
+      ["V", "circle", "V", null, MERMAID_NODE_STROKE],
+      ["W", "rectangle", "W", null, MERMAID_NODE_STROKE],
       ["Open", "roundrect", "Open", null, null],
-      ["O1", "rectangle", "O1", null, null],
+      ["O1", "rectangle", "O1", null, MERMAID_NODE_STROKE],
     ]);
     expect(m.edges.map((e) => [e.source, e.target, e.arrow, e.style, e.label ?? null])).toEqual([
       ["X", "Y", "forward", "dashed", null],
@@ -1051,6 +1054,22 @@ describe("mermaidBlocks and mermaidFence", () => {
   });
 });
 
+describe("borders Mermaid draws by default", () => {
+  it("keeps them on the canvas and in TikZ and fletcher, without writing a style back", () => {
+    const code = "flowchart TD\n  A[Rain gauge] --> B[Tipping bucket]\n  B --> C[Data logger]\n  N@{ shape: text, label: Note }";
+    const { model: m } = read(code);
+    expect(m.nodes.map((n) => [n.label, n.stroke ?? null])).toEqual([
+      ["Rain gauge", MERMAID_NODE_STROKE],
+      ["Tipping bucket", MERMAID_NODE_STROKE],
+      ["Data logger", MERMAID_NODE_STROKE],
+      ["Note", null],
+    ]);
+    expect(modelToTikz(m).split("\n").find((line) => line.includes("{Rain gauge}"))).toContain("draw=");
+    expect(modelToFletcher(m).split("\n").find((line) => line.includes("[Rain gauge]"))).toContain("stroke:");
+    expect(modelToMermaid(m)).not.toContain("style ");
+  });
+});
+
 describe("reader and writer edge inputs", () => {
   it("reads style values Mermaid accepts and notes the ones it cannot map", () => {
     const { model: m, notes } = read(
@@ -1067,11 +1086,10 @@ describe("reader and writer edge inputs", () => {
     expect(a).toMatchObject({ fill: "#aabbcc", stroke: "" });
     expect(a.textColor).toBeUndefined();
     expect(a.fontFamily).toBeUndefined();
-    expect(b).toMatchObject({ fill: "#010203" });
-    expect(b.stroke).toBeUndefined();
+    expect(b).toMatchObject({ fill: "#010203", stroke: MERMAID_NODE_STROKE });
     expect(b.textColor).toBeUndefined();
     expect(c).toMatchObject({ strokeStyle: "solid" });
-    expect([c.fill, c.stroke, c.strokeWidth, c.fontSize]).toEqual([undefined, undefined, undefined, undefined]);
+    expect([c.fill, c.stroke, c.strokeWidth, c.fontSize]).toEqual([undefined, MERMAID_NODE_STROKE, undefined, undefined]);
     expect(d).toMatchObject({ textColor: "#112233" });
     expect(d.strokeStyle).toBeUndefined();
     expect(codes(notes)).toEqual([

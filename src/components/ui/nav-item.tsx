@@ -25,15 +25,15 @@ export const NavItem = forwardRef<HTMLButtonElement, NavItemProps>(function NavI
       aria-current={active ? "page" : undefined}
       {...props}
       className={cn(
-        "flex items-center gap-2.5 whitespace-nowrap rounded-md border px-2.5 py-2 text-sm transition-colors",
+        "flex items-start gap-2.5 rounded-md border px-2.5 py-2 text-left text-sm transition-colors",
         active
           ? `border-transparent font-medium ${ACCENT_HIGHLIGHT_TEXT} focus-visible:border-focus focus-visible:bg-focus focus-visible:text-focus-foreground`
           : "border-transparent text-muted-foreground hover:bg-background/60 hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
         className,
       )}
     >
-      <Icon className="size-4 shrink-0" aria-hidden />
-      <span className={labelClassName}>{label}</span>
+      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <span className={cn("min-w-0 break-words", labelClassName)}>{label}</span>
     </button>
   );
 });

@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Filen ändrades medan du redigerade den. Läs in den igen för att se de nya reglerna, eller spara för att ersätta dem med dina.",
         "description": "Filen ligger i ~/.oleafly/approvals.toml och gäller alla projekt på den här enheten. Deny-regler blockerar ett verktyg i alla godkännandelägen. Allow-regler gäller bara i läget Anpassad.",
         "discard": "Släng ändringarna",
         "emptyFile": "Filen är tom än så länge.",
@@ -1199,6 +1200,10 @@
         "label": "PDF-granskning",
         "description": "Kommentera den kompilerade PDF:en: markera text, eller dra en ruta runt en ekvation eller figur, och skriv en kommentar. Skicka kommentarerna till assistenten tillsammans med källraderna de pekar på. Kommentarerna stannar på den här datorn. Du kan också acceptera eller återställa varje ändring som assistenten gör."
       },
+      "bookSpreads": {
+        "label": "Bokuppslag i tvåsidig vy",
+        "description": "Sidan 1 visas ensam till höger, sedan sidorna 2 och 3, 4 och 5, som i en tryckt bok. Stäng av för att visa sidorna 1 och 2 bredvid varandra."
+      },
       "sync": {
         "title": "PDF i projektmappen",
         "byDefault": {
@@ -1848,7 +1853,9 @@
       "detail": "Ett kompakt TeX Live som inte kräver administratörsrättigheter. Kärnnedladdningen är cirka 250 MB. Tidskriftsmallar kan lägga till paket senare, upp till ungefär 1 GB totalt. Att installera i förväg gör systemets LaTeX tillgänglig när du uttryckligen väljer den.",
       "download": "Ladda ner TinyTeX (~250 MB)",
       "resume": "Återuppta nedladdningen ({{size}} MB klart)",
-      "update": "Uppdatera"
+      "update": "Uppdatera",
+      "removeTitle": "Ta bort TinyTeX",
+      "removeDescription": "Vill du ta bort den TinyTeX som Oleafly laddade ned och alla paket som lagts till i den? Du kan ladda ned den igen senare."
     },
     "typst": {
       "detail": "Följer med Oleafly, så det finns inget att konfigurera. Den behöver bara en nätverksanslutning första gången ett dokument importerar ett @preview-paket.",
@@ -2975,7 +2982,8 @@
         "wordPartLeft": "Gå till föregående orddel",
         "wordPartRight": "Gå till nästa orddel",
         "toggleWordWrap": "Slå på eller av automatisk radbrytning",
-        "saveFile": "Spara filen"
+        "saveFile": "Spara filen",
+        "closeTab": "Stäng fliken"
       },
       "managed": "Hanteras av redigeraren"
     },
@@ -2992,7 +3000,6 @@
     },
     "intro": "Anpassa appens kortkommandon och gå igenom redigerarens egna tangentkombinationer.",
     "reserved": {
-      "closeWindow": "Stäng fönster",
       "copy": "Kopiera",
       "cut": "Klipp ut",
       "hide": "Göm appen",

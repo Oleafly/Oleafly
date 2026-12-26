@@ -127,7 +127,8 @@
       "toggleTheme": "Tuval temasını değiştir",
       "hideMinimap": "Küçük haritayı gizle",
       "showMinimap": "Küçük haritayı göster",
-      "toggleMinimap": "Küçük haritayı aç/kapat"
+      "toggleMinimap": "Küçük haritayı aç/kapat",
+      "example": "Örnekle başla"
     },
     "palette": {
       "rectangle": "Dikdörtgen",

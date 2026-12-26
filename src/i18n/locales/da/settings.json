@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Filen blev ændret, mens du redigerede den. Genindlæs for at se de nye regler, eller gem for at erstatte dem med dine.",
         "description": "Filen ligger i ~/.oleafly/approvals.toml og gælder for alle projekter på denne enhed. Deny-regler blokerer et værktøj i alle godkendelsestilstande. Allow-regler virker kun i tilstanden Egne regler.",
         "discard": "Kasser ændringerne",
         "emptyFile": "Filen er tom indtil videre.",
@@ -1199,6 +1200,10 @@
         "label": "PDF-gennemgang",
         "description": "Kommentér den kompilerede PDF: markér tekst, eller træk en boks omkring en ligning eller figur, og skriv en kommentar. Send dine kommentarer til assistenten sammen med de kildelinjer, de peger på. Kommentarerne bliver på denne computer. Du kan også acceptere eller tilbageføre hver ændring, assistenten foretager."
       },
+      "bookSpreads": {
+        "label": "Bogopslag i visningen med to sider",
+        "description": "Side 1 står alene til højre, derefter side 2 og 3, 4 og 5, som i en trykt bog. Slå det fra for at vise side 1 og 2 sammen."
+      },
       "sync": {
         "title": "PDF i projektmappen",
         "byDefault": {
@@ -1848,7 +1853,9 @@
       "detail": "En kompakt TeX Live, der ikke kræver administratorrettigheder. Selve hentningen fylder omkring 250 MB. Tidsskriftsskabeloner kan tilføje pakker senere, op til omkring 1 GB i alt. Installerer du på forhånd, er system-LaTeX klar, når du udtrykkeligt vælger den.",
       "download": "Hent TinyTeX (~250 MB)",
       "resume": "Fortsæt hentningen ({{size}} MB hentet)",
-      "update": "Opdater"
+      "update": "Opdater",
+      "removeTitle": "Fjern TinyTeX",
+      "removeDescription": "Vil du fjerne den TinyTeX, Oleafly har hentet, og alle de pakker, der er føjet til den? Du kan hente den igen senere."
     },
     "typst": {
       "detail": "Følger med Oleafly, så der er intet at sætte op. Den skal kun bruge en netværksforbindelse første gang et dokument importerer en @preview-pakke.",
@@ -2975,7 +2982,8 @@
         "wordPartLeft": "Gå til forrige orddel",
         "wordPartRight": "Gå til næste orddel",
         "toggleWordWrap": "Slå linjeombrydning til eller fra",
-        "saveFile": "Gem filen"
+        "saveFile": "Gem filen",
+        "closeTab": "Luk fanen"
       },
       "managed": "Styres af editoren"
     },
@@ -2992,7 +3000,6 @@
     },
     "intro": "Tilpas appens genveje, og se editorens egne tastekombinationer.",
     "reserved": {
-      "closeWindow": "Luk vinduet",
       "copy": "Kopier",
       "cut": "Klip",
       "hide": "Skjul appen",

@@ -234,6 +234,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Tệp đã thay đổi trong lúc bạn chỉnh sửa. Tải lại để xem các quy tắc mới, hoặc lưu để thay chúng bằng quy tắc của bạn.",
         "description": "Tệp nằm tại ~/.oleafly/approvals.toml và áp dụng cho mọi dự án trên thiết bị này. Quy tắc từ chối chặn công cụ trong mọi chế độ phê duyệt. Quy tắc cho phép chỉ có hiệu lực ở chế độ Tuỳ chỉnh.",
         "discard": "Huỷ thay đổi",
         "emptyFile": "Tệp hiện đang trống.",
@@ -1189,6 +1190,10 @@
         "label": "Duyệt PDF",
         "description": "Chú thích trên bản PDF đã biên dịch: chọn văn bản hoặc kéo một khung quanh công thức hay hình rồi viết nhận xét. Gửi chú thích cho Trợ lý kèm các dòng mã nguồn mà chúng trỏ tới. Chú thích chỉ lưu trên máy tính này. Bạn cũng có thể chấp nhận hoặc hoàn nguyên từng thay đổi của Trợ lý."
       },
+      "bookSpreads": {
+        "label": "Trang đôi kiểu sách khi xem hai trang",
+        "description": "Hiện trang 1 một mình ở bên phải, sau đó là trang 2 và 3, 4 và 5, như trong sách in. Tắt đi để ghép trang 1 với trang 2."
+      },
       "sync": {
         "title": "PDF trong thư mục dự án",
         "byDefault": {
@@ -1835,7 +1840,9 @@
       "detail": "Một bản TeX Live gọn nhẹ, không cần quyền quản trị. Bản tải lõi khoảng 250 MB. Mẫu tạp chí có thể thêm gói sau này, tổng cộng tối đa khoảng 1 GB. Cài trước giúp LaTeX hệ thống sẵn sàng khi bạn chủ động chọn.",
       "download": "Tải TinyTeX (~250 MB)",
       "resume": "Tiếp tục tải (đã xong {{size}} MB)",
-      "update": "Cập nhật"
+      "update": "Cập nhật",
+      "removeTitle": "Gỡ TinyTeX",
+      "removeDescription": "Gỡ TinyTeX mà Oleafly đã tải xuống cùng mọi gói đã thêm vào? Bạn có thể tải lại sau."
     },
     "typst": {
       "detail": "Đi kèm Oleafly nên không cần thiết lập. Chỉ cần kết nối mạng ở lần đầu tài liệu import một gói @preview.",
@@ -2951,7 +2958,8 @@
         "wordPartLeft": "Di chuyển tới phần trước của từ",
         "wordPartRight": "Di chuyển tới phần tiếp theo của từ",
         "toggleWordWrap": "Bật/tắt ngắt dòng",
-        "saveFile": "Lưu tệp"
+        "saveFile": "Lưu tệp",
+        "closeTab": "Đóng thẻ"
       },
       "managed": "Do trình biên tập quản lý"
     },
@@ -2968,7 +2976,6 @@
     },
     "intro": "Tuỳ chỉnh phím tắt ứng dụng và xem lại các tổ hợp phím gốc của trình biên tập.",
     "reserved": {
-      "closeWindow": "Đóng cửa sổ",
       "copy": "Sao chép",
       "cut": "Cắt",
       "hide": "Ẩn ứng dụng",

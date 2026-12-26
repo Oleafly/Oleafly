@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { spreadPages } from "./pdfSpread";
 import { installGetOrInsert, installIteratorFind } from "./polyfills";
 
 vi.mock("pdfjs-dist", async () => await import("pdfjs-dist/legacy/build/pdf.mjs"));
@@ -420,6 +421,30 @@ describe("calculatePdfFitScale", () => {
         viewportHeight: 832,
       }),
     ).toBeCloseTo(800 / 1_000);
+  });
+
+  it("lays book spreads out like a printed book, page 1 alone and then 2 and 3", () => {
+    const spreads = (layout: "double" | "book", count: number) =>
+      Array.from({ length: count }, (_, index) => spreadPages(layout, index + 1, count).join("-"));
+    expect(spreads("double", 5)).toEqual(["1-2", "1-2", "3-4", "3-4", "5"]);
+    expect(spreads("book", 5)).toEqual(["1", "2-3", "2-3", "4-5", "4-5"]);
+    expect(spreads("book", 4)).toEqual(["1", "2-3", "2-3", "4"]);
+    expect(spreadPages("single", 3, 5)).toEqual([3]);
+    expect(spreadPages("book", 1, 1)).toEqual([1]);
+  });
+
+  it("fits a book view's opening page to the width of the spreads after it", () => {
+    expect(
+      calculatePdfFitScale({
+        mode: "width",
+        layout: "book",
+        currentPage: 1,
+        pagesCount: 4,
+        pageViewports: pageViewports as never,
+        viewportWidth: 1_032,
+        viewportHeight: 832,
+      }),
+    ).toBeCloseTo(1_000 / (900 + 420 + 16));
   });
 
   it("fits a final odd page of a two-page layout on its own", () => {

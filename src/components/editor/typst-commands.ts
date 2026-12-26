@@ -1,4 +1,4 @@
-import { toggleComment } from "@codemirror/commands";
+import { isolateHistory, toggleComment } from "@codemirror/commands";
 import { typstContextAt } from "@oleafly/editor";
 import {
   getEditorView,
@@ -29,7 +29,34 @@ export const TYPST_HEADING_LEVELS: TypstHeadingLevel[] = [
 ];
 
 export function insertTypstHeading(level: TypstHeadingLevel) {
-  wrapSelectionOrPlaceholder(`${"=".repeat(level.level)} `, "\n", level.placeholder);
+  const marker = `${"=".repeat(level.level)} `;
+  const view = getEditorView();
+  if (!view) return;
+  const { state } = view;
+  const selection = state.selection.main;
+  const first = state.doc.lineAt(selection.from);
+  const end = state.doc.lineAt(selection.to);
+  const last = !selection.empty && end.number > first.number && selection.to === end.from ? state.doc.line(end.number - 1) : end;
+  const lines = Array.from({ length: last.number - first.number + 1 }, (_, index) => state.doc.line(first.number + index));
+  const written = lines.filter((line) => line.text.trim() !== "");
+  if (written.length === 0) {
+    wrapSelectionOrPlaceholder(marker, "\n", level.placeholder);
+    return;
+  }
+  const changes = state.changes(
+    written.map((line) => {
+      const [, indent, existing] = /^(\s*)(=+\s+)?/.exec(line.text) ?? ["", "", ""];
+      const from = line.from + indent.length;
+      return { from, to: from + (existing?.length ?? 0), insert: marker };
+    }),
+  );
+  view.dispatch({
+    changes,
+    selection: state.selection.map(changes, 1),
+    annotations: isolateHistory.of("full"),
+    userEvent: "input",
+  });
+  view.focus();
 }
 
 export function insertTypstBold() {

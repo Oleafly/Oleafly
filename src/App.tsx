@@ -133,6 +133,7 @@ import { applyEditorColors } from "@/lib/editor-themes";
 import { attachVisualAppearance } from "@/lib/visual-appearance-style";
 import { useEditorColorKey } from "@/hooks/use-editor-theme";
 import { handleDockShortcut, handleTerminalTabShortcut } from "@/lib/dock-shortcuts";
+import { closeFrontEditorTab } from "@/components/editor/editor-tab-actions";
 import { isInsideTerminalDock, isTerminalTarget } from "@/lib/terminal-keys";
 import { startProjectTerminal } from "@/lib/terminal-open";
 import { terminalOwnsKey } from "@/lib/terminal-shortcut-guard";
@@ -388,6 +389,12 @@ const WINDOW_WAKE_COALESCE_MS = 1_000;
 function sourceEditorOwns(active: HTMLElement | null): boolean {
   const source = getEditorView();
   return !!active && !!source && source.contentDOM.contains(active);
+}
+
+function closesEditorTab(event: KeyboardEvent): boolean {
+  if (!matchesShortcut(event, { key: "w", mod: true }) || isTerminalTarget(event.target)) return false;
+  const editorKeys = event.ctrlKey && !event.metaKey && useSettingsStore.getState().editorKeymap !== "default";
+  return !(editorKeys && sourceEditorOwns(document.activeElement as HTMLElement | null));
 }
 
 function secondaryCodeEditorOwns(active: HTMLElement | null): boolean {
@@ -972,8 +979,9 @@ function AppContent() {
       // Once Vim owns the source editor, let its modal handler see the key
       // first. Keys it declines still fall through to CodeMirror's ordinary
       // history keymap; capturing them here bypasses Vim entirely.
-      const vimEnabled = useSettingsStore.getState().vim;
-      if (sourceEditorOwns(active) && vimEnabled) return;
+      const { vim: vimEnabled, editorKeymap } = useSettingsStore.getState();
+      const emacsKey = editorKeymap === "emacs" && e.ctrlKey && !e.metaKey;
+      if (sourceEditorOwns(active) && (vimEnabled || emacsKey)) return;
       e.preventDefault();
       e.stopPropagation();
       if (inPlainField(active)) {
@@ -1001,6 +1009,12 @@ function AppContent() {
     if (!projectId) return;
     const onKey = (event: KeyboardEvent) => {
       if (useTourStore.getState().activeTourId || projectCovered()) return;
+      if (closesEditorTab(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) closeFrontEditorTab();
+        return;
+      }
       if (handleTerminalTabShortcut(event)) return;
       if (!usesNativeDockMenu()) handleDockShortcut(event);
     };

@@ -20,7 +20,7 @@ export function languageForPath(path: string): LanguageSupport | null {
   const p = path.toLowerCase();
   const base = p.slice(p.lastIndexOf("/") + 1);
 
-  if (/\.(tex|latex|sty|cls|ltx)$/.test(p)) return latexLanguage();
+  if (/\.(tex|latex|sty|cls|ltx|tikz|pgf)$/.test(p)) return latexLanguage();
   if (p.endsWith(".typ")) return typstLanguage();
   if (p.endsWith(".bib")) return bibtexLanguage();
   if (/\.(json|ipynb)$/.test(p)) return json();

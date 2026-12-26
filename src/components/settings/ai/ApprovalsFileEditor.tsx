@@ -70,6 +70,10 @@ export function ApprovalsFileEditor() {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [warnings, setWarnings] = useState<readonly string[]>([]);
   const [helpOpen, setHelpOpen] = useState(false);
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  const fileRevision = useApprovalModeStore((s) => s.fileRevision);
+  const seenRevision = useRef(fileRevision);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -119,6 +123,16 @@ export function ApprovalsFileEditor() {
       viewRef.current = null;
     };
   }, [load]);
+
+  useEffect(() => {
+    if (seenRevision.current === fileRevision) return;
+    seenRevision.current = fileRevision;
+    if (dirtyRef.current) {
+      setMessage({ ok: false, text: t(($) => $.settings.ai.approvals.file.changedElsewhere) });
+      return;
+    }
+    void load();
+  }, [fileRevision, load, t]);
 
   const save = async () => {
     const view = viewRef.current;

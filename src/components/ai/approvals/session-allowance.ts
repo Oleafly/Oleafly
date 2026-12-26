@@ -10,13 +10,23 @@ interface Allowance {
 
 const allowances = new Map<string, Allowance>();
 
+export const FILE_CHANGE_TOOLS: ReadonlySet<string> = new Set([
+  "write_file",
+  "replace_in_file",
+  "create_file",
+  "rename_file",
+  "delete_file",
+  "set_main_doc",
+  "insert_figure",
+]);
+
 export function approvalSessionKey(req: ToolApprovalRequest): string {
   const { mcp } = req as ToolApprovalRequest & { mcp?: Partial<McpApprovalDetails> };
   if (mcp && typeof mcp.server === "string" && typeof mcp.tool === "string") {
     return JSON.stringify(["mcp", mcp.server, mcp.tool, mcp.argumentsKey ?? mcp.argumentsPreview]);
   }
   if (req.tool === "run_command") return JSON.stringify([req.tool, req.command ?? req.summary, req.cwd ?? req.projectId]);
-  return req.tool;
+  return FILE_CHANGE_TOOLS.has(req.tool) ? "file-change" : req.tool;
 }
 
 function matches(allowance: Allowance | undefined, projectId: string | null, mode: ApprovalMode): allowance is Allowance {

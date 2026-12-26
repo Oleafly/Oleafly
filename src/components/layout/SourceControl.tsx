@@ -48,6 +48,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { GitStatusBadge, gitStatusMeta } from "@/components/files/gitStatus";
 import { useDiffStore } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
+import { useWorkingTreeChanges } from "@/hooks/use-working-tree-changes";
 import { useGitStatusStore } from "@/store/git-status";
 import { sameGitChanges } from "@/lib/git-changes";
 import { projectFolderAvailable, reportLocationError } from "@/store/project-availability";
@@ -57,7 +58,9 @@ import { GitHubBrandIcon } from "@/components/settings/IntegrationBrandIcons";
 import { useForgeAccountsStore } from "@/store/forge-accounts";
 import { SidebarPanelHeader, SidebarSection } from "@/components/layout/SidebarSection";
 import {
+  announceGitChange,
   consumeSourceControlGraphRequest,
+  GIT_CHANGED_EVENT,
   SOURCE_CONTROL_SHOW_GRAPH_EVENT,
 } from "@/lib/source-control-events";
 import { BranchNameForm, BranchSwitcher } from "@/components/git/BranchSwitcher";
@@ -295,9 +298,10 @@ export function SourceControl() {
   useEffect(() => {
     void refresh();
     const changed = () => void refresh();
-    window.addEventListener("oleafly:git-changed", changed);
-    return () => window.removeEventListener("oleafly:git-changed", changed);
+    window.addEventListener(GIT_CHANGED_EVENT, changed);
+    return () => window.removeEventListener(GIT_CHANGED_EVENT, changed);
   }, [refresh]);
+  useWorkingTreeChanges(projectId, () => void refresh());
   const lockSeen = useRef({ projectId, gitLocked, refreshBlocked });
   useEffect(() => {
     const seen = lockSeen.current;
@@ -331,7 +335,7 @@ export function SourceControl() {
       try {
         const result = await operation();
         if (current(action)) {
-          window.dispatchEvent(new CustomEvent("oleafly:git-changed"));
+          announceGitChange();
           await pendingRefresh.current?.promise;
         }
         return result;

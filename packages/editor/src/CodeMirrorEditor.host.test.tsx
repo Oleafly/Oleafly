@@ -11,7 +11,7 @@ import { CodeMirrorEditor, type EditorHost } from "./CodeMirrorEditor";
 import { getEditorDocumentPath, getEditorView } from "./controller";
 import { setSpellHost } from "./spellcheck";
 import { englishEditorMessage } from "./test-messages";
-import { isMathPreviewEnabled, setMathPreviewEnabled } from "./visual/math-preview";
+import { isMathPreviewEnabled, mathPreviewTooltipField, setMathPreviewEnabled } from "./visual/math-preview";
 import { stickyScrollFor } from "./sticky-scroll";
 import { emacsModeExtension } from "./emacs-mode";
 import { stubRangeGeometry } from "./test-geometry";
@@ -172,6 +172,21 @@ describe("CodeMirrorEditor settings", () => {
     expect(setMathPreview).toHaveBeenCalledWith(false);
     await settings(store, { mathPreview: false });
     expect(isMathPreviewEnabled(view().state)).toBe(false);
+  });
+
+  it("follows the setting again after the preview was disabled from its menu", async () => {
+    const previewOn = () => view().state.field(mathPreviewTooltipField).enabled;
+    const store = await mountEditor({ path: "notes.md", settings: { ...SETTINGS, mathPreview: true } });
+    await act(async () => view().dispatch({ effects: setMathPreviewEnabled.of(false) }));
+    expect(previewOn()).toBe(false);
+
+    await settings(store, { autocomplete: !SETTINGS.autocomplete });
+    expect(previewOn()).toBe(true);
+
+    await act(async () => view().dispatch({ effects: setMathPreviewEnabled.of(false) }));
+    await settings(store, { mathPreview: false });
+    await settings(store, { mathPreview: true });
+    expect(previewOn()).toBe(true);
   });
 
   it("cancels proofreading when both proofreading providers are turned off", async () => {

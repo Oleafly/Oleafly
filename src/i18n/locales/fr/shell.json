@@ -648,6 +648,7 @@
     "descriptionTexMissing": "Ce projet compile désormais avec latexmk, et cet ordinateur ne peut pas encore l'exécuter. Oleafly peut installer TinyTeX pour vous, ou vous pouvez revenir au moteur Tectonic intégré.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX via latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX via latexmk"
     },
     "findingNotes": {
@@ -707,6 +708,10 @@
       "shell-escape": {
         "title": "Commandes shell escape",
         "detail": "Le source utilise \\write18 ou un autre shell escape. Passez au LaTeX du système, puis autorisez les commandes externes sur cet ordinateur uniquement si vous faites confiance à chaque fichier du projet et que les outils nécessaires sont installés."
+      },
+      "tex-capacity": {
+        "title": "Le document demande plus de mémoire que n'en a le moteur intégré",
+        "detail": "Le moteur intégré dispose d'une quantité fixe de mémoire, et ce document la remplit. LuaLaTeX, fourni par une distribution TeX sur votre ordinateur, prend plus de mémoire à mesure qu'il en a besoin."
       }
     },
     "recommended": "Recommandé",
@@ -720,8 +725,10 @@
     "systemTex": {
       "found": "Une distribution TeX a été trouvée sur cette machine. Le TeX du système peut lire les fichiers locaux accessibles à votre compte : réservez-le aux projets de confiance. TeX Live exécute toujours les utilitaires de sa propre liste d'autorisation, comme la conversion EPS.",
       "missing": "Aucune distribution TeX ({{names}}) n'a été trouvée sur cette machine.",
+      "switchLualatex": "Passer à LuaLaTeX et recompiler",
       "switchPdflatex": "Passer à pdfLaTeX et recompiler",
       "title": "Utiliser le LaTeX de mon système (latexmk)",
+      "titleLualatex": "Utiliser LuaLaTeX avec le LaTeX de mon système (latexmk)",
       "titlePdflatex": "Utiliser pdfLaTeX avec le LaTeX de mon système (latexmk)",
       "use": "Utiliser le LaTeX du système"
     },

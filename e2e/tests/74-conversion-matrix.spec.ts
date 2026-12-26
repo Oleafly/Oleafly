@@ -127,8 +127,8 @@ test.describe("LaTeX project exports (registry routes)", () => {
       `import("/src/store/files.ts").then(async (m) => {
         const s = m.useFilesStore.getState();
         await s.refreshProjects();
-        const paper = s.projects.find((p) => p.name.includes("latex-paper"));
-        if (!paper) throw new Error("latex-paper project not found: " + s.projects.map((p) => p.name).join(", "));
+        const paper = s.projects.find((p) => p.name === "A Conversion Matrix Stress Test");
+        if (!paper) throw new Error("the imported latex-paper project was not found: " + s.projects.map((p) => p.name).join(", "));
         await m.useFilesStore.getState().openProject(paper.id);
       })`,
     );

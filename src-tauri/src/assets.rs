@@ -157,20 +157,18 @@ fn holds_bytes(path: &Path) -> bool {
     std::fs::metadata(path).is_ok_and(|meta| meta.is_file() && meta.len() > 0)
 }
 
+fn required_packs<'a>(
+    cat: &'a [FontPack],
+    font_ids: &'a [String],
+) -> impl Iterator<Item = &'a FontPack> {
+    font_ids
+        .iter()
+        .filter_map(|id| cat.iter().find(|pack| &pack.id == id))
+}
+
 pub fn fonts_ready(app: &AppHandle, font_ids: &[String]) -> bool {
-    if font_ids.is_empty() {
-        return true;
-    }
-    let cat = match catalog(app) {
-        Ok(c) => c,
-        Err(_) => return false,
-    };
-    font_ids.iter().all(|id| {
-        cat.iter()
-            .find(|p| &p.id == id)
-            .map(pack_installed)
-            .unwrap_or(false)
-    })
+    font_ids.is_empty()
+        || catalog(app).is_ok_and(|cat| required_packs(&cat, font_ids).all(pack_installed))
 }
 
 const FONT_PACK_STAGING_DIR: &str = ".font-pack-staging";
@@ -515,28 +513,24 @@ pub fn template_prerequisites(
     let dir = crate::templates::template_dir(&app, &template_id)?;
     let manifest = crate::templates::read_manifest(&dir)?;
     let cat = catalog(&app)?;
-    let mut out = Vec::new();
-    for id in &manifest.requires.fonts {
-        if let Some(p) = cat.iter().find(|p| &p.id == id) {
-            out.push(Prerequisite {
-                id: p.id.clone(),
-                label: p.label.clone(),
-                approx_bytes: p.approx_bytes,
-                installed: pack_installed(p),
-            });
-        }
-    }
-    Ok(out)
+    Ok(required_packs(&cat, &manifest.requires.fonts)
+        .map(|p| Prerequisite {
+            id: p.id.clone(),
+            label: p.label.clone(),
+            approx_bytes: p.approx_bytes,
+            installed: pack_installed(p),
+        })
+        .collect())
 }
 
 #[tauri::command]
 pub async fn ensure_template_assets(app: AppHandle, template_id: String) -> Result<(), String> {
     let dir = crate::templates::template_dir(&app, &template_id)?;
     let manifest = crate::templates::read_manifest(&dir)?;
-    for id in &manifest.requires.fonts {
-        let pack = find_pack(&app, id)?;
-        if !pack_installed(&pack) {
-            download_pack(&app, &pack).await?;
+    let cat = catalog(&app)?;
+    for pack in required_packs(&cat, &manifest.requires.fonts) {
+        if !pack_installed(pack) {
+            download_pack(&app, pack).await?;
         }
     }
     Ok(())
@@ -551,14 +545,15 @@ pub fn stage_template_fonts(
         return Ok(());
     }
     let fonts_dir = project_dir.join("fonts");
-    for id in &manifest.requires.fonts {
-        let pack = find_pack(app, id)?;
-        if !pack_installed(&pack) {
+    let cat = catalog(app)?;
+    for pack in required_packs(&cat, &manifest.requires.fonts) {
+        if !pack_installed(pack) {
             return Err(format!(
-                "Font pack '{id}' is not installed. Download it first."
+                "Font pack '{}' is not installed. Download it first.",
+                pack.id
             ));
         }
-        let src = pack_dir(&pack)?;
+        let src = pack_dir(pack)?;
         std::fs::create_dir_all(&fonts_dir).map_err(|e| e.to_string())?;
         for f in &pack.files {
             std::fs::copy(src.join(&f.name), fonts_dir.join(&f.name))
@@ -778,6 +773,19 @@ mod tests {
                 p.id
             );
         }
+    }
+
+    #[test]
+    fn template_fonts_that_are_not_packs_are_left_to_the_engine() {
+        let packs = repo_catalog();
+        let required: Vec<String> = ["Fandol", "typst-cjk", "lato"].map(String::from).to_vec();
+        let found: Vec<&str> = required_packs(&packs, &required)
+            .map(|pack| pack.id.as_str())
+            .collect();
+        assert_eq!(found, ["typst-cjk", "lato"]);
+        assert!(required_packs(&packs, &["Fandol".to_string()])
+            .next()
+            .is_none());
     }
 
     fn template_pack() -> FontPack {

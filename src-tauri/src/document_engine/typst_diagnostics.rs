@@ -5,6 +5,7 @@ use oleafly_core::typst_log::{self, TypstDiagnostic, TypstSeverity};
 use oleafly_core::{LogDiagnostic, LogSeverity};
 
 use super::CompileError;
+use oleafly_core::tex_errors::CompileTrace;
 
 const MAX_SOURCE_FILE_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_SOURCE_LINE_CHARS: usize = 4096;
@@ -20,8 +21,28 @@ pub(super) fn parse_typst_errors(log: &str) -> Vec<CompileError> {
     errors
 }
 
+fn compile_trace(
+    diagnostic: &TypstDiagnostic,
+    span: Option<&typst_log::TypstSpan>,
+) -> Vec<CompileTrace> {
+    diagnostic
+        .trace
+        .iter()
+        .filter(|point| {
+            !typst_log::is_typst_package_path(&point.span.file) && Some(&point.span) != span
+        })
+        .map(|point| CompileTrace {
+            label: point.label.clone(),
+            file: point.span.file.clone(),
+            line: point.span.line,
+            column: Some(point.span.column + 1),
+        })
+        .collect()
+}
+
 fn compile_error(diagnostic: TypstDiagnostic) -> CompileError {
     let span = diagnostic.user_span().cloned();
+    let trace = compile_trace(&diagnostic, span.as_ref());
     let code = typst_error_code(&diagnostic.message);
     let params = match code {
         Some(TYPST_WRONG_TYPE) => type_mismatch_params(&diagnostic.message),
@@ -41,6 +62,8 @@ fn compile_error(diagnostic: TypstDiagnostic) -> CompileError {
         source_line: None,
         code: code.map(str::to_owned),
         params,
+        log_excerpt: None,
+        trace,
     }
 }
 
@@ -153,6 +176,14 @@ pub(super) fn attach_typst_sources(
     };
     let mut sources: HashMap<PathBuf, Option<String>> = HashMap::new();
     for error in errors.iter_mut().take(MAX_LOCATED_ERRORS) {
+        error.trace.retain_mut(|point| {
+            let Some((relative, _)) = project_source(project_dir, log_dir, &root, &point.file)
+            else {
+                return false;
+            };
+            point.file = relative;
+            true
+        });
         let (Some(file), Some(line)) = (error.file.clone(), error.line) else {
             continue;
         };
@@ -333,6 +364,33 @@ mod tests {
         assert_eq!(errors[1].column, Some(17));
         assert_eq!(errors[1].end_column, Some(35));
         assert!(errors[1].explanation.is_some());
+    }
+
+    #[test]
+    fn a_panic_with_a_value_keeps_its_whole_message_its_location_and_its_call() {
+        let (_, log) = VERSION_LOGS
+            .iter()
+            .find(|(version, _)| *version == "0.15.1")
+            .expect("0.15.1 log");
+        let errors = parse_typst_errors(&case(log, "multiline_message"));
+        assert_eq!(errors.len(), 1);
+        assert!(
+            errors[0].message.ends_with("funnel: \"Clear\",\n)"),
+            "{}",
+            errors[0].message
+        );
+        assert_eq!(errors[0].file.as_deref(), Some("main.typ"));
+        assert_eq!(errors[0].line, Some(48));
+        assert_eq!(errors[0].column, Some(5));
+        assert_eq!(
+            errors[0].trace,
+            [CompileTrace {
+                label: "while calling `map`".into(),
+                file: "main.typ".into(),
+                line: 95,
+                column: Some(15),
+            }]
+        );
     }
 
     #[test]

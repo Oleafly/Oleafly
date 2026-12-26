@@ -234,6 +234,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "你編輯期間此檔案已被變更。重新載入可查看新規則，儲存則會以你的規則取代它們。",
         "description": "這個檔案位於 ~/.oleafly/approvals.toml，並套用到這台裝置上的每個專案。拒絕規則在所有核准模式下都會封鎖該工具。允許規則只在自訂模式下生效。",
         "discard": "捨棄變更",
         "emptyFile": "這個檔案目前是空的。",
@@ -1189,6 +1190,10 @@
         "label": "PDF 審閱",
         "description": "在編譯好的 PDF 上做註解：選取文字，或在數學式、圖片周圍拖出一個框，然後寫下意見。註解會連同它指向的原始碼行一起傳送給助理。註解只儲存在這台電腦上。也可以接受或還原助理所做的每一處變更。"
       },
+      "bookSpreads": {
+        "label": "雙頁檢視使用書籍跨頁",
+        "description": "像印刷書籍一樣，第1頁單獨顯示在右側，之後是第2和3頁、第4和5頁。關閉後第1和2頁並排顯示。"
+      },
       "sync": {
         "title": "專案資料夾中的 PDF",
         "byDefault": {
@@ -1835,7 +1840,9 @@
       "detail": "精簡版的 TeX Live，不需要管理員權限。核心下載約 250 MB。期刊範本之後可能再加入套件，總計最多約 1 GB。事先安裝好，就能在你明確選擇時使用系統 LaTeX。",
       "download": "下載 TinyTeX（約 250 MB）",
       "resume": "繼續下載（已完成 {{size}} MB）",
-      "update": "更新"
+      "update": "更新",
+      "removeTitle": "移除 TinyTeX",
+      "removeDescription": "要移除 Oleafly 下載的 TinyTeX 及之後加入的所有套件嗎？之後可以再下載一次。"
     },
     "typst": {
       "detail": "隨 Oleafly 提供，無需任何設定。只有在文件首次匯入 @preview 套件時才需要連網。",
@@ -2951,7 +2958,8 @@
         "wordPartLeft": "移到單字的上一部分",
         "wordPartRight": "移到單字的下一部分",
         "toggleWordWrap": "切換自動換行",
-        "saveFile": "儲存檔案"
+        "saveFile": "儲存檔案",
+        "closeTab": "關閉分頁"
       },
       "managed": "由編輯器管理"
     },
@@ -2968,7 +2976,6 @@
     },
     "intro": "自訂應用程式快捷鍵，並檢視編輯器內建的按鍵組合。",
     "reserved": {
-      "closeWindow": "關閉視窗",
       "copy": "複製",
       "cut": "剪下",
       "hide": "隱藏 App",

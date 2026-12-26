@@ -37,7 +37,13 @@ vi.mock("@/store/project-index", () => ({ useIndexStore: { getState: () => ({ in
 const root = vi.hoisted(() => ({ resolveEffectiveMainDoc: vi.fn(() => ({ mainDoc: "main.tex" })) }));
 vi.mock("@/lib/tex-root", () => root);
 
-import { documentPackages, insertUsepackage, insertUsepackages, latexMainDocument } from "./latex-document";
+import {
+  documentPackages,
+  ensureLatexPreamble,
+  insertUsepackage,
+  insertUsepackages,
+  latexMainDocument,
+} from "./latex-document";
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";
 
 const MAIN = "\\documentclass{article}\n\\usepackage{amsmath}\n\\begin{document}\nHi\n\\end{document}\n";
@@ -129,6 +135,42 @@ describe("insertUsepackages", () => {
       { name: "tikz", options: "" },
     ]);
     expect(editor.view.state.doc.toString()).toBe(WITH_BOOKTABS.replace("{booktabs}\n", "{booktabs}\n\\usepackage{tikz}\n"));
+  });
+});
+
+describe("ensureLatexPreamble", () => {
+  const BLANK = "\\documentclass{article}\n\\begin{document}\nHi\n\\end{document}\n";
+
+  beforeEach(() => {
+    editor.view.state = EditorState.create({ doc: BLANK, extensions: [history()] });
+    sources.readDocumentSources.mockImplementation(async () => ({
+      paths: ["main.tex"],
+      texts: [editor.view.state.doc.toString()],
+      unreadable: [],
+    }));
+  });
+
+  it("loads graphicx for a figure in a document that has no packages yet", async () => {
+    await ensureLatexPreamble(["graphicx"]);
+    expect(editor.view.state.doc.toString()).toBe(BLANK.replace("{article}\n", "{article}\n\\usepackage{graphicx}\n"));
+    await ensureLatexPreamble(["graphicx"]);
+    expect(editor.view.state.doc.toString().match(/graphicx/g)).toHaveLength(1);
+  });
+
+  it("loads TikZ, xcolor and the libraries an inserted drawing uses, once", async () => {
+    await ensureLatexPreamble(["xcolor", "tikz"], ["arrows.meta", "positioning"]);
+    const preamble = "\\usepackage{xcolor}\n\\usepackage{tikz}\n\\usetikzlibrary{arrows.meta,positioning}\n";
+    expect(editor.view.state.doc.toString()).toBe(BLANK.replace("{article}\n", `{article}\n${preamble}`));
+    await ensureLatexPreamble(["xcolor", "tikz"], ["arrows.meta", "positioning", "calc"]);
+    const twice = editor.view.state.doc.toString();
+    expect(twice).toContain("\\usepackage{tikz}\n\\usetikzlibrary{calc}\n");
+    expect(twice.match(/arrows\.meta/g)).toHaveLength(1);
+  });
+
+  it("does nothing without a LaTeX main document", async () => {
+    files.state.projectId = null;
+    await ensureLatexPreamble(["graphicx"]);
+    expect(editor.view.state.doc.toString()).toBe(BLANK);
   });
 });
 

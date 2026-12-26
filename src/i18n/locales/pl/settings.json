@@ -243,6 +243,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Plik zmienił się w trakcie edycji. Wczytaj go ponownie, aby zobaczyć nowe reguły, albo zapisz, aby zastąpić je swoimi.",
         "description": "Plik znajduje się w ~/.oleafly/approvals.toml i dotyczy każdego projektu na tym urządzeniu. Reguły deny blokują narzędzie w każdym trybie zatwierdzania. Reguły allow działają tylko w trybie Własny.",
         "discard": "Odrzuć zmiany",
         "emptyFile": "Plik jest na razie pusty.",
@@ -1219,6 +1220,10 @@
         "label": "Przegląd PDF",
         "description": "Dodawaj adnotacje do skompilowanego PDF: zaznacz tekst albo obrysuj ramką równanie lub rysunek i napisz komentarz. Wyślij adnotacje do asystenta razem z wierszami źródła, na które wskazują. Adnotacje zostają na tym komputerze. Każdą zmianę wprowadzoną przez asystenta możesz też przyjąć lub wycofać."
       },
+      "bookSpreads": {
+        "label": "Rozkładówki książkowe w widoku dwustronicowym",
+        "description": "Strona 1 stoi sama po prawej, potem strony 2 i 3, 4 i 5, jak w drukowanej książce. Po wyłączeniu obok siebie stoją strony 1 i 2."
+      },
       "sync": {
         "title": "PDF w folderze projektu",
         "byDefault": {
@@ -1874,7 +1879,9 @@
       "detail": "Kompaktowa dystrybucja TeX Live, która nie wymaga uprawnień administratora. Podstawowe pobieranie to około 250 MB. Szablony czasopism mogą później dodać pakiety, łącznie do mniej więcej 1 GB. Wcześniejsza instalacja sprawia, że systemowy LaTeX jest dostępny, gdy świadomie go wybierzesz.",
       "download": "Pobierz TinyTeX (~250 MB)",
       "resume": "Wznów pobieranie (pobrano {{size}} MB)",
-      "update": "Zaktualizuj"
+      "update": "Zaktualizuj",
+      "removeTitle": "Usuń TinyTeX",
+      "removeDescription": "Usunąć TinyTeX pobrany przez Oleafly wraz ze wszystkimi dodanymi do niego pakietami? Możesz pobrać go ponownie później."
     },
     "typst": {
       "detail": "Dołączony do Oleafly, więc nie trzeba niczego konfigurować. Połączenie z siecią jest potrzebne tylko wtedy, gdy dokument po raz pierwszy importuje pakiet @preview.",
@@ -3023,7 +3030,8 @@
         "wordPartLeft": "Przejdź do poprzedniej części słowa",
         "wordPartRight": "Przejdź do następnej części słowa",
         "toggleWordWrap": "Przełącz zawijanie wierszy",
-        "saveFile": "Zapisz plik"
+        "saveFile": "Zapisz plik",
+        "closeTab": "Zamknij kartę"
       },
       "managed": "Zarządzane przez edytor"
     },
@@ -3040,7 +3048,6 @@
     },
     "intro": "Dostosuj skróty aplikacji i przejrzyj kombinacje klawiszy wbudowane w edytor.",
     "reserved": {
-      "closeWindow": "Zamknij okno",
       "copy": "Kopiuj",
       "cut": "Wytnij",
       "hide": "Ukryj aplikację",

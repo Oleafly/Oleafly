@@ -56,6 +56,8 @@ const ITEM_MARKER_HEAD =
 
 const UNFINISHED_LABEL = /^[ \t]*\[/;
 
+const EMPTY_LABEL = /^\s*\[\s*\]$/;
+
 const ENVIRONMENT_CLOSE_LINE = /^\s*\\end\{([^{}]+)\}\s*$/;
 
 const LINE_WINDOW = 2 * 1024;
@@ -143,7 +145,7 @@ function indentLike(state: EditorState, whitespace: string): string {
 
 function itemMarker(env: string): { text: string; caret: number } {
   return env === "description"
-    ? { text: String.raw`\item[] `, caret: String.raw`\item[`.length }
+    ? { text: String.raw`\item[]`, caret: String.raw`\item[`.length }
     : { text: String.raw`\item `, caret: String.raw`\item `.length };
 }
 
@@ -243,16 +245,16 @@ function planItemContinuation(
     };
   }
   const markerEnd = line.from + item[0].length;
-  if (pos < markerEnd) return null;
   const closedLabel = item[3] !== undefined;
+  const emptyItem = line.length <= LINE_WINDOW && EMPTY_ITEM_LINE.test(text);
+  const inEmptyLabel = emptyItem && closedLabel && EMPTY_LABEL.test(item[3]) && pos > line.from + item[0].lastIndexOf("[");
+  if (pos < markerEnd && !inEmptyLabel) return null;
   if (!closedLabel) {
     const label = UNFINISHED_LABEL.exec(text.slice(item[0].length));
     if (label && pos >= markerEnd + label[0].length - 1) return null;
   }
 
-  if (line.length <= LINE_WINDOW && EMPTY_ITEM_LINE.test(text)) {
-    return planEmptyItem(state, line, text, contexts);
-  }
+  if (emptyItem) return planEmptyItem(state, line, text, contexts);
 
   const indent = indentLike(state, item[1]);
   const marker = itemMarker(context.env);

@@ -239,6 +239,8 @@
     "targetRecommended": "{{label}} (empfohlen)",
     "arxivTitle": "Einen arXiv-Aufsatz importieren",
     "arxivDescription": "Oleafly lädt den LaTeX-Quelltext des Aufsatzes herunter und packt ihn als Projekt aus.",
+    "archiveTitle": "Projekte in diesem Archiv",
+    "archiveDescription": "Dieses Archiv enthält mehr als ein Projekt. Jedes angehakte Projekt wird als eigenes Projekt importiert.",
     "arxivInputLabel": "arXiv-ID oder Link zum Aufsatz",
     "arxivPlaceholder": "arXiv-ID oder https://arxiv.org/abs/…",
     "arxivHint": "Die Quelldateien müssen auf arXiv verfügbar sein. Gibt es den Aufsatz nur als PDF, nutzen Sie das Werkzeug für den PDF-Import.",

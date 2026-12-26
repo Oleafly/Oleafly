@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Spalterne læses på tværs i resultatet",
-      "detail": "På denne side lander teksten fra to spalter på de samme linjer, så en parser læser dem lige hen over til rodet tekst, og en skærmlæser læser dem op i forkert rækkefølge. Brug et enspaltet layout til indhold, der skal kunne læses maskinelt. Se læsevisningen nedenfor."
+      "detail": "På denne side lander teksten fra to spalter på de samme linjer, så en parser læser dem lige hen over til rodet tekst, og en skærmlæser læser dem op i forkert rækkefølge. Brug et enspaltet layout til indhold, der skal kunne læses maskinelt. For eksempel står \"{{left}}\" og \"{{right}}\" på samme linje. Åbn Skærmlæser øverst i dette panel for at se den rækkefølge, en parser får."
     },
     "pdf-garbled": {
       "title": "Forvansket eller uafbildet tekst i resultatet",
@@ -130,7 +130,8 @@
     "compile-overfull-box": {
       "title_one": "{{count}} overfyldt linje i resultatet",
       "title_other": "{{count}} overfyldte linjer i resultatet",
-      "detail": "Kompilatoren melder om indhold, der går ud over sin tekstboks, op til {{width}} pt. Undersøg disse steder for beskåret tekst, ligninger, tabeller eller links."
+      "detail": "Kompilatoren melder om indhold, der går ud over sin tekstboks, op til {{width}} pt. Undersøg disse steder for beskåret tekst, ligninger, tabeller eller links.",
+      "locations": "Linjer: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} manglende glyf",
@@ -688,6 +689,7 @@
     "metadataAdded": "Tilføjede \\DocumentMetadata som første linje (påkrævet, skal stå før \\documentclass). Linjen ligger inde i et versionstjek: LaTeX ældre end {{date}}, inklusive den medfølgende motor, springer den over og kompilerer dokumentet uden tags i stedet for at fejle.",
     "headerRows": "Satte table/header-rows til 1, så den første række i hver tabel tagges som hovedceller. Ændr tallet, hvis en tabel har et andet antal hovedrækker.",
     "unicodeMath": "Tilføjede \\usepackage{unicode-math}, som denne motor har brug for til tagget matematik.",
+    "eightBitSetupRemoved": "Fjernede {{packages}}. Sammen med unicode-math indlæser det en 8-bit-skrifttype uden matematiske bogstaver, så symboler som Ω ville mangle i PDF'en. Denne motor håndterer Unicode uden det.",
     "altPlaceholders_one": "Tilføjede pladsholdere til alternativ tekst i {{count}} billede. Erstat TODO-teksten med en rigtig beskrivelse.",
     "altPlaceholders_other": "Tilføjede pladsholdere til alternativ tekst i {{count}} billeder. Erstat TODO-teksten med en rigtig beskrivelse.",
     "titleRequired": "PDF/UA kræver en dokumenttitel, som fremviseren viser. Indlæs hyperref, og sæt \\hypersetup{pdftitle={Din titel}, pdfdisplaydoctitle=true}.",
@@ -874,6 +876,6 @@
     "matches_other": "Matcher {{count}} steder i dette projekt.",
     "save": "Gem regel",
     "cancel": "Annuller",
-    "saved": "Reglen er gemt. Den tjekker nu hver fil i dette projekt."
+    "saved": "Reglen er gemt. Den tjekker nu hver LaTeX-fil i dette projekt."
   }
 }

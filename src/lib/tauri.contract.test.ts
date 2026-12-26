@@ -29,8 +29,10 @@ beforeEach(() => {
 describe("IPC command contract", () => {
   it.each([
     ["reloadViews", () => tauri.reloadViews(), "reload_views", undefined],
-    ["importOverleafProjectCmd without a name", () => tauri.importOverleafProjectCmd("/x.zip"), "import_overleaf_project", { path: "/x.zip", name: null }],
-    ["importOverleafProjectCmd with a name", () => tauri.importOverleafProjectCmd("/x.zip", "Thesis"), "import_overleaf_project", { path: "/x.zip", name: "Thesis" }],
+    ["importOverleafProjectCmd without a name", () => tauri.importOverleafProjectCmd("/x.zip"), "import_overleaf_project", { path: "/x.zip", name: null, folder: null }],
+    ["importOverleafProjectCmd with a name", () => tauri.importOverleafProjectCmd("/x.zip", "Thesis"), "import_overleaf_project", { path: "/x.zip", name: "Thesis", folder: null }],
+    ["importOverleafProjectCmd for one folder", () => tauri.importOverleafProjectCmd("/x.zip", undefined, "course/lesson-1"), "import_overleaf_project", { path: "/x.zip", name: null, folder: "course/lesson-1" }],
+    ["listArchiveProjects", () => tauri.listArchiveProjects("/x.zip"), "list_archive_projects", { path: "/x.zip" }],
     [
       "compileProject defaults",
       () => tauri.compileProject("p", "main.tex"),

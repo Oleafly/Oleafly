@@ -572,6 +572,101 @@ fn pythontex_tool_for_latexmk(latexmk: &Path) -> Option<PathBuf> {
     candidate.is_file().then_some(candidate)
 }
 
+#[derive(Debug)]
+enum PythontexFailure {
+    MissingHelper(String),
+    Failed { message: String, output: String },
+}
+
+impl PythontexFailure {
+    fn failed(message: String) -> Self {
+        Self::Failed {
+            message,
+            output: String::new(),
+        }
+    }
+}
+
+struct PythontexLaunch {
+    program: PathBuf,
+    args: Vec<String>,
+    environment: EngineEnvironment,
+}
+
+/// TeX Live's `pythontex` is a symlink to `pythontex.py`, whose
+/// `#!/usr/bin/env python` fails where only `python3` exists (macOS, newer
+/// Linux). It then imports Pygments, which TeX Live ships as a wheel with
+/// minted, and runs the document's code with `python` unless told otherwise.
+fn pythontex_launch(helper: &Path, job_args: Vec<String>) -> PythontexLaunch {
+    let direct = |args: Vec<String>| PythontexLaunch {
+        program: helper.to_path_buf(),
+        args,
+        environment: EngineEnvironment::default(),
+    };
+    if cfg!(windows) {
+        return direct(job_args);
+    }
+    let script = std::fs::canonicalize(helper).ok().filter(|script| {
+        script
+            .extension()
+            .is_some_and(|extension| extension == "py")
+    });
+    let python3 = crate::program_locator::locate_native("python3");
+    let (Some(script), Some(python3)) = (script, python3) else {
+        return direct(job_args);
+    };
+    let mut args = vec![script.to_string_lossy().into_owned()];
+    if crate::program_locator::locate_native("python").is_none() {
+        args.extend(["--interpreter".to_string(), "python:python3".to_string()]);
+    }
+    args.extend(job_args);
+    let environment = match bundled_pygments(&script) {
+        Some(wheel) => {
+            EngineEnvironment::default().with_variable("PYTHONPATH", python_path_with(&wheel))
+        }
+        None => EngineEnvironment::default(),
+    };
+    PythontexLaunch {
+        program: python3.path,
+        args,
+        environment,
+    }
+}
+
+fn bundled_pygments(script: &Path) -> Option<PathBuf> {
+    let minted = script.parent()?.parent()?.join("minted");
+    let mut wheels: Vec<PathBuf> = std::fs::read_dir(minted)
+        .ok()?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| {
+            path.file_name()
+                .and_then(std::ffi::OsStr::to_str)
+                .is_some_and(|name| name.starts_with("pygments-") && name.ends_with(".whl"))
+        })
+        .collect();
+    wheels.sort();
+    wheels.pop()
+}
+
+fn python_path_with(wheel: &Path) -> String {
+    let mut paths = vec![wheel.to_path_buf()];
+    paths.extend(
+        std::env::var_os("PYTHONPATH")
+            .iter()
+            .flat_map(std::env::split_paths),
+    );
+    std::env::join_paths(paths)
+        .map(|joined| joined.to_string_lossy().into_owned())
+        .unwrap_or_else(|_| wheel.to_string_lossy().into_owned())
+}
+
+const PYTHONTEX_OUTPUT_LINES: usize = 12;
+
+fn pythontex_output_tail(log: &str) -> String {
+    let lines: Vec<&str> = log.lines().filter(|line| !line.trim().is_empty()).collect();
+    lines[lines.len().saturating_sub(PYTHONTEX_OUTPUT_LINES)..].join("\n")
+}
+
 fn pythontex_job_arg(
     project_dir: &Path,
     out_dir: &Path,
@@ -1504,7 +1599,10 @@ fn notebook_export_spec(
             &entry_output,
             format,
             artifacts,
-            None,
+            calepin::CalepinRun {
+                source_date_epoch: None,
+                force: false,
+            },
         )?,
         DocumentEngineId::Calepin => {
             return Err(crate::app_error::AppError::new("notebook.code_needed")
@@ -1588,7 +1686,17 @@ async fn run_notebook_export(
     .await
 }
 
-pub(crate) async fn export_notebook(export: NotebookExport<'_>) -> Result<(), String> {
+fn export_warnings(engine: &dyn DocumentEngine, log: &str) -> Vec<String> {
+    let mut warnings: Vec<String> = Vec::new();
+    for error in engine.parse_errors(log) {
+        if error.kind == "warning" && !warnings.contains(&error.message) {
+            warnings.push(error.message);
+        }
+    }
+    warnings
+}
+
+pub(crate) async fn export_notebook(export: NotebookExport<'_>) -> Result<Vec<String>, String> {
     let engine = engine_for(export.engine, export.main_document)?;
     let scratch = tempfile::Builder::new()
         .prefix("oleafly-export-")
@@ -1625,7 +1733,7 @@ pub(crate) async fn export_notebook(export: NotebookExport<'_>) -> Result<(), St
     let render_started = std::time::SystemTime::now();
     let siblings = if engine.id() == DocumentEngineId::Quarto {
         let held = spec.clone();
-        tokio::task::spawn_blocking(move || quarto::hold_siblings(&held))
+        tokio::task::spawn_blocking(move || quarto::hold_render(&held, false).map(Some))
             .await
             .map_err(|error| {
                 format!("failed to set aside the files beside the document: {error}")
@@ -1681,7 +1789,7 @@ pub(crate) async fn export_notebook(export: NotebookExport<'_>) -> Result<(), St
                 crate::app_error::AppError::new("notebook.export_save_failed").detail(error),
             )
         })?;
-    Ok(())
+    Ok(export_warnings(engine, &log))
 }
 
 pub use oleafly_core::tex_errors::CompileError;
@@ -1732,6 +1840,7 @@ pub struct CompileOptions {
     pub typst_packages: Option<crate::typst_packages::TypstPackageDirs>,
     pub typst_settings: Option<crate::typst_options::TypstCompileSettings>,
     pub whole_project: bool,
+    pub from_scratch: bool,
 }
 
 pub struct CompileLog<R: tauri::Runtime = tauri::Wry> {
@@ -1867,7 +1976,7 @@ async fn recover_pythontex(
     spec: &EngineCompileSpec,
     stdout_buf: &mut String,
     exit_code: &mut Option<i32>,
-) -> Result<(String, Option<String>), String> {
+) -> Result<(String, Option<PythontexFailure>), String> {
     if !pythontex_recovery_allowed(request, *exit_code) {
         return Ok((String::new(), None));
     }
@@ -1898,13 +2007,19 @@ fn pythontex_recovery_allowed(request: &CompileRequest<'_>, exit_code: Option<i3
         && exit_code == Some(0)
 }
 
-fn missing_pythontex(latexmk: &Path, exit_code: &mut Option<i32>) -> (String, Option<String>) {
+fn missing_pythontex(
+    latexmk: &Path,
+    exit_code: &mut Option<i32>,
+) -> (String, Option<PythontexFailure>) {
     let message = format!(
         "PythonTeX is required, but the active TeX distribution ({}) does not provide its pythontex helper.",
         latexmk.display()
     );
     *exit_code = Some(-1);
-    (format!("\n[Oleafly] {message}\n"), Some(message))
+    (
+        format!("\n[Oleafly] {message}\n"),
+        Some(PythontexFailure::MissingHelper(message)),
+    )
 }
 
 async fn run_pythontex_recovery(
@@ -1914,7 +2029,7 @@ async fn run_pythontex_recovery(
     exit_code: &mut Option<i32>,
     latexmk: &Path,
     pythontex: &Path,
-) -> Result<(String, Option<String>), String> {
+) -> Result<(String, Option<PythontexFailure>), String> {
     let stem = crate::paths::ENTRY_STEM;
     let helper_args = pythontex_args(
         &spec.working_dir,
@@ -1926,19 +2041,23 @@ async fn run_pythontex_recovery(
         "\n[Oleafly] Running PythonTeX ({}) on {stem}...\n",
         pythontex.display()
     );
-    let outcome = run_supervised_process(
-        pythontex,
-        &helper_args,
+    let launch = pythontex_launch(pythontex, helper_args);
+    let outcome = run_supervised_process_with_environment(
+        &launch.program,
+        &launch.args,
         &spec.working_dir,
         Some(request.log.clone()),
         COMPILE_TIMEOUT,
         request.cancel,
+        &launch.environment,
     )
     .await;
     match outcome {
         Ok((helper_log, Some(0))) => {
             append_bounded(&mut notes, helper_log.as_bytes());
-            rerun_after_pythontex(request, spec, stdout_buf, exit_code, latexmk, notes).await
+            let (notes, failure) =
+                rerun_after_pythontex(request, spec, stdout_buf, exit_code, latexmk, notes).await?;
+            Ok((notes, failure.map(PythontexFailure::failed)))
         }
         Ok((helper_log, helper_code)) => {
             append_bounded(&mut notes, helper_log.as_bytes());
@@ -1947,11 +2066,15 @@ async fn run_pythontex_recovery(
                 helper_code.unwrap_or(-1)
             );
             *exit_code = helper_code.or(Some(-1));
-            append_failure(notes, message)
+            let (notes, _) = append_failure(notes, message.clone())?;
+            let output = pythontex_output_tail(&helper_log);
+            Ok((notes, Some(PythontexFailure::Failed { message, output })))
         }
         Err(error) => {
             *exit_code = Some(-1);
-            append_failure(notes, step_failure("run PythonTeX helper", &error))
+            let (notes, failure) =
+                append_failure(notes, step_failure("run PythonTeX helper", &error))?;
+            Ok((notes, failure.map(PythontexFailure::failed)))
         }
     }
 }
@@ -2223,7 +2346,7 @@ struct CompileFinish {
     biber_notes: String,
     resolved_biber: Option<PathBuf>,
     pythontex_notes: String,
-    pythontex_failure: Option<String>,
+    pythontex_failure: Option<PythontexFailure>,
 }
 
 async fn finish_compile(
@@ -2586,6 +2709,28 @@ pub(crate) async fn typst_checked_log_errors(
     .await
 }
 
+fn project_relative_files(project_dir: &Path, log_dir: &Path, errors: &mut [CompileError]) {
+    let Ok(root) = project_dir.canonicalize() else {
+        return;
+    };
+    for error in errors.iter_mut() {
+        let Some(file) = error.file.as_deref() else {
+            continue;
+        };
+        let relative = log_dir
+            .join(file)
+            .canonicalize()
+            .ok()
+            .and_then(|path| path.strip_prefix(&root).ok().map(Path::to_path_buf))
+            .map(|path| path.to_string_lossy().replace('\\', "/"));
+        if relative.is_none() {
+            error.line = None;
+            error.column = None;
+        }
+        error.file = relative;
+    }
+}
+
 async fn parse_log_diagnostics(
     engine: DocumentEngineId,
     log: String,
@@ -2600,9 +2745,20 @@ async fn parse_log_diagnostics(
         DocumentEngineId::Typst | DocumentEngineId::Calepin | DocumentEngineId::Quarto
     ) {
         return tokio::task::spawn_blocking(move || {
+            if engine == DocumentEngineId::Calepin {
+                calepin::place_errors(&project_dir, root_file.as_deref(), &mut errors);
+            }
             typst_diagnostics::attach_typst_sources(&project_dir, &log_dir, &mut errors);
             let diagnostics = typst_diagnostics::typst_log_diagnostics(&errors);
             (log, diagnostics, errors)
+        })
+        .await
+        .map_err(|error| format!("failed to parse the compile log: {error}"));
+    }
+    if engine == DocumentEngineId::Markdown {
+        return tokio::task::spawn_blocking(move || {
+            project_relative_files(&project_dir, &log_dir, &mut errors);
+            (log, Vec::new(), errors)
         })
         .await
         .map_err(|error| format!("failed to parse the compile log: {error}"));
@@ -2851,20 +3007,34 @@ pub(crate) fn complete_pdf_file(path: &Path) -> bool {
         && ends_with_pdf_eof(&tail)
 }
 
-fn append_pythontex_error(errors: &mut Vec<CompileError>, stopped: bool, failure: Option<String>) {
-    let Some(message) = failure.filter(|_| !stopped) else {
+fn append_pythontex_error(
+    errors: &mut Vec<CompileError>,
+    stopped: bool,
+    failure: Option<PythontexFailure>,
+) {
+    let Some(failure) = failure.filter(|_| !stopped) else {
         return;
     };
-    errors.push(CompileError {
-        line: None,
-        file: None,
-        message,
-        kind: "error".into(),
-        explanation: Some(
-            "Install PythonTeX in the same TeX distribution that provides latexmk, or remove PythonTeX from this document. PythonTeX runs code from the project, so you also have to allow external commands for it.".into(),
-        ),
-        code: Some("tex.explain.pythontex_failed".into()),
-        ..Default::default()
+    errors.push(match failure {
+        PythontexFailure::MissingHelper(message) => CompileError {
+            line: None,
+            file: None,
+            message,
+            kind: "error".into(),
+            explanation: Some(
+                "Install PythonTeX in the same TeX distribution that provides latexmk, or remove PythonTeX from this document. PythonTeX runs code from the project, so you also have to allow external commands for it.".into(),
+            ),
+            code: Some("tex.explain.pythontex_failed".into()),
+            ..Default::default()
+        },
+        PythontexFailure::Failed { message, output } => CompileError {
+            line: None,
+            file: None,
+            message,
+            kind: "error".into(),
+            explanation: (!output.is_empty()).then_some(output),
+            ..Default::default()
+        },
     });
 }
 
@@ -3002,6 +3172,13 @@ fn append_unreported_failure(
         return;
     }
     if errors.iter().any(|error| error.kind == "error") {
+        return;
+    }
+    if let Some(report) = errors
+        .iter_mut()
+        .find(|error| error.code.as_deref() == Some(oleafly_core::tex_errors::SHOW_REPORT_CODE))
+    {
+        report.kind = "error".into();
         return;
     }
     errors.push(match last_line(&|line| !line.is_empty()) {
@@ -3443,17 +3620,17 @@ async fn acquire_build_lock(
 async fn hold_quarto_siblings(
     request: &CompileRequest<'_>,
     spec: &EngineCompileSpec,
-) -> Result<Option<quarto::SiblingHold>, String> {
+) -> Result<Option<quarto::RenderHold>, String> {
     if request.engine.id() != DocumentEngineId::Quarto {
         return Ok(None);
     }
     let spec = spec.clone();
-    tokio::task::spawn_blocking(move || quarto::hold_siblings(&spec))
+    tokio::task::spawn_blocking(move || quarto::hold_render(&spec, true).map(Some))
         .await
         .map_err(|error| format!("failed to set aside the files beside the document: {error}"))?
 }
 
-async fn release_quarto_siblings(hold: Option<quarto::SiblingHold>, succeeded: bool) {
+async fn release_quarto_siblings(hold: Option<quarto::RenderHold>, succeeded: bool) {
     let Some(mut hold) = hold else {
         return;
     };
@@ -3500,8 +3677,6 @@ pub async fn compile(request: CompileRequest<'_>) -> Result<CompileResult, Strin
     let last_html = LastGoodHtml::set_aside(&spec.artifacts);
     let retained_stale = prepare_compile_artifacts(&request, &spec).await?;
     let sibling_hold = hold_quarto_siblings(&request, &spec).await?;
-    let _knit_files = (request.engine.id() == DocumentEngineId::Quarto)
-        .then(|| quarto::knit_files(spec.input.path()));
     let compile_start = std::time::Instant::now();
     let bbl_before =
         crate::biber_toolchain::bbl_stamp(&spec.artifacts.output_dir, crate::paths::ENTRY_STEM);
@@ -4420,6 +4595,40 @@ pub fn existing_compiled_pdf_path(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_calepin_export_reports_the_warnings_typst_printed() {
+        let log = [
+            "[render] main.typ -> out.html",
+            "warning: page set rule was ignored during HTML export",
+            "   ┌─ .calepin-entry.main.wrapper.typ:64:1",
+            "   │",
+            "64 │ #set page(paper: \"a4\", margin: 2.2cm, numbering: \"1\")",
+            "   │  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+            "",
+            "warning: line was ignored during HTML export",
+            "    ┌─ .calepin-entry.main.wrapper.typ:139:1",
+            "    │",
+            "139 │ #line(length: 100%, stroke: 0.5pt + luma(160))",
+            "    │  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+            "",
+            "warning: line was ignored during HTML export",
+            "    ┌─ .calepin-entry.main.wrapper.typ:150:1",
+            "    │",
+            "150 │ #line(length: 100%)",
+            "    │  ^^^^^^^^^^^^^^^^^^",
+            "[done] out.html",
+        ]
+        .join("\n");
+        assert_eq!(
+            export_warnings(&calepin::CALEPIN_ENGINE, &log),
+            [
+                "page set rule was ignored during HTML export",
+                "line was ignored during HTML export"
+            ]
+        );
+        assert!(export_warnings(&calepin::CALEPIN_ENGINE, "[done] out.html\n").is_empty());
+    }
     use oleafly_core::engine_spec::{MERMAID_FIGURES_FILTER, MERMAID_FIGURES_FILTER_NAME};
 
     #[cfg(unix)]
@@ -4494,6 +4703,24 @@ mod tests {
         let mut errors = Vec::new();
         append_unreported_failure(DocumentEngineId::Latex, "  \n", false, false, &mut errors);
         assert_eq!(errors[0].code.as_deref(), Some("compile.no_output"));
+    }
+
+    #[test]
+    fn a_compile_that_stopped_at_a_show_report_makes_that_card_the_error() {
+        let log = "(_oleafly_entry.trl\n> \\box0=\n\n! OK.\nl.3 \\ifshowlog \\showbox0\n\n)\n[Oleafly] Engine output:\nerror: the XeTeX engine had an unrecoverable error\ncaused by: halted on potentially-recoverable error as specified\n";
+        let mut stopped = oleafly_core::tex_errors::parse_tectonic_log_errors(log);
+        append_unreported_failure(DocumentEngineId::Latex, log, false, false, &mut stopped);
+        let cards: Vec<_> = stopped
+            .iter()
+            .map(|card| (card.kind.as_str(), card.code.as_deref()))
+            .collect();
+        assert_eq!(
+            cards,
+            [("error", Some(oleafly_core::tex_errors::SHOW_REPORT_CODE))]
+        );
+        let mut carried_on = oleafly_core::tex_errors::parse_tectonic_log_errors(log);
+        append_unreported_failure(DocumentEngineId::Latex, log, true, false, &mut carried_on);
+        assert_eq!(carried_on[0].kind, "warning");
     }
 
     #[test]
@@ -6818,6 +7045,45 @@ mod tests {
     }
 
     #[test]
+    fn a_markdown_error_names_its_file_from_the_project() {
+        let project = tempfile::tempdir().unwrap();
+        std::fs::write(project.path().join("main.md"), "---\ntitle: a: b\n---\n").unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        std::fs::write(outside.path().join("other.md"), "x").unwrap();
+        let named = |file: String| CompileError {
+            file: Some(file),
+            line: Some(2),
+            column: Some(32),
+            ..Default::default()
+        };
+        let mut errors = vec![
+            named(
+                project
+                    .path()
+                    .join("main.md")
+                    .to_string_lossy()
+                    .into_owned(),
+            ),
+            named("main.md".to_owned()),
+            named(
+                outside
+                    .path()
+                    .join("other.md")
+                    .to_string_lossy()
+                    .into_owned(),
+            ),
+        ];
+        project_relative_files(project.path(), project.path(), &mut errors);
+        assert_eq!(errors[0].file.as_deref(), Some("main.md"));
+        assert_eq!((errors[0].line, errors[0].column), (Some(2), Some(32)));
+        assert_eq!(errors[1].file.as_deref(), Some("main.md"));
+        assert_eq!(
+            (errors[2].file.as_deref(), errors[2].line, errors[2].column),
+            (None, None, None)
+        );
+    }
+
+    #[test]
     fn markdown_runs_get_a_longer_limit_because_pandoc_hides_tectonic_downloads() {
         let bases = tempfile::tempdir().unwrap();
         let spec = markdown_spec_with(
@@ -8978,7 +9244,13 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let catalog: serde_json::Value =
             serde_json::from_str(include_str!("../../src/i18n/locales/en/errors.json")).unwrap();
         let mut errors = Vec::new();
-        append_pythontex_error(&mut errors, false, Some("PythonTeX helper failed.".into()));
+        append_pythontex_error(
+            &mut errors,
+            false,
+            Some(PythontexFailure::MissingHelper(
+                "PythonTeX helper missing.".into(),
+            )),
+        );
         assert_eq!(errors.len(), 1);
         assert_eq!(
             errors[0].code.as_deref(),
@@ -9004,7 +9276,7 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let (notes, failure) =
             append_failure(String::new(), step_failure("run PythonTeX helper", &error)).unwrap();
         let mut errors = Vec::new();
-        append_pythontex_error(&mut errors, false, failure);
+        append_pythontex_error(&mut errors, false, failure.map(PythontexFailure::failed));
         let mut biber_notes = String::new();
         append_biber_failure(&mut biber_notes, &error, &missing);
         for text in [
@@ -9017,10 +9289,110 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         }
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn pythontex_runs_through_python3_with_the_pygments_tex_live_ships() {
+        let Some(python3) = crate::program_locator::locate_native("python3") else {
+            return;
+        };
+        let root = tempfile::tempdir().unwrap();
+        let scripts = root.path().join("texmf-dist/scripts");
+        std::fs::create_dir_all(scripts.join("pythontex")).unwrap();
+        std::fs::create_dir_all(scripts.join("minted")).unwrap();
+        std::fs::create_dir_all(root.path().join("bin")).unwrap();
+        let script = scripts.join("pythontex/pythontex.py");
+        std::fs::write(&script, "#!/usr/bin/env python\n").unwrap();
+        let wheel = scripts.join("minted/pygments-2.19.1-py3-none-any.whl");
+        std::fs::write(&wheel, b"").unwrap();
+        let helper = root.path().join("bin/pythontex");
+        std::os::unix::fs::symlink(&script, &helper).unwrap();
+
+        let launch = pythontex_launch(
+            &helper,
+            vec![
+                "--error-exit-code".into(),
+                "true".into(),
+                "build/_oleafly_entry".into(),
+            ],
+        );
+
+        assert_eq!(launch.program, python3.path);
+        assert_eq!(
+            launch.args[0],
+            std::fs::canonicalize(&script).unwrap().to_string_lossy()
+        );
+        assert_eq!(
+            launch.args[launch.args.len() - 3..],
+            ["--error-exit-code", "true", "build/_oleafly_entry"]
+        );
+        assert_eq!(
+            launch.args.contains(&"python:python3".to_string()),
+            crate::program_locator::locate_native("python").is_none()
+        );
+        let python_path = launch
+            .environment
+            .variables
+            .iter()
+            .find(|(name, _)| name == "PYTHONPATH")
+            .map(|(_, value)| value.clone())
+            .unwrap();
+        assert!(
+            python_path.starts_with(&*std::fs::canonicalize(&wheel).unwrap().to_string_lossy()),
+            "{python_path}"
+        );
+    }
+
+    #[test]
+    fn a_pythontex_helper_that_is_not_a_python_script_runs_as_it_is() {
+        let root = tempfile::tempdir().unwrap();
+        let helper = root.path().join(crate::tex_distro::exe("pythontex"));
+        std::fs::write(&helper, b"").unwrap();
+        let launch = pythontex_launch(&helper, vec!["job".into()]);
+        assert_eq!(launch.program, helper);
+        assert_eq!(launch.args, ["job"]);
+        assert!(launch.environment.variables.is_empty());
+    }
+
+    #[test]
+    fn a_pythontex_helper_that_ran_and_failed_shows_its_own_output() {
+        let log = "This is PythonTeX 0.18\n\nTraceback (most recent call last):\n  File \"pythontex3.py\", line 61\nModuleNotFoundError: No module named 'pygments'\n";
+        let mut errors = Vec::new();
+        append_pythontex_error(
+            &mut errors,
+            false,
+            Some(PythontexFailure::Failed {
+                message: "PythonTeX helper failed with exit code 1.".into(),
+                output: pythontex_output_tail(log),
+            }),
+        );
+        assert_eq!(
+            errors[0].message,
+            "PythonTeX helper failed with exit code 1."
+        );
+        assert_eq!(errors[0].code, None);
+        let explanation = errors[0].explanation.as_deref().unwrap();
+        assert!(
+            explanation.ends_with("ModuleNotFoundError: No module named 'pygments'"),
+            "{explanation}"
+        );
+        assert!(!explanation.contains("Install PythonTeX"));
+        let long: String = (0..40).map(|line| format!("line {line}\n")).collect();
+        assert_eq!(
+            pythontex_output_tail(&long).lines().count(),
+            PYTHONTEX_OUTPUT_LINES
+        );
+    }
+
     #[test]
     fn a_stopped_compile_adds_no_pythontex_error() {
         let mut errors = Vec::new();
-        append_pythontex_error(&mut errors, true, Some("PythonTeX helper failed.".into()));
+        append_pythontex_error(
+            &mut errors,
+            true,
+            Some(PythontexFailure::MissingHelper(
+                "PythonTeX helper missing.".into(),
+            )),
+        );
         assert!(errors.is_empty());
     }
 

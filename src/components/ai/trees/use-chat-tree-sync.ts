@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { GIT_CHANGED_EVENT } from "@/components/git/use-branch-switcher";
+import { GIT_CHANGED_EVENT } from "@/lib/source-control-events";
 import { acpSessionPage } from "@/lib/acp";
 import { logError } from "@/lib/log";
 import { savedChatIds } from "@/store/chats";

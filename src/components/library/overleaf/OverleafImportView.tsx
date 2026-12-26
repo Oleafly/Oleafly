@@ -1,20 +1,17 @@
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { RotateCw, Search } from "lucide-react";
-import { Book, BOOK_COLOR_OPTIONS } from "@/components/library/Book";
+import { ImportItems, SelectAllToggle, importOutcome, runSummary, type ImportItem } from "@/components/library/ImportItems";
 import { LayoutToggle } from "@/components/library/LayoutToggle";
 import { OverleafBrandIcon } from "@/components/settings/IntegrationBrandIcons";
 import { ManageSignInsDialog } from "@/components/settings/browser-sign-in/ManageSignInsDialog";
 import { SignInOptions } from "@/components/settings/browser-sign-in/SignInOptions";
-import { LINK_BUTTON, OverleafServerField } from "@/components/library/overleaf/OverleafServerField";
+import { OverleafServerField } from "@/components/library/overleaf/OverleafServerField";
 import { OverleafSignOutQuestion } from "@/components/library/overleaf/OverleafSignOutQuestion";
 import { OverleafInvitations, OverleafLinkCard } from "@/components/library/overleaf/OverleafJoin";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckBadge } from "@/components/ui/check-badge";
 import { Input, SEARCH_INPUT } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { describeError } from "@/lib/app-error";
@@ -22,12 +19,7 @@ import { isOverleafError, looksLikeOverleafLink, type OverleafProject } from "@/
 import { importAndRefresh, openLiveAndRefresh } from "@/lib/overleaf-open";
 import { projectModifiedLabel } from "@/lib/project-format";
 import { cn, isLinux } from "@/lib/utils";
-import {
-  accountsOf,
-  useOverleafImportStore,
-  type OverleafPhase,
-  type OverleafRowProgress,
-} from "@/store/overleaf-import";
+import { accountsOf, useOverleafImportStore, type OverleafPhase } from "@/store/overleaf-import";
 import { useSettingsStore } from "@/store/settings";
 
 type Filter = "all" | "owned" | "shared";
@@ -36,10 +28,6 @@ type LibraryTranslate = ReturnType<typeof useTranslation<["library"]>>["t"];
 const FILTERS: readonly Filter[] = ["all", "owned", "shared"];
 const MAX_NAMED_CARDS = 60;
 const TEXT_LINK = "h-auto px-1 text-xs";
-
-function transitionName(id: string): string {
-  return `overleaf-card-${id.replaceAll(/[^A-Za-z0-9_-]/g, "-")}`;
-}
 
 function withViewTransition(update: () => void): void {
   const view = document as Document & {
@@ -56,12 +44,6 @@ function withViewTransition(update: () => void): void {
     delete root.dataset.overleafImportTransition;
   };
   view.startViewTransition(() => flushSync(update)).finished.then(clear, clear);
-}
-
-function bookColor(id: string): string {
-  let hash = 0;
-  for (const character of id) hash = (hash * 31 + (character.codePointAt(0) ?? 0)) >>> 0;
-  return BOOK_COLOR_OPTIONS[hash % BOOK_COLOR_OPTIONS.length].hex;
 }
 
 function editedLabel(project: OverleafProject): string | undefined {
@@ -82,6 +64,18 @@ function ownerLabel(t: LibraryTranslate, project: OverleafProject): string | nul
   if (project.owned) return t(($) => $.library.import.overleaf.ownedByYou);
   if (project.ownerName) return t(($) => $.library.import.overleaf.owner, { name: project.ownerName });
   return null;
+}
+
+function overleafItem(t: LibraryTranslate, project: OverleafProject): ImportItem {
+  const date = editedLabel(project);
+  return {
+    id: project.id,
+    name: project.name,
+    details: [ownerLabel(t, project), date].filter(Boolean).join(" · "),
+    date,
+    tag: project.archived ? t(($) => $.library.import.overleaf.archived) : undefined,
+    importedAs: project.importedAs,
+  };
 }
 
 function matches(project: OverleafProject, filter: Filter, needle: string): boolean {
@@ -305,26 +299,16 @@ function SelectionBar({
   const chooseAccount = useOverleafImportStore((state) => state.chooseAccount);
   const setSelected = useOverleafImportStore((state) => state.setSelected);
   const signOut = useOverleafImportStore((state) => state.signOut);
-  const chosen = new Set(selected);
-  const allChosen = visibleIds.length > 0 && visibleIds.every((id) => chosen.has(id));
-
-  const toggleAll = () => {
-    setSelected(allChosen ? selected.filter((id) => !visibleIds.includes(id)) : [...selected, ...visibleIds]);
-  };
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-      <button
-        type="button"
-        data-testid="overleaf-select-all"
-        disabled={visibleIds.length === 0 || importing}
-        onClick={toggleAll}
-        className={cn(LINK_BUTTON, "-ml-1")}
-      >
-        {allChosen
-          ? t(($) => $.library.import.overleaf.clearSelection)
-          : t(($) => $.library.import.overleaf.selectAll)}
-      </button>
+      <SelectAllToggle
+        ids={visibleIds}
+        selected={selected}
+        disabled={importing}
+        testId="overleaf-select-all"
+        onChange={setSelected}
+      />
       <span className="flex items-center gap-2">
         {accounts.length > 1 ? (
           <Select value={userId ?? undefined} onValueChange={(value) => void chooseAccount(value)} disabled={importing}>
@@ -396,6 +380,7 @@ function ProjectArea({
   const toggle = useOverleafImportStore((state) => state.toggle);
   const live = useSettingsStore((state) => state.overleafLive);
   const openLive = useCallback((id: string) => void openLiveAndRefresh(id, onOpenProject), [onOpenProject]);
+  const items = useMemo(() => visible.map((project) => overleafItem(t, project)), [visible, t]);
 
   if (projects.length === 0) {
     return <p className="py-10 text-center text-sm text-muted-foreground">{t(($) => $.library.import.overleaf.empty)}</p>;
@@ -405,34 +390,19 @@ function ProjectArea({
   }
   const chosen = new Set(selected);
   const nameable = selected.length <= MAX_NAMED_CARDS;
-  const itemProps = (project: OverleafProject) => ({
-    project,
+  const itemProps = (item: ImportItem) => ({
+    testIdPrefix: "overleaf",
     mode: "pick" as const,
-    checked: chosen.has(project.id),
-    named: nameable && chosen.has(project.id),
-    progress: progress[project.id],
+    checked: chosen.has(item.id),
+    named: nameable && chosen.has(item.id),
+    progress: progress[item.id],
     busy: importing,
-    onToggle: project.importedAs ? undefined : toggle,
+    onToggle: item.importedAs ? undefined : toggle,
     onOpen: onOpenProject,
     onRetry: retryImport,
     onOpenLive: live && !importing ? openLive : undefined,
   });
-  if (layout === "grid") {
-    return (
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-5 pb-2">
-        {visible.map((project) => (
-          <ProjectBook key={project.id} {...itemProps(project)} />
-        ))}
-      </div>
-    );
-  }
-  return (
-    <ul className="divide-y overflow-hidden rounded-lg border">
-      {visible.map((project) => (
-        <ProjectRow key={project.id} {...itemProps(project)} />
-      ))}
-    </ul>
-  );
+  return <ImportItems layout={layout} items={items} itemProps={itemProps} />;
 }
 
 function PickerFooter() {
@@ -440,12 +410,7 @@ function PickerFooter() {
   const selected = useOverleafImportStore((state) => state.selected);
   const progress = useOverleafImportStore((state) => state.progress);
   const importing = useOverleafImportStore((state) => state.importing);
-  const rows = Object.values(progress);
-  const doneCount = rows.filter((row) => row.phase === "done").length;
-  const failedCount = rows.filter((row) => row.phase === "failed").length;
-  const outcome: string[] = [];
-  if (doneCount > 0) outcome.push(t(($) => $.library.import.overleaf.doneSummary, { count: doneCount }));
-  if (failedCount > 0) outcome.push(t(($) => $.library.import.overleaf.failedSummary, { count: failedCount }));
+  const outcome = importOutcome(t, Object.values(progress));
   const summary =
     outcome.length > 0 ? outcome.join(" ") : t(($) => $.library.import.overleaf.selected, { count: selected.length });
 
@@ -517,202 +482,6 @@ function SignInPanel({ onCancel }: Readonly<{ onCancel?: () => void }>) {
   );
 }
 
-type ItemProps = Readonly<{
-  project: OverleafProject;
-  mode: "pick" | "run";
-  checked: boolean;
-  named: boolean;
-  progress: OverleafRowProgress | undefined;
-  busy: boolean;
-  onToggle?: (id: string) => void;
-  onOpen: (projectId: string) => void;
-  onRetry: (id: string) => void;
-  onOpenLive?: (id: string) => void;
-}>;
-
-function ProjectStatus({
-  project,
-  progress,
-  onOpen,
-  onRetry,
-  onOpenLive,
-}: Readonly<{
-  project: OverleafProject;
-  progress: OverleafRowProgress | undefined;
-  onOpen: (projectId: string) => void;
-  onRetry: (id: string) => void;
-  onOpenLive?: (id: string) => void;
-}>) {
-  const { t } = useTranslation(["library"]);
-  const testId = `overleaf-status-${project.id}`;
-  const named = (label: string) => `${label} ${project.name}`;
-  const tryAgain = t(($) => $.library.import.tryAgain);
-  const openLabel = t(($) => $.library.import.overleaf.open);
-  const openLiveLabel = t(($) => $.library.import.overleaf.openLive);
-  if (progress?.phase === "opening") {
-    return (
-      <span data-testid={testId} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Spinner size="sm" />
-        {t(($) => $.library.import.overleaf.opening)}
-      </span>
-    );
-  }
-  if (progress?.phase === "queued") {
-    return <span data-testid={testId} className="text-xs text-muted-foreground">{t(($) => $.library.import.overleaf.progress.queued)}</span>;
-  }
-  if (progress?.phase === "downloading") {
-    const percent = progress.total ? Math.min(100, Math.round((progress.received / progress.total) * 100)) : null;
-    return (
-      <span data-testid={testId} className="flex w-28 flex-col gap-1 text-xs text-muted-foreground">
-        {percent === null
-          ? t(($) => $.library.import.overleaf.progress.downloadingUnknown)
-          : t(($) => $.library.import.overleaf.progress.downloading, { percent })}
-        <Progress value={percent ?? 15} className="h-1" />
-      </span>
-    );
-  }
-  if (progress?.phase === "importing") {
-    return (
-      <span data-testid={testId} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Spinner size="sm" />
-        {t(($) => $.library.import.overleaf.progress.importing)}
-      </span>
-    );
-  }
-  if (progress?.phase === "failed") {
-    return (
-      <span data-testid={testId} className="flex items-center gap-1.5 text-xs">
-        <span className="max-w-56 truncate text-destructive" title={describeError(progress.error)}>
-          {describeError(progress.error)}
-        </span>
-        <button
-          type="button"
-          aria-label={named(tryAgain)}
-          onClick={() => (progress.opening ? onOpenLive?.(project.id) : onRetry(project.id))}
-          className={LINK_BUTTON}
-        >
-          {tryAgain}
-        </button>
-      </span>
-    );
-  }
-  const imported = importedId(project, progress);
-  if (!imported) {
-    if (!onOpenLive) return null;
-    return (
-      <button
-        type="button"
-        data-testid={`overleaf-open-live-${project.id}`}
-        aria-label={named(openLiveLabel)}
-        onClick={() => onOpenLive(project.id)}
-        className={cn(LINK_BUTTON, "text-xs")}
-      >
-        {openLiveLabel}
-      </button>
-    );
-  }
-  return (
-    <span data-testid={testId} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      <CheckBadge />
-      {t(($) => $.library.import.overleaf.imported)}
-      <button type="button" aria-label={named(openLabel)} onClick={() => onOpen(imported)} className={LINK_BUTTON}>
-        {openLabel}
-      </button>
-    </span>
-  );
-}
-
-function importedId(project: OverleafProject, progress: OverleafRowProgress | undefined): string | null {
-  return progress?.phase === "done" ? progress.projectId : project.importedAs;
-}
-
-const ProjectRow = memo(function ProjectRow({ project, mode, checked, named, progress, busy, onToggle, onOpen, onRetry, onOpenLive }: ItemProps) {
-  const { t } = useTranslation(["library"]);
-  const picking = mode === "pick";
-  const details = [ownerLabel(t, project), editedLabel(project)].filter(Boolean).join(" · ");
-  const text = (
-    <>
-      <span className="block truncate text-sm font-medium text-foreground">{project.name}</span>
-      <span className="block truncate text-xs text-muted-foreground">{details}</span>
-    </>
-  );
-  return (
-    <li
-      data-testid={`overleaf-project-${project.id}`}
-      style={named ? { viewTransitionName: transitionName(project.id) } : undefined}
-      className={cn(
-        "flex items-center gap-3 px-3 py-2 transition-colors [contain-intrinsic-size:auto_3rem] [content-visibility:auto]",
-        picking && checked && "bg-accent/60",
-        picking && !checked && onToggle && !busy && "hover:bg-accent/35",
-      )}
-    >
-      {picking ? (
-        <button
-          type="button"
-          disabled={busy || !onToggle}
-          aria-pressed={checked}
-          aria-label={t(($) => $.library.import.overleaf.selectProject, { name: project.name })}
-          onClick={() => onToggle?.(project.id)}
-          className="min-w-0 flex-1 rounded text-left focus-visible:bg-focus focus-visible:text-focus-foreground"
-        >
-          {text}
-        </button>
-      ) : (
-        <div className="min-w-0 flex-1">{text}</div>
-      )}
-      {project.archived ? <Badge variant="outline" size="sm">{t(($) => $.library.import.overleaf.archived)}</Badge> : null}
-      <ProjectStatus project={project} progress={progress} onOpen={onOpen} onRetry={onRetry} onOpenLive={onOpenLive} />
-      {picking && checked ? <CheckBadge /> : null}
-    </li>
-  );
-});
-
-const ProjectBook = memo(function ProjectBook({ project, mode, checked, named, progress, busy, onToggle, onOpen, onRetry, onOpenLive }: ItemProps) {
-  const { t } = useTranslation(["library"]);
-  const picking = mode === "pick";
-  const imported = importedId(project, progress);
-  let onClick: (() => void) | undefined;
-  if (picking) onClick = busy || !onToggle ? undefined : () => onToggle(project.id);
-  else if (imported) onClick = () => onOpen(imported);
-  return (
-    <div data-testid={`overleaf-project-${project.id}`} className="relative flex flex-col items-center gap-1.5 [contain-intrinsic-size:auto_14rem] [content-visibility:auto]">
-      <div className="relative rounded-md" style={named ? { viewTransitionName: transitionName(project.id) } : undefined}>
-        <Book
-          title={project.name}
-          color={bookColor(project.id)}
-          date={editedLabel(project)}
-          width={120}
-          onClick={onClick}
-          openLabel={bookLabel(t, project, picking && Boolean(onToggle), !picking && Boolean(imported))}
-          pressed={picking ? checked : undefined}
-          dimmed={picking && !checked && busy}
-          badge={picking && checked ? <CheckBadge className="size-[1.125rem] shadow-sm [&_svg]:size-2.5" /> : undefined}
-        />
-      </div>
-      <ProjectStatus project={project} progress={progress} onOpen={onOpen} onRetry={onRetry} onOpenLive={onOpenLive} />
-    </div>
-  );
-});
-
-function bookLabel(t: LibraryTranslate, project: OverleafProject, selectable: boolean, openable: boolean): string {
-  if (selectable) return t(($) => $.library.import.overleaf.selectProject, { name: project.name });
-  if (openable) return t(($) => $.library.projects.open, { name: project.name });
-  return project.name;
-}
-
-function runSummary(
-  t: LibraryTranslate,
-  importing: boolean,
-  rows: readonly (OverleafRowProgress | undefined)[],
-): string {
-  if (importing) return t(($) => $.library.import.overleaf.importingProjects);
-  const doneCount = rows.filter((row) => row?.phase === "done").length;
-  const failedCount = rows.filter((row) => row?.phase === "failed").length;
-  const parts = [t(($) => $.library.import.overleaf.doneSummary, { count: doneCount })];
-  if (failedCount > 0) parts.push(t(($) => $.library.import.overleaf.failedSummary, { count: failedCount }));
-  return parts.join(" ");
-}
-
 function ImportRun({
   onOpenProject,
   onDone,
@@ -726,15 +495,18 @@ function ImportRun({
   const finishRun = useOverleafImportStore((state) => state.finishRun);
   const items = useMemo(() => {
     const byId = new Map(projects.map((project) => [project.id, project]));
-    return (run ?? []).flatMap((id) => byId.get(id) ?? []);
-  }, [projects, run]);
+    return (run ?? []).flatMap((id) => {
+      const project = byId.get(id);
+      return project ? [overleafItem(t, project)] : [];
+    });
+  }, [projects, run, t]);
   const named = items.length <= MAX_NAMED_CARDS;
-  const itemProps = (project: OverleafProject) => ({
-    project,
+  const itemProps = (item: ImportItem) => ({
+    testIdPrefix: "overleaf",
     mode: "run" as const,
     checked: true,
     named,
-    progress: progress[project.id],
+    progress: progress[item.id],
     busy: importing,
     onOpen: onOpenProject,
     onRetry: retryImport,
@@ -744,22 +516,10 @@ function ImportRun({
     <div data-testid="overleaf-import-run" className="flex min-h-0 flex-1 flex-col gap-3">
       <p data-testid="overleaf-run-summary" className="flex items-center gap-2 text-sm font-medium text-foreground">
         {importing ? <Spinner size="sm" /> : null}
-        {runSummary(t, importing, items.map((project) => progress[project.id]))}
+        {runSummary(t, importing, items.map((item) => progress[item.id]))}
       </p>
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
-        {layout === "grid" ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-5 pb-2">
-            {items.map((project) => (
-              <ProjectBook key={project.id} {...itemProps(project)} />
-            ))}
-          </div>
-        ) : (
-          <ul className="divide-y overflow-hidden rounded-lg border">
-            {items.map((project) => (
-              <ProjectRow key={project.id} {...itemProps(project)} />
-            ))}
-          </ul>
-        )}
+        <ImportItems layout={layout} items={items} itemProps={itemProps} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
         <p className="min-w-0 text-xs text-muted-foreground">{t(($) => $.library.import.overleaf.notCarried)}</p>

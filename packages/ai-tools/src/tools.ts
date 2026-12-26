@@ -234,6 +234,14 @@ function compileFindings(result: CompileToolOutcome | null | undefined): Record<
   return findings;
 }
 
+function withoutLogExcerpts(errors: readonly unknown[]): unknown[] {
+  return errors.map((error) => {
+    if (typeof error !== "object" || error === null || !("log_excerpt" in error)) return error;
+    const { log_excerpt: _logExcerpt, ...rest } = error;
+    return rest;
+  });
+}
+
 function stalePdfNote(failure: LastCompileFailure | null | undefined): Record<string, unknown> {
   if (!failure) return {};
   const stale_reason = failure.reason ?? "The last compile failed.";
@@ -784,7 +792,7 @@ export function createOleaflyTools(
           const log = result?.log ?? "";
           return {
             success: result?.ok ?? false,
-            errors: result?.errors ?? [],
+            errors: withoutLogExcerpts(result?.errors ?? []),
             has_pdf: result?.has_pdf ?? false,
             log_tail: log.slice(-4000),
             ...compileFindings(result),
@@ -1494,7 +1502,7 @@ export function createFigureTools(
           }
           return {
             success: result.ok,
-            errors: result.errors,
+            errors: withoutLogExcerpts(result.errors),
             has_pdf: result.has_pdf,
             log_tail: (result.log ?? "").slice(-4000),
             ...(result.stopped ? { stopped: true } : {}),

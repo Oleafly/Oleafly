@@ -72,6 +72,14 @@ export interface CompileError {
     source_line?: string | null;
     code?: string | null;
     params?: Record<string, string>;
+    log_excerpt?: string | null;
+    trace?: CompileTrace[];
+}
+export interface CompileTrace {
+    label: string;
+    file: string;
+    line: number;
+    column?: number | null;
 }
 export type LogSeverity = "error" | "warning" | "info" | "typesetting";
 export type LogCategory =

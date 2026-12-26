@@ -23,6 +23,8 @@ const FATAL_PREFIXES: [&str; 6] = [
     "could not find",
     "yaml parse exception",
 ];
+const YAML_METADATA_ERROR: &str = "Error parsing YAML metadata at \"";
+const YAML_PARSE_EXCEPTION: &str = "YAML parse exception at line ";
 const PDF_ENGINE_COMMAND: &str = "Command line:";
 const PDF_ENGINE_OUTPUT: &str = " output";
 const NOISE_MARKERS: [&str; 11] = [
@@ -228,6 +230,55 @@ fn note_missing_character(line: &str, seen: &mut BTreeSet<u32>, missing: &mut Ve
     true
 }
 
+fn yaml_position(exception: &str) -> Option<(u32, u32)> {
+    let (line, rest) = exception
+        .strip_prefix(YAML_PARSE_EXCEPTION)?
+        .split_once(", column ")?;
+    let column = rest.strip_suffix(':')?;
+    Some((line.parse().ok()?, column.parse().ok()?))
+}
+
+fn yaml_metadata_error(lines: &[&str], at: usize) -> Option<(CompileError, usize)> {
+    let first = lines[at].trim();
+    let (file, rest) = first
+        .strip_prefix(YAML_METADATA_ERROR)?
+        .split_once("\" (line ")?;
+    let (block_line, _) = rest.split_once(", column ")?;
+    let block_line: u32 = block_line.parse().ok()?;
+    let mut next = at + 1;
+    let mut line = block_line;
+    let mut column = None;
+    if let Some((yaml_line, yaml_column)) =
+        lines.get(next).and_then(|text| yaml_position(text.trim()))
+    {
+        line = block_line + yaml_line;
+        column = Some(yaml_column + 1);
+        next += 1;
+    }
+    let mut reason = Vec::new();
+    while let Some(text) = lines.get(next).map(|text| text.trim()) {
+        if text.is_empty() || pandoc_line_kind(&text.to_ascii_lowercase(), None).is_some() {
+            break;
+        }
+        reason.push(text);
+        next += 1;
+    }
+    let message = if reason.is_empty() {
+        first.to_owned()
+    } else {
+        format!("Error parsing YAML metadata: {}", reason.join(" "))
+    };
+    let error = CompileError {
+        message,
+        kind: "error".to_owned(),
+        file: Some(file.to_owned()),
+        line: Some(line),
+        column,
+        ..Default::default()
+    };
+    Some((error, next))
+}
+
 pub fn parse_pandoc_diagnostics(log: &str) -> Vec<CompileError> {
     let attempt = log
         .rsplit_once(BUNDLE_FALLBACK_NOTE.trim_end())
@@ -239,9 +290,18 @@ pub fn parse_pandoc_diagnostics(log: &str) -> Vec<CompileError> {
     let mut warnings = 0;
     let mut in_transcript = false;
     let mut image_stopped = false;
-    for line in attempt.lines() {
-        let trimmed = line.trim();
+    let lines: Vec<&str> = attempt.lines().collect();
+    let mut index = 0;
+    while index < lines.len() {
+        let trimmed = lines[index].trim();
+        index += 1;
         if trimmed.is_empty() {
+            continue;
+        }
+        if let Some((error, next)) = yaml_metadata_error(&lines, index - 1) {
+            diagnostics.push(error);
+            parent = None;
+            index = next;
             continue;
         }
         if is_transcript_rule(trimmed) {
@@ -395,6 +455,29 @@ caused by: access to the path `/t/media-a28520/figures/test_error.bb` is forbidd
             assert_eq!(errors.len(), 1, "{line}");
             assert_eq!(errors[0].kind, "error", "{line}");
         }
+    }
+
+    #[test]
+    fn a_yaml_error_is_one_card_with_its_reason_and_its_place_in_the_file() {
+        let log = "Error parsing YAML metadata at \"/projects/wenn/main.md\" (line 1, column 1):\n\
+YAML parse exception at line 1, column 31:\n\
+mapping values are not allowed in this context\n";
+        let errors = parse_pandoc_diagnostics(log);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert_eq!(
+            errors[0].message,
+            "Error parsing YAML metadata: mapping values are not allowed in this context"
+        );
+        assert_eq!(errors[0].kind, "error");
+        assert_eq!(errors[0].file.as_deref(), Some("/projects/wenn/main.md"));
+        assert_eq!((errors[0].line, errors[0].column), (Some(2), Some(32)));
+
+        let later = parse_pandoc_diagnostics(
+            "Error parsing YAML metadata at \"notes.md\" (line 40, column 1):\nYAML parse exception at line 3, column 0:\nfound a tab character\nwarning: something else\n",
+        );
+        assert_eq!(later.len(), 2, "{later:?}");
+        assert_eq!((later[0].line, later[0].column), (Some(43), Some(1)));
+        assert_eq!(later[1].kind, "warning");
     }
 
     #[test]

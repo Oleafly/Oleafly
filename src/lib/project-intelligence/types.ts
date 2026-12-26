@@ -159,7 +159,7 @@ export interface ProjectUse {
   readonly name: string;
   readonly location: SourceLocation;
   readonly target?: string;
-  readonly syntax?: "typst-at" | "explicit" | "candidate" | "counter";
+  readonly syntax?: "typst-at" | "explicit" | "candidate" | "counter" | "latex-ref";
   readonly resolution: ResolutionStatus;
   readonly definitionIds: readonly string[];
 }
@@ -349,6 +349,7 @@ export interface LatexUnits {
   readonly groups: readonly (readonly number[])[];
   readonly fileGroups: Readonly<Record<string, number>>;
   readonly openUnits: readonly number[];
+  readonly bibliographies?: Readonly<Record<string, readonly string[]>>;
 }
 
 export interface ProjectIntelligenceStats {

@@ -244,6 +244,8 @@
     "targetRecommended": "{{label}} (recomandat)",
     "arxivTitle": "Importă o lucrare de pe arXiv",
     "arxivDescription": "Oleafly descarcă sursa LaTeX a lucrării și o despachetează ca proiect.",
+    "archiveTitle": "Proiectele din această arhivă",
+    "archiveDescription": "Această arhivă conține mai multe proiecte. Fiecare proiect lăsat bifat este importat ca proiect separat.",
     "arxivInputLabel": "Identificator arXiv sau link către lucrare",
     "arxivPlaceholder": "Identificator arXiv sau https://arxiv.org/abs/…",
     "arxivHint": "Fișierele sursă trebuie să fie disponibile pe arXiv. Dacă lucrarea există doar ca PDF, folosește instrumentul de import PDF.",

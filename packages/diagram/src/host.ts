@@ -1,5 +1,9 @@
 import type { DiagramFixPrompt, DiagramLanguageId } from "./languages/types";
 
+export interface DiagramDraft {
+  readonly code: string;
+}
+
 export interface DiagramRenderDiagnostic {
   severity: "error" | "warning";
   message: string;
@@ -72,4 +76,8 @@ export interface DiagramHost {
   // Without it the composer uses window.confirm, which a Tauri webview
   // answers with a Promise, never true.
   confirm?(message: string): Promise<boolean>;
+  draft?(language: DiagramLanguageId): DiagramDraft | null;
+  keepDraft?(language: DiagramLanguageId, draft: DiagramDraft | null): void;
+  ownSelectAll?(host: Element, selectAll: () => void): () => void;
+  loadLatexPackages?(packages: readonly string[], tikzLibraries: readonly string[]): Promise<void>;
 }

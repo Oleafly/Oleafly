@@ -105,6 +105,14 @@ describe("BibEntryPanel", () => {
     expect(editor.state.doc.toString()).toBe(BIB.slice(BIB.indexOf("@article")));
   });
 
+  it("removes the last entry with the blank line above it so the file ends with one line break", () => {
+    seed([]);
+    const editor = editorAt(BIB.indexOf("1948"));
+    render(<BibEntryPanel path={PATH} onReveal={vi.fn()} />);
+    fireEvent.click(within(screen.getByTestId("bib-entry-card")).getByRole("button", { name: enCommon.actions.remove }));
+    expect(editor.state.doc.toString()).toBe(BIB.slice(0, BIB.indexOf("\n\n@article") + 1));
+  });
+
   it("lists where a cited entry is used and opens a place when it is picked", () => {
     seed([1, 2, 3, 4, 5].map(use));
     editorAt(BIB.indexOf("1948"));

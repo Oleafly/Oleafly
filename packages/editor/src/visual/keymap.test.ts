@@ -42,7 +42,7 @@ describe("Enter in Visual mode", () => {
     const cursor = positionOf(LIST_DOCUMENT, "Meaning") + "Meaning".length;
     const editor = mount(LIST_DOCUMENT, cursor);
     expect(insertListItemOrLeaveHeading(editor)).toBe(true);
-    expect(editor.state.doc.toString()).toContain("Meaning\n  \\item[] \n");
+    expect(editor.state.doc.toString()).toContain("Meaning\n  \\item[]\n");
     expect(editor.state.sliceDoc(editor.state.selection.main.head - 1, editor.state.selection.main.head + 1)).toBe("[]");
   });
 

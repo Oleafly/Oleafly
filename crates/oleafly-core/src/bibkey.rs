@@ -1,5 +1,23 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+fn corporate_name(author: &str) -> Option<&str> {
+    let inner = author.strip_prefix('{')?;
+    let mut depth = 1usize;
+    for (at, character) in inner.char_indices() {
+        match character {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return (at + 1 == inner.len()).then_some(&inner[..at]);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
 pub fn cite_key(author: &str, year: &str, title: &str) -> String {
     const STOP: &[&str] = &[
         "the", "a", "an", "of", "on", "in", "for", "and", "to", "with", "using", "via", "from",
@@ -11,16 +29,20 @@ pub fn cite_key(author: &str, year: &str, title: &str) -> String {
             .collect::<String>()
             .to_ascii_lowercase()
     };
-    let first_author = author
-        .split(" and ")
-        .next()
-        .unwrap_or_default()
+    let first = author.split(" and ").next().unwrap_or_default().trim();
+    let first_author = first
         .split(',')
         .next()
         .unwrap_or_default()
         .trim()
         .to_string();
-    let family = if first_author.is_empty() {
+    let family = if let Some(corporate) = corporate_name(first) {
+        corporate
+            .split_whitespace()
+            .next()
+            .unwrap_or_default()
+            .to_string()
+    } else if first_author.is_empty() {
         String::new()
     } else if first_author.contains(' ') {
         first_author
@@ -437,6 +459,15 @@ mod tests {
         assert_eq!(cite_key("", "2020", "A Study"), "2020study");
         assert_eq!(cite_key("Jane Doe", "2021", "The of and"), "doe2021");
         assert_eq!(cite_key("", "", ""), "ref");
+        assert_eq!(
+            cite_key("{Fenwick Soil Laboratory}", "2023", "Notes on rain"),
+            "fenwick2023notes"
+        );
+        assert_eq!(
+            cite_key("{Fenwick, Soil and Water} and Doe, J.", "2023", "Notes"),
+            "fenwick2023notes"
+        );
+        assert_eq!(cite_key("{\\'E}mile Zola", "1880", "Nana"), "zola1880nana");
         assert_eq!(year_of("2019-04-01"), "2019");
         assert_eq!(year_of("spring 18"), "");
     }
