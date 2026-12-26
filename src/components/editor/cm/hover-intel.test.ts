@@ -45,6 +45,7 @@ vi.mock("./hover-math", async (importOriginal) => ({
   ...enclosing,
 }));
 
+import { MathMacros, mathMacroEvents, NO_MATH_PRELUDE } from "@oleafly/editor/math-macros";
 import { loadMathRender } from "@oleafly/editor/math-render-loader";
 import { clearProjectHoverIntel, hoverIntel, kindNoun, projectHoverCard } from "./hover-intel";
 
@@ -92,7 +93,8 @@ function use(overrides: Partial<ProjectUse> = {}): ProjectUse {
   } as ProjectUse;
 }
 
-const view = { state: { doc: { toString: () => "\\ref{fig:one}" } } } as unknown as EditorView;
+let macros: MathMacros | undefined;
+const view = { state: { doc: { toString: () => "\\ref{fig:one}" }, field: () => macros } } as unknown as EditorView;
 
 function card(symbol: ProjectDefinition | ProjectUse | null, snapshot = SNAPSHOT) {
   intelligence.currentSourceProjectIntelligence.mockReturnValue(
@@ -203,11 +205,28 @@ describe("projectHoverCard", () => {
       hover.definition.replace("{{kind}}", kinds.label).replace("{{name}}", "fig:one"),
     );
     expect(node.querySelector(".cm-code-hover-math")?.innerHTML).toBe("<span>x</span>");
-    expect(math.renderMathSource).toHaveBeenCalledWith("\\begin{equation}x = 1\\end{equation}", true);
+    expect(math.renderMathSource).toHaveBeenCalledWith("\\begin{equation}x = 1\\end{equation}", true, NO_MATH_PRELUDE);
     expect(node.querySelector(".cm-code-hover-detail")?.textContent).toContain("Figure one");
     expect(node.querySelector(".cm-code-hover-detail")?.textContent).toContain("intro.tex:4");
     expect(node.querySelector(".cm-code-hover-aux")?.textContent).toBe(
       hover.auxNumber.replace("{{number}}", "1.2").replace("{{page}}", "7"),
+    );
+  });
+
+  it("renders the math with the macros the document defines", () => {
+    macros = new MathMacros(
+      mathMacroEvents(String.raw`\newcommand{\x}{y}`).flatMap((event) => (event.kind === "macro" ? [event.macro] : [])),
+    );
+    selectors.definitionsForUse.mockReturnValue([definition()]);
+    enclosing.enclosingMathEnvironment.mockReturnValueOnce({ body: String.raw`\x = 1`, environment: "equation" });
+
+    dom(use());
+    macros = undefined;
+
+    expect(math.renderMathSource).toHaveBeenCalledWith(
+      expect.stringContaining(String.raw`\x = 1`),
+      true,
+      expect.objectContaining({ macros: [expect.objectContaining({ name: "x" })] }),
     );
   });
 
@@ -223,6 +242,7 @@ describe("projectHoverCard", () => {
     expect(math.renderMathSource).toHaveBeenCalledWith(
       "\\begin{align}a &= b \\label{fig:one} \\\\ c &= d\\end{align}",
       true,
+      NO_MATH_PRELUDE,
     );
   });
 

@@ -212,9 +212,67 @@
     "latexPackages": "LaTeX-pakker",
     "preview": "Forhåndsvisning"
   },
+  "selectionPreview": {
+    "action": "Forhåndsvis denne koden",
+    "command": "Forhåndsvis den merkede koden",
+    "title": "Forhåndsvisning",
+    "compiling": "Kompilerer med innledningen i prosjektet",
+    "again": "Forhåndsvis på nytt",
+    "close": "Lukk forhåndsvisningen",
+    "firstPage": "Dette er den første siden.",
+    "line": "Linje {{line}}: {{message}}",
+    "failed": "Denne koden lot seg ikke kompilere alene."
+  },
+  "synonyms": {
+    "title": "Synonymer",
+    "looking": "Slår opp synonymer",
+    "failed": "Oleafly kunne ikke slå opp synonymer",
+    "none": "Ingen synonymer for «{{word}}»",
+    "noThesaurus": "Ingen synonymordbok for {{language}}",
+    "addFile": "Legg til en synonymordbok fra en fil",
+    "fileKind": "LibreOffice-ordliste eller synonymordbok",
+    "added": "La til en synonymordbok for {{languages}}.",
+    "addFailed": "Oleafly kunne ikke legge til denne synonymordboken."
+  },
+  "tableTools": {
+    "title": "Tabell",
+    "command": "Tabell: {{action}}",
+    "nothingToPaste": "Det er ingen tekst å lime inn på utklippstavlen.",
+    "actions": {
+      "rowAbove": "Legg til rad over",
+      "rowBelow": "Legg til rad under",
+      "moveRowUp": "Flytt raden opp",
+      "moveRowDown": "Flytt raden ned",
+      "deleteRow": "Slett raden",
+      "columnLeft": "Legg til kolonne til venstre",
+      "columnRight": "Legg til kolonne til høyre",
+      "moveColumnLeft": "Flytt kolonnen til venstre",
+      "moveColumnRight": "Flytt kolonnen til høyre",
+      "deleteColumn": "Slett kolonnen",
+      "cutColumn": "Klipp ut kolonnen",
+      "copyColumn": "Kopier kolonnen",
+      "pasteColumn": "Lim inn kolonne",
+      "alignLeft": "Venstrejuster kolonnen",
+      "alignCenter": "Midtstill kolonnen",
+      "alignRight": "Høyrejuster kolonnen",
+      "alignCells": "Still cellene på linje",
+      "bordersBooktabs": "Stil: booktabs",
+      "bordersAll": "Stil: alle kantlinjer",
+      "bordersNone": "Stil: ingen kantlinjer",
+      "clearCells": "Tøm cellene"
+    },
+    "problems": {
+      "none": "Sett markøren i en tabell først.",
+      "unreadable": "Oleafly kan ikke lese denne tabellen. Sjekk at hver rad har like mange celler som det er kolonner.",
+      "merged": "Denne kolonnen har sammenslåtte celler. Del dem først.",
+      "edge": "Det går ikke an å flytte lenger. Tabellen slutter her."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Handlinger for dokumentmotoren er utilgjengelige",
     "askAi": "Spør AI…",
+    "addEquationNumber": "Nummerer denne ligningen",
+    "removeEquationNumber": "Fjern ligningsnummeret",
     "noIndexedSymbol": "Ingen indeksert symbol på dette stedet.",
     "noRenamableSymbol": "Ingen symboler her kan få nytt navn.",
     "formatDocument": "Formater dokumentet",
@@ -951,6 +1009,8 @@
         "zeta": "zeta",
         "bmatrix": "Matrise i hakeparenteser",
         "pmatrix": "Matrise i parenteser",
+        "identityMatrix": "Identitetsmatrise i valgt størrelse, for eksempel iden3",
+        "sizedMatrix": "Matrise i valgt størrelse, for eksempel mat34",
         "cases": "Tilfeller",
         "text": "Tekst",
         "sqrt": "Kvadratrot",
@@ -1464,7 +1524,8 @@
   "languageService": {
     "openOnTypstUniverse": "Åpne på Typst Universe",
     "formatUnavailable": "Typst-formatereren er ikke klar ennå. Prøv igjen om et øyeblikk.",
-    "formatFailed": "Kunne ikke formatere denne filen."
+    "formatFailed": "Kunne ikke formatere denne filen.",
+    "formatNotHere": "Oleafly formaterer LaTeX-, BibTeX- og Typst-filer. Denne filtypen kan ikke formateres."
   },
   "changedOnDisk": {
     "message": "{{file}} ble endret på disken mens du hadde endringer som ikke var lagret.",

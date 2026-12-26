@@ -133,6 +133,8 @@
     "hotkeys": "Se inițializează Scurtăturile de tastatură…",
     "renameSymbol": "Se inițializează Redenumește simbolul…",
     "renameFile": "Se inițializează Redenumește fișierul…",
+    "buildRecipes": "Se inițializează Rețetele de compilare…",
+    "replaceInProject": "Se inițializează Caută și înlocuiește…",
     "addCitation": "Se inițializează Adaugă citare…",
     "zotero": "Se inițializează Zotero…",
     "tableImport": "Se inițializează importul de tabel…",

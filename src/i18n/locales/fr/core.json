@@ -430,7 +430,6 @@
     "updatedToday": "Mis à jour aujourd'hui",
     "updatedYesterday": "Mis à jour hier",
     "autosaveFailed": "Impossible d'enregistrer vos modifications. Elles sont toujours dans l'éditeur.",
-    "openFileEncoding": "Impossible d’ouvrir « {{path}} », car ce n’est pas un fichier texte UTF-8. S’il s’agit de texte, enregistrez-le en UTF-8, puis rouvrez-le.",
     "openFileFailed": "Impossible d’ouvrir « {{path}} ». Consultez le journal de l’application pour plus de détails.",
     "changedOnDiskElsewhere": "{{path}} a été modifié sur le disque, Oleafly ne l'a donc pas enregistré. Ouvrez-le pour choisir la version à garder."
   },
@@ -507,6 +506,8 @@
     "couldNotStart": "La relecture hors ligne n'a pas pu démarrer.",
     "disposed": "La relecture hors ligne a été arrêtée.",
     "invalidResponse": "La relecture hors ligne a renvoyé une réponse invalide.",
+    "languageToolFailed": "LanguageTool n'a pas terminé la vérification grammaticale.",
+    "languageToolUnsupported": "LanguageTool ne peut pas vérifier cette langue.",
     "outOfRangeDiagnostic": "La relecture hors ligne a renvoyé un diagnostic hors plage.",
     "postFailed": "Le document n'a pas pu être envoyé à la relecture hors ligne.",
     "restarted": "La relecture hors ligne a redémarré.",

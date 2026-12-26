@@ -132,6 +132,21 @@
       "keywords": "zavřít ukončit prostředí begin latex",
       "label": "Uzavřít prostředí LaTeX"
     },
+    "removeBookmarks": {
+      "label": "Odebrat všechny záložky"
+    },
+    "scrollSync": {
+      "enable": "Posouvat editor a PDF společně",
+      "disable": "Přestat posouvat editor a PDF společně"
+    },
+    "openPdfElsewhere": {
+      "keywords": "externí prohlížeč pdf otevřít",
+      "label": "Otevřít PDF v jiném prohlížeči"
+    },
+    "buildRecipes": {
+      "keywords": "recept sestavení latexmkrc argumenty koncept kroky",
+      "label": "Upravit recepty sestavení"
+    },
     "formatDocument": {
       "keywords": "formátovat uklidit odsazení typstyle typst",
       "label": "Formátovat dokument"
@@ -575,6 +590,38 @@
       "reproducible": "Reprodukovatelné sestavení",
       "saveFailed": "Nastavení sestavení se nepodařilo uložit."
     },
+    "recipes": {
+      "title": "Recept sestavení (tento projekt)",
+      "help": "Recept mění způsob, jakým se tento projekt sestavuje. Může před dokumentem spustit kód TeXu, použít latexmkrc projektu nebo spustit vaše vlastní kroky.",
+      "standard": "Standardní sestavení",
+      "create": "Vytvořit recept sestavení",
+      "edit": "Upravit recepty sestavení",
+      "saveFailed": "Recepty sestavení se nepodařilo uložit.",
+      "dialogTitle": "Recepty sestavení",
+      "dialogDescription": "Každý recept je další způsob, jak tento projekt sestavit. Vyberete ho v nabídce kompilace.",
+      "add": "Přidat recept",
+      "remove": "Odebrat recept",
+      "defaultName": "Recept {{number}}",
+      "empty": "Zatím žádné recepty. Přidejte recept, pokud chcete sestavit pracovní verzi, použít latexmkrc projektu nebo spustit vlastní kroky.",
+      "name": "Název",
+      "how": "Způsob sestavení",
+      "compiler": "Vybraný překladač",
+      "ownSteps": "Vlastní kroky",
+      "runFirst": "Kód TeXu, který se spustí jako první",
+      "runFirstHelp": "Spustí se před dokumentem, takže z jednoho souboru může vzniknout pracovní i finální verze.",
+      "latexmkrc": "Použít latexmkrc projektu",
+      "latexmkrcHelp": "Načte z projektu soubor latexmkrc nebo .latexmkrc po vlastních nastaveních Oleafly.",
+      "arguments": "Další argumenty pro latexmk",
+      "steps": "Kroky",
+      "stepsHelp": "Na každém řádku jeden příkaz, spouštějí se popořadě. %DOC_EXT% je hlavní dokument, %DOCFILE% je jeho název bez .tex a %OUTDIR% je složka sestavení. Pokud má recept po chybě pokračovat, začněte řádek znakem -.",
+      "pdf": "PDF",
+      "pdfHelp": "Nechte prázdné, pokud se PDF ukládá do %OUTDIR% nebo vedle hlavního dokumentu.",
+      "needsSystemTex": "Soubor latexmkrc, další argumenty a vlastní kroky potřebují překladač ze systémového TeXu. Vyberte ho v nabídce kompilace.",
+      "allow": "Povolit externí příkazy",
+      "allowHelp": "Tento recept spouští programy v tomto počítači. Ostatní, kdo projekt otevřou, se rozhodnou sami.",
+      "save": "Uložit",
+      "saveAndUse": "Uložit a sestavit"
+    },
     "typstVariant": {
       "title": "Varianta (tento projekt)",
       "help": "Varianta předává do sys.inputs vlastní hodnoty, například pro koncept nebo finální verzi do tisku. Vybraná varianta zůstává v tomto počítači. Varianty přidáte nebo upravíte v Nastavení dokumentu.",
@@ -740,8 +787,59 @@
     "titleImportScan": "Tento projekt potřebuje víc než vestavěný engine",
     "titleTexMissing": "Tento překladač potřebuje funkční distribuci TeXu"
   },
+  "replaceInProject": {
+    "title": "Najít a nahradit v projektu",
+    "close": "Zavřít hledání a nahrazování",
+    "find": "Najít",
+    "replace": "Nahradit čím",
+    "matchCase": "Rozlišovat velikost písmen",
+    "wholeWord": "Celé slovo",
+    "regex": "Regulární výraz",
+    "files": "Jen v těchto souborech",
+    "filesPlaceholder": "Jen v těchto souborech, např. *.tex nebo chapters/",
+    "start": "Napište, co chcete najít. Dokud nespustíte nahrazení, nic se nezmění.",
+    "none": "Žádné výskyty.",
+    "more_one": "Ještě {{count}} výskyt",
+    "more_few": "Ještě {{count}} výskyty",
+    "more_many": "Ještě {{count}} výskytu",
+    "more_other": "Ještě {{count}} výskytů",
+    "limited": "Zobrazí a nahradí se jen prvních {{count}} výskytů.",
+    "submit": "Nahradit vše",
+    "fileCount_one": "v {{count}} souboru",
+    "fileCount_few": "ve {{count}} souborech",
+    "fileCount_many": "v {{count}} souboru",
+    "fileCount_other": "v {{count}} souborech",
+    "submitCount_one": "Nahradit {{count}} výskyt {{files}}",
+    "submitCount_few": "Nahradit {{count}} výskyty {{files}}",
+    "submitCount_many": "Nahradit {{count}} výskytu {{files}}",
+    "submitCount_other": "Nahradit {{count}} výskytů {{files}}",
+    "done_one": "Nahrazen {{count}} výskyt {{files}}.",
+    "done_few": "Nahrazeny {{count}} výskyty {{files}}.",
+    "done_many": "Nahrazeno {{count}} výskytu {{files}}.",
+    "done_other": "Nahrazeno {{count}} výskytů {{files}}.",
+    "undo": "Vrátit zpět",
+    "failed": "Tyto soubory se nepodařilo změnit: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Jiný prohlížeč PDF",
+    "description": "Otevírá zkompilované PDF v jiném programu na řádku, který právě upravujete. PDF se tam po každé kompilaci aktualizuje.",
+    "none": "Žádný",
+    "system": "Výchozí aplikace pro PDF",
+    "systemHelp": "Výchozí aplikace otevře PDF bez přechodu na daný řádek.",
+    "custom": "Vlastní příkaz",
+    "command": "Příkaz",
+    "commandHelp": "%PDF% je soubor PDF, %TEX% je otevřený soubor a %LINE% a %COLUMN% označují místo v něm.",
+    "notInstalled": "Oleafly v tomto počítači nemůže najít {{viewer}}.",
+    "goToPdf": "Používat ho pro Přejít do PDF",
+    "goToPdfHelp": "Přejít do PDF otevře místo náhledu tento prohlížeč.",
+    "back": "Návrat z prohlížeče do Oleafly",
+    "backHelp": "Vložte tento příkaz do nastavení prohlížeče pro zpětné vyhledávání (inverse search) nebo vlastní editor.",
+    "another": "jiný prohlížeč",
+    "failed": "PDF se v jiném prohlížeči nepodařilo otevřít."
+  },
   "shellCommands": {
     "allow": "Povolit externí příkazy",
+    "recipeBanner": "Recept sestavení tohoto projektu spouští programy v tomto počítači. Povolte je jen tehdy, pokud důvěřujete každému souboru v projektu.",
     "banner": "Tento dokument při kompilaci spouští externí příkazy a tento projekt je blokuje. Povolte je jen tehdy, pokud důvěřujete každému souboru v projektu."
   },
   "codeExecution": {
@@ -1212,7 +1310,26 @@
       "harper": {
         "description": "Kontroluje anglickou gramatiku a styl v LaTeXu, Typstu a Markdownu ve zdrojovém i vizuálním režimu, s opravami na jedno kliknutí.",
         "label": "Gramatika a styl (Harper)",
-        "englishOnly": "Kontrola gramatiky funguje jen pro angličtinu. Je pozastavena, dokud je slovník pravopisu {{name}}."
+        "englishOnly": "Kontrola gramatiky funguje jen pro angličtinu. Je pozastavena, dokud je slovník pravopisu {{name}}. Pokud chcete tento jazyk kontrolovat, zapněte LanguageTool."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "Kontroluje gramatiku ve více než 30 jazycích pomocí serveru LanguageTool. Angličtinu dál kontroluje Harper, pokud nezvolíte jinak.",
+        "where": "Server",
+        "local": "V tomto počítači",
+        "public": "languagetool.org",
+        "custom": "Jiná adresa",
+        "localHelp": "Váš text zůstává v tomto počítači. Nejprve spusťte server LanguageTool. Odpovídá na adrese {{address}}.",
+        "publicHelp": "Text otevřeného souboru se odesílá na languagetool.org. Bezplatná služba omezuje, kolik textu zkontroluje za minutu, takže dlouhý dokument chvíli trvá.",
+        "customHelp": "Text otevřeného souboru se odesílá na tuto adresu.",
+        "address": "Adresa serveru",
+        "save": "Uložit",
+        "test": "Otestovat připojení",
+        "testing": "Testuje se",
+        "works": "Připojeno. Tento jazyk je podporován: {{language}}.",
+        "worksWithout": "Připojeno, ale tento jazyk není podporován: {{language}}.",
+        "english": "Používat i pro angličtinu",
+        "englishDescription": "Angličtinu kontroluje LanguageTool místo Harperu."
       },
       "offline": {
         "description": "Kompilovat s --only-cached a nikdy nestahovat balíčky přes síť.",
@@ -1811,6 +1928,42 @@
     "error": "Chyba",
     "warning": "Varování"
   },
+  "legacyFiles": {
+    "title": "{{path}} používá starší kódování textu",
+    "description": "Oleafly pracuje s UTF-8. Zkontrolujte, že písmena vypadají správně, a pak soubory převeďte. Původní soubory zůstanou zachované.",
+    "reading": "Čtou se soubory projektu",
+    "encoding": "Kódování",
+    "more_one": "a další ({{count}})",
+    "more_few": "a další ({{count}})",
+    "more_many": "a další ({{count}})",
+    "more_other": "a další ({{count}})",
+    "doesNotFit": "Toto kódování k souboru nesedí. Vyberte jiné.",
+    "notText": "Toto nevypadá jako textový soubor.",
+    "convert": "Převést a otevřít",
+    "converted_one": "{{count}} soubor byl převeden do UTF-8",
+    "converted_few": "{{count}} soubory byly převedeny do UTF-8",
+    "converted_many": "{{count}} souboru bylo převedeno do UTF-8",
+    "converted_other": "{{count}} souborů bylo převedeno do UTF-8",
+    "names": {
+      "western": "Západní (Latin 1, Windows)",
+      "westernEuro": "Západní s € (Latin 9)",
+      "mac": "Západní (starý Mac)",
+      "centralWindows": "Středoevropské (Windows)",
+      "central": "Středoevropské (Latin 2)",
+      "cyrillic": "Cyrilice (Windows)",
+      "cyrillicKoi": "Cyrilice (KOI8-R)",
+      "greek": "Řecké",
+      "turkish": "Turecké",
+      "hebrew": "Hebrejské",
+      "arabic": "Arabské",
+      "japanese": "Japonské (Shift JIS)",
+      "japaneseEuc": "Japonské (EUC)",
+      "chineseSimplified": "Čínské zjednodušené (GB)",
+      "chineseTraditional": "Čínské tradiční (Big5)",
+      "korean": "Korejské",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Přejmenovat soubor",
     "titleFolder": "Přejmenovat složku",
@@ -1925,6 +2078,7 @@
   },
   "snippets": {
     "mySnippets": "Moje úryvky",
+    "thisProject": "Tento projekt",
     "saveAsSnippet": "Uložit jako úryvek…",
     "autoNote": "Spouštěč {{trigger}} byl rozbalen. Zpět nebo Backspace ho vrátí.",
     "fastMathTip": "Se zapnutým Fast math napíše // v matematice zlomek.",

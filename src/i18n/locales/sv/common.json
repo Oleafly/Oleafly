@@ -132,6 +132,8 @@
     "hotkeys": "Initierar Kortkommandon…",
     "renameSymbol": "Initierar Byt namn på symbol…",
     "renameFile": "Initierar Byt namn på fil…",
+    "buildRecipes": "Initierar Byggrecept…",
+    "replaceInProject": "Initierar Sök och ersätt…",
     "addCitation": "Initierar Lägg till citering…",
     "zotero": "Initierar Zotero…",
     "tableImport": "Initierar tabellimporten…",

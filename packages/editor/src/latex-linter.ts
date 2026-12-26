@@ -1,4 +1,5 @@
 import { linter, type Diagnostic } from "@codemirror/lint";
+import { maskCodeChunks } from "@oleafly/latex";
 import {
   latexBalancedGroupEnd,
   latexInlineVerbatimSpan,
@@ -1012,7 +1013,8 @@ function reportUnclosedTokens(scan: LatexLintScan): void {
   }
 }
 
-export function lintLatexText(text: string): Diagnostic[] {
+export function lintLatexText(source: string): Diagnostic[] {
+  const text = maskCodeChunks(source);
   const scan: LatexLintScan = {
     text,
     diagnostics: [],

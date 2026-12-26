@@ -83,6 +83,7 @@
     "invert": "Kleuren van het PDF-voorbeeld omkeren",
     "readerView": "Leesweergave",
     "rotate": "Rechtsom draaien",
+    "scrollSync": "Editor en PDF samen scrollen",
     "openWindow": "De PDF in een nieuw venster openen",
     "keepAbove": "Boven het hoofdvenster houden",
     "hideToolbar": "Werkbalk verbergen",

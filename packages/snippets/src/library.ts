@@ -2,7 +2,7 @@ import { bodiesWrap } from "./file";
 import { compileTrigger, type EndClass, regexEndClass } from "./trigger";
 import { LAYERS, type LayerId, type ParsedSnippetFile, type SnippetLanguage, type SnippetProblem, type SnippetRecord } from "./types";
 
-type Patchable = "trigger" | "expand" | "place" | "inWord" | "lineStart" | "priority" | "languages" | "name" | "bodies";
+type Patchable = "inEnvironments" | "notInEnvironments" | "trigger" | "expand" | "place" | "inWord" | "lineStart" | "priority" | "languages" | "name" | "bodies";
 
 export interface SnippetOverride {
   id: string;

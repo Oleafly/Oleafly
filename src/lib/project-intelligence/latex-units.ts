@@ -25,7 +25,7 @@ import type {
  * answers.
  */
 
-const LATEX_SOURCE = /\.(?:tex|ltx|latex)$/i;
+const LATEX_SOURCE = /\.(?:tex|ltx|latex|rnw|jnw)$/i;
 const LATEXDIFF_BANNER = "%DIF LATEXDIFF DIFFERENCE FILE";
 const CONDITIONAL_BRANCH_ENDS = [String.raw`\fi`, String.raw`\else`, String.raw`\or`];
 const ARGUMENT_WINDOW = 1024;

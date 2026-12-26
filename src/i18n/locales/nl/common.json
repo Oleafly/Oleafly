@@ -132,6 +132,8 @@
     "hotkeys": "Sneltoetsen initialiseren…",
     "renameSymbol": "Symbool hernoemen initialiseren…",
     "renameFile": "Bestand hernoemen initialiseren…",
+    "buildRecipes": "Buildrecepten initialiseren…",
+    "replaceInProject": "Zoeken en vervangen initialiseren…",
     "addCitation": "Citatie toevoegen initialiseren…",
     "zotero": "Zotero initialiseren…",
     "tableImport": "De tabelimport initialiseren…",

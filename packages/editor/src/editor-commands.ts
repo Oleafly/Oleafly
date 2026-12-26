@@ -9,6 +9,10 @@ import {
   indentMore,
   toggleComment,
 } from "@codemirror/commands";
+import { goToBookmark, toggleBookmark } from "./bookmarks";
+import { toggleEquationNumber } from "./display-math-switch";
+import { highlightText, insertPageBreak, strikeText } from "./text-marks";
+import { demoteSection, moveSectionDown, moveSectionUp, promoteSection } from "./section-moves";
 import { gotoLine, searchKeymap, selectNextOccurrence } from "@codemirror/search";
 
 type CaseTransform = (value: string) => string;
@@ -72,6 +76,11 @@ export const duplicateSelection: Command = (view) => {
 export const deleteLineCommand: Command = deleteLine;
 
 let goToLineHost: Command | null = null;
+let replaceInProjectHost: Command | null = null;
+
+export function setReplaceInProjectHost(host: Command | null): void {
+  replaceInProjectHost = host;
+}
 
 export function setGoToLineHost(host: Command | null): void {
   goToLineHost = host;
@@ -104,7 +113,19 @@ export type EditorCommandId =
   | "toggleComment"
   | "selectNextOccurrence"
   | "indentMore"
-  | "indentLess";
+  | "indentLess"
+  | "moveSectionUp"
+  | "moveSectionDown"
+  | "promoteSection"
+  | "demoteSection"
+  | "replaceInProject"
+  | "highlightText"
+  | "strikeText"
+  | "insertPageBreak"
+  | "toggleEquationNumber"
+  | "toggleBookmark"
+  | "nextBookmark"
+  | "previousBookmark";
 
 export const EDITOR_COMMANDS: Readonly<Record<EditorCommandId, Command>> = {
   uppercase: uppercaseSelection,
@@ -119,6 +140,18 @@ export const EDITOR_COMMANDS: Readonly<Record<EditorCommandId, Command>> = {
   selectNextOccurrence,
   indentMore,
   indentLess,
+  moveSectionUp,
+  moveSectionDown,
+  promoteSection,
+  demoteSection,
+  replaceInProject: (view) => replaceInProjectHost?.(view) ?? false,
+  highlightText,
+  strikeText,
+  insertPageBreak,
+  toggleEquationNumber,
+  toggleBookmark,
+  nextBookmark: (view) => goToBookmark(view, 1),
+  previousBookmark: (view) => goToBookmark(view, -1),
 };
 
 export const EDITOR_COMMAND_IDS = Object.keys(EDITOR_COMMANDS) as EditorCommandId[];

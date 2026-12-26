@@ -114,6 +114,19 @@
     "package_operation_timeout": "Operace s balíčky překročila limit {{span}} a byla zastavena, abyste mohli znovu kompilovat. Zrcadlo TeX Live je nejspíš zaneprázdněné. Zkuste to později, nebo spusťte tlmgr sami.",
     "latexmk_build_path": "latexmk nemůže na tomto počítači použít složku sestavení Oleafly, protože její cesta obsahuje znaky, které latexmk nepřijímá. Chcete-li projekt zkompilovat, přepněte ho na Tectonic.",
     "latexmk_network_folder": "latexmk nemůže kompilovat složku ve sdíleném síťovém umístění. Přepněte tento projekt na Tectonic, nebo složku zkopírujte do tohoto počítače.",
+    "recipe_needs_system_tex": "Recept sestavení „{{recipe}}“ spouští latexmk nebo vaše vlastní kroky, ale tento projekt používá Tectonic. V nabídce kompilace vyberte překladač ze systémového TeXu, nebo se vraťte ke standardnímu sestavení.",
+    "bib_program_missing": "Tento dokument uvádí jako program pro bibliografii {{program}} a vaše instalace TeXu ho nemá. Nainstalujte {{program}}, nebo odstraňte řádek % !BIB program.",
+    "recipe_needs_permission": "Recept sestavení „{{recipe}}“ spouští programy v tomto počítači. Povolte pro tento projekt externí příkazy, nebo se vraťte ke standardnímu sestavení.",
+    "recipe_no_latexmkrc": "Recept sestavení „{{recipe}}“ používá latexmkrc projektu, ale v projektu není žádný soubor latexmkrc ani .latexmkrc.",
+    "recipe_program_missing": "Recept sestavení spouští {{program}} a Oleafly ho nemůže najít ve vaší distribuci TeXu, v PATH ani v projektu.",
+    "recipe_step_failed": "{{program}} skončil s kódem ukončení {{exitCode}}, takže zbytek receptu neproběhl. Výstup programu je v protokolu. Pokud má recept po chybě pokračovat, začněte krok znakem -.",
+    "recipe_no_pdf": "Všechny kroky proběhly, ale Oleafly nemůže najít PDF. Uložte ho do %OUTDIR%, nebo v receptu uveďte, kde je.",
+    "recipe_no_name": "Pojmenujte každý recept.",
+    "recipe_duplicate": "Dva recepty mají název {{value}}. Dejte každému jiný.",
+    "recipe_too_large": "Recept {{value}} je příliš dlouhý. Přesuňte kód do souboru v projektu.",
+    "recipe_no_steps": "Přidejte do receptu {{value}} alespoň jeden krok.",
+    "recipe_open_quote": "Na tomto řádku chybí uzavírací uvozovka: {{value}}",
+    "recipe_pdf_path": "PDF musí být uvnitř projektu, ale {{value}} je mimo něj.",
     "latexmk_missing": "Tento překladač potřebuje distribuci TeXu a v tomto počítači žádná nebyla nalezena. Nainstalujte TinyTeX v Nastavení > Enginy > LaTeX, nebo tento projekt přepněte zpět na Tectonic.",
     "latexmk_not_in_distribution": "Nástroje TeXu v {{binDir}} neobsahují latexmk. Přidejte jej pomocí správce balíčků své distribuce, u MiKTeXu pomocí MiKTeX Console. Můžete také nainstalovat TinyTeX v Nastavení > Enginy > LaTeX, nebo tento projekt přepnout zpět na Tectonic.",
     "latexmk_not_in_distribution_command": "Nástroje TeXu v {{binDir}} neobsahují latexmk. Spusťte {{command}}, nainstalujte TinyTeX v Nastavení > Enginy > LaTeX, nebo tento projekt přepněte zpět na Tectonic.",
@@ -445,6 +458,12 @@
     "download_failed": "Oleafly nedokázal stáhnout {{file}}. Zkontrolujte připojení a zkuste to znovu.",
     "save_failed": "Oleafly nedokázal uložit {{file}} do své složky s písmy."
   },
+  "pdf_viewer": {
+    "missing": "Oleafly v tomto počítači nemůže najít {{viewer}}. Nainstalujte tento program, nebo vyberte jiný prohlížeč PDF v Nastavení > Obecné > Systém.",
+    "no_command": "V Nastavení > Obecné > Systém zadejte příkaz, který otevírá váš prohlížeč PDF.",
+    "no_pdf": "Zatím tu není žádné PDF. Nejprve projekt zkompilujte.",
+    "blocked": "Tento počítač nedovolil Oleafly spustit {{viewer}}."
+  },
   "typst": {
     "unknown_variable": "Typst tento název nezná. Zkontrolujte překlep, definujte jej pomocí #let před použitím, nebo jej importujte ze souboru či balíčku, který jej definuje.",
     "unknown_font": "Typst nemůže toto písmo najít, a proto použije náhradní písmo. Porovnejte název s {{availableFonts}} v části {{bodyFont}} v {{documentSettings}}. Pokud chcete použít písmo, které v seznamu není, přidejte jeho soubor do složky písem projektu. Pokud je volba {{systemFonts}} vypnutá, písma nainstalovaná v tomto počítači se přeskočí.",
@@ -544,6 +563,10 @@
   "collab": {
     "suggestion_role": "Vaše role v tomto projektu nedovoluje navrhovat změny."
   },
+  "thesaurus": {
+    "unreadable": "Oleafly nedokázal tento soubor přečíst. Vyberte slovník LibreOffice (.oxt) nebo soubor s tezaurem (.dat).",
+    "none_inside": "V tomto souboru není žádný tezaurus. Vyberte slovník LibreOffice (.oxt), který tezaurus obsahuje, nebo soubor s tezaurem, jehož název začíná na th_."
+  },
   "notebook": {
     "code_needed": "{{engine}} musí ke kompilaci tohoto dokumentu spustit kód a kód je pro tento projekt vypnutý. Chcete-li dokument zkompilovat, povolte kód v tomto projektu.",
     "export_stopped": "Export byl zastaven.",
@@ -566,6 +589,10 @@
     "r_package_named": "Tento dokument potřebuje balíček R {{package}}, který není nainstalovaný. Nainstalujte ho a pak znovu spusťte kompilaci.",
     "python_module_missing": "Kód v Pythonu v tomto dokumentu importuje {{module}}, který není nainstalovaný. Nainstalujte {{package}} a pak znovu spusťte kompilaci. Nebo vypněte kód v nabídce Kompilovat a dokument zobrazí kód bez spuštění.",
     "r_missing": "Tento dokument obsahuje kód R a jeho sestavení potřebuje R i při vypnutém kódu. Oleafly R nenašel. Nainstalujte jej z https://cloud.r-project.org/ a spusťte kompilaci znovu.",
+    "weave_failed": "Kód v tomto dokumentu se zastavil kvůli chybě, takže nevzniklo žádné PDF. V protokolu je všechno, co kód vypsal. Můžete také vypnout kód v nabídce kompilace a dokument zobrazí kód bez spuštění.",
+    "weave_error_printed": "Tento blok kódu se zastavil kvůli chybě a chyba je vypsaná v PDF.",
+    "weave_r_missing": "Tento dokument spouští kód R pomocí knitr. Oleafly R nenašel. Nainstalujte jej z https://cloud.r-project.org/ a spusťte kompilaci znovu. Nebo vypněte kód v nabídce kompilace a dokument zobrazí kód bez spuštění.",
+    "weave_julia_missing": "Tento dokument spouští kód v jazyce Julia pomocí Weave.jl. Oleafly prostředí Julia nenašel. Nainstalujte je z https://julialang.org/downloads/ a spusťte kompilaci znovu. Nebo vypněte kód v nabídce kompilace a dokument zobrazí kód bez spuštění.",
     "python_missing": "Kód v Pythonu v tomto dokumentu potřebuje Python a Oleafly jej nenašel. Nainstalujte jej z https://www.python.org/downloads/ a spusťte kompilaci znovu. Nebo vypněte kód v nabídce kompilace a dokument zobrazí kód bez spuštění.",
     "jupyter_missing": "Kód v Pythonu v tomto dokumentu potřebuje ke spuštění Jupyter. Nainstalujte ho příkazem python3 -m pip install jupyter a pak znovu spusťte kompilaci. Nebo vypněte kód v nabídce Kompilovat a dokument zobrazí kód bez spuštění.",
     "jupyter_missing_command": "Kód v Pythonu v tomto dokumentu potřebuje ke spuštění Jupyter. Nainstalujte jej příkazem {{command}} a spusťte kompilaci znovu. Nebo vypněte kód v nabídce kompilace a dokument zobrazí kód bez spuštění.",
@@ -616,6 +643,21 @@
     "wsl_no_distro": "WSL zatím nemá žádnou distribuci Linuxu.",
     "shell_path_empty": "Zadejte cestu ke shellu v Nastavení, nebo vyberte jiný shell.",
     "shell_path_missing": "V umístění {{path}} není žádný program."
+  },
+  "language_tool": {
+    "invalid_server": "Toto není adresa serveru. Adresa vypadá například takto: http://localhost:8081.",
+    "needs_https": "Pro server mimo vaši vlastní síť použijte adresu https, aby byl váš text cestou zašifrovaný.",
+    "offline": "Režim offline je zapnutý, takže Oleafly používá jen LanguageTool v tomto počítači.",
+    "unreachable": "Oleafly se k LanguageTool nemohl připojit. Zkontrolujte, že běží a že je adresa správná.",
+    "rate_limited": "LanguageTool teď omezuje počet požadavků. Kontrola gramatiky se za chvíli obnoví.",
+    "too_large": "Tento text je pro LanguageTool příliš dlouhý.",
+    "http_error": "LanguageTool vrátil chybu (HTTP {{status}}).",
+    "invalid_response": "Server poslal odpověď, kterou Oleafly nedokázal přečíst. Zkontrolujte, že adresa patří LanguageTool.",
+    "unsupported_language": "LanguageTool tento jazyk kontrolovat neumí."
+  },
+  "legacy_files": {
+    "too_large": "Tento soubor je na převod příliš velký.",
+    "wrong_encoding": "Zvolené kódování k tomuto souboru nesedí."
   },
   "mathpix": {
     "keys_missing": "Nejdřív přidejte ID aplikace a klíč Mathpix v části Nastavení, Asistent AI, Nástroje.",

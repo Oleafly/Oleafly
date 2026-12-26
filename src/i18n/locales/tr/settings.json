@@ -936,6 +936,18 @@
         "description": "Alt veya üst simgenin hemen ardından yazılan +, - veya / simgenin içinde kalır. Böylece e^x+y, e^{x+y} olur. Simgeyi bitirmek için operatörden önce boşluk bırakın, örneğin e^x +y.",
         "label": "Operatörleri alt ve üst simgede tut"
       },
+      "mathTabOut": {
+        "description": "Tab, matematikte bir sonraki kapanış parantezinin ötesine, ardından matematiğin dışına geçer.",
+        "label": "Tab ile parantezlerden ve matematikten çık"
+      },
+      "mathCells": {
+        "description": "Fast math açıkken Tab bir matrisin veya hizalanmış denklemin sonraki hücresine geçer, Enter yeni bir satır başlatır. Boş bir hücrede veya satırda bu tuşlar dışarı çıkar, Shift+Enter da öyle.",
+        "label": "Matrislerde Tab ve Enter"
+      },
+      "growBrackets": {
+        "description": "Fast math açıkken bir kesrin, toplamın veya matrisin çevresindeki parantezler \\left ve \\right olur.",
+        "label": "Yüksek ifadelerin çevresindeki parantezleri büyüt"
+      },
       "autocomplete": {
         "description": "Siz yazdıkça kod tamamlamalarını gösterir. Bu kapalıyken de Ctrl+Space onları açar.",
         "label": "Otomatik tamamlama"
@@ -1110,6 +1122,29 @@
           "labels": "Metin"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "⌘S veya Ctrl+S tuşlarına bastığınızda LaTeX ve BibTeX dosyalarını düzenler. Otomatik kaydetme onlara dokunmaz.",
+          "label": "Kaydederken biçimlendir"
+        },
+        "align": {
+          "description": "Bir dosya biçimlendirilirken tablolardaki ve denklemlerdeki & işaretlerini hizalar.",
+          "label": "Sütunları hizala"
+        },
+        "indent": {
+          "description": "Biçimlendirilmiş LaTeX'te her girinti düzeyi için boşluk sayısı.",
+          "label": "Biçimlendirici girintisi"
+        },
+        "wrap": {
+          "description": "Bir dosya biçimlendirilirken satır genişliğinden uzun satırları böler.",
+          "label": "Uzun satırları böl"
+        },
+        "lineWidth": {
+          "description": "Biçimlendiricinin bölmeden bıraktığı en uzun satır.",
+          "label": "Biçimlendirici satır genişliği"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1190,6 +1225,10 @@
       "hoverPreview": {
         "description": "Kitaplıkta bir projenin üzerine geldiğinizde en son derlenen sayfayı gösterir.",
         "label": "Üzerine gelince PDF'i önizle"
+      },
+      "scrollSync": {
+        "description": "Düzenleyiciyi kaydırdığınızda PDF aynı yeri gösterir, PDF'i kaydırdığınızda da düzenleyici.",
+        "label": "Düzenleyiciyi ve PDF'i birlikte kaydır"
       },
       "review": {
         "label": "PDF incelemesi",
@@ -2905,6 +2944,7 @@
         "typstOutdentItem": "Liste öğesini bir düzey dışarı al",
         "typstMathPair": "$ matematiğini otomatik kapat, Space onu blok denkleme çevirir",
         "typstWrapSelection": "Seçimi kalın, vurgu, kod veya matematikle sar",
+        "formatLatexDocument": "LaTeX belgesini biçimlendir",
         "formatTypstDocument": "Typst belgesini biçimlendir",
         "cut": "Kes",
         "copy": "Kopyala",
@@ -3002,7 +3042,19 @@
         "selectNextOccurrence": "Sonraki geçişi seç",
         "titleCase": "Her sözcük büyük harf",
         "toggleComment": "Açıklama satırı yap/kaldır",
-        "uppercase": "Büyük harf"
+        "uppercase": "Büyük harf",
+        "moveSectionUp": "Bölümü yukarı taşı",
+        "moveSectionDown": "Bölümü aşağı taşı",
+        "promoteSection": "Bölüm düzeyini yükselt",
+        "demoteSection": "Bölüm düzeyini düşür",
+        "replaceInProject": "Projede bul ve değiştir",
+        "highlightText": "Vurgu",
+        "strikeText": "Üstü çizili",
+        "insertPageBreak": "Sayfa sonu ekle",
+        "toggleEquationNumber": "Denklem numarasını aç/kapat",
+        "toggleBookmark": "Yer imi ekle/kaldır",
+        "nextBookmark": "Sonraki yer imi",
+        "previousBookmark": "Önceki yer imi"
       },
       "unbound": "Atanmadı",
       "cleared": "{{action}} eyleminin artık tuşu yok"
@@ -3346,6 +3398,9 @@
         "math": "Matematik: satır içi veya blok matematiğin içinde.",
         "code": "Kod: Typst kodunun veya Markdown kod bloklarının içinde."
       },
+      "inEnvironments": "Yalnızca bu ortamların içinde",
+      "notInEnvironments": "Bu ortamların içinde asla",
+      "environmentsHelp": "Adları virgülle ayırın. Parçacığı her yerde kullanmak için ikisini de boş bırakın.",
       "firesOnly": "Yalnızca şu durumda tetiklenir",
       "wholeWord": "tam sözcük olarak",
       "lineStart": "satır başında",

@@ -134,6 +134,8 @@
     "hotkeys": "Inicializují se Klávesové zkratky…",
     "renameSymbol": "Inicializuje se Přejmenovat symbol…",
     "renameFile": "Inicializuje se Přejmenovat soubor…",
+    "buildRecipes": "Inicializují se Recepty sestavení…",
+    "replaceInProject": "Inicializuje se Najít a nahradit…",
     "addCitation": "Inicializuje se Přidat citaci…",
     "zotero": "Inicializuje se Zotero…",
     "tableImport": "Inicializuje se import tabulky…",

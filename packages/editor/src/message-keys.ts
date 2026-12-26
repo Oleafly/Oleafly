@@ -72,6 +72,8 @@ export const EDITOR_MESSAGE_KEYS = [
   "snippets.expand.auto",
   "snippets.info.insert",
   "snippets.info.edit",
+  "snippets.records.identityMatrix",
+  "snippets.records.sizedMatrix",
   "snippets.records.inlineMath",
   "snippets.records.displayMath",
   "snippets.records.fraction",

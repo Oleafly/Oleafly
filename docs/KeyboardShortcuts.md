@@ -153,6 +153,9 @@ LaTeX sources add these:
 | Command-Option-E or Ctrl-Alt-E | Surrounds the selection with an environment |
 | Enter on an `\item` line | Starts the next item at the same level |
 | Enter at the end of a `\begin{...}` line | Writes the matching `\end` below |
+| Tab in math | Jumps past the closing bracket, then out of the math |
+| Tab, Enter and Shift-Enter in a matrix | Next cell, new row and leave, with Fast math on |
+| Shift-Alt-F on Windows and Linux | Formats the file |
 | Shift-Enter | Plain newline, no item marker |
 | Backspace behind an `\item` marker | Blanks the marker, then deletes it |
 | Backspace inside an empty math pair | Removes both delimiters |
@@ -194,6 +197,14 @@ shortcuts and these together.
 | Select next occurrence | Command-D | Ctrl-D |
 | Indent | unbound | unbound |
 | Outdent | unbound | unbound |
+| Move section up, down | unbound | unbound |
+| Raise, lower section level | unbound | Ctrl-Alt-Left, Ctrl-Alt-Right (Windows) |
+| Find and replace in the project | Command-Shift-H | Ctrl-Shift-H |
+| Add or remove a bookmark | Command-F7 | Ctrl-F7 |
+| Next, previous bookmark | F7, Shift-F7 | F7, Shift-F7 |
+| Highlight, strikethrough | unbound | unbound |
+| Insert page break | unbound | unbound |
+| Switch the equation number on or off | unbound | unbound |
 
 These are VS Code's keys. Uppercase and lowercase have no VS Code default; they
 keep Ctrl-U and Ctrl-Shift-U on macOS only, because on Windows and Linux Ctrl-U

@@ -131,6 +131,8 @@
     "hotkeys": "正在初始化鍵盤快捷鍵…",
     "renameSymbol": "正在初始化重新命名符號…",
     "renameFile": "正在初始化重新命名檔案…",
+    "buildRecipes": "正在初始化建置配方…",
+    "replaceInProject": "正在初始化尋找與取代…",
     "addCitation": "正在初始化新增引用…",
     "zotero": "正在初始化 Zotero…",
     "tableImport": "正在初始化表格匯入…",

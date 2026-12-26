@@ -13,7 +13,7 @@ import { type CompletionSyntax, isCompletionLexicallyTriggered } from "../comple
 import { guardCompletionForSource } from "../latex";
 import { type EditorMessageKey, editorMessage } from "../messages";
 import { defaultLineComment, insertSnippet, snippetBody, snippetName } from "./insert";
-import { type SnippetLookup, snippetLookup } from "./lookup";
+import { environmentFits, type SnippetLookup, snippetLookup } from "./lookup";
 import { snippetPlaceAt } from "./place";
 import type { SnippetPort } from "./port";
 import { activeSnippetField, fieldOffersList, snippetFieldCompletions } from "./session";
@@ -190,7 +190,7 @@ function listAt(context: CompletionContext, lookup: SnippetLookup): CompletionRe
     if (matches.length === 0) continue;
     const from = lookup.offset + at;
     const place = snippetPlaceAt(context.state, from, lookup.language);
-    const fitting = place === null ? [] : matches.filter((record) => placeAllows(record, place));
+    const fitting = place === null ? [] : matches.filter((record) => placeAllows(record, place) && environmentFits(context.state, record, from));
     if (fitting.length === 0) continue;
     const guard = createCompletionRequestGuard(context);
     return {

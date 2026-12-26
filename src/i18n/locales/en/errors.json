@@ -112,6 +112,19 @@
     "package_operation_timeout": "The package operation passed its {{span}} limit and was stopped, so you can compile again. The TeX Live mirror is probably busy. Try again later, or run tlmgr yourself.",
     "latexmk_build_path": "latexmk can't use Oleafly's build folder on this computer because its path contains characters latexmk doesn't accept. Switch this project to Tectonic to compile it.",
     "latexmk_network_folder": "latexmk can't compile a folder on a network share. Switch this project to Tectonic, or copy the folder to this computer.",
+    "recipe_needs_system_tex": "The build recipe \"{{recipe}}\" runs latexmk or your own steps, and this project uses Tectonic. Choose a System TeX compiler in the compile menu, or switch back to the standard build.",
+    "bib_program_missing": "This document names {{program}} as its bibliography program, and your TeX installation doesn't have it. Install {{program}}, or remove the % !BIB program line.",
+    "recipe_needs_permission": "The build recipe \"{{recipe}}\" runs programs on this computer. Allow external commands for this project, or switch back to the standard build.",
+    "recipe_no_latexmkrc": "The build recipe \"{{recipe}}\" uses the project's latexmkrc, and there's no latexmkrc or .latexmkrc file in the project.",
+    "recipe_program_missing": "The build recipe runs {{program}}, and Oleafly can't find it in your TeX distribution, on your PATH, or in the project.",
+    "recipe_step_failed": "{{program}} stopped with exit code {{exitCode}}, so the rest of the recipe didn't run. Its output is in the log. Start a step with - to carry on when it fails.",
+    "recipe_no_pdf": "Every step finished, and Oleafly can't find the PDF. Write it to %OUTDIR%, or say where it is in the recipe.",
+    "recipe_no_name": "Give every recipe a name.",
+    "recipe_duplicate": "Two recipes are named {{value}}. Give each one its own name.",
+    "recipe_too_large": "The recipe {{value}} is too long. Move the code to a file in the project.",
+    "recipe_no_steps": "Add at least one step to the recipe {{value}}.",
+    "recipe_open_quote": "This line has a quote that is never closed: {{value}}",
+    "recipe_pdf_path": "The PDF must be inside the project, and {{value}} isn't.",
     "latexmk_missing": "This compiler needs a TeX distribution, and none was found on this computer. Install TinyTeX from Settings > Engines > LaTeX, or switch this project back to Tectonic.",
     "latexmk_not_in_distribution": "The TeX tools in {{binDir}} don't include latexmk. Add it with your distribution's package manager, or with MiKTeX Console on MiKTeX. You can also install TinyTeX from Settings > Engines > LaTeX, or switch this project back to Tectonic.",
     "latexmk_not_in_distribution_command": "The TeX tools in {{binDir}} don't include latexmk. Run {{command}}, install TinyTeX from Settings > Engines > LaTeX, or switch this project back to Tectonic.",
@@ -441,6 +454,12 @@
     "download_failed": "Oleafly couldn't download {{file}}. Check your connection and try again.",
     "save_failed": "Oleafly couldn't save {{file}} to its font folder."
   },
+  "pdf_viewer": {
+    "missing": "Oleafly can't find {{viewer}} on this computer. Install it, or choose another viewer in Settings > General > System.",
+    "no_command": "Enter the command that opens your PDF viewer in Settings > General > System.",
+    "no_pdf": "There's no PDF yet. Compile the project first.",
+    "blocked": "This computer did not let Oleafly start {{viewer}}."
+  },
   "typst": {
     "unknown_variable": "Typst does not recognize this name. Check for a typo, define it with #let before you use it, or import it from the file or package that defines it.",
     "unknown_font": "Typst cannot find this font, so it uses a fallback font. Check the name against {{availableFonts}} under {{bodyFont}} in {{documentSettings}}. To use a font that is not listed, add its file to the fonts folder of the project. If {{systemFonts}} is off, fonts installed on this computer are skipped.",
@@ -540,6 +559,10 @@
   "collab": {
     "suggestion_role": "Your role in this project doesn't allow suggestions."
   },
+  "thesaurus": {
+    "unreadable": "Oleafly couldn't read this file. Choose a LibreOffice dictionary (.oxt) or a thesaurus file (.dat).",
+    "none_inside": "There is no thesaurus in this file. Choose a LibreOffice dictionary (.oxt) that has one, or a thesaurus file whose name starts with th_."
+  },
   "notebook": {
     "code_needed": "{{engine}} has to run code to build this document, and code is off for this project. Allow code in this project to compile it.",
     "export_stopped": "The export was stopped.",
@@ -562,6 +585,10 @@
     "r_package_named": "This document needs the R package {{package}}, which isn't installed. Install it, then compile again.",
     "python_module_missing": "This document's Python code imports {{module}}, which isn't installed. Install {{package}}, then compile again. Or turn code off in the Compile menu to show the code without running it.",
     "r_missing": "This document has R code, and building it needs R even with code off. Oleafly can't find R. Install it from https://cloud.r-project.org/, then compile again.",
+    "weave_failed": "The code in this document stopped with an error, so there is no PDF. The log shows everything it printed. You can also turn code off in the Compile menu to show the code without running it.",
+    "weave_error_printed": "This chunk stopped with an error, and the error is printed in the PDF.",
+    "weave_r_missing": "This document runs R code with knitr. Oleafly can't find R. Install it from https://cloud.r-project.org/, then compile again. Or turn code off in the Compile menu to show the code without running it.",
+    "weave_julia_missing": "This document runs Julia code with Weave.jl. Oleafly can't find Julia. Install it from https://julialang.org/downloads/, then compile again. Or turn code off in the Compile menu to show the code without running it.",
     "python_missing": "This document's Python code needs Python, and Oleafly can't find it. Install it from https://www.python.org/downloads/, then compile again. Or turn code off in the Compile menu to show the code without running it.",
     "jupyter_missing": "This document's Python code needs Jupyter to run. Install it with python3 -m pip install jupyter, then compile again. Or turn code off in the Compile menu to show the code without running it.",
     "jupyter_missing_command": "This document's Python code needs Jupyter to run. Install it with {{command}}, then compile again. Or turn code off in the Compile menu to show the code without running it.",
@@ -608,6 +635,21 @@
     "wsl_no_distro": "WSL has no Linux distribution yet.",
     "shell_path_empty": "Enter a shell path in Settings, or pick another shell.",
     "shell_path_missing": "There's no program at {{path}}."
+  },
+  "language_tool": {
+    "invalid_server": "That isn't a server address. It looks like http://localhost:8081.",
+    "needs_https": "Use an https address for a server outside your own network, so your text is encrypted on the way.",
+    "offline": "Offline mode is on, so Oleafly only uses LanguageTool on this computer.",
+    "unreachable": "Oleafly couldn't reach LanguageTool. Check that it's running and that the address is right.",
+    "rate_limited": "LanguageTool is limiting requests right now. Grammar comes back after a short wait.",
+    "too_large": "This text is too long for LanguageTool.",
+    "http_error": "LanguageTool returned an error (HTTP {{status}}).",
+    "invalid_response": "The server sent a reply Oleafly couldn't read. Check that the address belongs to LanguageTool.",
+    "unsupported_language": "LanguageTool can't check this language."
+  },
+  "legacy_files": {
+    "too_large": "This file is too large to convert.",
+    "wrong_encoding": "The chosen encoding doesn't fit this file."
   },
   "mathpix": {
     "keys_missing": "Add your Mathpix app ID and key in Settings, AI Assistant, Tools first.",

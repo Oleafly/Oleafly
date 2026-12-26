@@ -26,6 +26,8 @@ export interface SnippetDraft {
   place: Place;
   wholeWord: boolean;
   lineStart: boolean;
+  inEnvironments: string;
+  notInEnvironments: string;
   bodies: Partial<Record<BodyKey, string>>;
 }
 
@@ -60,6 +62,8 @@ export function newDraft(language: SnippetLanguage | null, collection = USER_COL
     place: "any",
     wholeWord: true,
     lineStart: false,
+    inEnvironments: "",
+    notInEnvironments: "",
     bodies: {},
   };
 }
@@ -80,6 +84,8 @@ export function draftFromRecord(record: SnippetRecord): SnippetDraft {
     place: record.place,
     wholeWord: !record.inWord,
     lineStart: record.lineStart,
+    inEnvironments: (record.inEnvironments ?? []).join(", "),
+    notInEnvironments: (record.notInEnvironments ?? []).join(", "),
     bodies,
   };
 }
@@ -92,6 +98,10 @@ function bodyJson(draft: SnippetDraft, base: SnippetRecord | null): { body: unkn
   if (shared) return { body: texts[0], languages: draft.languages };
   const body = Object.fromEntries(keys.flatMap((key, index) => (texts[index] ? [[key, texts[index]]] : [])));
   return { body, languages: draft.languages };
+}
+
+function environmentNames(text: string): string[] {
+  return [...new Set(text.split(/[\s,;，、；]+/u).filter(Boolean))];
 }
 
 function triggerJson(draft: SnippetDraft): string | undefined {
@@ -115,6 +125,8 @@ function entryJson(draft: SnippetDraft, base: SnippetRecord | null, name: string
     where: draft.place,
     inWord: !draft.wholeWord,
     lineStart: draft.lineStart,
+    inEnvironments: environmentNames(draft.inEnvironments),
+    notInEnvironments: environmentNames(draft.notInEnvironments),
     ...(base && base.priority !== 0 ? { priority: base.priority } : {}),
     ...(base?.typstSince ? { typstSince: base.typstSince } : {}),
   };

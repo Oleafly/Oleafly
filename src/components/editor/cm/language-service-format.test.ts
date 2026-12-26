@@ -19,7 +19,7 @@ import {
   LANGUAGE_SERVICE_FORMAT_TOAST_KEY,
   languageServiceFormattingAvailable,
   languageServiceFormattingKeymap,
-  saveTypstDocument,
+  saveFormattedDocument,
 } from "./language-service-format";
 
 const PROJECT = "project-format";
@@ -106,7 +106,7 @@ describe("formatWithLanguageService", () => {
   it("reports an unavailable formatter outside Typst files", async () => {
     activate("\\section{A}", "main.tex");
     await expect(formatWithLanguageService(editor("\\section{A}"))).resolves.toBe("unavailable");
-    expect(formatToast()?.message).toBe(en.languageService.formatUnavailable);
+    expect(formatToast()?.message).toBe(en.languageService.formatNotHere);
     expect(client.requestFormatting).not.toHaveBeenCalled();
   });
 
@@ -245,14 +245,14 @@ describe("saving Typst files", () => {
       useFilesStore.setState({ projectId: "another" });
       return [];
     });
-    await saveTypstDocument(editor(text));
+    await saveFormattedDocument(editor(text));
     expect(saveFile).not.toHaveBeenCalled();
   });
 
   it("reports a failed save for the file", async () => {
     activate("#x\n");
     saveFile.mockRejectedValue(new Error("disk full"));
-    await saveTypstDocument(editor("#x\n"));
+    await saveFormattedDocument(editor("#x\n"));
     expect(log.logError).toHaveBeenCalledWith("editor save", expect.any(Error));
     expect(
       useToastStore.getState().toasts.some((toast) => toast.key === saveFailureToastKey(PROJECT)),
@@ -262,14 +262,14 @@ describe("saving Typst files", () => {
   it("logs a failed save that has no project to report against", async () => {
     activate("#x\n");
     useFilesStore.setState({ projectId: null, saveFile });
-    await saveTypstDocument(editor("#x\n"));
+    await saveFormattedDocument(editor("#x\n"));
     expect(saveFile).not.toHaveBeenCalled();
 
     const failing = vi.fn(async () => {
       throw new Error("no project");
     });
     useFilesStore.setState({ projectId: PROJECT, activePath: null, saveFile: failing });
-    await saveTypstDocument(editor("#x\n"));
+    await saveFormattedDocument(editor("#x\n"));
     expect(failing).not.toHaveBeenCalled();
     expect(log.logError).not.toHaveBeenCalledWith("editor save", expect.anything());
   });
@@ -292,7 +292,7 @@ describe("formatting keymap", () => {
   });
 
   it("leaves the keys alone in other files", () => {
-    activate("\\x", "main.tex");
+    activate("\\x", "notes.md");
     const view = editor("\\x");
     expect(press(view, { key: "F", keyCode: 70, shiftKey: true, altKey: true })).toBe(false);
     expect(press(view, { key: "s", keyCode: 83, ctrlKey: true })).toBe(false);

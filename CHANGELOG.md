@@ -13,6 +13,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Grammar checking now underlines a word written twice in a row, such as "an action action", in LaTeX, Typst and Markdown, with no AI involved. Words that can be more than one part of speech, like "action", "model" or "result", used to slip through. Repeats people write on purpose, such as "bye bye" or "ha ha", are left alone, and so is a heading's last word that opens the next line or the same word in two table cells.
 - Settings > Appearance > Editor has a Right-to-left font setting for Arabic, Persian, Kurdish, Urdu, Hebrew and other right-to-left text, next to the CJK font. It applies even when the editor font has those letters too, and Latin text, commands and syntax keep the editor font. The list shows the installed fonts that have these letters and names the scripts each one draws, and you can type the name of any other font. (#668)
 - Completion now offers commands with names in other scripts, such as `\متن`, once the document defines them.
+- Math previews know the commands your document defines. With `\newcommand{\E}[1]{\mathbb{E}[#1]}` in the preamble, `$\E{X}$` in any chapter now shows the formula, where it used to say "Undefined control sequence". This covers the preview at the cursor, equations in Visual view, equations shown when you point at a reference, and Markdown files that define their own. Oleafly reads `\newcommand`, `\def`, `\let`, `\DeclareMathOperator`, `\DeclarePairedDelimiter` and `\NewDocumentCommand` from the main document, the files it reads, and `.sty` and `.cls` files in the project.
+- Oleafly formats LaTeX and BibTeX files. Format document (Shift+Alt+F on Windows and Linux) tidies indentation and spacing, and Settings > Appearance > Editor can do it on every save, line up the `&` signs in tables, and break long lines. Only spaces and line breaks change, so the PDF stays the same.
+- Grammar checking works in more than 30 languages with LanguageTool. Turn it on in Settings > General and use a server on your own computer, languagetool.org or another address. English stays with Harper unless you say otherwise.
+- Projects with files in an older encoding, such as Latin-1 or Windows-1251, open now. Oleafly guesses the encoding, shows you a few lines to check, converts to UTF-8 and keeps the originals.
+- Build recipes: a project can have several ways to build it, chosen in the compile menu. A recipe can run TeX code first (for a draft and a final version from one file), read the project's `latexmkrc`, pass extra latexmk arguments, or run your own steps. Recipes that run programs need your permission on each computer.
+- R documents (`.Rnw`) and Julia documents (`.jnw`) work as LaTeX documents, with Tectonic and with system TeX. Oleafly runs knitr or Weave.jl first, and errors and jumps point at your own file. Until you allow code, the document builds and shows its code without running it.
+- The compiled PDF can open in SumatraPDF, Skim, Okular, Zathura or any other viewer, at the line you are editing, and the viewer can jump back to Oleafly. Set it up in Settings > General > System.
+- The editor and the PDF can scroll together. Turn it on in the preview toolbar.
+- Preview this code compiles just the selected table, picture or formula and shows it above the text, with your own packages and commands.
+- Tab leaves brackets and math. With Fast math on, Tab and Enter also move through the cells of a matrix or an aligned equation, and brackets around a fraction or a sum grow to `\left` and `\right`.
+- Right-click a table in Code view to add, move, delete, cut and paste rows and columns, change alignment and borders, or line up the cells. Columns copy to and from a spreadsheet.
+- Sections can move up and down with everything in them, and go one level up or down, from the Outline, the Structure panel and the command palette.
+- Find and replace works across the whole project (Ctrl+Shift+H, Cmd+Shift+H on a Mac), with every match shown before anything changes and one Undo for all files.
+- Synonyms in the editor's right-click menu. English is built in, and other languages use LibreOffice's thesaurus files.
+- Bookmarks on lines (Ctrl+F7, then F7 to move between them), foldable `% region` blocks, one command that numbers or unnumbers an equation, commands for highlight, strikethrough and page breaks, and lists that renumber when you move a line in Typst and Markdown.
+- Snippets can be shared through a project: `*.code-snippets` files in the project folder, `.vscode` or `snippets` are read for everyone who opens it. Snippets can also work out text with `${=...}`, such as a matrix of any size, and can be limited to certain environments. Fast math has two new ones, `iden3` and `mat34`.
+- The symbol palette keeps your favorites and the symbols you use most.
+- `% !TeX spellcheck = de-DE` sets the spelling language of a document, and `% !BIB program = bibtex8` picks the bibliography program.
 - Sync PDF on compiles can be the default for every new project. Turn on Sync PDF on compiles by default in Settings > Appearance > PDF Preview, and each project you create, import or start from a template keeps an up-to-date PDF in its folder. A project can still choose for itself in the preview's Export menu. Turn on for all does the same for the projects you already have, without changing the order of your Library.
 - A form field can be a slider with `kind = "scale"`, for a value on a scale. It needs `min` and `max`, takes `step` and `default`, and writes the value once, when you let go.
 
@@ -24,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fast math works at the start of a line inside `\[ \]`, `$$` and `equation`. Triggers such as `bmat` did nothing there.
 - In lines that mix directions, brackets, table cells, options, amounts such as `50\%` and text after a `%` keep their order, and BibTeX fields with right-to-left values do too. Commands with Persian or Arabic names are no longer split after their first letter.
 - Home, End and deleting to the start or end of a line go to the row's first and last character in lines that mix directions. They used to stop at whatever text sat at the edge of the editor. The arrow keys also follow the screen in Adlam and Hanifi Rohingya.
 - On macOS and Linux, right-to-left text typed while the editor is busy stays in order. A letter could land at the start of the line.

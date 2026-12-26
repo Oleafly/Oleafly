@@ -5,6 +5,9 @@
     "all": "Vše",
     "searchPlaceholder": "Hledat…",
     "searchLabel": "Hledat symboly",
+    "favorites": "Oblíbené",
+    "mostUsed": "Nejpoužívanější",
+    "favoritesEmpty": "Klikněte na symbol pravým tlačítkem a zůstane tady.",
     "empty": "Žádný symbol neodpovídá.",
     "insert": "Vložit {{name}} ({{latex}})",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

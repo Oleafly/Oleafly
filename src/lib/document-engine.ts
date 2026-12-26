@@ -1,4 +1,5 @@
 import type { CompletionSyntax } from "@oleafly/editor";
+import { LATEX_CODE_SOURCE } from "@oleafly/latex";
 import { i18n } from "@/i18n";
 import type { DocumentEngineDescriptor, EngineCapabilities } from "@/lib/tauri";
 
@@ -7,7 +8,7 @@ export const LATEX_ENGINE: DocumentEngineDescriptor = {
   label: "LaTeX",
   source_format: "latex",
   main_document: "main.tex",
-  source_extensions: ["tex", "ltx", "latex"],
+  source_extensions: ["tex", "ltx", "latex", "rnw", "jnw"],
   allow_shell_escape: false,
   capabilities: {
     produces_pdf: true,
@@ -115,6 +116,8 @@ const SOURCE_LANGUAGE_BY_EXTENSION: ReadonlyMap<string, SourceLanguage> = new Ma
   ["tex", "latex"],
   ["ltx", "latex"],
   ["latex", "latex"],
+  ["rnw", "latex"],
+  ["jnw", "latex"],
   ["md", "markdown"],
   ["markdown", "markdown"],
   ["qmd", "markdown"],
@@ -129,6 +132,7 @@ export function sourceLanguageForPath(path: string | null | undefined): SourceLa
 }
 
 export function visualSourceLanguage(path: string | null | undefined): "latex" | "markdown" | null {
+  if (path && LATEX_CODE_SOURCE.test(path)) return null;
   const language = sourceLanguageForPath(path);
   return language === "latex" || language === "markdown" ? language : null;
 }

@@ -40,11 +40,12 @@ import { useCompileRootStore } from "@/store/compile-root";
 import { folderIsRestricted, useFolderAccessStore } from "@/store/folder-access";
 import { useCollabSettingsLocked, useProjectFilling } from "@/lib/collab-live-bridge";
 import type { DocumentEngineDescriptor, TexFlavor, TypstToolchainStatus } from "@/lib/tauri";
-import type { TypstOptionsDescriptor } from "@oleafly/backend-port";
+import type { LatexBuild, TypstOptionsDescriptor } from "@oleafly/backend-port";
 import { typstSupports, type TypstOptionsUpdate } from "@/lib/typst-options";
 import { applyTypstCompileOptions, chooseTypstVariant } from "@/lib/typst-compile-actions";
-import { applyShellEscape, offerTexSetupAfterSwitch } from "@/lib/latex-compile-actions";
-import { isCalepinEngine, isNotebookEngine } from "@/lib/notebook-engines";
+import { applyShellEscape, chooseLatexRecipe, offerTexSetupAfterSwitch } from "@/lib/latex-compile-actions";
+import { useBuildRecipesStore } from "@/store/build-recipes";
+import { isCalepinEngine, isNotebookEngine, runsDocumentCode } from "@/lib/notebook-engines";
 import { openNotebookToolSettings, useNotebookToolchainStore } from "@/store/notebook-toolchain";
 import { recompileWithPreview, subscribeCompileOptionsRequests } from "@/lib/compile-preview";
 import { activeTypstVariant, useTypstVariantStore } from "@/store/typst-variant";
@@ -178,6 +179,7 @@ export function CompileControls({ iconOnly = false }: Readonly<{ iconOnly?: bool
   const typstSelections = useTypstVariantStore((s) => s.selections);
   const refreshTypstToolchain = useTypstToolchainStore((s) => s.refresh);
   const livePreview = useCompileStore((s) => s.livePreview);
+  const openBuildRecipes = useBuildRecipesStore((s) => s.open);
   const successOffer = useCompileStore((s) => s.status === "success" && s.offer?.kind === "engine-gap");
   const switchEngine: typeof setEngine = async (...selection) => {
     await setEngine(...selection);
@@ -232,6 +234,8 @@ export function CompileControls({ iconOnly = false }: Readonly<{ iconOnly?: bool
       setTypstVariant={chooseTypstVariant}
       setTypstOptions={applyTypstCompileOptions}
       setCodeExecution={(allow) => applyShellEscape(allow, { recompile: true })}
+      setLatexRecipe={(name) => void chooseLatexRecipe(name)}
+      onEditRecipes={projectId ? () => openBuildRecipes(projectId) : undefined}
     />
   </>;
 }
@@ -258,6 +262,8 @@ export type CompileControlsViewProps = Pick<FileState, "engine" | "engineLoaded"
       setTypstVariant?: (variant: string | null) => void;
       setTypstOptions?: (update: TypstOptionsUpdate) => Promise<unknown>;
       setCodeExecution?: (allow: boolean) => unknown;
+      setLatexRecipe?: (name: string | null) => void;
+      onEditRecipes?: () => void;
       livePreview?: LivePreviewState;
       followOpenFile?: boolean;
       setFollowOpenFile?: (follow: boolean) => void;
@@ -622,6 +628,60 @@ function TypstVariantMenuGroup({
   );
 }
 
+const STANDARD_RECIPE = "\u0000standard";
+
+function LatexRecipeMenuGroup({
+  build,
+  setLatexRecipe,
+  onEditRecipes,
+  locked,
+}: Readonly<{
+  build: LatexBuild | null | undefined;
+  setLatexRecipe: (name: string | null) => void;
+  onEditRecipes?: () => void;
+  locked: boolean;
+}>) {
+  const { t } = useTranslation(["shell"]);
+  const recipes = build?.recipes ?? [];
+  const current = recipes.some((recipe) => recipe.name === build?.active) ? (build?.active ?? null) : null;
+  return (
+    <>
+      <DropdownMenuSeparator />
+      <MenuGroupLabel title={t(($) => $.shell.compile.recipes.title)} help={t(($) => $.shell.compile.recipes.help)} />
+      {recipes.length > 0 ? (
+        <DropdownMenuRadioGroup
+          value={current ?? STANDARD_RECIPE}
+          onValueChange={(value) => {
+            const next = value === STANDARD_RECIPE ? null : value;
+            if (!locked && next !== current) setLatexRecipe(next);
+          }}
+        >
+          <DropdownMenuRadioItem value={STANDARD_RECIPE} data-testid="latex-recipe-standard" disabled={locked}>
+            {t(($) => $.shell.compile.recipes.standard)}
+          </DropdownMenuRadioItem>
+          {recipes.map((recipe) => (
+            <DropdownMenuRadioItem
+              key={recipe.name}
+              value={recipe.name}
+              data-testid={`latex-recipe-${recipe.name}`}
+              disabled={locked}
+            >
+              <span className="max-w-56 truncate">{recipe.name}</span>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      ) : null}
+      {onEditRecipes ? (
+        <DropdownMenuItem data-testid="latex-recipes-edit" disabled={locked} onSelect={onEditRecipes}>
+          {recipes.length > 0
+            ? t(($) => $.shell.compile.recipes.edit)
+            : t(($) => $.shell.compile.recipes.create)}
+        </DropdownMenuItem>
+      ) : null}
+    </>
+  );
+}
+
 const TYPST_DEFAULT_CHOICE = "default";
 
 interface TypstVersionChoice {
@@ -720,6 +780,7 @@ export function CompileControlsView({
   targetNote = null, blockedReason = null, systemTexLocked = false, sharedSettingsLocked = false, coauthorsChanged = false, onTrustForSystemTex,
   typstToolchain = null, setTypstVersion, onOptionsOpen, wholeProject = false,
   typstVariant = null, setTypstVariant, setTypstOptions, setCodeExecution, livePreview,
+  setLatexRecipe, onEditRecipes,
   followOpenFile = true, setFollowOpenFile, onChangeMainDocument,
 }: Readonly<CompileControlsViewProps>) {
   const { t } = useTranslation(["shell", "errors"]);
@@ -1007,6 +1068,14 @@ export function CompileControlsView({
                 <span className="whitespace-normal">{t(($) => $.errors.trust.system_tex)}</span>
               </DropdownMenuItem>
             )}
+            {setLatexRecipe && (
+              <LatexRecipeMenuGroup
+                build={engine.latex_build}
+                setLatexRecipe={setLatexRecipe}
+                onEditRecipes={onEditRecipes}
+                locked={sharedSettingsLocked}
+              />
+            )}
           </>
         )}
 
@@ -1020,7 +1089,7 @@ export function CompileControlsView({
           />
         )}
 
-        {notebook && (
+        {runsDocumentCode(engine) && (
           <CodeExecutionMenuGroup
             allowed={engine.allow_shell_escape}
             setCodeExecution={setCodeExecution}

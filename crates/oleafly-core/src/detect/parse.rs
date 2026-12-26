@@ -39,6 +39,25 @@ pub fn tex_program_magic(text: &str) -> Option<&str> {
         .find_map(program_comment)
 }
 
+const BIBLIOGRAPHY_PROGRAMS: [&str; 4] = ["bibtex8", "bibtexu", "pbibtex", "upbibtex"];
+
+/// `% !BIB program = bibtex8`. Only programs that take BibTeX's place are named
+/// here: latexmk already picks between BibTeX and Biber from the document.
+pub fn bib_program_magic(text: &str) -> Option<&'static str> {
+    let name = text.lines().take(PROGRAM_COMMENT_LINES).find_map(|line| {
+        let rest = trim_js_start(trim_js_start(line).strip_prefix('%')?);
+        let rest = trim_js_start(rest.strip_prefix('!').unwrap_or(rest));
+        let rest = trim_js_start(strip_prefix_ignore_case(rest, "bib")?);
+        ["program", "ts-program"]
+            .iter()
+            .find_map(|key| strip_prefix_ignore_case(rest, key))
+            .and_then(magic_value)
+    })?;
+    BIBLIOGRAPHY_PROGRAMS
+        .into_iter()
+        .find(|program| program.eq_ignore_ascii_case(name))
+}
+
 fn program_comment(line: &str) -> Option<&str> {
     let body = magic_comment_body(line)?;
     ["program", "ts-program", "engine"]
@@ -796,4 +815,32 @@ fn toml_string(value: &str) -> Option<String> {
         .filter(|first| matches!(first, '"' | '\''))?;
     let (inner, _) = value[1..].split_once(quote)?;
     Some(inner.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_bibliography_program_comes_from_its_comment() {
+        for (text, expected) in [
+            ("% !BIB program = bibtex8\n", Some("bibtex8")),
+            ("%!BIB TS-program = upbibtex\n", Some("upbibtex")),
+            ("% !bib PROGRAM=BibTeXu\n", Some("bibtexu")),
+            (
+                "\n% !BIB program = pbibtex\n\\documentclass{article}",
+                Some("pbibtex"),
+            ),
+            ("% !BIB program = biber\n", None),
+            ("% !BIB program = bibtex\n", None),
+            ("% !BIB program = rm -rf\n", None),
+            ("% !TeX program = xelatex\n", None),
+            ("!BIB program = biber\n", None),
+            ("", None),
+        ] {
+            assert_eq!(bib_program_magic(text), expected, "{text}");
+        }
+        let late = format!("{}% !BIB program = bibtex8\n", "x\n".repeat(400));
+        assert_eq!(bib_program_magic(&late), None);
+    }
 }

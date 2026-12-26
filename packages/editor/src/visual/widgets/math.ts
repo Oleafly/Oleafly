@@ -1,9 +1,10 @@
 import { type EditorView, WidgetType } from "@codemirror/view";
+import { type MathPrelude, NO_MATH_PRELUDE } from "../../math-macros";
 import { type MathRenderResult, renderMathSource } from "../../math-render";
 import { placeSelectionInsideBlock } from "../selection";
 
-export function renderVisualMath(source: string, display: boolean): MathRenderResult {
-  return renderMathSource(source, display);
+export function renderVisualMath(source: string, display: boolean, prelude: MathPrelude = NO_MATH_PRELUDE): MathRenderResult {
+  return renderMathSource(source, display, prelude);
 }
 
 export function replaceWithMarkup(element: HTMLElement, html: string): void {
@@ -11,8 +12,13 @@ export function replaceWithMarkup(element: HTMLElement, html: string): void {
   element.replaceChildren(...Array.from(parsed.body.childNodes));
 }
 
-export function paintMath(element: HTMLElement, source: string, display: boolean): MathRenderResult {
-  const result = renderVisualMath(source, display);
+export function paintMath(
+  element: HTMLElement,
+  source: string,
+  display: boolean,
+  prelude: MathPrelude = NO_MATH_PRELUDE,
+): MathRenderResult {
+  const result = renderVisualMath(source, display, prelude);
   element.classList.toggle("ofl-visual-math-error", result.status !== "ready");
   if (result.status === "ready") {
     element.removeAttribute("title");
@@ -28,6 +34,7 @@ export class MathWidget extends WidgetType {
   constructor(
     readonly source: string,
     readonly display: boolean,
+    readonly prelude: MathPrelude = NO_MATH_PRELUDE,
   ) {
     super();
   }
@@ -35,7 +42,7 @@ export class MathWidget extends WidgetType {
   toDOM(view: EditorView): HTMLElement {
     const element: HTMLElement = document.createElement(this.display ? "div" : "span");
     element.className = `ofl-visual-math ofl-visual-math-${this.display ? "display" : "inline"}`;
-    paintMath(element, this.source, this.display);
+    paintMath(element, this.source, this.display, this.prelude);
     if (this.display) {
       element.addEventListener("mouseup", (event) => {
         event.preventDefault();
@@ -46,11 +53,11 @@ export class MathWidget extends WidgetType {
   }
 
   eq(other: MathWidget): boolean {
-    return other.source === this.source && other.display === this.display;
+    return other.source === this.source && other.display === this.display && other.prelude.key === this.prelude.key;
   }
 
   updateDOM(element: HTMLElement): boolean {
-    paintMath(element, this.source, this.display);
+    paintMath(element, this.source, this.display, this.prelude);
     return true;
   }
 

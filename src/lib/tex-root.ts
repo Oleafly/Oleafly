@@ -29,7 +29,7 @@ interface RootOverride {
   readonly reason: TexRootReason;
 }
 
-const LATEX_SOURCE = /\.(?:tex|latex|ltx)$/i;
+const LATEX_SOURCE = /\.(?:tex|latex|ltx|rnw|jnw)$/i;
 const DOCUMENT_CLASS = String.raw`\documentclass`;
 const BEGIN_DOCUMENT = String.raw`\begin{document}`;
 const CLASS_ARGUMENT = /^\s*(?:\[[^\]]*\]\s*)?\{\s*([^\s}]+)\s*\}/;
@@ -82,7 +82,7 @@ function followsOpenFile(files: FilesState): boolean {
   return files.engine.source_format === "latex" && useCompileRootStore.getState().followOpenFile;
 }
 
-function rootsReaching(units: LatexUnits, path: string): string[] {
+export function rootsReaching(units: LatexUnits, path: string): string[] {
   const group = units.fileGroups[path];
   if (group === undefined) return [];
   return (units.groups[group] ?? []).flatMap((unit) => {

@@ -1,6 +1,7 @@
 import type { EditorState } from "@codemirror/state";
 import type { SyntaxNode, SyntaxNodeRef } from "@lezer/common";
 import { commandName, mathContainerOf, mathSourceOf } from "../latex-tree";
+import { mathMacrosIn } from "../math-macros";
 import { characterSubstitution } from "./widgets/character";
 import { paintMath } from "./widgets/math";
 import { spaceWidthFor } from "./widgets/space";
@@ -112,7 +113,7 @@ export function typesetNodeInto(node: SyntaxNode, element: HTMLElement, state: E
     if (!source) return false;
     const holder = document.createElement("span");
     holder.className = "ofl-visual-math ofl-visual-math-inline";
-    paintMath(holder, source.source, source.display);
+    paintMath(holder, source.source, source.display, mathMacrosIn(state).prelude(source.source));
     replaceWith(child, holder);
     return true;
   };

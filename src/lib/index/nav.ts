@@ -696,7 +696,7 @@ interface RenameWriteResult {
 type RenameFileOutcome = "edited" | "ignored" | "failed";
 
 interface RenameWriteContext {
-  readonly view: EditorView;
+  readonly view: EditorView | null;
   readonly files: ReturnType<typeof useFilesStore.getState>;
   readonly baseFor: (file: string) => string | undefined;
 }
@@ -708,7 +708,7 @@ function writeRenameFile(
 ): Promise<RenameFileOutcome> {
   const { view, files, baseFor } = context;
   if (isReadOnlyProjectPath(file, files.manifestHome, files.tree)) return Promise.resolve("failed");
-  if (file === files.activePath) {
+  if (view && file === files.activePath) {
     view.dispatch({ changes: ascendingChanges(edits) });
     return Promise.resolve("edited");
   }
@@ -717,8 +717,21 @@ function writeRenameFile(
   return writeRenamedFile(files, files.projectId, file, base, edits);
 }
 
+export async function applyProjectEdits(
+  view: EditorView | null,
+  edits: readonly Edit[],
+): Promise<RenameWriteResult> {
+  if (projectFolderIsReadOnly(useFilesStore.getState().projectId)) {
+    toast.error(readOnlyFolderMessage());
+    return { editedFiles: 0, editedCount: 0, unwritten: [...new Set(edits.map((edit) => edit.file))] };
+  }
+  const result = await writeRenameEdits(view, edits, appTextFor);
+  await useIndexStore.getState().rebuildFromDisk();
+  return result;
+}
+
 async function writeRenameEdits(
-  view: EditorView,
+  view: EditorView | null,
   edits: readonly Edit[],
   baseFor: (file: string) => string | undefined,
 ): Promise<RenameWriteResult> {

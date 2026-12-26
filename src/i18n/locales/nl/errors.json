@@ -112,6 +112,19 @@
     "package_operation_timeout": "De pakketbewerking duurde langer dan {{span}} en is gestopt, zodat je opnieuw kunt compileren. Waarschijnlijk is de TeX Live-mirror druk. Probeer het later opnieuw of voer tlmgr zelf uit.",
     "latexmk_build_path": "latexmk kan de buildmap van Oleafly op deze computer niet gebruiken, omdat het pad tekens bevat die latexmk niet accepteert. Zet dit project om naar Tectonic om het te compileren.",
     "latexmk_network_folder": "latexmk kan geen map op een netwerkshare compileren. Zet dit project om naar Tectonic of kopieer de map naar deze computer.",
+    "recipe_needs_system_tex": "Het buildrecept \"{{recipe}}\" voert latexmk of je eigen stappen uit, maar dit project gebruikt Tectonic. Kies in het compileermenu een compiler met systeem-TeX, of ga terug naar de standaardbuild.",
+    "bib_program_missing": "Dit document noemt {{program}} als bibliografieprogramma, maar je TeX-installatie heeft het niet. Installeer {{program}}, of haal de regel % !BIB program weg.",
+    "recipe_needs_permission": "Het buildrecept \"{{recipe}}\" voert programma's uit op deze computer. Sta externe opdrachten toe voor dit project, of ga terug naar de standaardbuild.",
+    "recipe_no_latexmkrc": "Het buildrecept \"{{recipe}}\" gebruikt de latexmkrc van het project, maar er staat geen bestand latexmkrc of .latexmkrc in het project.",
+    "recipe_program_missing": "Het buildrecept voert {{program}} uit, maar Oleafly kan het niet vinden in je TeX-distributie, in je PATH of in het project.",
+    "recipe_step_failed": "{{program}} stopte met exitcode {{exitCode}}, dus de rest van het recept is niet uitgevoerd. De uitvoer staat in het logboek. Begin een stap met - om door te gaan als die mislukt.",
+    "recipe_no_pdf": "Alle stappen zijn klaar, maar Oleafly kan de PDF niet vinden. Schrijf de PDF naar %OUTDIR%, of geef in het recept aan waar hij staat.",
+    "recipe_no_name": "Geef elk recept een naam.",
+    "recipe_duplicate": "Twee recepten heten {{value}}. Geef elk recept een eigen naam.",
+    "recipe_too_large": "Het recept {{value}} is te lang. Verplaats de code naar een bestand in het project.",
+    "recipe_no_steps": "Voeg minstens één stap toe aan het recept {{value}}.",
+    "recipe_open_quote": "Deze regel heeft een aanhalingsteken dat nergens wordt gesloten: {{value}}",
+    "recipe_pdf_path": "De PDF moet in het project staan, maar {{value}} staat erbuiten.",
     "latexmk_missing": "Deze compiler heeft een TeX-distributie nodig en er is er geen op deze computer gevonden. Installeer TinyTeX via Instellingen > Engines > LaTeX, of zet dit project terug op Tectonic.",
     "latexmk_not_in_distribution": "De TeX-tools in {{binDir}} bevatten geen latexmk. Voeg het toe met de pakketbeheerder van je distributie, of met de MiKTeX Console bij MiKTeX. Je kunt ook TinyTeX installeren via Instellingen > Engines > LaTeX, of dit project terugzetten op Tectonic.",
     "latexmk_not_in_distribution_command": "De TeX-tools in {{binDir}} bevatten geen latexmk. Voer {{command}} uit, installeer TinyTeX via Instellingen > Engines > LaTeX, of zet dit project terug op Tectonic.",
@@ -441,6 +454,12 @@
     "download_failed": "Oleafly kon {{file}} niet downloaden. Controleer je verbinding en probeer het opnieuw.",
     "save_failed": "Oleafly kon {{file}} niet in zijn lettertypemap opslaan."
   },
+  "pdf_viewer": {
+    "missing": "Oleafly kan {{viewer}} niet vinden op deze computer. Installeer het programma, of kies een andere viewer via Instellingen > Algemeen > Systeem.",
+    "no_command": "Vul via Instellingen > Algemeen > Systeem de opdracht in die je PDF-viewer opent.",
+    "no_pdf": "Er is nog geen PDF. Compileer eerst het project.",
+    "blocked": "Deze computer liet Oleafly {{viewer}} niet starten."
+  },
   "typst": {
     "unknown_variable": "Typst herkent deze naam niet. Controleer op een typefout, definieer de naam met #let voordat je hem gebruikt, of importeer hem uit het bestand of pakket dat hem definieert.",
     "unknown_font": "Typst kan dit lettertype niet vinden en gebruikt daarom een terugvallettertype. Vergelijk de naam met {{availableFonts}} onder {{bodyFont}} in {{documentSettings}}. Wil je een lettertype gebruiken dat niet in de lijst staat, zet dan het bestand in de map fonts van het project. Staat {{systemFonts}} uit, dan worden lettertypen die op deze computer zijn geïnstalleerd overgeslagen.",
@@ -540,6 +559,10 @@
   "collab": {
     "suggestion_role": "Je rol in dit project staat geen suggesties toe."
   },
+  "thesaurus": {
+    "unreadable": "Oleafly kon dit bestand niet lezen. Kies een woordenboek van LibreOffice (.oxt) of een thesaurusbestand (.dat).",
+    "none_inside": "Er zit geen thesaurus in dit bestand. Kies een woordenboek van LibreOffice (.oxt) dat er wel een heeft, of een thesaurusbestand waarvan de naam met th_ begint."
+  },
   "notebook": {
     "code_needed": "{{engine}} moet code uitvoeren om dit document te bouwen, en code staat uit voor dit project. Sta code toe in dit project om het te compileren.",
     "export_stopped": "De export is gestopt.",
@@ -562,6 +585,10 @@
     "r_package_named": "Dit document heeft het R-pakket {{package}} nodig, maar dat is niet geïnstalleerd. Installeer het en compileer daarna opnieuw.",
     "python_module_missing": "De Python-code in dit document importeert {{module}}, maar dat is niet geïnstalleerd. Installeer {{package}} en compileer daarna opnieuw. Of zet code uit in het menu Compileren om de code te tonen zonder die uit te voeren.",
     "r_missing": "Dit document bevat R-code, en om het te bouwen is R nodig, ook als code uit staat. Oleafly kan R niet vinden. Installeer R via https://cloud.r-project.org/ en compileer daarna opnieuw.",
+    "weave_failed": "De code in dit document is met een fout gestopt, dus er is geen PDF. Het logboek toont alle uitvoer van de code. Je kunt code ook uitzetten in het menu Compileren om de code te tonen zonder die uit te voeren.",
+    "weave_error_printed": "Deze chunk is met een fout gestopt, en de fout staat in de PDF.",
+    "weave_r_missing": "Dit document voert R-code uit met knitr. Oleafly kan R niet vinden. Installeer het via https://cloud.r-project.org/ en compileer daarna opnieuw. Of zet code uit in het menu Compileren om de code te tonen zonder die uit te voeren.",
+    "weave_julia_missing": "Dit document voert Julia-code uit met Weave.jl. Oleafly kan Julia niet vinden. Installeer het via https://julialang.org/downloads/ en compileer daarna opnieuw. Of zet code uit in het menu Compileren om de code te tonen zonder die uit te voeren.",
     "python_missing": "De Python-code in dit document heeft Python nodig, en Oleafly kan Python niet vinden. Installeer het via https://www.python.org/downloads/ en compileer daarna opnieuw. Of zet code uit in het menu Compileren om de code te tonen zonder die uit te voeren.",
     "jupyter_missing": "De Python-code in dit document heeft Jupyter nodig om te draaien. Installeer het met python3 -m pip install jupyter en compileer daarna opnieuw. Of zet code uit in het menu Compileren om de code te tonen zonder die uit te voeren.",
     "jupyter_missing_command": "De Python-code in dit document heeft Jupyter nodig om te draaien. Installeer het met {{command}} en compileer daarna opnieuw. Of zet code uit in het menu Compileren om de code te tonen zonder die uit te voeren.",
@@ -608,6 +635,21 @@
     "wsl_no_distro": "WSL heeft nog geen Linux-distributie.",
     "shell_path_empty": "Vul een shellpad in bij Instellingen, of kies een andere shell.",
     "shell_path_missing": "Er staat geen programma op {{path}}."
+  },
+  "language_tool": {
+    "invalid_server": "Dat is geen serveradres. Het ziet er bijvoorbeeld zo uit: http://localhost:8081.",
+    "needs_https": "Gebruik een https-adres voor een server buiten je eigen netwerk, zodat je tekst onderweg versleuteld is.",
+    "offline": "De offlinemodus staat aan, dus Oleafly gebruikt alleen LanguageTool op deze computer.",
+    "unreachable": "Oleafly kon LanguageTool niet bereiken. Controleer of het draait en of het adres klopt.",
+    "rate_limited": "LanguageTool beperkt op dit moment het aantal verzoeken. Na even wachten werkt de grammaticacontrole weer.",
+    "too_large": "Deze tekst is te lang voor LanguageTool.",
+    "http_error": "LanguageTool gaf een fout terug (HTTP {{status}}).",
+    "invalid_response": "De server stuurde een antwoord dat Oleafly niet kon lezen. Controleer of het adres van LanguageTool is.",
+    "unsupported_language": "LanguageTool kan deze taal niet controleren."
+  },
+  "legacy_files": {
+    "too_large": "Dit bestand is te groot om om te zetten.",
+    "wrong_encoding": "De gekozen codering past niet bij dit bestand."
   },
   "mathpix": {
     "keys_missing": "Voeg eerst je app-ID en sleutel van Mathpix toe bij Instellingen, AI, Hulpmiddelen.",

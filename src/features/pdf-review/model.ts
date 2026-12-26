@@ -105,7 +105,7 @@ export function decisionId(change: Pick<ReviewChange, "unitIds" | "fileKey" | "w
   return change.whole || change.unitIds.length === 0 ? [`file:${change.fileKey}`] : change.unitIds;
 }
 
-const TYPESET = /\.(tex|ltx|latex|typ|md|markdown|qmd|rmd|rnw|rtex|bib)$/iu;
+const TYPESET = /\.(tex|ltx|latex|typ|md|markdown|qmd|rmd|rnw|jnw|rtex|bib)$/iu;
 
 export function typesetSource(path: string): boolean {
   return TYPESET.test(path);

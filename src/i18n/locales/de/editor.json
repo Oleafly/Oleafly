@@ -212,9 +212,67 @@
     "latexPackages": "LaTeX-Pakete",
     "preview": "Vorschau"
   },
+  "selectionPreview": {
+    "action": "Vorschau für diesen Code anzeigen",
+    "command": "Vorschau für den ausgewählten Code anzeigen",
+    "title": "Vorschau",
+    "compiling": "Wird mit der Präambel dieses Projekts kompiliert",
+    "again": "Vorschau erneut erstellen",
+    "close": "Vorschau schließen",
+    "firstPage": "Dies ist die erste Seite.",
+    "line": "Zeile {{line}}: {{message}}",
+    "failed": "Dieser Code ließ sich für sich allein nicht kompilieren."
+  },
+  "synonyms": {
+    "title": "Synonyme",
+    "looking": "Synonyme werden gesucht",
+    "failed": "Oleafly konnte keine Synonyme nachschlagen",
+    "none": "Keine Synonyme für „{{word}}“",
+    "noThesaurus": "Kein Thesaurus für {{language}}",
+    "addFile": "Thesaurusdatei hinzufügen",
+    "fileKind": "Wörterbuch oder Thesaurus von LibreOffice",
+    "added": "Thesaurus für {{languages}} hinzugefügt.",
+    "addFailed": "Oleafly konnte diesen Thesaurus nicht hinzufügen."
+  },
+  "tableTools": {
+    "title": "Tabelle",
+    "command": "Tabelle: {{action}}",
+    "nothingToPaste": "Die Zwischenablage enthält keinen Text zum Einfügen.",
+    "actions": {
+      "rowAbove": "Zeile darüber hinzufügen",
+      "rowBelow": "Zeile darunter hinzufügen",
+      "moveRowUp": "Zeile nach oben verschieben",
+      "moveRowDown": "Zeile nach unten verschieben",
+      "deleteRow": "Zeile löschen",
+      "columnLeft": "Spalte links hinzufügen",
+      "columnRight": "Spalte rechts hinzufügen",
+      "moveColumnLeft": "Spalte nach links verschieben",
+      "moveColumnRight": "Spalte nach rechts verschieben",
+      "deleteColumn": "Spalte löschen",
+      "cutColumn": "Spalte ausschneiden",
+      "copyColumn": "Spalte kopieren",
+      "pasteColumn": "Spalte einfügen",
+      "alignLeft": "Spalte linksbündig ausrichten",
+      "alignCenter": "Spalte zentriert ausrichten",
+      "alignRight": "Spalte rechtsbündig ausrichten",
+      "alignCells": "Zellen im Quelltext untereinander ausrichten",
+      "bordersBooktabs": "Stil: booktabs",
+      "bordersAll": "Stil: alle Linien",
+      "bordersNone": "Stil: keine Linien",
+      "clearCells": "Zellen leeren"
+    },
+    "problems": {
+      "none": "Setzen Sie den Cursor zuerst in eine Tabelle.",
+      "unreadable": "Oleafly kann diese Tabelle nicht lesen. Prüfen Sie, ob jede Zeile so viele Zellen hat, wie es Spalten gibt.",
+      "merged": "Diese Spalte enthält verbundene Zellen. Teilen Sie sie zuerst.",
+      "edge": "Der Rand der Tabelle ist schon erreicht."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Aktionen der Dokument-Engine nicht verfügbar",
     "askAi": "KI fragen…",
+    "addEquationNumber": "Diese Formel nummerieren",
+    "removeEquationNumber": "Formelnummer entfernen",
     "noIndexedSymbol": "An dieser Stelle gibt es kein indexiertes Symbol.",
     "noRenamableSymbol": "An dieser Stelle gibt es kein umbenennbares Symbol.",
     "formatDocument": "Dokument formatieren",
@@ -951,6 +1009,8 @@
         "zeta": "Zeta",
         "bmatrix": "Matrix in eckigen Klammern",
         "pmatrix": "Matrix in runden Klammern",
+        "identityMatrix": "Einheitsmatrix beliebiger Größe, z. B. iden3",
+        "sizedMatrix": "Matrix beliebiger Größe, z. B. mat34",
         "cases": "Fallunterscheidung",
         "text": "Text",
         "sqrt": "Quadratwurzel",
@@ -1464,7 +1524,8 @@
   "languageService": {
     "openOnTypstUniverse": "Auf Typst Universe öffnen",
     "formatUnavailable": "Der Typst-Formatierer ist noch nicht bereit. Versuchen Sie es gleich noch einmal.",
-    "formatFailed": "Diese Datei konnte nicht formatiert werden."
+    "formatFailed": "Diese Datei konnte nicht formatiert werden.",
+    "formatNotHere": "Oleafly formatiert LaTeX-, BibTeX- und Typst-Dateien. Diese Art von Datei kann es nicht formatieren."
   },
   "changedOnDisk": {
     "message": "{{file}} wurde auf dem Datenträger geändert, während Sie ungespeicherte Änderungen hatten.",

@@ -251,7 +251,7 @@ fn rejoined(folders: BuildFolders<'_>, log: &str, name: &str) -> Option<String> 
     None
 }
 
-fn rejoin_wrapped_names(
+pub fn rejoin_wrapped_names(
     folders: BuildFolders<'_>,
     log: &str,
     errors: &mut [CompileError],

@@ -25,9 +25,10 @@ export type BodyNode =
   | { kind: "project"; index: number; field: ProjectFieldKind; placeholder: string }
   | { kind: "mirror"; index: number; helper?: Helper; regex?: RegexTransform }
   | { kind: "variable"; name: string; format?: string; regex?: RegexTransform; fallback: BodyNode[] }
-  | { kind: "capture"; group: number };
+  | { kind: "capture"; group: number }
+  | { kind: "formula"; source: string };
 
-export type BodyErrorCode = "unclosed" | "bad-field" | "unknown-helper" | "unknown-project-field" | "bad-transform";
+export type BodyErrorCode = "bad-formula" | "unclosed" | "bad-field" | "unknown-helper" | "unknown-project-field" | "bad-transform";
 
 export interface BodyError {
   offset: number;
@@ -58,6 +59,8 @@ export interface SnippetRecord {
   wraps: boolean;
   visual?: boolean;
   typstSince?: [number, number];
+  inEnvironments?: string[];
+  notInEnvironments?: string[];
   collection: string;
   layer: LayerId;
 }

@@ -14,6 +14,7 @@ use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 pub(crate) const OPEN_FOLDER_FLAG: &str = "--open-folder";
+pub(crate) const GOTO_FLAG: &str = "--goto";
 pub(crate) const OPEN_REQUEST_EVENT: &str = "open-request";
 pub(crate) const CLAIM_TIMEOUT: Duration = Duration::from_secs(10);
 const QUEUE_LIMIT: usize = 16;
@@ -35,9 +36,16 @@ impl ParseRules {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub(crate) struct SourcePlace {
+    pub(crate) line: u32,
+    pub(crate) column: Option<u32>,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum LaunchTarget {
     Folder(PathBuf),
+    Place(PathBuf, SourcePlace),
     Refused {
         name: String,
         error: OpenFolderError,
@@ -66,6 +74,16 @@ pub(crate) fn parse_argv(
             if let Some(value) = args.next() {
                 targets.extend(os_target(value, cwd, rules));
             }
+        } else if options && text == GOTO_FLAG {
+            if let Some(value) = args.next() {
+                targets.extend(place_target(value, cwd, rules));
+            }
+        } else if let Some(value) = text
+            .strip_prefix(GOTO_FLAG)
+            .and_then(|rest| rest.strip_prefix('='))
+            .filter(|_| options)
+        {
+            targets.extend(place_target(OsStr::new(value), cwd, rules));
         } else if let Some(value) = text
             .strip_prefix(OPEN_FOLDER_FLAG)
             .and_then(|rest| rest.strip_prefix('='))
@@ -139,6 +157,48 @@ fn text_target(raw: &str, cwd: Option<&Path>, rules: ParseRules) -> Option<Launc
         Some(cwd) => LaunchTarget::Folder(cwd.join(&path)),
         None => refused(OpenFolderError::NotAbsolute),
     })
+}
+
+fn place_target(arg: &OsStr, cwd: Option<&Path>, rules: ParseRules) -> Option<LaunchTarget> {
+    let Some(text) = arg.to_str() else {
+        return Some(not_unicode(arg));
+    };
+    let (path, place) = split_place(text);
+    match (text_target(path, cwd, rules)?, place) {
+        (LaunchTarget::Folder(path), Some(place)) => Some(LaunchTarget::Place(path, place)),
+        (target, _) => Some(target),
+    }
+}
+
+pub(crate) fn split_place(text: &str) -> (&str, Option<SourcePlace>) {
+    let number = |text: &str| text.parse::<u32>().ok().filter(|_| !text.starts_with('+'));
+    let Some((rest, last)) = text
+        .rsplit_once(':')
+        .and_then(|(rest, last)| Some((rest, number(last)?)))
+        .filter(|(rest, _)| !rest.is_empty())
+    else {
+        return (text, None);
+    };
+    match rest
+        .rsplit_once(':')
+        .and_then(|(path, line)| Some((path, number(line)?)))
+        .filter(|(path, _)| !path.is_empty())
+    {
+        Some((path, line)) => (
+            path,
+            Some(SourcePlace {
+                line: line.max(1),
+                column: Some(last.max(1)),
+            }),
+        ),
+        None => (
+            rest,
+            Some(SourcePlace {
+                line: last.max(1),
+                column: None,
+            }),
+        ),
+    }
 }
 
 fn url_scheme(text: &str) -> Option<&str> {
@@ -261,6 +321,7 @@ struct OpenRequest {
     display_name: String,
     source: OpenSource,
     requested: Option<PathBuf>,
+    place: Option<SourcePlace>,
     stage: Stage,
     window: Option<String>,
 }
@@ -536,8 +597,12 @@ impl OpenIntake {
         let requests = &mut queue.waiting;
         let mut announced: Vec<PendingOpen> = Vec::new();
         for target in targets {
+            let (target, place) = match target {
+                LaunchTarget::Place(path, place) => (LaunchTarget::Folder(path), Some(place)),
+                other => (other, None),
+            };
             let (display_name, requested, stage, target_window) = match target {
-                LaunchTarget::Folder(path) => (
+                LaunchTarget::Folder(path) | LaunchTarget::Place(path, _) => (
                     display_name(&path),
                     Some(path.clone()),
                     Stage::Validating(path),
@@ -554,14 +619,17 @@ impl OpenIntake {
                 ),
             };
             let existing = requested.as_ref().and_then(|path| {
-                requests.iter().find(|request| {
+                requests.iter_mut().find(|request| {
                     request.source != OpenSource::Picker
                         && source != OpenSource::Picker
                         && request.requested.as_ref() == Some(path)
                 })
             });
             let request = match existing {
-                Some(request) => request.clone(),
+                Some(request) => {
+                    request.place = place.or(request.place);
+                    request.clone()
+                }
                 None => {
                     if requests.len() == QUEUE_LIMIT {
                         requests.pop_front();
@@ -571,6 +639,7 @@ impl OpenIntake {
                         display_name,
                         source,
                         requested,
+                        place,
                         stage,
                         window: target_window,
                     };
@@ -790,6 +859,14 @@ impl OpenIntake {
         })
     }
 
+    pub(crate) fn place(&self, token: &str) -> Option<SourcePlace> {
+        self.queue()
+            .claimed
+            .iter()
+            .find(|(request, _)| request.token == token)
+            .and_then(|(request, _)| request.place)
+    }
+
     pub(crate) fn finish(&self, token: &str) {
         self.queue()
             .claimed
@@ -917,6 +994,8 @@ pub(crate) struct OpenedFolderReply {
     pub(crate) project_id: String,
     pub(crate) detection: oleafly_core::Detection,
     pub(crate) file: Option<String>,
+    #[serde(flatten)]
+    pub(crate) place: Option<SourcePlace>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -1058,6 +1137,7 @@ pub(crate) fn open_validated(
         project_id,
         detection,
         file,
+        place: None,
     })
 }
 
@@ -1371,13 +1451,15 @@ pub async fn open_folder_request(
         open_validated(&folder, shown.as_deref(), router.as_ref())
     })
     .await;
+    let place = intake.place(&token);
     intake.finish(&token);
     let outcome =
         outcome.map_err(|error| OpenFolderError::Failed(error.to_string()).app_error())?;
-    let reply = outcome.map_err(|failure| match failure {
+    let mut reply = outcome.map_err(|failure| match failure {
         OpenFailure::Refused(refusal) => refusal_error(&intake, refusal),
         OpenFailure::Failed(detail) => OpenFolderError::Failed(detail).into(),
     })?;
+    reply.place = place;
     #[cfg(target_os = "macos")]
     if crate::linked_registry::is_linked_id(&reply.project_id) {
         crate::system_integration::note_recent_folder(&app, &canonical);
@@ -1439,6 +1521,15 @@ pub async fn debug_inject_open_request(
 ) -> Result<PendingOpen, String> {
     if !cfg!(feature = "e2e-testing") {
         return Err("Open requests can be injected only in e2e builds.".into());
+    }
+    if let (place, Some(_)) = split_place(&path) {
+        if Path::new(place).is_absolute() {
+            let argv = vec![OsString::new(), GOTO_FLAG.into(), OsString::from(&path)];
+            return arrive(&app, argv, None, OpenSource::Test)
+                .into_iter()
+                .next()
+                .ok_or_else(|| OpenFolderError::NotAbsolute.into());
+        }
     }
     let entries = vec![OsString::from(path)];
     let arrived = if outside.unwrap_or(false) {

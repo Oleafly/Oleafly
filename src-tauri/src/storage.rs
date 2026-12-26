@@ -172,10 +172,12 @@ fn is_project_metadata(relative: &Path) -> bool {
 
 fn source_kind(extension: &str) -> SourceKind {
     match extension {
-        "tex" | "ltx" | "latex" | "sty" | "cls" | "bst" | "bbx" | "cbx" | "dtx" | "ins" | "def"
-        | "bib" | "typ" | "md" | "markdown" | "mdx" | "qmd" | "rmd" | "txt" | "org" | "rst"
-        | "adoc" | "csl" | "ipynb" | "py" | "r" | "jl" | "m" | "do" | "lua" | "sh" | "js"
-        | "ts" | "c" | "h" | "cpp" | "hpp" | "rs" | "go" | "java" => SourceKind::Document,
+        "tex" | "ltx" | "latex" | "rnw" | "jnw" | "sty" | "cls" | "bst" | "bbx" | "cbx" | "dtx"
+        | "ins" | "def" | "bib" | "typ" | "md" | "markdown" | "mdx" | "qmd" | "rmd" | "txt"
+        | "org" | "rst" | "adoc" | "csl" | "ipynb" | "py" | "r" | "jl" | "m" | "do" | "lua"
+        | "sh" | "js" | "ts" | "c" | "h" | "cpp" | "hpp" | "rs" | "go" | "java" => {
+            SourceKind::Document
+        }
         "mp4" | "m4v" | "mov" | "webm" | "mkv" | "avi" | "wmv" | "mpg" | "mpeg" | "mp3" | "wav"
         | "m4a" | "aac" | "flac" | "ogg" | "oga" | "opus" | "aif" | "aiff" => SourceKind::Media,
         "csv" | "tsv" | "json" | "jsonl" | "ndjson" | "geojson" | "dat" | "yml" | "yaml"

@@ -212,9 +212,67 @@
     "latexPackages": "LaTeX 宏包",
     "preview": "预览"
   },
+  "selectionPreview": {
+    "action": "预览此代码",
+    "command": "预览所选代码",
+    "title": "预览",
+    "compiling": "正在使用此项目的导言区编译",
+    "again": "重新预览",
+    "close": "关闭预览",
+    "firstPage": "这里显示的是第一页。",
+    "line": "第 {{line}} 行：{{message}}",
+    "failed": "此代码无法单独编译。"
+  },
+  "synonyms": {
+    "title": "同义词",
+    "looking": "正在查找同义词",
+    "failed": "Oleafly 无法查找同义词",
+    "none": "“{{word}}”没有同义词",
+    "noThesaurus": "没有 {{language}} 的同义词词典",
+    "addFile": "添加同义词词典文件",
+    "fileKind": "LibreOffice 词典或同义词词典",
+    "added": "已添加 {{languages}} 的同义词词典。",
+    "addFailed": "Oleafly 无法添加此同义词词典。"
+  },
+  "tableTools": {
+    "title": "表格",
+    "command": "表格：{{action}}",
+    "nothingToPaste": "剪贴板中没有可粘贴的文本。",
+    "actions": {
+      "rowAbove": "在上方插入行",
+      "rowBelow": "在下方插入行",
+      "moveRowUp": "向上移动行",
+      "moveRowDown": "向下移动行",
+      "deleteRow": "删除行",
+      "columnLeft": "在左侧插入列",
+      "columnRight": "在右侧插入列",
+      "moveColumnLeft": "向左移动列",
+      "moveColumnRight": "向右移动列",
+      "deleteColumn": "删除列",
+      "cutColumn": "剪切列",
+      "copyColumn": "复制列",
+      "pasteColumn": "粘贴列",
+      "alignLeft": "列左对齐",
+      "alignCenter": "列居中对齐",
+      "alignRight": "列右对齐",
+      "alignCells": "在源码中对齐单元格",
+      "bordersBooktabs": "样式：booktabs",
+      "bordersAll": "样式：全部边框",
+      "bordersNone": "样式：无边框",
+      "clearCells": "清空单元格"
+    },
+    "problems": {
+      "none": "请先将光标放在表格中。",
+      "unreadable": "Oleafly 无法读取此表格。请检查每一行的单元格数是否与列数相同。",
+      "merged": "此列有合并的单元格。请先拆分它们。",
+      "edge": "已经在表格边缘了。"
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "文档引擎操作不可用。",
     "askAi": "询问 AI…",
+    "addEquationNumber": "为此公式编号",
+    "removeEquationNumber": "移除公式编号",
     "noIndexedSymbol": "此位置没有已索引的符号。",
     "noRenamableSymbol": "此位置没有可重命名的符号。",
     "formatDocument": "格式化文档",
@@ -936,6 +994,8 @@
         "zeta": "泽塔",
         "bmatrix": "方括号矩阵",
         "pmatrix": "圆括号矩阵",
+        "identityMatrix": "指定大小的单位矩阵，例如 iden3",
+        "sizedMatrix": "指定大小的矩阵，例如 mat34",
         "cases": "分段函数",
         "text": "文本",
         "sqrt": "平方根",
@@ -1447,7 +1507,8 @@
   "languageService": {
     "openOnTypstUniverse": "在 Typst Universe 中打开",
     "formatUnavailable": "Typst 格式化工具尚未就绪。请稍后重试。",
-    "formatFailed": "无法格式化此文件。"
+    "formatFailed": "无法格式化此文件。",
+    "formatNotHere": "Oleafly 可以格式化 LaTeX、BibTeX 和 Typst 文件，但无法格式化此类文件。"
   },
   "changedOnDisk": {
     "message": "{{file}} 已在磁盘上更改，而你还有未保存的编辑。",

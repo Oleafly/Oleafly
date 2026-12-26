@@ -1857,3 +1857,24 @@ fn vendored_typst_packages_never_compete_with_the_project_document() {
     ]);
     assert!(paths(&detect(&nested)).contains(&"drafts/typst-packages/old.typ"));
 }
+
+#[test]
+fn a_document_with_code_wins_over_the_file_made_from_it() {
+    let document = "\\documentclass{article}\n\\begin{document}\nx\n\\end{document}\n";
+    let root = TempDir::new().unwrap();
+    write_files(
+        root.path(),
+        &[("main.Rnw", document), ("main.tex", document)],
+    );
+    assert_eq!(detect(&root).main.as_deref(), Some("main.Rnw"));
+    let other = TempDir::new().unwrap();
+    write_files(
+        other.path(),
+        &[
+            ("report.Rnw", document),
+            ("report.tex", document),
+            ("notes.jnw", "text only"),
+        ],
+    );
+    assert_eq!(detect(&other).main.as_deref(), Some("report.Rnw"));
+}

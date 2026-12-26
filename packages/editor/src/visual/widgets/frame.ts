@@ -15,7 +15,10 @@ export interface Frame {
 }
 
 export class FrameWidget extends BlockWidget {
-  constructor(readonly frame: Frame) {
+  constructor(
+    readonly frame: Frame,
+    readonly mathKey = "",
+  ) {
     super();
   }
 
@@ -32,7 +35,8 @@ export class FrameWidget extends BlockWidget {
   eq(other: FrameWidget): boolean {
     return (
       other.frame.title.content === this.frame.title.content &&
-      other.frame.subtitle?.content === this.frame.subtitle?.content
+      other.frame.subtitle?.content === this.frame.subtitle?.content &&
+      other.mathKey === this.mathKey
     );
   }
 

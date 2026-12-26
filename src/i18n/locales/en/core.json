@@ -418,7 +418,6 @@
     "updatedToday": "Updated today",
     "updatedYesterday": "Updated yesterday",
     "autosaveFailed": "Could not save your changes. They are still in the editor.",
-    "openFileEncoding": "Could not open \"{{path}}\" because it is not a UTF-8 text file. If it is text, save it as UTF-8 and open it again.",
     "openFileFailed": "Could not open \"{{path}}\". See the app log for details.",
     "changedOnDiskElsewhere": "{{path}} changed on disk, so Oleafly didn't save it. Open it to pick which version to keep."
   },
@@ -490,6 +489,8 @@
     "couldNotStart": "Offline proofreading could not start.",
     "disposed": "Offline proofreading was disposed.",
     "invalidResponse": "Offline proofreading returned an invalid response.",
+    "languageToolFailed": "LanguageTool didn't finish checking the grammar.",
+    "languageToolUnsupported": "LanguageTool can't check this language.",
     "outOfRangeDiagnostic": "Offline proofreading returned an out-of-range diagnostic.",
     "postFailed": "The document could not be sent to offline proofreading.",
     "restarted": "Offline proofreading restarted.",

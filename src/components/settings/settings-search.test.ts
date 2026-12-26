@@ -420,6 +420,8 @@ describe("settings search tabs", () => {
     expect(settingsTabFor(["settings", "general", "spellcheck"])).toBe("general");
     expect(settingsTabFor(["settingsFile", "view"])).toBe("general");
     expect(settingsTabFor(["shellCommand"])).toBe("system");
+    expect(settingsTabFor(["pdfViewer"])).toBe("system");
+    expect(bestSettingsHit(searchSettings(index, SECTIONS, "pdf viewer"))).toBe("general");
   });
 
   it("points every tab entry at rows the index has", () => {

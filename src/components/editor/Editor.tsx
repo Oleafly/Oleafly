@@ -18,6 +18,7 @@ import { EditorToolbar, IconBtn, WysiwygModeSwitch } from "./EditorToolbar";
 import { navigateToProjectRange } from "@/lib/project-intelligence/navigation";
 import { MarkdownToolbar } from "./MarkdownToolbar";
 import { TypstToolbar } from "./TypstToolbar";
+import { SelectionPreviewCard } from "./SelectionPreviewCard";
 import { SelectionActionMenu } from "./SelectionActionMenu";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { getEditorView, wrapSelection } from "./cm/controller";
@@ -274,7 +275,7 @@ export function Editor() {
   };
   const showBreadcrumbs =
     !zen &&
-    !isDiagramMainFile && /\.(?:tex|latex|ltx|typ)$/iu.test(activePath ?? "");
+    !isDiagramMainFile && /\.(?:tex|latex|ltx|rnw|jnw|typ)$/iu.test(activePath ?? "");
 
   useEffect(() => {
     setWysiwygVisibilityController((visible) => {
@@ -359,6 +360,7 @@ export function Editor() {
               </Suspense>
             </div>
             <SelectionActionMenu />
+            <SelectionPreviewCard />
           </Panel>
           {markdownSplit && <>
             <Separator
@@ -408,6 +410,7 @@ export function Editor() {
             <CodeMirrorEditor cache={cache} />
           </EditorContextMenu>
           <SelectionActionMenu />
+            <SelectionPreviewCard />
         </div>
       );
     }

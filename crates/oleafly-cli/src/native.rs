@@ -14,10 +14,11 @@ use oleafly_core::build_output::{
 use oleafly_core::compile_limit::{extended_limit, CompileClock};
 use oleafly_core::engine_spec::{
     self, bundle_fetch_excerpt, bundle_retry_needed, bundle_retry_replaces_first_run,
-    compiler_crash_note, latex_entry_source_with, tex_bundle_url, write_markdown_filters,
+    compiler_crash_note, latex_entry_source_after, tex_bundle_url, write_markdown_filters,
     EngineFlags, MarkdownPdfArgs, BUNDLE_FALLBACK_NOTE, ENTRY_STEM, ENTRY_TEX,
     MARKDOWN_TYPST_VARIABLE, TECTONIC_CACHE_DIR_ARGS,
 };
+use oleafly_core::latex_build::{self, LatexRecipe};
 use oleafly_core::pandoc::{
     pandoc_candidates, pandoc_version_supported, parse_pandoc_version, PandocSearch,
     MIN_PANDOC_VERSION,
@@ -836,8 +837,10 @@ impl NativeCompiler {
         if build.engine() == Engine::Latexmk && status.success() {
             if let Some(latexmk) = self.tools.latexmk.as_deref() {
                 engine_spec::record_latexmk_binary(&build_dir, latexmk);
+                latex_build::record_recipe(&build_dir, code_only_recipe(build).as_ref());
             }
         }
+        errors.extend(recipe_note(build).map(BuildError::from));
         let fresh = output_is_fresh(build.engine(), ok, wrote_pdf, produced_pdf);
         self.explain_build_failure(build, ok, tex_engine, &mut log, &mut errors)
             .await;
@@ -1111,16 +1114,20 @@ impl NativeCompiler {
         let mut staging = None;
         let mut environment: Vec<(&'static str, OsString)> = Vec::new();
         let mut unset: Vec<&'static str> = Vec::new();
+        if oleafly_core::weave::is_woven_source(build.main_document()) {
+            return Err(code_not_in_command_line(build.main_document()));
+        }
         let (arguments, produced_output, working_directory) = match build.engine() {
             Engine::Tectonic => {
                 let entry = build_dir.join(ENTRY_TEX);
                 let shipped = shipped_bibliography(build.project_root(), build.main_document());
                 oleafly_core::atomic::write_atomic(
                     &entry,
-                    latex_entry_source_with(
+                    latex_entry_source_after(
                         build.main_document(),
                         shipped.as_deref(),
                         !flags.offline,
+                        build.latex_recipe().and_then(LatexRecipe::first_code),
                     )?
                     .as_bytes(),
                 )?;
@@ -1384,7 +1391,7 @@ impl NativeCompiler {
         engine_spec::write_latexmk_rc(build_dir, flavor)?;
         let distribution =
             oleafly_core::tex_distro::distribution_kind_for_tool(&self.tex_search(), latexmk);
-        let mut arguments: Vec<OsString> = engine_spec::latexmk_args(
+        let mut arguments = engine_spec::latexmk_args(
             &out_dir,
             &entry,
             ENTRY_STEM,
@@ -1392,15 +1399,56 @@ impl NativeCompiler {
             flags,
             false,
             &distribution,
-        )
-        .into_iter()
-        .map(OsString::from)
-        .collect();
-        if engine_spec::latexmk_binary_changed(build_dir, latexmk) {
+        );
+        let head = std::fs::read(build.source_path()).unwrap_or_default();
+        if let Some(program) = oleafly_core::bib_program_magic(&String::from_utf8_lossy(&head)) {
+            engine_spec::use_bibliography_program(&mut arguments, program);
+        }
+        let recipe = code_only_recipe(build);
+        if let Some(content) = recipe
+            .as_ref()
+            .and_then(LatexRecipe::first_code)
+            .and_then(|code| latex_build::wrap_latexmk_main(&mut arguments, code))
+        {
+            oleafly_core::atomic::write_atomic(&build_dir.join(ENTRY_TEX), content.as_bytes())?;
+        }
+        if engine_spec::latexmk_binary_changed(build_dir, latexmk)
+            || latex_build::recipe_changed(build_dir, recipe.as_ref())
+        {
             arguments.insert(0, "-gg".into());
         }
+        let arguments = arguments.into_iter().map(OsString::from).collect();
         Ok((arguments, texmf_output))
     }
+}
+
+fn is_latex(build: &PreparedBuild) -> bool {
+    matches!(build.engine(), Engine::Tectonic | Engine::Latexmk)
+}
+
+fn code_only_recipe(build: &PreparedBuild) -> Option<LatexRecipe> {
+    let recipe = build.latex_recipe().filter(|_| is_latex(build))?;
+    recipe.first_code()?;
+    Some(LatexRecipe {
+        name: recipe.name.clone(),
+        run_first: recipe.run_first.clone(),
+        ..LatexRecipe::default()
+    })
+}
+
+fn recipe_note(build: &PreparedBuild) -> Option<CompileError> {
+    let recipe = build
+        .latex_recipe()
+        .filter(|recipe| is_latex(build) && recipe.runs_programs())?;
+    Some(CompileError {
+        message: format!(
+            "The build recipe \"{}\" runs programs, and this command never does, so the PDF can differ from the one in Oleafly.",
+            recipe.name
+        ),
+        kind: "warning".into(),
+        code: Some("tex.recipe_skipped".into()),
+        ..CompileError::default()
+    })
 }
 
 pub(crate) struct CliToolRunner;
@@ -1896,6 +1944,15 @@ fn not_in_command_line(engine: Engine) -> Error {
         ErrorKind::Build,
         format!(
             "{name} projects can't be built from the command line yet. Open the project in Oleafly, or run `{command}` yourself."
+        ),
+    )
+}
+
+fn code_not_in_command_line(main_document: &str) -> Error {
+    Error::new(
+        ErrorKind::Build,
+        format!(
+            "{main_document} has code to run, and the command line can't build it yet. Open the project in Oleafly."
         ),
     )
 }

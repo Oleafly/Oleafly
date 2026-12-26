@@ -212,9 +212,67 @@
     "latexPackages": "LaTeX-paket",
     "preview": "Förhandsgranskning"
   },
+  "selectionPreview": {
+    "action": "Förhandsvisa den här koden",
+    "command": "Förhandsvisa den markerade koden",
+    "title": "Förhandsvisning",
+    "compiling": "Kompilerar med projektets ingress",
+    "again": "Förhandsvisa igen",
+    "close": "Stäng förhandsvisningen",
+    "firstPage": "Det här är den första sidan.",
+    "line": "Rad {{line}}: {{message}}",
+    "failed": "Den här koden gick inte att kompilera för sig."
+  },
+  "synonyms": {
+    "title": "Synonymer",
+    "looking": "Söker efter synonymer",
+    "failed": "Oleafly kunde inte söka efter synonymer",
+    "none": "Inga synonymer till ”{{word}}”",
+    "noThesaurus": "Ingen synonymordbok för {{language}}",
+    "addFile": "Lägg till en synonymordbok från en fil",
+    "fileKind": "LibreOffice-ordlista eller synonymordbok",
+    "added": "Lade till en synonymordbok för {{languages}}.",
+    "addFailed": "Oleafly kunde inte lägga till den här synonymordboken."
+  },
+  "tableTools": {
+    "title": "Tabell",
+    "command": "Tabell: {{action}}",
+    "nothingToPaste": "Urklipp innehåller ingen text att klistra in.",
+    "actions": {
+      "rowAbove": "Lägg till rad ovanför",
+      "rowBelow": "Lägg till rad nedanför",
+      "moveRowUp": "Flytta raden uppåt",
+      "moveRowDown": "Flytta raden nedåt",
+      "deleteRow": "Radera raden",
+      "columnLeft": "Lägg till kolumn till vänster",
+      "columnRight": "Lägg till kolumn till höger",
+      "moveColumnLeft": "Flytta kolumnen åt vänster",
+      "moveColumnRight": "Flytta kolumnen åt höger",
+      "deleteColumn": "Radera kolumnen",
+      "cutColumn": "Klipp ut kolumnen",
+      "copyColumn": "Kopiera kolumnen",
+      "pasteColumn": "Klistra in kolumn",
+      "alignLeft": "Vänsterjustera kolumnen",
+      "alignCenter": "Centrera kolumnen",
+      "alignRight": "Högerjustera kolumnen",
+      "alignCells": "Rada upp cellerna",
+      "bordersBooktabs": "Stil: booktabs",
+      "bordersAll": "Stil: alla kantlinjer",
+      "bordersNone": "Stil: inga kantlinjer",
+      "clearCells": "Rensa cellerna"
+    },
+    "problems": {
+      "none": "Placera markören i en tabell först.",
+      "unreadable": "Oleafly kan inte läsa den här tabellen. Kontrollera att varje rad har lika många celler som det finns kolumner.",
+      "merged": "Den här kolumnen har sammanfogade celler. Dela dem först.",
+      "edge": "Det går inte att flytta längre. Tabellen tar slut här."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Åtgärder för dokumentmotorn är inte tillgängliga",
     "askAi": "Fråga AI…",
+    "addEquationNumber": "Numrera den här ekvationen",
+    "removeEquationNumber": "Ta bort ekvationsnumret",
     "noIndexedSymbol": "Ingen indexerad symbol på den här platsen.",
     "noRenamableSymbol": "Ingen symbol att byta namn på här.",
     "formatDocument": "Formatera dokumentet",
@@ -951,6 +1009,8 @@
         "zeta": "zeta",
         "bmatrix": "Matris inom hakparenteser",
         "pmatrix": "Matris inom parenteser",
+        "identityMatrix": "Enhetsmatris av vald storlek, till exempel iden3",
+        "sizedMatrix": "Matris av vald storlek, till exempel mat34",
         "cases": "Fall",
         "text": "Text",
         "sqrt": "Kvadratrot",
@@ -1464,7 +1524,8 @@
   "languageService": {
     "openOnTypstUniverse": "Öppna på Typst Universe",
     "formatUnavailable": "Typst-formateraren är inte klar än. Försök igen om en stund.",
-    "formatFailed": "Det gick inte att formatera filen."
+    "formatFailed": "Det gick inte att formatera filen.",
+    "formatNotHere": "Oleafly formaterar LaTeX-, BibTeX- och Typst-filer. Den här typen av fil kan inte formateras."
   },
   "changedOnDisk": {
     "message": "{{file}} ändrades på disken medan du hade osparade ändringar.",

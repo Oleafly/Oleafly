@@ -212,9 +212,67 @@
     "latexPackages": "Balíčky LaTeX",
     "preview": "Náhled"
   },
+  "selectionPreview": {
+    "action": "Zobrazit náhled tohoto kódu",
+    "command": "Zobrazit náhled vybraného kódu",
+    "title": "Náhled",
+    "compiling": "Kompiluje se s preambulí tohoto projektu",
+    "again": "Obnovit náhled",
+    "close": "Zavřít náhled",
+    "firstPage": "Toto je první stránka.",
+    "line": "Řádek {{line}}: {{message}}",
+    "failed": "Tento kód se samostatně nepodařilo zkompilovat."
+  },
+  "synonyms": {
+    "title": "Synonyma",
+    "looking": "Hledají se synonyma",
+    "failed": "Oleafly nedokázal vyhledat synonyma",
+    "none": "Žádná synonyma pro „{{word}}“",
+    "noThesaurus": "Chybí tezaurus pro jazyk: {{language}}",
+    "addFile": "Přidat soubor s tezaurem",
+    "fileKind": "Slovník nebo tezaurus LibreOffice",
+    "added": "Přidán tezaurus pro: {{languages}}.",
+    "addFailed": "Oleafly nedokázal tento tezaurus přidat."
+  },
+  "tableTools": {
+    "title": "Tabulka",
+    "command": "Tabulka: {{action}}",
+    "nothingToPaste": "Ve schránce není žádný text k vložení.",
+    "actions": {
+      "rowAbove": "Přidat řádek nad",
+      "rowBelow": "Přidat řádek pod",
+      "moveRowUp": "Přesunout řádek nahoru",
+      "moveRowDown": "Přesunout řádek dolů",
+      "deleteRow": "Smazat řádek",
+      "columnLeft": "Přidat sloupec vlevo",
+      "columnRight": "Přidat sloupec vpravo",
+      "moveColumnLeft": "Přesunout sloupec doleva",
+      "moveColumnRight": "Přesunout sloupec doprava",
+      "deleteColumn": "Smazat sloupec",
+      "cutColumn": "Vyjmout sloupec",
+      "copyColumn": "Kopírovat sloupec",
+      "pasteColumn": "Vložit sloupec ze schránky",
+      "alignLeft": "Zarovnat sloupec vlevo",
+      "alignCenter": "Zarovnat sloupec na střed",
+      "alignRight": "Zarovnat sloupec vpravo",
+      "alignCells": "Srovnat buňky v kódu",
+      "bordersBooktabs": "Styl: booktabs",
+      "bordersAll": "Styl: všechny linky",
+      "bordersNone": "Styl: bez linek",
+      "clearCells": "Vymazat obsah buněk"
+    },
+    "problems": {
+      "none": "Nejprve umístěte kurzor do tabulky.",
+      "unreadable": "Oleafly tuto tabulku nedokáže přečíst. Zkontrolujte, že má každý řádek tolik buněk, kolik je sloupců.",
+      "merged": "V tomto sloupci jsou sloučené buňky. Nejprve je rozdělte.",
+      "edge": "Dál už to nejde, tady je okraj tabulky."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Akce dokumentového enginu nejsou k dispozici",
     "askAi": "Zeptat se AI…",
+    "addEquationNumber": "Očíslovat tuto rovnici",
+    "removeEquationNumber": "Odebrat číslo rovnice",
     "noIndexedSymbol": "Na tomto místě není žádný indexovaný symbol.",
     "noRenamableSymbol": "Na tomto místě není žádný přejmenovatelný symbol.",
     "formatDocument": "Formátovat dokument",
@@ -981,6 +1039,8 @@
         "zeta": "zéta",
         "bmatrix": "Matice v hranatých závorkách",
         "pmatrix": "Matice v kulatých závorkách",
+        "identityMatrix": "Jednotková matice zadané velikosti, například iden3",
+        "sizedMatrix": "Matice zadané velikosti, například mat34",
         "cases": "Případy",
         "text": "Text",
         "sqrt": "Druhá odmocnina",
@@ -1498,7 +1558,8 @@
   "languageService": {
     "openOnTypstUniverse": "Otevřít na Typst Universe",
     "formatUnavailable": "Formátovač Typst ještě není připraven. Zkuste to za chvíli znovu.",
-    "formatFailed": "Tento soubor se nepodařilo naformátovat."
+    "formatFailed": "Tento soubor se nepodařilo naformátovat.",
+    "formatNotHere": "Oleafly formátuje soubory LaTeX, BibTeX a Typst. Tento druh souboru naformátovat neumí."
   },
   "changedOnDisk": {
     "message": "Soubor {{file}} se na disku změnil, zatímco jste měli neuložené úpravy.",

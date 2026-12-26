@@ -31,6 +31,9 @@ export function preferencesDiffer(state: object, previous: object): boolean {
 const PROOFREADING_PREFERENCES: readonly string[] = [
   "spellcheck",
   "harper",
+  "languageTool",
+  "languageToolServer",
+  "languageToolForEnglish",
   "grammarDialect",
   "dictionaryLocale",
   "showRegionalism",

@@ -19,6 +19,7 @@ import { emacsModeExtension } from "@oleafly/editor/emacs-mode";
 import { markdownFormatKeymap } from "./markdown-keymap";
 import {
   setGoToLineHost,
+  setReplaceInProjectHost,
   setSpellHost,
   setBibKeysProvider,
   setEditorErrorReporter,
@@ -48,6 +49,7 @@ import { historySignalExtension } from "./history-signal";
 import { recompileShortcutBinding } from "./cm/recompile-shortcut";
 import { codeIntel } from "./cm/code-intel";
 import { hoverIntel } from "./cm/hover-intel";
+import { projectMathMacros } from "./cm/math-macros";
 import { inlineDiffPlugin } from "./cm/inline-ai/plugin";
 import { toggleInlineEdit } from "./cm/inline-ai/openSession";
 import {
@@ -60,7 +62,7 @@ import {
   languageServiceCompletion,
   languageServiceEditorExtensions,
 } from "./cm/language-service";
-import { formatsOnSave, saveTypstDocument } from "./cm/language-service-format";
+import { formatsOnSave, saveFormattedDocument } from "./cm/language-service-format";
 import { getEditorView } from "./cm/controller";
 import { createSnippetPort } from "@/features/snippets/port";
 import type { SnippetPort } from "@oleafly/editor";
@@ -68,6 +70,8 @@ import { resolveVisualAsset } from "./wysiwyg/asset-url";
 import { openVisualFigureEditor } from "./visual-figure-edit";
 import { referenceKindIn } from "./visual-reference-kind";
 import { completionSyntaxForPath, formattingForPath, formattingProfileForPath } from "@/lib/document-engine";
+import { useReplaceInProject } from "@/store/replace-in-project";
+import { useFastMath } from "@/features/snippets/fast-math";
 import { reportFileSaveFailure, useFilesStore } from "@/store/files";
 import { projectBibKeys } from "@/lib/project-intelligence/retained";
 import { useIndexStore } from "@/store/project-index";
@@ -102,6 +106,9 @@ function sourceProofreadingContextKey(
   return JSON.stringify([
     settings.spellcheck,
     settings.harper,
+    settings.languageTool,
+    settings.languageToolServer,
+    settings.languageToolForEnglish,
     settings.grammarDialect,
     currentDictionaryLocale(),
     settings.showRegionalism,
@@ -137,6 +144,11 @@ const wysiwygMessage: WysiwygTranslator = (key, params) =>
 setEditorTranslator(packageMessage);
 setEditorErrorReporter((scope, error) => void logError(scope, error));
 setWysiwygTranslator(wysiwygMessage);
+
+setReplaceInProjectHost(() => {
+  useReplaceInProject.getState().open();
+  return true;
+});
 
 setGoToLineHost((view) => {
   if (view !== getEditorView()) return false;
@@ -244,7 +256,7 @@ export function saveActiveFromKeymap(): void {
   const { projectId, activePath } = useFilesStore.getState();
   const view = getEditorView();
   if (view && formatsOnSave(activePath)) {
-    void saveTypstDocument(view);
+    void saveFormattedDocument(view);
     return;
   }
   void useFilesStore
@@ -285,7 +297,9 @@ export const EDITOR_HOST: EditorHost = {
     ...owner,
     projectId: () => useFilesStore.getState().projectId,
   }),
-  useSettings: () => ({
+  useSettings: () => {
+    const fastMath = useFastMath("latex");
+    return {
     keymap: useSettingsStore((s) => s.editorKeymap),
     spellcheck: useSettingsStore((s) => s.spellcheck),
     harper: useSettingsStore((s) => s.harper),
@@ -297,13 +311,17 @@ export const EDITOR_HOST: EditorHost = {
     autoCloseMath: useSettingsStore((s) => s.editorAutoCloseMath),
     groupScripts: useSettingsStore((s) => s.editorGroupScripts),
     scriptOperators: useSettingsStore((s) => s.editorScriptOperators),
+    mathTabOut: useSettingsStore((s) => s.editorMathTabOut),
+    mathCells: useSettingsStore((s) => s.editorMathCells) && fastMath,
+    growBrackets: useSettingsStore((s) => s.editorGrowBrackets) && fastMath,
     cursorBlinking: useSettingsStore((s) => s.editorCursorBlinking),
     highlightCurrentLine: useSettingsStore((s) => s.editorHighlightCurrentLine),
     cursorHeight: useSettingsStore((s) => s.editorCursorHeight),
     ghostCompletion: useSettingsStore((s) => s.editorGhostCompletion),
     stickyScroll: useSettingsStore((s) => s.editorStickyScroll),
     mathPreview: useSettingsStore((s) => s.editorMathPreview),
-  }),
+    };
+  },
   setMathPreview: (enabled) => useSettingsStore.getState().setEditorMathPreview(enabled),
   useEditorKeymap: () => useEditorKeymapStore((s) => s.keys),
   useVisualMode: () => useFileMode(useFilesStore((s) => s.activePath)) === "visual",
@@ -418,16 +436,16 @@ export function CodeMirrorEditor({ active = true, cache }: Readonly<{ active?: b
 
 function pathExtensions(path: string | null): Extension[] {
   if (hasTypstFormsLint(path)) return [typstFormsLint(path)];
-  if (!path || !/\.(?:tex|latex|ltx|sty|cls|md|markdown|qmd|rmd|typ|bib)$/i.test(path)) {
+  if (!path || !/\.(?:tex|latex|ltx|rnw|jnw|sty|cls|md|markdown|qmd|rmd|typ|bib)$/i.test(path)) {
     return [];
   }
-  const pathTools = /\.(?:tex|latex|ltx|typ|md|markdown|qmd|rmd)$/i.test(path) ? [aiCompletionExtension] : [];
-  if (/\.(?:tex|latex|ltx|sty|cls)$/i.test(path)) {
-    return [...LATEX_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
+  const pathTools = /\.(?:tex|latex|ltx|rnw|jnw|typ|md|markdown|qmd|rmd)$/i.test(path) ? [aiCompletionExtension] : [];
+  if (/\.(?:tex|latex|ltx|rnw|jnw|sty|cls)$/i.test(path)) {
+    return [projectMathMacros(path), ...LATEX_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
   }
   if (/\.typ$/i.test(path)) return [...TYPST_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
   if (/\.bib$/i.test(path)) return [...PROJECT_INTELLIGENCE_EXTENSIONS, bibCiteGutter()];
   return isMarkdownPath(path)
-    ? [markdownFormatKeymap, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools]
+    ? [projectMathMacros(path), markdownFormatKeymap, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools]
     : [...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
 }

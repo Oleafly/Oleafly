@@ -936,6 +936,18 @@
         "description": "Ein +, - oder /, das direkt nach einem Index oder Exponenten getippt wird, bleibt darin, sodass aus e^x+y e^{x+y} wird. Ein Leerzeichen vor dem Operator beendet den Index, wie in e^x +y.",
         "label": "Operatoren in Indizes und Exponenten behalten"
       },
+      "mathTabOut": {
+        "description": "Tab springt in Formeln hinter die nächste schließende Klammer und danach aus der Formel heraus.",
+        "label": "Mit Tab aus Klammern und Formeln springen"
+      },
+      "mathCells": {
+        "description": "Ist Fast math eingeschaltet, springt Tab zur nächsten Zelle einer Matrix oder einer ausgerichteten Formel, und Enter beginnt eine neue Zeile. In einer leeren Zelle oder Zeile verlassen Sie die Matrix oder Formel damit, ebenso mit Shift+Enter.",
+        "label": "Tab und Enter in Matrizen"
+      },
+      "growBrackets": {
+        "description": "Ist Fast math eingeschaltet, werden Klammern um einen Bruch, eine Summe oder eine Matrix zu \\left und \\right.",
+        "label": "Klammern an hohe Formeln anpassen"
+      },
       "autocomplete": {
         "description": "Codevervollständigungen beim Tippen anzeigen. Ctrl+Space öffnet sie weiterhin, wenn das aus ist.",
         "label": "Autovervollständigung"
@@ -1110,6 +1122,29 @@
           "labels": "Text"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Räumt LaTeX- und BibTeX-Dateien auf, wenn Sie ⌘S oder Ctrl+S drücken. Automatisches Speichern lässt sie unverändert.",
+          "label": "Beim Speichern formatieren"
+        },
+        "align": {
+          "description": "Richtet beim Formatieren einer Datei die &-Zeichen in Tabellen und Formeln untereinander aus.",
+          "label": "Spalten ausrichten"
+        },
+        "indent": {
+          "description": "Leerzeichen je Einrückungsebene in formatiertem LaTeX.",
+          "label": "Einrückung des Formatierers"
+        },
+        "wrap": {
+          "description": "Bricht beim Formatieren einer Datei Zeilen um, die länger als die Zeilenbreite sind.",
+          "label": "Lange Zeilen umbrechen"
+        },
+        "lineWidth": {
+          "description": "Die längste Zeile, die der Formatierer nicht umbricht.",
+          "label": "Zeilenbreite des Formatierers"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1190,6 +1225,10 @@
       "hoverPreview": {
         "description": "Die zuletzt kompilierte Seite anzeigen, wenn Sie in der Bibliothek über ein Projekt fahren.",
         "label": "PDF beim Überfahren anzeigen"
+      },
+      "scrollSync": {
+        "description": "Wenn Sie im Editor scrollen, zeigt das PDF dieselbe Stelle, und umgekehrt.",
+        "label": "Editor und PDF gemeinsam scrollen"
       },
       "review": {
         "label": "PDF-Durchsicht",
@@ -2905,6 +2944,7 @@
         "typstOutdentItem": "Listeneintrag eine Ebene höher setzen",
         "typstMathPair": "$ für Formeln automatisch schließen, die Leertaste macht daraus eine abgesetzte Formel",
         "typstWrapSelection": "Auswahl als fett, betont, Rohtext oder Formel umschließen",
+        "formatLatexDocument": "LaTeX-Dokument formatieren",
         "formatTypstDocument": "Typst-Dokument formatieren",
         "cut": "Ausschneiden",
         "copy": "Kopieren",
@@ -3002,7 +3042,19 @@
         "selectNextOccurrence": "Nächstes Vorkommen auswählen",
         "titleCase": "Anfangsbuchstaben groß",
         "toggleComment": "Kommentar ein- oder ausschalten",
-        "uppercase": "Großbuchstaben"
+        "uppercase": "Großbuchstaben",
+        "moveSectionUp": "Abschnitt nach oben verschieben",
+        "moveSectionDown": "Abschnitt nach unten verschieben",
+        "promoteSection": "Abschnitt eine Ebene höher stufen",
+        "demoteSection": "Abschnitt eine Ebene tiefer stufen",
+        "replaceInProject": "Im Projekt suchen und ersetzen",
+        "highlightText": "Hervorheben",
+        "strikeText": "Durchgestrichen",
+        "insertPageBreak": "Seitenumbruch einfügen",
+        "toggleEquationNumber": "Formelnummer ein- oder ausschalten",
+        "toggleBookmark": "Lesezeichen hinzufügen oder entfernen",
+        "nextBookmark": "Nächstes Lesezeichen",
+        "previousBookmark": "Vorheriges Lesezeichen"
       },
       "unbound": "Nicht belegt",
       "cleared": "{{action}}: jetzt nicht belegt"
@@ -3346,6 +3398,9 @@
         "math": "Formel: in Formeln im Text oder abgesetzten Formeln.",
         "code": "Code: in Typst-Code oder Markdown-Codeblöcken."
       },
+      "inEnvironments": "Nur in diesen Umgebungen",
+      "notInEnvironments": "Nie in diesen Umgebungen",
+      "environmentsHelp": "Trennen Sie Namen mit Kommas. Lassen Sie beide Felder leer, um den Textbaustein überall zu verwenden.",
       "firesOnly": "Wird nur ausgelöst",
       "wholeWord": "als ganzes Wort",
       "lineStart": "am Zeilenanfang",

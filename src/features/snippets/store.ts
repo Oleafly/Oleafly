@@ -13,6 +13,19 @@ import { logError } from "@/lib/log";
 import { followStorage } from "@/lib/storage-sync";
 
 export const STATE_FILE = "_state.json";
+export const PROJECT_SNIPPET_EXTENSION = ".code-snippets";
+export const PROJECT_SNIPPET_FILE = `project${PROJECT_SNIPPET_EXTENSION}`;
+const PROJECT_PREFIX = "project/";
+
+export function projectCollectionOf(path: string): string {
+  return PROJECT_PREFIX + path;
+}
+
+export function projectFileOf(collection: string): string | null {
+  return collection.startsWith(PROJECT_PREFIX) ? collection.slice(PROJECT_PREFIX.length) : null;
+}
+
+export const PROJECT_COLLECTION = projectCollectionOf(PROJECT_SNIPPET_FILE);
 const USES_KEY = "oleafly.snippets.uses";
 const FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}\.json$/u;
 
@@ -38,6 +51,11 @@ export interface DiskFile {
   good: ParsedSnippetFile | null;
 }
 
+export interface ProjectSnippets {
+  readonly projectId: string | null;
+  readonly files: readonly DiskFile[];
+}
+
 export interface PackSet {
   files: ParsedSnippetFile[];
   defaultOff: string[];
@@ -50,6 +68,7 @@ export interface SnippetStore {
   library: SnippetLibrary;
   useCounts: Record<string, number>;
   disk: readonly DiskFile[];
+  project: ProjectSnippets;
   packs: PackSet | null;
   stateProblems: SnippetProblem[];
   load(): Promise<void>;
@@ -113,6 +132,7 @@ export const useSnippetStore = create<SnippetStore>((set, get) => ({
   library: EMPTY_LIBRARY,
   useCounts: readUseCounts(),
   disk: [],
+  project: { projectId: null, files: [] },
   packs: null,
   stateProblems: [],
   load: () => {

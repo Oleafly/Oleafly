@@ -132,6 +132,57 @@ pub(crate) fn write_in(root: &Path, name: &str, text: &str) -> Result<(), String
     crate::sandbox::atomic_write(&target, text.as_bytes())
 }
 
+const PROJECT_EXTENSION: &str = ".code-snippets";
+const PROJECT_FOLDERS: [&str; 3] = ["", ".vscode", "snippets"];
+const MAX_PROJECT_FILES: usize = 40;
+
+pub(crate) fn project_files_in(root: &Path) -> Vec<SnippetFileEntry> {
+    let Ok(root) = root.canonicalize() else {
+        return Vec::new();
+    };
+    let mut files = Vec::new();
+    for folder in PROJECT_FOLDERS {
+        let Ok(entries) = std::fs::read_dir(root.join(folder)) else {
+            continue;
+        };
+        for entry in entries.filter_map(Result::ok) {
+            let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+                continue;
+            };
+            let inside = entry
+                .path()
+                .canonicalize()
+                .is_ok_and(|path| path.starts_with(&root) && path.is_file());
+            if name.len() <= PROJECT_EXTENSION.len()
+                || !name.ends_with(PROJECT_EXTENSION)
+                || !inside
+                || crate::cloud_files::path_is_placeholder(&entry.path())
+            {
+                continue;
+            }
+            let path = if folder.is_empty() {
+                name
+            } else {
+                format!("{folder}/{name}")
+            };
+            files.push(read_entry(&entry.path(), path));
+        }
+    }
+    files.sort_by(|left, right| left.name.cmp(&right.name));
+    files.truncate(MAX_PROJECT_FILES);
+    files
+}
+
+#[tauri::command]
+pub async fn project_snippets_list(project_id: String) -> Result<Vec<SnippetFileEntry>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let _worktree = crate::worktree_lock::ProjectWorktreeLock::shared(&project_id)?;
+        Ok(project_files_in(&crate::paths::project_dir(&project_id)?))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 #[tauri::command]
 pub async fn snippets_list() -> Result<Vec<SnippetFileEntry>, String> {
     tauri::async_runtime::spawn_blocking(|| list_in(&snippets_root()?))
@@ -149,6 +200,36 @@ pub async fn snippets_write(name: String, text: String) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_projects_snippet_files_come_from_the_three_places_people_share_them() {
+        let project = tempfile::tempdir().unwrap();
+        let write = |path: &str, text: &str| {
+            let path = project.path().join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        };
+        write("project.code-snippets", "{}");
+        write(".vscode/latex.code-snippets", "{\"a\": 1}");
+        write(".vscode/settings.json", "{}");
+        write("snippets/b.code-snippets", "{}");
+        write("chapters/deep.code-snippets", "{}");
+        write(".code-snippets", "{}");
+        let files = project_files_in(project.path());
+        assert_eq!(
+            files
+                .iter()
+                .map(|file| file.name.as_str())
+                .collect::<Vec<_>>(),
+            [
+                ".vscode/latex.code-snippets",
+                "project.code-snippets",
+                "snippets/b.code-snippets"
+            ]
+        );
+        assert_eq!(files[0].text.as_deref(), Some("{\"a\": 1}"));
+        assert!(project_files_in(&project.path().join("gone")).is_empty());
+    }
 
     fn root() -> (tempfile::TempDir, PathBuf) {
         let dir = tempfile::tempdir().unwrap();

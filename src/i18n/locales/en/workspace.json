@@ -143,6 +143,18 @@
     "reload": "Reload Oleafly"
   },
   "structure": {
+    "goTo": "Go to section",
+    "moveUp": "Move section up",
+    "moveDown": "Move section down",
+    "promote": "Raise section level",
+    "demote": "Lower section level",
+    "sectionProblems": {
+      "none": "There's no section here.",
+      "edge": "There's no section of the same level to swap with.",
+      "highest": "This section is already at the highest level.",
+      "deepest": "This section or one inside it is already at the lowest level.",
+      "changed": "The file changed. Try again when the outline has updated."
+    },
     "ariaLabel": "Document structure",
     "collapseAll": "Collapse all structure items",
     "empty": "No supported files are present in the project map.",

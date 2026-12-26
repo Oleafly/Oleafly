@@ -16,6 +16,7 @@ mod calepin;
 mod phitex;
 mod quarto;
 mod typst_diagnostics;
+mod weave;
 
 pub(crate) use phitex::program as phitex_program;
 
@@ -162,6 +163,10 @@ pub struct EngineDescriptor {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub typst_options: Option<crate::typst_options::TypstOptionsDescriptor>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub latex_build: Option<oleafly_core::latex_build::LatexBuild>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub runs_code: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub notebook_output: Option<String>,
 }
 
@@ -201,6 +206,8 @@ pub struct EngineEnvironment {
     stdin: Option<String>,
     launch_dir: Option<PathBuf>,
     produced_stem: Option<String>,
+    steps: Option<crate::latex_build::RecipeSteps>,
+    weave: Option<weave::WeaveJob>,
 }
 
 impl EngineEnvironment {
@@ -286,6 +293,18 @@ impl EngineEnvironment {
         );
     }
 
+    fn search_first(&mut self, name: &'static str, entry: &str) {
+        let existing = self
+            .variables
+            .iter()
+            .rev()
+            .find(|(known, _)| known == name)
+            .map(|(_, value)| value.clone())
+            .or_else(|| std::env::var(name).ok());
+        let value = oleafly_core::prepend_search_entry(entry, existing.as_deref());
+        self.variables.push((name.to_owned(), value));
+    }
+
     fn set_bibtex_search_entry(&mut self, entry: &str) {
         self.variables
             .retain(|(name, _)| !oleafly_core::BIBTEX_SEARCH_VARIABLES.contains(&name.as_str()));
@@ -331,6 +350,15 @@ pub enum CompileTarget<'a> {
         source_path: &'a Path,
         output_stem: &'a str,
     },
+}
+
+impl CompileTarget<'_> {
+    fn weave_job(self, project_dir: &Path, options: &CompileOptions) -> Option<weave::WeaveJob> {
+        match self {
+            Self::Main { main_document } => weave::job_for(main_document, project_dir, options),
+            Self::Isolated { .. } => None,
+        }
+    }
 }
 
 pub trait DocumentEngine: Sync {
@@ -414,7 +442,7 @@ impl DocumentEngine for LatexEngine {
     }
 
     fn source_extensions(&self) -> &'static [&'static str] {
-        &["tex", "ltx", "latex"]
+        &["tex", "ltx", "latex", "rnw", "jnw"]
     }
 
     fn artifacts(&self, out_dir: &Path, target: CompileTarget<'_>) -> EngineArtifacts {
@@ -438,16 +466,25 @@ impl DocumentEngine for LatexEngine {
         target: CompileTarget<'_>,
         options: CompileOptions,
     ) -> Result<EngineCompileSpec, String> {
+        let weave = target.weave_job(project_dir, &options);
         let input = match target {
             CompileTarget::Main { main_document } => {
                 validate_latex_main_document(main_document)?;
                 let shipped = shipped_bibliography(project_dir, main_document);
                 EngineInput::Generated {
                     path: out_dir.join(crate::paths::ENTRY_TEX),
-                    content: oleafly_core::engine_spec::latex_entry_source_with(
-                        main_document,
+                    content: oleafly_core::engine_spec::latex_entry_source_after(
+                        if weave.is_some() {
+                            oleafly_core::weave::WOVEN_TEX
+                        } else {
+                            main_document
+                        },
                         shipped.as_deref(),
                         !options.offline,
+                        options
+                            .latex_recipe
+                            .as_ref()
+                            .and_then(|recipe| recipe.first_code()),
                     )
                     .map_err(|error| error.to_string())?,
                 }
@@ -460,10 +497,15 @@ impl DocumentEngine for LatexEngine {
         let scratch = oleafly_core::EngineScratch::create(&engine_scratch_bases(out_dir)).map_err(
             |error| format!("Oleafly could not create a temporary folder for Tectonic: {error}"),
         )?;
-        let environment = EngineEnvironment::inherited(options.source_date_epoch)
+        let mut environment = EngineEnvironment::inherited(options.source_date_epoch)
             .launched_from(scratch, project_dir);
         let tex_defaults = out_dir.join(oleafly_core::engine_spec::TEX_DEFAULTS_DIR);
+        let woven = oleafly_core::weave::woven_dir(out_dir);
         let mut search_paths = vec![project_dir];
+        if weave.is_some() {
+            search_paths.insert(0, &woven);
+        }
+        environment.weave = weave;
         if !options.offline {
             search_paths.push(&tex_defaults);
         }
@@ -820,7 +862,8 @@ impl DocumentEngine for LatexmkEngine {
         // No generated wrapper: latexmk drives the real main document directly so
         // Biber, makeindex, and multi-pass logic all see the project's own jobs.
         // `-jobname` keeps every artifact on the same paths Tectonic uses.
-        let (input_path, stem) = match target {
+        let weave = target.weave_job(project_dir, &options);
+        let (source_path, stem) = match target {
             CompileTarget::Main { main_document } => {
                 validate_latex_main_document(main_document)?;
                 (project_dir.join(main_document), crate::paths::ENTRY_STEM)
@@ -832,8 +875,15 @@ impl DocumentEngine for LatexmkEngine {
         };
         let flavor = options
             .latex_flavor
-            .unwrap_or_else(|| oleafly_core::project_tex_flavor(project_dir, &input_path));
-        if let Some(phitex) = phitex::builds(flavor).then(phitex::program).flatten() {
+            .unwrap_or_else(|| oleafly_core::project_tex_flavor(project_dir, &source_path));
+        let input_path = if weave.is_some() {
+            oleafly_core::weave::woven_tex(out_dir)
+        } else {
+            source_path.clone()
+        };
+        let phitex_fits =
+            options.latex_recipe.is_none() && weave.is_none() && phitex::builds(flavor);
+        if let Some(phitex) = phitex_fits.then(phitex::program).flatten() {
             let job = phitex::PhitexJob {
                 phitex,
                 out_dir,
@@ -848,7 +898,7 @@ impl DocumentEngine for LatexmkEngine {
         let latexmk = usable_latexmk()?;
         quarto::reject_project_local(&latexmk, project_dir)?;
         require_dvi_toolchain(flavor, &latexmk)?;
-        let (mut args, environment) = latexmk_invocation(
+        let (mut args, mut environment) = latexmk_invocation(
             project_dir,
             out_dir,
             &input_path,
@@ -857,6 +907,10 @@ impl DocumentEngine for LatexmkEngine {
             options,
             &crate::tex_distro::distribution_kind_for_tool(&latexmk),
         )?;
+        if let Some(program) = oleafly_core::bib_program_magic(&read_source_head(&source_path)) {
+            crate::latex_build::require_bibliography_program(program, project_dir, &latexmk)?;
+            oleafly_core::engine_spec::use_bibliography_program(&mut args, program);
+        }
         require_latex_compiler(flavor, &latexmk, &environment, project_dir)?;
         oleafly_core::engine_spec::write_latexmk_rc(out_dir, flavor)
             .map_err(|error| error.to_string())?;
@@ -869,6 +923,7 @@ impl DocumentEngine for LatexmkEngine {
         if latexmk_binary_changed(out_dir, &latexmk) {
             args.insert(0, "-gg".into());
         }
+        environment.weave = weave;
         Ok(with_bibtex_search_path(
             EngineCompileSpec {
                 executable: EngineExecutable::ExternalPath(latexmk),
@@ -1412,6 +1467,8 @@ pub fn descriptor_for(
         typst_missing: None,
         typst_vendor_packages: false,
         typst_options: None,
+        latex_build: None,
+        runs_code: oleafly_core::weave::is_woven_source(main_document),
         notebook_output: match engine.id() {
             DocumentEngineId::Calepin => Some("pdf".to_owned()),
             _ => None,
@@ -1731,6 +1788,7 @@ pub struct CompileOptions {
     pub typst: Option<std::sync::Arc<oleafly_core::typst_toolchain::ResolvedTypst>>,
     pub typst_packages: Option<crate::typst_packages::TypstPackageDirs>,
     pub typst_settings: Option<crate::typst_options::TypstCompileSettings>,
+    pub latex_recipe: Option<std::sync::Arc<oleafly_core::latex_build::LatexRecipe>>,
     pub whole_project: bool,
 }
 
@@ -1895,6 +1953,11 @@ fn pythontex_recovery_allowed(request: &CompileRequest<'_>, exit_code: Option<i3
     request.engine.id() == DocumentEngineId::Latexmk
         && matches!(request.target, CompileTarget::Main { .. })
         && request.options.allow_shell_escape
+        && !request
+            .options
+            .latex_recipe
+            .as_ref()
+            .is_some_and(|recipe| recipe.runs_steps())
         && exit_code == Some(0)
 }
 
@@ -2224,6 +2287,8 @@ struct CompileFinish {
     resolved_biber: Option<PathBuf>,
     pythontex_notes: String,
     pythontex_failure: Option<String>,
+    recipe_error: Option<CompileError>,
+    woven: Option<weave::Woven>,
 }
 
 async fn finish_compile(
@@ -2244,6 +2309,8 @@ async fn finish_compile(
         resolved_biber,
         pythontex_notes,
         pythontex_failure,
+        recipe_error,
+        woven,
     } = finish;
     let setup_gap = latexmk_setup_gap(request, &spec, &stdout_buf, exit_code, stopped, bbl_before);
     let mut findings = EngineFindings {
@@ -2251,9 +2318,13 @@ async fn finish_compile(
         bibtex: Vec::new(),
         out_dir: spec.artifacts.output_dir.clone(),
         build_before,
+        woven: woven.as_ref().map(|woven| woven.places.clone()),
     };
     let mut log =
         combined_compile_log(&spec, stdout_buf, exit_code, &biber_notes, &pythontex_notes);
+    let (code_log, code_notes) = woven
+        .map(|woven| (woven.log, woven.notes))
+        .unwrap_or_default();
     if matches!(
         request.engine.id(),
         DocumentEngineId::Quarto | DocumentEngineId::Calepin
@@ -2274,9 +2345,12 @@ async fn finish_compile(
         errors.extend(bibtex_folder_brace_error(&spec, exit_code));
     }
     append_pythontex_error(&mut errors, stopped, pythontex_failure);
+    if !stopped {
+        errors.extend(recipe_error);
+        errors.extend(code_notes);
+    }
     append_shell_escape_error(
         request,
-        &spec,
         stopped,
         has_output,
         exit_code,
@@ -2321,6 +2395,7 @@ async fn finish_compile(
         findings,
     )
     .await?;
+    let log = weave::log_after_code(code_log, log);
     Ok(build_compile_result(
         capabilities,
         spec,
@@ -2523,6 +2598,7 @@ struct EngineFindings {
     bibtex: Vec<oleafly_core::LogDiagnostic>,
     out_dir: PathBuf,
     build_before: oleafly_core::source_places::BuildBefore,
+    woven: Option<weave::WovenPlaces>,
 }
 
 async fn typst_glyph_warnings(
@@ -2626,6 +2702,19 @@ async fn parse_log_diagnostics(
             &mut errors,
             &mut diagnostics,
         );
+        if let Some(woven) = &findings.woven {
+            oleafly_core::source_places::rejoin_wrapped_names(
+                oleafly_core::source_places::BuildFolders {
+                    project_dir: &project_dir,
+                    compile_dir: &log_dir,
+                    out_dir: &findings.out_dir,
+                },
+                &log,
+                &mut errors,
+                &mut diagnostics,
+            );
+            woven.move_places(&mut errors, &mut diagnostics);
+        }
         resolve_extensionless_inputs(&project_dir, &mut errors, &mut diagnostics);
         point_at_unclosed_environments(&project_dir, &mut errors, &mut diagnostics);
         oleafly_core::source_places::place_in_sources(
@@ -2661,7 +2750,7 @@ fn compile_succeeded(
     let reported_errors = errors.iter().any(|error| error.kind == "error");
     let ok = !stopped && has_pdf && exit_code.unwrap_or(-1) == 0 && !reported_errors;
     if request.engine.id() == DocumentEngineId::Latexmk {
-        settle_latexmk_run(spec, stopped, ok);
+        settle_latexmk_run(spec, request.options.latex_recipe.as_deref(), stopped, ok);
     }
     ok
 }
@@ -2691,7 +2780,12 @@ fn bibtex_folder_brace_error(
         })
 }
 
-fn settle_latexmk_run(spec: &EngineCompileSpec, stopped: bool, ok: bool) {
+fn settle_latexmk_run(
+    spec: &EngineCompileSpec,
+    recipe: Option<&oleafly_core::latex_build::LatexRecipe>,
+    stopped: bool,
+    ok: bool,
+) {
     if stopped {
         return;
     }
@@ -2700,6 +2794,7 @@ fn settle_latexmk_run(spec: &EngineCompileSpec, stopped: bool, ok: bool) {
     };
     if ok {
         record_latexmk_binary(&spec.artifacts.output_dir, latexmk);
+        oleafly_core::latex_build::record_recipe(&spec.artifacts.output_dir, recipe);
     } else if let Some(log) = &spec.artifacts.log {
         forget_latexmk_run(log);
     }
@@ -3015,7 +3110,6 @@ fn append_unreported_failure(
 
 fn append_shell_escape_error(
     request: &CompileRequest<'_>,
-    spec: &EngineCompileSpec,
     stopped: bool,
     has_pdf: bool,
     exit_code: Option<i32>,
@@ -3032,7 +3126,12 @@ fn append_shell_escape_error(
     {
         return;
     }
-    let source_head = read_source_head(spec.input.path());
+    let source_head = match request.target {
+        CompileTarget::Main { main_document } => {
+            read_source_head(&request.project_dir.join(main_document))
+        }
+        CompileTarget::Isolated { source_path, .. } => read_source_head(source_path),
+    };
     let Some(denied) = blocked_shell_escape(&source_head, log) else {
         return;
     };
@@ -3507,7 +3606,20 @@ pub async fn compile(request: CompileRequest<'_>) -> Result<CompileResult, Strin
         crate::biber_toolchain::bbl_stamp(&spec.artifacts.output_dir, crate::paths::ENTRY_STEM);
     let build_before = oleafly_core::source_places::BuildBefore::take(&spec.artifacts.output_dir);
     let render_started = std::time::SystemTime::now();
-    let (mut stdout_buf, mut exit_code) = execute_compile_spec(&request, &spec).await?;
+    let mut woven = match &spec.environment.weave {
+        Some(job) => Some(weave::weave(&request, &spec, job).await?),
+        None => None,
+    };
+    let code_failure = woven.as_mut().and_then(|woven| woven.failure.take());
+    let (mut stdout_buf, mut exit_code, recipe_error) =
+        match (code_failure, &spec.environment.steps) {
+            (Some((error, exit_code)), _) => (String::new(), exit_code.or(Some(-1)), Some(error)),
+            (None, Some(steps)) => run_recipe_steps(&request, &spec, steps).await?,
+            (None, None) => {
+                let (output, exit_code) = execute_compile_spec(&request, &spec).await?;
+                (output, exit_code, None)
+            }
+        };
     phitex::adopt_outputs(&spec);
     if request.engine.id() == DocumentEngineId::Quarto && exit_code == Some(0) {
         quarto::collect_project_render(&spec, render_started)
@@ -3527,6 +3639,9 @@ pub async fn compile(request: CompileRequest<'_>) -> Result<CompileResult, Strin
     let (pythontex_notes, pythontex_failure) =
         recover_pythontex(&request, &spec, &mut stdout_buf, &mut exit_code).await?;
     phitex::adopt_outputs(&spec);
+    if let Some(woven) = &woven {
+        woven.places.move_synctex(&spec)?;
+    }
     let finish = CompileFinish {
         capabilities,
         spec,
@@ -3540,6 +3655,8 @@ pub async fn compile(request: CompileRequest<'_>) -> Result<CompileResult, Strin
         resolved_biber,
         pythontex_notes,
         pythontex_failure,
+        recipe_error,
+        woven,
     };
     let result = finish_compile(&request, finish, cancel_scope.finish()).await;
     release_quarto_siblings(sibling_hold, exit_code == Some(0)).await;
@@ -4315,6 +4432,9 @@ fn run_latexmk_from_compile_directory(
     project_dir: &Path,
     compile_dir: &Path,
 ) -> Result<EngineCompileSpec, String> {
+    if spec.environment.weave.is_some() && compile_dir.starts_with(project_dir) {
+        return weave_from_compile_directory(spec, project_dir, compile_dir);
+    }
     let EngineInput::Direct(input) = &spec.input else {
         return Ok(spec);
     };
@@ -4348,6 +4468,28 @@ fn run_latexmk_from_compile_directory(
     Ok(start_in_compile_directory(spec, project_dir, compile_dir))
 }
 
+fn weave_from_compile_directory(
+    mut spec: EngineCompileSpec,
+    project_dir: &Path,
+    compile_dir: &Path,
+) -> Result<EngineCompileSpec, String> {
+    if spec.artifacts.output_dir.starts_with(project_dir) {
+        let entry =
+            oleafly_core::engine_spec::latexmk_absolute_path_text(spec.input.path(), cfg!(windows));
+        let moved = entry.is_some() && write_in_tree_build_by_absolute_path(&mut spec);
+        let (true, Some(entry), Some(last)) = (moved, entry, spec.args.last_mut()) else {
+            spec.environment
+                .extend(oleafly_core::search_from_project_root(
+                    project_dir,
+                    compile_dir,
+                ));
+            return Ok(spec);
+        };
+        *last = entry;
+    }
+    Ok(start_in_compile_directory(spec, project_dir, compile_dir))
+}
+
 fn start_in_compile_directory(
     mut spec: EngineCompileSpec,
     project_dir: &Path,
@@ -4360,6 +4502,159 @@ fn start_in_compile_directory(
             compile_dir,
         ));
     with_bibtex_search_path(spec, project_dir, compile_dir)
+}
+
+pub(crate) fn with_latex_recipe(
+    mut spec: EngineCompileSpec,
+    main_document: &str,
+    project_dir: &Path,
+    options: &CompileOptions,
+) -> Result<EngineCompileSpec, String> {
+    spec = weave::find_figures(spec);
+    let recipe = options.latex_recipe.as_deref();
+    let is_latexmk = matches!(spec.executable, EngineExecutable::ExternalPath(_))
+        && spec.args.iter().any(|arg| arg.starts_with("-outdir="));
+    if !is_latexmk {
+        return Ok(spec);
+    }
+    if oleafly_core::latex_build::recipe_changed(&spec.artifacts.output_dir, recipe)
+        && !spec.args.iter().any(|arg| arg == "-gg")
+    {
+        spec.args.insert(0, "-gg".into());
+    }
+    let Some(recipe) = recipe else {
+        return Ok(spec);
+    };
+    let main = project_dir.join(main_document);
+    spec.environment.steps = crate::latex_build::steps_for(
+        recipe,
+        oleafly_core::latex_build::BuildPlaces {
+            main: main.clone(),
+            out_dir: spec.artifacts.output_dir.clone(),
+            project: project_dir.to_owned(),
+        },
+    )?;
+    if let Some(steps) = &spec.environment.steps {
+        let beside = match &spec.executable {
+            EngineExecutable::ExternalPath(latexmk) => latexmk.clone(),
+            EngineExecutable::BundledSidecar(_) => PathBuf::new(),
+        };
+        for step in &steps.steps {
+            if !step.names_a_file() {
+                crate::latex_build::step_program(step, &spec.working_dir, project_dir, &beside)?;
+            }
+        }
+        return Ok(spec);
+    }
+    let flavor = options
+        .latex_flavor
+        .unwrap_or_else(|| oleafly_core::project_tex_flavor(project_dir, &main));
+    let wrapped = crate::latex_build::latexmk_with(
+        crate::latex_build::LatexmkJob {
+            args: &mut spec.args,
+            working_dir: &spec.working_dir,
+            project_dir,
+            flavor,
+        },
+        recipe,
+    )?;
+    if let Some(content) = wrapped {
+        spec.input = EngineInput::Generated {
+            path: spec.artifacts.output_dir.join(crate::paths::ENTRY_TEX),
+            content,
+        };
+    }
+    Ok(spec)
+}
+
+async fn run_recipe_steps(
+    request: &CompileRequest<'_>,
+    spec: &EngineCompileSpec,
+    steps: &crate::latex_build::RecipeSteps,
+) -> Result<(String, Option<i32>, Option<CompileError>), String> {
+    let started = std::time::SystemTime::now();
+    let beside = match &spec.executable {
+        EngineExecutable::ExternalPath(latexmk) => latexmk.as_path(),
+        EngineExecutable::BundledSidecar(_) => Path::new(""),
+    };
+    let mut output = String::new();
+    let mut exit_code = Some(0);
+    for step in &steps.steps {
+        let heading = format!("\n[Oleafly] {}\n", step.shown());
+        request.log.emit(&heading);
+        append_bounded(&mut output, heading.as_bytes());
+        let program =
+            crate::latex_build::step_program(step, &spec.working_dir, request.project_dir, beside)?;
+        let (step_output, step_code) = run_external_with_environment(
+            &request.log,
+            &program,
+            &step.arguments,
+            &spec.working_dir,
+            request.cancel,
+            &spec.environment,
+        )
+        .await?;
+        append_bounded(&mut output, step_output.as_bytes());
+        if request
+            .cancel
+            .is_some_and(crate::state::CompileCancel::is_requested)
+        {
+            return Ok((output, step_code, None));
+        }
+        if step_code != Some(0) && !step.keep_going {
+            exit_code = step_code.or(Some(-1));
+            let error = recipe_step_failed(step, exit_code);
+            append_bounded(
+                &mut output,
+                format!("\n[Oleafly] {}\n", error.message).as_bytes(),
+            );
+            return finish_recipe_steps(spec, steps, started, output, exit_code, Some(error)).await;
+        }
+    }
+    finish_recipe_steps(spec, steps, started, output, exit_code, None).await
+}
+
+async fn finish_recipe_steps(
+    spec: &EngineCompileSpec,
+    steps: &crate::latex_build::RecipeSteps,
+    started: std::time::SystemTime,
+    output: String,
+    exit_code: Option<i32>,
+    error: Option<CompileError>,
+) -> Result<(String, Option<i32>, Option<CompileError>), String> {
+    let Some(pdf) = spec.artifacts.pdf.clone() else {
+        return Ok((output, exit_code, error));
+    };
+    let steps = steps.clone();
+    let working_dir = spec.working_dir.clone();
+    let adopted = tokio::task::spawn_blocking(move || {
+        crate::latex_build::adopt_step_output(&steps, &working_dir, &pdf, started)
+    })
+    .await
+    .map_err(|error| format!("failed to collect the recipe's PDF: {error}"))?
+    .map_err(|error| format!("failed to copy the recipe's PDF: {error}"))?;
+    let error = error.or_else(|| (!adopted).then(recipe_made_no_pdf));
+    Ok((output, exit_code, error))
+}
+
+fn recipe_step_failed(
+    step: &oleafly_core::latex_build::BuildStep,
+    exit_code: Option<i32>,
+) -> CompileError {
+    let code = exit_code.unwrap_or(-1).to_string();
+    coded_compile_card(
+        "tex.recipe_step_failed",
+        format!("{} stopped with exit code {code}.", step.program),
+        &[("program", step.program.clone()), ("exitCode", code)],
+    )
+}
+
+fn recipe_made_no_pdf() -> CompileError {
+    coded_compile_card(
+        "tex.recipe_no_pdf",
+        "The build recipe finished without a PDF.".into(),
+        &[],
+    )
 }
 
 fn write_in_tree_build_by_absolute_path(spec: &mut EngineCompileSpec) -> bool {
@@ -5655,7 +5950,10 @@ mod tests {
         let descriptor = descriptor_for("luatex", "main.ltx").unwrap();
         assert_eq!(descriptor.id, "latex");
         assert_eq!(descriptor.main_document, "main.ltx");
-        assert_eq!(descriptor.source_extensions, ["tex", "ltx", "latex"]);
+        assert_eq!(
+            descriptor.source_extensions,
+            ["tex", "ltx", "latex", "rnw", "jnw"]
+        );
         assert!(descriptor.capabilities.produces_pdf);
         assert!(descriptor.capabilities.supports_synctex);
         assert_eq!(
@@ -5665,7 +5963,7 @@ mod tests {
                 "label": "LaTeX",
                 "source_format": "latex",
                 "main_document": "main.ltx",
-                "source_extensions": ["tex", "ltx", "latex"],
+                "source_extensions": ["tex", "ltx", "latex", "rnw", "jnw"],
                 "allow_shell_escape": false,
                 "capabilities": {
                     "produces_pdf": true,
@@ -8943,14 +9241,14 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let aux = dir.path().join("_oleafly_entry.aux");
         std::fs::write(&database, b"state").unwrap();
         std::fs::write(&aux, b"aux").unwrap();
-        settle_latexmk_run(&spec, false, true);
+        settle_latexmk_run(&spec, None, false, true);
         assert!(database.is_file());
         assert!(!latexmk_binary_changed(
             dir.path(),
             &dir.path().join("latexmk")
         ));
 
-        settle_latexmk_run(&spec, false, false);
+        settle_latexmk_run(&spec, None, false, false);
         assert!(!database.exists());
         assert!(aux.is_file());
         assert!(!latexmk_binary_changed(
@@ -8965,7 +9263,7 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let spec = latexmk_spec(dir.path(), crate::paths::ENTRY_STEM);
         let database = dir.path().join("_oleafly_entry.fdb_latexmk");
         std::fs::write(&database, b"state").unwrap();
-        settle_latexmk_run(&spec, true, false);
+        settle_latexmk_run(&spec, None, true, false);
         assert_eq!(std::fs::read(&database).unwrap(), b"state");
         assert!(latexmk_binary_changed(
             dir.path(),
@@ -9088,7 +9386,7 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let main = dir.path().join("_oleafly_entry.fdb_latexmk");
         std::fs::write(&isolated, b"state").unwrap();
         std::fs::write(&main, b"state").unwrap();
-        settle_latexmk_run(&latexmk_spec(dir.path(), "figure.v2"), false, false);
+        settle_latexmk_run(&latexmk_spec(dir.path(), "figure.v2"), None, false, false);
         assert!(!isolated.exists());
         assert!(main.is_file());
     }
@@ -9905,7 +10203,7 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         )
         .await
         .unwrap();
-        settle_latexmk_run(&spec, false, code == Some(0));
+        settle_latexmk_run(&spec, None, false, code == Some(0));
         (spec, log, code)
     }
 
@@ -10229,7 +10527,7 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         .unwrap();
         stopper.await.unwrap();
         assert_ne!(code, Some(0));
-        settle_latexmk_run(&spec, true, false);
+        settle_latexmk_run(&spec, None, true, false);
         assert_eq!(std::fs::read(&database).unwrap(), finished);
 
         let (spec, log, code) =
@@ -10960,6 +11258,7 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
             bibtex: vec![bibtex.clone()],
             out_dir: project.path().join("build"),
             build_before: Default::default(),
+            woven: None,
         };
         let (_, diagnostics, _) = parse_log_diagnostics(
             DocumentEngineId::Latex,

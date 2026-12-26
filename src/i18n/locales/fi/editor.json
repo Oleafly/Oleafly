@@ -212,9 +212,67 @@
     "latexPackages": "LaTeX-paketit",
     "preview": "Esikatselu"
   },
+  "selectionPreview": {
+    "action": "Esikatsele tätä koodia",
+    "command": "Esikatsele valittua koodia",
+    "title": "Esikatselu",
+    "compiling": "Käännetään tämän projektin esittelyosalla",
+    "again": "Esikatsele uudelleen",
+    "close": "Sulje esikatselu",
+    "firstPage": "Tämä on ensimmäinen sivu.",
+    "line": "Rivi {{line}}: {{message}}",
+    "failed": "Tämä koodi ei kääntynyt yksinään."
+  },
+  "synonyms": {
+    "title": "Synonyymit",
+    "looking": "Haetaan synonyymeja",
+    "failed": "Oleafly ei voinut hakea synonyymeja",
+    "none": "Ei synonyymeja sanalle ”{{word}}”",
+    "noThesaurus": "Synonyymisanakirja puuttuu: {{language}}",
+    "addFile": "Lisää synonyymisanakirja tiedostosta",
+    "fileKind": "LibreOffice-sanakirja tai synonyymisanakirja",
+    "added": "Synonyymisanakirja lisättiin: {{languages}}.",
+    "addFailed": "Oleafly ei voinut lisätä tätä synonyymisanakirjaa."
+  },
+  "tableTools": {
+    "title": "Taulukko",
+    "command": "Taulukko: {{action}}",
+    "nothingToPaste": "Leikepöydällä ei ole liitettävää tekstiä.",
+    "actions": {
+      "rowAbove": "Lisää rivi yläpuolelle",
+      "rowBelow": "Lisää rivi alapuolelle",
+      "moveRowUp": "Siirrä riviä ylös",
+      "moveRowDown": "Siirrä riviä alas",
+      "deleteRow": "Poista rivi",
+      "columnLeft": "Lisää sarake vasemmalle",
+      "columnRight": "Lisää sarake oikealle",
+      "moveColumnLeft": "Siirrä saraketta vasemmalle",
+      "moveColumnRight": "Siirrä saraketta oikealle",
+      "deleteColumn": "Poista sarake",
+      "cutColumn": "Leikkaa sarake",
+      "copyColumn": "Kopioi sarake",
+      "pasteColumn": "Liitä sarake",
+      "alignLeft": "Tasaa sarake vasemmalle",
+      "alignCenter": "Keskitä sarake",
+      "alignRight": "Tasaa sarake oikealle",
+      "alignCells": "Kohdista solut allekkain",
+      "bordersBooktabs": "Tyyli: booktabs",
+      "bordersAll": "Tyyli: kaikki viivat",
+      "bordersNone": "Tyyli: ei viivoja",
+      "clearCells": "Tyhjennä solut"
+    },
+    "problems": {
+      "none": "Vie kohdistin ensin taulukkoon.",
+      "unreadable": "Oleafly ei voi lukea tätä taulukkoa. Tarkista, että jokaisella rivillä on yhtä monta solua kuin taulukossa on sarakkeita.",
+      "merged": "Tässä sarakkeessa on yhdistettyjä soluja. Jaa ne ensin.",
+      "edge": "Siirto ei onnistu, koska taulukon reuna on jo tässä."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Dokumenttimoottorin toiminnot eivät ole käytettävissä",
     "askAi": "Kysy tekoälyltä…",
+    "addEquationNumber": "Numeroi tämä kaava",
+    "removeEquationNumber": "Poista kaavan numero",
     "noIndexedSymbol": "Tässä kohdassa ei ole indeksoitua symbolia.",
     "noRenamableSymbol": "Tässä kohdassa ei ole uudelleennimettävää symbolia.",
     "formatDocument": "Muotoile dokumentti",
@@ -951,6 +1009,8 @@
         "zeta": "zeeta",
         "bmatrix": "Matriisi hakasulkeissa",
         "pmatrix": "Matriisi kaarisulkeissa",
+        "identityMatrix": "Halutun kokoinen yksikkömatriisi, esimerkiksi iden3",
+        "sizedMatrix": "Halutun kokoinen matriisi, esimerkiksi mat34",
         "cases": "Tapaukset",
         "text": "Teksti",
         "sqrt": "Neliöjuuri",
@@ -1464,7 +1524,8 @@
   "languageService": {
     "openOnTypstUniverse": "Avaa Typst Universe -palvelussa",
     "formatUnavailable": "Typst-muotoilija ei ole vielä valmis. Yritä hetken päästä uudelleen.",
-    "formatFailed": "Tätä tiedostoa ei voitu muotoilla."
+    "formatFailed": "Tätä tiedostoa ei voitu muotoilla.",
+    "formatNotHere": "Oleafly muotoilee LaTeX-, BibTeX- ja Typst-tiedostoja. Tällaista tiedostoa ei voi muotoilla."
   },
   "changedOnDisk": {
     "message": "{{file}} muuttui levyllä, kun sinulla oli tallentamattomia muutoksia.",

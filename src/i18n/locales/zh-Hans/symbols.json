@@ -5,6 +5,9 @@
     "all": "全部",
     "searchPlaceholder": "搜索…",
     "searchLabel": "搜索符号",
+    "favorites": "收藏",
+    "mostUsed": "最常用",
+    "favoritesEmpty": "右键点击符号，即可将它保留在这里。",
     "empty": "没有匹配的符号。",
     "insert": "插入 {{name}}（{{latex}}）",
     "tooltip": "{{name}} <macro>（{{latex}}）</macro>"

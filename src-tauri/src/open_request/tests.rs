@@ -36,6 +36,72 @@ fn refusal(targets: Vec<LaunchTarget>) -> (String, OpenFolderError) {
     }
 }
 
+fn place(line: u32, column: Option<u32>) -> SourcePlace {
+    SourcePlace { line, column }
+}
+
+#[test]
+fn a_viewer_can_name_the_line_to_open() {
+    for (text, expected) in [
+        ("/srv/main.tex:12", ("/srv/main.tex", Some(place(12, None)))),
+        (
+            "/srv/main.tex:12:4",
+            ("/srv/main.tex", Some(place(12, Some(4)))),
+        ),
+        (
+            r"C:\work\main.tex:0",
+            (r"C:\work\main.tex", Some(place(1, None))),
+        ),
+        (r"C:\work\main.tex", (r"C:\work\main.tex", None)),
+        ("/srv/a:b.tex", ("/srv/a:b.tex", None)),
+        (":12", (":12", None)),
+    ] {
+        assert_eq!(split_place(text), expected, "{text}");
+    }
+    let expected = vec![LaunchTarget::Place(
+        PathBuf::from("/srv/main.tex"),
+        place(12, None),
+    )];
+    if !cfg!(windows) {
+        for args in [
+            ["--goto", "/srv/main.tex:12"].as_slice(),
+            &["--goto=/srv/main.tex:12"],
+        ] {
+            assert_eq!(parse_argv(&argv(args), None, UNIX), expected);
+        }
+    }
+    let here = std::env::temp_dir();
+    assert_eq!(
+        parse_argv(
+            &argv(&["--goto", "main.tex:3:7"]),
+            Some(&here),
+            ParseRules::native()
+        ),
+        vec![LaunchTarget::Place(
+            here.join("main.tex"),
+            place(3, Some(7))
+        )]
+    );
+}
+
+#[test]
+fn a_second_jump_in_the_same_file_keeps_the_newer_line() {
+    let intake = OpenIntake::with_router(Arc::new(SingleWindowRouter));
+    let jump = |line| {
+        intake.enqueue(
+            vec![LaunchTarget::Place(
+                PathBuf::from("/srv/main.tex"),
+                place(line, None),
+            )],
+            OpenSource::Forwarded,
+        )
+    };
+    let first = jump(3);
+    let second = jump(9);
+    assert_eq!(first[0].token, second[0].token);
+    assert_eq!(intake.queue().waiting[0].place, Some(place(9, None)));
+}
+
 #[cfg(unix)]
 #[test]
 fn the_open_folder_flag_and_bare_paths_both_name_folders() {

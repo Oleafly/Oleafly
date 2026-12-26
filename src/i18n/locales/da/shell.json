@@ -130,6 +130,21 @@
       "keywords": "luk afslut miljø begynd latex close end environment begin",
       "label": "Luk LaTeX-miljøet"
     },
+    "removeBookmarks": {
+      "label": "Fjern alle bogmærker"
+    },
+    "scrollSync": {
+      "enable": "Rul editoren og PDF'en sammen",
+      "disable": "Rul ikke længere editoren og PDF'en sammen"
+    },
+    "openPdfElsewhere": {
+      "keywords": "pdf ekstern anden fremviser program åbn",
+      "label": "Åbn PDF'en i en anden fremviser"
+    },
+    "buildRecipes": {
+      "keywords": "opskrift byg build latexmkrc argumenter udkast trin",
+      "label": "Rediger byggeopskrifter"
+    },
     "formatDocument": {
       "keywords": "formater ryd op indryk typstyle typst format tidy indent",
       "label": "Formater dokumentet"
@@ -573,6 +588,38 @@
       "reproducible": "Reproducerbar build",
       "saveFailed": "Indstillingen for build kunne ikke gemmes."
     },
+    "recipes": {
+      "title": "Byggeopskrift (dette projekt)",
+      "help": "En opskrift ændrer, hvordan projektet bygges. Den kan køre TeX-kode før dokumentet, bruge projektets latexmkrc eller køre dine egne trin.",
+      "standard": "Standardbuild",
+      "create": "Opret en byggeopskrift",
+      "edit": "Rediger byggeopskrifter",
+      "saveFailed": "Byggeopskrifterne kunne ikke gemmes.",
+      "dialogTitle": "Byggeopskrifter",
+      "dialogDescription": "Hver opskrift er en anden måde at bygge projektet på. Vælg en i kompileringsmenuen.",
+      "add": "Tilføj opskrift",
+      "remove": "Fjern opskrift",
+      "defaultName": "Opskrift {{number}}",
+      "empty": "Der er ingen opskrifter endnu. Tilføj en for at bygge et udkast, bruge projektets latexmkrc eller køre dine egne trin.",
+      "name": "Navn",
+      "how": "Byg med",
+      "compiler": "Den valgte kompilator",
+      "ownSteps": "Mine egne trin",
+      "runFirst": "TeX-kode, der køres først",
+      "runFirstHelp": "Køres før dokumentet, så én fil kan give både et udkast og en endelig udgave.",
+      "latexmkrc": "Brug projektets latexmkrc",
+      "latexmkrcHelp": "Læser latexmkrc eller .latexmkrc fra projektet efter Oleaflys egne indstillinger.",
+      "arguments": "Ekstra argumenter til latexmk",
+      "steps": "Trin",
+      "stepsHelp": "Én kommando på hver linje, som køres i rækkefølge. %DOC_EXT% er hoveddokumentet, %DOCFILE% er dets navn uden .tex, og %OUTDIR% er byggemappen. Start en linje med - for at fortsætte, selv om den mislykkes.",
+      "pdf": "PDF",
+      "pdfHelp": "Lad feltet stå tomt, når PDF'en havner i %OUTDIR% eller ved siden af hoveddokumentet.",
+      "needsSystemTex": "latexmkrc, ekstra argumenter og dine egne trin kræver en kompilator på system-TeX. Vælg en i kompileringsmenuen.",
+      "allow": "Tillad eksterne kommandoer",
+      "allowHelp": "Denne opskrift kører programmer på denne computer. Andre, der åbner projektet, bestemmer selv.",
+      "save": "Gem",
+      "saveAndUse": "Gem og byg"
+    },
     "typstVariant": {
       "title": "Variant (dette projekt)",
       "help": "En variant sender sine egne værdier til sys.inputs, for eksempel til et udkast eller en trykklar udgave. Den valgte variant bliver på denne computer. Tilføj eller rediger varianter under Dokumentindstillinger.",
@@ -736,8 +783,51 @@
     "titleImportScan": "Dette projekt kræver mere end den indbyggede motor",
     "titleTexMissing": "Denne kompilator kræver en fungerende TeX-distribution"
   },
+  "replaceInProject": {
+    "title": "Find og erstat i projektet",
+    "close": "Luk Find og erstat",
+    "find": "Find",
+    "replace": "Erstat med",
+    "matchCase": "Forskel på store og små bogstaver",
+    "wholeWord": "Kun hele ord",
+    "regex": "Regulært udtryk",
+    "files": "Kun i disse filer",
+    "filesPlaceholder": "Kun i disse filer, fx *.tex eller chapters/",
+    "start": "Skriv, hvad du vil søge efter. Intet ændres, før du erstatter.",
+    "none": "Ingen træf.",
+    "more_one": "{{count}} træf mere",
+    "more_other": "{{count}} træf mere",
+    "limited": "Kun de første {{count}} træf vises og erstattes.",
+    "submit": "Erstat alle",
+    "fileCount_one": "{{count}} fil",
+    "fileCount_other": "{{count}} filer",
+    "submitCount_one": "Erstat {{count}} træf i {{files}}",
+    "submitCount_other": "Erstat {{count}} træf i {{files}}",
+    "done_one": "Erstattede {{count}} træf i {{files}}.",
+    "done_other": "Erstattede {{count}} træf i {{files}}.",
+    "undo": "Fortryd",
+    "failed": "Disse filer kunne ikke ændres: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Anden PDF-fremviser",
+    "description": "Åbn den kompilerede PDF i et andet program ved den linje, du redigerer. PDF'en opdateres der efter hver kompilering.",
+    "none": "Ingen",
+    "system": "Standardappen til PDF",
+    "systemHelp": "Standardappen åbner PDF'en uden at gå til linjen.",
+    "custom": "Egen kommando",
+    "command": "Kommando",
+    "commandHelp": "%PDF% er PDF'en, %TEX% er den åbne fil, og %LINE% og %COLUMN% angiver stedet i den.",
+    "notInstalled": "Oleafly kan ikke finde {{viewer}} på denne computer.",
+    "goToPdf": "Brug den til »Gå til PDF«",
+    "goToPdfHelp": "»Gå til PDF« åbner denne fremviser i stedet for forhåndsvisningen.",
+    "back": "Gå tilbage til Oleafly fra fremviseren",
+    "backHelp": "Indsæt denne kommando i fremviserens indstillinger for omvendt søgning (inverse search) eller en brugerdefineret editor.",
+    "another": "en anden fremviser",
+    "failed": "PDF'en kunne ikke åbnes i den anden fremviser."
+  },
   "shellCommands": {
     "allow": "Tillad eksterne kommandoer",
+    "recipeBanner": "Projektets byggeopskrift kører programmer på denne computer. Tillad dem kun, hvis du stoler på alle filer i projektet.",
     "banner": "Dette dokument kører eksterne kommandoer under kompileringen, og dette projekt blokerer dem. Tillad dem kun, hvis du stoler på alle filer i projektet."
   },
   "codeExecution": {
@@ -1184,7 +1274,26 @@
       "harper": {
         "description": "Tjek engelsk grammatik og stil i LaTeX, Typst og Markdown, både i Kilde- og Visuel-redigering, med rettelser på ét klik.",
         "label": "Grammatik og stil (Harper)",
-        "englishOnly": "Grammatikkontrol virker kun for engelsk. Den er sat på pause, mens stavningsordbogen er {{name}}."
+        "englishOnly": "Grammatikkontrol virker kun for engelsk. Den er sat på pause, mens staveordbogen er {{name}}. Slå LanguageTool til for at tjekke det sprog."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "Tjek grammatik på mere end 30 sprog med en LanguageTool-server. Engelsk bliver hos Harper, medmindre du vælger noget andet.",
+        "where": "Server",
+        "local": "På denne computer",
+        "public": "languagetool.org",
+        "custom": "En anden adresse",
+        "localHelp": "Din tekst bliver på denne computer. Start først LanguageTools server. Den svarer på {{address}}.",
+        "publicHelp": "Teksten i den åbne fil sendes til languagetool.org. Den gratis tjeneste begrænser, hvor meget den tjekker i minuttet, så et langt dokument tager lidt tid.",
+        "customHelp": "Teksten i den åbne fil sendes til denne adresse.",
+        "address": "Serveradresse",
+        "save": "Gem",
+        "test": "Test forbindelsen",
+        "testing": "Tester",
+        "works": "Forbundet. Serveren tjekker {{language}}.",
+        "worksWithout": "Forbundet, men serveren kan ikke tjekke {{language}}.",
+        "english": "Brug det også til engelsk",
+        "englishDescription": "Tjek engelsk med LanguageTool i stedet for Harper."
       },
       "offline": {
         "description": "Kompiler med --only-cached, og hent aldrig pakker over netværket.",
@@ -1747,6 +1856,38 @@
     "error": "Fejl",
     "warning": "Advarsel"
   },
+  "legacyFiles": {
+    "title": "{{path}} bruger en ældre tegnkodning",
+    "description": "Oleafly arbejder med UTF-8. Kontrollér, at bogstaverne ser rigtige ud, og konverter så. De originale filer bliver bevaret.",
+    "reading": "Læser projektets filer",
+    "encoding": "Tegnkodning",
+    "more_one": "og {{count}} til",
+    "more_other": "og {{count}} til",
+    "doesNotFit": "Denne tegnkodning passer ikke til filen. Vælg en anden.",
+    "notText": "Det ligner ikke en tekstfil.",
+    "convert": "Konverter og åbn",
+    "converted_one": "Konverterede {{count}} fil til UTF-8",
+    "converted_other": "Konverterede {{count}} filer til UTF-8",
+    "names": {
+      "western": "Vestlig (Latin 1, Windows)",
+      "westernEuro": "Vestlig med € (Latin 9)",
+      "mac": "Vestlig (gammel Mac)",
+      "centralWindows": "Centraleuropæisk (Windows)",
+      "central": "Centraleuropæisk (Latin 2)",
+      "cyrillic": "Kyrillisk (Windows)",
+      "cyrillicKoi": "Kyrillisk (KOI8-R)",
+      "greek": "Græsk",
+      "turkish": "Tyrkisk",
+      "hebrew": "Hebraisk",
+      "arabic": "Arabisk",
+      "japanese": "Japansk (Shift JIS)",
+      "japaneseEuc": "Japansk (EUC)",
+      "chineseSimplified": "Kinesisk, forenklet (GB)",
+      "chineseTraditional": "Kinesisk, traditionelt (Big5)",
+      "korean": "Koreansk",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Omdøb fil",
     "titleFolder": "Omdøb mappe",
@@ -1855,6 +1996,7 @@
   },
   "snippets": {
     "mySnippets": "Mine kodestumper",
+    "thisProject": "Dette projekt",
     "saveAsSnippet": "Gem som kodestump…",
     "autoNote": "{{trigger}} blev erstattet. Fortryd eller Backspace giver dig den tilbage.",
     "fastMathTip": "Med Fast math slået til skriver // en brøk i matematik.",

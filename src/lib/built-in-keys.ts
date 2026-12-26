@@ -77,6 +77,7 @@ export const BUILT_IN_KEYS = {
   latexContinueItem: latex("Enter"),
   latexPlainNewline: latex("Shift-Enter"),
   latexRemoveItem: latex("Backspace"),
+  formatLatexDocument: latex({ windows: "Shift-Alt-f", linux: "Shift-Alt-f" }, { linux: "Ctrl-Shift-i" }),
   formatTypstDocument: typst({ windows: "Shift-Alt-f", linux: "Shift-Alt-f" }, { linux: "Ctrl-Shift-i" }),
   saveAndFormatTypst: typst("Mod-s"),
   typstContinueList: typst("Enter"),

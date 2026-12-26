@@ -13,7 +13,7 @@ import { getEditorDocumentPath } from "./controller";
 import { inLatexIgnoredRegion, latexMaskedSlice } from "./latex-lexical";
 import { insertTemplate } from "./snippets/template";
 
-const LATEX_PATH = /\.(tex|latex|ltx|sty|cls)$/i;
+const LATEX_PATH = /\.(tex|latex|ltx|rnw|jnw|sty|cls)$/i;
 
 export function isLatexDocument(): boolean {
   const path = getEditorDocumentPath();

@@ -1,11 +1,11 @@
 import type { DocumentEngineDescriptor, MainDecision } from "@/lib/tauri";
-import { isNotebookEngine } from "@/lib/notebook-engines";
+import { runsDocumentCode } from "@/lib/notebook-engines";
 
 export function opensWithoutRunningCode(
-  engine: Pick<DocumentEngineDescriptor, "id" | "allow_shell_escape">,
+  engine: Pick<DocumentEngineDescriptor, "id" | "allow_shell_escape" | "runs_code">,
   autoCompile: boolean,
 ): boolean {
-  return !autoCompile && isNotebookEngine(engine) && engine.allow_shell_escape;
+  return !autoCompile && runsDocumentCode(engine) && engine.allow_shell_escape;
 }
 
 export function shouldCompileOnOpen(

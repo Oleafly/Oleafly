@@ -213,7 +213,7 @@ const LATEX_SIGNAL = /\\(?:section|subsection|begin|documentclass|cite[tp]?|usep
 
 export function detectScanFormat(path: string | null | undefined, text: string): ScanFormat {
   if (path && /\.typ$/i.test(path)) return "typst";
-  if (path && /\.(?:tex|ltx|latex)$/i.test(path)) return "latex";
+  if (path && /\.(?:tex|ltx|latex|rnw|jnw)$/i.test(path)) return "latex";
   if (LATEX_SIGNAL.test(text)) return "latex";
   return TYPST_SIGNAL.test(text) ? "typst" : "latex";
 }

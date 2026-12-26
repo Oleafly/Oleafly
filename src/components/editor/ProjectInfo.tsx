@@ -32,7 +32,7 @@ import { decodeAppError } from "@/lib/app-error";
 import { revokeFolderTrust, setProjectDictionaryLocaleCmd } from "@/lib/tauri";
 import { Switch } from "@/components/ui/switch";
 import { applyShellEscape } from "@/lib/latex-compile-actions";
-import { isNotebookEngine } from "@/lib/notebook-engines";
+import { runsDocumentCode } from "@/lib/notebook-engines";
 import { cn } from "@/lib/utils";
 import { useCollabSettingsLocked, useLiveBackend } from "@/lib/collab-live-bridge";
 import {
@@ -231,7 +231,12 @@ function ProofreadingSection({ surface }: Readonly<{ surface: ProofreadingSurfac
           (entry) => entry.id === locale && entry.state === "available",
         )
       : undefined;
-  const grammarEnglishOnly = grammar && !isEnglishDictionaryLocale(locale);
+  const languageTool = useSettingsStore((state) => state.languageTool);
+  const grammarEnglishOnly = grammar && !languageTool && !isEnglishDictionaryLocale(locale);
+  const serverNote =
+    grammar && languageTool && status.phase === "partial" && status.message ? (
+      <ProofreadingNote>{status.message}</ProofreadingNote>
+    ) : null;
   const missingNote = missingEntry ? (
     <ProofreadingNote>
       {t(($) => $.editor.projectInfo.dictionaryMissing, {
@@ -243,7 +248,9 @@ function ProofreadingSection({ surface }: Readonly<{ surface: ProofreadingSurfac
     <ProofreadingNote>
       {t(($) => $.editor.projectInfo.grammarEnglishOnly)}
     </ProofreadingNote>
-  ) : null;
+  ) : (
+    serverNote
+  );
 
   if (!spellcheck && !grammar) {
     return (
@@ -608,7 +615,7 @@ function ProjectCodeSettings() {
   const grant = useFolderAccessStore((state) => state.grant);
   const refreshTrust = useFolderAccessStore((state) => state.refreshTrust);
   const [saving, setSaving] = useState(false);
-  if (!projectId || !(isNotebookEngine(engine) || engine.id === "latexmk")) return null;
+  if (!projectId || !(runsDocumentCode(engine) || engine.id === "latexmk")) return null;
   const toggle = async (next: boolean) => {
     setSaving(true);
     try {

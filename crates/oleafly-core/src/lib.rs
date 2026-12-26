@@ -23,7 +23,10 @@ pub mod front_matter;
 pub mod hlc;
 pub mod ids;
 mod image_check;
+pub mod latex_build;
+pub mod latex_format;
 mod latexmk_env;
+pub mod legacy_text;
 pub mod linked_capture;
 pub mod locking;
 mod manifest;
@@ -45,12 +48,14 @@ pub mod tex_errors;
 pub mod tex_failure;
 mod tex_flavor;
 pub mod tex_outputs;
+pub mod thesaurus;
 mod tree;
 pub mod typst_forms;
 pub mod typst_html;
 pub mod typst_log;
 pub mod typst_toolchain;
 mod utf8_stream;
+pub mod weave;
 mod workspace;
 
 pub use bounded_read::{read_bounded, BoundedRead};
@@ -60,10 +65,10 @@ pub use compile_log::{
     MissingCharacterPlaces, MAX_COMPILE_LOG_BYTES,
 };
 pub use detect::{
-    compile_dir_for, declared_tex_flavor, detect_main_document, project_tex_flavor,
-    rank_main_documents, tex_magic_comments, typst_uses_calepin, Candidate, Decision,
-    DeclaredFlavorSource, DetectLimits, DetectOptions, Detection, DetectionSource, DocumentKind,
-    Reason, SourceFamily, TexMagicComments, Tier, DETECT_DEADLINE, DETECT_MAX_DEPTH,
+    bib_program_magic, compile_dir_for, declared_tex_flavor, detect_main_document,
+    project_tex_flavor, rank_main_documents, tex_magic_comments, typst_uses_calepin, Candidate,
+    Decision, DeclaredFlavorSource, DetectLimits, DetectOptions, Detection, DetectionSource,
+    DocumentKind, Reason, SourceFamily, TexMagicComments, Tier, DETECT_DEADLINE, DETECT_MAX_DEPTH,
     DETECT_MAX_ENTRIES, DETECT_MAX_SOURCES, QUARTO_PROJECT_FILES,
 };
 #[cfg(windows)]
@@ -81,8 +86,8 @@ pub use image_check::{
 };
 pub use latexmk_env::{
     bibtex_search_entry, bibtex_search_environment, breaks_tex_search_path, has_unmatched_brace,
-    linked_bibtex_search_entry, search_from_compile_dir, search_from_project_root,
-    BIBTEX_SEARCH_VARIABLES,
+    linked_bibtex_search_entry, prepend_search_entry, search_from_compile_dir,
+    search_from_project_root, tex_search_folder, BIBTEX_SEARCH_VARIABLES,
 };
 pub use manifest::valid_typst_input_key;
 pub use manifest::{

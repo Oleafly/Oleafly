@@ -10,6 +10,7 @@ import {
   loadMathRender,
   type MathRenderModule,
 } from "@oleafly/editor/math-render-loader";
+import { mathMacrosIn } from "@oleafly/editor/math-macros";
 import { auxNumberForDefinition, type LabelNumber } from "@/lib/aux-numbers";
 import { basename } from "@/lib/path-utils";
 import { isImagePath } from "@/lib/image-mime";
@@ -330,7 +331,8 @@ export function projectHoverCard(view: EditorView, position: number) {
       const source = extras?.math;
       if (source) {
         const paintMath = (render: MathRenderModule) => {
-          const rendered = render.renderMathSource(source, true);
+          const prelude = mathMacrosIn(view.state).prelude(source);
+          const rendered = render.renderMathSource(source, true, prelude);
           if (rendered.status !== "ready") return;
           const math = document.createElement("div");
           math.className = "cm-code-hover-math";

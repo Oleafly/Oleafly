@@ -212,9 +212,67 @@
     "latexPackages": "LaTeX packages",
     "preview": "Preview"
   },
+  "selectionPreview": {
+    "action": "Preview this code",
+    "command": "Preview the selected code",
+    "title": "Preview",
+    "compiling": "Compiling with this project's preamble",
+    "again": "Preview again",
+    "close": "Close the preview",
+    "firstPage": "This is the first page.",
+    "line": "Line {{line}}: {{message}}",
+    "failed": "This code did not compile on its own."
+  },
+  "synonyms": {
+    "title": "Synonyms",
+    "looking": "Looking up synonyms",
+    "failed": "Oleafly couldn't look up synonyms",
+    "none": "No synonyms for \"{{word}}\"",
+    "noThesaurus": "No thesaurus for {{language}}",
+    "addFile": "Add a thesaurus file",
+    "fileKind": "LibreOffice dictionary or thesaurus",
+    "added": "Added a thesaurus for {{languages}}.",
+    "addFailed": "Oleafly couldn't add this thesaurus."
+  },
+  "tableTools": {
+    "title": "Table",
+    "command": "Table: {{action}}",
+    "nothingToPaste": "The clipboard has no text to paste.",
+    "actions": {
+      "rowAbove": "Add row above",
+      "rowBelow": "Add row below",
+      "moveRowUp": "Move row up",
+      "moveRowDown": "Move row down",
+      "deleteRow": "Delete row",
+      "columnLeft": "Add column to the left",
+      "columnRight": "Add column to the right",
+      "moveColumnLeft": "Move column left",
+      "moveColumnRight": "Move column right",
+      "deleteColumn": "Delete column",
+      "cutColumn": "Cut column",
+      "copyColumn": "Copy column",
+      "pasteColumn": "Paste column",
+      "alignLeft": "Align column left",
+      "alignCenter": "Center column",
+      "alignRight": "Align column right",
+      "alignCells": "Line up the cells",
+      "bordersBooktabs": "Style: booktabs",
+      "bordersAll": "Style: all borders",
+      "bordersNone": "Style: no borders",
+      "clearCells": "Clear cells"
+    },
+    "problems": {
+      "none": "Put the cursor in a table first.",
+      "unreadable": "Oleafly can't read this table. Check that every row has as many cells as there are columns.",
+      "merged": "This column has merged cells. Split them first.",
+      "edge": "It's already at the edge of the table."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Document engine actions unavailable",
     "askAi": "Ask AI…",
+    "addEquationNumber": "Number this equation",
+    "removeEquationNumber": "Remove the equation number",
     "noIndexedSymbol": "No indexed symbol at this location.",
     "noRenamableSymbol": "No renamable symbol at this location.",
     "formatDocument": "Format document",
@@ -951,6 +1009,8 @@
         "zeta": "zeta",
         "bmatrix": "Matrix in brackets",
         "pmatrix": "Matrix in parentheses",
+        "identityMatrix": "Identity matrix of a size, like iden3",
+        "sizedMatrix": "Matrix of a size, like mat34",
         "cases": "Cases",
         "text": "Text",
         "sqrt": "Square root",
@@ -1464,7 +1524,8 @@
   "languageService": {
     "openOnTypstUniverse": "Open on Typst Universe",
     "formatUnavailable": "The Typst formatter isn't ready yet. Try again in a moment.",
-    "formatFailed": "Couldn't format this file."
+    "formatFailed": "Couldn't format this file.",
+    "formatNotHere": "Oleafly formats LaTeX, BibTeX and Typst files. It can't format this kind of file."
   },
   "changedOnDisk": {
     "message": "{{file}} changed on disk while you had unsaved edits.",

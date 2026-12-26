@@ -406,7 +406,6 @@
     "updatedToday": "Cập nhật hôm nay",
     "updatedYesterday": "Cập nhật hôm qua",
     "autosaveFailed": "Không lưu được thay đổi của bạn. Chúng vẫn còn trong trình soạn thảo.",
-    "openFileEncoding": "Không mở được \"{{path}}\" vì đây không phải tệp văn bản UTF-8. Nếu là văn bản, hãy lưu dưới dạng UTF-8 rồi mở lại.",
     "openFileFailed": "Không mở được \"{{path}}\". Xem nhật ký ứng dụng để biết chi tiết.",
     "changedOnDiskElsewhere": "{{path}} đã thay đổi trên đĩa nên Oleafly không lưu nó. Hãy mở tệp để chọn phiên bản muốn giữ."
   },
@@ -473,6 +472,8 @@
     "couldNotStart": "Không khởi động được hiệu đính ngoại tuyến.",
     "disposed": "Hiệu đính ngoại tuyến đã bị huỷ.",
     "invalidResponse": "Hiệu đính ngoại tuyến trả về phản hồi không hợp lệ.",
+    "languageToolFailed": "LanguageTool chưa kiểm tra xong ngữ pháp.",
+    "languageToolUnsupported": "LanguageTool không thể kiểm tra ngôn ngữ này.",
     "outOfRangeDiagnostic": "Hiệu đính ngoại tuyến trả về chẩn đoán ngoài phạm vi.",
     "postFailed": "Không gửi được tài liệu tới hiệu đính ngoại tuyến.",
     "restarted": "Hiệu đính ngoại tuyến đã khởi động lại.",

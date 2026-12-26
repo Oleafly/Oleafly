@@ -76,6 +76,7 @@ import { acquireEditorMutationLease, isEditorMutationLocked } from "@/lib/editor
 import { isBinaryProjectPath, isManagedProjectPath, isReadOnlyProjectPath } from "@/lib/project-paths";
 import { mainArrivesLater } from "@/lib/main-arrives-later";
 import { mainDocumentMissing } from "@/lib/main-document";
+import { useLegacyFilesStore } from "@/store/legacy-files";
 import {
   projectFolderAvailable,
   reportLocationError,
@@ -370,12 +371,11 @@ function sameTreeEntries(left: readonly FileEntry[], right: readonly FileEntry[]
 function reportFileOpenFailure(projectId: string, path: string, error: unknown): void {
   void logError("open file", error);
   if (useFilesStore.getState().projectId !== projectId) return;
-  toast.errorUnique(
-    `open-file:${projectId}\0${path}`,
-    String(error).includes(UNSUPPORTED_ENCODING)
-      ? i18n.t(($) => $.core.project.openFileEncoding, { path })
-      : i18n.t(($) => $.core.project.openFileFailed, { path }),
-  );
+  if (String(error).includes(UNSUPPORTED_ENCODING)) {
+    useLegacyFilesStore.getState().open({ projectId, path });
+    return;
+  }
+  toast.errorUnique(`open-file:${projectId}\0${path}`, i18n.t(($) => $.core.project.openFileFailed, { path }));
 }
 
 function pruneSaveFailure(state: Pick<FilesStore, "projectId" | "files">): void {
@@ -1223,7 +1223,7 @@ async function readCompatibilityInput(id: string, path: string): Promise<string 
 
 function isTexSourcePath(path: string): boolean {
   const extension = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
-  return extension === "tex" || extension === "ltx" || extension === "latex";
+  return extension === "tex" || extension === "ltx" || extension === "latex" || extension === "rnw" || extension === "jnw";
 }
 
 type CompatibilityFindings = ReturnType<typeof scanImportCompatibility>;

@@ -38,6 +38,18 @@ export const EDITOR_KEY_DEFINITIONS: readonly EditorKeyDefinition[] = [
   { id: "selectNextOccurrence", defaultKey: "Mod-d" },
   { id: "indentMore", defaultKey: "" },
   { id: "indentLess", defaultKey: "" },
+  { id: "moveSectionUp", defaultKey: "" },
+  { id: "moveSectionDown", defaultKey: "" },
+  platformKey("promoteSection", { mac: "", windows: "Ctrl-Alt-ArrowLeft", linux: "" }),
+  { id: "replaceInProject", defaultKey: "Mod-Shift-h" },
+  { id: "highlightText", defaultKey: "" },
+  { id: "strikeText", defaultKey: "" },
+  { id: "insertPageBreak", defaultKey: "" },
+  { id: "toggleEquationNumber", defaultKey: "" },
+  { id: "toggleBookmark", defaultKey: "Mod-F7" },
+  { id: "nextBookmark", defaultKey: "F7" },
+  { id: "previousBookmark", defaultKey: "Shift-F7" },
+  platformKey("demoteSection", { mac: "", windows: "Ctrl-Alt-ArrowRight", linux: "" }),
 ];
 
 export type EditorKeyBindings = Record<EditorKeyId, string>;

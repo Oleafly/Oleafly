@@ -40,6 +40,20 @@ export {
 } from "./latex";
 export { bibtexLanguage } from "./bibtex";
 export * from "./prose";
+export {
+  changeSection,
+  documentSections,
+  type SectionAction,
+  type SectionHost,
+  type SectionLanguage,
+  type SectionProblem,
+  setSectionHost,
+  setSectionProblemReporter,
+} from "./section-moves";
+export { inSourceTable, sourceTableRange } from "./table-range";
+export { type BookmarkHost, bookmarksOf, setBookmarkHost, showBookmarkAgain } from "./bookmarks";
+export { displayMathAt, isNumberedDisplay } from "./display-math-switch";
+export { latexMaskedSlice } from "./latex-lexical";
 export { setEditorEndRoom } from "./scroll-surface";
 export { latexFolding } from "./latex-folding";
 export {
@@ -147,6 +161,7 @@ export { editorLatexCommandNames, editorLatexEnvironmentNames, REFERENCE_COMPLET
 export { matchesInOrder, narrowOptions, rankedMatches, refinableResult } from "./completion-refine";
 export {
   EDITOR_COMMANDS,
+  setReplaceInProjectHost,
   EDITOR_COMMAND_IDS,
   deleteLineCommand,
   setGoToLineHost,

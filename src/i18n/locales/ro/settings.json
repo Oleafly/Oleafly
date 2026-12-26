@@ -946,6 +946,18 @@
         "description": "Un +, - sau / tastat imediat după un indice sau un exponent rămâne în el, astfel e^x+y devine e^{x+y}. Un spațiu înaintea operatorului îl încheie, ca în e^x +y.",
         "label": "Operatori în indici și exponenți"
       },
+      "mathTabOut": {
+        "description": "În formule, Tab sare după următoarea paranteză de închidere, apoi în afara formulei.",
+        "label": "Ieși din paranteze și formule cu Tab"
+      },
+      "mathCells": {
+        "description": "Cu Fast math activat, Tab trece la celula următoare dintr-o matrice sau dintr-o ecuație aliniată, iar Enter începe un rând nou. Într-o celulă goală sau pe un rând gol, tastele ies din matrice sau din ecuație, la fel ca Shift+Enter.",
+        "label": "Tab și Enter în matrice"
+      },
+      "growBrackets": {
+        "description": "Cu Fast math activat, parantezele din jurul unei fracții, al unei sume sau al unei matrice devin \\left și \\right.",
+        "label": "Mărește parantezele din jurul formulelor înalte"
+      },
       "autocomplete": {
         "description": "Arată completările de cod pe măsură ce scrii. Ctrl+Space le deschide oricum, chiar dacă este dezactivată.",
         "label": "Completare automată"
@@ -1120,6 +1132,29 @@
           "labels": "Text"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Aranjează fișierele LaTeX și BibTeX când apeși ⌘S sau Ctrl+S. Salvarea automată nu le atinge.",
+          "label": "Formatează la salvare"
+        },
+        "align": {
+          "description": "Aliniază semnele & din tabele și ecuații când un fișier este formatat.",
+          "label": "Aliniază coloanele"
+        },
+        "indent": {
+          "description": "Spațiile pentru fiecare nivel de indentare în codul LaTeX formatat.",
+          "label": "Indentarea la formatare"
+        },
+        "wrap": {
+          "description": "Împarte liniile mai lungi decât lățimea liniei când un fișier este formatat.",
+          "label": "Împarte liniile lungi"
+        },
+        "lineWidth": {
+          "description": "Cea mai lungă linie pe care formatarea o lasă întreagă.",
+          "label": "Lățimea liniei la formatare"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1200,6 +1235,10 @@
       "hoverPreview": {
         "description": "Arată ultima pagină compilată atunci când treci cu mouse-ul peste un proiect din bibliotecă.",
         "label": "Previzualizează PDF-ul la trecerea cu mouse-ul"
+      },
+      "scrollSync": {
+        "description": "Când derulezi editorul, PDF-ul arată același loc, și invers.",
+        "label": "Derulează împreună editorul și PDF-ul"
       },
       "review": {
         "label": "Revizuirea PDF-ului",
@@ -2929,6 +2968,7 @@
         "typstOutdentItem": "Mută elementul din listă cu un nivel mai sus",
         "typstMathPair": "Închide automat $ pentru formule, Spațiu o face ecuație pe rând separat",
         "typstWrapSelection": "Încadrează selecția în aldin, cursiv, cod sau formulă",
+        "formatLatexDocument": "Formatează documentul LaTeX",
         "formatTypstDocument": "Formatează documentul Typst",
         "cut": "Decupează",
         "copy": "Copiază",
@@ -3026,7 +3066,19 @@
         "selectNextOccurrence": "Selectează apariția următoare",
         "titleCase": "Inițiale majuscule",
         "toggleComment": "Comentează sau decomentează",
-        "uppercase": "Litere mari"
+        "uppercase": "Litere mari",
+        "moveSectionUp": "Mută secțiunea în sus",
+        "moveSectionDown": "Mută secțiunea în jos",
+        "promoteSection": "Ridică nivelul secțiunii",
+        "demoteSection": "Coboară nivelul secțiunii",
+        "replaceInProject": "Caută și înlocuiește în proiect",
+        "highlightText": "Evidențiat",
+        "strikeText": "Tăiat",
+        "insertPageBreak": "Inserează un sfârșit de pagină",
+        "toggleEquationNumber": "Activează sau dezactivează numărul ecuației",
+        "toggleBookmark": "Adaugă sau elimină un semn de carte",
+        "nextBookmark": "Semnul de carte următor",
+        "previousBookmark": "Semnul de carte anterior"
       },
       "unbound": "Nesetată",
       "cleared": "{{action}}: nu mai are nicio tastă"
@@ -3378,6 +3430,9 @@
         "math": "Formule: în formulele din text sau pe rând separat.",
         "code": "Cod: în codul Typst sau în blocurile de cod Markdown."
       },
+      "inEnvironments": "Doar în aceste medii",
+      "notInEnvironments": "Niciodată în aceste medii",
+      "environmentsHelp": "Separă numele prin virgule. Lasă ambele câmpuri goale ca să folosești fragmentul oriunde.",
       "firesOnly": "Se declanșează doar",
       "wholeWord": "ca un cuvânt întreg",
       "lineStart": "la început de rând",

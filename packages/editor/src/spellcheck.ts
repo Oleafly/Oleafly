@@ -856,7 +856,7 @@ function noLintTooltip(): Diagnostic[] {
 }
 
 function formatForPath(path: string): ProofreadingFormat | null {
-  if (/\.(?:tex|latex|ltx)$/iu.test(path)) return "latex";
+  if (/\.(?:tex|latex|ltx|rnw|jnw)$/iu.test(path)) return "latex";
   if (/\.(?:md|markdown|qmd|rmd)$/iu.test(path)) return "markdown";
   if (/\.typ$/iu.test(path)) return "typst";
   return null;
@@ -1229,7 +1229,7 @@ export function createHarperLinter(includeSpelling = false) {
         const h = host;
         if (!h) return [];
         const path = h.getActivePath() ?? "";
-        if (!/\.(tex|ltx|latex|md|markdown|qmd|rmd|typ)$/i.test(path)) return [];
+        if (!/\.(tex|ltx|latex|rnw|jnw|md|markdown|qmd|rmd|typ)$/i.test(path)) return [];
         let workerDiagnostics: Diagnostic[] | null = null;
         try {
           workerDiagnostics = await proofreadWithWorker(

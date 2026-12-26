@@ -146,6 +146,18 @@
     "reload": "Reîncarcă Oleafly"
   },
   "structure": {
+    "goTo": "Mergi la secțiune",
+    "moveUp": "Mută secțiunea în sus",
+    "moveDown": "Mută secțiunea în jos",
+    "promote": "Ridică nivelul secțiunii",
+    "demote": "Coboară nivelul secțiunii",
+    "sectionProblems": {
+      "none": "Aici nu este nicio secțiune.",
+      "edge": "Nu există o secțiune de același nivel cu care să fie schimbată.",
+      "highest": "Această secțiune este deja la cel mai înalt nivel.",
+      "deepest": "Această secțiune sau una din interiorul ei este deja la cel mai de jos nivel.",
+      "changed": "Fișierul s-a schimbat. Încearcă din nou după ce se actualizează cuprinsul."
+    },
     "ariaLabel": "Structura documentului",
     "collapseAll": "Restrânge toate elementele de structură",
     "empty": "Harta proiectului nu conține fișiere acceptate.",

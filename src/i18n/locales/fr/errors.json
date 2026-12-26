@@ -113,6 +113,19 @@
     "package_operation_timeout": "L'opération sur les paquets a dépassé sa limite de {{span}} et a été interrompue, vous pouvez donc compiler à nouveau. Le miroir TeX Live est sans doute occupé. Réessayez plus tard ou lancez tlmgr vous-même.",
     "latexmk_build_path": "latexmk ne peut pas utiliser le dossier de compilation d'Oleafly sur cet ordinateur, car son chemin contient des caractères que latexmk n'accepte pas. Passez ce projet à Tectonic pour le compiler.",
     "latexmk_network_folder": "latexmk ne peut pas compiler un dossier situé sur un partage réseau. Passez ce projet à Tectonic, ou copiez le dossier sur cet ordinateur.",
+    "recipe_needs_system_tex": "La recette de compilation « {{recipe}} » lance latexmk ou vos propres étapes, et ce projet utilise Tectonic. Choisissez un compilateur du TeX du système dans le menu de compilation, ou revenez à la compilation standard.",
+    "bib_program_missing": "Ce document indique {{program}} comme programme de bibliographie, et votre installation TeX ne l'a pas. Installez {{program}}, ou supprimez la ligne % !BIB program.",
+    "recipe_needs_permission": "La recette de compilation « {{recipe}} » lance des programmes sur cet ordinateur. Autorisez les commandes externes pour ce projet, ou revenez à la compilation standard.",
+    "recipe_no_latexmkrc": "La recette de compilation « {{recipe}} » utilise le latexmkrc du projet, et le projet ne contient aucun fichier latexmkrc ou .latexmkrc.",
+    "recipe_program_missing": "La recette de compilation lance {{program}}, et Oleafly ne le trouve ni dans votre distribution TeX, ni dans votre PATH, ni dans le projet.",
+    "recipe_step_failed": "{{program}} s'est arrêté avec le code de sortie {{exitCode}}, le reste de la recette n'a donc pas été exécuté. Sa sortie se trouve dans le journal. Commencez une étape par - pour continuer même si elle échoue.",
+    "recipe_no_pdf": "Toutes les étapes sont terminées, et Oleafly ne trouve pas le PDF. Écrivez-le dans %OUTDIR%, ou indiquez son emplacement dans la recette.",
+    "recipe_no_name": "Donnez un nom à chaque recette.",
+    "recipe_duplicate": "Deux recettes s'appellent {{value}}. Donnez à chacune son propre nom.",
+    "recipe_too_large": "La recette {{value}} est trop longue. Déplacez le code dans un fichier du projet.",
+    "recipe_no_steps": "Ajoutez au moins une étape à la recette {{value}}.",
+    "recipe_open_quote": "Cette ligne contient un guillemet qui n'est jamais fermé : {{value}}",
+    "recipe_pdf_path": "Le PDF doit se trouver dans le projet, et {{value}} n'y est pas.",
     "latexmk_missing": "Ce compilateur a besoin d'une distribution TeX, et aucune n'a été trouvée sur cet ordinateur. Installez TinyTeX depuis Paramètres > Moteurs > LaTeX, ou repassez ce projet à Tectonic.",
     "latexmk_not_in_distribution": "Les outils TeX de {{binDir}} n'incluent pas latexmk. Ajoutez-le avec le gestionnaire de paquets de votre distribution, ou avec la MiKTeX Console sous MiKTeX. Vous pouvez aussi installer TinyTeX depuis Paramètres > Moteurs > LaTeX, ou repasser ce projet à Tectonic.",
     "latexmk_not_in_distribution_command": "Les outils TeX de {{binDir}} n'incluent pas latexmk. Lancez {{command}}, installez TinyTeX depuis Paramètres > Moteurs > LaTeX, ou repassez ce projet à Tectonic.",
@@ -443,6 +456,12 @@
     "download_failed": "Oleafly n'a pas pu télécharger {{file}}. Vérifiez votre connexion et réessayez.",
     "save_failed": "Oleafly n'a pas pu enregistrer {{file}} dans son dossier de polices."
   },
+  "pdf_viewer": {
+    "missing": "Oleafly ne trouve pas {{viewer}} sur cet ordinateur. Installez ce programme, ou choisissez une autre visionneuse dans Paramètres > Général > Système.",
+    "no_command": "Saisissez la commande qui ouvre votre visionneuse PDF dans Paramètres > Général > Système.",
+    "no_pdf": "Il n'y a pas encore de PDF. Compilez d'abord le projet.",
+    "blocked": "Cet ordinateur n'a pas laissé Oleafly lancer {{viewer}}."
+  },
   "typst": {
     "unknown_variable": "Typst ne reconnaît pas ce nom. Vérifiez la frappe, définissez-le avec #let avant de l'utiliser, ou importez-le depuis le fichier ou le paquet qui le définit.",
     "unknown_font": "Typst ne trouve pas cette police, il utilise donc une police de secours. Comparez le nom avec {{availableFonts}} sous {{bodyFont}} dans {{documentSettings}}. Pour utiliser une police qui n'est pas listée, ajoutez son fichier au dossier fonts du projet. Si {{systemFonts}} est désactivé, les polices installées sur cet ordinateur sont ignorées.",
@@ -542,6 +561,10 @@
   "collab": {
     "suggestion_role": "Votre rôle dans ce projet ne permet pas de faire des suggestions."
   },
+  "thesaurus": {
+    "unreadable": "Oleafly n'a pas pu lire ce fichier. Choisissez un dictionnaire LibreOffice (.oxt) ou un fichier de synonymes (.dat).",
+    "none_inside": "Ce fichier ne contient pas de dictionnaire des synonymes. Choisissez un dictionnaire LibreOffice (.oxt) qui en contient un, ou un fichier de synonymes dont le nom commence par th_."
+  },
   "notebook": {
     "code_needed": "{{engine}} doit exécuter du code pour générer ce document, et le code est désactivé pour ce projet. Autorisez le code dans ce projet pour le compiler.",
     "export_stopped": "L'export a été arrêté.",
@@ -564,6 +587,10 @@
     "r_package_named": "Ce document a besoin du paquet R {{package}}, qui n'est pas installé. Installez-le, puis compilez à nouveau.",
     "python_module_missing": "Le code Python de ce document importe {{module}}, qui n'est pas installé. Installez {{package}}, puis compilez à nouveau. Ou désactivez le code dans le menu Compiler pour afficher le code sans l'exécuter.",
     "r_missing": "Ce document contient du code R, et sa construction nécessite R même avec le code désactivé. Oleafly ne trouve pas R. Installez-le depuis https://cloud.r-project.org/, puis compilez à nouveau.",
+    "weave_failed": "Le code de ce document s'est arrêté sur une erreur, il n'y a donc pas de PDF. Le journal montre tout ce qu'il a affiché. Vous pouvez aussi désactiver le code dans le menu de compilation pour montrer le code sans l'exécuter.",
+    "weave_error_printed": "Ce bloc de code s'est arrêté sur une erreur, et l'erreur est imprimée dans le PDF.",
+    "weave_r_missing": "Ce document exécute du code R avec knitr. Oleafly ne trouve pas R. Installez-le depuis https://cloud.r-project.org/, puis compilez à nouveau. Ou désactivez le code dans le menu de compilation pour montrer le code sans l'exécuter.",
+    "weave_julia_missing": "Ce document exécute du code Julia avec Weave.jl. Oleafly ne trouve pas Julia. Installez-le depuis https://julialang.org/downloads/, puis compilez à nouveau. Ou désactivez le code dans le menu de compilation pour montrer le code sans l'exécuter.",
     "python_missing": "Le code Python de ce document a besoin de Python, et Oleafly ne le trouve pas. Installez-le depuis https://www.python.org/downloads/, puis compilez à nouveau. Ou désactivez le code dans le menu de compilation pour afficher le code sans l'exécuter.",
     "jupyter_missing": "Le code Python de ce document a besoin de Jupyter pour s'exécuter. Installez-le avec python3 -m pip install jupyter, puis compilez à nouveau. Ou désactivez le code dans le menu Compiler pour afficher le code sans l'exécuter.",
     "jupyter_missing_command": "Le code Python de ce document a besoin de Jupyter pour s'exécuter. Installez-le avec {{command}}, puis compilez à nouveau. Ou désactivez le code dans le menu de compilation pour afficher le code sans l'exécuter.",
@@ -612,6 +639,21 @@
     "wsl_no_distro": "WSL n'a encore aucune distribution Linux.",
     "shell_path_empty": "Saisissez un chemin de shell dans les Paramètres, ou choisissez un autre shell.",
     "shell_path_missing": "Aucun programme à l'emplacement {{path}}."
+  },
+  "language_tool": {
+    "invalid_server": "Ce n'est pas une adresse de serveur. Une adresse ressemble à http://localhost:8081.",
+    "needs_https": "Utilisez une adresse https pour un serveur situé hors de votre réseau, afin que votre texte soit chiffré pendant l'envoi.",
+    "offline": "Le mode hors ligne est actif, Oleafly utilise donc seulement LanguageTool sur cet ordinateur.",
+    "unreachable": "Oleafly n'a pas pu joindre LanguageTool. Vérifiez qu'il fonctionne et que l'adresse est correcte.",
+    "rate_limited": "LanguageTool limite les requêtes en ce moment. La vérification grammaticale reprendra après une courte attente.",
+    "too_large": "Ce texte est trop long pour LanguageTool.",
+    "http_error": "LanguageTool a renvoyé une erreur (HTTP {{status}}).",
+    "invalid_response": "Le serveur a envoyé une réponse qu'Oleafly n'a pas pu lire. Vérifiez que l'adresse est bien celle de LanguageTool.",
+    "unsupported_language": "LanguageTool ne peut pas vérifier cette langue."
+  },
+  "legacy_files": {
+    "too_large": "Ce fichier est trop volumineux pour être converti.",
+    "wrong_encoding": "L'encodage choisi ne convient pas à ce fichier."
   },
   "mathpix": {
     "keys_missing": "Ajoutez d'abord votre ID d'application et votre clé Mathpix dans Paramètres, Assistant IA, Outils.",

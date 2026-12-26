@@ -1,0 +1,108 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
+import type { Edit } from "@/lib/index/types";
+
+const mocks = vi.hoisted(() => ({
+  apply: vi.fn(async (_view: unknown, edits: readonly unknown[]) => ({
+    editedFiles: new Set(edits.map((edit) => (edit as { file: string }).file)).size,
+    editedCount: edits.length,
+    unwritten: [] as string[],
+  })),
+  success: vi.fn(),
+  error: vi.fn(),
+  open: vi.fn(async () => undefined),
+  rebuild: vi.fn(async () => undefined),
+}));
+vi.mock("@/lib/index/nav", () => ({ applyProjectEdits: mocks.apply }));
+vi.mock("@/lib/open-location", () => ({ openProjectLocation: mocks.open }));
+vi.mock("@/components/editor/cm/controller", () => ({ getEditorView: () => null }));
+vi.mock("@/lib/toast", () => ({ toast: { success: mocks.success, error: mocks.error }, notifyError: mocks.error }));
+
+import { useFilesStore } from "@/store/files";
+import { useIndexStore } from "@/store/project-index";
+import { useReplaceInProject } from "@/store/replace-in-project";
+import { ReplaceInProjectDialog } from "./ReplaceInProjectDialog";
+
+const copy = enShell.replaceInProject;
+
+function open(find: string) {
+  useReplaceInProject.setState({ request: { projectId: "p", find } });
+  render(<ReplaceInProjectDialog />);
+}
+
+const editsAsked = () => mocks.apply.mock.calls.at(-1)?.[1] as readonly Edit[];
+
+describe("ReplaceInProjectDialog", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useFilesStore.setState({ projectId: "p", files: { "main.tex": { content: "colour and colours\nColour" } } } as never);
+    useIndexStore.setState({ rebuildFromDisk: mocks.rebuild, texts: { "main.tex": "old text", "intro.tex": "a colour here", "notes.md": "no match" } } as never);
+  });
+  afterEach(() => {
+    cleanup();
+    useReplaceInProject.setState({ request: null });
+  });
+
+  it("lists every match from unsaved text and replaces them all", async () => {
+    open("colour");
+    const list = screen.getByTestId("replace-matches");
+    expect(list).toHaveTextContent("main.tex");
+    expect(list).toHaveTextContent("intro.tex");
+    expect(list).not.toHaveTextContent("notes.md");
+    expect(mocks.rebuild).toHaveBeenCalledOnce();
+    await userEvent.type(screen.getByLabelText(copy.replace), "color");
+    await userEvent.click(screen.getByRole("button", { name: /^Replace 4/u }));
+    expect(editsAsked()).toHaveLength(4);
+    expect(mocks.success).toHaveBeenCalledOnce();
+    expect(useReplaceInProject.getState().request).toBeNull();
+  });
+
+  it("leaves out a file that is not ticked, and follows the options", async () => {
+    open("colour");
+    await userEvent.click(screen.getByLabelText(/main\.tex/u));
+    await userEvent.click(screen.getByRole("button", { name: "Replace 1 match in 1 file" }));
+    expect(editsAsked().map((edit) => edit.file)).toEqual(["intro.tex"]);
+    cleanup();
+    open("colour");
+    await userEvent.click(screen.getByLabelText(copy.matchCase));
+    await userEvent.click(screen.getByLabelText(copy.wholeWord));
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Replace 2/u })).toBeEnabled());
+  });
+
+  it("explains a broken expression and does not replace", async () => {
+    open("(");
+    expect(screen.getByRole("button", { name: copy.submit })).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(copy.regex));
+    expect(await screen.findByRole("alert")).not.toBeEmptyDOMElement();
+    expect(screen.getByRole("button", { name: copy.submit })).toBeDisabled();
+  });
+
+  it("can be undone from the message", async () => {
+    open("colour");
+    await userEvent.type(screen.getByLabelText(copy.replace), "hue");
+    await userEvent.click(screen.getByRole("button", { name: /^Replace 4/u }));
+    const action = mocks.success.mock.calls[0][1] as { onClick: () => void };
+    action.onClick();
+    await waitFor(() => expect(mocks.apply).toHaveBeenCalledTimes(2));
+    expect(editsAsked().map((edit) => (edit as { newText?: string; insert?: string }).newText ?? (edit as { insert?: string }).insert)).toEqual(
+      expect.arrayContaining(["colour", "Colour"]),
+    );
+  });
+
+  it("names the files that could not be written", async () => {
+    mocks.apply.mockResolvedValueOnce({ editedFiles: 1, editedCount: 3, unwritten: ["intro.tex"] });
+    open("colour");
+    await userEvent.type(screen.getByLabelText(copy.replace), "hue");
+    await userEvent.click(screen.getByRole("button", { name: /^Replace 4/u }));
+    expect(mocks.error.mock.calls[0][0]).toContain("intro.tex");
+  });
+
+  it("opens a match in the editor", async () => {
+    open("here");
+    await userEvent.click(screen.getByText("a colour", { exact: false }));
+    expect(mocks.open).toHaveBeenCalledWith({ path: "intro.tex", range: { from: 9, to: 13 } });
+  });
+});
