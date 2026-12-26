@@ -2,7 +2,7 @@ import { autocompletion, type Completion, type CompletionContext, type Completio
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { type EditorState, type Extension, RangeSetBuilder, StateField } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, keymap, placeholder as placeholderText, WidgetType } from "@codemirror/view";
-import { ACTION_VARIABLES, type ActionVariable, type TemplateToken, templateTokens } from "@oleafly/actions";
+import { ACTION_VARIABLES, type ActionVariable, onOneLine, type TemplateToken, templateTokens } from "@oleafly/actions";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -143,7 +143,7 @@ export function CommandField({ value, onChange, label, placeholder = "", multili
         EditorView.updateListener.of((update) => {
           if (!update.docChanged) return;
           const text = update.state.doc.toString();
-          latest.current.onChange(multiline ? text : text.replace(/\s*\n\s*/gu, " "));
+          latest.current.onChange(multiline || !text.includes("\n") ? text : onOneLine(text));
         }),
       ],
     });
@@ -159,7 +159,7 @@ export function CommandField({ value, onChange, label, placeholder = "", multili
   useEffect(() => {
     const current = view.current;
     if (!current || current.state.doc.toString() === value) return;
-    if (!multiline && current.state.doc.toString().replace(/\s*\n\s*/gu, " ") === value) return;
+    if (!multiline && onOneLine(current.state.doc.toString()) === value) return;
     current.dispatch({ changes: { from: 0, to: current.state.doc.length, insert: value } });
   }, [multiline, value]);
   return (

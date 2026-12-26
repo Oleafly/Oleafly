@@ -474,7 +474,7 @@ class Runner {
     return { kind: step.folder };
   }
 
-  private async input(step: CommandStep): Promise<string> {
+  private input(step: CommandStep): string | Promise<string> {
     if (step.input === "selection") return this.context.spot?.text ?? "";
     const path = this.context.spot?.path;
     if (!path) throw new StepFailure(i18n.t(($) => $.automation.run.noOpenFile));

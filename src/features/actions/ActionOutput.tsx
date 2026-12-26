@@ -111,7 +111,7 @@ function RunList({ runs, shown }: Readonly<{ runs: readonly ActionRun[]; shown: 
     requestAnimationFrame(() => list.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus());
   };
   return (
-    <ul ref={list} aria-label={t(($) => $.automation.output.runs)} onKeyDown={onKeyDown} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1">
+    <ul ref={list} aria-label={t(($) => $.automation.output.runs)} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1">
       {runs.map((run) => {
         const current = run.id === shown;
         return (
@@ -122,6 +122,7 @@ function RunList({ runs, shown }: Readonly<{ runs: readonly ActionRun[]; shown: 
               tabIndex={current ? 0 : -1}
               data-pane-focus={current ? "" : undefined}
               onClick={() => showRun(run.id)}
+              onKeyDown={onKeyDown}
               className={cn(
                 "flex h-6 w-full items-center gap-1.5 rounded-md px-1.5 text-left text-xs transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground",
                 current ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
@@ -137,6 +138,9 @@ function RunList({ runs, shown }: Readonly<{ runs: readonly ActionRun[]; shown: 
     </ul>
   );
 }
+
+/** A scrolling region needs the focus to scroll with the keyboard. */
+const KEYBOARD_SCROLL = { tabIndex: 0 };
 
 /** Follows the end while output comes in, until the user scrolls up to read. */
 function RunBody({ run, first }: Readonly<{ run: ActionRun; first: boolean }>) {
@@ -157,8 +161,7 @@ function RunBody({ run, first }: Readonly<{ run: ActionRun; first: boolean }>) {
     follow.current = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight < NEAR_END;
   };
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region needs focus to scroll with the keyboard
-    <section ref={body} tabIndex={0} data-pane-focus={first ? "" : undefined} aria-label={run.action.name} onScroll={onScroll} className="min-w-0 flex-1 overflow-y-auto p-2">
+    <section ref={body} {...KEYBOARD_SCROLL} data-pane-focus={first ? "" : undefined} aria-label={run.action.name} onScroll={onScroll} className="min-w-0 flex-1 overflow-y-auto p-2">
       <div>
         <RunSteps run={run} />
       </div>

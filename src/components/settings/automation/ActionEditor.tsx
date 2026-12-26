@@ -1,6 +1,6 @@
 import { type Action, ACTION_LANGUAGES, ACTION_TRIGGERS, type ActionLanguage, type ActionRecord, actionForFile, flatAction, needsApproval, questionsOf, type Step } from "@oleafly/actions";
 import { Copy, Play, RotateCcw, Save, Trash2 } from "lucide-react";
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { SettingsToggleRow } from "@/components/settings/SettingsToggleRow";
@@ -175,6 +175,7 @@ export function ActionEditor({ from }: Readonly<{ from: ActionDraft }>) {
   const [saving, setSaving] = useState(false);
   const recipeProblems = useRef(0);
   const nameField = useRef<HTMLInputElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
   const plain = useMemo<Step[]>(() => steps.map((entry) => entry.step), [steps]);
   const current = useMemo<Action>(() => ({ ...action, steps: plain }), [action, plain]);
   const [initial] = useState(() => JSON.stringify(current));
@@ -261,17 +262,23 @@ export function ActionEditor({ from }: Readonly<{ from: ActionDraft }>) {
       setProblem(describeError(error));
     }
   };
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key.toLowerCase() === "s" && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
+  const latestSave = useRef(save);
+  latestSave.current = save;
+  // The save keys work from any field inside.
+  useEffect(() => {
+    const element = editor.current;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "s" || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
       event.preventDefault();
       event.stopPropagation();
-      void save();
-    }
-  };
+      void latestSave.current();
+    };
+    element?.addEventListener("keydown", onKeyDown);
+    return () => element?.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: only listens for the save keys of the fields inside
-    <div className="space-y-4 text-sm" data-testid="action-editor" onKeyDown={onKeyDown}>
+    <div ref={editor} className="space-y-4 text-sm" data-testid="action-editor">
       <div className="flex flex-wrap items-center gap-2">
         <Breadcrumb aria-label={t(($) => $.automation.settings.actionsTab)} className="min-w-0 flex-1">
           <BreadcrumbList>
