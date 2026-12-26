@@ -788,6 +788,36 @@ impl Parser<'_> {
         true
     }
 
+    fn parse_latex_error(&mut self, p: &Patterns, line: &str, filename: Option<String>) -> bool {
+        if !(line.starts_with('!') || line.contains(':')) || line.contains("ignored error") {
+            return false;
+        }
+        let Some(caps) = p.latex_error.captures(line) else {
+            return false;
+        };
+        let text = match caps.get(3) {
+            Some(kind) if kind.as_str() != "LaTeX" => format!("{}: {}", kind.as_str(), &caps[4]),
+            _ => caps[4].to_string(),
+        };
+        let file = caps
+            .get(1)
+            .map(|m| m.as_str())
+            .filter(|value| !value.is_empty())
+            .map(str::to_string)
+            .or(filename);
+        self.start(Entry {
+            severity: LogSeverity::Error,
+            category: LogCategory::Error,
+            file,
+            line: parse_number(caps.get(2)),
+            text,
+            context: Some(vec![line.to_string()]),
+        });
+        self.search_empty_line = true;
+        self.inside_error = true;
+        true
+    }
+
     fn parse_latex_warning(&mut self, p: &Patterns, line: &str, file: Option<String>) -> bool {
         let Some(caps) = line
             .contains(" Warning:")
@@ -945,32 +975,8 @@ impl Parser<'_> {
                 return Step::Stop;
             }
         }
-        if (line.starts_with('!') || line.contains(':')) && !line.contains("ignored error") {
-            if let Some(caps) = p.latex_error.captures(line) {
-                let text = match caps.get(3) {
-                    Some(kind) if kind.as_str() != "LaTeX" => {
-                        format!("{}: {}", kind.as_str(), &caps[4])
-                    }
-                    _ => caps[4].to_string(),
-                };
-                let file = caps
-                    .get(1)
-                    .map(|m| m.as_str())
-                    .filter(|value| !value.is_empty())
-                    .map(str::to_string)
-                    .or(filename);
-                self.start(Entry {
-                    severity: LogSeverity::Error,
-                    category: LogCategory::Error,
-                    file,
-                    line: parse_number(caps.get(2)),
-                    text,
-                    context: Some(vec![line.to_string()]),
-                });
-                self.search_empty_line = true;
-                self.inside_error = true;
-                return Step::Stop;
-            }
+        if self.parse_latex_error(p, line, filename) {
+            return Step::Stop;
         }
         self.nested = parse_file_stack(line, &mut self.file_stack, self.nested);
         if self.file_stack.is_empty() {

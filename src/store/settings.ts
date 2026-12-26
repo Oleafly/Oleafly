@@ -599,7 +599,7 @@ export const ACCENTS: { id: string; name: string; color: string }[] = [
   { id: "teal", get name() { return i18n.t(($) => $.core.accents.teal); }, color: "#0d9488" },
 ];
 
-const LATEX_OUTPUT_PATTERNS = [
+const LATEX_OUTPUT_PATTERNS: readonly string[] = [
   "*.aux",
   "*.log",
   "*.toc",
@@ -629,7 +629,7 @@ const LATEX_OUTPUT_PATTERNS = [
   "*.bcf",
   "*.run.xml",
   "*.spl",
-] as const;
+];
 
 export const DEFAULT_HIDDEN_FILE_PATTERNS = [
   ...LATEX_OUTPUT_PATTERNS,
@@ -730,7 +730,7 @@ function patternsMatch(normalized: string, patterns: readonly string[]): boolean
 function withoutLatexOutputPatterns(patterns: readonly string[]): readonly string[] {
   let other = patternsBesideLatexOutput.get(patterns);
   if (!other) {
-    other = patterns.filter((pattern) => !LATEX_OUTPUT_PATTERNS.some((output) => output === pattern));
+    other = patterns.filter((pattern) => !LATEX_OUTPUT_PATTERNS.includes(pattern));
     patternsBesideLatexOutput.set(patterns, other);
   }
   return other;

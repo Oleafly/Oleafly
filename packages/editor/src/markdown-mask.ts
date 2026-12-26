@@ -226,15 +226,25 @@ function withoutClosingColons(text: string): string {
   return text.slice(0, end).trim();
 }
 
+function divFenceText(line: string): string | null {
+  const text = line.trimEnd();
+  let start = 0;
+  while (text[start] === " " || text[start] === "\t") start++;
+  let end = start;
+  while (text[end] === ":") end++;
+  const rest = text.slice(end);
+  return end - start >= 3 && !/[\n\r\u2028\u2029]/u.test(rest) ? rest : null;
+}
+
 function maskForeignDivs(chars: string[], source: string, documentLanguage: string): void {
   const open: boolean[] = [];
   let offset = 0;
   for (const line of source.split(/(?<=\n)/u)) {
-    const fence = /^[ \t]*:{3,}(.*)$/u.exec(line.trimEnd());
-    if (!fence && open.includes(true)) blank(chars, offset, offset + line.length);
-    const rest = fence ? withoutClosingColons(fence[1]) : "";
+    const fence = divFenceText(line);
+    if (fence === null && open.includes(true)) blank(chars, offset, offset + line.length);
+    const rest = fence === null ? "" : withoutClosingColons(fence);
     if (rest) open.push(foreignLanguage(rest, documentLanguage));
-    else if (fence) open.pop();
+    else if (fence !== null) open.pop();
     offset += line.length;
   }
 }

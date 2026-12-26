@@ -1807,7 +1807,7 @@ describe("compile options", () => {
     await useCompileStore.getState().recompile({ fromScratch: true });
 
     expect(mocks.clearBuildDir).toHaveBeenCalledWith("project");
-    expect(mocks.compileProject.mock.calls[0]?.slice(-2)).toEqual([false, true]);
+    expect(mocks.compileProject.mock.calls[0]?.[6]).toEqual({ wholeProject: false, fromScratch: true });
   });
 
   it("leaves the build directory alone for an ordinary compile", async () => {

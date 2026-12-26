@@ -1087,26 +1087,24 @@ function templateTagEnd(text: string, at: number): number {
 
 const TEMPLATE_CONTROL = /^\$(?:--|(?:else)?if\(|for\(|(?:else|endif|endfor|sep)\$)/u;
 
+function maskTemplateTag(text: string, out: string[], cursor: number): number {
+  const end = templateTagEnd(text, cursor);
+  if (end > cursor) {
+    const fill = TEMPLATE_CONTROL.test(text.slice(cursor, cursor + 9)) ? " " : "x";
+    for (let index = cursor; index < end; index++) if (out[index] !== "\n") out[index] = fill;
+    return end;
+  }
+  if (text[cursor + 1] !== "$") return cursor + 1;
+  out[cursor + 1] = " ";
+  return cursor + 2;
+}
+
 function maskPandocTemplate(text: string): string {
   if (!/\$(?:if|for)\(|\$end(?:if|for)\$/u.test(text)) return text;
   const out = text.split("");
   let cursor = 0;
   while (cursor < text.length) {
-    if (text[cursor] !== "$") {
-      cursor++;
-      continue;
-    }
-    const end = templateTagEnd(text, cursor);
-    if (end > cursor) {
-      const fill = TEMPLATE_CONTROL.test(text.slice(cursor, cursor + 9)) ? " " : "x";
-      for (let index = cursor; index < end; index++) if (out[index] !== "\n") out[index] = fill;
-      cursor = end;
-    } else if (text[cursor + 1] === "$") {
-      out[cursor + 1] = " ";
-      cursor += 2;
-    } else {
-      cursor++;
-    }
+    cursor = text[cursor] === "$" ? maskTemplateTag(text, out, cursor) : cursor + 1;
   }
   return out.join("");
 }

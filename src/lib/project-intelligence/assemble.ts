@@ -810,16 +810,19 @@ function duplicateDefinitionDiagnostics(
     ) {
       continue;
     }
-    for (const definition of candidates) {
-      const peers = scope
-        ? scope.peers(definition.location.file, candidates, definitionFile)
-        : candidates;
-      if (peers.length > 1) {
-        out.push(diagnosticForDefinitionDuplicate(definition, peers));
-      }
-    }
+    out.push(...duplicatesWithinScope(candidates, scope));
   }
   return out;
+}
+
+function duplicatesWithinScope(
+  candidates: readonly ProjectDefinition[],
+  scope: LatexUnitScope | undefined,
+): ProjectDiagnostic[] {
+  return candidates.flatMap((definition) => {
+    const peers = scope ? scope.peers(definition.location.file, candidates, definitionFile) : candidates;
+    return peers.length > 1 ? [diagnosticForDefinitionDuplicate(definition, peers)] : [];
+  });
 }
 
 function unresolvedUseDiagnostics(
@@ -914,6 +917,18 @@ function projectLatexUnits(
 
 const NO_UNITS: LatexUnits = { roots: [], groups: [], fileGroups: {}, openUnits: [] };
 
+function linkedFiles(start: string, neighbours: ReadonlyMap<string, readonly string[]>, seen: Set<string>): string[] {
+  const files: string[] = [];
+  const pending = [start];
+  for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+    if (seen.has(file)) continue;
+    seen.add(file);
+    files.push(file);
+    pending.push(...(neighbours.get(file) ?? []));
+  }
+  return files;
+}
+
 function documentBibliographies(edges: readonly ProjectEdge[]): Record<string, readonly string[]> {
   const neighbours = new Map<string, string[]>();
   const named = new Map<string, string[]>();
@@ -935,14 +950,7 @@ function documentBibliographies(edges: readonly ProjectEdge[]): Record<string, r
   const seen = new Set<string>();
   for (const start of named.keys()) {
     if (seen.has(start)) continue;
-    const document: string[] = [];
-    const pending = [start];
-    for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
-      if (seen.has(file)) continue;
-      seen.add(file);
-      document.push(file);
-      pending.push(...(neighbours.get(file) ?? []));
-    }
+    const document = linkedFiles(start, neighbours, seen);
     const files = [...new Set(document.flatMap((file) => named.get(file) ?? []))].sort((a, b) => Number(a > b) - Number(a < b));
     for (const file of document) bibliographies[file] = files;
   }

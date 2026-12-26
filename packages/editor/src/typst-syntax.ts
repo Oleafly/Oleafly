@@ -241,6 +241,11 @@ function maskQuotedStep(
   return cursor + 1;
 }
 
+function codeFrameEnds(char: string, frame: CodeFrame): boolean {
+  if (frame.parens !== 0 || frame.braces !== 0) return false;
+  return char === "]" || (char === "\n" && frame.line) || (frame.started && !frame.line && /\s/.test(char));
+}
+
 function maskCodeStep(
   text: string,
   masks: Masks,
@@ -275,7 +280,7 @@ function maskCodeStep(
     frame.started = true;
     return i + 1;
   }
-  if (char === "]" && frame.parens === 0 && frame.braces === 0) {
+  if (codeFrameEnds(char, frame)) {
     frames.pop();
     return i;
   }
@@ -286,20 +291,6 @@ function maskCodeStep(
   if (char === "}" && frame.braces > 0) {
     frame.braces--;
     return i + 1;
-  }
-  if (char === "\n" && frame.line && frame.parens === 0 && frame.braces === 0) {
-    frames.pop();
-    return i;
-  }
-  if (
-    frame.started &&
-    !frame.line &&
-    frame.parens === 0 &&
-    frame.braces === 0 &&
-    /\s/.test(char)
-  ) {
-    frames.pop();
-    return i;
   }
   if (!/\s/.test(char)) frame.started = true;
   return i + 1;

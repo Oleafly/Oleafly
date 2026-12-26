@@ -2651,7 +2651,7 @@ function withRawLatexBlocks(visible: string, source: string): string {
     const marker = /^[ \t]*(`{3,}|~{3,})[ \t]*(\{[ \t]*=(?:latex|tex)[ \t]*\})?/u.exec(line);
     if (fence === null) {
       if (marker?.[2]) fence = marker[1];
-    } else if (marker && !marker[2] && marker[1][0] === fence[0] && marker[1].length >= fence.length) {
+    } else if (marker && !marker[2] && marker[1].startsWith(fence[0]) && marker[1].length >= fence.length) {
       fence = null;
     } else {
       for (let index = 0; index < line.length; index++) out[offset + index] = line[index];
@@ -2669,7 +2669,7 @@ function addMarkdownLatexReferences(
   const { file, starts, definitions, uses } = context;
   const visible = withRawLatexBlocks(masked, source);
   for (const match of visible.matchAll(/\\label\{([^{}\s]+)\}/gu)) {
-    const nameOffset = match.index + "\\label{".length;
+    const nameOffset = match.index + String.raw`\label{`.length;
     addDefinition(
       definitions,
       "markdown",

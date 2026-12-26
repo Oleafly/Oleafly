@@ -275,8 +275,7 @@ export const compileProject = (
   fast = false,
   haltOnError = false,
   typstVariant: string | null = null,
-  wholeProject = false,
-  fromScratch = false,
+  { wholeProject = false, fromScratch = false }: { wholeProject?: boolean; fromScratch?: boolean } = {},
 ) =>
   invoke<CompileResult>("compile_project", {
     projectId,

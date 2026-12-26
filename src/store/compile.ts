@@ -2725,8 +2725,9 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       stopLogListener = await listenHere<string>("compile:log", ({ payload }) => logPump.push(payload));
       if (identityStale() || checkpointAdvanced()) return undefined;
       const wholeProject = options?.wholeProject === true;
-      const trailing: readonly [] | readonly [boolean] | readonly [boolean, boolean] =
-        options?.fromScratch === true ? [wholeProject, true] : wholeProject ? [true] : [];
+      const fromScratch = options?.fromScratch === true;
+      const scope: [] | [{ wholeProject: boolean; fromScratch: boolean }] =
+        wholeProject || fromScratch ? [{ wholeProject, fromScratch }] : [];
       const compileOnce = () =>
         compileProject(
           projectId,
@@ -2735,7 +2736,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
           get().compileMode === "fast",
           get().stopOnFirstError,
           activeTypstVariant(projectId, engine),
-          ...trailing,
+          ...scope,
         );
       const result = !crossFormat && livePreviewRoutes(get(), useFilesStore.getState(), projectId)
         ? await compileThroughLivePreview(
