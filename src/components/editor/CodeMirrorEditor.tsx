@@ -69,6 +69,7 @@ import { resolveVisualAsset } from "./wysiwyg/asset-url";
 import { openVisualFigureEditor } from "./visual-figure-edit";
 import { referenceKindIn } from "./visual-reference-kind";
 import { completionSyntaxForPath, formattingForPath, formattingProfileForPath } from "@/lib/document-engine";
+import { announceSave } from "@/lib/save-hooks";
 import { reportFileSaveFailure, useFilesStore } from "@/store/files";
 import { projectBibKeys } from "@/lib/project-intelligence/retained";
 import { useIndexStore } from "@/store/project-index";
@@ -245,19 +246,18 @@ export function saveActiveFromKeymap(): void {
   const { projectId, activePath } = useFilesStore.getState();
   const view = getEditorView();
   if (view && formatsOnSave(activePath)) {
-    void saveTypstDocument(view);
+    announceSave(activePath, saveTypstDocument(view));
     return;
   }
-  void useFilesStore
-    .getState()
-    .saveActive({ overwrite: true })
-    .catch((error) => {
-      if (projectId && activePath) {
-        reportFileSaveFailure("editor save", projectId, activePath, error, true);
-      } else {
-        void logError("editor save", error);
-      }
-    });
+  const saved = useFilesStore.getState().saveActive({ overwrite: true });
+  announceSave(activePath, saved);
+  saved.catch((error) => {
+    if (projectId && activePath) {
+      reportFileSaveFailure("editor save", projectId, activePath, error, true);
+    } else {
+      void logError("editor save", error);
+    }
+  });
 }
 
 export const EDITOR_HOST: EditorHost = {

@@ -94,7 +94,9 @@
     "copyName": "複製指令名稱",
     "changeShortcut": "變更鍵盤快捷鍵",
     "back": "返回",
-    "searchChoices": "搜尋"
+    "searchChoices": "搜尋",
+    "insert": "插入",
+    "runOnceHint": "以 > 開頭即可執行指令"
   },
   "commands": {
     "addCitation": {
@@ -1240,7 +1242,7 @@
       "shortcuts": "鍵盤快捷鍵",
       "research": "研究",
       "logs": "記錄檔",
-      "snippets": "程式碼片段"
+      "snippets": "自動化"
     },
     "search": {
       "empty": "沒有相符的設定",
@@ -1259,7 +1261,7 @@
         "shortcuts": "按鍵綁定，快捷鍵，熱鍵，按鍵，鍵盤",
         "research": "研究 任務 預算 通知 保持喚醒 實驗 執行 research tasks",
         "logs": "記錄檔，錯誤，警告，當機，建置，診斷，疑難排解，匯出記錄檔，偵錯，log，logs，app.log",
-        "snippets": "觸發詞，範本，Fast math，輸入時展開，Tab，補完清單，斜線選單，@ 捷徑，VS Code 程式碼片段，匯入，片段包"
+        "snippets": "程式碼片段，動作，使用者指令，巨集，程式，指令碼，執行，工具列，快捷鍵，xindy，makeglossaries，Texmaker，TeXstudio，觸發詞，範本，Fast math，輸入時展開，Tab，補完清單，斜線選單，@ 捷徑，VS Code 程式碼片段，匯入，片段包"
       },
       "label": "搜尋設定",
       "results_other": "{{count}} 個分區相符"
@@ -1908,5 +1910,19 @@
     "terminal": "終端機",
     "assistant": "AI 助理",
     "notifications": "通知"
+  },
+  "actions": {
+    "label": "動作",
+    "running": "動作，有一個正在執行",
+    "showOutput": "顯示動作輸出",
+    "runLast": "再次執行上一個動作",
+    "newAction": "新增動作",
+    "importActions": "從其他編輯器匯入動作",
+    "manage": "管理動作",
+    "searchActions": "執行動作",
+    "searchSnippets": "插入程式碼片段",
+    "log": "動作記錄檔",
+    "files": "開啟檔案",
+    "stop": "停止 {{name}}"
   }
 }

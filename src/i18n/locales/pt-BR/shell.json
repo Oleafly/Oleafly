@@ -96,7 +96,9 @@
     "copyName": "Copiar o nome do comando",
     "changeShortcut": "Alterar o atalho de teclado",
     "back": "Voltar",
-    "searchChoices": "Buscar"
+    "searchChoices": "Buscar",
+    "insert": "Inserir",
+    "runOnceHint": "Comece com > para executar um comando"
   },
   "commands": {
     "addCitation": {
@@ -1272,7 +1274,7 @@
       "shortcuts": "Atalhos de teclado",
       "research": "Pesquisa",
       "logs": "Logs",
-      "snippets": "Trechos de código"
+      "snippets": "Automação"
     },
     "search": {
       "empty": "Nenhuma configuração encontrada",
@@ -1291,7 +1293,7 @@
         "shortcuts": "atalhos de teclado, atalhos, teclas, teclado",
         "research": "pesquisa tarefas orçamento notificações manter ativo experimentos execuções research tasks",
         "logs": "logs, log, erros, avisos, falhas, travamentos, compilações, builds, diagnóstico, solução de problemas, exportar logs, app.log, depuração",
-        "snippets": "gatilhos, modelos, Fast math, expandir ao digitar, Tab, lista de sugestões, autocompletar, menu de barra, atalhos @, trechos do VS Code, snippets, importar, pacotes"
+        "snippets": "trechos, ações, comandos do usuário, macros, programas, scripts, executar, barra de ferramentas, atalho, xindy, makeglossaries, Texmaker, TeXstudio, gatilhos, modelos, Fast math, expandir ao digitar, Tab, lista de sugestões, autocompletar, menu de barra, atalhos @, trechos do VS Code, snippets, importar, pacotes"
       },
       "label": "Buscar nas configurações",
       "results_one": "{{count}} seção corresponde",
@@ -1980,5 +1982,19 @@
     "terminal": "Terminal",
     "assistant": "Assistente de IA",
     "notifications": "Notificações"
+  },
+  "actions": {
+    "label": "Ações",
+    "running": "Ações, uma em execução",
+    "showOutput": "Mostrar a saída das ações",
+    "runLast": "Repetir a última ação",
+    "newAction": "Nova ação",
+    "importActions": "Importar ações de outro editor",
+    "manage": "Gerenciar ações",
+    "searchActions": "Executar uma ação",
+    "searchSnippets": "Inserir um trecho",
+    "log": "Log de ações",
+    "files": "Abrir um arquivo",
+    "stop": "Parar {{name}}"
   }
 }

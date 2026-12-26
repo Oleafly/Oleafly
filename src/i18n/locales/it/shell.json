@@ -96,7 +96,9 @@
     "copyName": "Copia il nome del comando",
     "changeShortcut": "Cambia la scorciatoia da tastiera",
     "back": "Indietro",
-    "searchChoices": "Cerca"
+    "searchChoices": "Cerca",
+    "insert": "Inserisci",
+    "runOnceHint": "Inizia con > per eseguire un comando"
   },
   "commands": {
     "addCitation": {
@@ -1272,7 +1274,7 @@
       "shortcuts": "Scorciatoie da tastiera",
       "research": "Ricerca",
       "logs": "Log",
-      "snippets": "Frammenti di codice"
+      "snippets": "Automazione"
     },
     "search": {
       "empty": "Nessuna impostazione corrisponde",
@@ -1291,7 +1293,7 @@
         "shortcuts": "scorciatoie da tastiera, tasti di scelta rapida, tasti, tastiera",
         "research": "ricerca attività budget notifiche tieni attivo esperimenti esecuzioni research tasks",
         "logs": "log, errori, avvisi, arresti anomali, crash, compilazioni, build, diagnostica, risoluzione dei problemi, esporta i log, app.log, debug",
-        "snippets": "attivatori, modelli, Fast math, espandi mentre scrivi, Tab, elenco dei completamenti, menu slash, scorciatoie @, frammenti di VS Code, snippets, importa, pacchetti"
+        "snippets": "frammenti, azioni, comandi utente, macro, programmi, script, esegui, barra degli strumenti, scorciatoia, xindy, makeglossaries, Texmaker, TeXstudio, attivatori, modelli, Fast math, espandi mentre scrivi, Tab, elenco dei completamenti, menu slash, scorciatoie @, frammenti di VS Code, snippets, importa, pacchetti"
       },
       "label": "Cerca nelle impostazioni",
       "results_one": "{{count}} sezione corrisponde",
@@ -1980,5 +1982,19 @@
     "terminal": "Terminale",
     "assistant": "Assistente AI",
     "notifications": "Notifiche"
+  },
+  "actions": {
+    "label": "Azioni",
+    "running": "Azioni, una in esecuzione",
+    "showOutput": "Mostra l'output delle azioni",
+    "runLast": "Ripeti l'ultima azione",
+    "newAction": "Nuova azione",
+    "importActions": "Importa azioni da un altro editor",
+    "manage": "Gestisci azioni",
+    "searchActions": "Esegui un'azione",
+    "searchSnippets": "Inserisci un frammento",
+    "log": "Log delle azioni",
+    "files": "Apri un file",
+    "stop": "Ferma {{name}}"
   }
 }

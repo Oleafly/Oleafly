@@ -52,6 +52,8 @@ const registry: Record<string, () => Promise<unknown>> = !E2E_HOOKS ? {} : {
   "/src/store/overleaf-import.ts": () => import("@/store/overleaf-import"),
   "/src/store/preflight.ts": () => import("@/store/preflight"),
   "/src/store/project-analysis.ts": () => import("@/store/project-analysis"),
+  "/src/features/actions/runs.ts": () => import("@/features/actions/runs"),
+  "/src/features/actions/store.ts": () => import("@/features/actions/store"),
   "/src/store/project-index.ts": () => import("@/store/project-index"),
   "/src/store/proofreading.ts": () => import("@/store/proofreading"),
   "/src/store/quick-capture.ts": () => import("@/store/quick-capture"),

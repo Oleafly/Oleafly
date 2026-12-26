@@ -1,3 +1,4 @@
+import type { ActionRecord } from "@oleafly/actions";
 import { type FocusEvent, type KeyboardEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, TriangleAlert } from "lucide-react";
@@ -9,7 +10,10 @@ import { Kbd, KbdShortcut } from "@/components/ui/kbd";
 import { TONES } from "@/components/ui/tones";
 import { useDismiss } from "@/components/ui/use-dismiss";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
+import { actionWithKeys } from "@/features/actions/key-bindings";
+import { saveAction } from "@/features/actions/store";
 import { i18n } from "@/i18n";
+import { describeError } from "@/lib/app-error";
 import { type BuiltInKeyCategory, isHistoryKey } from "@/lib/built-in-keys";
 import { keyText } from "@/lib/keyboard";
 import {
@@ -28,6 +32,7 @@ import {
   usesNativeDockMenu,
 } from "@/lib/native-dock-shortcuts";
 import { terminalChordAction, terminalPlatform } from "@/lib/terminal-keys";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { EDITOR_KEY_DEFINITIONS, type EditorKeyId, editorKeyFromEvent } from "@/store/editor-keymap";
 import {
@@ -53,6 +58,8 @@ interface Pressed {
 interface Obstacle {
   readonly message: string;
   readonly taken?: readonly KeyAction[];
+  /** One of the user's own actions has the key, and gives it up when it is used here. */
+  readonly userAction?: ActionRecord;
 }
 
 // The editor hands these keys on, whatever else it would do with them.
@@ -100,6 +107,11 @@ function editorBuiltInObstacle(id: EditorKeyId, key: string): Obstacle | null {
   };
 }
 
+// The user's actions run anywhere in a project, but not in Notes.
+function onlyInNotes(action: KeyAction): boolean {
+  return action.kind === "app" && SHORTCUT_DEFINITIONS.find(({ id }) => id === action.id)?.scope === "notes";
+}
+
 function obstacleFor(action: KeyAction, pressed: Pressed, inUse: KeysInUse): Obstacle | null {
   const reserved = pressed.binding && reservedShortcutAction(pressed.binding);
   if (reserved) {
@@ -116,6 +128,8 @@ function obstacleFor(action: KeyAction, pressed: Pressed, inUse: KeysInUse): Obs
   }
   const others = actionsUsingKey(pressed.key, action, inUse);
   if (others.length > 0) return { message: takenMessage(keyActionLabel(others[0])), taken: others };
+  const userAction = pressed.binding && !onlyInNotes(action) ? actionWithKeys(pressed.binding) : undefined;
+  if (userAction) return { message: takenMessage(userAction.name), taken: [], userAction };
   return action.kind === "app" ? appBuiltInObstacle(action.id, pressed) : editorBuiltInObstacle(action.id, pressed.key);
 }
 
@@ -211,13 +225,15 @@ export function KeyActionRow({
     then();
   };
 
-  const record = ({ key, binding }: Pressed, taken: readonly KeyAction[] = []) => {
+  const record = ({ key, binding }: Pressed, { taken = [], userAction }: Partial<Obstacle> = {}) => {
     for (const other of taken) assignKey(other, "");
+    if (userAction) saveAction({ ...userAction, keys: "" }).catch((error: unknown) => toast.error(describeError(error)));
     if (action.kind === "app" && binding) useShortcutStore.getState().setBinding(action.id, binding);
     else assignKey(action, key);
     stopRecording();
     const recorded = t(($) => $.settings.shortcuts.application.recorded, { action: label, shortcut: keyText(key) });
-    const lost = taken.map((other) => t(($) => $.settings.shortcuts.editorKeys.cleared, { action: keyActionLabel(other) }));
+    const names = [...taken.map(keyActionLabel), ...(userAction ? [userAction.name] : [])];
+    const lost = names.map((name) => t(($) => $.settings.shortcuts.editorKeys.cleared, { action: name }));
     announce([recorded, ...lost].join(". "));
   };
 
@@ -235,7 +251,7 @@ export function KeyActionRow({
       return;
     }
     if (plain && event.key === "Enter") {
-      if (blocked?.obstacle.taken) record(blocked.pressed, blocked.obstacle.taken);
+      if (blocked?.obstacle.taken) record(blocked.pressed, blocked.obstacle);
       return;
     }
     if (plain && (event.key === "Backspace" || event.key === "Delete")) {
@@ -272,7 +288,7 @@ export function KeyActionRow({
       <KeyQuestion
         id={messageId}
         message={blocked.obstacle.message}
-        onUse={taken && (() => answer(() => record(blocked.pressed, taken)))}
+        onUse={taken && (() => answer(() => record(blocked.pressed, blocked.obstacle)))}
         onCancel={() => answer(stopRecording)}
         onLeave={(to) => {
           if (!questionRef.current?.contains(to) && to !== captureRef.current) stopRecording();

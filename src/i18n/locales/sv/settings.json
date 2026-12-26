@@ -2859,6 +2859,14 @@
       "previousTab": {
         "label": "Föregående flik",
         "description": "Byt till föregående öppna fil."
+      },
+      "openActions": {
+        "label": "Åtgärdsmeny",
+        "description": "Öppna listan över åtgärder och kodsnuttar. Skriv för att söka i den."
+      },
+      "runLastAction": {
+        "label": "Kör senaste åtgärden igen",
+        "description": "Kör det du körde senast, med samma inställningar."
       }
     },
     "application": {

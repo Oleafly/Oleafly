@@ -2835,6 +2835,14 @@
       "previousTab": {
         "label": "Tab trước",
         "description": "Chuyển sang tệp đang mở trước đó."
+      },
+      "openActions": {
+        "label": "Menu thao tác",
+        "description": "Mở danh sách thao tác và đoạn mã. Gõ để tìm trong đó."
+      },
+      "runLastAction": {
+        "label": "Chạy lại thao tác gần nhất",
+        "description": "Chạy lại thao tác bạn chạy gần nhất, với cùng cài đặt."
       }
     },
     "application": {

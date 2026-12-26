@@ -301,7 +301,8 @@
     "broad_folder": "Oleafly no puede confiar en toda la carpeta {{name}}. Elige una carpeta más pequeña.",
     "declined": "No se confió en la carpeta.",
     "unavailable": "Oleafly no pudo comprobar si esta carpeta es de confianza.",
-    "notebook": "Confía en esta carpeta para compilar con Quarto o Calepin."
+    "notebook": "Confía en esta carpeta para compilar con Quarto o Calepin.",
+    "actions": "Confía en esta carpeta para ejecutar programas desde las acciones."
   },
   "open_folder": {
     "not_absolute": "Usa la ruta completa de la carpeta.",
@@ -698,5 +699,20 @@
     "no_commits": "El repositorio Git de este proyecto aún no tiene commits. Confirma tus archivos una vez y vuelve a intentarlo, o elige Copia propia.",
     "too_large": "Este proyecto es demasiado grande para tener un espacio de trabajo propio. El espacio de trabajo de un chat admite hasta {{files}} archivos y {{gigabytes}} GB.",
     "missing": "El espacio de trabajo de este chat ya no existe. Puede que se haya descartado."
+  },
+  "actions": {
+    "program_not_found": "Oleafly no encuentra {{program}} en este equipo.",
+    "powershell_script": "{{program}} es un script de PowerShell. Ejecútalo con un paso de script o inícialo con powershell -File.",
+    "not_a_program": "{{program}} no es un programa que se pueda iniciar.",
+    "interpreter_missing": "Este script necesita {{program}}, que no está en este equipo.",
+    "start_failed": "{{program}} no se inició.",
+    "folder_missing": "La carpeta en la que se ejecuta este paso no existe.",
+    "invalid_step": "Este paso no se puede ejecutar tal como está escrito.",
+    "script_file": "Oleafly no pudo escribir el script en un archivo temporal.",
+    "already_running": "Esta acción ya se está ejecutando.",
+    "window": "Las acciones solo se ejecutan desde una ventana de proyecto.",
+    "no_pdf": "Aún no hay ningún PDF compilado.",
+    "open_pdf_failed": "Oleafly no pudo abrir el PDF en otra aplicación.",
+    "interrupted": "Este paso terminó de forma inesperada."
   }
 }

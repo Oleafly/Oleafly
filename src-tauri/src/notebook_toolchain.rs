@@ -950,20 +950,20 @@ pub(crate) fn compiled_page(project_id: &str, main_document: &str) -> Option<Pat
     compiled_html(project_id, Some(main_document)).ok()
 }
 
-fn html_opener_commands(html: &Path) -> Vec<std::process::Command> {
-    let mut commands = open::commands(html);
+fn opener_commands(file: &Path) -> Vec<std::process::Command> {
+    let mut commands = open::commands(file);
     for command in &mut commands {
         crate::proc::clear_appimage_env(command);
     }
     commands
 }
 
-fn open_output_in_browser(html: &Path) -> std::io::Result<()> {
+pub(crate) fn open_with_default_app(file: &Path) -> std::io::Result<()> {
     if !cfg!(target_os = "linux") {
-        return open::that_detached(html);
+        return open::that_detached(file);
     }
     let mut last_error = None;
-    for mut command in html_opener_commands(html) {
+    for mut command in opener_commands(file) {
         command
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
@@ -1017,7 +1017,7 @@ pub async fn open_compiled_html(
     main_document: Option<String>,
 ) -> Result<(), String> {
     let html = blocking(move || compiled_html(&project_id, main_document.as_deref())).await?;
-    open_output_in_browser(&html)
+    open_with_default_app(&html)
         .map_err(|error| String::from(AppError::new("notebook.open_html_failed").detail(error)))
 }
 
@@ -1451,7 +1451,7 @@ mod tests {
     #[test]
     fn opening_html_drops_the_appimage_launcher_paths() {
         let _image = crate::proc::SimulatedAppImage::start();
-        let commands = html_opener_commands(Path::new("/tmp/output.html"));
+        let commands = opener_commands(Path::new("/tmp/output.html"));
         assert!(!commands.is_empty());
         for command in &commands {
             let library_path = command

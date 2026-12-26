@@ -1,0 +1,522 @@
+{
+  "app": {
+    "recompile": "Recompilează",
+    "recompileFromScratch": "Recompilează de la zero",
+    "saveAll": "Salvează toate fișierele",
+    "showPdf": "Arată PDF-ul",
+    "goToPdf": "Mergi la cursor în PDF",
+    "openPdf": "Deschide PDF-ul în altă aplicație",
+    "showLog": "Arată jurnalul de compilare",
+    "formatDocument": "Formatează fișierul deschis",
+    "saveVersion": "Salvează o versiune"
+  },
+  "step": {
+    "script": "Script {{language}}",
+    "snippet": "Inserează {{name}}",
+    "action": "Rulează {{name}}",
+    "assistant": "Întreabă asistentul"
+  },
+  "groups": {
+    "mine": "Acțiunile mele",
+    "project": "Acest proiect"
+  },
+  "menu": {
+    "title": "Acțiuni",
+    "search": "Caută acțiuni și fragmente",
+    "searchSnippets": "Caută fragmente",
+    "restricted": "Programele sunt oprite în acest folder",
+    "edit": "Editează {{name}}",
+    "back": "Înapoi la acțiuni",
+    "runAgain": "Rulează din nou {{name}}",
+    "snippets": "Fragmente",
+    "insertSnippet": "Inserează un fragment",
+    "empty": "Nicio acțiune găsită",
+    "noSnippets": "Niciun fragment găsit",
+    "create": "Acțiune nouă",
+    "manage": "Gestionează"
+  },
+  "run": {
+    "stop": "Oprește",
+    "again": "Rulează din nou",
+    "running": "{{name}} rulează.",
+    "runningStep": "{{name}}: pasul {{step}} din {{total}}",
+    "finished": "{{name}} s-a terminat în {{duration}}.",
+    "failed": "{{name}} a eșuat.",
+    "failedAt": "{{name}} a eșuat la pasul {{step}}.",
+    "alreadyRunning": "{{name}} rulează deja.",
+    "noSteps": "{{name}} nu are încă pași.",
+    "selectFirst": "Selectează mai întâi un text. {{name}} lucrează cu selecția.",
+    "waitsForReview": "{{name}} este nouă sau a fost modificată, așa că nu a rulat singură.",
+    "review": "Verifică",
+    "nothingYet": "Nu ai rulat încă nicio acțiune.",
+    "notRemembered": "Oleafly nu a putut salva răspunsul, așa că va întreba din nou data viitoare.",
+    "compileFailed": "Documentul nu s-a compilat.",
+    "compileDidNotRun": "Compilarea nu a rulat.",
+    "fileMissing": "{{file}} nu există, deci acest pas nu a fost necesar.",
+    "fileSame": "{{file}} nu s-a schimbat de la ultima rulare.",
+    "noOutputFile": "Acest pas își salvează rezultatul într-un fișier, dar fișierul nu are nume.",
+    "noOpenFile": "Niciun fișier nu este deschis în editor.",
+    "tookTooLong_one": "A rulat mai mult de {{count}} minut fără să o urmărească nimeni, așa că Oleafly a oprit-o.",
+    "tookTooLong_few": "A rulat mai mult de {{count}} minute fără să o urmărească nimeni, așa că Oleafly a oprit-o.",
+    "tookTooLong_other": "A rulat mai mult de {{count}} de minute fără să o urmărească nimeni, așa că Oleafly a oprit-o.",
+    "started": "Pornit. Oleafly nu așteaptă să se închidă.",
+    "endedBySystem": "Ceva a închis programul.",
+    "exitCode": "S-a încheiat cu codul de ieșire {{code}}.",
+    "tooMuchOutput": "Programul a afișat prea mult ca să poată fi folosit aici.",
+    "printedNothing": "Programul nu a afișat nimic.",
+    "savedTo": "Salvat în {{file}}.",
+    "copied": "Copiat în clipboard.",
+    "replaced": "Textul selectat a fost înlocuit.",
+    "inserted": "Inserat la cursor.",
+    "textChanged": "Textul selectat s-a schimbat în timpul rulării, așa că rezultatul e aici.",
+    "noPlace": "Fișierul de la care a pornit nu mai e deschis în editor, așa că rezultatul e aici.",
+    "inTerminal": "Rulează în terminal.",
+    "snippetFailed": "Oleafly nu a putut insera fragmentul. Pune mai întâi cursorul în editor.",
+    "noAssistant": "Asistentul nu este încă configurat.",
+    "notFormatted": "Oleafly nu a putut formata acest fișier.",
+    "missingAction": "Oleafly nu poate rula {{name}} aici. A fost ștearsă sau se rulează pe ea însăși."
+  },
+  "ask": {
+    "title": "Rulezi {{name}}?",
+    "whyProject": "Această acțiune a venit cu proiectul. Poate face tot ce poți face tu pe acest calculator, așa că citește mai întâi comenzile.",
+    "whyChanged": "Aceste comenzi sunt noi sau s-au schimbat de când le-ai acceptat ultima dată.",
+    "whyAlways": "Oleafly întreabă înainte de fiecare rulare. Poți schimba asta în setările Automatizare.",
+    "whyConfirm": "Această acțiune întreabă de fiecare dată.",
+    "whyValues": "Aici o valoare devine parte din cod, așa că verifică cum arată de data asta.",
+    "inFolder": "în {{folder}}",
+    "inProject": "în folderul proiectului",
+    "remember": "Nu mai întreba până nu se schimbă comenzile",
+    "missing": "Alege ceva pentru {{name}}.",
+    "run": "Rulează",
+    "file": "Fișier",
+    "image": "Imagine",
+    "label": "Etichetă",
+    "cite": "Citare",
+    "choice": "Opțiune",
+    "text": "Valoare",
+    "typeToSearch": "Scrie ca să cauți",
+    "nothingFound": "Nu s-a găsit nimic"
+  },
+  "trust": {
+    "title": "{{name}} are nevoie de un folder de încredere",
+    "body": "Acest folder este restricționat, așa că Oleafly nu pornește programe în el. Acțiunile care doar inserează fragmente sau folosesc comenzile Oleafly funcționează în continuare."
+  },
+  "result": {
+    "copy": "Copiază",
+    "copied": "Copiat",
+    "copyFailed": "Oleafly nu a putut copia."
+  },
+  "output": {
+    "title": "Rezultatul acțiunilor",
+    "runs": "Rulări",
+    "show": "Arată rezultatul",
+    "hide": "Ascunde",
+    "terminal": "Arată terminalul",
+    "copy": "Copiază rezultatul",
+    "clear": "Golește lista",
+    "ask": "Întreabă asistentul despre această eroare",
+    "askPrompt": "Acțiunea mea „{{name}}” a eșuat. Iată ce a afișat. Spune-mi ce n-a mers și cum repar.\n\n{{output}}",
+    "empty": "Rulează o acțiune și rezultatul apare aici",
+    "seconds": "{{value}} s",
+    "minutes": "{{minutes}} min {{seconds}} s",
+    "stepOf": "Pasul {{step}} din {{total}}",
+    "finished": "Terminat în {{duration}}",
+    "failedAt": "Eșec la pasul {{step}}",
+    "stopped": "Oprită",
+    "skippedStep": "Omis",
+    "skipped": "{{size}} din rezultat omiși aici",
+    "earlierLines_one": "{{count}} rând anterior omis",
+    "earlierLines_few": "{{count}} rânduri anterioare omise",
+    "earlierLines_other": "{{count}} de rânduri anterioare omise"
+  },
+  "problems": {
+    "empty": "Acest pas nu are comandă.",
+    "quote": "Un ghilimel este deschis, dar nu mai e închis.",
+    "variable": "Oleafly nu cunoaște valoarea {{name}}.",
+    "noFiles": "Niciun fișier din proiect nu se potrivește cu {{pattern}}.",
+    "tooLong": "Rezultă mai mult text decât poate primi un program la pornire.",
+    "json": "nu este un JSON valid, așa că Oleafly păstrează acțiunile citite înainte.",
+    "notActions": "nu conține o listă de acțiuni.",
+    "tooMany": "conține peste 500 de acțiuni. Se folosesc doar primele 500.",
+    "badAction": "are o acțiune care nu poate fi citită: {{name}}.",
+    "duplicate": "are două acțiuni cu același id. A doua, {{name}}, este lăsată deoparte.",
+    "fileBroken": "{{file}} are o greșeală. Corecteaz-o mai întâi, ca să nu se piardă nimic."
+  },
+  "settings": {
+    "snippetsTab": "Fragmente",
+    "actionsTab": "Acțiuni",
+    "library": "Acțiunile tale",
+    "groups": "Grupuri",
+    "all": "Toate acțiunile",
+    "yours": "Ale tale",
+    "packs": "Pachete",
+    "shared": "Acest proiect",
+    "useGroup": "Folosește {{name}}",
+    "import": "Importă din alt editor",
+    "search": "Caută nume sau comandă",
+    "language": "Limbaj",
+    "everyLanguage": "Toate limbajele",
+    "name": "Nume",
+    "steps": "Pași",
+    "shortcut": "Scurtătură",
+    "options": "Opțiuni",
+    "none": "Nicio acțiune aici încă",
+    "shown": "{{shown}} din {{total}}",
+    "changed": "Modificată",
+    "restore": "Restaurează {{name}}",
+    "pin": "Fixează în bara de instrumente a editorului",
+    "unpin": "Scoate din bara de instrumente a editorului",
+    "run": "Rulează {{name}}",
+    "problems": "Unele fișiere de acțiuni trebuie reparate",
+    "ask": "Întreabă înainte de rulare",
+    "askAbout": "Oleafly îți arată mereu comenzile unei acțiuni dintr-un proiect sau dintr-un import înainte de prima rulare",
+    "askChanged": "Noi sau modificate",
+    "askAlways": "De fiecare dată",
+    "projectHint": "Salvează o acțiune în acest proiect ca să o partajezi. Ajunge în {{file}}, în folderul proiectului.",
+    "projectHas": "Acest proiect partajează acțiuni în {{file}}. Oricine îl deschide le vede, iar fiecare acceptă comenzile pe propriul calculator."
+  },
+  "triggers": {
+    "manual": {
+      "label": "Doar când o pornesc",
+      "about": "Din meniu, din scurtătura ei, din paleta de comenzi sau din meniul cu bară oblică"
+    },
+    "beforeCompile": {
+      "label": "Înainte de compilare",
+      "about": "Când apeși Recompilează. Compilarea o așteaptă. Compilările automate nu o pornesc."
+    },
+    "afterCompile": {
+      "label": "După compilare",
+      "about": "Când o compilare pornită de tine a reușit. Compilările automate nu o pornesc."
+    },
+    "onSave": {
+      "label": "Când salvez",
+      "about": "Când salvezi tu un fișier. Salvarea automată nu o pornește."
+    },
+    "onOpen": {
+      "label": "La deschiderea unui proiect",
+      "about": "O dată, de fiecare dată când deschizi un proiect căruia i se potrivește"
+    }
+  },
+  "folders": {
+    "project": "În folderul proiectului",
+    "file": "În folderul fișierului deschis",
+    "build": "În folderul de compilare"
+  },
+  "inputs": {
+    "none": "Nimic",
+    "selection": "Textul selectat",
+    "file": "Fișierul deschis"
+  },
+  "outputs": {
+    "log": "Rezultatul acțiunilor",
+    "popup": "O fereastră mică",
+    "replace": "Înlocuiește selecția",
+    "insert": "Intră la cursor",
+    "file": "Un fișier",
+    "clipboard": "Clipboard",
+    "terminal": "Rulează în terminal",
+    "none": "Nicăieri, doar erorile apar"
+  },
+  "kinds": {
+    "program": {
+      "label": "Program",
+      "about": "makeglossaries, latexdiff, pandoc sau orice altceva de pe acest calculator"
+    },
+    "script": {
+      "label": "Script",
+      "about": "Python, Bash, PowerShell, JavaScript sau R, salvat cu acțiunea"
+    },
+    "app": {
+      "label": "Comandă Oleafly",
+      "about": "Recompilare, salvare, afișarea PDF-ului și altele"
+    },
+    "snippet": {
+      "label": "Fragment",
+      "about": "Unul dintre fragmentele tale, cu câmpurile lui"
+    },
+    "action": {
+      "label": "Altă acțiune",
+      "about": "Pașii ei rulează aici"
+    },
+    "assistant": {
+      "label": "Întreabă asistentul",
+      "about": "Trimite o instrucțiune, cu textul selectat dacă vrei"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "Fișierul principal",
+    "MAIN_NAME": "Fișierul principal, fără extensie",
+    "OPEN_FILE": "Fișierul deschis",
+    "OPEN_NAME": "Fișierul deschis, fără extensie",
+    "PDF_FILE": "PDF-ul compilat",
+    "BUILD_FOLDER": "Folderul de compilare",
+    "BUILD_NAME": "Numele fișierelor de compilare",
+    "LINE": "Numărul rândului",
+    "COLUMN": "Numărul coloanei",
+    "WORD": "Cuvântul de la cursor",
+    "SELECTION": "Textul selectat",
+    "CURRENT_DATE": "Data de azi",
+    "PROJECT_FOLDER": "Folderul proiectului",
+    "PROJECT_NAME": "Numele proiectului"
+  },
+  "chips": {
+    "text": "Întreabă: {{value}}",
+    "choice": "Întreabă: {{options}}",
+    "file": "Cere un fișier",
+    "image": "Cere o imagine",
+    "label": "Cere o etichetă",
+    "cite": "Cere o citare",
+    "files": "Fiecare {{pattern}}"
+  },
+  "insert": {
+    "button": "Inserează",
+    "groups": {
+      "document": "Document",
+      "build": "Fișiere de compilare",
+      "editor": "Editor",
+      "project": "Proiect",
+      "ask": "Întreabă înainte de rulare"
+    },
+    "text": {
+      "label": "Cere o valoare",
+      "about": "O casetă în care scrii"
+    },
+    "choice": {
+      "label": "Cere o alegere",
+      "about": "Câteva opțiuni"
+    },
+    "file": {
+      "label": "Cere un fișier",
+      "about": "Din acest proiect"
+    },
+    "label": {
+      "label": "Cere o etichetă",
+      "about": "Din acest proiect"
+    },
+    "cite": {
+      "label": "Cere o citare",
+      "about": "Din bibliografia ta"
+    },
+    "files": {
+      "label": "Toate fișierele potrivite",
+      "about": "Fiecare fișier .tex, de exemplu"
+    }
+  },
+  "keys": {
+    "set": "Setează o scurtătură",
+    "press": "Apasă tastele",
+    "remove": "Elimină scurtătura",
+    "needsModifier": "Folosește o tastă funcțională sau ține apăsat Ctrl, Cmd ori Alt și Shift cu altă tastă.",
+    "reserved": "Sistemul sau editorul au nevoie de aceste taste.",
+    "usedByAction": "Și {{name}} folosește aceste taste. Întâi vin acțiunile tale, apoi cea aflată mai sus în listă."
+  },
+  "editor": {
+    "name": "Nume",
+    "nameHint": "Compilează cu glosare",
+    "nameMissing": "Dă-i un nume acțiunii.",
+    "changeIcon": "Schimbă pictograma",
+    "iconNumber": "Pictograma {{number}}",
+    "group": "Grup",
+    "newGroup": "Grup nou",
+    "newGroupName": "Numele grupului nou",
+    "inProject": "Partajată cu acest proiect",
+    "showsIn": "Apare în",
+    "everyProject": "Toate proiectele",
+    "stepsAbout": "Rulează de sus în jos și se opresc la prima eroare",
+    "asText": "Arată ca text",
+    "addStep": "Adaugă un pas",
+    "stepOptions": "Opțiunile pasului",
+    "commandOf": "Comanda pasului {{step}}",
+    "commandHint": "makeglossaries, latexdiff sau lipește o comandă",
+    "promptOf": "Instrucțiunea pasului {{step}}",
+    "promptHint": "Scurtează la 150 de cuvinte și păstrează toate numerele",
+    "scriptOf": "Scriptul pasului {{step}}",
+    "scriptLanguage": "Limbajul scriptului",
+    "arguments": "Argumente",
+    "argumentsHint": "Valori primite de script. Citește și OLEAFLY_MAIN_FILE și celelalte.",
+    "reads": "Citește",
+    "output": "Rezultat",
+    "fileName": "Numele fișierului",
+    "runsIn": "Unde rulează",
+    "keepGoing": "Continuă dacă eșuează",
+    "keepsGoing": "Continuă și la eșec",
+    "detached": "Nu aștepta să se închidă",
+    "doesNotWait": "Nu așteaptă",
+    "perSystem": "Diferit pe alt sistem",
+    "commandOn": "Comanda pe {{system}}",
+    "sameCommand": "Comanda de mai sus",
+    "onlyIf": "Doar dacă s-a schimbat acest fișier",
+    "moveUp": "Mută mai sus",
+    "moveDown": "Mută mai jos",
+    "duplicate": "Duplică",
+    "deleteStep": "Șterge pasul",
+    "convert": "Convertește",
+    "legacy_one": "Este scris pentru Texmaker sau TeXstudio. În Oleafly devine {{count}} pas, cu căi în folderul de compilare.",
+    "legacy_few": "Este scris pentru Texmaker sau TeXstudio. În Oleafly devine {{count}} pași, cu căi în folderul de compilare.",
+    "legacy_other": "Este scris pentru Texmaker sau TeXstudio. În Oleafly devine {{count}} de pași, cu căi în folderul de compilare.",
+    "redirect": "Asta salvează rezultatul într-un fișier. Pasul poate face asta singur, fără shell.",
+    "saveToFile": "Salvează în {{file}}",
+    "chained": "Fiecare comandă poate fi un pas separat, ca să vezi care a eșuat.",
+    "split_one": "Împarte în {{count}} pas",
+    "split_few": "Împarte în {{count}} pași",
+    "split_other": "Împarte în {{count}} de pași",
+    "shell": "Programele pornesc fără shell, deci un nume de fișier nu poate rula cod. Pipe-urile și $( ) au nevoie de un pas cu script.",
+    "makeScript": "Fă-l script",
+    "notFound": "{{program}} nu există pe acest calculator.",
+    "valueAsCode": "Aici o valoare devine parte din cod. Un pas cu script și argumente e mai sigur. Oleafly întreabă înainte de fiecare rulare.",
+    "questions": "Întrebări puse înainte",
+    "questionLabel": "Eticheta întrebării {{number}}",
+    "startsAs": "Valoare inițială: {{value}}",
+    "runs": "Rulare",
+    "asksFirst": "Acțiunile care pun întrebări nu pot rula singure. Scoate întrebarea sau pornește-o tu.",
+    "pinAbout": "Îi arată pictograma lângă butoanele de formatare",
+    "confirm": "Confirmă de fiecare dată",
+    "confirmAbout": "Pentru ce nu se poate anula, cum ar fi publicarea",
+    "slash": "Meniu cu bară oblică",
+    "slashAbout": "Scrie / și acest cuvânt în editor ca să o rulezi",
+    "sharedKeys": "Acțiunile partajate nu au scurtături",
+    "sharedAbout": "Acțiunile partajate nu pot avea scurtături, rula singure sau schimba bara de instrumente. Toți văd comenzile înainte de prima rulare pe calculatorul lor.",
+    "lastRun": "Ultima rulare",
+    "runNow": "Rulează acum",
+    "restore": "Restaurează",
+    "saved": "{{name}} a fost salvată",
+    "copyName": "{{name}} (copie)",
+    "deleted": "{{name}} a fost ștearsă",
+    "undo": "Anulează",
+    "deleteTitle": "Ștergi {{name}}?",
+    "deleteAbout": "Poți anula imediat după.",
+    "leaveTitle": "Ieși fără să salvezi?",
+    "leaveAbout": "Modificările la {{name}} se vor pierde.",
+    "discard": "Ieși",
+    "fixText": "Repară mai întâi rândurile marcate mai jos.",
+    "tooLong": "Este prea mult pentru o singură acțiune. Încap cel mult 50 de pași, iar într-un script cel mult 64.000 de caractere.",
+    "otherHome": "Un pas rulează o acțiune din alt loc. Acțiunile partajate pot rula doar acțiuni partajate, iar ale tale doar pe ale tale."
+  },
+  "recipe": {
+    "label": "Pașii ca text",
+    "hint": "Un pas pe rând. Lipește o comandă din TeXstudio sau scrie @ pentru comenzile Oleafly.",
+    "legacy": "Este scris pentru Texmaker sau TeXstudio. Oleafly îl poate rescrie, cu căi în folderul de compilare.",
+    "line": "Rândul {{line}}: {{problem}}",
+    "legend": {
+      "command": "comandă Oleafly",
+      "variable": "valoare sau întrebare",
+      "output": "unde merge rezultatul",
+      "input": "ce citește",
+      "guard": "doar dacă s-a schimbat",
+      "folder": "unde rulează",
+      "keepGoing": "la început, ca să continue după o eroare",
+      "detached": "la final, ca să nu aștepte"
+    },
+    "words": {
+      "snippet": "Inserează un fragment după nume",
+      "run": "Rulează altă acțiune",
+      "assistant": "Trimite o instrucțiune"
+    },
+    "problems": {
+      "openScript": "Scriptul nu se termină. Închide-l cu ```",
+      "scriptLanguage": "{{language}} nu este un limbaj de script. Folosește python, shell, powershell, node sau r.",
+      "unknownSnippet": "Niciun fragment nu se numește {{name}}.",
+      "unknownAction": "Nicio acțiune nu se numește {{name}}.",
+      "unknownCommand": "Oleafly nu are comanda @{{name}}.",
+      "looseSystem": "Un rând pentru {{system}} trebuie pus sub o comandă.",
+      "comment": "Pașii nu păstrează comentarii. Scoate acest rând."
+    }
+  },
+  "import": {
+    "title": "Importă din alt editor",
+    "about": "Adu comenzile, etichetele și macrocomenzile create în Texmaker, TeXstudio sau VS Code.",
+    "from": "Din {{name}}",
+    "looking": "Se caută editoarele tale",
+    "noneFound": "Oleafly nu a găsit comenzi din alt editor pe acest calculator.",
+    "items_one": "{{count}} element",
+    "items_few": "{{count}} elemente",
+    "items_other": "{{count}} de elemente",
+    "action": "Acțiune",
+    "snippet": "Fragment",
+    "missing": "Neinstalat",
+    "cannot": "Scripturile scrise pentru alt editor nu pot fi convertite",
+    "note": "Comenzile devin acțiuni, iar etichetele devin fragmente. Vezi fiecare comandă înainte de prima rulare.",
+    "confirm_one": "Importă {{count}} element",
+    "confirm_few": "Importă {{count}} elemente",
+    "confirm_other": "Importă {{count}} de elemente",
+    "imported": "Import finalizat: {{actions}} și {{snippets}}",
+    "countActions_one": "{{count}} acțiune",
+    "countActions_few": "{{count}} acțiuni",
+    "countActions_other": "{{count}} de acțiuni",
+    "countSnippets_one": "{{count}} fragment",
+    "countSnippets_few": "{{count}} fragmente",
+    "countSnippets_other": "{{count}} de fragmente",
+    "done_one": "{{count}} acțiune importată",
+    "done_few": "{{count}} acțiuni importate",
+    "done_other": "{{count}} de acțiuni importate",
+    "dropTitle": "Trage un fișier aici",
+    "dropHint": "Un fișier de acțiuni Oleafly, o macrocomandă TeXstudio sau un texstudio.ini ori texmaker.ini",
+    "nothing": "Oleafly nu a găsit nimic de importat în {{file}}.",
+    "unknownFile": "Oleafly nu poate citi {{file}}. Alege un fișier .json, .ini sau .txsMacro.",
+    "tooLarge": "{{file}} este prea mare."
+  },
+  "packs": {
+    "build": {
+      "name": "Compilare",
+      "about": "Rulări suplimentare pentru index și bibliografie, și compilări cu opțiuni"
+    },
+    "check": {
+      "name": "Verificare",
+      "about": "Numărarea cuvintelor, verificări de stil și curățare"
+    },
+    "share": {
+      "name": "Partajare",
+      "about": "Modificări marcate, PDF-uri mai mici, fișiere Word și arhive"
+    },
+    "questions": {
+      "language": "Limbă",
+      "version": "Versiune",
+      "compareWith": "Compară cu",
+      "quality": "Calitate",
+      "resolution": "Rezoluție",
+      "wordFile": "Fișier Word",
+      "savedAs": "Numele fișierului nou"
+    },
+    "actions": {
+      "glossaries": "Compilează cu makeglossaries",
+      "xindy": "Index cu xindy",
+      "bibtex8": "Bibliografie cu BibTeX8",
+      "typstVersion": "Compilează o versiune",
+      "quartoAll": "Generează toate formatele",
+      "calepinAgain": "Rulează din nou toate blocurile",
+      "wordCount": "Numără cuvintele cu TeXcount",
+      "chktex": "Verifică cu ChkTeX",
+      "tidySelection": "Aranjează selecția",
+      "sortLines": "Sortează rândurile selectate",
+      "typstHeadings": "Listează titlurile",
+      "tidyTable": "Aliniază tabelul",
+      "vale": "Verifică textul cu Vale",
+      "latexdiff": "PDF cu modificări",
+      "latexpand": "Un singur fișier pentru trimitere",
+      "shrinkPdf": "Micșorează PDF-ul",
+      "openPdf": "Deschide PDF-ul în altă aplicație",
+      "typstPages": "Exportă paginile ca PNG",
+      "typstArchive": "PDF/A pentru arhivă",
+      "word": "Exportă în Word",
+      "slides": "Diapozitive cu reveal.js",
+      "reviewedWord": "Citește un fișier Word revizuit",
+      "quartoPublish": "Publică pe GitHub Pages",
+      "calepinScript": "Doar codul, pentru studenți"
+    }
+  },
+  "palette": {
+    "edit": "Editează",
+    "lastOutput": "Arată ultimul rezultat",
+    "copyCommands": "Copiază comenzile",
+    "delete": "Șterge",
+    "copyText": "Copiază textul",
+    "log": "Jurnalul acțiunilor",
+    "running": "În curs",
+    "worked": "Reușit",
+    "failed": "Eșuat",
+    "files": "Fișiere",
+    "once": "Comandă",
+    "runOnce": "Rulează {{command}}",
+    "saveAs": "Salvează ca acțiune"
+  }
+}

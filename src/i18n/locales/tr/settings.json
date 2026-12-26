@@ -2859,6 +2859,14 @@
       "previousTab": {
         "label": "Önceki sekme",
         "description": "Önceki açık dosyaya geçer."
+      },
+      "openActions": {
+        "label": "İşlemler menüsü",
+        "description": "İşlem ve parçacık listesini açın. Aramak için yazın."
+      },
+      "runLastAction": {
+        "label": "Son işlemi yeniden çalıştır",
+        "description": "Son çalıştırdığınızı aynı ayarlarla çalıştırın."
       }
     },
     "application": {

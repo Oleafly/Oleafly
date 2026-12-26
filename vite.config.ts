@@ -43,7 +43,7 @@ const staticE2eClient = (): Plugin => ({
 export const LEGAL_COMMENT_PATTERN =
   /^!|@preserve|@license|@cc_on/i;
 
-const LAZY_LOCALE_NAMESPACES = new Set(["annotations", "cloud", "collab", "notes", "settingsFile", "worklog"]);
+const LAZY_LOCALE_NAMESPACES = new Set(["annotations", "automation", "cloud", "collab", "notes", "settingsFile", "worklog"]);
 
 export function localeChunk(id: string): string | undefined {
   const match = /\/src\/i18n\/locales\/([^/]+)\/([^/?]*?)(?:\.json)?(?:\?|$)/.exec(id);
@@ -271,6 +271,7 @@ export default defineConfig(async () => ({
       "@oleafly/workspace": path.resolve(__dirname, "./packages/workspace/src"),
       "@oleafly/i18n-contract": path.resolve(__dirname, "./packages/i18n-contract/src"),
       "@oleafly/search-query": path.resolve(__dirname, "./packages/search-query/src"),
+      "@oleafly/actions": path.resolve(__dirname, "./packages/actions/src"),
       "@oleafly/snippets": path.resolve(__dirname, "./packages/snippets/src"),
       "@oleafly/templates": path.resolve(__dirname, "./packages/templates/src"),
       "@oleafly/preview": path.resolve(__dirname, "./packages/preview/src"),

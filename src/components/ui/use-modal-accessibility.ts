@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 import { modalCoordinator, visibleFocusable } from "@oleafly/templates/modal-coordinator";
 
 export { modalCoordinator as appModalCoordinator } from "@oleafly/templates/modal-coordinator";
@@ -44,9 +44,15 @@ const FOCUSABLE = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 
+/**
+ * `focusNow` moves the focus in the same moment the dialog appears, not a
+ * frame later, for dialogs where a key pressed too early would reach the
+ * document behind them.
+ */
 export function useModalAccessibility<T extends HTMLElement>(
   open: boolean,
   onClose: () => void,
+  { focusNow = false }: { focusNow?: boolean } = {},
 ): {
   dialogRef: RefObject<T | null>;
   onBackdropMouseDown: (event: ReactMouseEvent<HTMLElement>) => void;
@@ -54,11 +60,19 @@ export function useModalAccessibility<T extends HTMLElement>(
   const dialogRef = useRef<T>(null);
   const closeRef = useRef(onClose);
   const modalIdRef = useRef<symbol | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
   closeRef.current = onClose;
+
+  useLayoutEffect(() => {
+    if (!open || !focusNow || !dialogRef.current) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    initialFocusTarget(dialogRef.current).focus({ preventScroll: true });
+  }, [focusNow, open]);
 
   useEffect(() => {
     if (!open) return;
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previouslyFocused = focusNow ? openerRef.current : active;
     const modalId = modalCoordinator.add(previouslyFocused);
     modalIdRef.current = modalId;
     const frame = requestAnimationFrame(() => {
@@ -108,7 +122,7 @@ export function useModalAccessibility<T extends HTMLElement>(
       if (modalIdRef.current === modalId) modalIdRef.current = null;
       if (restore) restore.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [focusNow, open]);
 
   return {
     dialogRef,

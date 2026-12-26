@@ -19,7 +19,7 @@ export function handleDockShortcut(event: KeyboardEvent): boolean {
   if (matchesShortcut(event, bindings.toggleTerminal)) {
     event.preventDefault();
     event.stopPropagation();
-    settings.setTerminalOpen(!settings.terminalOpen);
+    settings.toggleTerminal();
     return true;
   }
   if (matchesShortcut(event, bindings.toggleZenMode)) {

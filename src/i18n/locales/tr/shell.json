@@ -95,7 +95,9 @@
     "copyName": "Komut adını kopyala",
     "changeShortcut": "Klavye kısayolunu değiştir",
     "back": "Geri",
-    "searchChoices": "Ara"
+    "searchChoices": "Ara",
+    "insert": "Ekle",
+    "runOnceHint": "Komut çalıştırmak için > ile başlayın"
   },
   "commands": {
     "addCitation": {
@@ -1256,7 +1258,7 @@
       "shortcuts": "Klavye Kısayolları",
       "research": "Araştırma",
       "logs": "Günlükler",
-      "snippets": "Parçacıklar"
+      "snippets": "Otomasyon"
     },
     "search": {
       "empty": "Eşleşen ayar yok",
@@ -1275,7 +1277,7 @@
         "shortcuts": "tuş atamaları, kısayol tuşları, kısayollar, tuşlar, klavye",
         "research": "araştırma görevler bütçe bildirimler uyanık tut deneyler çalıştırmalar research tasks",
         "logs": "günlük, günlükler, hatalar, uyarılar, çökmeler, derlemeler, tanılama, sorun giderme, günlükleri dışa aktar, app.log, hata ayıklama, log, logs",
-        "snippets": "tetikleyiciler, şablonlar, Fast math, yazarken genişlet, Tab, tamamlama listesi, eğik çizgi menüsü, @ kısayolları, VS Code parçacıkları, içe aktar, paketler, snippets"
+        "snippets": "parçacıklar, işlemler, kullanıcı komutları, makrolar, programlar, betikler, çalıştır, araç çubuğu, kısayol, xindy, makeglossaries, Texmaker, TeXstudio, tetikleyiciler, şablonlar, Fast math, yazarken genişlet, Tab, tamamlama listesi, eğik çizgi menüsü, @ kısayolları, VS Code parçacıkları, içe aktar, paketler, snippets"
       },
       "label": "Ayarlarda ara",
       "results_one": "{{count}} bölüm eşleşiyor",
@@ -1944,5 +1946,19 @@
     "terminal": "Terminal",
     "assistant": "Yapay zeka asistanı",
     "notifications": "Bildirimler"
+  },
+  "actions": {
+    "label": "İşlemler",
+    "running": "İşlemler, biri çalışıyor",
+    "showOutput": "İşlem çıktısını göster",
+    "runLast": "Son işlemi yeniden çalıştır",
+    "newAction": "Yeni işlem",
+    "importActions": "Başka bir düzenleyiciden işlem içe aktar",
+    "manage": "İşlemleri yönet",
+    "searchActions": "İşlem çalıştır",
+    "searchSnippets": "Parçacık ekle",
+    "log": "İşlem günlüğü",
+    "files": "Dosya aç",
+    "stop": "{{name}} işlemini durdur"
   }
 }
