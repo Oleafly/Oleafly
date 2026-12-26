@@ -1,5 +1,5 @@
-import { inLanguage, layerRank, type SnippetLibrary } from "./library";
-import { dialectAllows } from "./match";
+import { dialectAllows, inLanguage, layerRank } from "./applies";
+import type { SnippetLibrary } from "./library";
 import type { SnippetDialect, SnippetLanguage, SnippetRecord } from "./types";
 
 /** The enabled snippets with a shortcut, by the shortcut as it is written. */

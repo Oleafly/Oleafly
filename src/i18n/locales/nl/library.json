@@ -239,6 +239,8 @@
     "targetRecommended": "{{label}} (aanbevolen)",
     "arxivTitle": "Een arXiv-artikel importeren",
     "arxivDescription": "Oleafly downloadt de LaTeX-broncode van het artikel en pakt die uit als project.",
+    "archiveTitle": "Projecten in dit archief",
+    "archiveDescription": "Dit archief bevat meer dan één project. Elk project dat aangevinkt blijft, wordt als een eigen project geïmporteerd.",
     "arxivInputLabel": "arXiv-id of link naar het artikel",
     "arxivPlaceholder": "arXiv-id of https://arxiv.org/abs/…",
     "arxivHint": "De bronbestanden moeten op arXiv beschikbaar zijn. Is het artikel alleen als PDF beschikbaar, gebruik dan de PDF-importtool.",

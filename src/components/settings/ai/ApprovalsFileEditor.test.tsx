@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { approvalsReadRaw, approvalsWriteRaw } from "@/lib/tauri";
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
 import { createAppQueryClient } from "@/lib/query";
+import { useApprovalModeStore } from "@/store/approval-mode";
 import { useFilesStore } from "@/store/files";
 import { ApprovalsFileEditor, approvalsExample } from "./ApprovalsFileEditor";
 
@@ -46,6 +47,32 @@ describe("ApprovalsFileEditor", () => {
     fireEvent.click(screen.getByText(enSettings.ai.approvals.file.helpToggle));
     expect(screen.getByText("proj-1", { selector: "code" })).toBeInTheDocument();
     expect(screen.getByText('"custom"', { selector: "code" })).toBeInTheDocument();
+  });
+
+  it("shows a rule removed elsewhere in the app, so Save cannot put it back", async () => {
+    mockRead.mockResolvedValueOnce('[proj-1]\ndelete_file = "deny"\n');
+    renderEditor();
+    await waitFor(() => expect(editorText()).toContain("delete_file"));
+
+    mockRead.mockResolvedValue("");
+    act(() => useApprovalModeStore.getState().fileChanged());
+
+    await waitFor(() => expect(editorText()).not.toContain("delete_file"));
+    expect(mockRead).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId("approvals-file-save")).toBeDisabled();
+  });
+
+  it("keeps unsaved edits when the file changes underneath, and says so", async () => {
+    renderEditor();
+    await waitFor(() => expect(editorText()).toContain("$approval_modes"));
+    fireEvent.click(screen.getByTestId("approvals-file-example"));
+    await waitFor(() => expect(screen.getByTestId("approvals-file-save")).toBeEnabled());
+
+    act(() => useApprovalModeStore.getState().fileChanged());
+
+    expect(await screen.findByText(enSettings.ai.approvals.file.changedElsewhere)).toBeInTheDocument();
+    expect(editorText()).toContain("run_command");
+    expect(mockRead).toHaveBeenCalledTimes(1);
   });
 
   it("inserts an example for the open project and saves it through the backend", async () => {

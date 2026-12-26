@@ -11,7 +11,7 @@ import { TINYTEX_INSTALL_TOAST_KEY, useEngineStore } from "@/store/engine";
 import { engineSwitchToastKey, useFilesStore } from "@/store/files";
 import {
   latexmkFixesFinding,
-  needsPdflatexFinding,
+  latexmkFlavorFor,
   needsShellEscapeFinding,
   type ImportCompatFinding,
 } from "@oleafly/latex";
@@ -79,7 +79,20 @@ export function EnginePickerModal() {
   const alreadyLatexmk = engineId === "latexmk";
   const fixable = findings.filter((finding) => latexmkFixesFinding(finding.id));
   const needsShellEscape = findings.some((finding) => needsShellEscapeFinding(finding.id));
-  const needsPdflatex = findings.some((finding) => needsPdflatexFinding(finding.id));
+  const flavor = latexmkFlavorFor(findings);
+  const flavorTexts = {
+    pdflatex: {
+      title: t(($) => $.shell.enginePicker.systemTex.titlePdflatex),
+      action: t(($) => $.shell.enginePicker.systemTex.switchPdflatex),
+      engine: t(($) => $.shell.enginePicker.engineNames.pdflatexViaLatexmk),
+    },
+    lualatex: {
+      title: t(($) => $.shell.enginePicker.systemTex.titleLualatex),
+      action: t(($) => $.shell.enginePicker.systemTex.switchLualatex),
+      engine: t(($) => $.shell.enginePicker.engineNames.lualatexViaLatexmk),
+    },
+  };
+  const pinnedText = flavor ? flavorTexts[flavor] : null;
 
   const reportSwitchFailure = (scope: string, error: unknown, message: string) => {
     void logError(scope, error);
@@ -103,15 +116,13 @@ export function EnginePickerModal() {
     setSwitching(true);
     let engineSwitched = false;
     try {
-      await setEngine("latexmk", needsPdflatex ? "pdflatex" : null);
+      await setEngine("latexmk", flavor);
       const selected = useFilesStore.getState();
       if (selected.projectId !== projectId || selected.engine.id !== "latexmk") return;
       engineSwitched = true;
       const allowed = !needsShellEscape || (await allowShellEscape());
       if (useFilesStore.getState().projectId !== projectId) return;
-      const engineName = needsPdflatex
-        ? t(($) => $.shell.enginePicker.engineNames.pdflatexViaLatexmk)
-        : t(($) => $.shell.enginePicker.engineNames.latexmk);
+      const engineName = pinnedText?.engine ?? t(($) => $.shell.enginePicker.engineNames.latexmk);
       if (afterInstall) {
         toast.successUnique(
           TINYTEX_INSTALL_TOAST_KEY,
@@ -231,10 +242,7 @@ export function EnginePickerModal() {
     if (alreadyLatexmk) {
       return t(($) => $.shell.compile.recompile);
     }
-    if (needsPdflatex) {
-      return t(($) => $.shell.enginePicker.systemTex.switchPdflatex);
-    }
-    return t(($) => $.shell.enginePicker.systemTex.use);
+    return pinnedText?.action ?? t(($) => $.shell.enginePicker.systemTex.use);
   };
 
   const renderSystemTexOption = () => (
@@ -247,9 +255,7 @@ export function EnginePickerModal() {
       <div className="flex items-center gap-2">
         <Cpu className="size-4 shrink-0 text-muted-foreground" />
         <span className="text-sm font-medium">
-          {needsPdflatex
-            ? t(($) => $.shell.enginePicker.systemTex.titlePdflatex)
-            : t(($) => $.shell.enginePicker.systemTex.title)}
+          {pinnedText?.title ?? t(($) => $.shell.enginePicker.systemTex.title)}
         </span>
         {hasSystemTex && (
           <Badge variant="primaryGhost" size="sm">

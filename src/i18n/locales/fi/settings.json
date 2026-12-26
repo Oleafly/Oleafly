@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Tiedosto muuttui, kun muokkasit sitä. Lataa se uudelleen nähdäksesi uudet säännöt, tai tallenna korvataksesi ne omillasi.",
         "description": "Tiedosto sijaitsee polussa ~/.oleafly/approvals.toml ja koskee jokaista tämän laitteen projektia. Deny-säännöt estävät työkalun kaikissa hyväksyntätiloissa. Allow-säännöt vaikuttavat vain mukautetussa tilassa.",
         "discard": "Hylkää muutokset",
         "emptyFile": "Tiedosto on toistaiseksi tyhjä.",
@@ -1199,6 +1200,10 @@
         "label": "PDF-tarkastus",
         "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Voit myös hyväksyä tai perua jokaisen avustajan tekemän muutoksen."
       },
+      "bookSpreads": {
+        "label": "Kirjan aukeamat kahden sivun näkymässä",
+        "description": "Sivu 1 näkyy yksin oikealla ja sen jälkeen sivut 2 ja 3, 4 ja 5, kuten painetussa kirjassa. Kun asetus on pois päältä, sivut 1 ja 2 näkyvät rinnakkain."
+      },
       "sync": {
         "title": "PDF projektikansiossa",
         "byDefault": {
@@ -1848,7 +1853,9 @@
       "detail": "Kompakti TeX Live, joka ei tarvitse pääkäyttäjän oikeuksia. Ydinlataus on noin 250 MB. Lehtien mallipohjat voivat lisätä paketteja myöhemmin, yhteensä noin 1 GB asti. Etukäteen asentaminen tekee järjestelmän LaTeXista käytettävän, kun valitset sen erikseen.",
       "download": "Lataa TinyTeX (~250 MB)",
       "resume": "Jatka latausta ({{size}} MB valmiina)",
-      "update": "Päivitä"
+      "update": "Päivitä",
+      "removeTitle": "Poista TinyTeX",
+      "removeDescription": "Poistetaanko Oleaflyn lataama TinyTeX ja kaikki siihen lisätyt paketit? Voit ladata sen myöhemmin uudelleen."
     },
     "typst": {
       "detail": "Tulee Oleaflyn mukana, joten mitään ei tarvitse asentaa. Verkkoyhteyttä tarvitaan vain, kun dokumentti tuo @preview-paketin ensimmäistä kertaa.",
@@ -2975,7 +2982,8 @@
         "wordPartLeft": "Siirry sanan edelliseen osaan",
         "wordPartRight": "Siirry sanan seuraavaan osaan",
         "toggleWordWrap": "Rivitys päälle tai pois",
-        "saveFile": "Tallenna tiedosto"
+        "saveFile": "Tallenna tiedosto",
+        "closeTab": "Sulje välilehti"
       },
       "managed": "Editorin hallitsema"
     },
@@ -2992,7 +3000,6 @@
     },
     "intro": "Mukauta sovelluksen pikanäppäimiä ja tarkastele editorin omia näppäinyhdistelmiä.",
     "reserved": {
-      "closeWindow": "Sulje ikkuna",
       "copy": "Kopioi",
       "cut": "Leikkaa",
       "hide": "Kätke ohjelma",

@@ -515,6 +515,7 @@
     "trigger": "プロジェクトから引用",
     "filterPlaceholder": "キー、著者、タイトル…",
     "filterLabel": "プロジェクトの引用を絞り込む",
+    "listLabel": "プロジェクトの引用",
     "partialCatalog": "部分的な一覧です。形式が不正な参考文献ファイルや読み取れないファイルは含まれないことがあります。",
     "updatingList": "プロジェクトの引用を更新中…",
     "unavailable": "引用の解析を利用できません。",

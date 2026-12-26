@@ -515,6 +515,7 @@
     "trigger": "프로젝트에서 인용",
     "filterPlaceholder": "키, 저자 또는 제목…",
     "filterLabel": "프로젝트 인용 필터",
+    "listLabel": "프로젝트 인용",
     "partialCatalog": "부분 목록입니다. 형식이 잘못되었거나 읽을 수 없는 참고문헌 파일은 빠질 수 있습니다.",
     "updatingList": "프로젝트 인용을 업데이트하는 중…",
     "unavailable": "인용 분석을 사용할 수 없습니다.",

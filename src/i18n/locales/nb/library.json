@@ -239,6 +239,8 @@
     "targetRecommended": "{{label}} (anbefalt)",
     "arxivTitle": "Importer en arXiv-artikkel",
     "arxivDescription": "Oleafly laster ned LaTeX-kildekoden til artikkelen og pakker den ut som et prosjekt.",
+    "archiveTitle": "Prosjekter i dette arkivet",
+    "archiveDescription": "Dette arkivet inneholder mer enn ett prosjekt. Hvert prosjekt du lar være avkrysset, importeres som et eget prosjekt.",
     "arxivInputLabel": "arXiv-id eller lenke til artikkelen",
     "arxivPlaceholder": "arXiv-id eller https://arxiv.org/abs/…",
     "arxivHint": "Kildefilene må være tilgjengelige på arXiv. Er artikkelen bare tilgjengelig som PDF, bruker du PDF-importverktøyet.",

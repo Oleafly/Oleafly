@@ -7,6 +7,7 @@ import {
   logLineCategory,
   logLineDepth,
   setLogHomeRanges,
+  setLogJobName,
   syncLogDocument,
 } from "./compile-log-view";
 import { stubRangeGeometry } from "../../../packages/editor/src/test-geometry";
@@ -195,6 +196,32 @@ describe("log rendering", () => {
     const view = viewer(raw, ranges);
     expect(view.contentDOM.textContent).toBe("(~/.oleafly/tinytex/article.cls");
     expect(view.state.doc.toString()).toBe(raw);
+  });
+
+  it("names the main document where the log names the compile job's files, but not its entry file", () => {
+    const raw = [
+      "(_oleafly_entry.tex",
+      "No file _oleafly_entry.aux.",
+      "\\openout1 = `_oleafly_entry.aux'.",
+      "Output written on _oleafly_entry.xdv (1 page, 9804 bytes).",
+      "error: _oleafly_entry.tex:28: File ended while scanning use of \\emph",
+    ].join("\n");
+    const view = new EditorView({
+      parent: document.body.appendChild(document.createElement("div")),
+      state: EditorState.create({ doc: raw, extensions: compileLogViewer(noHomes, "main") }),
+    });
+    views.push(view);
+    const shown = [...view.contentDOM.querySelectorAll(".cm-line")].map((line) => line.textContent);
+    expect(shown).toEqual([
+      "(_oleafly_entry.tex",
+      "No file main.aux.",
+      "\\openout1 = `main.aux'.",
+      "Output written on main.xdv (1 page, 9804 bytes).",
+      "error: _oleafly_entry.tex:28: File ended while scanning use of \\emph",
+    ]);
+    expect(view.state.doc.toString()).toBe(raw);
+    view.dispatch({ effects: setLogJobName.of(null) });
+    expect(view.contentDOM.textContent).toContain("_oleafly_entry.xdv");
   });
 
   it("redraws home paths when the home folder becomes known", () => {

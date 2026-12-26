@@ -32,6 +32,14 @@
     "text": "the cost is $x$ per item"
   },
   {
+    "name": "inline-maths-back-to-back",
+    "text": "Barium chloride gave a white precipitate with the sulfate solution, from Ba$^{2+}$ and SO$_4$$^{2-}$ ions. Copper(II) sulfate solution is pale blue because of the [Cu(H$_2$O)$_6$]$^{2+}$ ion, and ammonia turns it deep blue:"
+  },
+  {
+    "name": "display-math-right-after-inline",
+    "text": "$a$$$b$$"
+  },
+  {
     "name": "escaped-dollar-and-display",
     "text": "price \\$5 and $$E=mc^2$$"
   },
@@ -378,5 +386,37 @@
   {
     "name": "label-with-nested-braces",
     "text": "\\section{I}\\label{sec:\\textit{a}} see \\ref{sec:\\textit{a}}"
+  },
+  {
+    "name": "xparse-unbraced-command-names",
+    "text": "\\NewDocumentCommand\\survey{m}{#1}\n\\RenewDocumentCommand \\quadrat { m O{} }\n  { \\survey_quadrat:n { transect = #1 , #2 } }\n\\ProvideDocumentCommand \\addcover { m m m }\n  { \\prop_gput:Nnn \\g_survey_cover_prop {#1} { {#2} {#3} } }\n\\DeclareDocumentCommand \\covertable { }\n  { \\l_tmpa_tl }"
+  },
+  {
+    "name": "documentcommand-name-missing",
+    "text": "\\NewDocumentCommand"
+  },
+  {
+    "name": "comments-between-definition-arguments",
+    "text": "\\newcommand % name\n{\\x} % count\n[1] % body\n{#1}\n\\RenewDocumentCommand\\y % spec\n{m} % body\n{#1}\n\\NewDocumentEnvironment{z} % spec\n{} % begin\n{a} % end\n{b}"
+  },
+  {
+    "name": "comment-instead-of-begin-body",
+    "text": "\\newenvironment{x}[2] % {a}{b}"
+  },
+  {
+    "name": "pandoc-template-tags",
+    "text": "\\begin{flushleft}\n{\\color{moss}\\LARGE\\bfseries $title$\\par}\n$if(subtitle)$\n\\vspace{2pt}\n{\\large $subtitle$\\par}\n$endif$\n\\vspace{8pt}\n$for(author)$$author$$sep$ \\textbullet{} $endfor$\\par\n$if(date)$\n{\\small\\color{moss}$date$\\par}\n$endif$\n$if(stations)$\n\\vspace{6pt}\n{\\small\\textbf{Stations:}\n$for(stations)$$stations.code$ $stations.name$ ($stations.height$\\,m)$sep$, $endfor$.\\par}\n$endif$\n\\end{flushleft}\n\\vspace{4pt}\n{\\color{moss}\\hrule height 1.2pt}\n\\vspace{10pt}\n"
+  },
+  {
+    "name": "pandoc-template-literal-dollars",
+    "text": "$if(area)$Area $$\\pi r^2$$ for $radius$.$endif$\n$-- a template comment with $ in it\n${title} and $for(x)$$x$$sep$, $endfor$\n"
+  },
+  {
+    "name": "pandoc-template-keeps-real-errors",
+    "text": "$if(note)$\\( $note$ $endif$\n"
+  },
+  {
+    "name": "pandoc-template-variable-arguments",
+    "text": "$--\n$-- Pandoc's own templates comment like this, with a lone $.\n$--\n\\documentclass[$for(classoption)$$classoption$$sep$,$endfor$]{$documentclass$}\n\\usepackage{$fontfamily$}\n"
   }
 ]

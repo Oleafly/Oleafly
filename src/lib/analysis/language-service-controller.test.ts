@@ -3259,8 +3259,18 @@ describe("LanguageServiceController files the server reads from disk", () => {
   const NEW_BIB = `${OLD_BIB}\n@article{wasserstein2016asa,\n  title = {The ASA Statement}\n}\n`;
   const MAIN_URI = "file:///projects/project-a/main.tex";
   const BIB_URI = "file:///projects/project-a/references.bib";
+  const CHAPTER = "chapters/intro.tex";
+  const CHAPTER_URI = `file:///projects/project-a/${CHAPTER}`;
+  const BIB_CHANGED = { changes: [{ uri: BIB_URI, type: 2 }] };
+  const BOTH_CHANGED = {
+    changes: [
+      { uri: BIB_URI, type: 2 },
+      { uri: CHAPTER_URI, type: 2 },
+    ],
+  };
 
   function diskHarness(engineId: "latex" | "typst" = "latex") {
+    const scheduler = new FakeScheduler();
     const order: string[] = [];
     const didChangeWatchedFiles = vi.fn(
       async (params: DidChangeWatchedFilesParams) => {
@@ -3273,6 +3283,7 @@ describe("LanguageServiceController files the server reads from disk", () => {
       order.push(`save:${uri}`);
     });
     const setup = harness({
+      scheduler,
       configureClient: (client) => {
         client.didChangeWatchedFiles = didChangeWatchedFiles;
         client.saveDocument = saveDocument;
@@ -3289,29 +3300,62 @@ describe("LanguageServiceController files the server reads from disk", () => {
       overrides: {
         main?: string;
         bibFile?: { content: string; dirty?: boolean };
+        chapter?: string;
+        chapterOpen?: boolean;
       } = {},
     ): LanguageServiceProjectSnapshot => {
       const mainText = overrides.main ?? MAIN;
+      const chapter = overrides.chapter;
       return snapshot({
         engineId,
         mainDoc: main,
         tree: [
           { path: main, is_dir: false },
           { path: "references.bib", is_dir: false },
+          ...(chapter === undefined ? [] : [{ path: CHAPTER, is_dir: false }]),
         ],
         files: {
           [main]: { content: mainText },
           ...(overrides.bibFile ? { "references.bib": overrides.bibFile } : {}),
+          ...(chapter !== undefined && overrides.chapterOpen
+            ? { [CHAPTER]: { content: chapter } }
+            : {}),
         },
-        indexTexts: { [main]: mainText, "references.bib": bib },
+        indexTexts: {
+          [main]: mainText,
+          "references.bib": bib,
+          ...(chapter === undefined ? {} : { [CHAPTER]: chapter }),
+        },
         index: null,
       });
     };
-    return { ...setup, didChangeWatchedFiles, saveDocument, order, project };
+    return {
+      ...setup,
+      didChangeWatchedFiles,
+      saveDocument,
+      order,
+      project,
+      scheduler,
+    };
   }
 
-  it("tells the server a file it never opened changed on disk before re-acknowledging open documents", async () => {
-    const { controller, didChangeWatchedFiles, order, project } = diskHarness();
+  async function savedBib() {
+    const setup = diskHarness();
+    const { controller, project } = setup;
+    controller.update(project(OLD_BIB, { bibFile: { content: OLD_BIB } }));
+    await controller.whenIdle();
+    controller.update(
+      project(OLD_BIB, { bibFile: { content: NEW_BIB, dirty: true } }),
+    );
+    await controller.whenIdle();
+    controller.update(project(OLD_BIB, { bibFile: { content: NEW_BIB } }));
+    await controller.whenIdle();
+    return setup;
+  }
+
+  it("tells the server a file it never opened changed on disk before re-acknowledging open documents, and again after its own watcher has run", async () => {
+    const { controller, didChangeWatchedFiles, order, project, scheduler } =
+      diskHarness();
     controller.update(project(OLD_BIB));
     await controller.whenIdle();
     expect(didChangeWatchedFiles).not.toHaveBeenCalled();
@@ -3321,13 +3365,171 @@ describe("LanguageServiceController files the server reads from disk", () => {
     await controller.whenIdle();
 
     expect(didChangeWatchedFiles).toHaveBeenCalledTimes(1);
-    expect(didChangeWatchedFiles).toHaveBeenCalledWith({
-      changes: [{ uri: BIB_URI, type: 2 }],
-    });
+    expect(didChangeWatchedFiles).toHaveBeenCalledWith(BIB_CHANGED);
     expect(order).toEqual([
       `files:${BIB_URI}#2`,
       `acknowledge:${MAIN_URI}`,
     ]);
+
+    scheduler.runDelay(1300);
+    expect(order).toEqual([
+      `files:${BIB_URI}#2`,
+      `acknowledge:${MAIN_URI}`,
+      `files:${BIB_URI}#2`,
+    ]);
+  });
+
+  it("tells texlab about a saved .bib again at 1.3, 2.6 and 5.2 seconds", async () => {
+    const { didChangeWatchedFiles, scheduler } = await savedBib();
+    expect(didChangeWatchedFiles.mock.calls).toEqual([[BIB_CHANGED]]);
+
+    scheduler.runDelay(1300);
+    expect(didChangeWatchedFiles).toHaveBeenCalledTimes(2);
+    scheduler.runDelay(1300);
+    expect(didChangeWatchedFiles).toHaveBeenCalledTimes(3);
+    scheduler.runDelay(2600);
+    expect(didChangeWatchedFiles.mock.calls).toEqual([
+      [BIB_CHANGED],
+      [BIB_CHANGED],
+      [BIB_CHANGED],
+      [BIB_CHANGED],
+    ]);
+    expect(scheduler.pendingDelays).not.toContain(1300);
+    expect(scheduler.pendingDelays).not.toContain(2600);
+  });
+
+  it("keeps the first deadline through a burst of changes and sends each file once per step", async () => {
+    const { controller, didChangeWatchedFiles, project, scheduler } =
+      diskHarness();
+    controller.update(project(OLD_BIB, { chapter: "First" }));
+    await controller.whenIdle();
+    controller.update(project(NEW_BIB, { chapter: "First" }));
+    await controller.whenIdle();
+    controller.update(project(NEW_BIB, { chapter: "Second" }));
+    await controller.whenIdle();
+    controller.update(project(OLD_BIB, { chapter: "Second" }));
+    await controller.whenIdle();
+    expect(didChangeWatchedFiles).toHaveBeenCalledTimes(3);
+    expect(scheduler.delays.filter((delay) => delay === 1300)).toHaveLength(1);
+
+    for (const delay of [1300, 1300, 2600]) {
+      scheduler.runDelay(delay);
+      expect(didChangeWatchedFiles).toHaveBeenLastCalledWith(BOTH_CHANGED);
+    }
+    expect(didChangeWatchedFiles).toHaveBeenCalledTimes(6);
+  });
+
+  it("gives a file that changes after the first resend its own full schedule", async () => {
+    const { controller, didChangeWatchedFiles, project, scheduler } =
+      diskHarness();
+    controller.update(project(OLD_BIB, { chapter: "First" }));
+    await controller.whenIdle();
+    controller.update(project(NEW_BIB, { chapter: "First" }));
+    await controller.whenIdle();
+    scheduler.runDelay(1300);
+    expect(didChangeWatchedFiles).toHaveBeenLastCalledWith(BIB_CHANGED);
+
+    controller.update(project(NEW_BIB, { chapter: "Second" }));
+    await controller.whenIdle();
+    expect(scheduler.pendingDelays.filter((delay) => delay === 1300)).toHaveLength(1);
+    for (const delay of [1300, 1300, 2600]) {
+      scheduler.runDelay(delay);
+      expect(didChangeWatchedFiles).toHaveBeenLastCalledWith(BOTH_CHANGED);
+    }
+    expect(didChangeWatchedFiles).toHaveBeenCalledTimes(6);
+  });
+
+  it("leaves a file opened in texlab since it changed out of the resend", async () => {
+    const { clients, controller, didChangeWatchedFiles, project, scheduler } =
+      diskHarness();
+    controller.update(project(OLD_BIB, { chapter: "First" }));
+    await controller.whenIdle();
+    controller.update(project(NEW_BIB, { chapter: "Second" }));
+    await controller.whenIdle();
+    expect(didChangeWatchedFiles).toHaveBeenLastCalledWith(BOTH_CHANGED);
+
+    controller.update(
+      project(NEW_BIB, { chapter: "Second", chapterOpen: true }),
+    );
+    await controller.whenIdle();
+    expect(clients[0].opens.map((open) => open.uri)).toContain(CHAPTER_URI);
+
+    scheduler.runDelay(1300);
+    expect(didChangeWatchedFiles).toHaveBeenLastCalledWith(BIB_CHANGED);
+  });
+
+  it.each([
+    [
+      "the controller is disposed",
+      ({ controller }: ReturnType<typeof diskHarness>) => controller.dispose(),
+    ],
+    [
+      "the project changes",
+      ({ controller, project }: ReturnType<typeof diskHarness>) => {
+        controller.update({ ...project(NEW_BIB), projectId: "project-b" });
+        return controller.whenIdle();
+      },
+    ],
+    [
+      "the server exits",
+      ({ clients, controller }: ReturnType<typeof diskHarness>) => {
+        clients[0].exitUnexpectedly();
+        return controller.whenIdle();
+      },
+    ],
+  ])("drops the pending resend when %s", async (_name, stop) => {
+    const setup = await savedBib();
+    expect(setup.scheduler.pendingDelays).toContain(1300);
+
+    await stop(setup);
+
+    expect(setup.scheduler.pendingDelays).not.toContain(1300);
+    expect(setup.didChangeWatchedFiles).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs a file change the server rejects and keeps rechecking", async () => {
+    vi.mocked(logError).mockClear();
+    const setup = diskHarness();
+    const { controller, didChangeWatchedFiles, project, scheduler } = setup;
+    controller.update(project(OLD_BIB, { bibFile: { content: OLD_BIB } }));
+    await controller.whenIdle();
+    controller.update(
+      project(OLD_BIB, { bibFile: { content: NEW_BIB, dirty: true } }),
+    );
+    await controller.whenIdle();
+    didChangeWatchedFiles.mockRejectedValueOnce(new Error("pipe closed"));
+    controller.update(project(OLD_BIB, { bibFile: { content: NEW_BIB } }));
+    await flushMicrotasks();
+    expect(logError).toHaveBeenCalledWith(
+      "language service texlab could not report saved files",
+      expect.any(Error),
+    );
+
+    didChangeWatchedFiles.mockRejectedValueOnce(new Error("pipe closed"));
+    scheduler.runDelay(1300);
+    await flushMicrotasks();
+    expect(logError).toHaveBeenCalledWith(
+      "language service texlab could not report changed files again",
+      expect.any(Error),
+    );
+    expect(scheduler.pendingDelays).toContain(1300);
+  });
+
+  it("arms no resend when the server takes no file events", async () => {
+    const { clients, controller, project, scheduler } = diskHarness();
+    controller.update(project(OLD_BIB, { bibFile: { content: OLD_BIB } }));
+    await controller.whenIdle();
+    clients[0].didChangeWatchedFiles = undefined;
+    controller.update(
+      project(NEW_BIB, { bibFile: { content: NEW_BIB, dirty: true } }),
+    );
+    await controller.whenIdle();
+    controller.update(project(NEW_BIB, { bibFile: { content: NEW_BIB } }));
+    await controller.whenIdle();
+    controller.update(project(OLD_BIB));
+    await controller.whenIdle();
+
+    expect(scheduler.delays).not.toContain(1300);
   });
 
   it("does not report edits to open documents or unsaved buffers, and reports the save", async () => {
@@ -3367,7 +3569,8 @@ describe("LanguageServiceController files the server reads from disk", () => {
   });
 
   it("leaves Typst dependencies to the server's own watcher", async () => {
-    const { controller, didChangeWatchedFiles, project } = diskHarness("typst");
+    const { controller, didChangeWatchedFiles, project, scheduler } =
+      diskHarness("typst");
     controller.update(project(OLD_BIB, { main: "= Paper\n" }));
     await controller.whenIdle();
     controller.update(project(NEW_BIB, { main: "= Paper\n" }));
@@ -3386,6 +3589,7 @@ describe("LanguageServiceController files the server reads from disk", () => {
     );
     await controller.whenIdle();
     expect(didChangeWatchedFiles).not.toHaveBeenCalled();
+    expect(scheduler.delays).not.toContain(1300);
   });
 });
 

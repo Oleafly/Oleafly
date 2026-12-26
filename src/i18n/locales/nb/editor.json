@@ -522,6 +522,7 @@
     "trigger": "Siter fra prosjektet",
     "filterPlaceholder": "Nøkkel, forfatter eller tittel…",
     "filterLabel": "Filtrer siteringene i prosjektet",
+    "listLabel": "Siteringene i prosjektet",
     "partialCatalog": "Delvis katalog. Litteraturfiler som er feilformede eller ikke kan leses, kan mangle.",
     "updatingList": "Oppdaterer siteringene i prosjektet…",
     "unavailable": "Siteringsanalyse er utilgjengelig.",

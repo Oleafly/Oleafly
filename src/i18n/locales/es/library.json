@@ -244,6 +244,8 @@
     "targetRecommended": "{{label}} (recomendado)",
     "arxivTitle": "Importar un artículo de arXiv",
     "arxivDescription": "Oleafly descarga el código LaTeX del artículo y lo descomprime como proyecto.",
+    "archiveTitle": "Proyectos de este archivo",
+    "archiveDescription": "Este archivo contiene más de un proyecto. Cada uno que dejes marcado se importa como un proyecto independiente.",
     "arxivInputLabel": "Identificador de arXiv o enlace del artículo",
     "arxivPlaceholder": "Identificador de arXiv o https://arxiv.org/abs/…",
     "arxivHint": "El código fuente tiene que estar disponible en arXiv. Si el artículo solo está en PDF, usa la herramienta de importación de PDF.",

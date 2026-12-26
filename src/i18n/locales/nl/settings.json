@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Het bestand is gewijzigd terwijl je het bewerkte. Laad het opnieuw om de nieuwe regels te zien, of sla op om ze door die van jou te vervangen.",
         "description": "Het bestand staat in ~/.oleafly/approvals.toml en geldt voor elk project op dit apparaat. Deny-regels blokkeren een tool in elke goedkeuringsmodus. Allow-regels werken alleen in de modus Aangepast.",
         "discard": "Wijzigingen weggooien",
         "emptyFile": "Het bestand is nog leeg.",
@@ -1199,6 +1200,10 @@
         "label": "PDF-review",
         "description": "Annoteer de gecompileerde PDF: selecteer tekst of sleep een kader om een vergelijking of figuur en schrijf een opmerking. Stuur je annotaties naar de assistent, samen met de bronregels waar ze naar wijzen. Annotaties blijven op deze computer. Je kunt ook elke wijziging van de assistent accepteren of terugdraaien."
       },
+      "bookSpreads": {
+        "label": "Boekspreads in de weergave met twee pagina's",
+        "description": "Toont pagina 1 alleen rechts en daarna pagina 2 en 3, 4 en 5, zoals in een gedrukt boek. Zet dit uit om pagina 1 en 2 naast elkaar te zetten."
+      },
       "sync": {
         "title": "PDF in de projectmap",
         "byDefault": {
@@ -1848,7 +1853,9 @@
       "detail": "Een compacte TeX Live die geen beheerdersrechten nodig heeft. De kerndownload is ongeveer 250 MB. Tijdschriftsjablonen kunnen later pakketten toevoegen, tot ongeveer 1 GB in totaal. Vooraf installeren zorgt dat systeem-LaTeX klaarstaat wanneer je die bewust kiest.",
       "download": "TinyTeX downloaden (~250 MB)",
       "resume": "Download hervatten ({{size}} MB klaar)",
-      "update": "Bijwerken"
+      "update": "Bijwerken",
+      "removeTitle": "TinyTeX weghalen",
+      "removeDescription": "De TinyTeX die Oleafly heeft gedownload weghalen, samen met alle pakketten die eraan zijn toegevoegd? Je kunt hem later opnieuw downloaden."
     },
     "typst": {
       "detail": "Komt met Oleafly mee, dus er valt niets in te stellen. Een netwerkverbinding is alleen nodig wanneer een document voor het eerst een @preview-pakket importeert.",
@@ -2975,7 +2982,8 @@
         "wordPartLeft": "Naar het vorige woorddeel",
         "wordPartRight": "Naar het volgende woorddeel",
         "toggleWordWrap": "Lange regels afbreken aan- of uitzetten",
-        "saveFile": "Het bestand opslaan"
+        "saveFile": "Het bestand opslaan",
+        "closeTab": "Tabblad sluiten"
       },
       "managed": "Beheerd door de editor"
     },
@@ -2992,7 +3000,6 @@
     },
     "intro": "Pas de sneltoetsen van de applicatie aan en bekijk de toetsencombinaties van de editor zelf.",
     "reserved": {
-      "closeWindow": "Venster sluiten",
       "copy": "Kopiëren",
       "cut": "Knippen",
       "hide": "App verbergen",

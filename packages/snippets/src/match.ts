@@ -1,14 +1,7 @@
+import { dialectAllows } from "./applies";
 import { compareCandidates, compareKeys, keysOf, type LanguageIndex } from "./library";
 import { EVERY_KEY } from "./trigger";
-import {
-  DIALECT_LANGUAGE,
-  type Expand,
-  type ResolvedPlace,
-  SNIPPET_DIALECTS,
-  type SnippetDialect,
-  type SnippetLanguage,
-  type SnippetRecord,
-} from "./types";
+import type { Expand, ResolvedPlace, SnippetDialect, SnippetLanguage, SnippetRecord } from "./types";
 
 export interface MatchContext {
   language: SnippetLanguage;
@@ -84,13 +77,6 @@ function lowerBound(keys: readonly KeyEntry[], prefix: string): number {
     else high = middle;
   }
   return low;
-}
-
-/** Whether a snippet kept to Quarto or Calepin documents can be used in this one. */
-export function dialectAllows(record: Pick<SnippetRecord, "dialects">, language: SnippetLanguage, dialect: SnippetDialect | null | undefined): boolean {
-  if (!record.dialects?.length) return true;
-  const own = SNIPPET_DIALECTS.find((candidate) => DIALECT_LANGUAGE[candidate] === language);
-  return own === undefined || own === dialect || !record.dialects.includes(own);
 }
 
 function documentAllows(record: SnippetRecord, ctx: MatchContext): boolean {

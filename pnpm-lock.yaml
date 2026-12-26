@@ -40,6 +40,7 @@ overrides:
   '@tiptap/pm': 3.29.2
 
 patchedDependencies:
+  '@codemirror/commands@6.10.4': ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623
   '@replit/codemirror-emacs@6.1.0': 31605a6ee08dd5a1893dc5d9700a882cb5aaf1f6abdd30d7e485c1bc9db94d00
   '@terrastruct/d2@0.1.33': c373fad1fa021548fd7165c910edc782b7372967bf66c24e8afdf597f6383c23
   emscripten-wasm-loader@3.0.3: 8eebb0ec457e29444d0f4c2ee9e4e45a8932e088e09b12a6a099daad3251fb65
@@ -68,7 +69,7 @@ importers:
         version: 6.20.3
       '@codemirror/commands':
         specifier: ^6.10.4
-        version: 6.10.4
+        version: 6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623)
       '@codemirror/lang-css':
         specifier: ^6.3.1
         version: 6.3.1
@@ -206,10 +207,10 @@ importers:
         version: 1.1.21(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@replit/codemirror-emacs':
         specifier: ^6.1.0
-        version: 6.1.0(patch_hash=31605a6ee08dd5a1893dc5d9700a882cb5aaf1f6abdd30d7e485c1bc9db94d00)(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)
+        version: 6.1.0(patch_hash=31605a6ee08dd5a1893dc5d9700a882cb5aaf1f6abdd30d7e485c1bc9db94d00)(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623))(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)
       '@replit/codemirror-vim':
         specifier: ^6.4.0
-        version: 6.4.0(@codemirror/commands@6.10.4)(@codemirror/language@6.12.4)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)
+        version: 6.4.0(@codemirror/commands@6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623))(@codemirror/language@6.12.4)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)
       '@tailwindcss/browser':
         specifier: 4.3.3
         version: 4.3.3
@@ -314,7 +315,7 @@ importers:
         version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       codemirror-lang-latex:
         specifier: 0.6.1
-        version: 0.6.1(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4)(@codemirror/language@6.12.4)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)(@lezer/common@1.5.2)(@lezer/generator@1.8.0)(@lezer/highlight@1.2.3)(@lezer/lr@1.4.10)
+        version: 0.6.1(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623))(@codemirror/language@6.12.4)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)(@lezer/common@1.5.2)(@lezer/generator@1.8.0)(@lezer/highlight@1.2.3)(@lezer/lr@1.4.10)
       d3:
         specifier: 7.9.0
         version: 7.9.0
@@ -557,7 +558,7 @@ importers:
         version: 6.20.3
       '@codemirror/commands':
         specifier: '*'
-        version: 6.10.4
+        version: 6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623)
       '@codemirror/language':
         specifier: '*'
         version: 6.12.4
@@ -605,7 +606,7 @@ importers:
         version: 6.20.3
       '@codemirror/commands':
         specifier: '*'
-        version: 6.10.4
+        version: 6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623)
       '@codemirror/lang-css':
         specifier: '*'
         version: 6.3.1
@@ -659,13 +660,13 @@ importers:
         version: link:../snippets
       '@replit/codemirror-emacs':
         specifier: ^6.1.0
-        version: 6.1.0(patch_hash=31605a6ee08dd5a1893dc5d9700a882cb5aaf1f6abdd30d7e485c1bc9db94d00)(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)
+        version: 6.1.0(patch_hash=31605a6ee08dd5a1893dc5d9700a882cb5aaf1f6abdd30d7e485c1bc9db94d00)(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623))(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)
       '@replit/codemirror-vim':
         specifier: ^6.4.0
-        version: 6.4.0(@codemirror/commands@6.10.4)(@codemirror/language@6.12.4)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)
+        version: 6.4.0(@codemirror/commands@6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623))(@codemirror/language@6.12.4)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)
       codemirror-lang-latex:
         specifier: '*'
-        version: 0.6.1(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4)(@codemirror/language@6.12.4)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)(@lezer/common@1.5.2)(@lezer/generator@1.8.0)(@lezer/highlight@1.2.3)(@lezer/lr@1.4.10)
+        version: 0.6.1(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623))(@codemirror/language@6.12.4)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)(@lezer/common@1.5.2)(@lezer/generator@1.8.0)(@lezer/highlight@1.2.3)(@lezer/lr@1.4.10)
       katex:
         specifier: '*'
         version: 0.18.7
@@ -6936,7 +6937,7 @@ snapshots:
       '@codemirror/view': 6.43.6
       '@lezer/common': 1.5.2
 
-  '@codemirror/commands@6.10.4':
+  '@codemirror/commands@6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623)':
     dependencies:
       '@codemirror/language': 6.12.4
       '@codemirror/state': 6.7.0
@@ -8864,19 +8865,19 @@ snapshots:
       react: 19.3.0
       react-redux: 9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1)
 
-  '@replit/codemirror-emacs@6.1.0(patch_hash=31605a6ee08dd5a1893dc5d9700a882cb5aaf1f6abdd30d7e485c1bc9db94d00)(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)':
+  '@replit/codemirror-emacs@6.1.0(patch_hash=31605a6ee08dd5a1893dc5d9700a882cb5aaf1f6abdd30d7e485c1bc9db94d00)(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623))(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)':
     dependencies:
       '@codemirror/autocomplete': 6.20.3
-      '@codemirror/commands': 6.10.4
+      '@codemirror/commands': 6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623)
       '@codemirror/search': 6.7.2
       '@codemirror/state': 6.7.0
       '@codemirror/view': 6.43.6
 
   '@replit/codemirror-vim-core@0.1.0': {}
 
-  '@replit/codemirror-vim@6.4.0(@codemirror/commands@6.10.4)(@codemirror/language@6.12.4)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)':
+  '@replit/codemirror-vim@6.4.0(@codemirror/commands@6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623))(@codemirror/language@6.12.4)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)':
     dependencies:
-      '@codemirror/commands': 6.10.4
+      '@codemirror/commands': 6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623)
       '@codemirror/language': 6.12.4
       '@codemirror/search': 6.7.2
       '@codemirror/state': 6.7.0
@@ -10213,10 +10214,10 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  codemirror-lang-latex@0.6.1(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4)(@codemirror/language@6.12.4)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)(@lezer/common@1.5.2)(@lezer/generator@1.8.0)(@lezer/highlight@1.2.3)(@lezer/lr@1.4.10):
+  codemirror-lang-latex@0.6.1(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623))(@codemirror/language@6.12.4)(@codemirror/lint@6.9.7)(@codemirror/search@6.7.2)(@codemirror/state@6.7.0)(@codemirror/view@6.43.6)(@lezer/common@1.5.2)(@lezer/generator@1.8.0)(@lezer/highlight@1.2.3)(@lezer/lr@1.4.10):
     dependencies:
       '@codemirror/autocomplete': 6.20.3
-      '@codemirror/commands': 6.10.4
+      '@codemirror/commands': 6.10.4(patch_hash=ddf2ee5eeb2ad32d4ebcde04954acdf2da2ec1af91661f53d38a740c9c8ac623)
       '@codemirror/language': 6.12.4
       '@codemirror/lint': 6.9.7
       '@codemirror/search': 6.7.2

@@ -1,4 +1,5 @@
 export * from "./types";
+export { dialectAllows } from "./applies";
 export { bodyUses, escapeBodyText, parseBody, serializeBody } from "./body";
 export { parseCodeMirrorTemplate } from "./codemirror-template";
 export { type LanguageName, languageNames, parseSnippetFile, readLanguageNames, serializeSnippetFile } from "./file";

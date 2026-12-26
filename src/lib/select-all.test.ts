@@ -126,6 +126,22 @@ describe("Select All outside the editors", () => {
 
   const selectedText = () => document.getSelection()?.toString() ?? "";
 
+  it("hands Select All to an owner that was last clicked, but not over a text field", async () => {
+    mount(`<div id="canvas"><span id="shape">Shape</span></div><input id="field" value="label" />`);
+    const selectShapes = vi.fn();
+    const release = ownSelectAll(element("#canvas"), selectShapes);
+
+    pointAt(element("#shape"));
+    await nextTask();
+    expect(nativeSelectAll(document.body).defaultPrevented).toBe(true);
+    expect(selectShapes).toHaveBeenCalledTimes(1);
+
+    element("#field").focus();
+    nativeSelectAll(element("#field"));
+    expect(selectShapes).toHaveBeenCalledTimes(1);
+    release();
+  });
+
   it("keeps the native behaviour in a focused text field", () => {
     mount(`<div data-select-all-scope class="select-text"><p>Log line</p><input id="field" value="query" /></div>`);
     const field = element("#field");

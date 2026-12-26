@@ -74,9 +74,21 @@ function keyLetters(s: string): string {
   return foldLatinDiacritics(s.normalize("NFKC").toLowerCase()).replace(/[^a-z0-9]/g, "");
 }
 
+function corporateName(author: string): string | null {
+  if (!author.startsWith("{")) return null;
+  let depth = 0;
+  for (let at = 0; at < author.length; at++) {
+    if (author[at] === "{") depth++;
+    else if (author[at] === "}" && --depth === 0) return at === author.length - 1 ? author.slice(1, at) : null;
+  }
+  return null;
+}
+
 function firstAuthorFamily(author: string): string {
   const first = author.split(/(?<!\s)\s+and\s+/i)[0]?.trim() ?? "";
   if (!first) return "";
+  const corporate = corporateName(first);
+  if (corporate !== null) return corporate.trim().split(/\s+/)[0] ?? "";
   if (first.includes(",")) return first.split(",")[0].trim();
   const parts = first.split(/\s+/);
   return parts.at(-1) ?? "";

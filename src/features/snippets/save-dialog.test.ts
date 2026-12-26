@@ -30,8 +30,8 @@ describe("save selection as snippet", () => {
   it("opens once the editor's snippet code has loaded when it was not loaded yet", async () => {
     editor("Let $x$ be.", 5, 6);
     expect(openSaveSnippet()).toBe(true);
-    await vi.waitFor(() => expect(useSaveSnippetDialog.getState().selection).toEqual({ text: "x", language: "latex", place: "math" }));
     await loadSnippetRuntime();
+    await vi.waitFor(() => expect(useSaveSnippetDialog.getState().selection).toEqual({ text: "x", language: "latex", place: "math" }));
   });
 
   it("needs an editor with text selected", () => {

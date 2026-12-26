@@ -522,6 +522,7 @@
     "trigger": "Viittaa projektista",
     "filterPlaceholder": "Avain, tekijä tai otsikko…",
     "filterLabel": "Suodata projektin viittauksia",
+    "listLabel": "Projektin viittaukset",
     "partialCatalog": "Osittainen luettelo. Virheelliset tai lukukelvottomat lähdeluettelotiedostot voivat puuttua.",
     "updatingList": "Päivitetään projektin viittauksia…",
     "unavailable": "Viittausanalyysi ei ole käytettävissä.",

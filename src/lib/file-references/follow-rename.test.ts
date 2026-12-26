@@ -15,8 +15,11 @@ const mocks = vi.hoisted(() => ({
   getEditorView: vi.fn<() => unknown>(() => null),
   getEditorDocumentPath: vi.fn<() => string | null>(() => null),
   logError: vi.fn(),
+  announceGitChange: vi.fn(),
   listeners: [] as Array<(event: EntryRenamedEvent) => void>,
 }));
+
+vi.mock("@/lib/source-control-events", () => ({ announceGitChange: mocks.announceGitChange }));
 
 const filesState = {
   projectId: "p1" as string | null,
@@ -168,6 +171,7 @@ describe("answerReferenceUpdate", () => {
       crlf: true,
     });
     expect(mocks.updateFile).toHaveBeenCalledWith("main.tex", "\\includegraphics{figs/b}\nText\n");
+    expect(mocks.announceGitChange).toHaveBeenCalled();
     expect(useFileReferencesStore.getState().queue).toEqual([]);
     expect(useSettingsStore.getState().fileMoveReferences).toBe("ask");
   });

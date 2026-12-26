@@ -190,3 +190,18 @@ error: unknown variable: foo
 1 │   漢字 #foo and more
   │         ^^^
 
+=== multiline_message
+error: panicked with: reading is not a number with one decimal place, (
+  site: "Ridge Lane",
+  date: "15 April",
+  reading: "7,4",
+  funnel: "Clear",
+)
+   ┌─ main.typ:48:4
+   │
+48 │     panic("reading is not a number with one decimal place", v)
+   │     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  while calling `map` at main.typ:95:14
+    visits.map(checked)
+

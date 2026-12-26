@@ -240,6 +240,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Il file è cambiato mentre lo modificavi. Ricaricalo per vedere le nuove regole oppure salva per sostituirle con le tue.",
         "description": "Il file si trova in ~/.oleafly/approvals.toml e vale per ogni progetto su questo dispositivo. Le regole deny bloccano uno strumento in ogni modalità di approvazione. Le regole allow hanno effetto solo nella modalità Personalizzata.",
         "discard": "Scarta le modifiche",
         "emptyFile": "Per ora il file è vuoto.",
@@ -1209,6 +1210,10 @@
         "label": "Revisione del PDF",
         "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Puoi anche accettare o ripristinare ogni modifica fatta dall'assistente."
       },
+      "bookSpreads": {
+        "label": "Doppie pagine da libro nella vista a due pagine",
+        "description": "Mostra la pagina 1 da sola a destra, poi le pagine 2 e 3, 4 e 5, come in un libro stampato. Disattivala per affiancare le pagine 1 e 2."
+      },
       "sync": {
         "title": "PDF nella cartella del progetto",
         "byDefault": {
@@ -1861,7 +1866,9 @@
       "detail": "Un TeX Live compatto che non richiede permessi di amministratore. Il download di base è di circa 250 MB. I modelli delle riviste possono aggiungere pacchetti in seguito, fino a circa 1 GB in totale. Installarlo in anticipo rende disponibile il LaTeX di sistema quando lo scegli esplicitamente.",
       "download": "Scarica TinyTeX (~250 MB)",
       "resume": "Riprendi il download ({{size}} MB completati)",
-      "update": "Aggiorna"
+      "update": "Aggiorna",
+      "removeTitle": "Rimuovi TinyTeX",
+      "removeDescription": "Vuoi rimuovere il TinyTeX scaricato da Oleafly e tutti i pacchetti aggiunti? Puoi scaricarlo di nuovo in seguito."
     },
     "typst": {
       "detail": "Incluso in Oleafly, quindi non c'è nulla da configurare. Serve una connessione di rete solo la prima volta che un documento importa un pacchetto @preview.",
@@ -2999,7 +3006,8 @@
         "wordPartLeft": "Vai alla parte precedente della parola",
         "wordPartRight": "Vai alla parte successiva della parola",
         "toggleWordWrap": "Attiva o disattiva l'a capo automatico",
-        "saveFile": "Salva il file"
+        "saveFile": "Salva il file",
+        "closeTab": "Chiudi la scheda"
       },
       "managed": "Gestita dall'editor"
     },
@@ -3016,7 +3024,6 @@
     },
     "intro": "Personalizza le scorciatoie dell'applicazione e consulta le combinazioni di tasti native dell'editor.",
     "reserved": {
-      "closeWindow": "Chiudi la finestra",
       "copy": "Copia",
       "cut": "Taglia",
       "hide": "Nascondi l'app",

@@ -1,4 +1,5 @@
-import { sharesDocuments, type SnippetRecord } from "@oleafly/snippets";
+import type { SnippetRecord } from "@oleafly/snippets";
+import { sharesDocuments } from "@oleafly/snippets/keys";
 import { builtInLabel } from "@/components/settings/shortcuts/key-labels";
 import { actionWithKeys, bindingOf, changeableOwner } from "@/features/actions/key-bindings";
 import { BUILT_IN_KEYS, type BuiltInKeyId, type BuiltInKeyLanguage } from "@/lib/built-in-keys";

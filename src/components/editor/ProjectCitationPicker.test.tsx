@@ -121,6 +121,26 @@ beforeEach(() => {
 });
 
 describe("ProjectCitationPicker", () => {
+  it("Return cites the first result without a click, and the arrows choose another", () => {
+    const LAMPORT = { ...KNUTH, id: "refs.bib#lamport", key: "lamport1994", label: "lamport1994" };
+    mocks.current.mockReturnValue(snapshotWith(KNUTH.key, LAMPORT.key));
+    mocks.completions.mockReturnValue([KNUTH, LAMPORT]);
+    render(<ProjectCitationPicker variant="menu" />);
+    const field = screen.getByLabelText(citations.filterLabel);
+    fireEvent.change(field, { target: { value: "knuth" } });
+
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(mocks.insertCitationKey).toHaveBeenLastCalledWith("knuth1984");
+
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(mocks.insertCitationKey).toHaveBeenLastCalledWith("lamport1994");
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(mocks.insertCitationKey).toHaveBeenLastCalledWith("knuth1984");
+    expect(mocks.insertCitationKey).toHaveBeenCalledTimes(3);
+  });
+
   it("inserts a key that a newer snapshot still has", () => {
     const row = renderPicker();
     mocks.current.mockReturnValue(snapshotWith("other", KNUTH.key));

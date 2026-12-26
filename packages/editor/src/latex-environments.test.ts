@@ -219,7 +219,7 @@ describe("closeEnvironmentOnEnter", () => {
   it("seeds a labelled item for description lists", () => {
     expect(pressEnter("\\begin{description}|")).toEqual({
       handled: true,
-      text: "\\begin{description}\n  \\item[|] \n\\end{description}",
+      text: "\\begin{description}\n  \\item[|]\n\\end{description}",
     });
   });
 

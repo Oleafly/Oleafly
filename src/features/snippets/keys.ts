@@ -1,4 +1,6 @@
-import { type SnippetLanguage, type SnippetLibrary, type SnippetRecord, snippetForKeys, snippetsByKeys } from "@oleafly/snippets";
+import type { SnippetLanguage, SnippetLibrary, SnippetRecord } from "@oleafly/snippets";
+// This file loads at every start. The rest of the package loads with its first use.
+import { snippetForKeys, snippetsByKeys } from "@oleafly/snippets/keys";
 import { getEditorView } from "@/components/editor/cm/controller";
 import { getWysiwygEditor, isWysiwygActive } from "@/components/editor/wysiwyg/controller";
 import { bindingOf } from "@/features/actions/key-bindings";

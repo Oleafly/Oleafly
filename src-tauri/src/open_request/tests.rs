@@ -1126,11 +1126,11 @@ fn a_remembered_main_leaves_the_card_named_after_the_folder_it_is_in() {
     .unwrap();
 
     let info = listed(&reply.project_id);
-    assert_eq!(info.name, "final");
+    assert_eq!(info.name, "Final");
     assert_eq!(info.main_doc, "main.tex");
     assert_eq!(
         crate::project::read_meta(&reply.project_id).unwrap().name,
-        "final"
+        "Final"
     );
 }
 
@@ -1159,7 +1159,7 @@ fn choosing_a_main_by_hand_leaves_the_card_named_after_the_folder() {
     .unwrap();
 
     let info = listed(&reply.project_id);
-    assert_eq!(info.name, "papers-final");
+    assert_eq!(info.name, "Papers final");
     assert_eq!(info.main_doc, "alpha/report.tex");
     assert!(!moved.join("project.json").exists());
 }

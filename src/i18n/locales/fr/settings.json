@@ -240,6 +240,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Le fichier a changé pendant que vous le modifiiez. Rechargez-le pour voir les nouvelles règles, ou enregistrez pour les remplacer par les vôtres.",
         "description": "Le fichier se trouve dans ~/.oleafly/approvals.toml et s'applique à tous les projets de cet appareil. Les règles deny bloquent un outil dans tous les modes d'autorisation. Les règles allow ne prennent effet qu'en mode Personnalisé.",
         "discard": "Abandonner les modifications",
         "emptyFile": "Le fichier est encore vide.",
@@ -1209,6 +1210,10 @@
         "label": "Relecture du PDF",
         "description": "Annotez le PDF compilé : sélectionnez du texte ou tracez un cadre autour d'une équation ou d'une figure, puis écrivez un commentaire. Envoyez vos annotations à l'assistant avec les lignes de la source qu'elles désignent. Les annotations restent sur cet ordinateur. Vous pouvez aussi accepter ou rejeter chaque modification de l'assistant."
       },
+      "bookSpreads": {
+        "label": "Doubles pages de livre dans la vue deux pages",
+        "description": "Affiche la page 1 seule à droite, puis les pages 2 et 3, 4 et 5, comme dans un livre imprimé. Désactivez l'option pour associer les pages 1 et 2."
+      },
       "sync": {
         "title": "PDF dans le dossier du projet",
         "byDefault": {
@@ -1861,7 +1866,9 @@
       "detail": "Un TeX Live compact qui ne demande aucun droit d'administrateur. Le téléchargement de base pèse environ 250 Mo. Les modèles de revues peuvent ajouter des paquets plus tard, jusqu'à 1 Go environ au total. L'installer à l'avance rend le LaTeX du système disponible quand vous le choisissez explicitement.",
       "download": "Télécharger TinyTeX (~250 Mo)",
       "resume": "Reprendre le téléchargement ({{size}} Mo effectués)",
-      "update": "Mettre à jour"
+      "update": "Mettre à jour",
+      "removeTitle": "Retirer TinyTeX",
+      "removeDescription": "Retirer le TinyTeX téléchargé par Oleafly ainsi que tous les paquets qui y ont été ajoutés ? Vous pourrez le télécharger de nouveau plus tard."
     },
     "typst": {
       "detail": "Fourni avec Oleafly, il n'y a donc rien à installer. Une connexion réseau n'est nécessaire que la première fois qu'un document importe un paquet @preview.",
@@ -2999,7 +3006,8 @@
         "wordPartLeft": "Aller à la partie précédente du mot",
         "wordPartRight": "Aller à la partie suivante du mot",
         "toggleWordWrap": "Activer ou désactiver le renvoi à la ligne",
-        "saveFile": "Enregistrer le fichier"
+        "saveFile": "Enregistrer le fichier",
+        "closeTab": "Fermer l'onglet"
       },
       "managed": "Géré par l'éditeur"
     },
@@ -3016,7 +3024,6 @@
     },
     "intro": "Personnalisez les raccourcis de l'application et consultez les combinaisons de touches propres à l'éditeur.",
     "reserved": {
-      "closeWindow": "Fermer la fenêtre",
       "copy": "Copier",
       "cut": "Couper",
       "hide": "Masquer l'app",

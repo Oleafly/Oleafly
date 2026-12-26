@@ -108,6 +108,9 @@ describe("Figure", () => {
     const { editor, element } = mount(createFigure({ path: "x.png" }));
     const label = element.querySelector<HTMLInputElement>("input.figure-label");
     if (!label) throw new Error("label missing");
+    expect(label).toHaveAttribute("autocapitalize", "off");
+    expect(label).toHaveAttribute("autocorrect", "off");
+    expect(label.spellcheck).toBe(false);
     label.value = " fig:new ";
     label.dispatchEvent(new Event("change"));
     expect((editor.getJSON() as JSONContent).content?.[0].attrs?.label).toBe("fig:new");

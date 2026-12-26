@@ -243,10 +243,11 @@ const limits = {
   // action editor with its text view, the starter packs and the command
   // palette's lists. All of it loads with its first use, and the entry stays
   // under its own limit. A Windows build measures 29,180,082 bytes.
-  // +10 KB, on top of 29,200,000, for snippets with their own shortcuts and
-  // the menu that wraps selected text. Together they add 24,692 bytes, and a
-  // Windows build measures 29,205,707.
-  totalJavaScript: 29_210_000,
+  // +25 KB, on top of 29,240,000, for snippets with their own shortcuts and the
+  // menu that wraps selected text. The listener for their keys is in the entry,
+  // which grows 5,699 bytes to 5,134,025. The snippet engine still loads with
+  // its first use. A Windows build measures 29,257,616 bytes.
+  totalJavaScript: 29_265_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -257,8 +258,8 @@ const limits = {
   // measures 1,128,411. The keyboard profiles come on top. Actions add the names
   // of their menu, shortcuts and errors, for 1,137,632. The rest of their text is
   // a lazy chunk of its own. The names of the Wrap text snippets and what a
-  // snippet's shortcut can say take it to 1,139,180.
-  largestLocaleChunk: 1_141_000,
+  // snippet's shortcut can say take it from 1,144,365 to 1,145,913.
+  largestLocaleChunk: 1_148_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
   // 399,167 bytes, and 400,861 with them. Actions take it to 402,907.

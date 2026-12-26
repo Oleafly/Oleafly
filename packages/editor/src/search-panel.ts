@@ -100,6 +100,17 @@ const REPLACE_ESCAPES: Readonly<Record<string, string>> = {
   "\\": "\\",
 };
 
+function keepDoubleSpace(input: HTMLInputElement, event: InputEvent): void {
+  if (event.inputType !== "insertText" || event.data !== ". ") return;
+  const start = input.selectionStart ?? 0;
+  const end = input.selectionEnd ?? start;
+  const space = start === end ? start - 1 : start;
+  if (end - space !== 1 || input.value[space] !== " ") return;
+  event.preventDefault();
+  input.setRangeText(" ", end, end, "end");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 function literalField(input: HTMLInputElement): HTMLInputElement {
   input.className = "cm-vs-input";
   input.dir = "auto";
@@ -107,6 +118,7 @@ function literalField(input: HTMLInputElement): HTMLInputElement {
   input.autocomplete = "off";
   input.setAttribute("autocorrect", "off");
   input.setAttribute("autocapitalize", "off");
+  input.addEventListener("beforeinput", (event) => keepDoubleSpace(input, event));
   return input;
 }
 
@@ -182,6 +194,7 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
   const findInput = literalField(document.createElement("input"));
   findInput.placeholder = t("search.find");
   findInput.setAttribute("aria-label", t("search.find"));
+  findInput.setAttribute("main-field", "true");
   findInput.value = q0.search;
 
   const caseBtn = btn("Aa", t("search.matchCase"), () => {
@@ -394,9 +407,12 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
       refresh();
     },
     update(u) {
-      if (u.docChanged || u.selectionSet || u.transactions.some((t) => t.effects.some((e) => e.is(setSearchQuery)))) {
-        refresh();
+      const queried = u.transactions.some((t) => t.effects.some((e) => e.is(setSearchQuery)));
+      if (queried) {
+        const search = getSearchQuery(u.state).search;
+        if (search !== findInput.value) findInput.value = search;
       }
+      if (u.docChanged || u.selectionSet || queried) refresh();
     },
   };
 }

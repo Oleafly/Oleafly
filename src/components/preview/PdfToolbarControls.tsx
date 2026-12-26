@@ -76,6 +76,7 @@ export interface PdfToolbarControlsProps {
   jumpToPage: () => void;
   pdfRef: RefObject<PdfViewerHandle | null>;
   layout: PdfLayout;
+  shownPages: readonly number[];
   setLayout: (layout: PdfLayout) => void;
   outlineOpen: boolean;
   setOutlineOpen: Setter<boolean>;
@@ -202,7 +203,7 @@ const SEGMENT_ICON = 26;
 const SEGMENTS_FRAME = 8;
 
 export function PdfToolbarControls({
-  reviewView = null, isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput,  exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, pageHidden = false, keepAbove = null
+  reviewView = null, isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, shownPages, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput,  exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, pageHidden = false, keepAbove = null
 }: Readonly<PdfToolbarControlsProps>) {
   const pdfShown = hasDocument && !webPage;
   const { t } = useTranslation(["preview", "ai", "annotations"]);
@@ -416,14 +417,15 @@ export function PdfToolbarControls({
   const pageTools = (): ToolbarControl[] => {
     const tools: ToolbarControl[] = [];
     if (numPages > 0 && !isImage && !webPage && !pageHidden) {
-      const step = layout === "double" ? 2 : 1;
+      const first = shownPages[0] ?? page;
+      const last = shownPages.at(-1) ?? page;
       const ofTotal = t(($) => $.preview.pages.ofTotal, { total: numPages });
       const pages = (compact: boolean) => (
         <PageStepper
           className="mx-1.5"
           page={page}
           pages={numPages}
-          step={step}
+          shown={shownPages}
           value={pageInput}
           onValueChange={setPageInput}
           onCommit={jumpToPage}
@@ -449,14 +451,14 @@ export function PdfToolbarControls({
             <ToolbarMenuItem
               icon={ChevronUp}
               label={t(($) => $.preview.pages.previous)}
-              disabled={page <= 1}
-              onSelect={() => pdfRef.current?.gotoPage(page - step)}
+              disabled={first <= 1}
+              onSelect={() => pdfRef.current?.gotoPage(first - 1)}
             />
             <ToolbarMenuItem
               icon={ChevronDown}
               label={t(($) => $.preview.pages.next)}
-              disabled={page >= numPages}
-              onSelect={() => pdfRef.current?.gotoPage(page + step)}
+              disabled={last >= numPages}
+              onSelect={() => pdfRef.current?.gotoPage(last + 1)}
             />
           </ToolbarSubMenu>
         ),
