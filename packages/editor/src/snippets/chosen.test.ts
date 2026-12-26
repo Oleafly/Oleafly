@@ -66,9 +66,7 @@ describe("a snippet chosen for the selected text", () => {
     ["\\textcolor{red}{${1:text}}", "a «word» b", "a \\textcolor{red}{«word»} b"],
     ["\\begin{${1:center}}\n\t$0\n\\end{$1}", "«word»", "\\begin{«center»}\n  word\n\\end{center}"],
   ])("never drops it, also without a place for it in %s", (body, before, after) => {
-    const view = editor(before);
-    insertSnippet(view, snippetRecord("x", body), view.state.selection.main.from, view.state.selection.main.to, "key");
-    expect(withCursor(view).replace("[", "«").replace("]", "»")).toBe(after);
+    expect(use(editor(before), body)).toBe(after);
   });
 
   it("puts the cursor inside when nothing is selected, and Tab leaves", () => {
