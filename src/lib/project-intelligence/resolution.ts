@@ -1,3 +1,4 @@
+import { isQuartoSourcePath } from "@/lib/notebook-engines";
 import type { LatexUnitScope } from "./latex-units";
 import { engineForPath } from "./source";
 import type {
@@ -65,6 +66,7 @@ function definitionKey(
 }
 
 const MARKDOWN_LABEL_PREFIX = "markdown-label:";
+const CROSS_REFERENCE_ID = /^\p{L}[\p{L}\p{N}]*-./u;
 
 export function isProjectWideKey(key: string): boolean {
   return key.startsWith(MARKDOWN_LABEL_PREFIX);
@@ -109,15 +111,26 @@ function visibleFrom(
   return scope.select(use.location.file, pool, definitionFile, citation).items;
 }
 
+function markdownAnchorCandidates(use: ProjectUse, byKey: DefinitionLookup): readonly ProjectDefinition[] {
+  const local = byKey.get(referenceKey(labelScope("markdown", use.location.file), use.name)) ?? [];
+  return local.length > 0 ? local : (byKey.get(`${MARKDOWN_LABEL_PREFIX}${use.name}`) ?? []);
+}
+
+function quartoCrossReference(use: ProjectUse): boolean {
+  return (
+    use.kind === "citation" &&
+    use.engine === "markdown" &&
+    isQuartoSourcePath(use.location.file) &&
+    CROSS_REFERENCE_ID.test(use.name)
+  );
+}
+
 function referenceCandidates(
   use: ProjectUse,
   byKey: DefinitionLookup,
   scope: LatexUnitScope | undefined,
 ): readonly ProjectDefinition[] {
-  if (use.syntax === "latex-ref") {
-    const local = byKey.get(referenceKey(labelScope(use.engine, use.location.file), use.name)) ?? [];
-    return local.length > 0 ? local : (byKey.get(`${MARKDOWN_LABEL_PREFIX}${use.name}`) ?? []);
-  }
+  if (use.syntax === "latex-ref") return markdownAnchorCandidates(use, byKey);
   const file = referenceTargetFile(use.target);
   let candidates: readonly ProjectDefinition[];
   if (file !== null) {
@@ -197,12 +210,13 @@ export function definitionCandidatesForUse(
   if (use.kind === "macro") return macroCandidates(use, byKey, scope);
   if (use.kind === "environment") return environmentCandidates(use, byKey, scope);
   if (use.kind === "citation" || use.kind === "glossary") {
-    return visibleFrom(
+    const entries = visibleFrom(
       use,
       byKey.get(`${use.kind}:${use.name}`) ?? [],
       scope,
       use.kind === "citation",
     );
+    return entries.length === 0 && quartoCrossReference(use) ? markdownAnchorCandidates(use, byKey) : entries;
   }
   return [];
 }
@@ -219,7 +233,10 @@ export function resolutionForUse(
 ): ResolutionStatus {
   if (candidates.length === 0) return "unresolved";
   if (candidates.length === 1) return "resolved";
-  if (use.syntax === "latex-ref" && candidates.every((candidate) => candidate.location.file !== use.location.file)) {
+  if (
+    (use.syntax === "latex-ref" || quartoCrossReference(use)) &&
+    candidates.every((candidate) => candidate.location.file !== use.location.file)
+  ) {
     return "resolved";
   }
   if (!scope) return "duplicate";
