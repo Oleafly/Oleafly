@@ -100,6 +100,17 @@ const REPLACE_ESCAPES: Readonly<Record<string, string>> = {
   "\\": "\\",
 };
 
+function keepDoubleSpace(input: HTMLInputElement, event: InputEvent): void {
+  if (event.inputType !== "insertText" || event.data !== ". ") return;
+  const start = input.selectionStart ?? 0;
+  const end = input.selectionEnd ?? start;
+  const space = start === end ? start - 1 : start;
+  if (end - space !== 1 || input.value[space] !== " ") return;
+  event.preventDefault();
+  input.setRangeText(" ", end, end, "end");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 function literalField(input: HTMLInputElement): HTMLInputElement {
   input.className = "cm-vs-input";
   input.dir = "auto";
@@ -107,6 +118,7 @@ function literalField(input: HTMLInputElement): HTMLInputElement {
   input.autocomplete = "off";
   input.setAttribute("autocorrect", "off");
   input.setAttribute("autocapitalize", "off");
+  input.addEventListener("beforeinput", (event) => keepDoubleSpace(input, event));
   return input;
 }
 
