@@ -1309,6 +1309,14 @@ pub async fn refresh_catalog(templates_root: &Path, force: bool) -> Result<bool,
     result.map(|()| true)
 }
 
+fn forget_unreadable_manifests(folders: &[PathBuf]) {
+    for folder in folders {
+        if load_template(folder).is_err() {
+            let _ = std::fs::remove_file(folder.join(MANIFEST));
+        }
+    }
+}
+
 pub async fn install_templates_in<F: Fn(DownloadProgress) + Sync>(
     templates_root: &Path,
     pack: &CatalogPack,
@@ -1323,9 +1331,7 @@ pub async fn install_templates_in<F: Fn(DownloadProgress) + Sync>(
         .collect();
     let (plan_dir, stale) = (dir.clone(), folders.clone());
     let plan = blocking(move || {
-        for folder in stale.iter().filter(|folder| load_template(folder).is_err()) {
-            let _ = std::fs::remove_file(folder.join(MANIFEST));
-        }
+        forget_unreadable_manifests(&stale);
         Ok(plan_downloads(&plan_dir, templates, with_previews))
     })
     .await?;

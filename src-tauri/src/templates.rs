@@ -1,6 +1,6 @@
 use serde::Serialize;
 use std::path::{Path, PathBuf};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 
 pub(crate) use oleafly_core::templates::{
     instantiate_from, is_valid_id, read_manifest, validate_manifest_files, CUSTOM_CATEGORY,
@@ -30,7 +30,7 @@ pub struct TemplateInfo {
     pub tex_flavor: Option<String>,
 }
 
-pub fn templates_root(app: &AppHandle) -> Result<PathBuf, String> {
+pub fn templates_root<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
     if let Ok(p) = app
         .path()
         .resolve("resources/templates", tauri::path::BaseDirectory::Resource)
@@ -52,7 +52,7 @@ fn repo_templates_dir() -> PathBuf {
         .join("templates")
 }
 
-pub fn template_roots(app: &AppHandle) -> Vec<(PathBuf, &'static str)> {
+pub fn template_roots<R: Runtime>(app: &AppHandle<R>) -> Vec<(PathBuf, &'static str)> {
     let mut roots: Vec<(PathBuf, &'static str)> = Vec::new();
     if let Ok(bundled) = templates_root(app) {
         roots.push((bundled, "bundled"));
@@ -75,7 +75,7 @@ pub fn template_roots(app: &AppHandle) -> Vec<(PathBuf, &'static str)> {
     roots
 }
 
-pub fn template_dir(app: &AppHandle, id: &str) -> Result<PathBuf, String> {
+pub fn template_dir<R: Runtime>(app: &AppHandle<R>, id: &str) -> Result<PathBuf, String> {
     if !is_valid_id(id) {
         return Err(format!("illegal template id: {id}"));
     }
@@ -128,7 +128,7 @@ pub async fn list_templates(app: AppHandle) -> Result<Vec<TemplateInfo>, String>
         .map_err(|error| format!("failed to list templates: {error}"))
 }
 
-fn list_templates_blocking(app: &AppHandle) -> Vec<TemplateInfo> {
+fn list_templates_blocking<R: Runtime>(app: &AppHandle<R>) -> Vec<TemplateInfo> {
     let roots = template_roots(app);
     let mut items = list_templates_in_roots(&roots);
     sort_templates(&mut items);
@@ -331,6 +331,34 @@ mod tests {
                 path.display()
             );
         }
+    }
+
+    #[test]
+    fn a_downloaded_template_with_the_published_manifest_shape_is_listed() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let dir = data.path().join("templates/packs/university-pl/wut-thesis");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("template.json"),
+            r#"{"id":"wut-thesis","name":"Thesis","kind":"thesis","engine":"pdflatex","main_doc":"thesis.tex","license":{"spdx":null}}"#,
+        )
+        .unwrap();
+        std::fs::write(dir.join("thesis.tex"), "\\documentclass{report}").unwrap();
+        let app = tauri::test::mock_app();
+
+        let listed = list_templates_blocking(app.handle());
+        let thesis = listed
+            .iter()
+            .find(|template| template.id == "wut-thesis")
+            .expect("the downloaded template is listed");
+        assert_eq!(
+            (thesis.source.as_str(), thesis.document_engine.as_str()),
+            ("pack", "latex")
+        );
+        assert_eq!(template_dir(app.handle(), "wut-thesis").unwrap(), dir);
+        std::env::remove_var("OLEAFLY_DATA_DIR");
     }
 
     #[test]

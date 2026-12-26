@@ -5,7 +5,7 @@ use oleafly_downloads::font_packs::{
 use oleafly_downloads::template_packs::DownloadProgress;
 use serde::Serialize;
 use std::path::Path;
-use tauri::AppHandle;
+use tauri::{AppHandle, Runtime};
 
 use crate::app_error::AppError;
 use crate::paths;
@@ -81,7 +81,7 @@ pub fn fonts_ready(font_ids: &[String]) -> bool {
             .is_ok_and(|assets| packs.iter().all(|pack| pack_installed(&assets, pack)))
 }
 
-async fn download_pack(app: &AppHandle, pack: &FontPack) -> Result<(), String> {
+async fn download_pack<R: Runtime>(app: &AppHandle<R>, pack: &FontPack) -> Result<(), String> {
     use tauri::Emitter;
     install_font_pack(&paths::assets_root()?, pack, |progress| {
         let _ = app.emit(
@@ -123,7 +123,10 @@ pub fn list_font_components() -> Result<Vec<ComponentInfo>, String> {
 }
 
 #[tauri::command]
-pub async fn install_font_component(app: AppHandle, id: String) -> Result<(), String> {
+pub async fn install_font_component<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+) -> Result<(), String> {
     download_pack(&app, find_pack(&id)?).await
 }
 
@@ -136,8 +139,8 @@ pub fn remove_font_component(id: String) -> Result<(), String> {
     Ok(())
 }
 
-async fn download_missing_packs(
-    app: &AppHandle,
+async fn download_missing_packs<R: Runtime>(
+    app: &AppHandle<R>,
     packs: Vec<&'static FontPack>,
 ) -> Result<(), String> {
     let assets = paths::assets_root()?;
@@ -150,12 +153,12 @@ async fn download_missing_packs(
 }
 
 #[tauri::command]
-pub async fn download_all_fonts(app: AppHandle) -> Result<(), String> {
+pub async fn download_all_fonts<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     download_missing_packs(&app, catalog().iter().filter(|pack| !pack.typst).collect()).await
 }
 
-fn template_font_packs(
-    app: &AppHandle,
+fn template_font_packs<R: Runtime>(
+    app: &AppHandle<R>,
     template_id: &str,
 ) -> Result<Vec<&'static FontPack>, String> {
     let dir = crate::templates::template_dir(app, template_id)?;
@@ -164,8 +167,8 @@ fn template_font_packs(
 }
 
 #[tauri::command]
-pub fn template_prerequisites(
-    app: AppHandle,
+pub fn template_prerequisites<R: Runtime>(
+    app: AppHandle<R>,
     template_id: String,
 ) -> Result<Vec<Prerequisite>, String> {
     let assets = paths::assets_root()?;
@@ -181,7 +184,10 @@ pub fn template_prerequisites(
 }
 
 #[tauri::command]
-pub async fn ensure_template_assets(app: AppHandle, template_id: String) -> Result<(), String> {
+pub async fn ensure_template_assets<R: Runtime>(
+    app: AppHandle<R>,
+    template_id: String,
+) -> Result<(), String> {
     download_missing_packs(&app, template_font_packs(&app, &template_id)?).await
 }
 
@@ -525,6 +531,137 @@ mod tests {
         assert_eq!(
             fonts_folder_case_variant(other.path()).as_deref(),
             Some("Fonts")
+        );
+    }
+
+    fn put_in_cache(assets: &Path, pack: &FontPack) {
+        let dir = pack_dir(assets, pack);
+        std::fs::create_dir_all(&dir).unwrap();
+        for file in &pack.files {
+            std::fs::write(dir.join(&file.name), "font").unwrap();
+        }
+    }
+
+    #[test]
+    fn font_components_follow_what_is_in_the_data_folder() {
+        let _env_guard = paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let lato = find_pack("lato").unwrap();
+        let wanted = [String::from("lato")];
+        let installed = || -> Vec<String> {
+            list_font_components()
+                .unwrap()
+                .into_iter()
+                .filter(|component| component.installed)
+                .map(|component| format!("{} {}", component.kind, component.id))
+                .collect()
+        };
+
+        assert_eq!(list_font_components().unwrap().len(), catalog().len());
+        assert!(installed().is_empty());
+        assert!(!fonts_ready(&wanted));
+
+        put_in_cache(&paths::assets_root().unwrap(), lato);
+        assert_eq!(installed(), ["font lato"]);
+        assert!(fonts_ready(&wanted));
+        assert!(fonts_ready(&[]));
+
+        remove_font_component("lato".into()).unwrap();
+        assert!(installed().is_empty());
+        assert!(remove_font_component("no-such-pack".into()).is_err());
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn a_template_gets_its_font_packs_from_the_data_folder() {
+        let _env_guard = paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        let project = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let template = data.path().join("templates/custom/cv");
+        std::fs::create_dir_all(&template).unwrap();
+        std::fs::write(
+            template.join("template.json"),
+            r#"{"id":"cv","name":"CV","requires":{"fonts":["Fandol","lato"]}}"#,
+        )
+        .unwrap();
+        std::fs::write(template.join("main.tex"), "\\documentclass{article}").unwrap();
+        let app = tauri::test::mock_app();
+        let handle = app.handle();
+        let needed = || -> Vec<(String, bool)> {
+            template_prerequisites(handle.clone(), "cv".into())
+                .unwrap()
+                .into_iter()
+                .map(|pack| (pack.id, pack.installed))
+                .collect()
+        };
+        let manifest = crate::templates::read_manifest(&template).unwrap();
+
+        assert_eq!(needed(), [("lato".to_owned(), false)]);
+        let missing = stage_template_fonts(&manifest, project.path()).unwrap_err();
+        assert!(missing.contains("'lato' is not installed"), "{missing}");
+
+        let assets = paths::assets_root().unwrap();
+        for pack in catalog() {
+            put_in_cache(&assets, pack);
+        }
+        assert_eq!(needed(), [("lato".to_owned(), true)]);
+        tauri::async_runtime::block_on(async {
+            ensure_template_assets(handle.clone(), "cv".into())
+                .await
+                .unwrap();
+            download_all_fonts(handle.clone()).await.unwrap();
+            assert!(
+                install_font_component(handle.clone(), "no-such-pack".into())
+                    .await
+                    .is_err()
+            );
+        });
+        stage_template_fonts(&manifest, project.path()).unwrap();
+        for file in &find_pack("lato").unwrap().files {
+            assert!(project.path().join("fonts").join(&file.name).is_file());
+        }
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn a_font_failure_reaches_the_app_with_its_code_file_and_reason() {
+        let (file, detail) = (String::from("Lato.ttf"), String::from("no route"));
+        let download = font_error(FontPackError::Download {
+            file: file.clone(),
+            detail: detail.clone(),
+        });
+        let save = font_error(FontPackError::Save { file, detail });
+        assert!(download.contains("font_pack.download_failed"), "{download}");
+        assert!(save.contains("font_pack.save_failed"), "{save}");
+        for text in [download, save] {
+            assert!(
+                text.contains("Lato.ttf") && text.contains("no route"),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn progress_names_the_pack_and_the_file_being_fetched() {
+        let progress = AssetProgress::of(
+            "lato",
+            "Lato",
+            DownloadProgress {
+                file: "Lato-Bold.ttf".into(),
+                done: 2,
+                total: 5,
+                received: 10,
+                file_total: Some(40),
+            },
+        );
+        assert_eq!(
+            serde_json::to_value(progress).unwrap(),
+            serde_json::json!({
+                "component": "lato", "label": "Lato", "file": "Lato-Bold.ttf",
+                "index": 2, "total": 5, "received": 10, "file_total": 40,
+            })
         );
     }
 

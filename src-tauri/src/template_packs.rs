@@ -1,5 +1,5 @@
 use std::path::PathBuf;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 
 pub(crate) use oleafly_downloads::template_packs::*;
 
@@ -85,8 +85,8 @@ pub async fn pack_index(
     .await
 }
 
-async fn install_templates(
-    app: &AppHandle,
+async fn install_templates<R: Runtime>(
+    app: &AppHandle<R>,
     pack: &CatalogPack,
     templates: Vec<PackTemplate>,
 ) -> Result<(), String> {
@@ -147,4 +147,66 @@ pub fn remove_template_pack(id: String) -> Result<(), String> {
         std::fs::remove_dir_all(&dir).map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_download_that_cannot_be_used_is_reported_and_logged() {
+        let _env_guard = paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let pack = CatalogPack {
+            id: "university-pl".into(),
+            label: "Poland".into(),
+            description: String::new(),
+            category: String::new(),
+            group: "university".into(),
+            count: 2,
+            bytes: 0,
+            license_summary: String::new(),
+            covers: Vec::new(),
+            institutions: Vec::new(),
+            source: PackSource::Files(Vec::new()),
+        };
+        let template = |id: &str| PackTemplate {
+            info: PackTemplateInfo {
+                id: id.into(),
+                name: id.into(),
+                description: String::new(),
+                category: String::new(),
+                engine: String::new(),
+                license: PackTemplateLicense {
+                    spdx: None,
+                    label: String::new(),
+                },
+                credit: None,
+                thumb_url: None,
+                preview_url: None,
+                kind: None,
+                languages: Vec::new(),
+                country: None,
+                institution: None,
+                bytes: 0,
+                file_count: 0,
+                installed: false,
+            },
+            files: Vec::new(),
+        };
+        let app = tauri::test::mock_app();
+        let install = |templates| {
+            tauri::async_runtime::block_on(install_templates(app.handle(), &pack, templates))
+        };
+
+        let reason = install(vec![template("one")]).unwrap_err();
+        let log = crate::project::read_app_log(64 * 1024).unwrap();
+        assert!(
+            log.contains("university-pl") && log.contains(&reason),
+            "{reason} in {log}"
+        );
+        assert_eq!(install(vec![template("one"), template("two")]), Ok(()));
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
 }
