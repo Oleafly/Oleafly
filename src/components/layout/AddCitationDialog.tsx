@@ -368,11 +368,11 @@ function CitationDialog() {
               {t(($) => $.shell.addCitation.citationKey)}
             </label>
             <Input
+              {...LITERAL_INPUT}
               id={keyId}
               value={key}
               onChange={(event) => setKey(event.target.value.trim())}
               aria-invalid={!keyValid}
-              {...LITERAL_INPUT}
               autoComplete="off"
               className={cn("h-8 font-mono text-xs", !keyValid && "border-destructive")}
             />
