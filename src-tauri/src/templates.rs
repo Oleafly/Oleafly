@@ -7,6 +7,7 @@ pub(crate) use oleafly_core::templates::{
 };
 use oleafly_core::templates::{list_templates_in_roots, preview_file, sort_templates};
 pub use oleafly_core::templates::{TemplateLicense, TemplateManifest, TemplateRequires};
+use oleafly_core::Engine;
 
 #[derive(Serialize)]
 pub struct TemplateInfo {
@@ -87,19 +88,12 @@ pub fn template_dir(app: &AppHandle, id: &str) -> Result<PathBuf, String> {
     Err(format!("unknown template: {id}"))
 }
 
-fn manifest_ready(app: &AppHandle, m: &TemplateManifest) -> bool {
-    crate::assets::fonts_ready(app, &m.requires.fonts)
-}
-
-fn to_info(app: &AppHandle, m: TemplateManifest, has_preview: bool, source: &str) -> TemplateInfo {
-    let ready = manifest_ready(app, &m);
-    let document_engine = match m.engine.to_ascii_lowercase().as_str() {
-        "typst" | "typ" => "typst",
-        "markdown" | "md" | "pandoc" => "markdown",
-        "quarto" | "qmd" => "quarto",
-        "calepin" => "calepin",
-        "xetex" | "latex" | "tectonic" | "luatex" | "latexmk" => "latex",
-        _ => "unknown",
+fn to_info(m: TemplateManifest, has_preview: bool, source: &str) -> TemplateInfo {
+    let ready = crate::assets::fonts_ready(&m.requires.fonts);
+    let document_engine = match Engine::named(&m.engine) {
+        Some(Engine::Tectonic | Engine::Latexmk) => "latex",
+        Some(engine) => engine.manifest_name(),
+        None => "unknown",
     }
     .to_owned();
     let tex_flavor = m
@@ -142,7 +136,7 @@ fn list_templates_blocking(app: &AppHandle) -> Vec<TemplateInfo> {
         .into_iter()
         .map(|(m, dir, source)| {
             let has_preview = preview_file(&dir).is_some();
-            to_info(app, m, has_preview, source)
+            to_info(m, has_preview, source)
         })
         .collect()
 }

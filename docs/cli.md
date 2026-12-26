@@ -136,10 +136,9 @@ oleafly project info
 `init` makes the current folder a project (it writes `project.json` and, when
 needed, a starter document). `new` creates a project in a new or empty
 folder, from a template when you name one. Pack templates download on first
-use. A template that needs a font pack copies it from the app's downloads;
-install missing packs in the app under Settings › Downloads. `open` opens a
-folder in the app. `clean` removes the build output. `project info` shows the
-resolved settings.
+use, along with any font pack they need, and the fonts are copied into the
+project. The app shares both downloads. `open` opens a folder in the app.
+`clean` removes the build output. `project info` shows the resolved settings.
 
 ### `oleafly templates`
 

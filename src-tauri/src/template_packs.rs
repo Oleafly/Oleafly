@@ -94,18 +94,22 @@ async fn install_templates(
     let emit = |progress: DownloadProgress| {
         let _ = app.emit(
             "asset-progress",
-            crate::assets::AssetProgress {
-                component: pack.id.clone(),
-                label: pack.label.clone(),
-                file: progress.file,
-                index: progress.done,
-                total: progress.total,
-                received: progress.received,
-                file_total: progress.file_total,
-            },
+            crate::assets::AssetProgress::of(&pack.id, &pack.label, progress),
         );
     };
-    install_templates_in(&paths::templates_data_root()?, pack, templates, &emit).await
+    let requested = templates.len();
+    let unusable =
+        install_templates_in(&paths::templates_data_root()?, pack, templates, &emit).await?;
+    for reason in &unusable {
+        let _ = crate::project::append_app_log(format!(
+            "a template in the {} pack can't be used: {reason}",
+            pack.id
+        ));
+    }
+    match unusable.into_iter().next() {
+        Some(reason) if requested == 1 => Err(reason),
+        _ => Ok(()),
+    }
 }
 
 #[tauri::command]
