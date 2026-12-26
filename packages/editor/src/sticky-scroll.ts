@@ -83,10 +83,12 @@ function renderedRows(
   doc: Text,
   scopes: readonly StickyScope[],
 ): RenderedRow[] {
-  return scopes.map((scope) => ({
-    line: scope.line,
-    text: doc.line(scope.line).text,
-  }));
+  const rows: RenderedRow[] = [];
+  for (const scope of scopes) {
+    if (scope.line < 1 || scope.line > doc.lines) continue;
+    rows.push({ line: scope.line, text: doc.line(scope.line).text });
+  }
+  return rows;
 }
 
 function sameRows(a: readonly RenderedRow[], b: readonly RenderedRow[]): boolean {
@@ -143,6 +145,7 @@ class StickyScrollPlugin {
       else this.scheduleRescan();
     }
     if (update.docChanged || update.geometryChanged) this.columnsDirty = true;
+    if (update.geometryChanged) this.measuredRowHeight = 0;
     if (update.docChanged || treeChanged || update.viewportChanged || update.geometryChanged) {
       this.schedulePaint();
     }
@@ -182,6 +185,10 @@ class StickyScrollPlugin {
   }
 
   private rescan() {
+    if (this.rescanTimer !== null) {
+      clearTimeout(this.rescanTimer);
+      this.rescanTimer = null;
+    }
     const { state } = this.view;
     const tree = this.source.followsTree ? syntaxTree(state) : null;
     if (this.scannedDoc === state.doc && this.scannedTree === tree) return;
@@ -279,7 +286,7 @@ class StickyScrollPlugin {
       // mousedown, not click: the editor takes focus on mousedown and would
       // otherwise scroll the caret back into view, undoing the jump.
       event.preventDefault();
-      view.scrollDOM.scrollTop = view.lineBlockAt(line.from).top;
+      view.scrollDOM.scrollTop = Math.max(0, view.lineBlockAt(line.from).top - button.offsetTop);
     });
 
     const number = document.createElement("span");
