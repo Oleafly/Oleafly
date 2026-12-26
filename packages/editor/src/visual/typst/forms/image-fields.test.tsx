@@ -132,6 +132,40 @@ describe("image fields in the editor", () => {
     expect(popover()).toBeNull();
   });
 
+  it("moves focus to the next image after a removal, then to the button that adds one", async () => {
+    await mount('#site-visit(photos: ((image: image("a.jpg"), caption: none), (image: image("b.jpg"), caption: none)))');
+    const remove = async (name: string) => {
+      const button = ui().getByRole("button", { name: `Remove ${name}` });
+      await act(async () => {
+        button.focus();
+        fireEvent.click(button);
+      });
+      await settle();
+    };
+    await remove("b.jpg");
+    expect(document.activeElement).toBe(ui().getByRole("button", { name: /^a\.jpg\. Drag/ }));
+    await remove("a.jpg");
+    expect(document.activeElement).toBe(ui().getByRole("button", { name: "Photos: Add images" }));
+  });
+
+  it("keeps focus in a chip's popover after a removal, so Escape goes back to the chip", async () => {
+    const editor = await mount('The visit to #site-visit(cover: image("/a.jpg")) went well.');
+    const chip = () => document.querySelector<HTMLElement>(".ofl-visual-form-chip-button") as HTMLElement;
+    await act(async () => fireEvent.click(chip()));
+    const button = ui().getByRole("button", { name: "Remove a.jpg" });
+    await act(async () => {
+      button.focus();
+      fireEvent.click(button);
+    });
+    await settle();
+    expect(source(editor)).toBe("The visit to #site-visit() went well.");
+    expect(document.activeElement).toBe(ui().getByRole("button", { name: "Main photo: Choose image" }));
+    await act(async () => fireEvent.keyDown(document.activeElement as HTMLElement, { key: "Escape" }));
+    await settle();
+    expect(document.querySelector(".ofl-visual-form-popover")).toBeNull();
+    expect(document.activeElement).toBe(chip());
+  });
+
   it("writes the alt text into the image call and takes it away again", async () => {
     const editor = await mount('#site-visit(cover: image("/a.jpg", width: 50%))');
     const alt = ui().getByLabelText("Alt text for a.jpg") as HTMLInputElement;

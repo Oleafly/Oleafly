@@ -118,13 +118,14 @@ export const ImageControl: FC<
   latest.current = image;
   const picker = usePicker(port, 1, ([path]) => void onChange(image ? withFile(image, path) : newFormImage(path)));
   const action = editorMessage(image ? "visual.typst.forms.replaceImage" : "visual.typst.forms.chooseImage");
+  const remove = () => void onChange(null).then(() => picker?.button.current?.focus({ preventScroll: true }));
   return (
     <div className="ofl-visual-form-image-field">
     <div className="ofl-visual-form-images">
       {image && (
         <div className="ofl-visual-form-tile" title={image.path}>
           <Preview path={image.path} port={port} />
-          {removable && !disabled && <RemoveButton path={image.path} onRemove={() => void onChange(null)} />}
+          {removable && !disabled && <RemoveButton path={image.path} onRemove={remove} />}
         </div>
       )}
       <div className="ofl-visual-form-image-side">
@@ -278,6 +279,14 @@ export const ImagesControl: FC<
     });
   };
 
+  const remove = (index: number) => {
+    void change(current.filter((_, at) => at !== index)).then(() => {
+      const left = list.current?.children;
+      const next = left?.[Math.min(index, left.length - 1)]?.querySelector("button") ?? picker?.button.current;
+      next?.focus({ preventScroll: true });
+    });
+  };
+
   return (
     <div className="ofl-visual-form-images">
       {shown.length > 0 && (
@@ -295,9 +304,7 @@ export const ImagesControl: FC<
                 >
                   <Preview path={image.path} port={port} />
                 </button>
-                {!disabled && (
-                  <RemoveButton path={image.path} onRemove={() => void change(current.filter((_, at) => at !== index))} />
-                )}
+                {!disabled && <RemoveButton path={image.path} onRemove={() => remove(index)} />}
               </div>
               {details({
                 key,
