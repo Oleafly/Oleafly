@@ -106,6 +106,7 @@ auditConfig:
     - GHSA-fc5q-39xc-vjpf
 
 patchedDependencies:
+  '@codemirror/commands@6.10.4': patches/@codemirror__commands@6.10.4.patch
   '@replit/codemirror-emacs@6.1.0': patches/@replit__codemirror-emacs@6.1.0.patch
   '@terrastruct/d2@0.1.33': patches/@terrastruct__d2@0.1.33.patch
   emscripten-wasm-loader@3.0.3: patches/emscripten-wasm-loader@3.0.3.patch

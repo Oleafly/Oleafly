@@ -1,0 +1,26 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 8043926..f29efc6 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -468,7 +468,7 @@ function mapEvent(event, mapping, extraSelections) {
+         return HistEvent.selection(selections);
+     let mappedChanges = event.changes.map(mapping), before = mapping.mapDesc(event.changes, true);
+     let fullMapping = event.mapped ? event.mapped.composeDesc(before) : before;
+-    return new HistEvent(mappedChanges, state.StateEffect.mapEffects(event.effects, mapping), fullMapping, event.startSelection.map(before), selections);
++    return new HistEvent(mappedChanges, state.StateEffect.mapEffects(event.effects, before), fullMapping, event.startSelection.map(before), selections);
+ }
+ const joinableUserEvent = /^(input\.type|delete)($|\.)/;
+ class HistoryState {
+diff --git a/dist/index.js b/dist/index.js
+index 7dbc216..617e4e9 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -466,7 +466,7 @@ function mapEvent(event, mapping, extraSelections) {
+         return HistEvent.selection(selections);
+     let mappedChanges = event.changes.map(mapping), before = mapping.mapDesc(event.changes, true);
+     let fullMapping = event.mapped ? event.mapped.composeDesc(before) : before;
+-    return new HistEvent(mappedChanges, StateEffect.mapEffects(event.effects, mapping), fullMapping, event.startSelection.map(before), selections);
++    return new HistEvent(mappedChanges, StateEffect.mapEffects(event.effects, before), fullMapping, event.startSelection.map(before), selections);
+ }
+ const joinableUserEvent = /^(input\.type|delete)($|\.)/;
+ class HistoryState {

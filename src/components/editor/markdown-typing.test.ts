@@ -3,7 +3,7 @@
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, redo, undo } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
-import { Compartment, EditorState } from "@codemirror/state";
+import { Compartment, EditorState, Transaction } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { Editor } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
@@ -327,5 +327,20 @@ describe("keys that are not plain letters after a mark at a bare caret", () => {
     await Promise.resolve();
     expect(view.state.doc.toString()).toBe("Alpha bra**Hi**vo charlie.\n");
     expect(view.state.selection.main.head).toBe("Alpha bra**Hi".length);
+  });
+
+  it("reloads the file after an undo that left the caret past the new end, and redo still returns", async () => {
+    const view = codeView("Notes|");
+    await settled();
+    codeKey(view, " and a longer line");
+    undo(view);
+    expect(view.state.doc.toString()).toBe("Notes");
+    expect(() =>
+      view.dispatch({ changes: { from: 0, to: 5, insert: "Notes from disk" }, annotations: Transaction.addToHistory.of(false) }),
+    ).not.toThrow();
+    redo(view);
+    await Promise.resolve();
+    expect(view.state.doc.toString()).toBe("Notes from disk and a longer line");
+    expect(view.state.selection.main.head).toBe(view.state.doc.length);
   });
 });
