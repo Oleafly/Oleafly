@@ -26,6 +26,8 @@ const NEEDS_JUPYTER_CODE: &str = "notebook.calepin_needs_jupyter";
 const R_FIGURE_DEVICE_CODE: &str = "notebook.calepin_r_figure_device";
 const RUNTIME_DIRECTORY: &str = ".calepin";
 const RUNTIME_FILE: &str = "calepin.typ";
+const RESULTS_FILE: &str = "results.json";
+const MAX_INPUT_ENTRIES: usize = 20_000;
 const MAX_ERRORS: usize = 200;
 
 impl DocumentEngine for CalepinEngine {
@@ -154,7 +156,10 @@ pub(super) fn calepin_spec(
     let input = project_dir.join(main_document);
     let typst = super::resolve_bundled_sidecar("typst").ok();
     let rscript = crate::notebook_toolchain::rscript();
-    let args = calepin_args(&input, output, format, typst.as_deref(), rscript.as_deref());
+    let mut args = calepin_args(&input, output, format, typst.as_deref(), rscript.as_deref());
+    if chunk_inputs_changed(project_dir, main_document) {
+        args.push("--force".to_owned());
+    }
     let mut environment = EngineEnvironment::inherited(source_date_epoch)
         .with_time_limit(oleafly_core::compile_limit::NOTEBOOK_TIME_LIMIT)
         .with_variable("CALEPIN_PROGRESS", "plain".to_owned())
@@ -172,16 +177,74 @@ pub(super) fn calepin_spec(
     })
 }
 
-pub(crate) fn has_stored_results(project_dir: &Path, main_document: &str) -> bool {
-    let runtime = project_dir.join(RUNTIME_DIRECTORY);
-    if runtime.join(RUNTIME_FILE).is_file() {
-        return true;
-    }
-    let stem = Path::new(main_document).with_extension("");
-    let notebook = stem
+fn notebook_state(project_dir: &Path, main_document: &str) -> std::path::PathBuf {
+    Path::new(main_document)
+        .with_extension("")
         .components()
-        .fold(runtime, |path, component| path.join(component));
-    notebook.join(RUNTIME_FILE).is_file()
+        .fold(project_dir.join(RUNTIME_DIRECTORY), |path, component| {
+            path.join(component)
+        })
+}
+
+pub(crate) fn has_stored_results(project_dir: &Path, main_document: &str) -> bool {
+    project_dir
+        .join(RUNTIME_DIRECTORY)
+        .join(RUNTIME_FILE)
+        .is_file()
+        || notebook_state(project_dir, main_document)
+            .join(RUNTIME_FILE)
+            .is_file()
+}
+
+fn may_feed_a_chunk(name: &std::ffi::OsStr) -> bool {
+    let name = name.to_string_lossy();
+    let extension = Path::new(name.as_ref())
+        .extension()
+        .and_then(std::ffi::OsStr::to_str)
+        .unwrap_or_default();
+    !name.starts_with('.')
+        && name != crate::project_location::MANIFEST_FILE
+        && !extension.eq_ignore_ascii_case("typ")
+        && !extension.eq_ignore_ascii_case("pdf")
+}
+
+fn chunk_inputs_changed(project_dir: &Path, main_document: &str) -> bool {
+    let Ok(ran) = std::fs::metadata(notebook_state(project_dir, main_document).join(RESULTS_FILE))
+        .and_then(|metadata| metadata.modified())
+    else {
+        return false;
+    };
+    let mut pending = vec![project_dir.to_path_buf()];
+    let mut seen = 0;
+    while let Some(directory) = pending.pop() {
+        let Ok(entries) = std::fs::read_dir(&directory) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            seen += 1;
+            if seen > MAX_INPUT_ENTRIES {
+                return false;
+            }
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            let name = entry.file_name();
+            if kind.is_dir() {
+                if !oleafly_core::is_skipped_scan_directory(&name) {
+                    pending.push(entry.path());
+                }
+            } else if kind.is_file()
+                && may_feed_a_chunk(&name)
+                && entry
+                    .metadata()
+                    .and_then(|metadata| metadata.modified())
+                    .is_ok_and(|modified| modified > ran)
+            {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 fn setting(key: &str, path: &Path) -> String {
@@ -307,6 +370,49 @@ pub(crate) fn parse_calepin_log(log: &str) -> Vec<CompileError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn chunks_run_again_when_a_file_they_may_read_is_newer_than_their_results() {
+        let project = tempfile::tempdir().unwrap();
+        let root = project.path();
+        let at = |name: &str, seconds_ago: u64| {
+            let path = root.join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(&path, name).unwrap();
+            std::fs::File::options()
+                .write(true)
+                .open(&path)
+                .unwrap()
+                .set_modified(
+                    std::time::SystemTime::now() - std::time::Duration::from_secs(seconds_ago),
+                )
+                .unwrap();
+        };
+        at("data/arden-peaks.csv", 600);
+        at(".calepin/main/results.json", 300);
+        for written_after in [
+            "main.typ",
+            "chapters/intro.typ",
+            "main.pdf",
+            ".DS_Store",
+            "project.json",
+            ".calepin/main/fingerprint.xxh3",
+            ".oleafly/build/_oleafly_entry.pdf",
+        ] {
+            at(written_after, 0);
+        }
+        assert!(!chunk_inputs_changed(root, "main.typ"));
+        assert!(!chunk_inputs_changed(root, "report.typ"));
+
+        at("data/arden-peaks.csv", 0);
+        assert!(chunk_inputs_changed(root, "main.typ"));
+        at(".calepin/main/results.json", 0);
+        assert!(!chunk_inputs_changed(root, "main.typ"));
+
+        at(".calepin/chapters/report/results.json", 300);
+        at("figures/gauge.png", 0);
+        assert!(chunk_inputs_changed(root, "chapters/report.typ"));
+    }
 
     #[test]
     fn arguments_compile_into_the_build_folder_with_oleaflys_typst() {

@@ -1778,7 +1778,24 @@ fn failure_line(lines: &[String], index: usize) -> Option<CompileError> {
     {
         return Some(error(line));
     }
-    (line.starts_with("Error in ") || line.starts_with("Error: ")).then(|| error(line))
+    (line.starts_with("Error in ") || line.starts_with("Error: "))
+        .then(|| error(with_reason_below(line, lines, index)))
+}
+
+fn with_reason_below(line: &str, lines: &[String], index: usize) -> String {
+    if !line.ends_with(':') {
+        return line.to_owned();
+    }
+    let reason: Vec<&str> = lines[index + 1..]
+        .iter()
+        .take_while(|next| next.starts_with("  ") && !next.trim().is_empty())
+        .map(|next| next.trim())
+        .collect();
+    if reason.is_empty() {
+        line.to_owned()
+    } else {
+        format!("{line} {}", reason.join(" "))
+    }
 }
 
 fn pdf_failure(lines: &[String], index: &mut usize) -> CompileError {
@@ -2273,6 +2290,30 @@ mod tests {
             .message
             .contains("cannot reference heading without numbering"));
         assert_eq!(errors[1].message, "unknown font family: arden sans");
+    }
+
+    #[test]
+    fn an_r_error_whose_reason_is_on_the_next_line_keeps_it() {
+        let log = [
+            "\u{1b}[31m",
+            "",
+            "processing file: main.qmd",
+            "\u{1b}[39m\u{1b}[31mError in parse_block(g[-1], g[1], params.src, markdown_mode) : ",
+            "  Duplicate chunk label 'dry-spell', which has been used for the chunk:",
+            "x <- 1",
+            "Calls: .main ... process_file -> split_file -> lapply -> FUN -> parse_block",
+            "\u{1b}[39m\u{1b}[31mExecution halted",
+            "\u{1b}[39m\u{1b}[33mWARN: Error encountered when rendering files\u{1b}[39m",
+        ]
+        .join("\n");
+        let errors = parse_quarto_log(&log);
+        let error = errors.iter().find(|error| error.kind == "error").unwrap();
+        assert_eq!(
+            error.message,
+            "Error in parse_block(g[-1], g[1], params.src, markdown_mode) : Duplicate chunk label 'dry-spell', which has been used for the chunk:"
+        );
+        let single = parse_quarto_log("Error in f(x) : object 'y' not found\n  at the top\n");
+        assert_eq!(single[0].message, "Error in f(x) : object 'y' not found");
     }
 
     #[test]
