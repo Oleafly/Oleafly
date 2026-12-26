@@ -215,9 +215,12 @@ async function writeProject(change: (actions: readonly Action[]) => Action[]): P
   await load();
 }
 
+/** The same order on every computer, whatever its language, so the file only changes where something did. */
+const inOrder = (ids: readonly string[]): string[] => [...ids].sort((left, right) => left.localeCompare(right, "en"));
+
 async function writeState(change: (state: ActionState) => ActionState): Promise<void> {
   const state = change(store().state);
-  const sorted = { ...state, offGroups: [...state.offGroups].sort(), offActions: [...state.offActions].sort() };
+  const sorted = { ...state, offGroups: inOrder(state.offGroups), offActions: inOrder(state.offActions) };
   await write(STATE_FILE, `${JSON.stringify(sorted, null, 2)}\n`);
 }
 
