@@ -5,7 +5,6 @@ const BUNDLE_UNREACHABLE: [&str; 2] = [
     "this bundle isn't cached",
     "couldn't get it from the internet",
 ];
-const UNOPENED_PATH_PREFIX: &str = "error: can't open path ";
 const BIBER_ERROR_MARKER: &str = "ERROR - ";
 const LATEXMK_SUMMARY: &str = "Collected error summary";
 const NO_PAGES: &str = "No pages of output.";
@@ -58,16 +57,6 @@ fn package_failure(lines: &[&str]) -> Option<CompileError> {
                 "tex.packages_unreachable",
             )
         })
-}
-
-fn unopened_path(lines: &[&str]) -> Option<CompileError> {
-    let path = lines
-        .iter()
-        .find_map(|line| line.trim_start().strip_prefix(UNOPENED_PATH_PREFIX))?;
-    Some(failure(
-        format!("Can't open {}", path.trim()),
-        "Check that the file exists, and that \\addbibresource or \\bibliography names it correctly.",
-    ))
 }
 
 fn biber_failure(lines: &[&str]) -> Option<CompileError> {
@@ -136,7 +125,6 @@ fn reported_error(lines: &[&str]) -> Option<CompileError> {
 pub fn tex_failure_reason(log: &str) -> Option<CompileError> {
     let lines: Vec<&str> = log.lines().collect();
     package_failure(&lines)
-        .or_else(|| unopened_path(&lines))
         .or_else(|| biber_failure(&lines))
         .or_else(|| latexmk_failure(&lines))
         .or_else(|| empty_document(&lines))
@@ -296,13 +284,6 @@ mod tests {
     }
 
     #[test]
-    fn a_path_tectonic_cannot_open_is_named() {
-        let error = reason("error: can't open path `refs.bib`\nerror: the external tool exited with error code 2\n");
-        assert_eq!(error.message, "Can't open `refs.bib`");
-        assert!(error.explanation.unwrap().contains("\\addbibresource"));
-    }
-
-    #[test]
     fn a_biber_error_loses_its_log_prefix() {
         let error = reason(
             "INFO - This is Biber 2.20\n[71] Utils.pm:410> ERROR - Cannot find 'refs.bib'!\nerror: the external tool exited with error code 2\n",
@@ -370,8 +351,8 @@ mod tests {
 
     #[test]
     fn crlf_logs_keep_clean_messages() {
-        let error = reason("error: can't open path `refs.bib`\r\n");
-        assert_eq!(error.message, "Can't open `refs.bib`");
+        let error = reason("ERROR - Cannot find 'refs.bib'!\r\n");
+        assert_eq!(error.message, "Biber: Cannot find 'refs.bib'!");
     }
 
     #[test]

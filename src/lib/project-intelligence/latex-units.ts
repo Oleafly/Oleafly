@@ -1311,8 +1311,20 @@ class UnitScope implements LatexUnitScope {
   /** Units as a bit set, for groups of more than one unit. */
   private readonly unitBits: ReadonlyMap<number, Uint32Array>;
   private readonly pools = new WeakMap<object, PoolIndex<unknown>>();
+  private readonly bibliographies: ReadonlyMap<string, ReadonlySet<string>>;
+  private readonly namedTogether = new Map<string, Set<string>>();
 
   constructor(units: LatexUnits) {
+    this.bibliographies = new Map(
+      Object.entries(units.bibliographies ?? {}).map(([file, named]) => [file, new Set(named)]),
+    );
+    for (const named of this.bibliographies.values()) {
+      for (const file of named) {
+        const together = this.namedTogether.get(file) ?? new Set<string>();
+        for (const other of named) together.add(other);
+        this.namedTogether.set(file, together);
+      }
+    }
     this.groupOf = new Map(Object.entries(units.fileGroups));
     this.groups = units.groups;
     const open = new Set(units.openUnits);
@@ -1442,6 +1454,17 @@ class UnitScope implements LatexUnitScope {
     fileOf: (item: T) => string,
     citation = false,
   ): LatexUnitSelection<T> {
+    const named = citation ? this.bibliographies.get(viewer) : undefined;
+    const sources = named ? pool.filter((item) => fileOf(item) === viewer || named.has(fileOf(item))) : pool;
+    return this.selectFrom(viewer, sources, fileOf, citation);
+  }
+
+  private selectFrom<T>(
+    viewer: string,
+    pool: readonly T[],
+    fileOf: (item: T) => string,
+    citation: boolean,
+  ): LatexUnitSelection<T> {
     const group = this.groupOf.get(viewer);
     if (group === undefined) return { items: pool, tier: "all" };
     if (pool.length === 1) {
@@ -1465,6 +1488,8 @@ class UnitScope implements LatexUnitScope {
     pool: readonly T[],
     fileOf: (item: T) => string,
   ): readonly T[] {
+    const together = this.namedTogether.get(file);
+    if (together) return pool.filter((item) => together.has(fileOf(item)));
     const group = this.groupOf.get(file);
     return group === undefined
       ? this.poolIndex(pool, fileOf).orphans

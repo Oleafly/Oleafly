@@ -105,7 +105,9 @@ fn author_string(entry: &Entry) -> String {
 fn person_bibtex(person: &Person) -> String {
     let family = person.name.trim();
     let given = person.given_name.trim();
-    if given.is_empty() {
+    if given.is_empty() && family.contains(char::is_whitespace) {
+        format!("{{{family}}}")
+    } else if given.is_empty() {
         family.to_string()
     } else {
         format!("{family}, {given}")
@@ -1774,6 +1776,23 @@ mod tests {
             .err()
             .unwrap()
             .contains("not a regular"));
+    }
+    #[test]
+    fn a_braced_corporate_author_keys_by_its_first_word() {
+        let outcome = clean_bibtex_source(
+            "@techreport{notes,author={{Fenwick Soil Laboratory}},title={Notes on Rain},year={2023}}\n@book{nana,author={Emile Zola},title={Nana},year={1880}}",
+        )
+        .unwrap();
+        assert!(
+            outcome.cleaned.contains("fenwick2023notes"),
+            "{}",
+            outcome.cleaned
+        );
+        assert!(
+            outcome.cleaned.contains("zola1880nana"),
+            "{}",
+            outcome.cleaned
+        );
     }
     #[test]
     fn biblatex_date_supplies_the_citation_year() {

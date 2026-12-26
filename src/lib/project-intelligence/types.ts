@@ -349,6 +349,7 @@ export interface LatexUnits {
   readonly groups: readonly (readonly number[])[];
   readonly fileGroups: Readonly<Record<string, number>>;
   readonly openUnits: readonly number[];
+  readonly bibliographies?: Readonly<Record<string, readonly string[]>>;
 }
 
 export interface ProjectIntelligenceStats {

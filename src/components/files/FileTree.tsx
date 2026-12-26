@@ -399,23 +399,22 @@ export function FileTree({
       (entry) => entry.is_dir && entry.path.toLowerCase() === conflict.to.toLowerCase(),
     );
 
-  const nodes = useMemo(
-    () =>
-      buildPathTree<(typeof tree)[number], TreeNode>(
-        tree.filter((entry) => !fileTreePathIsHidden(entry.path, hiddenFilePatterns)),
-        (entry) => entry.is_dir,
-        (name, path, isDir, entry) => ({
-          name,
-          path,
-          isDir,
-          unreadable: entry?.unreadable === true,
-          readOnly: entry?.read_only === true,
-          partial: entry?.partial === true,
-          children: [],
-        }),
-      ),
-    [hiddenFilePatterns, tree],
-  );
+  const nodes = useMemo(() => {
+    const paths = new Set(tree.map((entry) => entry.path));
+    return buildPathTree<(typeof tree)[number], TreeNode>(
+      tree.filter((entry) => !fileTreePathIsHidden(entry.path, hiddenFilePatterns, paths)),
+      (entry) => entry.is_dir,
+      (name, path, isDir, entry) => ({
+        name,
+        path,
+        isDir,
+        unreadable: entry?.unreadable === true,
+        readOnly: entry?.read_only === true,
+        partial: entry?.partial === true,
+        children: [],
+      }),
+    );
+  }, [hiddenFilePatterns, tree]);
   const directories = useMemo(() => directoryPaths(nodes), [nodes]);
   const gitProjectId = useGitStatusStore((s) => s.projectId);
   const gitChanges = useGitStatusStore((s) => s.changes);

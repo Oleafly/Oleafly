@@ -599,7 +599,7 @@ export const ACCENTS: { id: string; name: string; color: string }[] = [
   { id: "teal", get name() { return i18n.t(($) => $.core.accents.teal); }, color: "#0d9488" },
 ];
 
-export const DEFAULT_HIDDEN_FILE_PATTERNS = [
+const LATEX_OUTPUT_PATTERNS = [
   "*.aux",
   "*.log",
   "*.toc",
@@ -607,7 +607,6 @@ export const DEFAULT_HIDDEN_FILE_PATTERNS = [
   "*.fls",
   "*.fdb_latexmk",
   "*.synctex.gz",
-  "*.gz",
   "*.dvi",
   "*.lof",
   "*.lot",
@@ -624,18 +623,23 @@ export const DEFAULT_HIDDEN_FILE_PATTERNS = [
   "*.alg",
   "*.xdy",
   "*.xdv",
-  "*.bak",
-  "*.sav",
-  "*.tmp",
-  "*~",
-  "*.swp",
-  "*.swo",
   "*.snm",
   "*.nav",
   "*.vrb",
   "*.bcf",
   "*.run.xml",
   "*.spl",
+] as const;
+
+export const DEFAULT_HIDDEN_FILE_PATTERNS = [
+  ...LATEX_OUTPUT_PATTERNS,
+  "*.gz",
+  "*.bak",
+  "*.sav",
+  "*.tmp",
+  "*~",
+  "*.swp",
+  "*.swo",
   ".git",
   ".DS_Store",
   ".gitignore",
@@ -712,16 +716,37 @@ function segmentIsHidden(segment: string, compiled: CompiledFilePatterns): boole
   );
 }
 
-export function fileTreePathIsHidden(
-  path: string,
-  patterns: readonly string[],
-): boolean {
-  const normalized = path.replaceAll("\\", "/").replace(/^\.\//u, "");
+const TEX_SOURCE_EXTENSIONS = ["tex", "ltx", "latex", "dtx"] as const;
+const patternsBesideLatexOutput = new WeakMap<readonly string[], readonly string[]>();
+
+function patternsMatch(normalized: string, patterns: readonly string[]): boolean {
   const compiled = compileFilePatterns(patterns);
   return (
     normalized.split("/").some((segment) => segment !== "" && segmentIsHidden(segment, compiled)) ||
     compiled.pathExpressions.some((expression) => expression.test(normalized))
   );
+}
+
+function withoutLatexOutputPatterns(patterns: readonly string[]): readonly string[] {
+  let other = patternsBesideLatexOutput.get(patterns);
+  if (!other) {
+    other = patterns.filter((pattern) => !LATEX_OUTPUT_PATTERNS.some((output) => output === pattern));
+    patternsBesideLatexOutput.set(patterns, other);
+  }
+  return other;
+}
+
+export function fileTreePathIsHidden(
+  path: string,
+  patterns: readonly string[],
+  projectFiles?: ReadonlySet<string>,
+): boolean {
+  const normalized = path.replaceAll("\\", "/").replace(/^\.\//u, "");
+  if (!patternsMatch(normalized, patterns)) return false;
+  const output = LATEX_OUTPUT_PATTERNS.find((pattern) => normalized.endsWith(pattern.slice(1)));
+  if (!projectFiles || !output || patternsMatch(normalized, withoutLatexOutputPatterns(patterns))) return true;
+  const stem = normalized.slice(0, normalized.length - output.length + 1);
+  return TEX_SOURCE_EXTENSIONS.some((extension) => projectFiles.has(`${stem}.${extension}`));
 }
 
 export const GRAMMAR_DIALECTS: {

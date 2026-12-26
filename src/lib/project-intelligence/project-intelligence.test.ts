@@ -994,6 +994,30 @@ Chapter \ref{ch-study} covers the catchment and Table \ref{tbl-gauges} lists the
     ).toEqual([["referenceUnresolved", "^wrack", 1]]);
   });
 
+  it("resolves a citation against the bibliography its document names, not every .bib in the project", () => {
+    const entry = (title: string) => `@book{knuth1984,\n  author = {Knuth},\n  title = {${title}},\n  year = {1984}\n}\n`;
+    const value = snapshot({
+      "latex/main.tex": "\\documentclass{article}\n\\begin{document}\n\\input{chapter}\n\\bibliography{refs}\n\\end{document}\n",
+      "latex/chapter.tex": "As \\cite{knuth1984} shows, and \\cite{only-typst}.\n",
+      "latex/refs.bib": `${entry("LaTeX copy")}${entry("Twice in one file")}`,
+      "typst/main.typ": '= Paper\nSee @knuth1984.\n#bibliography("refs.bib")\n',
+      "typst/refs.bib": `${entry("Typst copy")}@book{only-typst,\n  title = {T},\n  year = {2020}\n}\n`,
+      "markdown/main.md": "---\nbibliography: refs.bib\n---\n\nSee [@knuth1984].\n",
+      "markdown/refs.bib": entry("Markdown copy"),
+      "notes.md": "Loose notes about [@knuth1984].\n",
+    });
+    const problems = value.diagnostics
+      .filter((diagnostic) => ["knuth1984", "only-typst"].includes(String(diagnostic.message.params?.name)))
+      .map((diagnostic) => `${diagnostic.location.file}:${diagnostic.message.key}:${diagnostic.message.params?.name}`);
+    expect(problems).toEqual([
+      "latex/chapter.tex:citationHasManyDefinitions:knuth1984",
+      "latex/chapter.tex:citationUnresolved:only-typst",
+      "latex/refs.bib:citationKeyDuplicated:knuth1984",
+      "latex/refs.bib:citationKeyDuplicated:knuth1984",
+      "notes.md:citationHasManyDefinitions:knuth1984",
+    ]);
+  });
+
   it("resolves a citation to an entry in the front matter references list", () => {
     const value = snapshot({
       "paper.md": [

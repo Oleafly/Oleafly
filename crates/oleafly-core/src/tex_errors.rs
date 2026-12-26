@@ -710,6 +710,18 @@ pub fn log_excerpt<S: AsRef<str>>(lines: &[S], index: usize) -> Option<String> {
 
 /// Errors (`! ...` with their `l.NN` line), float warnings and lost characters
 /// in a TeX log, attributed to the innermost open input file.
+fn unopened_file_error(path: &str) -> CompileError {
+    let note = crate::compile_log::unopened_file_note(path);
+    CompileError {
+        message: note.clone(),
+        kind: "error".to_owned(),
+        explanation: Some(note),
+        code: Some("tex.explain.file_not_opened".to_owned()),
+        params: BTreeMap::from([("file".to_owned(), path.to_owned())]),
+        ..Default::default()
+    }
+}
+
 pub fn parse_tex_log_errors(log: &str) -> Vec<CompileError> {
     let mut out = Vec::new();
     let lines: Vec<&str> = log.lines().collect();
@@ -720,6 +732,10 @@ pub fn parse_tex_log_errors(log: &str) -> Vec<CompileError> {
     for i in 0..lines.len() {
         crate::compile_log::note_biber_source(lines[i].trim_end(), &mut biber_source);
         push_bib_syntax_error(&mut out, lines[i].trim_end(), biber_source.as_deref());
+        out.extend(
+            crate::compile_log::tectonic_unopened_path(lines[i].trim_end())
+                .map(unopened_file_error),
+        );
         if lines[i].trim_end() == ENGINE_OUTPUT_MARKER {
             in_engine_output = true;
             continue;
@@ -1262,6 +1278,32 @@ mod tests {
         assert_eq!(errors[0].file.as_deref(), Some("refs.bib"));
         assert_eq!(errors[0].line, Some(9));
         assert_eq!(errors[0].message, "syntax error: at end of input");
+    }
+
+    #[test]
+    fn a_path_tectonic_cannot_open_is_one_card_worded_like_its_log_entry() {
+        let log = format!(
+            "(main.tex)\n{ENGINE_OUTPUT_MARKER}\nnote: Running external tool tectonic-biber ...\nerror: can't open path `refs`\ncaused by: not found\n"
+        );
+        let errors = parse_tex_log_errors(&log);
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].kind, "error");
+        assert_eq!(
+            errors[0].code.as_deref(),
+            Some("tex.explain.file_not_opened")
+        );
+        assert_eq!(
+            errors[0].params.get("file").map(String::as_str),
+            Some("refs")
+        );
+        let entries = crate::compile_log::parse_latex_log(&log, Some("main.tex"));
+        assert_eq!(
+            entries
+                .iter()
+                .map(|entry| entry.message.as_str())
+                .collect::<Vec<_>>(),
+            [errors[0].message.as_str()]
+        );
     }
 
     #[test]

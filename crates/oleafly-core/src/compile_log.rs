@@ -92,7 +92,6 @@ struct Patterns {
     biber_bibtex_line: Regex,
     biber_data_source: Regex,
     biber_other_error: Regex,
-    tectonic_cannot_open: Regex,
     biblatex_rerun_biber: Regex,
     oleafly_biber_mode_a: Regex,
     oleafly_biber_mode_b: Regex,
@@ -175,7 +174,6 @@ fn patterns() -> &'static Patterns {
         ),
         biber_data_source: compile(r"^INFO - Found BibTeX data source '(.+)'$".into()),
         biber_other_error: compile(r"^ERROR - (.+)$".into()),
-        tectonic_cannot_open: compile(r"^error: can't open path `([^`]+)`".into()),
         biblatex_rerun_biber: compile(
             r"^Package biblatex Warning: Please \(re\)run Biber on the file:".into(),
         ),
@@ -386,6 +384,17 @@ pub(crate) fn missing_character_key(message: &str) -> Option<&str> {
         .find('!')
         .map_or(rest.len(), |end| font + end + 1);
     Some(&rest[code..end])
+}
+
+pub(crate) fn tectonic_unopened_path(line: &str) -> Option<&str> {
+    let (path, _) = line
+        .strip_prefix("error: can't open path `")?
+        .split_once('`')?;
+    (!path.is_empty()).then_some(path)
+}
+
+pub(crate) fn unopened_file_note(path: &str) -> String {
+    format!("The compile could not open {path}. Check the file name and that the file is in the project.")
 }
 
 pub(crate) fn missing_bib_entry_note(key: &str) -> String {
@@ -623,7 +632,7 @@ impl Parser<'_> {
         self.awaited_lines = 0;
     }
 
-    fn skip_engine_output(&mut self, p: &Patterns, line: &str) -> bool {
+    fn skip_engine_output(&mut self, line: &str) -> bool {
         if trim_end_js(line) == ENGINE_OUTPUT_MARKER {
             self.push_current();
             self.end_entry();
@@ -637,7 +646,7 @@ impl Parser<'_> {
             self.in_engine_output = false;
             return false;
         }
-        !p.tectonic_cannot_open.is_match(line) && !line.starts_with("ERROR - ")
+        tectonic_unopened_path(line).is_none() && !line.starts_with("ERROR - ")
     }
 
     fn starts_new_entry(p: &Patterns, line: &str, inside_error: bool) -> bool {
@@ -824,7 +833,7 @@ impl Parser<'_> {
             self.inside_box_warn = false;
             return Step::Stop;
         }
-        if self.skip_engine_output(p, line) || self.continue_missing_character(line) {
+        if self.skip_engine_output(line) || self.continue_missing_character(line) {
             return Step::Stop;
         }
         if let Some(entry) = oleafly_note(p, line) {
@@ -914,16 +923,13 @@ impl Parser<'_> {
             let end = caps.get(0).map_or(line.len(), |m| m.end());
             return Step::Resume(end);
         }
-        if let Some(caps) = p.tectonic_cannot_open.captures(line) {
+        if let Some(path) = tectonic_unopened_path(line) {
             self.start(Entry {
                 severity: LogSeverity::Error,
                 category: LogCategory::Error,
                 file: None,
                 line: None,
-                text: format!(
-                    "The compile could not open {}. Check the file name and that the file is in the project.",
-                    &caps[1]
-                ),
+                text: unopened_file_note(path),
                 context: None,
             });
             self.search_empty_line = false;

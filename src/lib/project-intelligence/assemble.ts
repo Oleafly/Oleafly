@@ -912,6 +912,51 @@ function projectLatexUnits(
   });
 }
 
+const NO_UNITS: LatexUnits = { roots: [], groups: [], fileGroups: {}, openUnits: [] };
+
+function documentBibliographies(edges: readonly ProjectEdge[]): Record<string, readonly string[]> {
+  const neighbours = new Map<string, string[]>();
+  const named = new Map<string, string[]>();
+  const add = (map: Map<string, string[]>, key: string, value: string) => {
+    const values = map.get(key);
+    if (values) values.push(value);
+    else map.set(key, [value]);
+  };
+  for (const edge of edges) {
+    if (edge.resolution !== "resolved" || !edge.targetFile) continue;
+    if (edge.kind === "bibliography") {
+      add(named, edge.fromFile, edge.targetFile);
+    } else if (edge.kind === "include" || edge.kind === "import") {
+      add(neighbours, edge.fromFile, edge.targetFile);
+      add(neighbours, edge.targetFile, edge.fromFile);
+    }
+  }
+  const bibliographies: Record<string, readonly string[]> = {};
+  const seen = new Set<string>();
+  for (const start of named.keys()) {
+    if (seen.has(start)) continue;
+    const document: string[] = [];
+    const pending = [start];
+    for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+      if (seen.has(file)) continue;
+      seen.add(file);
+      document.push(file);
+      pending.push(...(neighbours.get(file) ?? []));
+    }
+    const files = [...new Set(document.flatMap((file) => named.get(file) ?? []))].sort((a, b) => Number(a > b) - Number(a < b));
+    for (const file of document) bibliographies[file] = files;
+  }
+  return bibliographies;
+}
+
+function withBibliographies(
+  units: LatexUnits | undefined,
+  bibliographies: Record<string, readonly string[]>,
+): LatexUnits | undefined {
+  if (Object.keys(bibliographies).length === 0) return units;
+  return { ...(units ?? NO_UNITS), bibliographies };
+}
+
 function projectTypstUnits(
   files: readonly FileAnalysis[],
   edges: readonly ProjectEdge[],
@@ -961,9 +1006,12 @@ export function assembleProjectIntelligenceResult(
     known,
     knownByLower,
   );
-  const latexUnits = combineUnits(
-    projectLatexUnits(fileList, known, input.mainDocument, compileFolder),
-    projectTypstUnits(fileList, linked, input.mainDocument),
+  const latexUnits = withBibliographies(
+    combineUnits(
+      projectLatexUnits(fileList, known, input.mainDocument, compileFolder),
+      projectTypstUnits(fileList, linked, input.mainDocument),
+    ),
+    documentBibliographies(linked),
   );
   const scope = latexUnitScope(latexUnits);
   const search: AssetSearch = {

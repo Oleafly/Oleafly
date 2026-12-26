@@ -149,7 +149,7 @@ function referenceCandidates(
     );
   }
   if (use.syntax === "typst-at") {
-    const citations = byKey.get(`citation:${use.name}`) ?? [];
+    const citations = visibleFrom(use, byKey.get(`citation:${use.name}`) ?? [], scope, true);
     if (candidates.length === 0) return citations;
     if (citations.length > 0) return [...candidates, ...citations];
   }

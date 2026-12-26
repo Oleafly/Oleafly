@@ -2963,7 +2963,10 @@ async fn failed_tex_builds_with_no_tex_error_still_name_a_reason() {
             .filter(|error| error.kind == "error")
             .collect();
         assert_eq!(errors.len(), 1, "{:?}", result.errors);
-        assert_eq!(errors[0].message, "Can't open `refs.bib`");
+        assert_eq!(
+            errors[0].message,
+            "The compile could not open refs.bib. Check the file name and that the file is in the project."
+        );
     }
 }
 
