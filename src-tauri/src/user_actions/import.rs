@@ -1,126 +1,203 @@
-//! Reads the settings other editors keep commands in, from the places those
-//! editors use. Only when the user opens the import page.
-
-use std::path::{Path, PathBuf};
+use std::io::Read;
+use std::path::Path;
 
 use serde::Serialize;
+use serde_json::{Map, Value};
+use tauri_plugin_dialog::DialogExt;
 
-const MAX_SETTINGS_BYTES: u64 = 4 * 1024 * 1024;
-const MAX_MACRO_BYTES: u64 = 256 * 1024;
-const MAX_MACROS: usize = 500;
+const MAX_IMPORT_BYTES: u64 = 4 * 1024 * 1024;
+const WORKSHOP_PREFIX: &str = "latex-workshop.latex.";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ImportSource {
-    pub(super) id: &'static str,
-    path: String,
-    text: String,
-    pub(super) macros: Vec<String>,
+pub struct PickedImportFile {
+    pub kind: &'static str,
+    pub name: String,
+    pub text: String,
 }
 
-/// Where programs keep their settings on this system.
-pub(super) struct Homes {
-    /// Qt programs, such as Texmaker and TeXstudio.
-    pub qt: Option<PathBuf>,
-    pub vscode: Option<PathBuf>,
+fn read_limited_utf8(path: &Path) -> Result<String, String> {
+    let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
+    let metadata = file.metadata().map_err(|error| error.to_string())?;
+    if !metadata.is_file() {
+        return Err("The chosen item is not a file.".into());
+    }
+    if metadata.len() > MAX_IMPORT_BYTES {
+        return Err("The file is larger than 4 MB.".into());
+    }
+    let mut bytes = Vec::with_capacity(metadata.len() as usize);
+    file.take(MAX_IMPORT_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|error| error.to_string())?;
+    if bytes.len() as u64 > MAX_IMPORT_BYTES {
+        return Err("The file is larger than 4 MB.".into());
+    }
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
-impl Homes {
-    pub(super) fn current() -> Self {
-        let home = crate::paths::home_dir().ok();
-        let set = |name: &str| {
-            std::env::var_os(name)
-                .map(PathBuf::from)
-                .filter(|path| path.is_absolute())
-        };
-        if cfg!(windows) {
-            let roaming = set("APPDATA");
-            return Self {
-                qt: roaming.clone(),
-                vscode: roaming,
-            };
+pub(crate) fn strip_jsonc(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let len = bytes.len();
+    let mut no_comments = Vec::with_capacity(len);
+    let mut i = 0;
+    let mut in_string = false;
+    while i < len {
+        if in_string {
+            no_comments.push(bytes[i]);
+            if bytes[i] == b'\\' && i + 1 < len {
+                i += 1;
+                no_comments.push(bytes[i]);
+            } else if bytes[i] == b'"' {
+                in_string = false;
+            }
+            i += 1;
+            continue;
         }
-        let config =
-            set("XDG_CONFIG_HOME").or_else(|| home.as_ref().map(|home| home.join(".config")));
-        let vscode = if cfg!(target_os = "macos") {
-            home.map(|home| home.join("Library/Application Support"))
+        if bytes[i] == b'"' {
+            in_string = true;
+            no_comments.push(bytes[i]);
+            i += 1;
+        } else if bytes[i] == b'/' && i + 1 < len && bytes[i + 1] == b'/' {
+            i += 2;
+            while i < len && bytes[i] != b'\n' && bytes[i] != b'\r' {
+                i += 1;
+            }
+        } else if bytes[i] == b'/' && i + 1 < len && bytes[i + 1] == b'*' {
+            i += 2;
+            while i + 1 < len && !(bytes[i] == b'*' && bytes[i + 1] == b'/') {
+                i += 1;
+            }
+            i = if i + 1 < len { i + 2 } else { len };
         } else {
-            config.clone()
-        };
-        Self { qt: config, vscode }
+            no_comments.push(bytes[i]);
+            i += 1;
+        }
     }
+
+    let cleaned = no_comments;
+    let clen = cleaned.len();
+    let mut out = Vec::with_capacity(clen);
+    i = 0;
+    in_string = false;
+    while i < clen {
+        if in_string {
+            out.push(cleaned[i]);
+            if cleaned[i] == b'\\' && i + 1 < clen {
+                i += 1;
+                out.push(cleaned[i]);
+            } else if cleaned[i] == b'"' {
+                in_string = false;
+            }
+            i += 1;
+            continue;
+        }
+        if cleaned[i] == b'"' {
+            in_string = true;
+            out.push(cleaned[i]);
+            i += 1;
+        } else if cleaned[i] == b',' {
+            let mut look = i + 1;
+            while look < clen && matches!(cleaned[look], b' ' | b'\t' | b'\r' | b'\n') {
+                look += 1;
+            }
+            if look < clen && matches!(cleaned[look], b'}' | b']') {
+                i += 1;
+            } else {
+                out.push(cleaned[i]);
+                i += 1;
+            }
+        } else {
+            out.push(cleaned[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
-fn read(path: &Path, limit: u64) -> Option<String> {
-    let metadata = std::fs::metadata(path).ok()?;
-    if !metadata.is_file() || metadata.len() > limit {
-        return None;
-    }
-    std::fs::read(path)
-        .ok()
-        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-}
-
-fn macros(folder: &Path) -> Vec<String> {
-    let Ok(entries) = std::fs::read_dir(folder) else {
-        return Vec::new();
+pub(crate) fn filter_vscode_settings(input: &str) -> Result<String, String> {
+    let trimmed = input.strip_prefix('\u{feff}').unwrap_or(input);
+    let normalized = strip_jsonc(trimmed);
+    let Value::Object(map) = serde_json::from_str::<Value>(&normalized)
+        .map_err(|_| "The chosen JSON file could not be parsed.".to_string())?
+    else {
+        return Err("The chosen JSON file is not a settings object.".into());
     };
-    let mut files: Vec<PathBuf> = entries
-        .filter_map(Result::ok)
-        .map(|entry| entry.path())
-        .filter(|path| {
-            path.extension()
-                .is_some_and(|extension| extension.eq_ignore_ascii_case("txsMacro"))
-        })
+    let filtered: Map<String, Value> = map
+        .into_iter()
+        .filter(|(key, _)| key.starts_with(WORKSHOP_PREFIX))
         .collect();
-    // Macro_2 comes before Macro_10.
-    files.sort_by_key(|path| (path.as_os_str().len(), path.clone()));
-    files
-        .iter()
-        .take(MAX_MACROS)
-        .filter_map(|path| read(path, MAX_MACRO_BYTES))
-        .collect()
+    serde_json::to_string(&Value::Object(filtered)).map_err(|error| error.to_string())
 }
 
-pub(super) fn sources(homes: &Homes) -> Vec<ImportSource> {
-    let files = [
-        (
-            "texmaker",
-            homes
-                .qt
-                .as_ref()
-                .map(|dir| dir.join("xm1").join("texmaker.ini")),
-        ),
-        (
-            "texstudio",
-            homes
-                .qt
-                .as_ref()
-                .map(|dir| dir.join("texstudio").join("texstudio.ini")),
-        ),
-        (
-            "vscode",
-            homes
-                .vscode
-                .as_ref()
-                .map(|dir| dir.join("Code").join("User").join("settings.json")),
-        ),
-    ];
-    files
-        .into_iter()
-        .filter_map(|(id, path)| {
-            let path = path?;
-            let text = read(&path, MAX_SETTINGS_BYTES)?;
-            let macros = match path.parent() {
-                Some(folder) if id == "texstudio" => macros(&folder.join("macro")),
-                _ => Vec::new(),
-            };
-            Some(ImportSource {
-                id,
-                path: path.to_string_lossy().into_owned(),
-                text,
-                macros,
-            })
-        })
-        .collect()
+pub(crate) fn read_import_file(path: &Path) -> Result<PickedImportFile, String> {
+    let text = read_limited_utf8(path)?;
+    let name = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let lower = name.to_ascii_lowercase();
+    if lower.ends_with(".txsmacro") {
+        return Ok(PickedImportFile {
+            kind: "txsMacro",
+            name,
+            text,
+        });
+    }
+    if lower.ends_with(".ini") {
+        return Ok(PickedImportFile {
+            kind: "ini",
+            name,
+            text,
+        });
+    }
+    if lower.ends_with(".json") {
+        let trimmed = text.strip_prefix('\u{feff}').unwrap_or(&text);
+        let normalized = strip_jsonc(trimmed);
+        if let Ok(Value::Object(map)) = serde_json::from_str::<Value>(&normalized) {
+            if map.get("actions").is_some_and(Value::is_array) {
+                return Ok(PickedImportFile {
+                    kind: "actions",
+                    name,
+                    text,
+                });
+            }
+        }
+        let filtered_text = filter_vscode_settings(&text).unwrap_or_else(|_| "{}".into());
+        return Ok(PickedImportFile {
+            kind: "vscode",
+            name,
+            text: filtered_text,
+        });
+    }
+    Err(format!(
+        "Oleafly can't read {name}. Choose a .json, .ini or .txsMacro file."
+    ))
+}
+
+pub(super) async fn pick_file(
+    app: tauri::AppHandle,
+    title: String,
+    filter: String,
+) -> Result<Option<PickedImportFile>, String> {
+    let (sender, receiver) = tokio::sync::oneshot::channel();
+    app.dialog()
+        .file()
+        .set_title(title)
+        .add_filter(filter, &["json", "ini", "txsMacro"])
+        .pick_file(move |selection| {
+            let _ = sender.send(selection);
+        });
+    let Some(selection) = receiver
+        .await
+        .map_err(|_| "The file picker closed unexpectedly.".to_string())?
+    else {
+        return Ok(None);
+    };
+    let path = selection
+        .into_path()
+        .map_err(|_| "That location is not a file Oleafly can read.".to_string())?;
+    tauri::async_runtime::spawn_blocking(move || read_import_file(&path))
+        .await
+        .map_err(|error| error.to_string())?
+        .map(Some)
 }

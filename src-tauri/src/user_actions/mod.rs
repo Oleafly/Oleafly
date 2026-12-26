@@ -1,10 +1,3 @@
-//! Runs the programs and scripts in a user's actions.
-//!
-//! A step arrives as a list of arguments and starts without a shell, so
-//! nothing in a file name, a selection or an answer can add a command. The
-//! folder has to be trusted, as for a terminal. Everything a step starts runs
-//! in one process tree, and Stop ends all of it.
-
 mod import;
 mod programs;
 mod run;
@@ -22,7 +15,7 @@ use tauri::{Runtime, Webview};
 use crate::app_error::AppError;
 use crate::json_folder::{JsonFileEntry, JsonFolder};
 use crate::trust::Capability;
-pub use import::ImportSource;
+pub use import::PickedImportFile;
 pub use programs::LocatedProgram;
 
 const FOLDER: JsonFolder = JsonFolder {
@@ -70,10 +63,7 @@ pub enum StepStart {
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum StepFolder {
     Project,
-    /// The folder of a file in the project.
-    File {
-        path: String,
-    },
+    File { path: String },
     Build,
 }
 
@@ -88,7 +78,6 @@ pub struct StepRequest {
     stdin: Option<String>,
     #[serde(default)]
     env: BTreeMap<String, String>,
-    /// Returns everything the program prints, for a step that uses its output.
     #[serde(default)]
     capture: bool,
     #[serde(default)]
@@ -107,14 +96,8 @@ pub enum OutputStream {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "event", rename_all = "lowercase")]
 pub enum StepEvent {
-    Output {
-        stream: OutputStream,
-        text: String,
-    },
-    Skipped {
-        bytes: u64,
-    },
-    /// Long output reaches the window by another road than the result, so the window waits for this.
+    Output { stream: OutputStream, text: String },
+    Skipped { bytes: u64 },
     Ended,
 }
 
@@ -133,7 +116,6 @@ pub struct StepResult {
     outcome: StepOutcome,
     code: Option<i32>,
     stdout: Option<String>,
-    /// `stdout` was too long to return.
     too_long: bool,
 }
 
@@ -150,7 +132,6 @@ fn runs() -> MutexGuard<'static, Option<HashMap<String, ActiveRun>>> {
     RUNS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Keeps a step in the registry while it runs, so Stop can find it.
 struct RunSlot {
     run_id: String,
     stop: tokio::sync::watch::Receiver<bool>,
@@ -185,7 +166,6 @@ impl RunSlot {
     }
 
     async fn stopped(&mut self) {
-        // The sender lives in the registry until this slot is dropped.
         let _ = self.stop.wait_for(|stop| *stop).await;
     }
 }
@@ -210,7 +190,6 @@ pub(crate) fn release_window(window: &str) {
     stop_where(|_, run| run.window == window);
 }
 
-/// A page that loads again has forgotten its runs, so nothing could stop them.
 pub(crate) fn on_page_load<R: Runtime>(
     webview: &Webview<R>,
     payload: &tauri::webview::PageLoadPayload<'_>,
@@ -220,8 +199,6 @@ pub(crate) fn on_page_load<R: Runtime>(
     }
 }
 
-/// The app is about to exit, so there is no time to wait for the tasks. On
-/// Windows the job objects end the programs when the app's process does.
 pub(crate) fn stop_all_for_quit() {
     #[cfg(unix)]
     if let Some(runs) = runs().take() {
@@ -265,7 +242,6 @@ pub async fn actions_write(name: String, text: String) -> Result<(), String> {
 #[serde(rename_all = "camelCase")]
 pub struct ActionFolders {
     project: String,
-    /// Relative to the project when it is inside it.
     build: String,
     build_name: &'static str,
 }
@@ -296,8 +272,6 @@ pub async fn actions_folders(project_id: String) -> Result<ActionFolders, String
 
 const MAX_STAMPED_BYTES: u64 = 64 * 1024 * 1024;
 
-/// Changes when the file's content does, and is None when there is no file.
-/// Only files in the project or its build folder can be asked about.
 fn file_stamp(project_id: &str, path: &str) -> Result<Option<String>, String> {
     use sha2::{Digest, Sha256};
     let project = crate::paths::project_dir(project_id)?;
@@ -347,7 +321,6 @@ fn pdf_to_open(pdf: &Path, name: &str, folder: &Path) -> std::io::Result<PathBuf
         .filter(|letter| letter.is_alphanumeric() || " -_".contains(*letter))
         .take(60)
         .collect();
-    // The words around the name keep it from being one Windows reserves, such as CON.
     let stem = format!("{} preview", safe.trim()).trim().to_owned();
     let mut last_error = None;
     for number in 1..=MAX_PDF_COPIES {
@@ -358,14 +331,12 @@ fn pdf_to_open(pdf: &Path, name: &str, folder: &Path) -> std::io::Result<PathBuf
         });
         match std::fs::copy(pdf, &file) {
             Ok(_) => return Ok(file),
-            // Still open in a viewer from last time.
             Err(error) => last_error = Some(error),
         }
     }
     Err(last_error.unwrap_or_else(|| std::io::Error::from(std::io::ErrorKind::NotFound)))
 }
 
-/// Opens the compiled PDF in the program this computer uses for PDFs.
 #[tauri::command]
 pub async fn actions_open_pdf(project_id: String, name: String) -> Result<(), String> {
     blocking(move || {
@@ -401,8 +372,12 @@ pub async fn actions_locate(
 }
 
 #[tauri::command]
-pub async fn actions_import_sources() -> Result<Vec<ImportSource>, String> {
-    blocking(|| Ok(import::sources(&import::Homes::current()))).await
+pub async fn actions_pick_import_file(
+    app: tauri::AppHandle,
+    title: String,
+    filter: String,
+) -> Result<Option<PickedImportFile>, String> {
+    import::pick_file(app, title, filter).await
 }
 
 #[tauri::command]

@@ -27,9 +27,7 @@ function boundKeys() {
   return bound.keys;
 }
 
-/** The action these keys start here. Yours win over a pack's when both fit. */
 export function actionForKey(event: KeyboardEvent): ActionRecord | null {
-  // Keys that the app got later, or that someone wrote into a file, stay with the app. Never both.
   const matching = boundKeys().filter(({ binding }) => matchesShortcut(event, binding) && appKeyOwner(binding) === null);
   if (matching.length === 0) return null;
   const { offGroups } = useActionStore.getState().state;
@@ -38,7 +36,6 @@ export function actionForKey(event: KeyboardEvent): ActionRecord | null {
   return usable.find((record) => record.source === "mine") ?? usable[0] ?? null;
 }
 
-/** The command palette and other searches are on the modal stack without `aria-modal`. */
 const dialogOpen = () => appModalCoordinator.size() > 0 || document.querySelector('[aria-modal="true"]') !== null;
 
 const withRunner = (work: (runner: typeof import("./runner")) => unknown) =>
@@ -67,7 +64,6 @@ function onKeyDown(event: KeyboardEvent): void {
   else withRunner((runner) => runner.runLastAgain());
 }
 
-/** Listens before the editor does, so a key you gave an action does what you chose. */
 export function listenForActionKeys(): () => void {
   window.addEventListener("keydown", onKeyDown, true);
   return () => window.removeEventListener("keydown", onKeyDown, true);

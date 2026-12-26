@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileJson } from "lucide-react";
 import { KeyChips } from "@/components/settings/shortcuts/KeyActionRow";
@@ -14,13 +14,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { EmptyState, LoadingState } from "@/components/ui/empty";
+import { EmptyState } from "@/components/ui/empty";
 import { EmptyArt } from "@/components/ui/empty-art";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { actionId } from "@/lib/keymap-conflicts";
-import { logError } from "@/lib/log";
-import { findVscodeKeybindings, type VscodeEditor } from "@/lib/settings-file/native";
-import { isVscodeKeybindings, parseJsonWithComments, readVscodeKeybindings, type VscodeImport } from "@/lib/vscode-keybindings";
+import { readVscodeKeybindings, type VscodeImport } from "@/lib/vscode-keybindings";
 import { useKeymapProfileStore } from "@/store/keymap-profiles";
 
 interface Source {
@@ -28,35 +25,8 @@ interface Source {
   readonly read: VscodeImport;
 }
 
-interface Found {
-  readonly sources: readonly Source[];
-  // Installed editors whose own keys nobody has changed.
-  readonly untouched: readonly string[];
-}
-
-function sourceFrom(name: string, text: string): Source | null {
-  try {
-    const rules = parseJsonWithComments(text);
-    if (!isVscodeKeybindings(rules) || rules.length === 0) return null;
-    return { name, read: readVscodeKeybindings(rules) };
-  } catch {
-    return null;
-  }
-}
-
-function foundIn(editors: readonly VscodeEditor[]): Found {
-  const sources: Source[] = [];
-  const untouched: string[] = [];
-  for (const { name, files } of editors) {
-    const own = files.flatMap(({ profile, text }) => sourceFrom(profile ? `${name} · ${profile}` : name, text) ?? []);
-    if (own.length === 0) untouched.push(name);
-    sources.push(...own);
-  }
-  return { sources, untouched };
-}
-
-function fromFile(file: PickedVscodeFile): Found {
-  return { sources: [{ name: file.name, read: readVscodeKeybindings(file.rules) }], untouched: [] };
+function fromFile(file: PickedVscodeFile): Source {
+  return { name: file.name, read: readVscodeKeybindings(file.rules) };
 }
 
 function Preview({ read }: Readonly<{ read: VscodeImport }>) {
@@ -103,29 +73,10 @@ function Preview({ read }: Readonly<{ read: VscodeImport }>) {
   );
 }
 
-/** Shows what a VS Code setup turns into before it becomes a profile. */
 export function VscodeImportDialog({ file, onClose }: Readonly<{ file: PickedVscodeFile | null; onClose: () => void }>) {
   const { t } = useTranslation(["common", "settings"]);
-  const [found, setFound] = useState<Found | null>(() => (file ? fromFile(file) : null));
-  const [chosen, setChosen] = useState(0);
+  const [source, setSource] = useState<Source | null>(() => (file ? fromFile(file) : null));
 
-  useEffect(() => {
-    if (file) return;
-    let current = true;
-    void findVscodeKeybindings()
-      .catch((error: unknown) => {
-        void logError("find VS Code keybindings", error);
-        return [];
-      })
-      .then((editors) => {
-        if (current) setFound(foundIn(editors));
-      });
-    return () => {
-      current = false;
-    };
-  }, [file]);
-
-  const source = found?.sources[chosen] ?? null;
   const importable = useMemo(() => source?.read.imported.length ?? 0, [source]);
 
   const importSource = () => {
@@ -139,12 +90,9 @@ export function VscodeImportDialog({ file, onClose }: Readonly<{ file: PickedVsc
     const before = useKeymapProfileStore.getState().active;
     const picked = await importKeymapFile();
     if (picked) {
-      setFound(fromFile(picked));
-      setChosen(0);
+      setSource(fromFile(picked));
     } else if (useKeymapProfileStore.getState().active !== before) onClose();
   };
-
-  const empty = found?.sources.length === 0;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -153,38 +101,15 @@ export function VscodeImportDialog({ file, onClose }: Readonly<{ file: PickedVsc
           <DialogTitle>{t(($) => $.settings.shortcuts.vscode.title)}</DialogTitle>
           <DialogDescription>{t(($) => $.settings.shortcuts.vscode.description)}</DialogDescription>
         </DialogHeader>
-        {!found && <LoadingState label={t(($) => $.common.state.loading)} />}
-        {empty && (
+        {!source && (
           <EmptyState
             icon={<EmptyArt name="shortcuts" />}
-            title={
-              found.untouched.length > 0
-                ? t(($) => $.settings.shortcuts.vscode.untouchedTitle, { name: found.untouched[0] })
-                : t(($) => $.settings.shortcuts.vscode.missingTitle)
-            }
-            description={
-              found.untouched.length > 0
-                ? t(($) => $.settings.shortcuts.vscode.untouched)
-                : t(($) => $.settings.shortcuts.vscode.missing)
-            }
+            title={t(($) => $.settings.shortcuts.vscode.chooseFile)}
+            description={t(($) => $.settings.shortcuts.vscode.missing)}
           />
         )}
         {source && (
           <div className="flex min-w-0 flex-col gap-3">
-            {found && found.sources.length > 1 && (
-              <Select value={String(chosen)} onValueChange={(value) => setChosen(Number(value))}>
-                <SelectTrigger aria-label={t(($) => $.settings.shortcuts.vscode.source)} data-testid="vscode-import-source">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {found.sources.map(({ name }, index) => (
-                    <SelectItem key={name} value={String(index)}>
-                      {name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
             <Preview read={source.read} />
           </div>
         )}

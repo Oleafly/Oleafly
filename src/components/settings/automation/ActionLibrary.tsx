@@ -77,7 +77,6 @@ function Problems() {
 
 function ActionTableRow({ record, off, onEdit }: Readonly<{ record: ActionRecord; off: boolean; onEdit: () => void }>) {
   const { t } = useTranslation(["automation"]);
-  // What it runs says more than the saving and compiling around it.
   const commands = record.steps.filter(isCommandStep);
   const steps = (commands.length > 0 ? commands : record.steps).map(stepSummary);
   return (

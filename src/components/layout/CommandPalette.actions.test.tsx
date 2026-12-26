@@ -47,7 +47,6 @@ const selected = () => screen.getAllByRole("option").find((option) => option.get
 
 async function open() {
   render(<ThemeProvider><CommandPalette /></ThemeProvider>);
-  // The lists come in once the palette is open.
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
   return userEvent.setup();
 }
@@ -176,7 +175,6 @@ describe("the first rows", () => {
     const sections: [string, string, PaletteEntry[]][] = [["Actions", "cmd:", rows(12)], ["Tools", "cmd:", rows(30)], ["View", "cmd:", rows(8)]];
     const first = firstRows(sections, 20);
     expect(first.map(([heading, , entries]) => [heading, entries.length])).toEqual([["Actions", 12], ["Tools", 8]]);
-    // 22 rows of Tools, and the 8 of View with its heading.
     expect(roomLeft(sections, first)).toBe(30 * 2.5 + 2.375);
     expect(roomLeft(sections, sections)).toBe(0);
   });

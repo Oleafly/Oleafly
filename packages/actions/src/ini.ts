@@ -1,4 +1,3 @@
-/** Reads the INI files Qt programs write (QSettings), such as texmaker.ini and texstudio.ini. */
 export type QtSettings = ReadonlyMap<string, readonly string[]>;
 
 const ESCAPES: Readonly<Record<string, string>> = { a: "\x07", b: "\b", f: "\f", n: "\n", r: "\r", t: "\t", v: "\v", "0": "\0" };

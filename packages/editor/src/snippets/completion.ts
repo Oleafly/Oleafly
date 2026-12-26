@@ -167,7 +167,6 @@ function option(record: SnippetRecord, lookup: SnippetLookup, typed: string): Co
   };
 }
 
-/** Only a word of its own starts one, so `and/or` and paths stay text. */
 function commandOptions(port: SnippetPort, typed: string): Completion[] {
   if (!typed.startsWith("/")) return [];
   return (port.slashCommands?.() ?? [])

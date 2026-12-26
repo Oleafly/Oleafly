@@ -32,13 +32,11 @@ import { cn } from "@/lib/utils";
 import { CommandField, InsertMenu } from "./CommandField";
 import { folderLabel, kindAbout, kindLabel } from "./labels";
 
-/** A step while it is edited, with an identity that survives moving. */
 export interface EditedStep {
   key: string;
   step: Step;
 }
 
-/** Changes with every compile that moves a page, a label or an index entry. */
 const AUX_FILE = `\${BUILD_FOLDER}/\${BUILD_NAME}.aux`;
 const FILE_EXAMPLE = "diff.tex";
 
@@ -142,7 +140,6 @@ function Hint({ children, action, onAction }: Readonly<{ children: ReactNode; ac
   );
 }
 
-/** Says how a command reads now, and helps with one written for a shell or another editor. */
 export function CommandHelp({ step, onConvert }: Readonly<{ step: ProgramStep; onConvert: (steps: Step[]) => void }>) {
   const { t } = useTranslation(["automation"]);
   const command = commandOn(step, currentSystem());

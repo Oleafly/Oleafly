@@ -3,7 +3,6 @@ import { logError } from "@/lib/log";
 import { fitsLanguage, projectLanguage } from "./language";
 import { groupKey, useActionStore } from "./store";
 
-/** Actions with a word of their own in the editor's slash menu. */
 export function slashActions(): SlashCommand[] {
   const { records, state } = useActionStore.getState();
   const language = projectLanguage();

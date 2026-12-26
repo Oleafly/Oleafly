@@ -7,10 +7,8 @@ export interface LogLine {
 
 export interface LogSnapshot {
   blocks: readonly (readonly LogLine[])[];
-  /** Lines and characters left out, so a flood of output can't fill memory. */
   droppedLines: number;
   skippedBytes: number;
-  /** The block that the skipped output comes before. */
   skippedAt: number;
 }
 
@@ -19,20 +17,16 @@ const MAX_LINES = 5000;
 const MAX_LINE = 4000;
 const ESC = "\u001b";
 const BELL = "\u0007";
-/** Terminal colour and cursor codes. */
 const ESCAPES = new RegExp(String.raw`${ESC}(?:\[[0-?]*[ -/]*[@-~]|\][^${BELL}${ESC}]*(?:${BELL}|${ESC}\\)|[@-Z\\^_])`, "gu");
-/** A code cut off by the end of a chunk. */
 const OPEN_ESCAPE = new RegExp(String.raw`${ESC}(?:\[[0-?]*[ -/]*|\][^${BELL}${ESC}]*)?$`, "u");
 // biome-ignore lint/suspicious/noControlCharactersInRegex: the other control characters draw nothing
 const CONTROLS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu;
 
-/** A progress bar goes back with `\r` and writes over itself. Only its last state is kept. */
 function shown(raw: string): string {
   const bare = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
   return bare.slice(bare.lastIndexOf("\r") + 1).replace(OPEN_ESCAPE, "").replace(CONTROLS, "");
 }
 
-/** The output of one step. Appending copies only the last block, so long logs stay quick. */
 export class StepLog {
   private blocks: (readonly LogLine[])[] = [];
   private open: { raw: string; stream: LogStream; started: boolean } = { raw: "", stream: "out", started: false };

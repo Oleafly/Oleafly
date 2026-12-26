@@ -38,7 +38,6 @@ import {
 export const KEYMAP_PROFILE_LIMIT = 24;
 export const KEYMAP_PROFILE_NAME_LIMIT = 60;
 
-/** Keys that differ from the preset's, as key strings. "" is an action without a key. */
 export interface KeymapChanges {
   readonly app: Readonly<Partial<Record<ShortcutId, string>>>;
   readonly editor: Readonly<Partial<EditorKeyBindings>>;
@@ -69,7 +68,6 @@ function canBeUsed(key: string): boolean {
   return !isHistoryKey(key) && !reservedShortcutAction(bindingFromKey(key));
 }
 
-/** Keeps the actions this version knows with keys it can use, and names the rest. */
 export function cleanChanges(app: unknown, editor: unknown): { changes: KeymapChanges; dropped: string[] } {
   const dropped: string[] = [];
   const keep = (value: unknown, ids: ReadonlySet<string>, usable: (key: string) => boolean) =>
@@ -121,12 +119,9 @@ function hasChanges({ app, editor }: KeymapChanges): boolean {
 }
 
 interface Stored {
-  // A preset's id, or the id of one of `custom`.
   readonly active: string;
-  // The preset `active` starts from. `keymapBase` reads it before this store loads.
   readonly base: KeymapPresetId;
   readonly custom: readonly KeymapProfile[];
-  // What people changed in a preset, kept while they use another profile.
   readonly edits: Readonly<Partial<Record<KeymapPresetId, KeymapChanges>>>;
 }
 
@@ -179,7 +174,6 @@ function sameName(left: string, right: string): boolean {
   return left.trim().toLocaleLowerCase("en-US") === right.trim().toLocaleLowerCase("en-US");
 }
 
-/** The profile holds everything needed to use it: a preset's name counts as taken too. */
 export function profileNameTaken(name: string, except: string | null = null): boolean {
   return (
     KEYMAP_PRESET_IDS.some((id) => sameName(KEYMAP_PRESET_NAMES[id], name)) ||
@@ -197,14 +191,11 @@ export function freeProfileName(name: string): string {
 
 interface KeymapProfileState extends Stored {
   select: (id: string) => void;
-  /** Saves the keys in use under a new name and switches to it. */
   saveAs: (name: string) => void;
   add: (profile: KeymapSource & { name: string }) => void;
   rename: (id: string, name: string) => void;
   remove: (id: string) => void;
-  /** Puts back the keys the profile in use started from. */
   reset: () => void;
-  /** Makes the saved profiles these ones, and the one in use `active`. */
   adopt: (custom: readonly KeymapProfile[], active: string) => void;
 }
 
@@ -222,8 +213,6 @@ export const useKeymapProfileStore = create<KeymapProfileState>((set, get) => {
     useEditorKeymapStore.getState().replaceAll(keys);
   };
 
-  // The two key stores hold the profile in use, so what changed in it is
-  // written down here only when another one takes its place.
   const settled = (): Stored => {
     const { active, base, custom, edits } = get();
     const changes = changesNow(base);
@@ -256,7 +245,6 @@ export const useKeymapProfileStore = create<KeymapProfileState>((set, get) => {
       if (from.custom.length >= KEYMAP_PROFILE_LIMIT) return;
       const { active, base } = from;
       const profile: KeymapProfile = { id: newId(), name: freeProfileName(name), base, ...changesNow(base) };
-      // A preset's changes move into the new profile, and the preset is itself again.
       const { [base]: _moved, ...edits } = from.edits;
       store({
         active: profile.id,
@@ -296,7 +284,6 @@ export const useKeymapProfileStore = create<KeymapProfileState>((set, get) => {
   };
 });
 
-/** The saved profiles, with the keys of the one in use as they are now. */
 export function currentProfiles(): KeymapProfile[] {
   const { active, base, custom } = useKeymapProfileStore.getState();
   return custom.map((profile) => (profile.id === active ? { ...profile, ...changesNow(base) } : profile));
@@ -312,7 +299,6 @@ export function profileName(id: string, custom: readonly KeymapProfile[]): strin
   return custom.find((profile) => profile.id === id)?.name ?? KEYMAP_PRESET_NAMES.oleafly;
 }
 
-/** Whether the keys in use differ from the ones the profile started from. */
 export function useKeymapChanged(): boolean {
   const app = useShortcutStore((state) => shortcutsDifferFromOriginals(state.bindings));
   const editor = useEditorKeymapStore((state) => editorKeysDifferFromOriginals(state.keys));

@@ -5,7 +5,6 @@ import { readJson, writeJson } from "@/lib/local-storage";
 import { logError } from "@/lib/log";
 import { followStorage } from "@/lib/storage-sync";
 
-/** Actions a project shares, in its own folder. */
 export const PROJECT_FILE = "oleafly-actions.json";
 export const STATE_FILE = "_state.json";
 export const APPROVALS_FILE = "_approvals.json";
@@ -14,11 +13,8 @@ export const PROJECT_GROUP = "project:";
 const USES_KEY = "oleafly.actions.uses";
 
 export interface ActionState {
-  /** Groups that show nowhere. Packs by id, your own groups by name. */
   offGroups: string[];
-  /** Pack actions the user removed. */
   offActions: string[];
-  /** Asks before every run instead of only when commands are new or changed. */
   askAlways: boolean;
 }
 
@@ -28,7 +24,6 @@ export interface ActionFile {
   text: string | null;
   actions: Action[];
   problems: ActionProblem[];
-  /** The text could not be used, so nothing may write over it. */
   broken: boolean;
 }
 
@@ -38,7 +33,6 @@ export interface ActionStore {
   byId: ReadonlyMap<string, ActionRecord>;
   files: readonly ActionFile[];
   state: ActionState;
-  /** What the user agreed to run, by approval key. */
   approvals: Readonly<Record<string, string>>;
   projectId: string | null;
   projectFile: ActionFile | null;
@@ -86,15 +80,12 @@ export function actionsReady(): Promise<void> {
   return useActionStore.getState().status === "ready" ? Promise.resolve() : loadActions();
 }
 
-/** Loads in the background, for places that only show what is there. */
 export function startLoadingActions(): void {
   loadActions().catch((error: unknown) => void logError("load actions", error));
 }
 
-/** A shared action travels with its project, so it can only run actions that travel with it. Yours can only run yours. */
 export const sameHome = (id: string, shared: boolean): boolean => id.startsWith(PROJECT_GROUP) === shared;
 
-/** What a group's switch turns off. */
 export const groupKey = (record: Pick<ActionRecord, "group" | "source">): string => (record.source === "project" ? PROJECT_GROUP : record.group);
 
 export const findAction = (id: string): ActionRecord | undefined => useActionStore.getState().byId.get(id);
@@ -107,7 +98,6 @@ export function recordActionUse(id: string): void {
 
 export interface SaveOptions {
   target?: "mine" | "project";
-  /** The user had the commands in front of them, so they need no second look. */
   seen?: boolean;
 }
 
@@ -117,7 +107,6 @@ export const deleteAction = (id: string): Promise<void> => engine().then((module
 export const restoreAction = (id: string): Promise<void> => engine().then((module) => module.restoreAction(id));
 export const setGroupEnabled = (group: string, enabled: boolean): Promise<void> => engine().then((module) => module.setGroupEnabled(group, enabled));
 export const setAskAlways = (askAlways: boolean): Promise<void> => engine().then((module) => module.setAskAlways(askAlways));
-/** `agreed` is the fingerprint of the commands the user saw, which the file may no longer hold. */
 export const approveAction = (id: string, agreed: string): Promise<void> => engine().then((module) => module.approveAction(id, agreed));
 
 export interface ActionFileText {
@@ -125,7 +114,6 @@ export interface ActionFileText {
   text: string;
 }
 
-/** Files for a settings export. What the user agreed to run stays on this computer. */
 export function actionSettingsFiles(): ActionFileText[] {
   const { files } = useActionStore.getState();
   return files.flatMap((file) => (file.text === null || file.name === APPROVALS_FILE ? [] : [{ name: file.name, text: file.text }]));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseActionFile, serializeActionFile } from "./file";
-import { actionForFile, actionRecords, fingerprint, flatAction, needsApproval, needsSelection, questionsOf } from "./library";
+import { actionForFile, actionRecords, assistantUsesDocumentVariables, fingerprint, flatAction, needsApproval, needsSelection, questionsOf } from "./library";
 import { outputLinks, projectPath, resolvedLinks } from "./links";
 import { type Action, programStep, type Step } from "./types";
 
@@ -93,6 +93,12 @@ describe("layers", () => {
     const prompt = (text: string): Step[] => [{ kind: "assistant", prompt: text }];
     expect([needsApproval(prompt("a")), needsApproval([{ kind: "app", command: "recompile" }])]).toEqual([true, false]);
     expect(fingerprint(prompt("a"), "linux")).not.toBe(fingerprint(prompt("b"), "linux"));
+    expect(assistantUsesDocumentVariables(prompt("Shorten: ${SELECTION}"))).toBe(true);
+    expect(assistantUsesDocumentVariables(prompt("Review ${OPEN_FILE}"))).toBe(true);
+    expect(assistantUsesDocumentVariables(prompt("Check ${FILES:*.tex}"))).toBe(true);
+    expect(assistantUsesDocumentVariables(prompt("Summarize ${TM_SELECTED_TEXT}"))).toBe(true);
+    expect(assistantUsesDocumentVariables(prompt("Today is ${CURRENT_DATE}"))).toBe(false);
+    expect(assistantUsesDocumentVariables(prompt("Fix ${1:it}"))).toBe(false);
   });
 
   it("asks again when anything that runs changes, also on one system only", () => {

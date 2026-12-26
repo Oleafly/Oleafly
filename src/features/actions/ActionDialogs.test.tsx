@@ -120,7 +120,6 @@ describe("the question before a run", () => {
     document.body.append(outside);
     const answer = ask([programStep("make")], "changed");
     const run = screen.getByRole("button", { name: english.ask.run });
-    // Not a frame later.
     expect(run).toHaveFocus();
     act(() => outside.focus());
     expect(run).toHaveFocus();

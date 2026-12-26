@@ -14,7 +14,6 @@ function ownerText(owner: string, t: ReturnType<typeof useTranslation<["automati
   return owner ? t(($) => $.settings.shortcuts.error.conflict, { action: owner }) : t(($) => $.automation.keys.reserved);
 }
 
-/** For keys that another action has too, or that the app got after they were set here. */
 function useClash(value: string, self: string): string | null {
   const { t } = useTranslation(["automation", "settings"]);
   return useMemo(() => {

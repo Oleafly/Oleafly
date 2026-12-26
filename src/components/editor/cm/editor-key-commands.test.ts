@@ -23,7 +23,6 @@ function mount(path: string, doc: string, extra: Extension = []) {
   setEditorView(view);
 }
 
-/** The document after the command, with the selection in brackets. */
 function shown(): string {
   const { from, to } = view.state.selection.main;
   const text = view.state.doc.toString();
@@ -82,7 +81,6 @@ describe("editor actions with a key", () => {
     ["squareRoot", "[2]", "$sqrt([2])$"],
     ["lineBreak", "a[]b", "a \\\n[]b"],
   ] as const)("%s writes Typst for %j", (id, before, after) => {
-    // Brackets are Typst syntax too, so the marks are read from a plain copy.
     mount("main.typ", before);
     EDITOR_KEY_COMMANDS[id](view);
     expect(shown()).toBe(after);

@@ -10,7 +10,6 @@ export interface ActionGroup {
   records: ActionRecord[];
 }
 
-/** Your own first, then the packs, then what the project brings. */
 export function groupRecords(records: readonly ActionRecord[]): ActionGroup[] {
   const groups = new Map<string, ActionGroup>();
   for (const record of records) {
@@ -29,13 +28,11 @@ export function groupRecords(records: readonly ActionRecord[]): ActionGroup[] {
   return [...groups.values()].sort((left, right) => rank(left) - rank(right));
 }
 
-/** Actions that can run here: their group is on and they fit the project. */
 export function usableActions({ records, state }: Pick<ActionStore, "records" | "state">, language: ActionLanguage | null): ActionRecord[] {
   const off = new Set(state.offGroups);
   return records.filter((record) => !off.has(groupKey(record)) && fitsLanguage(record, language));
 }
 
-/** What a search looks through: the name, the group and the commands. */
 export function searchText(record: ActionRecord): string {
   return `${record.name} ${groupName(record)} ${record.slash} ${record.steps.map(stepSummary).join(" ")}`;
 }

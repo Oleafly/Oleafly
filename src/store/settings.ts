@@ -1072,7 +1072,6 @@ interface SettingsState {
   setAiComposerHeight: (v: number) => void;
   terminalOpen: boolean;
   setTerminalOpen: (v: boolean) => void;
-  /** The terminal pane shows a terminal, or what actions printed. */
   dockView: "terminal" | "output";
   toggleTerminal: () => void;
   showActionOutput: () => void;

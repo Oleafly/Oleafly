@@ -17,7 +17,6 @@ import { presetEditorKeys } from "@/lib/keymap-presets";
 import { readJson, writeJson } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
 
-/** Commands the app runs itself. `EDITOR_KEY_COMMANDS` has one for each. */
 export type AppEditorKeyId =
   | "commentLine"
   | "uncommentLine"
@@ -60,8 +59,6 @@ export interface EditorKeyDefinition {
   id: EditorKeyId;
   defaultKey: string;
   group: EditorKeyGroup;
-  // The action also has keys of its own that can't be changed. They keep
-  // working beside the recorded one until another action takes them.
   builtIn?: BuiltInKeyId;
 }
 
@@ -198,8 +195,6 @@ function pressedKeyName(event: KeyboardEvent, apple: boolean): string {
   return (optionLevel ? physicalKey(event) : nonLatinLayoutKey(event)) ?? event.key;
 }
 
-// Option alone with a key is matched by the character it types ("å"), and with
-// Shift as well that is a capital letter no binding is ever spelled with.
 function typesOptionCapital(event: KeyboardEvent): boolean {
   return event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey && event.key.length === 1;
 }
@@ -232,7 +227,6 @@ const defaults = Object.fromEntries(
 
 export const EDITOR_KEY_DEFAULTS: Readonly<EditorKeyBindings> = defaults;
 
-/** The keys a profile starts from, which a reset goes back to. */
 export function originalEditorKeys(preset = keymapBase()): EditorKeyBindings {
   return { ...defaults, ...presetEditorKeys(preset) };
 }

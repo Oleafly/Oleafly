@@ -56,14 +56,12 @@ interface Page {
   id: string;
   title: string;
   choices: readonly CommandChoice[];
-  /** Shows a list that stays live instead of the choices. */
   live: PalettePageId | null;
 }
 
 const CHOICE_PREFIX = "choice:";
 const DOCUMENT_PREFIX = "document:";
 const ROOT_DOCUMENTS = 5;
-/** More than fit in the list. The others follow without holding up what is typed. */
 const FIRST_ROWS = 20;
 const ROW = cn(COMMAND_ITEM, "[contain-intrinsic-size:auto_2.5rem] [content-visibility:auto]");
 const MONOCHROME = ["currentColor"] as const;
@@ -108,7 +106,6 @@ function ranked<T>(items: readonly T[], query: string, text: (item: T) => string
 type Source = typeof import("@/features/actions/palette-source");
 const NO_ENTRIES: readonly PaletteEntry[] = [];
 
-/** Actions, snippets, runs and files of the open project. Their code loads with the first look at the palette. */
 function useProjectEntries(open: boolean, projectId: string | null) {
   const [source, setSource] = useState<Source | null>(null);
   const active = open && projectId !== null;
@@ -183,7 +180,6 @@ function usePaletteShortcuts({
   }, [actionsOpen, back, open, page, setActionsOpen, setOpen]);
 }
 
-/** The palette's field has the focus before any effect runs, so what had it is noted as the palette opens. */
 function useReturnFocus(open: boolean) {
   const opener = useRef<Element | null>(null);
   useEffect(
@@ -197,7 +193,6 @@ function useReturnFocus(open: boolean) {
     if (open || !opener.current) return;
     const back = opener.current;
     opener.current = null;
-    // The palette leaves the page after this effect. By then a command may have moved the focus on purpose.
     const timer = setTimeout(() => {
       if (document.activeElement === document.body && back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
     }, 0);
@@ -275,7 +270,6 @@ function entryActions(
   close: () => void,
 ): PaletteAction[] {
   const primary = { id: "run", label: primaryLabel(labels, false, entry) ?? labels.run, run: () => run(entry) };
-  // Runs and typed commands come and go, so there is nothing to keep.
   const kept = entry.kind !== "run" && entry.kind !== "once";
   return [
     primary,
@@ -507,14 +501,12 @@ export function CommandPalette() {
   const selectedEntry = choosing ? null : byId.get(selectedValue.slice(selectedValue.indexOf(":") + 1)) ?? null;
 
   const runEntry = useCallback((entry: PaletteEntry) => {
-    // Files, snippets and actions belong to one project or have a list of their own.
     if (entry.kind === "command" || entry.kind === "document") useCommandPaletteStore.getState().noteRun(entry.command.id);
     const list = entry.command.choices?.(ctx);
     const next = entry.command.page;
     if (list || isPage(next)) {
       setPage({ id: entry.command.id, title: entry.label, choices: list ?? [], live: isPage(next) ? next : null });
       setQuery("");
-      // A click on the row takes the focus along.
       inputRef.current?.focus();
       return;
     }

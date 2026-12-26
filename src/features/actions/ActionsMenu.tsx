@@ -32,7 +32,6 @@ import { startLoadingActions, useActionStore } from "./store";
 
 const ROW = cn(COMMAND_ITEM, "group h-9 gap-2.5 rounded-md px-2");
 const SNIPPETS_BESIDE_ACTIONS = 6;
-/** The rest is one more word away. */
 const SNIPPETS_SHOWN = 200;
 
 function RestrictedNote({ projectId }: Readonly<{ projectId: string | null }>) {
@@ -117,7 +116,6 @@ function byCollection(records: readonly SnippetRecord[]): [string, SnippetRecord
   return [...groups];
 }
 
-/** `close` hides the menu, then does the work with the editor in focus. */
 export function ActionsMenu({ close }: Readonly<{ close: (work?: () => void) => void }>) {
   const { t } = useTranslation(["automation"]);
   const language = useProjectLanguage();
@@ -131,11 +129,9 @@ export function ActionsMenu({ close }: Readonly<{ close: (work?: () => void) => 
   const [page, setPage] = useState<"actions" | "snippets">("actions");
   const [value, setValue] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  // Not deferred: Enter right after typing has to find what was typed.
   const search = query;
   const snippets = useFittingSnippets(search);
   useLayoutEffect(() => {
-    // Only now does the search field have the focus. Letters can still come in while the menu is being drawn.
     setQuery(heldText());
     lowerKeyShield();
   }, []);
@@ -153,7 +149,6 @@ export function ActionsMenu({ close }: Readonly<{ close: (work?: () => void) => 
   const go = (next: typeof page) => {
     setPage(next);
     setQuery("");
-    // A click on a row or on the arrow takes the focus along.
     input.current?.focus();
   };
   const edit = (record: ActionRecord) => close(() => editActionRecord(record));

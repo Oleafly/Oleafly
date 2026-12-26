@@ -116,7 +116,6 @@ export function applyKeymapProfiles({ active, custom }: Partial<KeymapPreference
   if (!sameSetting(now, next)) useKeymapProfileStore.getState().adopt(next.custom, next.active);
 }
 
-// A null puts back the key of the profile in use.
 export function applyShortcuts(changes: Partial<Record<ShortcutId, ShortcutBinding | null>>): void {
   const { bindings, replaceAll } = useShortcutStore.getState();
   const originals = originalBindings();

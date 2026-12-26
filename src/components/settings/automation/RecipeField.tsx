@@ -23,7 +23,6 @@ const TARGET = mark("text-violet-700 dark:text-violet-300");
 const QUIET = mark("text-muted-foreground");
 const PROGRAM = mark("font-medium");
 
-/** Where the words about input, output and waiting begin at the end of a line. */
 function tailStart(text: string): number {
   let rest = text.trimEnd();
   for (const part of [/\s&$/u, /\s>\s[^\s<>|&]+$/u, /\s<\s(?:selection|file)$/u]) rest = rest.slice(0, part.exec(rest)?.index);
@@ -74,7 +73,6 @@ const colours = ViewPlugin.fromClass(
   { decorations: (plugin) => plugin.decorations },
 );
 
-/** Where the action is kept and what it is for decide which actions and snippets a name can mean. */
 export interface RecipeScope {
   shared: boolean;
   language: ActionLanguage | null;
@@ -96,7 +94,6 @@ function namesIn({ shared, language }: RecipeScope): { names: RecipeNames; looku
       return (records.find((record) => record.id === name) ?? records.find((record) => sameName(record.name, name)))?.id ?? null;
     },
   };
-  // Two snippets can have one name. The one that a name doesn't lead back to is written by its id.
   const nameOf = (id: string, name: string | undefined, found: (name: string) => string | null) => (name && found(name) === id ? name : null);
   return {
     lookup,
@@ -153,10 +150,8 @@ function problemText({ code, detail }: RecipeProblem): string {
   }
 }
 
-/** All steps as text, one line each, for people who write them faster than they click. */
 export function RecipeField({ steps, scope, onChange }: Readonly<{ steps: readonly Step[]; scope: RecipeScope; onChange: (steps: Step[], problems: number) => void }>) {
   const { t } = useTranslation(["automation"]);
-  // Fixed while the text is open. Otherwise a name could change its meaning without anyone touching it.
   const [{ names, lookup, completions }] = useState(() => {
     const known = namesIn(scope);
     return { ...known, completions: completionsIn({ ...scope, names: known.names }) };

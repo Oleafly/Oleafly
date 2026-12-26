@@ -86,13 +86,11 @@ function ProfileNameDialog({ naming, onClose }: Readonly<{ naming: Naming; onClo
   );
 }
 
-// The way a menu notes something about a choice, as in "Fast [draft]".
 function EditedNote({ text }: Readonly<{ text: string }>) {
   const { i18n } = useTranslation();
   return <span className="ml-1 text-muted-foreground">{`[${text.toLocaleLowerCase(i18n.language)}]`}</span>;
 }
 
-/** Picks the profile in use, and saves, imports and exports profiles. */
 export function KeymapProfileMenu() {
   const { t } = useTranslation(["common", "settings"]);
   const active = useKeymapProfileStore((state) => state.active);
@@ -141,7 +139,6 @@ export function KeymapProfileMenu() {
 
   return (
     <>
-      {/* Reversed, so the label is what wraps out of sight when the tabs leave too little room. */}
       <div
         className="flex h-9 min-w-28 flex-1 flex-row-reverse flex-wrap items-center gap-x-2 overflow-hidden"
         data-settings-row=""

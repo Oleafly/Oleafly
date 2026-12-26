@@ -13,7 +13,6 @@ export interface SnippetProjectItem {
   detail?: string;
 }
 
-/** Something the slash menu starts instead of inserting text. */
 export interface SlashCommand {
   word: string;
   name: string;

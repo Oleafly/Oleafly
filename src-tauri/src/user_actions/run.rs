@@ -18,17 +18,12 @@ use crate::app_error::AppError;
 use crate::proc::{NoConsole, ProcessTreeGuard};
 use crate::program_locator::{Located, ProgramKind};
 
-/// How often output goes to the window, so a chatty program can't flood it.
 const SEND_EVERY: Duration = Duration::from_millis(50);
-/// Past this much output only the end is kept.
 const LIVE_LIMIT: usize = 4 * 1024 * 1024;
 const TAIL_LIMIT: usize = 64 * 1024;
 const CAPTURE_LIMIT: usize = 16 * 1024 * 1024;
-/// After the program ends, reading goes on until its pipes close. Something it
-/// left running can hold them open, so quiet this long, or the limit, ends it.
 const PIPE_QUIET: Duration = Duration::from_millis(400);
 const PIPE_LIMIT: Duration = Duration::from_secs(3);
-/// A program that isn't waited for still gets this long to fail.
 const EARLY_EXIT: Duration = Duration::from_millis(400);
 const KILL_WAIT: Duration = Duration::from_secs(2);
 const MAX_ARGUMENTS: usize = 4096;
@@ -38,7 +33,6 @@ struct Prepared {
     args: Vec<String>,
     cwd: PathBuf,
     env: Vec<(&'static str, std::ffi::OsString)>,
-    /// Removed when the step ends.
     _script: Option<tempfile::TempDir>,
 }
 
@@ -264,7 +258,6 @@ async fn read_pipe(
 ) {
     let mut bytes = vec![0; 16 * 1024];
     let mut wanted = true;
-    // A program that goes on after its step ends must still be able to print.
     while let Ok(count @ 1..) = pipe.read(&mut bytes).await {
         if wanted {
             wanted = chunks.send((stream, bytes[..count].to_vec())).await.is_ok();
@@ -289,8 +282,6 @@ impl Pending {
     }
 }
 
-/// Batches output for the window and keeps memory bounded, however much a
-/// program prints.
 struct Printer<S> {
     send: S,
     stdout: Utf8StreamDecoder,
@@ -387,7 +378,6 @@ impl Capture {
 fn feed(child: &mut Child, text: Option<&String>) {
     if let (Some(mut stdin), Some(text)) = (child.stdin.take(), text.cloned()) {
         tokio::spawn(async move {
-            // A program may close its input early, as `head` does.
             let _ = stdin.write_all(text.as_bytes()).await;
             let _ = stdin.shutdown().await;
         });
@@ -471,7 +461,6 @@ async fn follow(
         let _ = tokio::time::timeout(KILL_WAIT, child.wait()).await;
         return Ok(ended(outcome, None));
     }
-    // What the program left running, such as an editor it opened, may go on.
     tree.disarm();
     let status = status
         .transpose()

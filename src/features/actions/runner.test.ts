@@ -250,7 +250,6 @@ describe("actions that run others", () => {
     reply({}, { code: 1 });
     await start("a");
     expect(states()).toEqual(["ok", "failed", "waiting"]);
-    // It didn't work, so it isn't done.
     await start("a");
     expect(states()).toEqual(["ok", "ok", "ok"]);
     await start("a");
@@ -273,7 +272,6 @@ describe("asking first", () => {
     expect(requests()[0].start).toEqual({ kind: "program", argv: ["make", "two words; rm -rf /"] });
     const again = start("a");
     const second = await asked();
-    // The question stays, with the last answer. The approval doesn't.
     expect(second.request).toMatchObject({ reason: null, answers: { "1": "two words; rm -rf /" } });
     second.settle(null);
     expect(await again).toBeNull();
@@ -337,7 +335,7 @@ describe("asking first", () => {
     expect(request.questions.map(({ number, fallback }) => [number, fallback, request.action.labels[number]])).toEqual([["1", "draft", "Name"], ["2", "it", "What"]]);
     settle({ answers: { 1: "a", 2: "b" }, remember: false });
     expect(await second).toBe("ok");
-    expect(mocks.handoff).toHaveBeenCalledWith("Fix b", { autoSend: true });
+    expect(mocks.handoff).toHaveBeenCalledWith("Fix b", { autoSend: false });
     expect(useActionStore.getState().approvals).toEqual({});
   });
 
@@ -463,10 +461,18 @@ describe("app steps", () => {
     expect(recompile).toHaveBeenCalledWith({ fromScratch: false });
   });
 
-  it("sends a prompt with the selection to the assistant", async () => {
+  it("prefills the assistant with the selection and asks for approval on every run", async () => {
     await own("a", [{ kind: "assistant", prompt: "Shorten: ${SELECTION}" }]);
-    expect(await start("a")).toBe("ok");
-    expect(mocks.handoff).toHaveBeenCalledWith("Shorten: one\nthree\ntwo", { autoSend: true });
+    const first = start("a");
+    const { request, settle } = await asked();
+    expect(request.reason).toBe("values");
+    settle({ answers: {}, remember: true });
+    expect(await first).toBe("ok");
+    expect(mocks.handoff).toHaveBeenCalledWith("Shorten: one\nthree\ntwo", { autoSend: false });
+    const second = start("a");
+    expect((await asked()).request.reason).toBe("values");
+    useAskStore.getState().settle?.(null);
+    expect(await second).toBeNull();
   });
 });
 

@@ -30,7 +30,6 @@ import { useFilesStore } from "@/store/files";
 
 type Wrapped = readonly [before: string, after: string];
 
-// A read-only file keeps the key too, so nothing else answers it.
 function onceEditable(run: (view: EditorView) => unknown): Command {
   return (view) => {
     if (!view.state.readOnly) void run(view);
@@ -75,8 +74,6 @@ function typstMathOrText(math: Wrapped, text: Wrapped): Command {
   return edit((state, range) => (typstContextAt(state, range.from) === "math" ? math : text));
 }
 
-// Tab moves from the numerator to the denominator. A selection becomes the
-// numerator, and the cursor waits in the denominator.
 function latexFraction(command: "frac" | "dfrac"): Command {
   return onceEditable((view) => {
     const { from, to } = view.state.selection.main;
@@ -99,8 +96,6 @@ function language(): SourceLanguage | null {
   return path && LATEX_CLASS_FILE.test(path) ? "latex" : sourceLanguageForPath(path);
 }
 
-// Each format spells the same thing its own way. One without a spelling for
-// it lets the key go on to whatever else is bound to it.
 function writes(commands: Readonly<Partial<Record<SourceLanguage, Command>>>): Command {
   return (view) => {
     const current = language();

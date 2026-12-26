@@ -49,11 +49,6 @@ function workedInBeforeOpening(): HTMLElement | undefined {
   return lastInputWasKeys() ? undefined : lastConnectedFocus(true);
 }
 
-/**
- * `focusNow` moves the focus in the same moment the dialog appears, not a
- * frame later, for dialogs where a key pressed too early would reach the
- * document behind them.
- */
 export function useModalAccessibility<T extends HTMLElement>(
   open: boolean,
   onClose: () => void,

@@ -53,16 +53,12 @@ interface Pressed {
   readonly binding: ShortcutBinding | null;
 }
 
-// What stands in the way of a key. `taken` lists the actions that lose it when
-// someone moves it here; without it the key can't be used at all.
 interface Obstacle {
   readonly message: string;
   readonly taken?: readonly KeyAction[];
-  /** One of the user's own actions has the key, and gives it up when it is used here. */
   readonly userAction?: ActionRecord;
 }
 
-// The editor hands these keys on, whatever else it would do with them.
 const COMPILES: ReadonlySet<ShortcutId> = new Set(["recompile", "compileOnly"]);
 
 function takenMessage(label: string): string {
@@ -107,7 +103,6 @@ function editorBuiltInObstacle(id: EditorKeyId, key: string): Obstacle | null {
   };
 }
 
-// The user's actions run anywhere in a project, but not in Notes.
 function onlyInNotes(action: KeyAction): boolean {
   return action.kind === "app" && SHORTCUT_DEFINITIONS.find(({ id }) => id === action.id)?.scope === "notes";
 }
@@ -133,7 +128,6 @@ function obstacleFor(action: KeyAction, pressed: Pressed, inUse: KeysInUse): Obs
   return action.kind === "app" ? appBuiltInObstacle(action.id, pressed) : editorBuiltInObstacle(action.id, pressed.key);
 }
 
-// Shows the key just pressed when it needs an answer, so the question sits next to it.
 function RecordingChip({ label }: Readonly<{ label: string }>) {
   return (
     <Kbd className="h-8 min-w-32 rounded-md border border-primary bg-primary/10 px-3 text-sm text-primary">{label}</Kbd>
@@ -219,7 +213,6 @@ export function KeyActionRow({
 
   useDismiss(recording, [captureRef, questionRef], stopRecording);
 
-  // The buttons in the question go away with it, so focus goes back to the key.
   const answer = (then: () => void) => {
     captureRef.current?.focus({ preventScroll: true });
     then();
@@ -332,7 +325,6 @@ export function KeyActionRow({
             }}
             className={cn(
               "rounded-md focus-visible:text-foreground focus-visible:[&_kbd]:border-primary",
-              // The chip already has the focus border, and the usual fill would hide its text.
               recording && "focus-visible:bg-transparent",
             )}
           >
