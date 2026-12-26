@@ -2674,6 +2674,50 @@ mod tests {
         assert!(code_off::uses_knitr(project.path(), &rmd));
     }
 
+    #[test]
+    fn r_code_is_seen_even_where_code_off_would_refuse_the_document() {
+        let project = tempfile::tempdir().unwrap();
+        let write = |name: &str, text: &str| {
+            let path = project.path().join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(&path, text).unwrap();
+            path
+        };
+        let inline = write(
+            "inline.qmd",
+            "---\nformat: typst\n---\n\n```{r}\nx <- 2\n```\n\nTwice is `r x * 2`.\n",
+        );
+        let only_inline = write("only-inline.qmd", "The year is `r 2026`.\n");
+        let message = write(
+            "message.qmd",
+            "---\nexecute:\n  echo: false\n  warning: false\n  message: false\nknitr:\n  opts_chunk:\n    comment: \"#>\"\nformat: typst\n---\n\n```{r}\nplot(1)\n```\n",
+        );
+        let filtered = write(
+            "filtered.qmd",
+            "---\nfilters: [own.lua]\n---\n\n```{r}\nplot(1)\n```\n",
+        );
+        let in_project = write(
+            "chapter/main.qmd",
+            "---\nformat: typst\n---\n\n```{r}\nplot(1)\n```\n",
+        );
+        write(
+            "chapter/_quarto.yml",
+            "project:\n  type: default\nexecute:\n  message: false\n  kernel: other\n",
+        );
+        for document in [&inline, &only_inline, &message, &filtered, &in_project] {
+            assert!(
+                code_off::uses_knitr(project.path(), document),
+                "{}",
+                document.display()
+            );
+        }
+        let python = write(
+            "python.qmd",
+            "Text with `r` in a sentence.\n\n```{python}\n1\n```\n",
+        );
+        assert!(!code_off::uses_knitr(project.path(), &python));
+    }
+
     struct Layout {
         _temp: tempfile::TempDir,
         root: PathBuf,

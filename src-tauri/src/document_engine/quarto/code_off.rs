@@ -45,6 +45,7 @@ const ALLOWED_EXECUTE: &[&str] = &[
     "eval",
     "output",
     "warning",
+    "message",
     "error",
     "include",
     "enabled",
@@ -255,12 +256,7 @@ fn review(project_dir: &Path, input: &Path) -> (Verdict, bool) {
         .parent()
         .map_or_else(|| root.clone(), Path::to_path_buf);
     let quarto_root = quarto_project_dir(&main_dir).unwrap_or_else(|| main_dir.clone());
-    let knitr = main
-        .extension()
-        .and_then(std::ffi::OsStr::to_str)
-        .is_some_and(|extension| {
-            extension.eq_ignore_ascii_case("rmd") || extension.eq_ignore_ascii_case("rmarkdown")
-        });
+    let knitr = knitr_document(&main);
     let mut scan = Scan {
         root,
         main_dir,
@@ -274,6 +270,24 @@ fn review(project_dir: &Path, input: &Path) -> (Verdict, bool) {
         .and_then(|()| scan.document(&main, 0))
         .and_then(|()| scan.cells());
     (verdict, scan.knitr)
+}
+
+fn knitr_document(path: &Path) -> bool {
+    let rmarkdown = path
+        .extension()
+        .and_then(std::ffi::OsStr::to_str)
+        .is_some_and(|extension| {
+            extension.eq_ignore_ascii_case("rmd") || extension.eq_ignore_ascii_case("rmarkdown")
+        });
+    rmarkdown
+        || read_limited(path, SOURCE_LIMIT)
+            .ok()
+            .flatten()
+            .is_some_and(|text| inline_knitr(&text) || has_r_cells(&text))
+}
+
+fn has_r_cells(text: &str) -> bool {
+    cells(text).any(|cell| cell.language.eq_ignore_ascii_case("r"))
 }
 
 pub(super) fn quarto_project_dir(start: &Path) -> Option<PathBuf> {
@@ -569,9 +583,7 @@ impl Scan {
     fn cells(&mut self) -> Verdict {
         let documents = std::mem::take(&mut self.documents);
         if !self.knitr {
-            self.knitr = documents
-                .iter()
-                .any(|text| cells(text).any(|cell| cell.language.eq_ignore_ascii_case("r")));
+            self.knitr = documents.iter().any(|text| has_r_cells(text));
         }
         for text in &documents {
             for cell in cells(text) {
@@ -1140,6 +1152,9 @@ mod tests {
         assert!(refused("---\nipynb-filters: [x.py]\n---\n"));
         assert!(refused("---\nr-options:\n  device: evil\n---\n"));
         assert!(!refused("---\nengine: knitr\nexecute: false\n---\n"));
+        assert!(!refused(
+            "---\nexecute:\n  echo: false\n  warning: false\n  message: false\n---\n"
+        ));
     }
 
     #[test]
