@@ -596,6 +596,7 @@
     "calepin_needs_typst": "Calepin wymaga Typst w wersji 0.15 lub nowszej. Oleafly przekazuje do Calepin własny Typst, więc zaktualizuj Oleafly albo zainstaluj nowszy Typst.",
     "calepin_chunk_skipped": "Język tego fragmentu nie jest zainstalowany albo Calepin nie mógł go znaleźć. Zainstaluj R, Pythona lub jądro Jupyter wskazane przez fragment, a potem skompiluj ponownie.",
     "calepin_needs_jupyter": "Fragmenty w językach innych niż R i Python wymagają Jupytera. Zainstaluj go poleceniem {{command}}.",
+    "calepin_r_figure_device": "R nie mógł otworzyć urządzenia graficznego. Na Macu R rysuje rysunki SVG przez cairo, które wymaga XQuartz. Ustaw fig-device-format: \"png\" w #calepin.setup(...) albo zainstaluj XQuartz, a potem skompiluj ponownie.",
     "program_in_project": "Oleafly nie uruchomi programu przechowywanego wewnątrz projektu. Zainstaluj go poza folderem projektu, a potem skompiluj ponownie.",
     "no_output": "Praca {{label}} zakończyła się bez zapisania pliku. Sprawdź dziennik, a potem spróbuj ponownie.",
     "export_failed": "Nie udało się wyeksportować dokumentu przez {{label}}. {{reason}}",

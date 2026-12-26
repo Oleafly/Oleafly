@@ -588,6 +588,7 @@
     "calepin_needs_typst": "Calepin braucht Typst 0.15 oder neuer. Oleafly übergibt Calepin sein eigenes Typst, aktualisieren Sie also Oleafly oder installieren Sie ein neueres Typst.",
     "calepin_chunk_skipped": "Die Sprache für diesen Chunk ist nicht installiert, oder Calepin konnte sie nicht finden. Installieren Sie R, Python oder den Jupyter-Kernel, den der Chunk nennt, und kompilieren Sie dann erneut.",
     "calepin_needs_jupyter": "Chunks in anderen Sprachen als R und Python brauchen Jupyter. Installieren Sie es mit {{command}}.",
+    "calepin_r_figure_device": "R konnte sein Grafikgerät für Abbildungen nicht öffnen. Auf dem Mac zeichnet R SVG-Abbildungen über cairo, und das braucht XQuartz. Setzen Sie fig-device-format: \"png\" in #calepin.setup(...) oder installieren Sie XQuartz, und kompilieren Sie dann erneut.",
     "program_in_project": "Oleafly führt kein Programm aus, das im Projekt liegt. Installieren Sie es außerhalb des Projektordners und kompilieren Sie dann erneut.",
     "no_output": "{{label}} wurde beendet, ohne eine Datei zu schreiben. Prüfen Sie das Protokoll und versuchen Sie es dann erneut.",
     "export_failed": "{{label}} konnte das Dokument nicht exportieren. {{reason}}",

@@ -126,6 +126,7 @@ const EXPLANATIONS: Readonly<Record<string, Explain>> = {
     i18n.t(($) => $.errors.notebook.missing_glyphs_cjk, glyphParams(params)),
   "notebook.calepin_needs_typst": () => i18n.t(($) => $.errors.notebook.calepin_needs_typst),
   "notebook.calepin_chunk_skipped": () => i18n.t(($) => $.errors.notebook.calepin_chunk_skipped),
+  "notebook.calepin_r_figure_device": () => i18n.t(($) => $.errors.notebook.calepin_r_figure_device),
   "notebook.calepin_needs_jupyter": (params) =>
     i18n.t(($) => $.errors.notebook.calepin_needs_jupyter, { command: params.command ?? "" }),
   "compile.timed_out": (params) =>

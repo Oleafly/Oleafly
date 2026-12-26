@@ -76,7 +76,7 @@ describe("explainCodedCompileErrors", () => {
 
   it("explains missing notebook tools and fills in the command this system needs", () => {
     const coded = (code: string, params: Record<string, string> = {}) => ({ ...warning(code), params });
-    const [r, python, chrome, julia, input, jupyter, jupyterClient, typst, chunk] = explainCodedCompileErrors([
+    const [r, python, chrome, julia, input, jupyter, jupyterClient, typst, chunk, device] = explainCodedCompileErrors([
       coded("notebook.r_missing"),
       coded("notebook.python_missing"),
       coded("notebook.chrome_missing"),
@@ -86,6 +86,7 @@ describe("explainCodedCompileErrors", () => {
       coded("notebook.calepin_needs_jupyter", { command: "python -m pip install jupyter_client" }),
       coded("notebook.calepin_needs_typst"),
       coded("notebook.calepin_chunk_skipped"),
+      coded("notebook.calepin_r_figure_device"),
     ]);
     expect(r.explanation).toBe(enErrors.notebook.r_missing);
     expect(python.explanation).toBe(enErrors.notebook.python_missing);
@@ -100,6 +101,7 @@ describe("explainCodedCompileErrors", () => {
     );
     expect(typst.explanation).toBe(enErrors.notebook.calepin_needs_typst);
     expect(chunk.explanation).toBe(enErrors.notebook.calepin_chunk_skipped);
+    expect(device.explanation).toBe(enErrors.notebook.calepin_r_figure_device);
   });
 
   it("gives Quarto one card for missing characters and names a font for CJK text", () => {

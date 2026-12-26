@@ -584,6 +584,7 @@
     "calepin_needs_typst": "Calepin에는 Typst 0.15 이상이 필요합니다. Oleafly가 자체 Typst를 Calepin에 넘기므로 Oleafly를 업데이트하거나 더 새로운 Typst를 설치하세요.",
     "calepin_chunk_skipped": "이 청크의 언어가 설치되어 있지 않거나 Calepin이 찾지 못했습니다. 청크에 지정된 R, Python 또는 Jupyter 커널을 설치한 다음 다시 컴파일하세요.",
     "calepin_needs_jupyter": "R과 Python이 아닌 언어의 청크에는 Jupyter가 필요합니다. {{command}} 명령으로 설치하세요.",
+    "calepin_r_figure_device": "R이 그림 장치를 열지 못했습니다. Mac에서 R은 cairo로 SVG 그림을 그리는데, cairo에는 XQuartz가 필요합니다. #calepin.setup(...)에 fig-device-format: \"png\"를 지정하거나 XQuartz를 설치한 다음 다시 컴파일하세요.",
     "program_in_project": "Oleafly는 프로젝트 안에 저장된 프로그램을 실행하지 않습니다. 프로젝트 폴더 밖에 설치한 다음 다시 컴파일하세요.",
     "no_output": "{{label}}이(가) 파일을 쓰지 않고 끝났습니다. 로그를 확인한 다음 다시 시도하세요.",
     "export_failed": "{{label}}이(가) 문서를 내보내지 못했습니다. {{reason}}",

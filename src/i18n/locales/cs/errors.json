@@ -596,6 +596,7 @@
     "calepin_needs_typst": "Calepin potřebuje Typst 0.15 nebo novější. Oleafly předává Calepinu svůj vlastní Typst, proto aktualizujte Oleafly nebo nainstalujte novější Typst.",
     "calepin_chunk_skipped": "Jazyk tohoto bloku kódu není nainstalován, nebo ho Calepin nenašel. Nainstalujte R, Python nebo jádro Jupyter, které blok uvádí, a spusťte kompilaci znovu.",
     "calepin_needs_jupyter": "Bloky kódu v jiných jazycích než R a Python potřebují Jupyter. Nainstalujte jej příkazem {{command}}.",
+    "calepin_r_figure_device": "R nemohlo otevřít grafické zařízení pro obrázky. Na Macu kreslí R obrázky SVG přes cairo, které potřebuje XQuartz. Nastavte fig-device-format: \"png\" v #calepin.setup(...), nebo nainstalujte XQuartz, a pak znovu zkompilujte.",
     "program_in_project": "Oleafly nespustí program uložený uvnitř projektu. Nainstalujte jej mimo složku projektu a spusťte kompilaci znovu.",
     "no_output": "Běh {{label}} skončil bez zapsání souboru. Zkontrolujte protokol a zkuste to znovu.",
     "export_failed": "Export dokumentu pomocí {{label}} selhal. {{reason}}",

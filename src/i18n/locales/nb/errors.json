@@ -588,6 +588,7 @@
     "calepin_needs_typst": "Calepin trenger Typst 0.15 eller nyere. Oleafly gir sin egen Typst videre til Calepin, så oppdater Oleafly eller installer en nyere Typst.",
     "calepin_chunk_skipped": "Språket for denne kodeblokken er ikke installert, eller Calepin fant det ikke. Installer R, Python eller Jupyter-kjernen kodeblokken nevner, og kompiler på nytt.",
     "calepin_needs_jupyter": "Kodeblokker i andre språk enn R og Python trenger Jupyter. Installer det med {{command}}.",
+    "calepin_r_figure_device": "R kunne ikke åpne figurenheten sin. På Mac tegner R SVG-figurer med cairo, som trenger XQuartz. Sett fig-device-format: \"png\" i #calepin.setup(...), eller installer XQuartz, og kompiler på nytt.",
     "program_in_project": "Oleafly kjører ikke et program som ligger inne i prosjektet. Installer det utenfor prosjektmappen, og kompiler på nytt.",
     "no_output": "{{label}} ble ferdig uten å skrive noen fil. Sjekk loggen og prøv igjen.",
     "export_failed": "{{label}} kunne ikke eksportere dokumentet. {{reason}}",

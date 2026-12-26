@@ -14,11 +14,16 @@ pub(super) struct CalepinEngine;
 pub(super) static CALEPIN_ENGINE: CalepinEngine = CalepinEngine;
 
 pub(crate) const STORED_RESULTS_CODE: &str = "notebook.stored_results";
-pub(super) const SETUP_CODES: [&str; 3] =
-    [NEEDS_TYPST_CODE, CHUNK_SKIPPED_CODE, NEEDS_JUPYTER_CODE];
+pub(super) const SETUP_CODES: [&str; 4] = [
+    NEEDS_TYPST_CODE,
+    CHUNK_SKIPPED_CODE,
+    NEEDS_JUPYTER_CODE,
+    R_FIGURE_DEVICE_CODE,
+];
 const NEEDS_TYPST_CODE: &str = "notebook.calepin_needs_typst";
 const CHUNK_SKIPPED_CODE: &str = "notebook.calepin_chunk_skipped";
 const NEEDS_JUPYTER_CODE: &str = "notebook.calepin_needs_jupyter";
+const R_FIGURE_DEVICE_CODE: &str = "notebook.calepin_r_figure_device";
 const RUNTIME_DIRECTORY: &str = ".calepin";
 const RUNTIME_FILE: &str = "calepin.typ";
 const MAX_ERRORS: usize = 200;
@@ -236,6 +241,9 @@ fn calepin_explanation(message: &str) -> Option<(&'static str, String)> {
     if lower.contains("did not run") {
         return Some((CHUNK_SKIPPED_CODE, "The language for this chunk is not installed, or Calepin could not find it. Install R, Python or the Jupyter kernel the chunk names, then compile again.".to_owned()));
     }
+    if lower.contains("called without an open graphics device") {
+        return Some((R_FIGURE_DEVICE_CODE, "R couldn't open its figure device. On a Mac, R draws SVG figures through cairo, which needs XQuartz. Set fig-device-format: \"png\" in #calepin.setup(...), or install XQuartz, then compile again.".to_owned()));
+    }
     if lower.contains("jupyter_client") {
         return Some((
             NEEDS_JUPYTER_CODE,
@@ -378,6 +386,17 @@ mod tests {
             .find(|error| error.message == "unknown variable: totl")
             .unwrap();
         assert_eq!(typst.line, Some(12));
+
+        let device = parse_calepin_log(
+            "[run] main.typ: 5 chunks\nError: chunk `chunk-1` failed: Error in dev.control(displaylist = \"enable\"): dev.control() called without an open graphics device\n",
+        );
+        assert_eq!(device.len(), 1, "{device:?}");
+        assert_eq!(device[0].kind, "error");
+        assert_eq!(device[0].code.as_deref(), Some(R_FIGURE_DEVICE_CODE));
+        assert!(device[0]
+            .explanation
+            .as_deref()
+            .is_some_and(|text| text.contains("XQuartz") && text.contains("fig-device-format")));
         assert!(!messages.contains(&"typst compile failed:"));
         assert_eq!(errors.last().unwrap().kind, "warning");
     }
