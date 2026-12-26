@@ -307,6 +307,7 @@ export function ThemeCustomization() {
           {t(($) => $.settings.appearance.customTheme.customCss.description)}
         </span>
         <Textarea
+          {...LITERAL_INPUT}
           aria-label={t(($) => $.settings.appearance.customTheme.customCss.label)}
           value={customCssDraft ?? customization.customCss ?? ""}
           onChange={(event) => {

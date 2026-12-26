@@ -417,6 +417,9 @@ importers:
       ts-md5:
         specifier: 2.0.1
         version: 2.0.1
+      w3c-keyname:
+        specifier: ^2.2.8
+        version: 2.2.8
       xlsx:
         specifier: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
         version: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz

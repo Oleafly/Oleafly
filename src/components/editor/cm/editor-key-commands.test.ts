@@ -116,6 +116,10 @@ describe("editor actions with a key", () => {
     }
   });
 
+  it.each(["nextProblem", "previousProblem"] as const)("keeps the key of %s to itself when nothing is wrong, so it can't move a line instead", (id) => {
+    expect(run(id, "main.tex", "one\n[]two")).toBe("one\n[]two");
+  });
+
   it("writes nothing in a read-only file, and still keeps the key from the browser", () => {
     mount("main.tex", "[x]", EditorState.readOnly.of(true));
     for (const id of ["inlineMath", "fraction", "equation", "lineBreak"] as const) {

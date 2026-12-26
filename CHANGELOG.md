@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With Sync PDF on compiles on, compiling again without a change no longer adds a second copy of the version to the Versioning window. This happened after the first PDF was saved and after restoring a checkpoint. The PDF in your folder is still refreshed after a restore, and the restored version stays the current one until you change something.
 - Turning on Sync PDF on compiles while the preview is out of date no longer leaves the old PDF in your folder. The next compile replaces it.
 - The Structure panel no longer writes "error" beside figures and other files that were found, such as a PDF or a `.tikz` drawing.
+- Opening a project no longer leaves its main file marked "The source file has not been loaded for current project analysis". That happened when the project's files changed just as the file opened, and the mark stayed until you typed or opened the project again.
+- On macOS, autocorrect no longer changes MCP server arguments, custom CSS or a custom agent's definition as you type them.
 - On Linux, the PDF preview no longer draws the rest of a page tiny after some figures. With WebKitGTK 2.52, everything after an image could end up shrunk into the figure's corner while the link boxes stayed where they belong.
 - On Linux, a highlight in the PDF preview no longer covers the text it marks. Comments, annotations and AI findings could show up as solid blocks of color, and with dark PDF pages on, whole pages could lose their text the same way.
 

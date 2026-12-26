@@ -108,6 +108,10 @@ function writes(commands: Readonly<Partial<Record<SourceLanguage, Command>>>): C
   };
 }
 
+function keepsKey(command: Command): Command {
+  return (view) => command(view) || true;
+}
+
 function latexAndMarkdown(command: Command): Readonly<Partial<Record<SourceLanguage, Command>>> {
   return { latex: command, markdown: command };
 }
@@ -120,8 +124,8 @@ export const EDITOR_KEY_COMMANDS: Readonly<Record<AppEditorKeyId, Command>> = {
   findNext,
   findPrevious,
   replace: openReplacePanel,
-  nextProblem: goToNextProblem,
-  previousProblem: goToPreviousProblem,
+  nextProblem: keepsKey(goToNextProblem),
+  previousProblem: keepsKey(goToPreviousProblem),
   askAi: (view) => {
     toggleInlineEdit(view);
     return true;

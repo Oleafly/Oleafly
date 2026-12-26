@@ -90,7 +90,7 @@ function TikzPreambleRow() {
         <Textarea
           id={id}
           rows={4}
-          spellCheck={false}
+          {...LITERAL_INPUT}
           className="mt-2 font-mono text-xs"
           value={draft ?? preamble}
           maxLength={NOTES_TIKZ_PREAMBLE_MAX}

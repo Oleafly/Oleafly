@@ -11,7 +11,7 @@ import { HighlightedCode } from "@/components/ui/code-highlighter";
 import { LoadingState } from "@/components/ui/empty";
 import { InfoHint, InfoNote } from "@/components/ui/info-hint";
 import { InlineAlert } from "@/components/ui/inline-alert";
-import { Input } from "@/components/ui/input";
+import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -372,7 +372,7 @@ function CitationDialog() {
               value={key}
               onChange={(event) => setKey(event.target.value.trim())}
               aria-invalid={!keyValid}
-              spellCheck={false}
+              {...LITERAL_INPUT}
               autoComplete="off"
               className={cn("h-8 font-mono text-xs", !keyValid && "border-destructive")}
             />
@@ -466,7 +466,7 @@ function CitationDialog() {
             placeholder={t(($) => $.shell.addCitation.bibtexPlaceholder)}
             aria-label={t(($) => $.shell.addCitation.sourceBibtex)}
             rows={8}
-            spellCheck={false}
+            {...LITERAL_INPUT}
             data-modal-initial-focus
             className="font-mono text-xs"
           />
