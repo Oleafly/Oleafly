@@ -96,6 +96,7 @@ describe("ShapeNode box styling", () => {
     ["free text in red", { shape: "text", textColor: "#ff0000" }, "rgb(255, 0, 0)"],
     ["a shape with a text colour", { shape: "rectangle", textColor: "#00ff00" }, "rgb(0, 255, 0)"],
     ["a shape without a text colour", { shape: "rectangle" }, "inherit"],
+    ["a filled shape without a text colour, like a Typst node", { shape: "rectangle", fill: "#dbeafe" }, "rgb(15, 23, 42)"],
   ])("colours %s as %s", (_name, data, color) => {
     renderShape(data);
     expect(labelBox().style.color).toBe(color);

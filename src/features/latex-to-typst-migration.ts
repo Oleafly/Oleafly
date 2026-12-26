@@ -1015,6 +1015,10 @@ function isHidden(path: string): boolean {
   return path.split("/").some((segment) => segment.startsWith("."));
 }
 
+function isProjectManifest(path: string): boolean {
+  return path.toLowerCase() === "project.json";
+}
+
 interface ProjectReader extends ReadProject {
   readonly request: MigrationRequest;
   readonly deps: MigrationDeps;
@@ -1025,7 +1029,7 @@ interface ProjectReader extends ReadProject {
 function readablePath(entry: ProjectEntry, compiledPdf: string): string | null {
   if (entry.is_dir || entry.unreadable || entry.placeholder) return null;
   const path = normalizePath(entry.path);
-  if (!path || isHidden(path) || SKIP_READ.some((pattern) => pattern.test(path)) || path === compiledPdf) return null;
+  if (!path || isHidden(path) || isProjectManifest(path) || SKIP_READ.some((pattern) => pattern.test(path)) || path === compiledPdf) return null;
   return path;
 }
 

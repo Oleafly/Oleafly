@@ -43,8 +43,10 @@ vi.mock("@/components/library/NewProjectDialog", () => ({
     onProjectOpened,
     onTemplatesChanged,
     initialTemplateId,
+    templates,
   }: {
     open: boolean;
+    templates?: { id: string }[];
     busy?: boolean;
     allowClose?: boolean;
     allowEnterSubmit?: boolean;
@@ -62,6 +64,7 @@ vi.mock("@/components/library/NewProjectDialog", () => ({
         data-allow-close={String(allowClose)}
         data-allow-enter={String(allowEnterSubmit)}
         data-initial-template={initialTemplateId ?? ""}
+        data-templates={(templates ?? []).map((template) => template.id).join(",")}
       >
         <button
           type="button"
@@ -158,6 +161,18 @@ describe("GlobalNewProject", () => {
     render(<GlobalNewProject />);
     expect(screen.getByTestId("new-project-dialog")).toBeInTheDocument();
     await waitFor(() => expect(listTemplates).toHaveBeenCalledTimes(1));
+  });
+
+  it("lists a template pack installed while the chooser was closed the next time it opens", async () => {
+    render(<GlobalNewProject />);
+    await waitFor(() => expect(screen.getByTestId("new-project-dialog")).toHaveAttribute("data-templates", "article"));
+    act(() => useSettingsStore.setState({ newProjectOpen: false }));
+
+    listTemplates.mockResolvedValue([{ id: "article", name: "Article" }, { id: "thesis", name: "Thesis" }]);
+    act(() => useSettingsStore.setState({ newProjectOpen: true }));
+
+    await waitFor(() => expect(screen.getByTestId("new-project-dialog")).toHaveAttribute("data-templates", "article,thesis"));
+    expect(listTemplates).toHaveBeenCalledTimes(2);
   });
 
   it("reports a template listing failure", async () => {

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { FigureGridSource } from "@oleafly/latex/figure-grid";
 import { Button } from "@/components/ui/button";
 import {
+  closeDialogThen,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -265,7 +266,6 @@ export function FigureDialog() {
   const [tab, setTab] = useState<FigureTab>("single");
   const [language, setLanguage] = useState<FigureLanguage>("latex");
   const [filePath, setFilePath] = useState<string | null>(null);
-  const insertedRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -292,7 +292,6 @@ export function FigureDialog() {
       setForm(edit ? { ...INITIAL_FORM, ...widthChoiceFor(edit.width) } : INITIAL_FORM);
     }
     setTab(edit?.grid ? "grid" : "single");
-    insertedRef.current = false;
   }, [open, edit]);
 
   const patch = (changes: Partial<FigureForm>) => setForm((current) => ({ ...current, ...changes }));
@@ -302,6 +301,8 @@ export function FigureDialog() {
     setForm((current) => (current.labelTouched ? current : { ...current, label: suggestedFigureLabel(path) }));
   };
 
+  const close = () => setOpen(false);
+
   const typstVersion = () => useFilesStore.getState().engine.typst_resolved?.version ?? null;
 
   const insertTypst = (path: string) => {
@@ -309,60 +310,51 @@ export function FigureDialog() {
     const label = form.labelEnabled && form.label.trim() !== "" ? form.label.trim() : null;
     const alt = form.alt.trim() === "" ? null : form.alt.trim();
     const width = figureWidthValue(form, "typst");
-    setOpen(false);
     const fields = edit?.typst;
     if (edit && fields) {
       const unchanged = projectPathForTypstReference(fields.path, filePath) === path;
-      applyTypstFigureEdit(
-        edit,
-        {
-          ...fields,
-          path: unchanged ? fields.path : typstImageReference(path, filePath),
-          width,
-          caption,
-          label,
-          alt,
-          placement: form.placement,
-        },
-        typstVersion(),
-      );
+      const figure = {
+        ...fields,
+        path: unchanged ? fields.path : typstImageReference(path, filePath),
+        width,
+        caption,
+        label,
+        alt,
+        placement: form.placement,
+      };
+      closeDialogThen(close, () => applyTypstFigureEdit(edit, figure, typstVersion()));
       return;
     }
-    insertTypstFigureFromDialog({ path, width, caption, label, alt, placement: form.placement }, filePath, typstVersion());
+    const figure = { path, width, caption, label, alt, placement: form.placement };
+    closeDialogThen(close, () => insertTypstFigureFromDialog(figure, filePath, typstVersion()));
   };
 
   const insert = () => {
     if (!selected) return;
-    insertedRef.current = true;
     if (language === "typst") {
       insertTypst(selected);
       return;
     }
+    const width = figureWidthValue(form);
     if (edit) {
-      setOpen(false);
-      applyFigureEdit(edit, { path: selected, width: figureWidthValue(form) });
+      closeDialogThen(close, () => applyFigureEdit(edit, { path: selected, width }));
       return;
     }
-    setOpen(false);
-    insertFigureFromDialog({
+    const figure = {
       path: selected,
-      width: figureWidthValue(form),
+      width,
       caption: form.captionEnabled ? form.caption : null,
       label: form.labelEnabled && form.label.trim() !== "" ? form.label.trim() : null,
-    });
+    };
+    closeDialogThen(close, () => insertFigureFromDialog(figure));
   };
 
   const placeholder = () => {
-    insertedRef.current = true;
-    setOpen(false);
-    if (language === "typst") insertTypstFigurePlaceholder();
-    else insertFigurePlaceholder();
+    closeDialogThen(close, language === "typst" ? insertTypstFigurePlaceholder : insertFigurePlaceholder);
   };
 
   const submitGrid = (grid: FigureGridSource) => {
-    insertedRef.current = true;
-    setOpen(false);
-    void writeFigureGrid(grid, edit?.grid ? { from: edit.from, to: edit.to } : null);
+    closeDialogThen(close, () => void writeFigureGrid(grid, edit?.grid ? { from: edit.from, to: edit.to } : null));
   };
 
   const typstEdit = edit !== null && language === "typst";
@@ -425,7 +417,7 @@ export function FigureDialog() {
           {!selected && (
             <span className="text-xs text-muted-foreground">{t(($) => $.editor.figureDialog.selectImage)}</span>
           )}
-          <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>
+          <Button type="button" variant="outline" size="sm" onClick={close}>
             {t(($) => $.editor.figureDialog.cancel)}
           </Button>
           <Button type="button" size="sm" disabled={!selected} data-testid="figure-dialog-insert" onClick={insert}>
@@ -436,7 +428,7 @@ export function FigureDialog() {
     </>
   );
   const grid = (
-    <FigureGridTab spec={edit?.grid ?? null} onCancel={() => setOpen(false)} onSubmit={submitGrid} />
+    <FigureGridTab spec={edit?.grid ?? null} onCancel={close} onSubmit={submitGrid} />
   );
   let content = single;
   if (edit?.grid) content = grid;
@@ -470,9 +462,6 @@ export function FigureDialog() {
       <DialogContent
         data-testid="figure-dialog"
         className="flex h-[min(52rem,calc(100dvh-2rem))] max-w-7xl flex-col gap-0 p-0"
-        onCloseAutoFocus={(event) => {
-          if (insertedRef.current) event.preventDefault();
-        }}
       >
         <DialogHeader className="border-b px-5 py-4 pr-12">
           <DialogTitle className="text-sm leading-tight">{title}</DialogTitle>

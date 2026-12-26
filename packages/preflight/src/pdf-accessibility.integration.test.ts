@@ -70,9 +70,9 @@ describe("deterministic PDF accessibility verdicts", () => {
         pages: [
           [
             text("Left one", 0, 100, 30),
-            text("Right one", 300, 100, 35),
+            text("Right column text that runs on", 300, 100, 160),
             text("Left two", 0, 80, 30),
-            text("Right two", 300, 80, 35),
+            text("across a second line of its own", 300, 80, 165),
           ],
         ],
       }),

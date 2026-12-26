@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   DiagramComposer as DiagramComposerCore,
   DiagramKitContext,
+  type DiagramDraft,
   type DiagramFixPrompt,
   type DiagramHost,
   type DiagramKit,
@@ -50,6 +51,8 @@ import { logError } from "@/lib/log";
 import { listenHere } from "@/lib/window-events";
 import { pickSavePath } from "@/lib/native-file-dialog";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
+import { ownSelectAll } from "@/lib/select-all";
+import { loadLatexPackages } from "@/components/editor/figure-edit";
 import { sharedWriteRefusal, writeSharedText } from "@/lib/shared-document-writes";
 
 if (typeof window !== "undefined" && E2E_HOOKS) {
@@ -136,6 +139,8 @@ function assertSharedWritable(projectId: string): void {
 
 const FIGURE_LOG_EVENT = "figure:log";
 
+const drafts = new Map<DiagramLanguageId, DiagramDraft>();
+
 const HOST: DiagramHost = {
   compileIsolated: async (projectId, source, onLog) => {
     const stopLog = onLog ? await listenHere<string>(FIGURE_LOG_EVENT, ({ payload }) => onLog(payload)) : null;
@@ -157,6 +162,13 @@ const HOST: DiagramHost = {
   },
   listFiles,
   confirm: (message) => confirmAction({ message }),
+  ownSelectAll,
+  loadLatexPackages,
+  draft: (language) => drafts.get(language) ?? null,
+  keepDraft: (language, draft) => {
+    if (draft) drafts.set(language, draft);
+    else drafts.delete(language);
+  },
   writeFileContent: async (projectId, path, content) => {
     assertSharedWritable(projectId);
     if (await writeSharedText(projectId, path, content)) return {};

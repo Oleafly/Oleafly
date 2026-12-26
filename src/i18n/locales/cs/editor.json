@@ -536,6 +536,7 @@
     "trigger": "Citovat z projektu",
     "filterPlaceholder": "Klíč, autor nebo název…",
     "filterLabel": "Filtrovat citace projektu",
+    "listLabel": "Citace projektu",
     "partialCatalog": "Neúplný katalog. Poškozené nebo nečitelné soubory bibliografie mohou chybět.",
     "updatingList": "Aktualizují se citace projektu…",
     "unavailable": "Analýza citací není k dispozici.",

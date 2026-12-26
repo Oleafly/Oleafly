@@ -536,6 +536,7 @@
     "trigger": "Cytuj z projektu",
     "filterPlaceholder": "Klucz, autor lub tytuł…",
     "filterLabel": "Filtruj cytowania projektu",
+    "listLabel": "Cytowania projektu",
     "partialCatalog": "Katalog częściowy. Uszkodzone lub nieczytelne pliki bibliografii mogą zostać pominięte.",
     "updatingList": "Aktualizowanie cytowań projektu…",
     "unavailable": "Analiza cytowań jest niedostępna.",

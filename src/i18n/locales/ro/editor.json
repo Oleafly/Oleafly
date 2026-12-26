@@ -529,6 +529,7 @@
     "trigger": "Citează din proiect",
     "filterPlaceholder": "Cheie, autor sau titlu…",
     "filterLabel": "Filtrează citările proiectului",
+    "listLabel": "Citările proiectului",
     "partialCatalog": "Catalog parțial. Fișierele de bibliografie greșit formate sau ilizibile pot lipsi.",
     "updatingList": "Se actualizează citările proiectului…",
     "unavailable": "Analiza citărilor nu este disponibilă.",

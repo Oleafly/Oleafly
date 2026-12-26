@@ -299,9 +299,28 @@ describe("EngineSection LaTeX tab", () => {
 
     await screen.findByText("TinyTeX (managed)");
     await user.click(screen.getByRole("button", { name: enCommon.actions.remove }));
+    const confirmation = await screen.findByRole("alertdialog", { name: enSettings.engine.tinytex.removeTitle });
+    expect(confirmation).toHaveTextContent(enSettings.engine.tinytex.removeDescription);
+    expect(mocks.invoke.mock.calls.some(([cmd]) => cmd === "delete_tinytex")).toBe(false);
+    await user.click(within(confirmation).getByRole("button", { name: enCommon.actions.remove }));
     await waitFor(() =>
       expect(mocks.invoke.mock.calls.some(([cmd]) => cmd === "delete_tinytex")).toBe(true),
     );
+  });
+
+  it("keeps a managed TinyTeX when the removal is cancelled", async () => {
+    const user = userEvent.setup();
+    backend({
+      tex_distributions: [distro({ kind: "oleafly-tinytex", label: "TinyTeX (managed)" })],
+    });
+    render(<EngineSection />);
+
+    await screen.findByText("TinyTeX (managed)");
+    await user.click(screen.getByRole("button", { name: enCommon.actions.remove }));
+    const confirmation = await screen.findByRole("alertdialog", { name: enSettings.engine.tinytex.removeTitle });
+    await user.click(within(confirmation).getByRole("button", { name: enCommon.actions.cancel }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(mocks.invoke.mock.calls.some(([cmd]) => cmd === "delete_tinytex")).toBe(false);
   });
 
   it("offers to update a managed TinyTeX from another release", async () => {

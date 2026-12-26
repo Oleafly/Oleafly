@@ -135,18 +135,18 @@ test("detached preview two-page layout, previous/input/next, and invalid bounds 
   await page.getByLabel("Two-page view").click();
   await expect(page.getByLabel("Two-page view")).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Next page").click();
-  await expect(input).toHaveValue("3");
+  await expect(input).toHaveValue("2");
   await expect(page.getByLabel("Next page")).toBeDisabled();
   await page.getByLabel("Previous page").click();
   await expect(input).toHaveValue("1");
 
-  await input.fill("3");
+  await input.fill("2");
   await input.press("Enter");
-  await expect(input).toHaveValue("3");
+  await expect(input).toHaveValue("2");
   for (const invalid of ["", "0", "99", "letters"]) {
     await input.fill(invalid);
     await input.press("Enter");
-    await expect(input).toHaveValue("3");
+    await expect(input).toHaveValue("2");
   }
 
   await expect(page.getByTestId("detached-preview-window")).toHaveAttribute(

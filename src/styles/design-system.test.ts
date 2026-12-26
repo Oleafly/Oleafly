@@ -54,7 +54,6 @@ const NATIVE_TITLE_BACKLOG: Record<string, number> = {
   "src/components/library/Book.tsx": 1,
   "src/components/library/BulkDeleteButton.tsx": 2,
   "src/components/library/Library.tsx": 2,
-  "src/components/library/overleaf/OverleafImportView.tsx": 1,
   "src/components/preflight/FindingRow.tsx": 1,
   "src/components/preflight/PreflightPanel.tsx": 1,
   "src/components/preview/PdfOutlinePanel.tsx": 2,

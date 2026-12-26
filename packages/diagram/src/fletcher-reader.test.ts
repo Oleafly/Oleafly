@@ -69,7 +69,7 @@ describe("readFletcher number and text forms", () => {
       [23.283333333333335, 50.8],
     ]);
     expect(model?.edges.map((e) => [e.routing, e.sourceHandle, e.targetHandle])).toEqual([
-      ["straight", undefined, undefined],
+      ["straight", "r", "l"],
       ["curved", "b", "b"],
       ["curved", "b", "r"],
     ]);
@@ -281,27 +281,27 @@ describe("readFletcher styling, shapes and edge forms", () => {
       { id: "c", shape: "rectangle", x: 200, y: 145, w: 40, h: 30, label: "C", fontSize: 11 },
     ]);
     expect(result.model?.edges).toEqual([
-      { id: "edge", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid" },
+      { id: "edge", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid" , sourceHandle: "r", targetHandle: "l" },
       { id: "edge-1", source: "a", target: "c", routing: "orthogonal", arrow: "forward", style: "dashed", sourceHandle: "b", targetHandle: "l" },
-      { id: "edge-2", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid", label: "lab" },
-      { id: "edge-3", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid", label: "lab" },
-      { id: "edge-4", source: "a", target: "b", routing: "straight", arrow: "none", style: "dashed" },
+      { id: "edge-2", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid", label: "lab" , sourceHandle: "r", targetHandle: "l" },
+      { id: "edge-3", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid", label: "lab" , sourceHandle: "r", targetHandle: "l" },
+      { id: "edge-4", source: "a", target: "b", routing: "straight", arrow: "none", style: "dashed" , sourceHandle: "r", targetHandle: "l" },
       { id: "edge-5", source: "a", target: "b", routing: "curved", arrow: "both", style: "dotted", label: "x", sourceHandle: "r", targetHandle: "l" },
-      { id: "edge-6", source: "a", target: "b", routing: "straight", arrow: "none", style: "dotted" },
-      { id: "edge-7", source: "b", target: "a", routing: "straight", arrow: "forward", style: "solid" },
+      { id: "edge-6", source: "a", target: "b", routing: "straight", arrow: "none", style: "dotted" , sourceHandle: "r", targetHandle: "l" },
+      { id: "edge-7", source: "b", target: "a", routing: "straight", arrow: "forward", style: "solid" , sourceHandle: "l", targetHandle: "r" },
       { id: "edge-8", source: "a", target: "c", routing: "straight", arrow: "forward", style: "solid" },
       { id: "edge-9", source: "c", target: "a", routing: "orthogonal", arrow: "forward", style: "solid", sourceHandle: "l", targetHandle: "b" },
-      { id: "edge-10", source: "a", target: "b", routing: "straight", arrow: "both", style: "solid" },
-      { id: "edge-11", source: "a", target: "b", routing: "straight", arrow: "both", style: "solid" },
-      { id: "edge-12", source: "a", target: "b", routing: "straight", arrow: "forward", style: "dashed" },
-      { id: "edge-13", source: "a", target: "b", routing: "straight", arrow: "none", style: "dotted" },
-      { id: "edge-14", source: "a", target: "b", routing: "straight", arrow: "none", style: "solid" },
-      { id: "edge-15", source: "a", target: "b", routing: "straight", arrow: "none", style: "dotted" },
-      { id: "edge-16", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid" },
+      { id: "edge-10", source: "a", target: "b", routing: "straight", arrow: "both", style: "solid" , sourceHandle: "r", targetHandle: "l" },
+      { id: "edge-11", source: "a", target: "b", routing: "straight", arrow: "both", style: "solid" , sourceHandle: "r", targetHandle: "l" },
+      { id: "edge-12", source: "a", target: "b", routing: "straight", arrow: "forward", style: "dashed" , sourceHandle: "r", targetHandle: "l" },
+      { id: "edge-13", source: "a", target: "b", routing: "straight", arrow: "none", style: "dotted" , sourceHandle: "r", targetHandle: "l" },
+      { id: "edge-14", source: "a", target: "b", routing: "straight", arrow: "none", style: "solid" , sourceHandle: "r", targetHandle: "l" },
+      { id: "edge-15", source: "a", target: "b", routing: "straight", arrow: "none", style: "dotted" , sourceHandle: "r", targetHandle: "l" },
+      { id: "edge-16", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid" , sourceHandle: "r", targetHandle: "l" },
       { id: "edge-17", source: "b", target: "b", routing: "curved", arrow: "forward", style: "solid" },
       { id: "edge-18", source: "a", target: "c", routing: "curved", arrow: "forward", style: "solid", sourceHandle: "b", targetHandle: "l" },
       { id: "edge-19", source: "b", target: "a", routing: "curved", arrow: "both", style: "solid", sourceHandle: "b", targetHandle: "b" },
-      { id: "edge-20", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid" },
+      { id: "edge-20", source: "a", target: "b", routing: "straight", arrow: "forward", style: "solid" , sourceHandle: "r", targetHandle: "l" },
     ]);
     expect(result.extras?.items).toEqual([
       "edge(<a>, <b>, \"->\", [one], [two])",
@@ -456,6 +456,24 @@ describe("readFletcher on hand-written code", () => {
     expect(result.extras?.items).toEqual(['edge("d", "->", [down])']);
     expect(result.notes.map((n) => n.code)).toContain("danglingEdge");
     expect(result.notes.map((n) => n.code)).toContain("gridCoordinates");
+  });
+
+  it("draws implicit edges between facing sides of nodes on one row", () => {
+    const source = [
+      IMPORT,
+      "#diagram(",
+      '  node((0,0), [Rain], fill: rgb("#dbeafe")),',
+      '  edge("-|>"),',
+      '  node((1,0), [River], fill: rgb("#dcfce7")),',
+      '  edge("-|>", [rises]),',
+      '  node((2,0), [Gauge], fill: rgb("#fef9c3")),',
+      ")",
+    ].join("\n");
+    const model = read(source).model as DiagramModel;
+    expect(model.edges.map((edge) => [edge.routing, edge.sourceHandle, edge.targetHandle])).toEqual([
+      ["straight", "r", "l"],
+      ["straight", "r", "l"],
+    ]);
   });
 
   it("reads a lone edge coordinate as the target, coming from the node before the edge", () => {

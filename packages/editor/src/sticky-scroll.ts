@@ -111,6 +111,7 @@ class StickyScrollPlugin {
   private scannedDoc: Text | null = null;
   private scannedTree: Tree | null = null;
   private rows: RenderedRow[] = [];
+  private measuredRowHeight = 0;
   private columns: Columns | null = null;
   private columnsDirty = true;
   private horizontalOffset = -1;
@@ -189,20 +190,30 @@ class StickyScrollPlugin {
     this.scopes = this.source.scopes(state);
   }
 
-  private topLine(): number {
+  private rowHeight(): number {
+    const row = this.container.firstElementChild;
+    if (row instanceof HTMLElement && row.offsetHeight > 0) this.measuredRowHeight = row.offsetHeight;
+    return this.measuredRowHeight || this.view.defaultLineHeight;
+  }
+
+  private scopesInView(): StickyScope[] {
     const { view } = this;
     const rect = view.scrollDOM.getBoundingClientRect();
-    if (rect.height === 0) return 1;
-    const block = view.lineBlockAtHeight(rect.top - view.documentTop);
-    return view.state.doc.lineAt(block.from).number;
+    if (rect.height === 0) return [];
+    const top = rect.top - view.documentTop;
+    const rowHeight = this.rowHeight() * view.scaleY;
+    let scopes: StickyScope[] = [];
+    for (let rows = 0; rows <= MAX_STICKY_ROWS; rows += 1) {
+      const block = view.lineBlockAtHeight(top + rows * rowHeight);
+      scopes = scopesAtLine(this.scopes, view.state.doc.lineAt(block.from).number, MAX_STICKY_ROWS);
+      if (scopes.length <= rows) break;
+    }
+    return scopes;
   }
 
   private paint() {
     const { view } = this;
-    const next = renderedRows(
-      view.state.doc,
-      scopesAtLine(this.scopes, this.topLine(), MAX_STICKY_ROWS),
-    );
+    const next = renderedRows(view.state.doc, this.scopesInView());
     const columns = next.length > 0 ? this.currentColumns() : this.columns;
     if (sameRows(next, this.rows) && sameColumns(columns, this.columns)) {
       this.syncHorizontalScroll();

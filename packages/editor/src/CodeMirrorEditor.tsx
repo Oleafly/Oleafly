@@ -551,7 +551,7 @@ function spellExtensionsForPath(
 }
 
 export const isLatexSourcePath = (path: string | null): boolean =>
-  !!path && /\.(?:tex|latex|ltx|sty|cls)$/i.test(path);
+  !!path && /\.(?:tex|latex|ltx|sty|cls|tikz|pgf)$/i.test(path);
 export const isBibtexSourcePath = (path: string | null): boolean =>
   !!path && /\.bib$/i.test(path);
 export const isTypstSourcePath = (path: string | null): boolean =>

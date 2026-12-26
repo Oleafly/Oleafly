@@ -234,6 +234,8 @@
     "targetRecommended": "{{label}}（おすすめ）",
     "arxivTitle": "arXiv の論文を読み込む",
     "arxivDescription": "Oleafly が論文の LaTeX ソースをダウンロードし、プロジェクトとして展開します。",
+    "archiveTitle": "このアーカイブ内のプロジェクト",
+    "archiveDescription": "このアーカイブには複数のプロジェクトが含まれています。チェックを付けたままのものが、それぞれ個別のプロジェクトとして読み込まれます。",
     "arxivInputLabel": "arXiv の ID または論文のリンク",
     "arxivPlaceholder": "arXiv の ID または https://arxiv.org/abs/…",
     "arxivHint": "arXiv 上にソースファイルがある必要があります。PDF しかない論文の場合は、PDF の読み込みツールを使ってください。",

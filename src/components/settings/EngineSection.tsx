@@ -26,6 +26,7 @@ import { SettingsPath } from "@/components/settings/SettingsPath";
 import { ensurePandoc } from "@/features/pandoc";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ResetToDefaults } from "@/components/settings/ResetToDefaults";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -470,6 +471,7 @@ export function EngineSection() {
   const scrollTarget = useSettingsStore((s) => s.settingsScrollTarget);
   const setScrollTarget = useSettingsStore((s) => s.setSettingsScrollTarget);
   const [tab, setTab] = useSettingsTab("engine", () => engineTabForTarget(scrollTarget) ?? "latex", ENGINE_TABS);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
   useEffect(() => {
     const target = engineTabForTarget(scrollTarget);
     if (!target) return;
@@ -699,7 +701,7 @@ export function EngineSection() {
                 {distro.kind === "oleafly-tinytex" && (
                   <Button variant="secondary" size="xs" danger
                     type="button"
-                    onClick={() => void remove()}
+                    onClick={() => setConfirmingRemove(true)}
                   >
                     <Trash2 className="size-3" /> {t(($) => $.common.actions.remove)}
                   </Button>
@@ -784,6 +786,18 @@ export function EngineSection() {
         sectionName={t(($) => $.settings.engine.sectionName)}
         onReset={resetEnginePreferences}
         changed={engineChanged}
+      />
+      <ConfirmationDialog
+        open={confirmingRemove}
+        title={t(($) => $.settings.engine.tinytex.removeTitle)}
+        description={t(($) => $.settings.engine.tinytex.removeDescription)}
+        confirmLabel={t(($) => $.common.actions.remove)}
+        destructive
+        onConfirm={() => {
+          setConfirmingRemove(false);
+          void remove();
+        }}
+        onCancel={() => setConfirmingRemove(false)}
       />
     </Tabs>
   );

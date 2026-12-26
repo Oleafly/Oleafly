@@ -756,7 +756,8 @@ the server admin console, is made of `NavItem`s from `ui/nav-item.tsx`, with a
 `SlidingHighlight` in `NAV_HIGHLIGHT`'s colours behind them. The current item
 gets `aria-current="page"` and the same highlight as a chosen tab: the solid
 accent, with its label and icon in the accent's foreground colour. The others tint on hover and on
-keyboard focus.
+keyboard focus. A label too long for the column, as in some translations, wraps onto a second line
+under its first word, with the icon beside the first line.
 
 The row of view icons across the top of the sidebar marks the chosen view
 with a `TabIndicator` from `ui/tab-indicator.tsx` instead of a filled
@@ -1179,6 +1180,13 @@ the backdrop, the panel, and the same focus and Escape handling as the kit
 dialogs. Its `layer` prop picks one of three stacking levels: `dialog` for
 most dialogs, `raised` for one that opens over Settings, and `nested` for a
 dialog opened from inside another.
+
+A dialog that writes into the editor closes before it writes.
+`closeDialogThen(close, insert)` from `ui/dialog.tsx` closes it straight away,
+so its focus trap lets go, and then runs the insert, which leaves the caret or
+the selection in the focused editor. A closing `DialogContent` never takes the
+focus back from an element that has it by then, so the editor keeps it. Insert
+figure and Import table work this way.
 
 Select lists, dropdown menus, context menus and popovers render in a portal at
 `z-[130]`, above every modal level, so one opened from inside a dialog always
@@ -1851,7 +1859,9 @@ own, so pass `steps` and an `ariaLabel`.
 Previous, the page number as a field, "of 12" and Next, on the same pill track
 as a segmented control. The field takes digits only. Enter leaves the field,
 and `onCommit` runs when it loses focus, so the owner decides what a bad number
-does. `step` is how far Previous and Next move, 2 in a two-page spread.
+does. `shown` lists the pages on screen, such as `[2, 3]` in a two-page spread:
+Previous goes to the page before the first of them and Next to the page after
+the last.
 `compact` leaves out the total and puts "Page 3 of 12" in a tooltip.
 `pageStepperWidth(pages, total)` is the width a fitted toolbar should keep for
 it, with or without the total. The focused field gets a filled background and

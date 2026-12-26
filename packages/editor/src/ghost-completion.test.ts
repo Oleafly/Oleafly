@@ -274,6 +274,37 @@ describe("ghost completion suggestions", () => {
 });
 
 describe("accepting and dismissing", () => {
+  it("Escape that closes the completion list leaves no suggestion behind at the caret", async () => {
+    const source = sourceOf(["\\hline", "\\hlinefill"]);
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: "\\hline",
+        selection: { anchor: 6 },
+        extensions: [
+          ghostCompletion([source]),
+          autocompletion({ override: [source], activateOnTyping: false, interactionDelay: 0 }),
+        ],
+      }),
+      parent: document.body,
+    });
+    view.focus();
+    expect(startCompletion(view)).toBe(true);
+    await vi.waitFor(() => expect(completionStatus(view.state)).toBe("active"));
+    await settle();
+    expect(pendingGhostCompletion(view)).toBeNull();
+
+    view.contentDOM.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(completionStatus(view.state)).toBeNull());
+    await settle();
+    expect(pendingGhostCompletion(view)).toBeNull();
+
+    view.dispatch({ changes: { from: 6, insert: " " }, selection: { anchor: 7 }, userEvent: "input.type" });
+    view.dispatch({ changes: { from: 6, to: 7 }, selection: { anchor: 6 }, userEvent: "delete.backward" });
+    await settle();
+    expect(pendingGhostCompletion(view)).toBe("fill");
+    view.destroy();
+  });
+
   it("routes a Tab keydown through the editor keymap", async () => {
     const view = mount("\\alp", [sourceOf(["\\alpha"])]);
     caretToEnd(view);

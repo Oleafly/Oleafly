@@ -664,6 +664,21 @@ $body$
       expect(resolveCompileTarget().mainDoc).toBe("analysis.qmd");
     });
 
+    it("follows the open page of a _quarto.yml project or a Typst file once the main document is gone", () => {
+      parts();
+      const tree = files("_quarto.yml", "index.qmd", "methods.qmd", "_footer.qmd");
+      const gone = { ...quarto, mainDoc: "main.qmd", tree };
+      project("index.qmd", { "index.qmd": "# Home\n" }, gone);
+      expect(resolveCompileTarget()).toMatchObject({ mainDoc: "index.qmd", reason: "standalone" });
+      project("_footer.qmd", { "_footer.qmd": "Footer\n" }, gone);
+      expect(resolveCompileTarget().mainDoc).toBe("main.qmd");
+      project("index.qmd", { "index.qmd": "# Home\n" }, { ...gone, treeTruncated: true });
+      expect(resolveCompileTarget().mainDoc).toBe("main.qmd");
+      useCompileRootStore.setState({ parts: null });
+      project("poster.typ", { "poster.typ": "= Poster\n" }, { ...typst, mainDoc: "gone.typ", tree: files("poster.typ"), treeTruncated: false });
+      expect(resolveCompileTarget().mainDoc).toBe("poster.typ");
+    });
+
     it("keeps the followed document while a figure is open and drops it with its tab", () => {
       parts();
       const tree = files("main.typ", "poster.typ", "figure.png");

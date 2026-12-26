@@ -86,9 +86,12 @@ function deferred<T>() {
 }
 
 vi.mock("@/store/files", () => ({
+  onEntryRenamed: () => () => undefined,
+  onPathsMoved: () => () => undefined,
+  onPathsDeleted: () => () => undefined,
   useFilesStore: Object.assign(
     (selector: (state: typeof fileState) => unknown) => selector(fileState),
-    { getState: () => fileState },
+    { getState: () => fileState, subscribe: () => () => undefined },
   ),
 }));
 

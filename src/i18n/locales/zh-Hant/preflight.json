@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "輸出中的分欄被橫向讀取",
-      "detail": "在這一頁，兩欄的文字落在同一行上，解析器會直接橫向讀過去而讀出錯亂的文字，螢幕閱讀器也會用錯誤的順序播報。必須被解析的內容請改用單欄版面。請參考下方的閱讀器檢視。"
+      "detail": "在這一頁，兩欄的文字落在同一行上，解析器會直接橫向讀過去而讀出錯亂的文字，螢幕閱讀器也會用錯誤的順序播報。必須被解析的內容請改用單欄版面。例如「{{left}}」和「{{right}}」位於同一行。打開此面板頂端的螢幕閱讀器，可查看解析器讀到的順序。"
     },
     "pdf-garbled": {
       "title": "輸出中有亂碼或未對應的文字",
@@ -128,7 +128,8 @@
     },
     "compile-overfull-box": {
       "title_other": "輸出中有 {{count}} 行溢出",
-      "detail": "編譯器回報有內容超出文字框，最多達 {{width}} pt。請檢查這些位置是否有被裁切的文字、方程式、表格或連結。"
+      "detail": "編譯器回報有內容超出文字框，最多達 {{width}} pt。請檢查這些位置是否有被裁切的文字、方程式、表格或連結。",
+      "locations": "所在行：{{locations}}。"
     },
     "compile-missing-glyph": {
       "title_other": "缺少 {{count}} 個字符",
@@ -672,6 +673,7 @@
     "metadataAdded": "已把 \\DocumentMetadata 加為第一行（必要，且必須在 \\documentclass 之前）。它位於版本檢查之內：早於 {{date}} 的 LaTeX（包括內建引擎）會略過它，並以無標記方式編譯文件，而不是失敗。",
     "headerRows": "已將 table/header-rows 設為 1，讓每個表格的第一列標記為標頭儲存格。若某個表格的標頭深度不同，請自行調整數字。",
     "unicodeMath": "已加入 \\usepackage{unicode-math}，這個引擎的標記式數學需要它。",
+    "eightBitSetupRemoved": "已移除 {{packages}}。它與 unicode-math 一起使用時會載入不含數學字母的 8 位元字型，導致 Ω 等符號從 PDF 中遺失。此引擎無需它也能處理 Unicode。",
     "altPlaceholders_other": "已為 {{count}} 張圖片加入替代文字的預留位置。請把 TODO 文字換成實際的說明。",
     "titleRequired": "PDF/UA 需要一個閱讀器會顯示的文件標題。請載入 hyperref 並設定 \\hypersetup{pdftitle={Your title}, pdfdisplaydoctitle=true}。",
     "incompatiblePackages_other": "這些套件不相容於標記：{{packages}}。它們的內容可能未加標記就進入 PDF。可以的話請替換掉。",
@@ -846,6 +848,6 @@
     "matches_other": "在這個專案中符合 {{count}} 處。",
     "save": "儲存規則",
     "cancel": "取消",
-    "saved": "規則已儲存。現在它會檢查這個專案中的每個檔案。"
+    "saved": "規則已儲存。現在它會檢查這個專案中的每個 LaTeX 檔案。"
   }
 }

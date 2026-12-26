@@ -60,6 +60,34 @@ fn parses_a_bang_style_error_with_its_context_excerpt() {
 }
 
 #[test]
+fn a_show_report_line_is_not_an_error_and_a_real_error_after_it_still_is() {
+    let diagnostics = parse(&[
+        "(./main.tex",
+        "> \\box0=",
+        "\\hbox(6.83331+0.0)x7.50002",
+        "",
+        "! OK.",
+        "l.10 \\showbox0",
+        "",
+        "! OK (see the transcript file).",
+        "l.11 \\showlists",
+        "",
+        "! Undefined control sequence.",
+        "l.20 Text \\undefinedmacro",
+        "",
+        ")",
+    ]);
+    let rows: Vec<_> = diagnostics
+        .iter()
+        .map(|row| (row.severity, row.line, row.message.as_str()))
+        .collect();
+    assert_eq!(
+        rows,
+        [(LogSeverity::Error, Some(20), "Undefined control sequence.")]
+    );
+}
+
+#[test]
 fn attributes_file_and_line_for_file_line_style_errors() {
     let diags = parse(&[
         "./main.tex:12: Undefined control sequence.",
@@ -150,6 +178,40 @@ fn merges_package_warning_continuation_lines_and_picks_up_the_input_line() {
     assert_eq!(
         d.message,
         "Package hyperref: Token not allowed in a PDF string (Unicode):\n(hyperref)\tremoving `math shift'."
+    );
+}
+
+#[test]
+fn shell_escape_notices_that_packages_print_on_load_are_info() {
+    let diags = parse(&[
+        "(./shellesc.sty",
+        "Package shellesc Warning: Shell escape disabled on input line 73.",
+        "",
+        ") (./ifplatform.sty",
+        "Package ifplatform Warning: ",
+        "    shell escape is disabled, so I can only detect \\ifwindows.",
+        "",
+        ") (./svg.sty",
+        "Package svg Warning: You didn't enable `shell escape' (or `write18')",
+        "(svg)                so the export of `fig.svg' cannot be executed on input line 3.",
+        "",
+        ")",
+    ]);
+    let kinds: Vec<_> = diags
+        .iter()
+        .map(|diagnostic| (diagnostic.severity, diagnostic.category))
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            (LogSeverity::Info, LogCategory::Info),
+            (LogSeverity::Info, LogCategory::Info),
+            (LogSeverity::Warning, LogCategory::PackageWarning),
+        ]
+    );
+    assert_eq!(
+        diags[1].message,
+        "Package ifplatform: \n    shell escape is disabled, so I can only detect \\ifwindows."
     );
 }
 
@@ -1044,6 +1106,58 @@ fn ignores_the_engine_output_tail_but_keeps_missing_file_errors() {
             (LogCategory::Error, Some("./main.tex"), Some(2)),
             (LogCategory::Error, None, None),
             (LogCategory::Biber, None, None),
+        ]
+    );
+}
+
+#[test]
+fn a_bare_warning_counts_only_in_the_shape_generic_warning_writes() {
+    let rows = parse(&[
+        "(./main.tex",
+        "",
+        "Warning: could not patch \\section on input line 71.",
+        "",
+        "Warning:   on input line 9.",
+        "",
+        "Warning: Indentation ends at level 1 in codebox on page 3.",
+        "! Undefined control sequence.",
+        "l.20 \\undefinedmacro",
+        "",
+        "Warning: more than one edge given for a single child (./chapter2.tex",
+        "! Undefined control sequence.",
+        "l.5 \\inchapter",
+        "",
+        ")",
+        ")",
+    ]);
+    let found: Vec<_> = rows
+        .iter()
+        .map(|row| {
+            (
+                row.severity,
+                row.file.as_deref(),
+                row.line,
+                row.message.as_str(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        found[0],
+        (
+            LogSeverity::Warning,
+            Some("./main.tex"),
+            Some(71),
+            "could not patch \\section."
+        )
+    );
+    assert_eq!(
+        found[1..]
+            .iter()
+            .map(|(severity, file, line, _)| (*severity, *file, *line))
+            .collect::<Vec<_>>(),
+        [
+            (LogSeverity::Error, Some("./main.tex"), Some(20)),
+            (LogSeverity::Error, Some("./chapter2.tex"), Some(5)),
         ]
     );
 }

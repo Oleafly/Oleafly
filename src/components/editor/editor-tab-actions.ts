@@ -29,6 +29,12 @@ export function frontTabKey(): string | null {
   return activePath === null ? null : editorTabKey({ kind: "file", id: activePath });
 }
 
+export function closeFrontEditorTab(): void {
+  const key = frontTabKey();
+  const tab = key === null ? undefined : currentEditorTabs().find((entry) => editorTabKey(entry) === key);
+  if (tab) closeEditorTabs([tab]);
+}
+
 function focusEditorTab(tab: Pick<EditorTab, "kind" | "id">): void {
   if (tab.kind === "file") useFilesStore.getState().setActive(tab.id);
   else if (tab.kind === "diff") useDiffStore.getState().setActiveDiff(tab.id);

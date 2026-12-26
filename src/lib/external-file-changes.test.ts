@@ -34,6 +34,7 @@ const mocks = vi.hoisted(() => ({
   notifyProjectFilesChanged: vi.fn(),
   rebuildFromDisk: vi.fn(),
   updateFile: vi.fn(),
+  indexBuilding: vi.fn(),
 }));
 
 vi.mock("@/lib/tauri", () => ({
@@ -88,7 +89,13 @@ vi.mock("@/components/editor/wysiwyg/controller", () => ({
   invalidateWysiwygProjectSession: mocks.invalidateWysiwygProjectSession,
 }));
 vi.mock("@/store/project-index", () => ({
-  useIndexStore: { getState: () => ({ rebuildFromDisk: mocks.rebuildFromDisk, updateFile: mocks.updateFile }) },
+  useIndexStore: {
+    getState: () => ({
+      rebuildFromDisk: mocks.rebuildFromDisk,
+      updateFile: mocks.updateFile,
+      building: mocks.indexBuilding() === true,
+    }),
+  },
 }));
 
 import { installCollabEditorPort } from "@/lib/collab-live-bridge";
@@ -318,6 +325,41 @@ describe("open files and programs outside the editor", () => {
 });
 
 describe("applyFolderChange", () => {
+  it("indexes a background tab's new text when its file changes on disk", async () => {
+    useFilesStore.setState({
+      files: {
+        "main.tex": { content: "\\cite{probe2026}\n", dirty: false },
+        "references.bib": { content: "old\n", dirty: false },
+      },
+      openTabs: ["main.tex", "references.bib"],
+      activePath: "main.tex",
+    });
+    mocks.readFileContent.mockImplementation(async (_projectId: string, path: string) =>
+      path === "references.bib" ? "@misc{probe2026, title = {Probe}}\n" : "\\cite{probe2026}\n",
+    );
+
+    applyFolderChange({ projectId: "project", paths: ["references.bib"], rescan: false });
+
+    await vi.waitFor(() => {
+      expect(mocks.updateFile).toHaveBeenCalledWith("references.bib", "@misc{probe2026, title = {Probe}}\n");
+    });
+    expect(useFilesStore.getState().activePath).toBe("main.tex");
+    expect(mocks.updateFile).not.toHaveBeenCalledWith("main.tex", expect.anything());
+  });
+
+  it("reads the project again instead when a rebuild is already reading the old text", async () => {
+    mocks.indexBuilding.mockReturnValue(true);
+    mocks.readFileContent.mockResolvedValue("@misc{probe2026, title = {Probe}}\n");
+
+    applyFolderChange({ projectId: "project", paths: ["references.bib"], rescan: false });
+
+    await vi.waitFor(() => {
+      expect(useFilesStore.getState().files["references.bib"]?.content).toBe("@misc{probe2026, title = {Probe}}\n");
+    });
+    await vi.waitFor(() => expect(mocks.rebuildFromDisk).toHaveBeenCalledTimes(2));
+    expect(mocks.updateFile).not.toHaveBeenCalled();
+  });
+
   async function editOpenFile(path: string, disk: string, typed: string) {
     mocks.readFileContent.mockResolvedValueOnce(disk);
     await useFilesStore.getState().openFile(path);

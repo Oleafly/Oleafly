@@ -63,7 +63,9 @@
       "projectFilter": "File type name in the native open dialog",
       "wordFilter": "File type name in the native open dialog",
       "markdownFilter": "File type name in the native open dialog"
-    }
+    },
+    "archiveTitle": "Title of the import dialog step that lists the projects found inside one .zip archive",
+    "archiveDescription": "Shown under that title. Every project starts ticked; each ticked one becomes a separate project in the library"
   },
   "pdfImport": {
     "local": "Badge saying the conversion runs on this computer, nothing is uploaded",

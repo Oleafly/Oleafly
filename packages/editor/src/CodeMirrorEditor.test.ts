@@ -35,6 +35,8 @@ describe("isLatexSourcePath", () => {
   it("keeps LaTeX-only tooling off Typst and support files", () => {
     expect(isLatexSourcePath("main.tex")).toBe(true);
     expect(isLatexSourcePath("MAIN.LATEX")).toBe(true);
+    expect(isLatexSourcePath("figures/diagram.tikz")).toBe(true);
+    expect(isLatexSourcePath("plots/curve.PGF")).toBe(true);
     expect(isLatexSourcePath("main.typ")).toBe(false);
     expect(isLatexSourcePath("references.bib")).toBe(false);
   });

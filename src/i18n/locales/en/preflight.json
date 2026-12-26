@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Columns read across in the output",
-      "detail": "On this page the text of two columns lands on the same lines, so a parser reads them straight across into scrambled text and a screen reader announces them out of order. Use a single-column layout for content that must be parsed. See the reader view below."
+      "detail": "On this page the text of two columns lands on the same lines, so a parser reads them straight across into scrambled text and a screen reader announces them out of order. Use a single-column layout for content that must be parsed. For example, \"{{left}}\" and \"{{right}}\" share a line. Open Screen Reader at the top of this panel to see the order a parser gets."
     },
     "pdf-garbled": {
       "title": "Garbled or unmapped text in the output",
@@ -130,7 +130,8 @@
     "compile-overfull-box": {
       "title_one": "{{count}} overfull line in the output",
       "title_other": "{{count}} overfull lines in the output",
-      "detail": "The compiler reports content extending beyond its text box, up to {{width}} pt. Inspect these locations for clipped text, equations, tables, or links."
+      "detail": "The compiler reports content extending beyond its text box, up to {{width}} pt. Inspect these locations for clipped text, equations, tables, or links.",
+      "locations": "Lines: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} missing glyph",
@@ -688,6 +689,7 @@
     "metadataAdded": "Added \\DocumentMetadata as the first line (required, must precede \\documentclass). It sits inside a version check: LaTeX older than {{date}}, including the bundled engine, skips it and compiles the document untagged instead of failing.",
     "headerRows": "Set table/header-rows to 1 so the first row of each table is tagged as header cells. Change the number if a table has a different header depth.",
     "unicodeMath": "Added \\usepackage{unicode-math}, which this engine needs for tagged math.",
+    "eightBitSetupRemoved": "Removed {{packages}}. With unicode-math it loads an 8-bit font that has no math letters, so symbols such as Ω would be missing from the PDF. This engine handles Unicode without it.",
     "altPlaceholders_one": "Added alt-text placeholders to {{count}} image. Replace the TODO text with a real description.",
     "altPlaceholders_other": "Added alt-text placeholders to {{count}} images. Replace the TODO text with a real description.",
     "titleRequired": "PDF/UA needs a document title that the reader displays. Load hyperref and set \\hypersetup{pdftitle={Your title}, pdfdisplaydoctitle=true}.",
@@ -874,6 +876,6 @@
     "matches_other": "Matches {{count}} places in this project.",
     "save": "Save rule",
     "cancel": "Cancel",
-    "saved": "Rule saved. It now checks every file in this project."
+    "saved": "Rule saved. It now checks every LaTeX file in this project."
   }
 }

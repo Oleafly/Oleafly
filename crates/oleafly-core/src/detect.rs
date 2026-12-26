@@ -14,9 +14,10 @@ use crate::{Error, ErrorKind, Result};
 use parse::{
     arxiv_toplevel_sources, document_class, has_begin_document, has_bibliography, has_extension,
     has_plain_tex_end, latex_references, latex_title, latexmk_default_files, latexmkrc_flavor,
-    markdown_references, markdown_title, mask_latex_comments, mask_typst_comments,
-    masked_typst_uses_calepin, normalize_project_path, parent_of, resolve_in, resolve_project_path,
-    typst_library_like, typst_references, typst_template_entrypoint, typst_title,
+    markdown_has_bibliography, markdown_references, markdown_title, mask_latex_comments,
+    mask_typst_comments, masked_typst_uses_calepin, normalize_project_path, parent_of, resolve_in,
+    resolve_project_path, typst_has_bibliography, typst_library_like, typst_references,
+    typst_template_entrypoint, typst_title,
 };
 pub use parse::{tex_magic_comments, tex_program_magic, typst_uses_calepin, TexMagicComments};
 use serde::Serialize;
@@ -674,11 +675,13 @@ fn read_facts(file: &Path, relative: &str, family: SourceFamily) -> Facts {
                 has_content: !masked.trim().is_empty(),
                 references: typst_references(&masked),
                 calepin: masked_typst_uses_calepin(&masked),
+                bibliography: typst_has_bibliography(&masked),
                 ..Facts::default()
             }
         }
         SourceFamily::Markdown | SourceFamily::Quarto => Facts {
             title: markdown_title(&head),
+            bibliography: markdown_has_bibliography(&head),
             has_content: !head.trim().is_empty(),
             references: markdown_references(&head),
             ..Facts::default()
