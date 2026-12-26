@@ -585,6 +585,7 @@
     "calepin_chunk_skipped": "這個程式碼區塊的語言尚未安裝，或 Calepin 找不到它。請安裝區塊指定的 R、Python 或 Jupyter 核心，然後重新編譯。",
     "calepin_needs_jupyter": "R 與 Python 以外語言的程式碼區塊需要 Jupyter。請用 {{command}} 安裝。",
     "calepin_r_figure_device": "R 無法開啟圖形裝置。在 Mac 上，R 透過 cairo 繪製 SVG 圖形，而 cairo 需要 XQuartz。請在 #calepin.setup(...) 中設定 fig-device-format: \"png\"，或安裝 XQuartz，然後重新編譯。",
+    "calepin_result_missing": "Calepin 沒有這個程式碼區塊的已存結果，因為它是在上次執行程式碼之後新增或改名的。請在此專案中允許程式碼並編譯一次，或刪除這個程式碼區塊。",
     "program_in_project": "Oleafly 不會執行存放在專案內的程式。請將它安裝在專案資料夾之外，然後重新編譯。",
     "no_output": "{{label}} 結束了，但沒有寫出檔案。請查看記錄檔，然後再試一次。",
     "export_failed": "{{label}} 無法匯出這份文件。{{reason}}",

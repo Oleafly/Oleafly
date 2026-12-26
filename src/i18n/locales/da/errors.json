@@ -589,6 +589,7 @@
     "calepin_chunk_skipped": "Sproget til denne chunk er ikke installeret, eller Calepin kunne ikke finde det. Installer R, Python eller den Jupyter-kernel, som chunken nævner, og kompiler så igen.",
     "calepin_needs_jupyter": "Chunks i andre sprog end R og Python kræver Jupyter. Installer det med {{command}}.",
     "calepin_r_figure_device": "R kunne ikke åbne sin figurenhed. På en Mac tegner R SVG-figurer med cairo, som kræver XQuartz. Sæt fig-device-format: \"png\" i #calepin.setup(...), eller installér XQuartz, og kompilér igen.",
+    "calepin_result_missing": "Calepin har intet gemt resultat for denne kodeblok, fordi den blev tilføjet eller omdøbt efter koden sidst kørte. Tillad kode i dette projekt, og kompilér én gang, eller fjern kodeblokken.",
     "program_in_project": "Oleafly kører ikke et program, der ligger inde i projektet. Installer det uden for projektmappen, og kompiler så igen.",
     "no_output": "{{label}} blev færdig uden at skrive en fil. Tjek loggen, og prøv igen.",
     "export_failed": "{{label}} kunne ikke eksportere dokumentet. {{reason}}",

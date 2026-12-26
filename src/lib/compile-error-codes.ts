@@ -127,6 +127,7 @@ const EXPLANATIONS: Readonly<Record<string, Explain>> = {
   "notebook.calepin_needs_typst": () => i18n.t(($) => $.errors.notebook.calepin_needs_typst),
   "notebook.calepin_chunk_skipped": () => i18n.t(($) => $.errors.notebook.calepin_chunk_skipped),
   "notebook.calepin_r_figure_device": () => i18n.t(($) => $.errors.notebook.calepin_r_figure_device),
+  "notebook.calepin_result_missing": () => i18n.t(($) => $.errors.notebook.calepin_result_missing),
   "notebook.calepin_needs_jupyter": (params) =>
     i18n.t(($) => $.errors.notebook.calepin_needs_jupyter, { command: params.command ?? "" }),
   "compile.timed_out": (params) =>

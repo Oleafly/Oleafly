@@ -589,6 +589,7 @@
     "calepin_chunk_skipped": "Språket för det här kodblocket är inte installerat, eller så hittade Calepin det inte. Installera R, Python eller den Jupyter-kärna som kodblocket nämner och kompilera sedan igen.",
     "calepin_needs_jupyter": "Kodblock på andra språk än R och Python behöver Jupyter. Installera det med {{command}}.",
     "calepin_r_figure_device": "R kunde inte öppna sin figurenhet. På en Mac ritar R SVG-figurer med cairo, som behöver XQuartz. Ange fig-device-format: \"png\" i #calepin.setup(...), eller installera XQuartz, och kompilera sedan igen.",
+    "calepin_result_missing": "Calepin har inget sparat resultat för det här kodblocket, eftersom det lades till eller döptes om efter att koden senast kördes. Tillåt kod i det här projektet och kompilera en gång, eller ta bort kodblocket.",
     "program_in_project": "Oleafly kör inte ett program som ligger inne i projektet. Installera det utanför projektmappen och kompilera sedan igen.",
     "no_output": "{{label}} blev klart utan att skriva någon fil. Kontrollera loggen och försök sedan igen.",
     "export_failed": "{{label}} kunde inte exportera dokumentet. {{reason}}",

@@ -585,6 +585,7 @@
     "calepin_chunk_skipped": "这个代码块所用语言没有安装，或 Calepin 找不到它。请安装该代码块指定的 R、Python 或 Jupyter 内核，然后重新编译。",
     "calepin_needs_jupyter": "R 和 Python 以外语言的代码块需要 Jupyter。请用 {{command}} 安装。",
     "calepin_r_figure_device": "R 无法打开图形设备。在 Mac 上，R 通过 cairo 绘制 SVG 图形，而 cairo 需要 XQuartz。请在 #calepin.setup(...) 中设置 fig-device-format: \"png\"，或安装 XQuartz，然后重新编译。",
+    "calepin_result_missing": "Calepin 没有这个代码块的已存结果，因为它是在上次运行代码之后添加或改名的。请在此项目中允许代码并编译一次，或删除这个代码块。",
     "program_in_project": "Oleafly 不会运行存放在项目内部的程序。请把它安装到项目文件夹之外，然后重新编译。",
     "no_output": "{{label}} 已结束，但没有写出任何文件。请查看日志，然后重试。",
     "export_failed": "{{label}} 无法导出该文档。{{reason}}",

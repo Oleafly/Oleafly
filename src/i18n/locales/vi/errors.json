@@ -585,6 +585,7 @@
     "calepin_chunk_skipped": "Ngôn ngữ của chunk này chưa được cài, hoặc Calepin không tìm thấy. Hãy cài R, Python hoặc kernel Jupyter mà chunk nêu tên, rồi biên dịch lại.",
     "calepin_needs_jupyter": "Các chunk bằng ngôn ngữ khác ngoài R và Python cần Jupyter. Hãy cài bằng {{command}}.",
     "calepin_r_figure_device": "R không mở được thiết bị vẽ hình. Trên máy Mac, R vẽ hình SVG qua cairo, và cairo cần XQuartz. Đặt fig-device-format: \"png\" trong #calepin.setup(...) hoặc cài XQuartz, rồi biên dịch lại.",
+    "calepin_result_missing": "Calepin không có kết quả đã lưu cho khối mã này, vì nó được thêm hoặc đổi tên sau lần chạy mã gần nhất. Cho phép mã trong dự án này và biên dịch một lần, hoặc xóa khối mã.",
     "program_in_project": "Oleafly sẽ không chạy chương trình nằm bên trong dự án. Hãy cài nó bên ngoài thư mục dự án, rồi biên dịch lại.",
     "no_output": "{{label}} đã kết thúc mà không ghi tệp nào. Hãy kiểm tra nhật ký, rồi thử lại.",
     "export_failed": "{{label}} không thể xuất tài liệu. {{reason}}",

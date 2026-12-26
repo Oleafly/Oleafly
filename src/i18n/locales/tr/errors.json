@@ -589,6 +589,7 @@
     "calepin_chunk_skipped": "Bu kod parçasının dili kurulu değil ya da Calepin onu bulamadı. R'ı, Python'u veya parçanın adını verdiği Jupyter çekirdeğini kurun, sonra yeniden derleyin.",
     "calepin_needs_jupyter": "R ve Python dışındaki dillerdeki kod parçaları için Jupyter gerekir. {{command}} ile kurun.",
     "calepin_r_figure_device": "R şekil aygıtını açamadı. Mac'te R, SVG şekillerini cairo ile çizer ve cairo XQuartz gerektirir. #calepin.setup(...) içinde fig-device-format: \"png\" ayarlayın veya XQuartz'ı yükleyin, sonra yeniden derleyin.",
+    "calepin_result_missing": "Calepin'in bu blok için kayıtlı bir sonucu yok, çünkü blok kod son çalıştıktan sonra eklendi veya yeniden adlandırıldı. Bu projede koda izin verip bir kez derleyin ya da bloğu kaldırın.",
     "program_in_project": "Oleafly projenin içinde saklanan bir programı çalıştırmaz. Programı proje klasörünün dışına kurun, sonra yeniden derleyin.",
     "no_output": "{{label}} bir dosya yazmadan bitti. Günlüğü denetleyin, sonra yeniden deneyin.",
     "export_failed": "{{label}} belgeyi dışa aktaramadı. {{reason}}",

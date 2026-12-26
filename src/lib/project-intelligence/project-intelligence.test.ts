@@ -949,6 +949,30 @@ Chapter \ref{ch-study} covers the catchment and Table \ref{tbl-gauges} lists the
     expect(value.diagnostics).toEqual([]);
   });
 
+  it("reads a Calepin chunk's label as a Typst label, and only in a Calepin document", () => {
+    const body = [
+      "Three gauges, as @fig-peaks-by-year shows, and @fig-missing.",
+      "",
+      "```r",
+      "#| label: fig-peaks-by-year",
+      "#| fig-cap: Peaks by year.",
+      "plot(peaks)",
+      "```",
+      "",
+      "```python",
+      "x = 1",
+      "#| label: not-an-option",
+      "```",
+    ];
+    const unresolved = (source: string) =>
+      snapshot({ "main.typ": source })
+        .diagnostics.filter((diagnostic) => diagnostic.message.key === "referenceUnresolved")
+        .map((diagnostic) => diagnostic.message.params?.name);
+    const calepin = ['#import "/.calepin/calepin.typ" as calepin', "#show: calepin.document", ...body].join("\n");
+    expect(unresolved(calepin)).toEqual(["fig-missing"]);
+    expect(unresolved(body.join("\n"))).toEqual(["fig-peaks-by-year", "fig-missing"]);
+  });
+
   it("reads footnote definitions as footnotes and reports a footnote with no definition", () => {
     const value = snapshot({
       "notes.md": [

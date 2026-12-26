@@ -589,6 +589,7 @@
     "calepin_chunk_skipped": "Tämän lohkon kieltä ei ole asennettu tai Calepin ei löytänyt sitä. Asenna R, Python tai Jupyter-kernel, jonka lohko nimeää, ja käännä sitten uudelleen.",
     "calepin_needs_jupyter": "Muilla kielillä kuin R ja Python kirjoitetut lohkot tarvitsevat Jupyterin. Asenna se komennolla {{command}}.",
     "calepin_r_figure_device": "R ei voinut avata kuvalaitettaan. Macissa R piirtää SVG-kuvat cairon kautta, ja se tarvitsee XQuartzin. Aseta fig-device-format: \"png\" kohtaan #calepin.setup(...) tai asenna XQuartz ja käännä sitten uudelleen.",
+    "calepin_result_missing": "Calepinilla ei ole tallennettua tulosta tälle lohkolle, koska se lisättiin tai nimettiin uudelleen koodin viimeisen ajon jälkeen. Salli koodi tässä projektissa ja käännä kerran, tai poista lohko.",
     "program_in_project": "Oleafly ei suorita projektin sisällä olevaa ohjelmaa. Asenna se projektikansion ulkopuolelle ja käännä sitten uudelleen.",
     "no_output": "{{label}} päättyi kirjoittamatta tiedostoa. Tarkista loki ja yritä sitten uudelleen.",
     "export_failed": "{{label}} ei voinut viedä dokumenttia. {{reason}}",

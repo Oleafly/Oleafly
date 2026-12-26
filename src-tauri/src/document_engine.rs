@@ -2731,6 +2731,9 @@ async fn parse_log_diagnostics(
         DocumentEngineId::Typst | DocumentEngineId::Calepin | DocumentEngineId::Quarto
     ) {
         return tokio::task::spawn_blocking(move || {
+            if engine == DocumentEngineId::Calepin {
+                calepin::place_errors(&project_dir, root_file.as_deref(), &mut errors);
+            }
             typst_diagnostics::attach_typst_sources(&project_dir, &log_dir, &mut errors);
             let diagnostics = typst_diagnostics::typst_log_diagnostics(&errors);
             (log, diagnostics, errors)

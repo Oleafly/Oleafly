@@ -589,6 +589,7 @@
     "calepin_chunk_skipped": "The language for this chunk is not installed, or Calepin could not find it. Install R, Python or the Jupyter kernel the chunk names, then compile again.",
     "calepin_needs_jupyter": "Chunks in languages other than R and Python need Jupyter. Install it with {{command}}.",
     "calepin_r_figure_device": "R couldn't open its figure device. On a Mac, R draws SVG figures through cairo, which needs XQuartz. Set fig-device-format: \"png\" in #calepin.setup(...), or install XQuartz, then compile again.",
+    "calepin_result_missing": "Calepin has no stored result for this chunk, because it was added or renamed after code last ran. Allow code in this project and compile once, or remove the chunk.",
     "program_in_project": "Oleafly won't run a program stored inside the project. Install it outside the project folder, then compile again.",
     "no_output": "{{label}} finished without writing a file. Check the log, then try again.",
     "export_failed": "{{label}} could not export the document. {{reason}}",

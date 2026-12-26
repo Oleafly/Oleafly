@@ -593,6 +593,7 @@
     "calepin_chunk_skipped": "A linguagem deste trecho não está instalada ou o Calepin não a encontrou. Instale o R, o Python ou o kernel do Jupyter que o trecho cita e compile de novo.",
     "calepin_needs_jupyter": "Trechos em linguagens diferentes de R e Python precisam do Jupyter. Instale-o com {{command}}.",
     "calepin_r_figure_device": "O R não conseguiu abrir o dispositivo de figuras. No Mac, o R desenha figuras SVG com o cairo, que precisa do XQuartz. Defina fig-device-format: \"png\" em #calepin.setup(...) ou instale o XQuartz e compile de novo.",
+    "calepin_result_missing": "O Calepin não tem um resultado guardado para este bloco, porque ele foi adicionado ou renomeado depois da última vez que o código rodou. Permita o código neste projeto e compile uma vez, ou remova o bloco.",
     "program_in_project": "O Oleafly não executa um programa guardado dentro do projeto. Instale-o fora da pasta do projeto e compile de novo.",
     "no_output": "O {{label}} terminou sem gravar um arquivo. Confira o log e tente de novo.",
     "export_failed": "O {{label}} não conseguiu exportar o documento. {{reason}}",

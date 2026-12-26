@@ -1404,7 +1404,10 @@ fn walk(
     for entry in items {
         let name = entry.file_name();
         let name_str = name.to_string_lossy();
-        if name_str == ".oleafly" || name_str == ".git" {
+        if name_str == ".oleafly"
+            || name_str == ".git"
+            || oleafly_core::exclude::is_calepin_entry_name(&name_str)
+        {
             continue;
         }
         let ft = match entry.file_type() {
@@ -8510,7 +8513,10 @@ fn search_walk(
         }
         let name = entry.file_name();
         let name_str = name.to_string_lossy();
-        if name_str == ".oleafly" || name_str == ".git" {
+        if name_str == ".oleafly"
+            || name_str == ".git"
+            || oleafly_core::exclude::is_calepin_entry_name(&name_str)
+        {
             continue;
         }
         let ft = match entry.file_type() {
@@ -9028,7 +9034,10 @@ async fn write_project_zip(project_id: String, dest: String) -> Result<ProjectZi
                 let entry = entry.map_err(|e| e.to_string())?;
                 let name = entry.file_name();
                 let name_str = name.to_string_lossy();
-                if name_str == ".oleafly" || name_str == ".git" {
+                if name_str == ".oleafly"
+                    || name_str == ".git"
+                    || oleafly_core::exclude::is_calepin_entry_name(&name_str)
+                {
                     continue;
                 }
                 let ft = match entry.file_type() {

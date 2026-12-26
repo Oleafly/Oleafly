@@ -709,15 +709,18 @@ fn quarto_python_variables(project_dir: &Path, allow_code: bool) -> Vec<(&'stati
             ];
         }
     }
-    let conda = allow_code
-        .then(|| runtimes::conda_python(project_dir, dirs::home_dir().as_deref()))
-        .flatten();
-    conda
-        .or_else(runtimes::managed_python)
-        .or_else(python)
+    notebook_python(project_dir, allow_code)
         .map(|path| ("QUARTO_PYTHON", path.to_string_lossy().into_owned()))
         .into_iter()
         .collect()
+}
+
+fn notebook_python(project_dir: &Path, allow_code: bool) -> Option<PathBuf> {
+    allow_code
+        .then(|| runtimes::conda_python(project_dir, dirs::home_dir().as_deref()))
+        .flatten()
+        .or_else(runtimes::managed_python)
+        .or_else(python)
 }
 
 fn locale_variable() -> Option<(&'static str, String)> {
@@ -758,7 +761,7 @@ pub(crate) fn quarto_runtime_variables(
 pub(crate) fn calepin_runtime_variables(project_dir: &Path) -> Vec<(&'static str, String)> {
     let mut variables = Vec::new();
     if unset("CALEPIN_PYTHON") && !project_dir.join(".venv").is_dir() {
-        if let Some(path) = python() {
+        if let Some(path) = notebook_python(project_dir, true) {
             variables.push(("CALEPIN_PYTHON", path.to_string_lossy().into_owned()));
         }
     }
@@ -1388,6 +1391,41 @@ mod tests {
         assert!(quarto_python_variables(project.path(), true).is_empty());
         std::fs::write(project.path().join("_environment"), "OTHER=1\n").unwrap();
         assert!(!names_quarto_python(project.path()));
+    }
+
+    #[test]
+    fn calepin_runs_python_chunks_in_the_environment_oleafly_installs_packages_into() {
+        let _library = crate::collab::testing::TempLibrary::new();
+        let environment = tools_root().unwrap().join("python-environment");
+        let (python, site) = if cfg!(windows) {
+            (
+                environment.join("Scripts").join("python.exe"),
+                environment.join("Lib").join("site-packages"),
+            )
+        } else {
+            (
+                environment.join("bin").join("python3"),
+                environment
+                    .join("lib")
+                    .join("python3.12")
+                    .join("site-packages"),
+            )
+        };
+        std::fs::create_dir_all(python.parent().unwrap()).unwrap();
+        std::fs::write(&python, "").unwrap();
+        std::fs::create_dir_all(site.join("pip")).unwrap();
+        std::fs::write(environment.join("pyvenv.cfg"), "home = /usr/bin\n").unwrap();
+        let project = tempfile::tempdir().unwrap();
+        let calepin = calepin_runtime_variables(project.path());
+        assert_eq!(
+            variable(&calepin, "CALEPIN_PYTHON"),
+            Some(python.to_string_lossy().as_ref())
+        );
+        venv(project.path(), ".venv", &[]);
+        assert_eq!(
+            variable(&calepin_runtime_variables(project.path()), "CALEPIN_PYTHON"),
+            None
+        );
     }
 
     #[test]

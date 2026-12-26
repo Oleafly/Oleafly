@@ -585,6 +585,7 @@
     "calepin_chunk_skipped": "このチャンクの言語がインストールされていないか、Calepin が見つけられませんでした。チャンクが指定している R、Python、または Jupyter カーネルをインストールしてから、もう一度コンパイルしてください。",
     "calepin_needs_jupyter": "R と Python 以外の言語のチャンクには Jupyter が必要です。{{command}} でインストールしてください。",
     "calepin_r_figure_device": "R が図のデバイスを開けませんでした。Mac では R は cairo を通して SVG の図を描きますが、cairo には XQuartz が必要です。#calepin.setup(...) に fig-device-format: \"png\" を指定するか、XQuartz をインストールしてから、もう一度コンパイルしてください。",
+    "calepin_result_missing": "このチャンクは前回コードを実行した後に追加または名前変更されたため、Calepin に保存された結果がありません。このプロジェクトでコードを許可して一度コンパイルするか、チャンクを削除してください。",
     "program_in_project": "Oleafly は、プロジェクト内に保存されたプログラムを実行しません。プロジェクトフォルダの外にインストールしてから、もう一度コンパイルしてください。",
     "no_output": "{{label}} はファイルを書き出さずに終了しました。ログを確認してから、もう一度お試しください。",
     "export_failed": "{{label}} が文書を書き出せませんでした。{{reason}}",

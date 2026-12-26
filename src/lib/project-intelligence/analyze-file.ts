@@ -26,6 +26,7 @@ import { parseBibtexIntelligence } from "./parse-bibtex";
 import { parseHayagrivaIntelligence } from "./parse-hayagriva";
 import { THEOREM_ENVIRONMENT_DETAIL } from "./resolution";
 import { isHayagrivaPath } from "@/lib/citation/hayagriva";
+import { usesCalepin } from "@/lib/notebook-engines";
 import { typstBibliographyCalls } from "@/lib/citation/typst-bibliography";
 import {
   analysisEngineForPath,
@@ -2150,6 +2151,7 @@ const QUARTO_CROSS_REFERENCE =
   /^(?:fig|tbl|lst|tip|nte|wrn|imp|cau|thm|lem|cor|prp|cnj|def|exm|exr|sol|rem|eq|sec)-/u;
 const QUARTO_FENCE = /^\s*(`{3,}(?!`)|~{3,}(?!~))(.*)$/u;
 const QUARTO_CHUNK_INFO = /^\s*\{\s*[A-Za-z]/u;
+const CALEPIN_CHUNK_INFO = /^[A-Za-z][\w-]*\s*$/u;
 const QUARTO_CHUNK_OPTION = /^\s*#\|/u;
 const QUARTO_CHUNK_LABEL =
   /^(\s*#\|\s*label\s*:\s*)(["']?)([\p{L}\p{N}_:.-]+)\2\s*$/u;
@@ -2832,9 +2834,10 @@ function scanQuartoChunkLine(
   line: string,
   offset: number,
   addLabel: (name: string, from: number) => void,
+  chunkInfo: RegExp = QUARTO_CHUNK_INFO,
 ): void {
   if (!scan.fence) {
-    openQuartoChunk(scan, line, offset, addLabel);
+    openQuartoChunk(scan, line, offset, addLabel, chunkInfo);
     return;
   }
   if (quartoChunkFenceCloses(scan.fence, line)) {
@@ -2854,12 +2857,13 @@ function openQuartoChunk(
   line: string,
   offset: number,
   addLabel: (name: string, from: number) => void,
+  chunkInfo: RegExp,
 ): void {
   const marker = QUARTO_FENCE.exec(line);
   if (!marker) return;
   scan.fence = marker[1];
   const info = marker[2];
-  scan.options = QUARTO_CHUNK_INFO.test(info);
+  scan.options = chunkInfo.test(info);
   const header = scan.options ? KNITR_HEADER_LABEL.exec(info) : null;
   if (!header) return;
   const infoOffset = offset + line.length - info.length;
@@ -2878,6 +2882,24 @@ function addQuartoChunkLabels(
   let offset = 0;
   for (const line of lines) {
     scanQuartoChunkLine(scan, line, offset, addLabel);
+    offset += line.length + 1;
+  }
+}
+
+function addCalepinChunkLabels(
+  file: string,
+  source: string,
+  starts: readonly number[],
+  definitions: ProjectDefinition[],
+): void {
+  if (!usesCalepin(source)) return;
+  const addLabel = (name: string, from: number) => {
+    addDefinition(definitions, "typst", file, starts, "label", name, from, from + name.length, "Calepin chunk label");
+  };
+  const scan: QuartoChunkScan = { fence: null, options: false };
+  let offset = 0;
+  for (const line of source.split("\n")) {
+    scanQuartoChunkLine(scan, line, offset, addLabel, CALEPIN_CHUNK_INFO);
     offset += line.length + 1;
   }
 }
@@ -3365,6 +3387,7 @@ function analyzeTypstBody(
 ): boolean {
   const { engine, file, source, starts, definitions, uses, edges } = context;
   const masked = maskTypstSource(source).text;
+  addCalepinChunkLabels(file, source, starts, definitions);
   typstAdditionalSyntax(
     file,
     masked,
