@@ -1633,6 +1633,60 @@ fn warning_line(line: &str) -> Option<CompileError> {
         .map(|message| warning(message.trim()))
 }
 
+const TYPST_PROGRESS: &str = "[typst]: Compiling ";
+
+fn typst_warnings(lines: &[String]) -> Vec<CompileError> {
+    let mut warnings = Vec::new();
+    let mut index = 0;
+    while index < lines.len() {
+        let Some(rest) = lines[index].trim_start().strip_prefix(TYPST_PROGRESS) else {
+            index += 1;
+            continue;
+        };
+        let (compiling, first) = rest.split_once("...").unwrap_or((rest, ""));
+        let intermediate = compiling.split(" to ").next().unwrap_or_default().trim();
+        let mut output = vec![first];
+        index += 1;
+        while index < lines.len() && !ends_typst_output(&lines[index]) {
+            output.push(&lines[index]);
+            index += 1;
+        }
+        warnings.extend(
+            super::typst_diagnostics::parse_typst_errors(&output.join("\n"))
+                .into_iter()
+                .filter(|found| found.kind == "warning")
+                .map(|found| beside_the_document(found, intermediate)),
+        );
+    }
+    warnings
+}
+
+fn ends_typst_output(line: &str) -> bool {
+    let line = line.trim();
+    line == "DONE"
+        || line.starts_with("ERROR:")
+        || line.starts_with("WARN")
+        || line.starts_with("Output created")
+}
+
+fn beside_the_document(found: CompileError, intermediate: &str) -> CompileError {
+    let in_intermediate = found
+        .file
+        .as_deref()
+        .is_some_and(|file| oleafly_core::typst_log::typst_paths_match(file, intermediate));
+    if !in_intermediate {
+        return found;
+    }
+    CompileError {
+        file: None,
+        line: None,
+        column: None,
+        end_column: None,
+        trace: Vec::new(),
+        ..found
+    }
+}
+
 fn knitr_message(lines: &[String], index: &mut usize) -> String {
     let mut message = String::new();
     while *index < lines.len() {
@@ -1864,6 +1918,7 @@ pub(crate) fn parse_quarto_log(log: &str) -> Vec<CompileError> {
     if !missing.is_empty() {
         errors.push(missing_glyph_warning(&missing));
     }
+    errors.extend(typst_warnings(&lines));
     let mut seen = std::collections::HashSet::new();
     errors.retain(|error| {
         let identity = error.code.clone().unwrap_or_else(|| error.message.clone());
@@ -2149,6 +2204,75 @@ mod tests {
         let yaml = project_yaml(root, &input);
         assert_eq!(yaml, ["format: revealjs\n", "format: pdf\n"]);
         assert_eq!(target_for_file(&input, Some(root)).format, "revealjs");
+    }
+
+    #[test]
+    fn typst_warnings_in_a_quarto_render_become_cards_without_the_intermediate_file() {
+        let rendered = [
+            "\u{1b}[1mmetadata\u{1b}[22m",
+            "  title: Station",
+            "  mainfont: Arden Sans",
+            "  ",
+            "[typst]: Compiling main.typ to main.pdf...warning: unknown font family: arden sans",
+            "    ┌─ main.typ:258:17",
+            "    │",
+            "258 │   set text(font: font) if font != none",
+            "    │                  ^^^^",
+            "",
+            "warning: unknown font family: arden sans",
+            "    ┌─ main.typ:286:28",
+            "    │",
+            "286 │             #set text(font: heading-family) if heading-family != none",
+            "    │                             ^^^^^^^^^^^^^^",
+            "",
+            "warning: unknown variable: x",
+            "    ┌─ parts/cover.typ:3:2",
+            "    │",
+            "3 │ #x",
+            "    │  ^",
+            "",
+            "DONE",
+            "",
+            "Output created: .oleafly/build/_oleafly_entry.pdf",
+        ]
+        .join("\n");
+        let errors = parse_quarto_log(&rendered);
+        assert_eq!(errors.len(), 2, "{errors:?}");
+        assert!(errors.iter().all(|error| error.kind == "warning"));
+        assert_eq!(errors[0].message, "unknown font family: arden sans");
+        assert_eq!(errors[0].code.as_deref(), Some("typst.unknown_font"));
+        assert_eq!((errors[0].file.as_deref(), errors[0].line), (None, None));
+        assert_eq!(errors[1].file.as_deref(), Some("parts/cover.typ"));
+        assert_eq!(errors[1].line, Some(3));
+
+        let failed = [
+            "[typst]: Compiling broken.typ to broken.pdf...error: cannot reference heading without numbering",
+            "    ┌─ broken.typ:377:5",
+            "    │",
+            "377 │ See #ref(<sec-morning>, supplement: [Section]).",
+            "    │      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+            "",
+            "warning: unknown font family: arden sans",
+            "    ┌─ broken.typ:258:17",
+            "    │",
+            "258 │   set text(font: font) if font != none",
+            "    │                  ^^^^",
+            "",
+            "\u{1b}[91mERROR: error: cannot reference heading without numbering",
+            "    ┌─ broken.typ:377:5",
+            "    │",
+            "",
+            "warning: unknown font family: arden sans",
+            "    ┌─ broken.typ:258:17",
+        ]
+        .join("\n");
+        let errors = parse_quarto_log(&failed);
+        let kinds: Vec<&str> = errors.iter().map(|error| error.kind.as_str()).collect();
+        assert_eq!(kinds, ["error", "warning"], "{errors:?}");
+        assert!(errors[0]
+            .message
+            .contains("cannot reference heading without numbering"));
+        assert_eq!(errors[1].message, "unknown font family: arden sans");
     }
 
     #[test]
