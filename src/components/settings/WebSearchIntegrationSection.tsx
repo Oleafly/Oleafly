@@ -16,6 +16,7 @@ import {
 } from "@/components/settings/IntegrationCard";
 import { KeenableBrandIcon } from "@/components/settings/KeenableBrandIcon";
 import { ParallelBrandIcon } from "@/components/settings/ParallelBrandIcon";
+import { SearchApiBrandIcon } from "@/components/settings/SearchApiBrandIcon";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { useConnectorKeyUpdate } from "@/components/settings/use-connector-key-update";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -30,7 +31,8 @@ type WebSearchConnector =
   | "exa"
   | "perplexity-search"
   | "parallel"
-  | "firecrawl";
+  | "firecrawl"
+  | "searchapi";
 
 interface WebSearchProvider {
   connector: WebSearchConnector | "serper";
@@ -90,6 +92,12 @@ const FIRECRAWL: WebSearchCard = {
   logo: <Firecrawl aria-hidden size={16} />,
   docs: "https://docs.firecrawl.dev/features/search?utm_source=oleafly&utm_medium=integration",
 };
+const SEARCHAPI: WebSearchCard = {
+  connector: "searchapi",
+  name: "SearchApi",
+  logo: <SearchApiBrandIcon size={16} />,
+  docs: "https://www.searchapi.io/docs/google",
+};
 
 const WEB_SEARCH_CARDS: readonly WebSearchCard[] = [
   BRAVE,
@@ -99,6 +107,7 @@ const WEB_SEARCH_CARDS: readonly WebSearchCard[] = [
   PERPLEXITY,
   PARALLEL,
   FIRECRAWL,
+  SEARCHAPI,
 ];
 const WEB_SEARCH_PROVIDERS: readonly WebSearchProvider[] = [
   BRAVE,
@@ -109,6 +118,7 @@ const WEB_SEARCH_PROVIDERS: readonly WebSearchProvider[] = [
   PERPLEXITY,
   PARALLEL,
   FIRECRAWL,
+  SEARCHAPI,
 ];
 
 const AUTOMATIC = "automatic";

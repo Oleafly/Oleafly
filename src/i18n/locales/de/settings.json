@@ -3511,7 +3511,7 @@
     "keyRemoved": "API-Schlüssel für {{name}} entfernt",
     "keySaveFailed": "Der API-Schlüssel für {{name}} konnte nicht gespeichert werden.",
     "keySaved": "API-Schlüssel für {{name}} gespeichert",
-    "providerDescription": "Automatisch nutzt den ersten gespeicherten Schlüssel in dieser Reihenfolge: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
+    "providerDescription": "Automatisch nutzt den ersten gespeicherten Schlüssel in dieser Reihenfolge: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi.",
     "providerLabel": "Anbieter für die Websuche",
     "providerSaveFailed": "Der Anbieter für die Websuche konnte nicht geändert werden.",
     "title": "Websuche"

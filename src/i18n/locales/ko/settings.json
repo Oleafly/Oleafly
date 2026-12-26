@@ -3476,7 +3476,7 @@
     "keyRemoved": "{{name}} API 키를 삭제했습니다",
     "keySaveFailed": "{{name}} API 키를 저장하지 못했습니다.",
     "keySaved": "{{name}} API 키를 저장했습니다",
-    "providerDescription": "자동은 저장된 키를 Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl 순서로 찾아 처음 찾은 키를 사용합니다.",
+    "providerDescription": "자동은 저장된 키를 Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi 순서로 찾아 처음 찾은 키를 사용합니다.",
     "providerLabel": "웹 검색 제공업체",
     "providerSaveFailed": "웹 검색 제공업체를 변경하지 못했습니다.",
     "title": "웹 검색"

@@ -609,6 +609,14 @@ fn the_first_saved_search_key_wins_and_keenable_comes_last() {
         pick(&[("firecrawl", " fc_k ")]),
         Some(SearchKey::Firecrawl("fc_k".into()))
     );
+    assert_eq!(
+        pick(&[("searchapi", "sa"), ("firecrawl", "fc")]),
+        Some(SearchKey::Firecrawl("fc".into()))
+    );
+    assert_eq!(
+        pick(&[("searchapi", " sa_k ")]),
+        Some(SearchKey::SearchApi("sa_k".into()))
+    );
 }
 
 #[test]
@@ -617,6 +625,7 @@ fn a_chosen_search_provider_wins_while_its_key_is_saved() {
         ("tavily", "t"),
         ("keenable", " keen_k "),
         ("firecrawl", " fc_k "),
+        ("searchapi", " sa_k "),
     ]);
     let pick = |chosen| SearchKey::from_connectors(chosen, |id| saved.get(id).copied());
     assert_eq!(
@@ -627,6 +636,10 @@ fn a_chosen_search_provider_wins_while_its_key_is_saved() {
         pick(Some("firecrawl")),
         Some(SearchKey::Firecrawl("fc_k".into()))
     );
+    assert_eq!(
+        pick(Some("searchapi")),
+        Some(SearchKey::SearchApi("sa_k".into()))
+    );
     assert_eq!(pick(None), Some(SearchKey::Tavily("t".into())));
     assert_eq!(
         pick(Some("brave-search")),
@@ -635,6 +648,7 @@ fn a_chosen_search_provider_wins_while_its_key_is_saved() {
     assert_eq!(pick(Some("bing")), Some(SearchKey::Tavily("t".into())));
     assert!(SearchKey::is_connector("keenable"));
     assert!(SearchKey::is_connector("firecrawl"));
+    assert!(SearchKey::is_connector("searchapi"));
     assert!(!SearchKey::is_connector("bing"));
 }
 

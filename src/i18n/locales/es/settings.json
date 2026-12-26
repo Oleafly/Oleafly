@@ -3546,7 +3546,7 @@
     "keyRemoved": "Clave de {{name}} API quitada",
     "keySaveFailed": "No se pudo guardar la clave de {{name}} API.",
     "keySaved": "Clave de {{name}} API guardada",
-    "providerDescription": "Automático usa la primera clave guardada en este orden: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
+    "providerDescription": "Automático usa la primera clave guardada en este orden: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi.",
     "providerLabel": "Proveedor de búsqueda web",
     "providerSaveFailed": "No se pudo cambiar el proveedor de búsqueda web.",
     "title": "Búsqueda web"

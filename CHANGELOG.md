@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sync PDF on compiles can be the default for every new project. Turn on Sync PDF on compiles by default in Settings > Appearance > PDF Preview, and each project you create, import or start from a template keeps an up-to-date PDF in its folder. A project can still choose for itself in the preview's Export menu. Turn on for all does the same for the projects you already have, without changing the order of your Library.
 - Scrollbars can stay in view all the time. Turn on Always show scrollbars in Settings > Appearance > App, and every area that can scroll keeps its scrollbar visible, in every window. It's off by default. (#681)
 - A form field can be a slider with `kind = "scale"`, for a value on a scale. It needs `min` and `max`, takes `step` and `default`, and writes the value once, when you let go.
+- SearchApi is a web search provider for the assistant. Save a SearchApi key in Settings > Integrations, on the Web search tab, and the assistant's `web_search` returns Google's results through it: title, link, snippet and date for each result, with the site named when Google gives a redirect link instead of the page's address. It is only used when you pick it, or on Automatic when it is the only saved key.
 
 ### Changed
 

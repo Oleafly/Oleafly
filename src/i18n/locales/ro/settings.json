@@ -3546,7 +3546,7 @@
     "keyRemoved": "Cheia {{name}} API a fost eliminată",
     "keySaveFailed": "Cheia {{name}} API nu a putut fi salvată.",
     "keySaved": "Cheia {{name}} API a fost salvată",
-    "providerDescription": "Automat folosește prima cheie salvată în această ordine: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
+    "providerDescription": "Automat folosește prima cheie salvată în această ordine: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi.",
     "providerLabel": "Furnizor pentru căutarea pe web",
     "providerSaveFailed": "Furnizorul pentru căutarea pe web nu a putut fi schimbat.",
     "title": "Căutare pe web"

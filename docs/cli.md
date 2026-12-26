@@ -606,10 +606,10 @@ steps with `--max-steps` (up to 200) and the time with `--timeout`.
 | `network` | `web_search`, `web_fetch`, `literature_search`, `literature_arxiv_lookup`, `fetch_doi_bibtex`, `fetch_arxiv`, `crossref_search`, and remote MCP servers |
 
 `web_search` needs a Brave, Tavily, Serper, Keenable, Exa, Perplexity,
-Parallel or Firecrawl key in Oleafly's settings, under Integrations. It uses
-the provider picked on the Web search tab there, or on Automatic the first
-saved key in that order. A provider that searches the web itself uses its own
-search instead.
+Parallel, Firecrawl or SearchApi key in Oleafly's settings, under
+Integrations. It uses the provider picked on the Web search tab there, or on
+Automatic the first saved key in that order. A provider that searches the web
+itself uses its own search instead.
 
 Where the sandbox doesn't work, commands run as you. They run only with
 `--apply`, or in a review run with `--unsandboxed-commands`, and never in a

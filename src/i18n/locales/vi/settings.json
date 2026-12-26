@@ -3476,7 +3476,7 @@
     "keyRemoved": "Đã gỡ khoá API {{name}}",
     "keySaveFailed": "Không thể lưu khoá API {{name}}.",
     "keySaved": "Đã lưu khoá API {{name}}",
-    "providerDescription": "Tự động sẽ dùng khoá đã lưu đầu tiên theo thứ tự này: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
+    "providerDescription": "Tự động sẽ dùng khoá đã lưu đầu tiên theo thứ tự này: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi.",
     "providerLabel": "Nhà cung cấp tìm kiếm web",
     "providerSaveFailed": "Không thể đổi nhà cung cấp tìm kiếm web.",
     "title": "Tìm kiếm web"

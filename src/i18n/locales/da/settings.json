@@ -3511,7 +3511,7 @@
     "keyRemoved": "API-nøglen til {{name}} er fjernet",
     "keySaveFailed": "API-nøglen til {{name}} kunne ikke gemmes.",
     "keySaved": "API-nøglen til {{name}} er gemt",
-    "providerDescription": "Automatisk bruger den første gemte nøgle i denne rækkefølge: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
+    "providerDescription": "Automatisk bruger den første gemte nøgle i denne rækkefølge: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi.",
     "providerLabel": "Udbyder til websøgning",
     "providerSaveFailed": "Udbyderen til websøgning kunne ikke ændres.",
     "title": "Websøgning"

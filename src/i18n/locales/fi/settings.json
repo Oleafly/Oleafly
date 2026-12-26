@@ -3511,7 +3511,7 @@
     "keyRemoved": "{{name}} API -avain poistettiin",
     "keySaveFailed": "{{name}} API -avainta ei voitu tallentaa.",
     "keySaved": "{{name}} API -avain tallennettiin",
-    "providerDescription": "Automaattinen käyttää ensimmäistä tallennettua avainta tässä järjestyksessä: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
+    "providerDescription": "Automaattinen käyttää ensimmäistä tallennettua avainta tässä järjestyksessä: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl, SearchApi.",
     "providerLabel": "Verkkohaun palvelu",
     "providerSaveFailed": "Verkkohaun palvelua ei voitu vaihtaa.",
     "title": "Verkkohaku"
