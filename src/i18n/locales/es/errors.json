@@ -81,10 +81,10 @@
   },
   "markdown": {
     "missing_glyphs_one": "Falta un carácter, {{sample}}, en el PDF porque las fuentes en uso no lo tienen. Define mainfont o CJKmainfont en el encabezado YAML con una fuente que lo tenga, o sustitúyelo por una imagen.",
-    "missing_glyphs_many": "Faltan {{count}} caracteres, como {{sample}}, en el PDF porque las fuentes en uso no los tienen. Define mainfont o CJKmainfont en el encabezado YAML con una fuente que los tenga, o sustitúyelos por imágenes.",
     "missing_glyphs_other": "Faltan {{count}} caracteres, como {{sample}}, en el PDF porque las fuentes en uso no los tienen. Define mainfont o CJKmainfont en el encabezado YAML con una fuente que los tenga, o sustitúyelos por imágenes.",
     "image_unsupported": "La imagen {{path}} no puede ir en el PDF. Guárdala como PNG, JPG, PDF, SVG, GIF, WebP o BMP y vuelve a compilar.",
-    "image_conversion_failed": "Oleafly no pudo convertir la imagen {{path}} para el PDF. Comprueba que el archivo se abre, o guárdalo como PNG o PDF, y vuelve a compilar."
+    "image_conversion_failed": "Oleafly no pudo convertir la imagen {{path}} para el PDF. Comprueba que el archivo se abre, o guárdalo como PNG o PDF, y vuelve a compilar.",
+    "missing_glyphs_many": "Faltan {{count}} caracteres, como {{sample}}, en el PDF porque las fuentes en uso no los tienen. Define mainfont o CJKmainfont en el encabezado YAML con una fuente que los tenga, o sustitúyelos por imágenes."
   },
   "tex": {
     "no_host_binary": "TinyTeX no tiene un binario {{name}} compatible con este sistema.",
@@ -230,10 +230,10 @@
     "warning_image_missing": "No se encontró la imagen {{name}}, así que falta en la exportación.",
     "warning_image_unconverted": "No se pudo convertir la imagen {{name}}, así que puede que no se muestre en este formato.",
     "warning_math_unconverted": "Esta fórmula se quedó como TeX: {{formula}}",
-    "warning_one": "{{text}}",
-    "warning_many": "{{text}}",
     "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Algunas referencias todavía no tienen número. Compila el documento y vuelve a exportar."
+    "warning_references_unnumbered": "Algunas referencias todavía no tienen número. Compila el documento y vuelve a exportar.",
+    "warning_one": "{{text}}",
+    "warning_many": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc no pudo convertir este documento.",
@@ -575,10 +575,8 @@
     "not_project_input": "Quarto no cuenta este archivo como parte del proyecto de esta carpeta. Omite los archivos y carpetas cuyo nombre empieza por _ y los archivos excluidos de project: render. Cambia el nombre del archivo o añádelo a project: render en _quarto.yml, y vuelve a compilar.",
     "would_overwrite": "Compilar reemplazaría {{file}}, porque Quarto escribe su archivo de trabajo con ese nombre. Cambia el nombre de {{file}} o muévelo, y vuelve a compilar.",
     "missing_glyphs_one": "Falta un carácter, {{sample}}, en el PDF porque la fuente no tiene glifo para él. Define mainfont en el encabezado YAML con una fuente que lo tenga.",
-    "missing_glyphs_many": "Faltan {{count}} caracteres, como {{sample}}, en el PDF porque la fuente no tiene glifos para ellos. Define mainfont en el encabezado YAML con una fuente que los tenga.",
     "missing_glyphs_other": "Faltan {{count}} caracteres, como {{sample}}, en el PDF porque la fuente no tiene glifos para ellos. Define mainfont en el encabezado YAML con una fuente que los tenga.",
     "missing_glyphs_cjk_one": "Falta un carácter, {{sample}}, en el PDF porque la fuente no tiene glifo para él. Añade CJKmainfont: {{font}} y pdf-engine: tectonic al encabezado YAML, permite el código en este proyecto y vuelve a compilar.",
-    "missing_glyphs_cjk_many": "Faltan {{count}} caracteres, como {{sample}}, en el PDF porque la fuente no tiene glifos para ellos. Añade CJKmainfont: {{font}} y pdf-engine: tectonic al encabezado YAML, permite el código en este proyecto y vuelve a compilar.",
     "missing_glyphs_cjk_other": "Faltan {{count}} caracteres, como {{sample}}, en el PDF porque la fuente no tiene glifos para ellos. Añade CJKmainfont: {{font}} y pdf-engine: tectonic al encabezado YAML, permite el código en este proyecto y vuelve a compilar.",
     "calepin_needs_typst": "Calepin necesita Typst 0.15 o posterior. Oleafly le pasa su propio Typst a Calepin, así que actualiza Oleafly o instala un Typst más reciente.",
     "calepin_chunk_skipped": "El lenguaje de este bloque de código no está instalado o Calepin no lo encontró. Instala R, Python o el kernel de Jupyter que indica el bloque y vuelve a compilar.",
@@ -591,7 +589,9 @@
     "download_failed": "Oleafly no pudo descargar {{tool}}. Revisa tu conexión y vuelve a intentarlo.",
     "install_failed": "Oleafly no pudo instalar {{tool}}.",
     "remove_failed": "Oleafly no pudo quitar {{tool}}.",
-    "timed_out": "El cuaderno tardó más de {{minutes}} minutos, así que Oleafly lo detuvo. El registro muestra la celda a la que llegó. Acorta esa celda o guárdala en caché, y vuelve a compilar."
+    "timed_out": "El cuaderno tardó más de {{minutes}} minutos, así que Oleafly lo detuvo. El registro muestra la celda a la que llegó. Acorta esa celda o guárdala en caché, y vuelve a compilar.",
+    "missing_glyphs_many": "Faltan {{count}} caracteres, como {{sample}}, en el PDF porque la fuente no tiene glifos para ellos. Define mainfont en el encabezado YAML con una fuente que los tenga.",
+    "missing_glyphs_cjk_many": "Faltan {{count}} caracteres, como {{sample}}, en el PDF porque la fuente no tiene glifos para ellos. Añade CJKmainfont: {{font}} y pdf-engine: tectonic al encabezado YAML, permite el código en este proyecto y vuelve a compilar."
   },
   "attachments": {
     "too_large": "Este archivo supera los {{max}} MB. Adjunta un archivo más pequeño.",
@@ -698,5 +698,15 @@
     "no_commits": "El repositorio Git de este proyecto aún no tiene commits. Confirma tus archivos una vez y vuelve a intentarlo, o elige Copia propia.",
     "too_large": "Este proyecto es demasiado grande para tener un espacio de trabajo propio. El espacio de trabajo de un chat admite hasta {{files}} archivos y {{gigabytes}} GB.",
     "missing": "El espacio de trabajo de este chat ya no existe. Puede que se haya descartado."
+  },
+  "live_pages": {
+    "stopped": "Las páginas en vivo se detuvieron. Inténtalo de nuevo o usa la pestaña PDF.",
+    "timed_out": "Las páginas en vivo tardaron demasiado. Puede que un comando del documento no termine nunca. Corrígelo o usa la pestaña PDF.",
+    "not_started": "Oleafly no pudo iniciar las páginas en vivo.",
+    "failed": "Las páginas en vivo no pudieron mostrar este documento.",
+    "not_installed": "TeXyoN no está instalado. Elige En vivo en las opciones de Recompilar para descargarlo.",
+    "engine": "Las páginas en vivo solo funcionan en proyectos que usan el motor de LaTeX integrado.",
+    "typst_version": "Las páginas en vivo necesitan Typst 0.13 o posterior.",
+    "typst_error": "Typst encontró un error en el documento. Los registros lo muestran después de compilar."
   }
 }

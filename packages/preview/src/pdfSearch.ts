@@ -1,5 +1,3 @@
-import type * as pdfjsLib from "pdfjs-dist";
-
 export const PDF_SEARCH_CONCURRENCY = 4;
 export const PDF_SEARCH_PAGE_TIMEOUT_MS = 15_000;
 
@@ -14,6 +12,17 @@ export interface PdfSearchMatch {
 export interface PdfSearchProgress {
   scannedPages: number;
   totalPages: number;
+}
+
+/** What a search reads: a PDF, or live pages that answer the same questions. */
+export interface SearchableDocument {
+  readonly numPages: number;
+  getPage(page: number): Promise<{
+    getTextContent(options: { includeMarkedContent: boolean; disableNormalization: boolean }): Promise<{
+      items: readonly ({ str: string; hasEOL: boolean } | { type: string })[];
+    }>;
+    cleanup(): unknown;
+  }>;
 }
 
 interface TextSegment {
@@ -72,7 +81,7 @@ function racePageWork<T>(
 function pageMatches(
   pageNumber: number,
   content: Awaited<
-    ReturnType<pdfjsLib.PDFPageProxy["getTextContent"]>
+    ReturnType<Awaited<ReturnType<SearchableDocument["getPage"]>>["getTextContent"]>
   >,
   query: string,
 ): PdfSearchMatch[] {
@@ -120,7 +129,7 @@ function pageMatches(
 }
 
 export async function searchPdfDocument(
-  document: pdfjsLib.PDFDocumentProxy,
+  document: SearchableDocument,
   query: string,
   signal: AbortSignal,
   onProgress?: (progress: PdfSearchProgress) => void,

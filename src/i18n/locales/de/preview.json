@@ -307,6 +307,34 @@
   },
   "modes": {
     "label": "Vorschaumodus",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Live",
+    "pdfHint": "Das kompilierte PDF, das Sie weitergeben. Es wird aktualisiert, wenn Sie in diesem Tab eine Schreibpause machen.",
+    "liveHint": "Entwurfsseiten, die {{engine}} beim Tippen zeichnet. „Neu kompilieren“ erstellt das PDF."
+  },
+  "live": {
+    "label": "Live-Seiten",
+    "page": "Live-Seite {{page}}",
+    "rest": "Der Rest des Dokuments wird gesetzt",
+    "empty": "Das Dokument hat noch keine Seiten",
+    "failedTitle": "Die Live-Seiten wurden beendet",
+    "failedDetail": "Versuchen Sie es erneut oder nutzen Sie den PDF-Tab.",
+    "updating": "Die Seiten werden aktualisiert",
+    "steps": {
+      "engine": "Live-Engine wird gestartet",
+      "engineStarting": "{{engine}} wird gestartet",
+      "engineMayDownload": "{{engine}} wird gestartet. Beim ersten Mal muss es eventuell heruntergeladen werden.",
+      "downloading": "{{engine}} wird heruntergeladen, {{percent}} %",
+      "installing": "{{engine}} wird installiert",
+      "engineReady": "{{engine}} läuft",
+      "files": "Ihre Dateien werden gelesen",
+      "filesDetail": "Auch nicht gespeicherte Änderungen",
+      "pages": "Die ersten Seiten werden gesetzt",
+      "pagesDetail": "Fehlende Pakete werden beim ersten Mal geladen",
+      "drawing": "Die Seiten werden gezeichnet",
+      "drawingDetail": "Die Seite, auf der Sie waren, wird vorbereitet"
+    },
+    "emptyOutline": "Dieses Dokument hat keine Gliederung.",
+    "unreadable": "Der Text dieses Dokuments lässt sich auf den Live-Seiten nicht lesen. Suche und Gliederung funktionieren deshalb nicht."
   }
 }

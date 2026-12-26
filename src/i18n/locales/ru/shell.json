@@ -34,8 +34,6 @@
     "lookUp": "Найти",
     "lookingUp": "Ищем «{{query}}»…",
     "matches_one": "{{count}} совпадение из Crossref. Выберите одно:",
-    "matches_few": "{{count}} совпадения из Crossref. Выберите одно:",
-    "matches_many": "{{count}} совпадений из Crossref. Выберите одно:",
     "matches_other": "{{count}} совпадения из Crossref. Выберите одно:",
     "noResults": "Ничего не найдено. Проверьте идентификатор или попробуйте другие слова из заголовка.",
     "placeholder": "DOI, идентификатор arXiv, URL или заголовок статьи…",
@@ -54,7 +52,9 @@
     "addToBib": "Добавить в .bib",
     "addAndCite": "Добавить и сослаться",
     "inFile": "В {{file}}",
-    "keyTaken": "Ключ {{key}} уже занят. Выберите другой ключ."
+    "keyTaken": "Ключ {{key}} уже занят. Выберите другой ключ.",
+    "matches_few": "{{count}} совпадения из Crossref. Выберите одно:",
+    "matches_many": "{{count}} совпадений из Crossref. Выберите одно:"
   },
   "backendProtocol": {
     "mismatch": "Это окно и его серверная часть собраны для разных версий Oleafly, поэтому часть возможностей может не работать. Переустановка приложения это исправит."
@@ -498,6 +498,10 @@
     "keymapProfile": {
       "label": "Сменить профиль клавиатуры",
       "keywords": "клавиатура сочетания клавиши профиль"
+    },
+    "livePages": {
+      "enable": "Включить живые страницы",
+      "disable": "Выключить живые страницы"
     }
   },
   "community": {
@@ -508,11 +512,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Выключена",
-      "on": "Включена",
-      "title": "Автокомпиляция",
-      "help": "Компилирует через несколько секунд после того, как вы перестали печатать, сначала сохраняя открытый файл. После остановки ждёт вашей следующей правки. Проект, который запускает код, компилируется при открытии, только когда это включено.",
-      "typstHelp": "Typst работает постоянно и обновляет PDF вскоре после того, как вы перестаёте печатать. Пока режим включён, открытый файл сохраняется автоматически.",
       "typstStarting": "Запуск Typst",
       "typstRestarting": "Typst перезапускается",
       "typstFailed": "Typst остановился после повторяющихся ошибок. Измените файл, чтобы запустить его снова."
@@ -611,7 +610,28 @@
       "main": "Всегда главный документ",
       "change": "Сменить главный документ…"
     },
-    "filling": "Проект ещё скачивается из Overleaf. Скомпилировать его можно будет, когда здесь будут все файлы."
+    "filling": "Проект ещё скачивается из Overleaf. Скомпилировать его можно будет, когда здесь будут все файлы.",
+    "timing": {
+      "title": "Когда компилировать",
+      "manual": "Вручную",
+      "manualDetail": "Когда вы нажимаете «Скомпилировать заново»",
+      "auto": "Автоматически",
+      "autoDetail": "Когда вы делаете паузу в наборе",
+      "live": "Вживую",
+      "liveDetail": "Пока вы печатаете",
+      "liveDownload": "Пока вы печатаете. Сначала загрузит {{size}}.",
+      "systemTex": "системный TeX",
+      "help": "«Автоматически» компилирует через несколько секунд после того, как вы перестали печатать, сначала сохраняя открытый файл. После остановки ждёт вашей следующей правки. Проект, который запускает код, компилируется при открытии только в этом режиме.",
+      "typstHelp": "В режиме «Автоматически» Typst работает постоянно и обновляет PDF вскоре после того, как вы перестаёте печатать. Открытый файл сохраняется сам.",
+      "liveHelp": "«Вживую» показывает черновые страницы на отдельной вкладке, их рисует {{live}}. PDF по-прежнему создаёт {{compiler}}. Если проект не может работать вживую, он компилируется как в режиме «Автоматически».",
+      "blocked": {
+        "compiler": "Работает только с компилятором Tectonic",
+        "document": "Работает только в документах LaTeX и Typst",
+        "computer": "TeXyoN недоступен для этого компьютера",
+        "typstVersion": "Нужен Typst 0.13 или новее",
+        "window": "Не работает, пока PDF открыт в отдельном окне"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Выберите дату"
@@ -730,9 +750,9 @@
       "switchBack": "Вернуться к Tectonic",
       "title": "Продолжить с Tectonic",
       "withFailures_one": "Без настройки, работает офлайн. Проблема выше никуда не денется.",
+      "withFailures_other": "Без настройки, работает офлайн. Проблемы выше никуда не денутся.",
       "withFailures_few": "Без настройки, работает офлайн. Проблемы выше никуда не денутся.",
-      "withFailures_many": "Без настройки, работает офлайн. Проблемы выше никуда не денутся.",
-      "withFailures_other": "Без настройки, работает офлайн. Проблемы выше никуда не денутся."
+      "withFailures_many": "Без настройки, работает офлайн. Проблемы выше никуда не денутся."
     },
     "tinytex": {
       "description": "Устанавливает компактный TeX Live, права администратора не нужны. Основная загрузка занимает около 250 МБ. Журнальные шаблоны могут позже подтянуть больше пакетов, примерно до 1 ГБ в сумме.",
@@ -990,8 +1010,6 @@
     "files": "Проводник",
     "mcp": "Активность MCP",
     "pendingBadge_one": "{{count}} в ожидании",
-    "pendingBadge_few": "{{count}} в ожидании",
-    "pendingBadge_many": "{{count}} в ожидании",
     "pendingBadge_other": "{{count}} в ожидании",
     "preflight": "Предпроверка",
     "references": "Источники и цитаты",
@@ -999,7 +1017,9 @@
     "search": "Поиск по проекту",
     "sourceControl": "Контроль версий",
     "notes": "Заметки",
-    "more": "Другие представления"
+    "more": "Другие представления",
+    "pendingBadge_few": "{{count}} в ожидании",
+    "pendingBadge_many": "{{count}} в ожидании"
   },
   "remoteMenu": {
     "accountLabel": "{{login}} на {{host}}",
@@ -1015,12 +1035,8 @@
     "commit": "Выполнить переименование",
     "newName": "Новое имя",
     "planFiles_one": "{{count}} файл",
-    "planFiles_few": "{{count}} файла",
-    "planFiles_many": "{{count}} файлов",
     "planFiles_other": "{{count}} файла",
     "planSummary_one": "{{count}} правка в $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
-    "planSummary_few": "{{count}} правки в $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
-    "planSummary_many": "{{count}} правок в $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
     "planSummary_other": "{{count}} правки в $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
     "symbolKinds": {
       "atuse": "перекрёстная ссылка",
@@ -1039,7 +1055,11 @@
       "section": "раздел",
       "theorem": "теорема"
     },
-    "title": "Переименовать <symbol>{{name}}</symbol>"
+    "title": "Переименовать <symbol>{{name}}</symbol>",
+    "planFiles_few": "{{count}} файла",
+    "planFiles_many": "{{count}} файлов",
+    "planSummary_few": "{{count}} правки в $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "planSummary_many": "{{count}} правок в $t(shell:renameDialog.planFiles, { \"count\": {{files}} })"
   },
   "settings": {
     "close": "Закрыть настройки",
@@ -1048,8 +1068,6 @@
         "confirmDeleteAllAction": "Удалить все проекты",
         "confirmDeleteAllDescription": "Все текущие проекты переместятся в корзину вместе с файлами и историей Git. Потом их можно восстановить по одному.",
         "confirmDeleteAllTitle_one": "Удалить все проекты, всего {{count}}?",
-        "confirmDeleteAllTitle_few": "Удалить все проекты, всего {{count}}?",
-        "confirmDeleteAllTitle_many": "Удалить все проекты, всего {{count}}?",
         "confirmDeleteAllTitle_other": "Удалить все проекты, всего {{count}}?",
         "deleteAll": "Удалить все проекты",
         "deleteAllAction": "Удалить все",
@@ -1057,14 +1075,16 @@
         "deleting": "Удаляем…",
         "moveFailed": "Не удалось переместить проекты в корзину.",
         "movePartial_one": "{{count}} проект перемещён в корзину. Остальные не перемещены.",
-        "movePartial_few": "{{count}} проекта перемещены в корзину. Остальные не перемещены.",
-        "movePartial_many": "{{count}} проектов перемещено в корзину. Остальные не перемещены.",
         "movePartial_other": "{{count}} проекта перемещено в корзину. Остальные не перемещены.",
         "movedCount_one": "{{count}} проект перемещён в корзину.",
-        "movedCount_few": "{{count}} проекта перемещено в корзину.",
-        "movedCount_many": "{{count}} проектов перемещено в корзину.",
         "movedCount_other": "{{count}} проекта перемещено в корзину.",
-        "title": "Опасная зона"
+        "title": "Опасная зона",
+        "confirmDeleteAllTitle_few": "Удалить все проекты, всего {{count}}?",
+        "confirmDeleteAllTitle_many": "Удалить все проекты, всего {{count}}?",
+        "movePartial_few": "{{count}} проекта перемещены в корзину. Остальные не перемещены.",
+        "movePartial_many": "{{count}} проектов перемещено в корзину. Остальные не перемещены.",
+        "movedCount_few": "{{count}} проекта перемещено в корзину.",
+        "movedCount_many": "{{count}} проектов перемещено в корзину."
       },
       "gitHostingHint": "Чтобы сделать резервную копию проекта или синхронизировать его между устройствами, свяжите его с репозиторием Git и используйте <push>Отправить</push> / <pull>Получить</pull> в контроле версий. <setup>Настроить Git-хостинг →</setup>",
       "localFirst": "Oleafly работает прежде всего локально. Все проекты хранятся на вашем диске:",
@@ -1073,19 +1093,13 @@
         "clearAll": "Очистить корзину",
         "clearFailed": "Не удалось очистить корзину.",
         "clearPartial_one": "Безвозвратно удалён {{count}} проект. Остальные по-прежнему в корзине.",
-        "clearPartial_few": "Безвозвратно удалены {{count}} проекта. Остальные по-прежнему в корзине.",
-        "clearPartial_many": "Безвозвратно удалено {{count}} проектов. Остальные по-прежнему в корзине.",
         "clearPartial_other": "Безвозвратно удалено {{count}} проекта. Остальные по-прежнему в корзине.",
         "clearedCount_one": "Безвозвратно удалён {{count}} проект.",
-        "clearedCount_few": "Безвозвратно удалено {{count}} проекта.",
-        "clearedCount_many": "Безвозвратно удалено {{count}} проектов.",
         "clearedCount_other": "Безвозвратно удалено {{count}} проекта.",
         "clearing": "Очистка…",
         "confirmClearAction": "Очистить корзину",
         "confirmClearDescription": "Это безвозвратно удалит все проекты, которые сейчас в корзине, вместе с их файлами и историей Git. Отменить это действие нельзя.",
         "confirmClearTitle_one": "Удалить из корзины {{count}} проект?",
-        "confirmClearTitle_few": "Удалить из корзины {{count}} проекта?",
-        "confirmClearTitle_many": "Удалить из корзины {{count}} проектов?",
         "confirmClearTitle_other": "Удалить из корзины {{count}} проекта?",
         "confirmDeleteAction": "Удалить безвозвратно",
         "confirmDeleteDescription": "Это уберёт проект, его файлы и историю Git из корзины. Отменить это действие нельзя.",
@@ -1101,7 +1115,13 @@
         "restored": "«{{name}}» восстановлен.",
         "size": "{{size}} · без автоматической очистки",
         "subtitle": "Удалённые проекты остаются здесь, пока вы их не уберёте",
-        "title": "Корзина"
+        "title": "Корзина",
+        "clearPartial_few": "Безвозвратно удалены {{count}} проекта. Остальные по-прежнему в корзине.",
+        "clearPartial_many": "Безвозвратно удалено {{count}} проектов. Остальные по-прежнему в корзине.",
+        "clearedCount_few": "Безвозвратно удалено {{count}} проекта.",
+        "clearedCount_many": "Безвозвратно удалено {{count}} проектов.",
+        "confirmClearTitle_few": "Удалить из корзины {{count}} проекта?",
+        "confirmClearTitle_many": "Удалить из корзины {{count}} проектов?"
       },
       "reveal": "Показать папку проектов в Finder",
       "storage": {
@@ -1109,27 +1129,23 @@
         "desktopOnly": "Сведения о хранилище доступны в настольном приложении.",
         "error": "Сведения о хранилище не удалось вычислить.",
         "linkedFolders_one": "{{size}} результатов сборки и настроек для {{count}} открытой папки",
-        "linkedFolders_few": "{{size}} результатов сборки и настроек для {{count}} открытых папок",
-        "linkedFolders_many": "{{size}} результатов сборки и настроек для {{count}} открытых папок",
         "linkedFolders_other": "{{size}} результатов сборки и настроек для {{count}} открытой папки",
         "refresh": "Обновить сведения о занятом месте",
         "stats": {
           "files": "Файлы",
           "folders_one": "{{count}} папка",
-          "folders_few": "{{count}} папки",
-          "folders_many": "{{count}} папок",
           "folders_other": "{{count}} папки",
           "images": "Изображения",
           "pdfs": "Файлы PDF",
           "projects": "Проекты",
-          "projectsAndNotes": "Проекты и заметки"
+          "projectsAndNotes": "Проекты и заметки",
+          "folders_few": "{{count}} папки",
+          "folders_many": "{{count}} папок"
         },
         "subtitle": "Проекты, просмотры, история и данные приложения",
         "title": "Занятое место",
         "total": "{{size}} в папке данных Oleafly",
         "unreadable_one": "{{count}} недоступный элемент исключён.",
-        "unreadable_few": "{{count}} недоступных элемента исключено.",
-        "unreadable_many": "{{count}} недоступных элементов исключено.",
         "unreadable_other": "{{count}} недоступного элемента исключено.",
         "groups": {
           "projects": "Проекты",
@@ -1155,7 +1171,11 @@
           "recycleBin": "Корзина",
           "linkedFolders": "Открытые папки"
         },
-        "other": "Прочее"
+        "other": "Прочее",
+        "linkedFolders_few": "{{size}} результатов сборки и настроек для {{count}} открытых папок",
+        "linkedFolders_many": "{{size}} результатов сборки и настроек для {{count}} открытых папок",
+        "unreadable_few": "{{count}} недоступных элемента исключено.",
+        "unreadable_many": "{{count}} недоступных элементов исключено."
       },
       "tabs": {
         "cloud": "Облачная синхронизация",
@@ -1184,6 +1204,14 @@
         "description": "Компилирует проекты pdfLaTeX и XeLaTeX, использующие latexmk, с помощью PhiTeX, движка TeX, который вы устанавливаете сами. Проекты LuaLaTeX остаются на latexmk, как и все проекты, если PhiTeX не установлен. По умолчанию выключено, пока идёт бета.",
         "notFound": "Oleafly не находит PhiTeX на этом компьютере, поэтому проекты latexmk по-прежнему компилируются с latexmk.",
         "saveFailed": "Не удалось сохранить переключатель PhiTeX. Попробуйте снова."
+      },
+      "livePages": {
+        "label": "Живые страницы",
+        "description": "Добавляет «Вживую» к вариантам под кнопкой «Скомпилировать заново». Страницы меняются, пока вы печатаете, на вкладке рядом с PDF, в проектах LaTeX и Typst. Пока это бета-версия, по умолчанию выключено.",
+        "download": "Страницы LaTeX рисует TeXyoN, отдельный движок ({{size}}), который загружается, когда вы впервые выбираете «Вживую».",
+        "installed": "TeXyoN {{version}} установлен ({{license}}).",
+        "remove": "Удалить TeXyoN",
+        "unsupported": "TeXyoN недоступен для этого компьютера, поэтому «Вживую» работает только в проектах Typst."
       },
       "researchTasks": {
         "description": "Агент работает самостоятельно в копии проекта и оставляет изменения вам на проверку. Крайне нестабильно: запуски могут зависнуть, завершиться ошибкой или оставить изменения, которые придётся разбирать вручную, и всё это время расходуют квоту вашего поставщика. Добавляет раздел «Исследования» в настройки. При выключении останавливаются все выполняемые задачи. По умолчанию выключено. Включайте на свой страх и риск.",
@@ -1248,8 +1276,6 @@
       "copyInfo": "Копировать сведения",
       "forksTitle": "Ответвления на GitHub",
       "forks_one": "{{count}} ответвление на GitHub",
-      "forks_few": "{{count}} ответвления на GitHub",
-      "forks_many": "{{count}} ответвлений на GitHub",
       "forks_other": "{{count}} ответвления на GitHub",
       "logoAlt": "Oleafly",
       "project": "Проект",
@@ -1265,13 +1291,15 @@
       "starRepo": "Поставьте звезду и изучайте на GitHub",
       "starsTitle": "Звёзды на GitHub",
       "stars_one": "{{count}} звезда на GitHub",
-      "stars_few": "{{count}} звезды на GitHub",
-      "stars_many": "{{count}} звёзд на GitHub",
       "stars_other": "{{count}} звезды на GitHub",
       "support": "Если Oleafly помогает вам в работе, пожалуйста, <star>поставьте проекту звезду на GitHub</star>. Одно небольшое нажатие помогает другим исследователям найти его и поддерживает дальнейшую разработку.",
       "supportAriaLabel": "Поддержать Oleafly",
       "tagline": "Пишите, компилируйте, вычитывайте, ведите цитаты, просматривайте PDF, отслеживайте изменения в Git и используйте те модели ИИ, которые выберете сами. Всё в одной рабочей среде с открытым кодом.",
-      "versionShort": "v{{version}}"
+      "versionShort": "v{{version}}",
+      "forks_few": "{{count}} ответвления на GitHub",
+      "forks_many": "{{count}} ответвлений на GitHub",
+      "stars_few": "{{count}} звезды на GitHub",
+      "stars_many": "{{count}} звёзд на GitHub"
     },
     "nav": {
       "ai": "ИИ-ассистент",
@@ -1311,9 +1339,9 @@
       },
       "label": "Поиск по настройкам",
       "results_one": "{{count}} раздел подходит",
+      "results_other": "{{count}} раздела подходят",
       "results_few": "{{count}} раздела подходят",
-      "results_many": "{{count}} разделов подходят",
-      "results_other": "{{count}} раздела подходят"
+      "results_many": "{{count}} разделов подходят"
     },
     "sectionsNav": "Разделы настроек",
     "title": "Настройки",
@@ -1387,8 +1415,6 @@
     },
     "graph": "Граф",
     "commitCount_one": "{{count}} коммит",
-    "commitCount_few": "{{count}} коммита",
-    "commitCount_many": "{{count}} коммитов",
     "commitCount_other": "{{count}} коммита",
     "initialize": "Создать репозиторий",
     "initialized": "Git инициализирован на ветке {{branch}}.",
@@ -1428,8 +1454,6 @@
     "staged": "В индексе",
     "stagedChanges": "Изменения в индексе",
     "stagedChangeCount_one": "{{count}} изменение в индексе",
-    "stagedChangeCount_few": "{{count}} изменения в индексе",
-    "stagedChangeCount_many": "{{count}} изменений в индексе",
     "stagedChangeCount_other": "{{count}} изменения в индексе",
     "stash": "Отложить изменения",
     "stashNeedsAttention": "Разрешите конфликты отложенных изменений",
@@ -1452,8 +1476,6 @@
     "unstageFor": "Убрать {{path}} из индекса",
     "unstageAll": "Всё из индекса",
     "workingChangeCount_one": "{{count}} изменение в работе",
-    "workingChangeCount_few": "{{count}} изменения в работе",
-    "workingChangeCount_many": "{{count}} изменений в работе",
     "workingChangeCount_other": "{{count}} изменения в работе",
     "useCurrent": "Взять текущую",
     "useIncoming": "Взять входящую",
@@ -1463,7 +1485,13 @@
     "currentBranchTag": "текущая",
     "worktreeBranchTag": "рабочее дерево",
     "noBranchMatch": "Нет подходящих веток",
-    "finishMergeToSwitch": "Завершите слияние, прежде чем переключать ветки."
+    "finishMergeToSwitch": "Завершите слияние, прежде чем переключать ветки.",
+    "commitCount_few": "{{count}} коммита",
+    "commitCount_many": "{{count}} коммитов",
+    "stagedChangeCount_few": "{{count}} изменения в индексе",
+    "stagedChangeCount_many": "{{count}} изменений в индексе",
+    "workingChangeCount_few": "{{count}} изменения в работе",
+    "workingChangeCount_many": "{{count}} изменений в работе"
   },
   "splash": {
     "initializing": "Инициализация Oleafly",
@@ -1694,38 +1722,22 @@
       "created": "Создано: {{name}}.",
       "compiled": "Проект компилируется с Typst.",
       "compileFailed_one": "Проект пока не компилируется. Нужно исправить {{count}} ошибку.",
-      "compileFailed_few": "Проект пока не компилируется. Нужно исправить {{count}} ошибки.",
-      "compileFailed_many": "Проект пока не компилируется. Нужно исправить {{count}} ошибок.",
       "compileFailed_other": "Проект пока не компилируется. Нужно исправить {{count}} ошибки.",
       "compileUnavailable": "Oleafly не удалось его скомпилировать: {{detail}}",
       "converted": "Преобразовано",
       "sources_one": "{{count}} исходный файл",
-      "sources_few": "{{count}} исходных файла",
-      "sources_many": "{{count}} исходных файлов",
       "sources_other": "{{count}} исходного файла",
       "figures_one": "{{count}} рисунок",
-      "figures_few": "{{count}} рисунка",
-      "figures_many": "{{count}} рисунков",
       "figures_other": "{{count}} рисунка",
       "tables_one": "{{count}} таблица",
-      "tables_few": "{{count}} таблицы",
-      "tables_many": "{{count}} таблиц",
       "tables_other": "{{count}} таблицы",
       "equations_one": "{{count}} выключная формула",
-      "equations_few": "{{count}} выключные формулы",
-      "equations_many": "{{count}} выключных формул",
       "equations_other": "{{count}} выключной формулы",
       "references_one": "{{count}} перекрёстная ссылка",
-      "references_few": "{{count}} перекрёстные ссылки",
-      "references_many": "{{count}} перекрёстных ссылок",
       "references_other": "{{count}} перекрёстной ссылки",
       "mathFixed_one": "{{count}} формула исправлена конвертером формул",
-      "mathFixed_few": "{{count}} формулы исправлены конвертером формул",
-      "mathFixed_many": "{{count}} формул исправлено конвертером формул",
       "mathFixed_other": "{{count}} формулы исправлено конвертером формул",
       "copied_one": "{{count}} файл скопирован",
-      "copied_few": "{{count}} файла скопированы",
-      "copied_many": "{{count}} файлов скопировано",
       "copied_other": "{{count}} файла скопировано",
       "style": "Стиль библиографии {{style}}",
       "mapping": "{{source}} в {{target}}",
@@ -1735,7 +1747,23 @@
       "location": "{{file}}, строка {{line}}",
       "noLocation": "Без расположения в файле",
       "openAt": "Открыть {{file}} на строке {{line}}",
-      "open": "Открыть проект Typst"
+      "open": "Открыть проект Typst",
+      "compileFailed_few": "Проект пока не компилируется. Нужно исправить {{count}} ошибки.",
+      "compileFailed_many": "Проект пока не компилируется. Нужно исправить {{count}} ошибок.",
+      "sources_few": "{{count}} исходных файла",
+      "sources_many": "{{count}} исходных файлов",
+      "figures_few": "{{count}} рисунка",
+      "figures_many": "{{count}} рисунков",
+      "tables_few": "{{count}} таблицы",
+      "tables_many": "{{count}} таблиц",
+      "equations_few": "{{count}} выключные формулы",
+      "equations_many": "{{count}} выключных формул",
+      "references_few": "{{count}} перекрёстные ссылки",
+      "references_many": "{{count}} перекрёстных ссылок",
+      "mathFixed_few": "{{count}} формулы исправлены конвертером формул",
+      "mathFixed_many": "{{count}} формул исправлено конвертером формул",
+      "copied_few": "{{count}} файла скопированы",
+      "copied_many": "{{count}} файлов скопировано"
     },
     "notes": {
       "missingInclude": "Файл {{detail}} не найден, поэтому он пропущен.",
@@ -1781,17 +1809,11 @@
     "built": "Собрано",
     "failed": "Ошибка",
     "pages_one": "{{count}} страница",
-    "pages_few": "{{count}} страницы",
-    "pages_many": "{{count}} страниц",
     "pages_other": "{{count}} страницы",
     "pagesUnknown": "Число страниц неизвестно",
     "errors_one": "{{count}} ошибка",
-    "errors_few": "{{count}} ошибки",
-    "errors_many": "{{count}} ошибок",
     "errors_other": "{{count}} ошибки",
     "warnings_one": "{{count}} предупреждение",
-    "warnings_few": "{{count}} предупреждения",
-    "warnings_many": "{{count}} предупреждений",
     "warnings_other": "{{count}} предупреждения",
     "pageChange": "Число страниц меняется с {{from}} на {{to}}.",
     "pageSame": "Число страниц остаётся равным {{pages}}.",
@@ -1799,8 +1821,6 @@
     "removed": "Больше не выводится в Typst {{version}}",
     "noChanges": "Обе версии выдают одни и те же ошибки и предупреждения.",
     "unchanged_one": "{{count}} сообщение совпадает в обеих версиях.",
-    "unchanged_few": "{{count}} сообщения совпадают в обеих версиях.",
-    "unchanged_many": "{{count}} сообщений совпадают в обеих версиях.",
     "unchanged_other": "{{count}} сообщения совпадают в обеих версиях.",
     "buildFailed": "Typst {{version}} не смог собрать проект.",
     "switch": "Перейти на Typst {{version}}",
@@ -1813,7 +1833,15 @@
     "openSettings": "Открыть настройки Typst",
     "location": "{{file}}, строка {{line}}",
     "error": "Ошибка",
-    "warning": "Предупреждение"
+    "warning": "Предупреждение",
+    "pages_few": "{{count}} страницы",
+    "pages_many": "{{count}} страниц",
+    "errors_few": "{{count}} ошибки",
+    "errors_many": "{{count}} ошибок",
+    "warnings_few": "{{count}} предупреждения",
+    "warnings_many": "{{count}} предупреждений",
+    "unchanged_few": "{{count}} сообщения совпадают в обеих версиях.",
+    "unchanged_many": "{{count}} сообщений совпадают в обеих версиях."
   },
   "fileRenameDialog": {
     "title": "Переименовать файл",
@@ -1831,20 +1859,18 @@
   },
   "collabSync": {
     "paused_one": "{{count}} файл изменён вне Oleafly. Отправить это изменение всем или оставить его локально?",
-    "paused_few": "{{count}} файла изменены вне Oleafly. Отправить эти изменения всем или оставить их локально?",
-    "paused_many": "{{count}} файлов изменено вне Oleafly. Отправить эти изменения всем или оставить их локально?",
     "paused_other": "{{count}} файла изменено вне Oleafly. Отправить эти изменения всем или оставить их локально?",
     "send": "Отправить",
     "keepLocal": "Оставить локально",
-    "unavailable": "Папка проекта недоступна, поэтому синхронизация приостановлена. Она возобновится, когда папка вернётся."
+    "unavailable": "Папка проекта недоступна, поэтому синхронизация приостановлена. Она возобновится, когда папка вернётся.",
+    "paused_few": "{{count}} файла изменены вне Oleafly. Отправить эти изменения всем или оставить их локально?",
+    "paused_many": "{{count}} файлов изменено вне Oleafly. Отправить эти изменения всем или оставить их локально?"
   },
   "overleafSync": {
     "button": "Синхронизация с Overleaf",
     "title": "Синхронизация с Overleaf",
     "cancel": "Отмена",
     "more_one": "и ещё {{count}} файл",
-    "more_few": "и ещё {{count}} файла",
-    "more_many": "и ещё {{count}} файлов",
     "more_other": "и ещё {{count}} файла",
     "status": {
       "notLinked": "Ещё не синхронизировано с Overleaf.",
@@ -1855,9 +1881,9 @@
       "justNow": "только что",
       "synced": "Синхронизировано {{time}}.",
       "conflicts_one": "{{count}} файл изменён с обеих сторон. Выберите, какую версию оставить.",
+      "conflicts_other": "{{count}} файла изменены с обеих сторон. Выберите, какие версии оставить.",
       "conflicts_few": "{{count}} файла изменены с обеих сторон. Выберите, какие версии оставить.",
-      "conflicts_many": "{{count}} файлов изменены с обеих сторон. Выберите, какие версии оставить.",
-      "conflicts_other": "{{count}} файла изменены с обеих сторон. Выберите, какие версии оставить."
+      "conflicts_many": "{{count}} файлов изменены с обеих сторон. Выберите, какие версии оставить."
     },
     "actions": {
       "keepInSync": "Поддерживать синхронизацию с Overleaf",
@@ -1890,7 +1916,9 @@
       "allMine": "Оставить все мои",
       "allTheirs": "Взять все из Overleaf",
       "apply": "Применить и синхронизировать"
-    }
+    },
+    "more_few": "и ещё {{count}} файла",
+    "more_many": "и ещё {{count}} файлов"
   },
   "overleafLive": {
     "title": "Редактирование вживую с Overleaf",
@@ -1972,8 +2000,6 @@
       "found": "определено по выделению",
       "fields": "Сделать полями",
       "fieldsFound_one": "найдено {{count}} поле",
-      "fieldsFound_few": "найдено {{count}} поля",
-      "fieldsFound_many": "найдено {{count}} полей",
       "fieldsFound_other": "найдено {{count}} поля",
       "noFields": "Здесь нет ничего похожего на поле. Поля можно добавить позже в настройках.",
       "followsCaption": "повторяет подпись",
@@ -1991,7 +2017,9 @@
       "saveTo": "Сохранить в",
       "submit": "Сохранить фрагмент",
       "saved": "Сохранено: {{name}}.",
-      "missingName": "Дайте фрагменту название."
+      "missingName": "Дайте фрагменту название.",
+      "fieldsFound_few": "найдено {{count}} поля",
+      "fieldsFound_many": "найдено {{count}} полей"
     }
   },
   "defaultAppsOffer": {

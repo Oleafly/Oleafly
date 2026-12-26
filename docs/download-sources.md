@@ -1,8 +1,9 @@
 # Download sources
 
 Oleafly downloads some large pieces only when a project needs them: the
-TinyTeX distribution, other Typst versions, the Tinymist language server, font
-packs, and the TeX packages Tectonic reads from its bundle. Each of these files
+TinyTeX distribution, other Typst versions, the Tinymist language server, the
+TeXyoN engine for live LaTeX pages, font packs, and the TeX packages Tectonic
+reads from its bundle. Each of these files
 has a size and SHA-256 checksum written into the app, and Oleafly refuses a
 download that doesn't match. That is why the source can be changed safely: a
 mirror can make a download faster or reachable, but it can't change what gets

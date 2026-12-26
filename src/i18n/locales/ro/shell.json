@@ -34,7 +34,6 @@
     "lookUp": "Caută",
     "lookingUp": "Se caută „{{query}}”…",
     "matches_one": "{{count}} potrivire din Crossref. Alege una:",
-    "matches_few": "{{count}} potriviri din Crossref. Alege una:",
     "matches_other": "{{count}} de potriviri din Crossref. Alege una:",
     "noResults": "Nu s-a găsit niciun rezultat. Verifică identificatorul sau încearcă alte cuvinte din titlu.",
     "placeholder": "DOI, identificator arXiv, URL sau titlul unei lucrări…",
@@ -53,7 +52,8 @@
     "addToBib": "Adaugă în .bib",
     "addAndCite": "Adaugă și citează",
     "inFile": "În {{file}}",
-    "keyTaken": "{{key}} este deja folosită. Alege altă cheie."
+    "keyTaken": "{{key}} este deja folosită. Alege altă cheie.",
+    "matches_few": "{{count}} potriviri din Crossref. Alege una:"
   },
   "backendProtocol": {
     "mismatch": "Această fereastră și partea ei de fundal au fost construite pentru versiuni Oleafly diferite, așa că unele funcții s-ar putea să nu meargă. Reinstalarea aplicației rezolvă problema."
@@ -497,6 +497,10 @@
     "keymapProfile": {
       "label": "Schimbă profilul de tastatură",
       "keywords": "tastatură scurtături taste profil"
+    },
+    "livePages": {
+      "enable": "Activează paginile în direct",
+      "disable": "Dezactivează paginile în direct"
     }
   },
   "community": {
@@ -507,11 +511,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Oprită",
-      "on": "Pornită",
-      "title": "Compilare automată",
-      "help": "Compilează la câteva secunde după ce te oprești din scris și salvează mai întâi fișierul deschis. După Oprește, așteaptă următoarea modificare. Un proiect care rulează cod se compilează la deschidere doar când opțiunea este pornită.",
-      "typstHelp": "Typst rămâne pornit și actualizează PDF-ul la scurt timp după ce te oprești din scris. Cât timp opțiunea este activă, fișierul deschis se salvează singur.",
       "typstStarting": "Se pornește Typst",
       "typstRestarting": "Typst repornește",
       "typstFailed": "Typst s-a oprit după erori repetate. Editează fișierul ca să îl pornești din nou."
@@ -610,7 +609,28 @@
       "main": "Întotdeauna documentul principal",
       "change": "Schimbă documentul principal…"
     },
-    "filling": "Proiectul încă se descarcă din Overleaf. Poți compila după ce ajung toate fișierele."
+    "filling": "Proiectul încă se descarcă din Overleaf. Poți compila după ce ajung toate fișierele.",
+    "timing": {
+      "title": "Când se compilează",
+      "manual": "Manual",
+      "manualDetail": "Când apeși Recompilează",
+      "auto": "Automat",
+      "autoDetail": "Când faci o pauză din scris",
+      "live": "În direct",
+      "liveDetail": "În timp ce scrii",
+      "liveDownload": "În timp ce scrii. Mai întâi descarcă {{size}}.",
+      "systemTex": "TeX din sistem",
+      "help": "Automat compilează la câteva secunde după ce te oprești din scris și salvează mai întâi fișierul deschis. După Oprește, așteaptă următoarea modificare. Un proiect care rulează cod se compilează la deschidere doar în modul Automat.",
+      "typstHelp": "Automat ține Typst pornit și actualizează PDF-ul la scurt timp după ce te oprești din scris. Fișierul deschis se salvează singur.",
+      "liveHelp": "În direct arată pagini provizorii într-o filă proprie, desenate de {{live}}. {{compiler}} creează în continuare PDF-ul. Un proiect care nu poate folosi În direct se compilează ca în modul Automat.",
+      "blocked": {
+        "compiler": "Funcționează doar cu compilatorul Tectonic",
+        "document": "Funcționează doar în documente LaTeX și Typst",
+        "computer": "TeXyoN nu este disponibil pentru acest computer",
+        "typstVersion": "Necesită Typst 0.13 sau mai nou",
+        "window": "Nu cât timp PDF-ul este în propria fereastră"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Alege o dată"
@@ -729,8 +749,8 @@
       "switchBack": "Revino la Tectonic",
       "title": "Rămâi la Tectonic",
       "withFailures_one": "Fără configurare, funcționează offline. Problema de mai sus nu va dispărea.",
-      "withFailures_few": "Fără configurare, funcționează offline. Problemele de mai sus nu vor dispărea.",
-      "withFailures_other": "Fără configurare, funcționează offline. Problemele de mai sus nu vor dispărea."
+      "withFailures_other": "Fără configurare, funcționează offline. Problemele de mai sus nu vor dispărea.",
+      "withFailures_few": "Fără configurare, funcționează offline. Problemele de mai sus nu vor dispărea."
     },
     "tinytex": {
       "description": "Instalează o distribuție TeX Live compactă, fără drepturi de administrator. Descărcarea de bază este de circa 250 MB. Șabloanele de reviste pot aduce mai târziu și alte pachete, până la circa 1 GB în total.",
@@ -988,7 +1008,6 @@
     "files": "Explorator",
     "mcp": "Activitate MCP",
     "pendingBadge_one": "{{count}} în așteptare",
-    "pendingBadge_few": "{{count}} în așteptare",
     "pendingBadge_other": "{{count}} în așteptare",
     "preflight": "Preverificări",
     "references": "Referințe și citări",
@@ -996,7 +1015,8 @@
     "search": "Caută în proiect",
     "sourceControl": "Control al versiunilor",
     "notes": "Notițe",
-    "more": "Mai multe vizualizări"
+    "more": "Mai multe vizualizări",
+    "pendingBadge_few": "{{count}} în așteptare"
   },
   "remoteMenu": {
     "accountLabel": "{{login}} pe {{host}}",
@@ -1012,10 +1032,8 @@
     "commit": "Confirmă redenumirea",
     "newName": "Nume nou",
     "planFiles_one": "{{count}} fișier",
-    "planFiles_few": "{{count}} fișiere",
     "planFiles_other": "{{count}} de fișiere",
     "planSummary_one": "{{count}} modificare în $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
-    "planSummary_few": "{{count}} modificări în $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
     "planSummary_other": "{{count}} de modificări în $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
     "symbolKinds": {
       "atuse": "o referință",
@@ -1034,7 +1052,9 @@
       "section": "o secțiune",
       "theorem": "o teoremă"
     },
-    "title": "Redenumește <symbol>{{name}}</symbol>"
+    "title": "Redenumește <symbol>{{name}}</symbol>",
+    "planFiles_few": "{{count}} fișiere",
+    "planSummary_few": "{{count}} modificări în $t(shell:renameDialog.planFiles, { \"count\": {{files}} })"
   },
   "settings": {
     "close": "Închide setările",
@@ -1043,7 +1063,6 @@
         "confirmDeleteAllAction": "Șterge toate proiectele",
         "confirmDeleteAllDescription": "Fiecare proiect curent va ajunge în Coșul de reciclare, împreună cu fișierele și cu istoricul lui Git. Poți restabili proiectele pe rând după aceea.",
         "confirmDeleteAllTitle_one": "Ștergi {{count}} proiect, adică toate?",
-        "confirmDeleteAllTitle_few": "Ștergi toate cele {{count}} proiecte?",
         "confirmDeleteAllTitle_other": "Ștergi toate cele {{count}} de proiecte?",
         "deleteAll": "Șterge toate proiectele",
         "deleteAllAction": "Șterge tot",
@@ -1051,12 +1070,13 @@
         "deleting": "Se șterge…",
         "moveFailed": "Proiectele nu au putut fi mutate în Coșul de reciclare.",
         "movePartial_one": "S-a mutat {{count}} proiect în Coșul de reciclare. Celelalte nu au fost mutate.",
-        "movePartial_few": "S-au mutat {{count}} proiecte în Coșul de reciclare. Celelalte nu au fost mutate.",
         "movePartial_other": "S-au mutat {{count}} de proiecte în Coșul de reciclare. Celelalte nu au fost mutate.",
         "movedCount_one": "{{count}} proiect a fost mutat în Coșul de reciclare.",
-        "movedCount_few": "{{count}} proiecte au fost mutate în Coșul de reciclare.",
         "movedCount_other": "{{count}} de proiecte au fost mutate în Coșul de reciclare.",
-        "title": "Zonă periculoasă"
+        "title": "Zonă periculoasă",
+        "confirmDeleteAllTitle_few": "Ștergi toate cele {{count}} proiecte?",
+        "movePartial_few": "S-au mutat {{count}} proiecte în Coșul de reciclare. Celelalte nu au fost mutate.",
+        "movedCount_few": "{{count}} proiecte au fost mutate în Coșul de reciclare."
       },
       "gitHostingHint": "Ca să faci copii de rezervă sau să sincronizezi un proiect între dispozitive, leagă-l de un depozit Git, apoi folosește <push>Trimite</push> / <pull>Adu</pull> din Controlul versiunilor. <setup>Configurează găzduirea Git →</setup>",
       "localFirst": "Oleafly funcționează întâi local. Toate proiectele stau pe discul tău:",
@@ -1065,16 +1085,13 @@
         "clearAll": "Golește coșul",
         "clearFailed": "Coșul de reciclare nu a putut fi golit.",
         "clearPartial_one": "S-a șters definitiv {{count}} proiect. Celelalte sunt încă în Coșul de reciclare.",
-        "clearPartial_few": "S-au șters definitiv {{count}} proiecte. Celelalte sunt încă în Coșul de reciclare.",
         "clearPartial_other": "S-au șters definitiv {{count}} de proiecte. Celelalte sunt încă în Coșul de reciclare.",
         "clearedCount_one": "{{count}} proiect a fost șters definitiv.",
-        "clearedCount_few": "{{count}} proiecte au fost șterse definitiv.",
         "clearedCount_other": "{{count}} de proiecte au fost șterse definitiv.",
         "clearing": "Se golește…",
         "confirmClearAction": "Golește coșul",
         "confirmClearDescription": "Aceasta șterge definitiv fiecare proiect aflat acum în Coșul de reciclare, împreună cu fișierele și cu istoricul lui Git. Acțiunea nu poate fi anulată.",
         "confirmClearTitle_one": "Golești {{count}} proiect din Coșul de reciclare?",
-        "confirmClearTitle_few": "Golești {{count}} proiecte din Coșul de reciclare?",
         "confirmClearTitle_other": "Golești {{count}} de proiecte din Coșul de reciclare?",
         "confirmDeleteAction": "Șterge definitiv",
         "confirmDeleteDescription": "Aceasta elimină din Coșul de reciclare proiectul, fișierele lui și istoricul lui Git. Acțiunea nu poate fi anulată.",
@@ -1090,7 +1107,10 @@
         "restored": "„{{name}}” a fost restabilit.",
         "size": "{{size}} · fără curățare automată",
         "subtitle": "Proiectele șterse rămân aici până când le elimini",
-        "title": "Coșul de reciclare"
+        "title": "Coșul de reciclare",
+        "clearPartial_few": "S-au șters definitiv {{count}} proiecte. Celelalte sunt încă în Coșul de reciclare.",
+        "clearedCount_few": "{{count}} proiecte au fost șterse definitiv.",
+        "confirmClearTitle_few": "Golești {{count}} proiecte din Coșul de reciclare?"
       },
       "reveal": "Arată folderul de proiecte în Finder",
       "storage": {
@@ -1098,24 +1118,22 @@
         "desktopOnly": "Detaliile despre stocare sunt disponibile în aplicația desktop.",
         "error": "Detaliile despre stocare nu au putut fi calculate.",
         "linkedFolders_one": "{{size}} de rezultate de compilare și setări pentru {{count}} folder deschis",
-        "linkedFolders_few": "{{size}} de rezultate de compilare și setări pentru {{count}} foldere deschise",
         "linkedFolders_other": "{{size}} de rezultate de compilare și setări pentru {{count}} de foldere deschise",
         "refresh": "Reîmprospătează spațiul folosit",
         "stats": {
           "files": "Fișiere",
           "folders_one": "{{count}} folder",
-          "folders_few": "{{count}} foldere",
           "folders_other": "{{count}} de foldere",
           "images": "Imagini",
           "pdfs": "Fișiere PDF",
           "projects": "Proiecte",
-          "projectsAndNotes": "Proiecte și notițe"
+          "projectsAndNotes": "Proiecte și notițe",
+          "folders_few": "{{count}} foldere"
         },
         "subtitle": "Proiecte, previzualizări, istoric și datele aplicației",
         "title": "Spațiu folosit",
         "total": "{{size}} în folderul de date Oleafly",
         "unreadable_one": "{{count}} element inaccesibil a fost exclus.",
-        "unreadable_few": "{{count}} elemente inaccesibile au fost excluse.",
         "unreadable_other": "{{count}} de elemente inaccesibile au fost excluse.",
         "groups": {
           "projects": "Proiecte",
@@ -1141,7 +1159,9 @@
           "recycleBin": "Coșul de reciclare",
           "linkedFolders": "Foldere deschise"
         },
-        "other": "Altele"
+        "other": "Altele",
+        "linkedFolders_few": "{{size}} de rezultate de compilare și setări pentru {{count}} foldere deschise",
+        "unreadable_few": "{{count}} elemente inaccesibile au fost excluse."
       },
       "tabs": {
         "cloud": "Sincronizare în cloud",
@@ -1170,6 +1190,14 @@
         "description": "Compilează cu PhiTeX, un motor TeX pe care îl instalezi singur, proiectele pdfLaTeX și XeLaTeX care folosesc latexmk. Proiectele LuaLaTeX rămân pe latexmk, la fel ca toate proiectele dacă PhiTeX nu este instalat. Dezactivată implicit, cât timp este în beta.",
         "notFound": "Oleafly nu găsește PhiTeX pe acest computer, așa că proiectele latexmk se compilează în continuare cu latexmk.",
         "saveFailed": "Comutatorul PhiTeX nu a putut fi salvat. Încearcă din nou."
+      },
+      "livePages": {
+        "label": "Pagini în direct",
+        "description": "Adaugă În direct la opțiunile de sub Recompilează. Paginile se schimbă atunci în timp ce scrii, într-o filă lângă PDF, în proiecte LaTeX și Typst. Dezactivat implicit cât timp este în beta.",
+        "download": "Paginile LaTeX sunt desenate de TeXyoN, un motor separat ({{size}}) care se descarcă prima dată când alegi În direct.",
+        "installed": "TeXyoN {{version}} este instalat ({{license}}).",
+        "remove": "Elimină TeXyoN",
+        "unsupported": "TeXyoN nu este disponibil pentru acest computer, așa că În direct funcționează doar în proiecte Typst."
       },
       "researchTasks": {
         "description": "Un agent lucrează singur într-o copie a proiectului și îți lasă modificările spre revizuire. Foarte instabilă: rulările se pot bloca, pot eșua sau pot lăsa modificări de rezolvat manual și folosesc cota furnizorului tău pe toată durata lor. Adaugă secțiunea Cercetare în Setări. Dezactivarea oprește toate sarcinile în curs. Dezactivată implicit. Activeaz-o pe propria răspundere.",
@@ -1234,7 +1262,6 @@
       "copyInfo": "Copiază informațiile",
       "forksTitle": "Bifurcații pe GitHub",
       "forks_one": "{{count}} bifurcație pe GitHub",
-      "forks_few": "{{count}} bifurcații pe GitHub",
       "forks_other": "{{count}} de bifurcații pe GitHub",
       "logoAlt": "Oleafly",
       "project": "Proiect",
@@ -1250,12 +1277,13 @@
       "starRepo": "Dă o stea și explorează pe GitHub",
       "starsTitle": "Stele pe GitHub",
       "stars_one": "{{count}} stea pe GitHub",
-      "stars_few": "{{count}} stele pe GitHub",
       "stars_other": "{{count}} de stele pe GitHub",
       "support": "Dacă Oleafly te ajută în munca ta, <star>dă-i o stea pe GitHub</star>. Clicul acela mic ajută mai mulți cercetători să îl găsească și sprijină dezvoltarea în continuare.",
       "supportAriaLabel": "Sprijină Oleafly",
       "tagline": "Scrie, compilează, corectează, gestionează citările, verifică fișiere PDF, urmărește modificările în Git și folosește modelele AI pe care le alegi. Totul într-un spațiu de lucru open-source.",
-      "versionShort": "v{{version}}"
+      "versionShort": "v{{version}}",
+      "forks_few": "{{count}} bifurcații pe GitHub",
+      "stars_few": "{{count}} stele pe GitHub"
     },
     "nav": {
       "ai": "Asistentul AI",
@@ -1295,8 +1323,8 @@
       },
       "label": "Caută în setări",
       "results_one": "{{count}} secțiune se potrivește",
-      "results_few": "{{count}} secțiuni se potrivesc",
-      "results_other": "{{count}} de secțiuni se potrivesc"
+      "results_other": "{{count}} de secțiuni se potrivesc",
+      "results_few": "{{count}} secțiuni se potrivesc"
     },
     "sectionsNav": "Secțiunile setărilor",
     "title": "Setări",
@@ -1370,7 +1398,6 @@
     },
     "graph": "Graf",
     "commitCount_one": "{{count}} comitere",
-    "commitCount_few": "{{count}} comiteri",
     "commitCount_other": "{{count}} de comiteri",
     "initialize": "Inițializează depozitul",
     "initialized": "Git a fost inițializat pe {{branch}}.",
@@ -1410,7 +1437,6 @@
     "staged": "Pregătite",
     "stagedChanges": "Modificări pregătite",
     "stagedChangeCount_one": "{{count}} modificare pregătită",
-    "stagedChangeCount_few": "{{count}} modificări pregătite",
     "stagedChangeCount_other": "{{count}} de modificări pregătite",
     "stash": "Stivuiește modificările",
     "stashNeedsAttention": "Rezolvă conflictele de stivuire",
@@ -1433,7 +1459,6 @@
     "unstageFor": "Scoate {{path}} din pregătire",
     "unstageAll": "Scoate tot din pregătire",
     "workingChangeCount_one": "{{count}} modificare în lucru",
-    "workingChangeCount_few": "{{count}} modificări în lucru",
     "workingChangeCount_other": "{{count}} de modificări în lucru",
     "useCurrent": "Folosește varianta curentă",
     "useIncoming": "Folosește varianta primită",
@@ -1443,7 +1468,10 @@
     "currentBranchTag": "curentă",
     "worktreeBranchTag": "arbore de lucru",
     "noBranchMatch": "Nicio ramură potrivită",
-    "finishMergeToSwitch": "Finalizează îmbinarea înainte să schimbi ramura."
+    "finishMergeToSwitch": "Finalizează îmbinarea înainte să schimbi ramura.",
+    "commitCount_few": "{{count}} comiteri",
+    "stagedChangeCount_few": "{{count}} modificări pregătite",
+    "workingChangeCount_few": "{{count}} modificări în lucru"
   },
   "splash": {
     "initializing": "Se inițializează Oleafly",
@@ -1674,30 +1702,22 @@
       "created": "S-a creat {{name}}.",
       "compiled": "Proiectul se compilează cu Typst.",
       "compileFailed_one": "Proiectul nu se compilează încă. {{count}} eroare trebuie reparată.",
-      "compileFailed_few": "Proiectul nu se compilează încă. {{count}} erori trebuie reparate.",
       "compileFailed_other": "Proiectul nu se compilează încă. {{count}} de erori trebuie reparate.",
       "compileUnavailable": "Oleafly nu l-a putut compila: {{detail}}",
       "converted": "Convertit",
       "sources_one": "{{count}} fișier sursă",
-      "sources_few": "{{count}} fișiere sursă",
       "sources_other": "{{count}} de fișiere sursă",
       "figures_one": "{{count}} figură",
-      "figures_few": "{{count}} figuri",
       "figures_other": "{{count}} de figuri",
       "tables_one": "{{count}} tabel",
-      "tables_few": "{{count}} tabele",
       "tables_other": "{{count}} de tabele",
       "equations_one": "{{count}} ecuație pe rând separat",
-      "equations_few": "{{count}} ecuații pe rând separat",
       "equations_other": "{{count}} de ecuații pe rând separat",
       "references_one": "{{count}} referință încrucișată",
-      "references_few": "{{count}} referințe încrucișate",
       "references_other": "{{count}} de referințe încrucișate",
       "mathFixed_one": "{{count}} formulă reparată de convertorul de formule",
-      "mathFixed_few": "{{count}} formule reparate de convertorul de formule",
       "mathFixed_other": "{{count}} de formule reparate de convertorul de formule",
       "copied_one": "{{count}} fișier copiat",
-      "copied_few": "{{count}} fișiere copiate",
       "copied_other": "{{count}} de fișiere copiate",
       "style": "Stilul bibliografiei {{style}}",
       "mapping": "{{source}} în {{target}}",
@@ -1707,7 +1727,15 @@
       "location": "{{file}}, linia {{line}}",
       "noLocation": "Fără locație în fișier",
       "openAt": "Deschide {{file}} la linia {{line}}",
-      "open": "Deschide proiectul Typst"
+      "open": "Deschide proiectul Typst",
+      "compileFailed_few": "Proiectul nu se compilează încă. {{count}} erori trebuie reparate.",
+      "sources_few": "{{count}} fișiere sursă",
+      "figures_few": "{{count}} figuri",
+      "tables_few": "{{count}} tabele",
+      "equations_few": "{{count}} ecuații pe rând separat",
+      "references_few": "{{count}} referințe încrucișate",
+      "mathFixed_few": "{{count}} formule reparate de convertorul de formule",
+      "copied_few": "{{count}} fișiere copiate"
     },
     "notes": {
       "missingInclude": "Fișierul {{detail}} nu a fost găsit, așa că a fost omis.",
@@ -1753,14 +1781,11 @@
     "built": "Compilat",
     "failed": "Eșuat",
     "pages_one": "{{count}} pagină",
-    "pages_few": "{{count}} pagini",
     "pages_other": "{{count}} de pagini",
     "pagesUnknown": "Număr de pagini necunoscut",
     "errors_one": "{{count}} eroare",
-    "errors_few": "{{count}} erori",
     "errors_other": "{{count}} de erori",
     "warnings_one": "{{count}} avertisment",
-    "warnings_few": "{{count}} avertismente",
     "warnings_other": "{{count}} de avertismente",
     "pageChange": "Numărul de pagini se schimbă de la {{from}} la {{to}}.",
     "pageSame": "Numărul de pagini rămâne {{pages}}.",
@@ -1768,7 +1793,6 @@
     "removed": "Nu mai sunt raportate de Typst {{version}}",
     "noChanges": "Ambele versiuni raportează aceleași erori și avertismente.",
     "unchanged_one": "{{count}} mesaj este la fel în ambele versiuni.",
-    "unchanged_few": "{{count}} mesaje sunt la fel în ambele versiuni.",
     "unchanged_other": "{{count}} de mesaje sunt la fel în ambele versiuni.",
     "buildFailed": "Typst {{version}} nu a putut compila proiectul.",
     "switch": "Treci la Typst {{version}}",
@@ -1781,7 +1805,11 @@
     "openSettings": "Deschide setările Typst",
     "location": "{{file}}, linia {{line}}",
     "error": "Eroare",
-    "warning": "Avertisment"
+    "warning": "Avertisment",
+    "pages_few": "{{count}} pagini",
+    "errors_few": "{{count}} erori",
+    "warnings_few": "{{count}} avertismente",
+    "unchanged_few": "{{count}} mesaje sunt la fel în ambele versiuni."
   },
   "fileRenameDialog": {
     "title": "Redenumește fișierul",
@@ -1799,18 +1827,17 @@
   },
   "collabSync": {
     "paused_one": "{{count}} fișier s-a schimbat în afara Oleafly. Trimiți această modificare tuturor sau o păstrezi local?",
-    "paused_few": "{{count}} fișiere s-au schimbat în afara Oleafly. Trimiți aceste modificări tuturor sau le păstrezi local?",
     "paused_other": "{{count}} de fișiere s-au schimbat în afara Oleafly. Trimiți aceste modificări tuturor sau le păstrezi local?",
     "send": "Trimite",
     "keepLocal": "Păstrează local",
-    "unavailable": "Folderul proiectului nu este disponibil, așa că sincronizarea e în pauză. Pornește din nou când folderul revine."
+    "unavailable": "Folderul proiectului nu este disponibil, așa că sincronizarea e în pauză. Pornește din nou când folderul revine.",
+    "paused_few": "{{count}} fișiere s-au schimbat în afara Oleafly. Trimiți aceste modificări tuturor sau le păstrezi local?"
   },
   "overleafSync": {
     "button": "Sincronizare cu Overleaf",
     "title": "Sincronizează cu Overleaf",
     "cancel": "Anulează",
     "more_one": "și încă {{count}} fișier",
-    "more_few": "și încă {{count}} fișiere",
     "more_other": "și încă {{count}} de fișiere",
     "status": {
       "notLinked": "Nesincronizat încă cu Overleaf.",
@@ -1821,8 +1848,8 @@
       "justNow": "adineauri",
       "synced": "Sincronizat {{time}}.",
       "conflicts_one": "{{count}} fișier s-a schimbat pe ambele părți. Alege ce versiune păstrezi.",
-      "conflicts_few": "{{count}} fișiere s-au schimbat pe ambele părți. Alege ce versiuni păstrezi.",
-      "conflicts_other": "{{count}} de fișiere s-au schimbat pe ambele părți. Alege ce versiuni păstrezi."
+      "conflicts_other": "{{count}} de fișiere s-au schimbat pe ambele părți. Alege ce versiuni păstrezi.",
+      "conflicts_few": "{{count}} fișiere s-au schimbat pe ambele părți. Alege ce versiuni păstrezi."
     },
     "actions": {
       "keepInSync": "Păstrează sincronizat cu Overleaf",
@@ -1855,7 +1882,8 @@
       "allMine": "Păstrează toate versiunile mele",
       "allTheirs": "Folosește toate versiunile din Overleaf",
       "apply": "Aplică și sincronizează"
-    }
+    },
+    "more_few": "și încă {{count}} fișiere"
   },
   "overleafLive": {
     "title": "Editare live cu Overleaf",
@@ -1937,7 +1965,6 @@
       "found": "detectate din selecția ta",
       "fields": "Transformă-le în câmpuri",
       "fieldsFound_one": "{{count}} găsit",
-      "fieldsFound_few": "{{count}} găsite",
       "fieldsFound_other": "{{count}} găsite",
       "noFields": "Nimic de aici nu arată ca un câmp. Poți adăuga câmpuri mai târziu, în Setări.",
       "followsCaption": "urmează legenda",
@@ -1955,7 +1982,8 @@
       "saveTo": "Salvează în",
       "submit": "Salvează fragmentul",
       "saved": "Fragmentul {{name}} a fost salvat.",
-      "missingName": "Dă-i un nume fragmentului."
+      "missingName": "Dă-i un nume fragmentului.",
+      "fieldsFound_few": "{{count}} găsite"
     }
   },
   "defaultAppsOffer": {

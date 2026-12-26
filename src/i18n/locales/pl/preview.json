@@ -95,8 +95,6 @@
     "installJapanese": "Zainstaluj obsługę języka japońskiego (około 450 MB)",
     "useCompiler": "Użyj {{compiler}}",
     "installPackages_one": "Znajdź i zainstaluj {{name}}",
-    "installPackages_few": "Znajdź i zainstaluj {{count}} pliki",
-    "installPackages_many": "Znajdź i zainstaluj {{count}} plików",
     "installPackages_other": "Znajdź i zainstaluj {{count}} pliku",
     "downloadTypst": "Pobierz Typst {{version}}",
     "useTypst": "Użyj Typst {{version}}",
@@ -110,7 +108,9 @@
     "saveHtml": "Zapisz HTML w projekcie",
     "downloadPageAsPdf": "Pobierz wyświetlaną stronę jako PDF",
     "copyPath": "Kopiuj ścieżkę wyniku",
-    "invertPage": "Odwróć kolory strony internetowej"
+    "invertPage": "Odwróć kolory strony internetowej",
+    "installPackages_few": "Znajdź i zainstaluj {{count}} pliki",
+    "installPackages_many": "Znajdź i zainstaluj {{count}} plików"
   },
   "html": {
     "building": "Kompilowanie strony internetowej",
@@ -309,6 +309,34 @@
   },
   "modes": {
     "label": "Tryb podglądu",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Na żywo",
+    "pdfHint": "Skompilowany PDF, który udostępniasz. Aktualizuje się, gdy na tej karcie zrobisz przerwę w pisaniu.",
+    "liveHint": "Strony robocze, które {{engine}} rysuje podczas pisania. PDF tworzy przycisk Kompiluj ponownie."
+  },
+  "live": {
+    "label": "Strony na żywo",
+    "page": "Strona na żywo {{page}}",
+    "rest": "Składanie reszty dokumentu",
+    "empty": "Dokument nie ma jeszcze stron",
+    "failedTitle": "Strony na żywo zostały zatrzymane",
+    "failedDetail": "Spróbuj ponownie albo użyj karty PDF.",
+    "updating": "Aktualizowanie stron",
+    "steps": {
+      "engine": "Uruchamianie silnika na żywo",
+      "engineStarting": "Uruchamianie {{engine}}",
+      "engineMayDownload": "Uruchamianie {{engine}}. Za pierwszym razem może być potrzebne pobranie.",
+      "downloading": "Pobieranie {{engine}}, {{percent}}%",
+      "installing": "Instalowanie {{engine}}",
+      "engineReady": "{{engine}} działa",
+      "files": "Czytanie plików",
+      "filesDetail": "Razem z niezapisanymi zmianami",
+      "pages": "Składanie pierwszych stron",
+      "pagesDetail": "Brakujące pakiety pobierają się za pierwszym razem",
+      "drawing": "Rysowanie stron",
+      "drawingDetail": "Przygotowywanie strony, na której skończyła się praca"
+    },
+    "emptyOutline": "Ten dokument nie ma konspektu.",
+    "unreadable": "Tekstu tego dokumentu nie można odczytać na stronach na żywo, więc wyszukiwanie i konspekt nie działają."
   }
 }

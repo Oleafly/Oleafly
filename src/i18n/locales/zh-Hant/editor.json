@@ -1970,6 +1970,7 @@
     "info_other": "{{count}} 則資訊",
     "zeroProblems": "0 個問題",
     "showLog": "顯示編譯記錄檔",
+    "goToError": "前往第一個錯誤",
     "words_other": "<n>{{words}}</n> 字",
     "showProjectInfo": "顯示專案資訊",
     "spelling": "拼字 <n>{{issues}}</n>",

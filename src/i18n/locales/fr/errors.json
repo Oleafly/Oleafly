@@ -81,10 +81,10 @@
   },
   "markdown": {
     "missing_glyphs_one": "Un caractère, {{sample}}, manque dans le PDF, car les polices utilisées ne le contiennent pas. Réglez mainfont ou CJKmainfont dans l'en-tête YAML sur une police qui le contient, ou remplacez-le par une image.",
-    "missing_glyphs_many": "{{count}} caractères, comme {{sample}}, manquent dans le PDF, car les polices utilisées ne les contiennent pas. Réglez mainfont ou CJKmainfont dans l'en-tête YAML sur une police qui les contient, ou remplacez-les par des images.",
     "missing_glyphs_other": "{{count}} caractères, comme {{sample}}, manquent dans le PDF, car les polices utilisées ne les contiennent pas. Réglez mainfont ou CJKmainfont dans l'en-tête YAML sur une police qui les contient, ou remplacez-les par des images.",
     "image_unsupported": "L'image {{path}} ne peut pas aller dans le PDF. Enregistrez-la en PNG, JPG, PDF, SVG, GIF, WebP ou BMP, puis compilez à nouveau.",
-    "image_conversion_failed": "Oleafly n'a pas pu convertir l'image {{path}} pour le PDF. Vérifiez que le fichier s'ouvre, ou enregistrez-le en PNG ou PDF, puis compilez à nouveau."
+    "image_conversion_failed": "Oleafly n'a pas pu convertir l'image {{path}} pour le PDF. Vérifiez que le fichier s'ouvre, ou enregistrez-le en PNG ou PDF, puis compilez à nouveau.",
+    "missing_glyphs_many": "{{count}} caractères, comme {{sample}}, manquent dans le PDF, car les polices utilisées ne les contiennent pas. Réglez mainfont ou CJKmainfont dans l'en-tête YAML sur une police qui les contient, ou remplacez-les par des images."
   },
   "tex": {
     "no_host_binary": "TinyTeX ne fournit pas de binaire {{name}} compatible avec cet hôte.",
@@ -230,10 +230,10 @@
     "warning_image_missing": "L'image {{name}} est introuvable, elle manque donc dans l'export.",
     "warning_image_unconverted": "L'image {{name}} n'a pas pu être convertie, elle peut donc ne pas s'afficher dans ce format.",
     "warning_math_unconverted": "Cette formule est restée en TeX : {{formula}}",
-    "warning_one": "{{text}}",
-    "warning_many": "{{text}}",
     "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Certaines références n'ont pas encore de numéro. Compilez le document, puis exportez à nouveau."
+    "warning_references_unnumbered": "Certaines références n'ont pas encore de numéro. Compilez le document, puis exportez à nouveau.",
+    "warning_one": "{{text}}",
+    "warning_many": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc n'a pas pu convertir ce document.",
@@ -575,10 +575,8 @@
     "not_project_input": "Quarto ne compte pas ce fichier comme faisant partie du projet dans ce dossier. Il ignore les fichiers et dossiers dont le nom commence par _, ainsi que les fichiers exclus de project: render. Renommez le fichier ou ajoutez-le à project: render dans _quarto.yml, puis compilez à nouveau.",
     "would_overwrite": "La compilation remplacerait {{file}}, car Quarto écrit son fichier de travail sous ce nom. Renommez ou déplacez {{file}}, puis compilez à nouveau.",
     "missing_glyphs_one": "Un caractère, {{sample}}, manque dans le PDF, car la police n'a pas de glyphe pour lui. Réglez mainfont dans l'en-tête YAML sur une police qui le contient.",
-    "missing_glyphs_many": "{{count}} caractères, comme {{sample}}, manquent dans le PDF, car la police n'a pas de glyphes pour eux. Réglez mainfont dans l'en-tête YAML sur une police qui les contient.",
     "missing_glyphs_other": "{{count}} caractères, comme {{sample}}, manquent dans le PDF, car la police n'a pas de glyphes pour eux. Réglez mainfont dans l'en-tête YAML sur une police qui les contient.",
     "missing_glyphs_cjk_one": "Un caractère, {{sample}}, manque dans le PDF, car la police n'a pas de glyphe pour lui. Ajoutez CJKmainfont: {{font}} et pdf-engine: tectonic à l'en-tête YAML, autorisez le code dans ce projet, puis compilez à nouveau.",
-    "missing_glyphs_cjk_many": "{{count}} caractères, comme {{sample}}, manquent dans le PDF, car la police n'a pas de glyphes pour eux. Ajoutez CJKmainfont: {{font}} et pdf-engine: tectonic à l'en-tête YAML, autorisez le code dans ce projet, puis compilez à nouveau.",
     "missing_glyphs_cjk_other": "{{count}} caractères, comme {{sample}}, manquent dans le PDF, car la police n'a pas de glyphes pour eux. Ajoutez CJKmainfont: {{font}} et pdf-engine: tectonic à l'en-tête YAML, autorisez le code dans ce projet, puis compilez à nouveau.",
     "calepin_needs_typst": "Calepin a besoin de Typst 0.15 ou plus récent. Oleafly transmet son propre Typst à Calepin, mettez donc Oleafly à jour ou installez un Typst plus récent.",
     "calepin_chunk_skipped": "Le langage de ce bloc de code n'est pas installé, ou Calepin ne l'a pas trouvé. Installez R, Python ou le noyau Jupyter que le bloc nomme, puis compilez à nouveau.",
@@ -591,7 +589,9 @@
     "download_failed": "Oleafly n'a pas pu télécharger {{tool}}. Vérifiez votre connexion, puis réessayez.",
     "install_failed": "Oleafly n'a pas pu installer {{tool}}.",
     "remove_failed": "Oleafly n'a pas pu supprimer {{tool}}.",
-    "timed_out": "Le notebook a duré plus de {{minutes}} minutes, Oleafly l'a donc arrêté. Le journal montre la cellule atteinte. Raccourcissez ou mettez en cache cette cellule, puis compilez à nouveau."
+    "timed_out": "Le notebook a duré plus de {{minutes}} minutes, Oleafly l'a donc arrêté. Le journal montre la cellule atteinte. Raccourcissez ou mettez en cache cette cellule, puis compilez à nouveau.",
+    "missing_glyphs_many": "{{count}} caractères, comme {{sample}}, manquent dans le PDF, car la police n'a pas de glyphes pour eux. Réglez mainfont dans l'en-tête YAML sur une police qui les contient.",
+    "missing_glyphs_cjk_many": "{{count}} caractères, comme {{sample}}, manquent dans le PDF, car la police n'a pas de glyphes pour eux. Ajoutez CJKmainfont: {{font}} et pdf-engine: tectonic à l'en-tête YAML, autorisez le code dans ce projet, puis compilez à nouveau."
   },
   "attachments": {
     "too_large": "Ce fichier dépasse {{max}} Mo. Joignez un fichier plus petit.",
@@ -698,5 +698,15 @@
     "no_commits": "Le dépôt Git de ce projet n'a encore aucun commit. Validez vos fichiers une première fois et réessayez, ou choisissez Copie séparée.",
     "too_large": "Ce projet est trop volumineux pour avoir son propre espace de travail. L'espace de travail d'une discussion peut contenir jusqu'à {{files}} fichiers et {{gigabytes}} Go.",
     "missing": "L'espace de travail de cette discussion n'existe plus. Il a peut-être été abandonné."
+  },
+  "live_pages": {
+    "stopped": "Les pages en direct se sont arrêtées. Réessayez ou utilisez l'onglet PDF.",
+    "timed_out": "Les pages en direct ont pris trop de temps. Une commande du document ne se termine peut-être jamais. Corrigez-la ou utilisez l'onglet PDF.",
+    "not_started": "Oleafly n'a pas pu démarrer les pages en direct.",
+    "failed": "Les pages en direct n'ont pas pu afficher ce document.",
+    "not_installed": "TeXyoN n'est pas installé. Choisissez Direct sous Recompiler pour le télécharger.",
+    "engine": "Les pages en direct ne fonctionnent que dans les projets qui utilisent le moteur LaTeX intégré.",
+    "typst_version": "Les pages en direct nécessitent Typst 0.13 ou plus récent.",
+    "typst_error": "Typst a trouvé une erreur dans le document. Les journaux l'affichent après la compilation."
   }
 }

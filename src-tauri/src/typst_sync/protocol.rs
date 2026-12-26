@@ -132,6 +132,24 @@ pub(super) fn sync_memory_files(files: &BTreeMap<String, String>) -> String {
     .to_string()
 }
 
+/// Adds texts to the ones the server already holds.
+pub(super) fn update_memory_files(files: &BTreeMap<String, String>) -> String {
+    serde_json::json!({
+        "event": "updateMemoryFiles",
+        "files": files,
+    })
+    .to_string()
+}
+
+/// The server reads these from disk again.
+pub(super) fn remove_memory_files(files: &[String]) -> String {
+    serde_json::json!({
+        "event": "removeMemoryFiles",
+        "files": files,
+    })
+    .to_string()
+}
+
 pub(super) fn sources_fingerprint(files: &BTreeMap<String, String>) -> Option<u64> {
     if files.is_empty() {
         return None;

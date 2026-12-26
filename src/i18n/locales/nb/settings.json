@@ -1234,6 +1234,14 @@
           "label": "Mørk modus for nettsider",
           "description": "For Quarto-dokumenter som bygger en nettside. Med Følg apptemaet blir siden mørk når appen er mørk, og bilder beholder fargene sine. Knappen for å invertere farger i verktøylinjen i forhåndsvisningen setter dette til På eller Av."
         }
+      },
+      "opensOn": {
+        "label": "Åpne prosjekter på",
+        "description": "Fanen et prosjekt starter på når det kan vise direktesider.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Direkte"
+        }
       }
     },
     "sectionName": "Utseende",

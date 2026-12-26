@@ -2004,6 +2004,7 @@
     "info_other": "{{count}} tietoilmoitusta",
     "zeroProblems": "0 ongelmaa",
     "showLog": "Näytä käännösloki",
+    "goToError": "Siirry ensimmäiseen virheeseen",
     "words_one": "<n>{{words}}</n> sana",
     "words_other": "<n>{{words}}</n> sanaa",
     "showProjectInfo": "Näytä projektin tiedot",

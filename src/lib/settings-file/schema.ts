@@ -88,6 +88,7 @@ import {
   GRAMMAR_DIALECTS,
   LAYOUT_PRESETS,
   PDF_DARK_MODES,
+  PREVIEW_OPENS_ON,
   TERMINAL_COLOR_THEMES,
   TERMINAL_OPEN_WITH_IDS,
   TERMINAL_SCROLLBACK_OPTIONS,
@@ -134,6 +135,7 @@ import {
 
 export interface CompilePreferences {
   autoCompile: boolean;
+  live: boolean;
   compileMode: CompileMode;
   checkSyntaxBeforeCompile: boolean;
   stopOnFirstError: boolean;
@@ -804,6 +806,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.terminal.confirmClose", "terminalConfirmClose", bool),
 
   pref("appearance.pdf.darkMode", "pdfDarkMode", pdfDarkModeValue),
+  pref("appearance.pdf.opensOn", "previewOpensOn", oneOf(PREVIEW_OPENS_ON)),
   pref("appearance.pdf.webPageDarkMode", "htmlDarkMode", pdfDarkModeValue),
   pref("appearance.pdf.hoverPreview", "hoverPreview", bool),
   pref("appearance.pdf.syncOnCompileByDefault", "pdfSyncByDefault", bool),
@@ -885,6 +888,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
 
   pref("engine.defaultLatexEngine", "defaultLatexEngine", oneOf(["tectonic", "latexmk"] as const)),
   compile("engine.compile.autoCompile", "autoCompile", bool),
+  compile("engine.compile.live", "live", bool),
   compile("engine.compile.mode", "compileMode", oneOf(["normal", "fast"] as const)),
   compile("engine.compile.checkSyntaxFirst", "checkSyntaxBeforeCompile", bool),
   compile("engine.compile.stopOnFirstError", "stopOnFirstError", bool),
@@ -900,6 +904,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   ...EDITOR_KEY_DEFINITIONS.map(editorKeyField),
 
   pref("experimentation.latexTools", "latexTools", bool),
+  pref("experimentation.livePages", "livePages", bool),
   pref("experimentation.notes", "notes", bool),
   pref("experimentation.overleafLive", "overleafLive", bool),
   pref("experimentation.pdfReview", "pdfReview", bool),

@@ -2004,6 +2004,7 @@
     "info_other": "{{count}} Hinweise",
     "zeroProblems": "0 Probleme",
     "showLog": "Kompilierprotokoll anzeigen",
+    "goToError": "Zum ersten Fehler gehen",
     "words_one": "<n>{{words}}</n> Wort",
     "words_other": "<n>{{words}}</n> Wörter",
     "showProjectInfo": "Projektinfo anzeigen",

@@ -2004,6 +2004,7 @@
     "info_other": "{{count}} infoberichten",
     "zeroProblems": "0 problemen",
     "showLog": "Compileerlogboek tonen",
+    "goToError": "Naar de eerste fout gaan",
     "words_one": "<n>{{words}}</n> woord",
     "words_other": "<n>{{words}}</n> woorden",
     "showProjectInfo": "Projectinfo tonen",

@@ -496,6 +496,10 @@
     "keymapProfile": {
       "label": "Skift tastaturprofil",
       "keywords": "tastatur genveje taster profil"
+    },
+    "livePages": {
+      "enable": "Slå livesider til",
+      "disable": "Slå livesider fra"
     }
   },
   "community": {
@@ -506,11 +510,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Fra",
-      "on": "Til",
-      "title": "Automatisk kompilering",
-      "help": "Kompilerer få sekunder efter du holder op med at skrive og gemmer den åbne fil først. Efter Stop venter den på din næste ændring. Et projekt, der kører kode, kompileres kun ved åbning, når dette er slået til.",
-      "typstHelp": "Typst kører videre og opdaterer PDF-filen kort efter, du holder op med at skrive. Den åbne fil gemmes automatisk, mens dette er slået til.",
       "typstStarting": "Starter Typst",
       "typstRestarting": "Typst genstarter",
       "typstFailed": "Typst stoppede efter gentagne fejl. Rediger filen for at starte det igen."
@@ -609,7 +608,28 @@
       "main": "Altid hoveddokumentet",
       "change": "Skift hoveddokument…"
     },
-    "filling": "Projektet bliver stadig downloadet fra Overleaf. Du kan kompilere, når alle filer er her."
+    "filling": "Projektet bliver stadig downloadet fra Overleaf. Du kan kompilere, når alle filer er her.",
+    "timing": {
+      "title": "Hvornår der kompileres",
+      "manual": "Manuel",
+      "manualDetail": "Når du trykker på Kompiler igen",
+      "auto": "Automatisk",
+      "autoDetail": "Når du holder pause med at skrive",
+      "live": "Live",
+      "liveDetail": "Mens du skriver",
+      "liveDownload": "Mens du skriver. Henter først {{size}}.",
+      "systemTex": "systemets TeX",
+      "help": "Automatisk kompilerer få sekunder efter, at du holder op med at skrive, og gemmer den åbne fil først. Efter Stop venter den på din næste ændring. Et projekt, der kører kode, kompileres kun ved åbning med Automatisk.",
+      "typstHelp": "Automatisk holder Typst kørende og opdaterer PDF-filen kort efter, at du holder op med at skrive. Den åbne fil gemmes af sig selv.",
+      "liveHelp": "Live viser kladdesider på deres egen fane, tegnet af {{live}}. {{compiler}} laver stadig PDF-filen. Et projekt, der ikke kan bruge Live, kompileres som med Automatisk.",
+      "blocked": {
+        "compiler": "Virker kun med compileren Tectonic",
+        "document": "Virker kun i LaTeX- og Typst-dokumenter",
+        "computer": "TeXyoN er ikke tilgængelig til denne computer",
+        "typstVersion": "Kræver Typst 0.13 eller nyere",
+        "window": "Ikke mens PDF-filen er i sit eget vindue"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Vælg en dato"
@@ -1156,6 +1176,14 @@
         "description": "Kompilér pdfLaTeX- og XeLaTeX-projekter, der bruger latexmk, med PhiTeX, en TeX-motor, du selv installerer. LuaLaTeX-projekter bliver på latexmk, og det gør alle projekter også, hvis PhiTeX ikke er installeret. Slået fra som udgangspunkt, mens det stadig er i beta.",
         "notFound": "Oleafly kan ikke finde PhiTeX på denne computer, så latexmk-projekter kompileres stadig med latexmk.",
         "saveFailed": "Indstillingen for PhiTeX kunne ikke gemmes. Prøv igen."
+      },
+      "livePages": {
+        "label": "Livesider",
+        "description": "Føjer Live til valgene under Kompiler igen. Siderne ændrer sig så, mens du skriver, på en fane ved siden af PDF-filen, i LaTeX- og Typst-projekter. Slået fra som standard i betaperioden.",
+        "download": "LaTeX-sider tegnes af TeXyoN, en separat motor ({{size}}), der hentes, første gang du vælger Live.",
+        "installed": "TeXyoN {{version}} er installeret ({{license}}).",
+        "remove": "Fjern TeXyoN",
+        "unsupported": "TeXyoN er ikke tilgængelig til denne computer, så Live virker kun i Typst-projekter."
       },
       "researchTasks": {
         "description": "En agent arbejder selvstændigt i en kopi af projektet og efterlader sine ændringer, så du kan gennemgå dem. Meget ustabilt: kørsler kan gå i stå, fejle eller efterlade ændringer, du selv må rette op på manuelt, og de bruger din udbyders kvote hele tiden. Tilføjer afsnittet Forskning under Indstillinger. Hvis du slår det fra, stoppes alle kørende opgaver. Slået fra som udgangspunkt. Slå det til på eget ansvar.",

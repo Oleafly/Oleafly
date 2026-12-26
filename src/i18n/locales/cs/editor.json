@@ -2072,6 +2072,7 @@
     "info_other": "{{count}} informačních zpráv",
     "zeroProblems": "0 problémů",
     "showLog": "Zobrazit protokol kompilace",
+    "goToError": "Přejít na první chybu",
     "words_one": "<n>{{words}}</n> slovo",
     "words_few": "<n>{{words}}</n> slova",
     "words_many": "<n>{{words}}</n> slova",

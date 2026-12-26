@@ -229,9 +229,9 @@
     "warning_image_missing": "Fant ikke bildet {{name}}, så det mangler i eksporten.",
     "warning_image_unconverted": "Kunne ikke konvertere bildet {{name}}, så det vises kanskje ikke i dette formatet.",
     "warning_math_unconverted": "Denne matematikken ble værende som TeX: {{formula}}",
-    "warning_one": "{{text}}",
     "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Noen referanser har ikke noe nummer ennå. Kompiler dokumentet og eksporter på nytt."
+    "warning_references_unnumbered": "Noen referanser har ikke noe nummer ennå. Kompiler dokumentet og eksporter på nytt.",
+    "warning_one": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc kunne ikke konvertere dette dokumentet.",
@@ -694,5 +694,15 @@
     "no_commits": "Git-repositoriet til dette prosjektet har ingen commiter ennå. Commit filene dine én gang og prøv igjen, eller velg Egen kopi.",
     "too_large": "Dette prosjektet er for stort for et eget arbeidsområde. Et arbeidsområde for en samtale kan inneholde opptil {{files}} filer og {{gigabytes}} GB.",
     "missing": "Arbeidsområdet til denne samtalen finnes ikke lenger. Det kan ha blitt forkastet."
+  },
+  "live_pages": {
+    "stopped": "Direktesidene stoppet. Prøv igjen, eller bruk fanen PDF.",
+    "timed_out": "Direktesidene brukte for lang tid. En kommando i dokumentet blir kanskje aldri ferdig. Rett den, eller bruk fanen PDF.",
+    "not_started": "Oleafly kunne ikke starte direktesidene.",
+    "failed": "Direktesidene kunne ikke vise dette dokumentet.",
+    "not_installed": "TeXyoN er ikke installert. Velg Direkte under Kompiler på nytt for å laste det ned.",
+    "engine": "Direktesider virker bare i prosjekter med den innebygde LaTeX-motoren.",
+    "typst_version": "Direktesider krever Typst 0.13 eller nyere.",
+    "typst_error": "Typst fant en feil i dokumentet. Loggen viser den etter at du har kompilert."
   }
 }

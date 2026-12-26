@@ -53,6 +53,12 @@ target-specific unmodified release archive under
 `resources/language-servers/tinymist/0.15.8/`. Upstream has no `NOTICE` file
 at the pinned tag.
 
+## Downloaded when someone asks for it
+
+| Component | Purpose | License |
+|---|---|---|
+| [TeXyoN 0.4.2](https://github.com/texyon-org/texyon/tree/vscode-v0.4.2) | Live LaTeX pages, in a process of its own. Not in the installers: the unmodified release is downloaded, and checked against its SHA-256 digest in `src-tauri/resources/latex-live.json`, when someone picks Live in a LaTeX project | AGPL-3.0-or-later |
+
 ## Backend (Rust crates)
 
 | Crate | License |
@@ -115,6 +121,7 @@ are compiled into it:
 | harper.js | Apache-2.0 |
 | hunspell-asm | MIT |
 | pdfjs-dist | Apache-2.0 |
+| @myriaddreamin/typst-ts-renderer 0.6.1-rc4, 0.7.0-rc1 and 0.8.0-rc3 | Apache-2.0 |
 | class-variance-authority | Apache-2.0 |
 | clsx, tailwind-merge, cmdk | MIT |
 | canvas-confetti | ISC |

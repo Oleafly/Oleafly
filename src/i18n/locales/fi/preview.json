@@ -307,6 +307,34 @@
   },
   "modes": {
     "label": "Esikatselutila",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Live",
+    "pdfHint": "Käännetty PDF, jonka jaat. Se päivittyy, kun pidät tauon kirjoittamisessa tällä välilehdellä.",
+    "liveHint": "Luonnossivut, jotka {{engine}} piirtää kirjoittaessasi. Käännä uudelleen luo PDF-tiedoston."
+  },
+  "live": {
+    "label": "Live-sivut",
+    "page": "Live-sivu {{page}}",
+    "rest": "Asiakirjan loppuosaa ladotaan",
+    "empty": "Asiakirjassa ei ole vielä sivuja",
+    "failedTitle": "Live-sivut pysähtyivät",
+    "failedDetail": "Yritä uudelleen tai käytä PDF-välilehteä.",
+    "updating": "Sivuja päivitetään",
+    "steps": {
+      "engine": "Live-moottori käynnistyy",
+      "engineStarting": "{{engine}} käynnistyy",
+      "engineMayDownload": "{{engine}} käynnistyy. Ensimmäisellä kerralla se on ehkä ladattava.",
+      "downloading": "Ladataan: {{engine}}, {{percent}} %",
+      "installing": "Asennetaan: {{engine}}",
+      "engineReady": "{{engine}} on käynnissä",
+      "files": "Tiedostojasi luetaan",
+      "filesDetail": "Myös tallentamattomat muutokset",
+      "pages": "Ensimmäisiä sivuja ladotaan",
+      "pagesDetail": "Puuttuvat paketit ladataan ensimmäisellä kerralla",
+      "drawing": "Sivuja piirretään",
+      "drawingDetail": "Valmistellaan sivua, jolla olit"
+    },
+    "emptyOutline": "Asiakirjalla ei ole jäsennystä.",
+    "unreadable": "Asiakirjan tekstiä ei voi lukea live-sivuilta, joten haku ja jäsennys eivät toimi."
   }
 }

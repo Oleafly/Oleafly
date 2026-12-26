@@ -28,6 +28,7 @@ import {
   stopTypstLivePreview,
   syncTypstLivePreview,
   useCompileStore,
+  type CompileTiming,
   type LivePreviewState,
 } from "@/store/compile";
 import { engineSwitchToastKey, useFilesStore } from "@/store/files";
@@ -46,7 +47,9 @@ import { applyTypstCompileOptions, chooseTypstVariant } from "@/lib/typst-compil
 import { applyShellEscape, offerTexSetupAfterSwitch } from "@/lib/latex-compile-actions";
 import { isCalepinEngine, isNotebookEngine } from "@/lib/notebook-engines";
 import { openNotebookToolSettings, useNotebookToolchainStore } from "@/store/notebook-toolchain";
-import { recompileWithPreview, subscribeCompileOptionsRequests } from "@/lib/compile-preview";
+import { recompileWithPreview, showPreviewPane, subscribeCompileOptionsRequests } from "@/lib/compile-preview";
+import { type LiveObstacle, type LiveOffer, useLiveOffer } from "@/features/live-pages/availability";
+import { formatBytes } from "@/lib/format-bytes";
 import { activeTypstVariant, useTypstVariantStore } from "@/store/typst-variant";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
@@ -146,7 +149,9 @@ export function CompileControls({ iconOnly = false }: Readonly<{ iconOnly?: bool
   const viewMode = useSettingsStore((s) => s.viewMode);
   const stopCompile = useCompileStore((s) => s.stopCompile);
   const autoCompile = useCompileStore((s) => s.autoCompile);
-  const setAutoCompile = useCompileStore((s) => s.setAutoCompile);
+  const liveChosen = useCompileStore((s) => s.live);
+  const setCompileTiming = useCompileStore((s) => s.setCompileTiming);
+  const live = useLiveOffer();
   const compileMode = useCompileStore((s) => s.compileMode);
   const setCompileMode = useCompileStore((s) => s.setCompileMode);
   const checkSyntaxBeforeCompile = useCompileStore(
@@ -200,8 +205,12 @@ export function CompileControls({ iconOnly = false }: Readonly<{ iconOnly?: bool
       engineLoaded={engineLoaded}
       setEngine={switchEngine}
       stopCompile={stopCompile}
-      autoCompile={autoCompile}
-      setAutoCompile={setAutoCompile}
+      timing={liveChosen ? "live" : autoCompile ? "auto" : "manual"}
+      setTiming={(timing) => {
+        setCompileTiming(timing);
+        if (timing === "live") showPreviewPane();
+      }}
+      live={live}
       compileMode={compileMode}
       setCompileMode={setCompileMode}
       checkSyntaxBeforeCompile={checkSyntaxBeforeCompile}
@@ -239,9 +248,12 @@ export function CompileControls({ iconOnly = false }: Readonly<{ iconOnly?: bool
 type FileState = ReturnType<typeof useFilesStore.getState>;
 type CompileState = ReturnType<typeof useCompileStore.getState>;
 export type CompileControlsViewProps = Pick<FileState, "engine" | "engineLoaded" | "setEngine"> &
-  Pick<CompileState, "status" | "autoCompile" | "setAutoCompile" | "compileMode" | "setCompileMode" |
+  Pick<CompileState, "status" | "compileMode" | "setCompileMode" |
     "checkSyntaxBeforeCompile" | "setCheckSyntaxBeforeCompile" | "stopOnFirstError" | "setStopOnFirstError" | "stopCompile"> & {
       compileRevision: number;
+      timing: CompileTiming;
+      setTiming: (timing: CompileTiming) => void;
+      live?: LiveOffer | null;
       iconOnly?: boolean;
       targetNote?: string | null;
       blockedReason?: string | null;
@@ -453,18 +465,64 @@ function UnsupportedNote() {
   return <span className="ml-1 text-muted-foreground">{t(($) => $.shell.compile.typstFonts.unsupported)}</span>;
 }
 
-function AutoCompileMenuGroup({
-  typst,
-  autoCompile,
-  setAutoCompile,
+const FLAVOR_NAMES: Record<TexFlavor, string> = {
+  pdflatex: "pdfLaTeX",
+  xelatex: "XeLaTeX",
+  lualatex: "LuaLaTeX",
+  uplatex: "upLaTeX",
+  platex: "pLaTeX",
+};
+
+/** The program that makes the PDF, by its own name. */
+function compilerName(engine: DocumentEngineDescriptor, systemTex: string): string {
+  if (engine.id === "latex") return "Tectonic";
+  if (engine.id === "latexmk") return engine.tex_flavor ? FLAVOR_NAMES[engine.tex_flavor] : systemTex;
+  if (engine.id === "typst" && engine.typst_resolved) return `${engine.label} ${engine.typst_resolved.version}`;
+  return engine.label;
+}
+
+function TimingChoice({
+  value,
+  name,
+  engine,
+  detail,
+  disabled,
+}: Readonly<{ value: CompileTiming; name: string; engine: string | null; detail: string; disabled?: boolean }>) {
+  return (
+    <DropdownMenuRadioItem
+      value={value}
+      data-testid={`compile-timing-${value}`}
+      disabled={disabled}
+      aria-label={`${name}${engine ? ` [${engine}]` : ""}. ${detail}`}
+    >
+      <span className="min-w-0">
+        <span className="block">
+          {name}
+          {engine ? <span className="text-muted-foreground">{` [${engine}]`}</span> : null}
+        </span>
+        <span className="block text-xs whitespace-normal text-muted-foreground">{detail}</span>
+      </span>
+    </DropdownMenuRadioItem>
+  );
+}
+
+function CompileTimingMenuGroup({
+  engine,
+  timing,
+  setTiming,
+  live,
   livePreview,
 }: Readonly<{
-  typst: boolean;
-  autoCompile: boolean;
-  setAutoCompile: (value: boolean) => void;
+  engine: DocumentEngineDescriptor;
+  timing: CompileTiming;
+  setTiming: (timing: CompileTiming) => void;
+  /** Null hides Live, where it is turned off or can't be shown. */
+  live: LiveOffer | null;
   livePreview?: LivePreviewState;
 }>) {
   const { t } = useTranslation(["shell"]);
+  const typst = engine.id === "typst";
+  const compiler = compilerName(engine, t(($) => $.shell.compile.timing.systemTex));
   const note = (() => {
     if (!typst || !livePreview?.enabled) return null;
     if (livePreview.status === "failed") return t(($) => $.shell.compile.autoCompile.typstFailed);
@@ -472,22 +530,47 @@ function AutoCompileMenuGroup({
     if (livePreview.status === "starting") return t(($) => $.shell.compile.autoCompile.typstStarting);
     return null;
   })();
+  const liveDetail = (): string => {
+    if (live?.obstacle) return t(($) => $.shell.compile.timing.blocked[live.obstacle as LiveObstacle]);
+    if (live?.download) return t(($) => $.shell.compile.timing.liveDownload, { size: formatBytes(live.download) });
+    return t(($) => $.shell.compile.timing.liveDetail);
+  };
+  const autoHelp = typst ? t(($) => $.shell.compile.timing.typstHelp) : t(($) => $.shell.compile.timing.help);
   return (
     <>
       <MenuGroupLabel
-        title={t(($) => $.shell.compile.autoCompile.title)}
-        help={typst ? t(($) => $.shell.compile.autoCompile.typstHelp) : t(($) => $.shell.compile.autoCompile.help)}
+        title={t(($) => $.shell.compile.timing.title)}
+        help={
+          live?.name && !live.obstacle
+            ? `${autoHelp} ${t(($) => $.shell.compile.timing.liveHelp, { live: live.name, compiler })}`
+            : autoHelp
+        }
       />
       <DropdownMenuRadioGroup
-        value={autoCompile ? "on" : "off"}
-        onValueChange={(value) => setAutoCompile(value === "on")}
+        value={timing === "live" && (!live || live.obstacle) ? "auto" : timing}
+        onValueChange={(value) => setTiming(value as CompileTiming)}
       >
-        <DropdownMenuRadioItem value="on">
-          {t(($) => $.shell.compile.autoCompile.on)}
-        </DropdownMenuRadioItem>
-        <DropdownMenuRadioItem value="off">
-          {t(($) => $.shell.compile.autoCompile.off)}
-        </DropdownMenuRadioItem>
+        <TimingChoice
+          value="manual"
+          name={t(($) => $.shell.compile.timing.manual)}
+          engine={compiler}
+          detail={t(($) => $.shell.compile.timing.manualDetail)}
+        />
+        <TimingChoice
+          value="auto"
+          name={t(($) => $.shell.compile.timing.auto)}
+          engine={compiler}
+          detail={t(($) => $.shell.compile.timing.autoDetail)}
+        />
+        {live ? (
+          <TimingChoice
+            value="live"
+            name={t(($) => $.shell.compile.timing.live)}
+            engine={live.name}
+            detail={liveDetail()}
+            disabled={live.obstacle !== null}
+          />
+        ) : null}
       </DropdownMenuRadioGroup>
       {note && livePreview && (
         <p
@@ -716,7 +799,7 @@ function TypstVersionMenuGroup({
 }
 
 export function CompileControlsView({
-  engine, engineLoaded, setEngine, recompile, stopCompile, autoCompile, setAutoCompile, compileMode, setCompileMode, checkSyntaxBeforeCompile, setCheckSyntaxBeforeCompile, stopOnFirstError, setStopOnFirstError, status, compileRevision, iconOnly = false,
+  engine, engineLoaded, setEngine, recompile, stopCompile, timing, setTiming, live = null, compileMode, setCompileMode, checkSyntaxBeforeCompile, setCheckSyntaxBeforeCompile, stopOnFirstError, setStopOnFirstError, status, compileRevision, iconOnly = false,
   targetNote = null, blockedReason = null, systemTexLocked = false, sharedSettingsLocked = false, coauthorsChanged = false, onTrustForSystemTex,
   typstToolchain = null, setTypstVersion, onOptionsOpen, wholeProject = false,
   typstVariant = null, setTypstVariant, setTypstOptions, setCodeExecution, livePreview,
@@ -823,11 +906,12 @@ export function CompileControlsView({
           <ChevronDown className="size-3.5" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
-        <AutoCompileMenuGroup
-          typst={typst}
-          autoCompile={autoCompile}
-          setAutoCompile={setAutoCompile}
+      <DropdownMenuContent align="end" className="w-68">
+        <CompileTimingMenuGroup
+          engine={engine}
+          timing={timing}
+          setTiming={setTiming}
+          live={live}
           livePreview={livePreview}
         />
 

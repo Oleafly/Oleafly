@@ -1224,6 +1224,14 @@
           "label": "Chế độ tối cho trang web",
           "description": "Dành cho tài liệu Quarto tạo ra trang web. Với Theo chủ đề ứng dụng, trang sẽ tối khi ứng dụng ở chế độ tối, còn hình ảnh vẫn giữ màu gốc. Nút đảo màu trên thanh công cụ xem trước sẽ chuyển tùy chọn này sang Bật hoặc Tắt."
         }
+      },
+      "opensOn": {
+        "label": "Mở dự án ở",
+        "description": "Thẻ mà dự án bắt đầu khi có thể hiển thị trang trực tiếp.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Trực tiếp"
+        }
       }
     },
     "sectionName": "Giao diện",

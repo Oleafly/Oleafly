@@ -95,7 +95,6 @@
     "installJapanese": "Instalează suportul pentru japoneză (circa 450 MB)",
     "useCompiler": "Folosește {{compiler}}",
     "installPackages_one": "Găsește și instalează {{name}}",
-    "installPackages_few": "Găsește și instalează {{count}} fișiere",
     "installPackages_other": "Găsește și instalează {{count}} de fișiere",
     "downloadTypst": "Descarcă Typst {{version}}",
     "useTypst": "Folosește Typst {{version}}",
@@ -109,7 +108,8 @@
     "saveHtml": "Salvează HTML-ul în proiect",
     "downloadPageAsPdf": "Descarcă pagina afișată ca PDF",
     "copyPath": "Copiază calea rezultatului",
-    "invertPage": "Inversează culorile paginii web"
+    "invertPage": "Inversează culorile paginii web",
+    "installPackages_few": "Găsește și instalează {{count}} fișiere"
   },
   "html": {
     "building": "Se compilează pagina web",
@@ -308,6 +308,34 @@
   },
   "modes": {
     "label": "Mod de previzualizare",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "În direct",
+    "pdfHint": "PDF-ul compilat, cel pe care îl distribui. Se actualizează când faci o pauză din scris în această filă.",
+    "liveHint": "Pagini provizorii, desenate de {{engine}} în timp ce scrii. Recompilează creează PDF-ul."
+  },
+  "live": {
+    "label": "Pagini în direct",
+    "page": "Pagina în direct {{page}}",
+    "rest": "Se compune restul documentului",
+    "empty": "Documentul nu are încă pagini",
+    "failedTitle": "Paginile în direct s-au oprit",
+    "failedDetail": "Încearcă din nou sau folosește fila PDF.",
+    "updating": "Se actualizează paginile",
+    "steps": {
+      "engine": "Pornește motorul în direct",
+      "engineStarting": "Pornește {{engine}}",
+      "engineMayDownload": "Pornește {{engine}}. Prima dată poate fi nevoie să se descarce.",
+      "downloading": "Se descarcă {{engine}}, {{percent}}%",
+      "installing": "Se instalează {{engine}}",
+      "engineReady": "{{engine}} rulează",
+      "files": "Se citesc fișierele tale",
+      "filesDetail": "Inclusiv modificările nesalvate",
+      "pages": "Se compun primele pagini",
+      "pagesDetail": "Pachetele lipsă se descarcă prima dată",
+      "drawing": "Se desenează paginile",
+      "drawingDetail": "Se pregătește pagina la care erai"
+    },
+    "emptyOutline": "Acest document nu are cuprins.",
+    "unreadable": "Textul acestui document nu poate fi citit pe paginile în direct, așa că nici căutarea, nici cuprinsul nu funcționează."
   }
 }

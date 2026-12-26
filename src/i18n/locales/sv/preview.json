@@ -307,6 +307,34 @@
   },
   "modes": {
     "label": "Förhandsvisningsläge",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Live",
+    "pdfHint": "Den kompilerade PDF-filen, som du delar. Den uppdateras när du gör en paus i skrivandet på den här fliken.",
+    "liveHint": "Utkastsidor, ritade av {{engine}} medan du skriver. Kompilera om skapar PDF-filen."
+  },
+  "live": {
+    "label": "Sidor live",
+    "page": "Livesida {{page}}",
+    "rest": "Resten av dokumentet sätts",
+    "empty": "Dokumentet har inga sidor än",
+    "failedTitle": "Livesidorna stoppades",
+    "failedDetail": "Försök igen eller använd fliken PDF.",
+    "updating": "Sidorna uppdateras",
+    "steps": {
+      "engine": "Livemotorn startar",
+      "engineStarting": "{{engine}} startar",
+      "engineMayDownload": "{{engine}} startar. Första gången kan det behöva hämtas.",
+      "downloading": "{{engine}} hämtas, {{percent}} %",
+      "installing": "{{engine}} installeras",
+      "engineReady": "{{engine}} körs",
+      "files": "Dina filer läses",
+      "filesDetail": "Även ändringar som inte har sparats",
+      "pages": "De första sidorna sätts",
+      "pagesDetail": "Paket som saknas hämtas första gången",
+      "drawing": "Sidorna ritas",
+      "drawingDetail": "Sidan du var på förbereds"
+    },
+    "emptyOutline": "Dokumentet har ingen disposition.",
+    "unreadable": "Texten i dokumentet kan inte läsas på sidorna live, så sökning och disposition fungerar inte."
   }
 }

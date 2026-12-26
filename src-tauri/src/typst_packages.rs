@@ -12,6 +12,10 @@ use serde::{Deserialize, Serialize};
 use crate::app_error::AppError;
 use crate::project::ProjectMeta;
 
+mod install;
+
+pub(crate) use install::Installer;
+
 pub(crate) const VENDOR_DIR: &str = "typst-packages";
 const TYPST_DATA_DIR: &str = "typst";
 const PACKAGES_DIR: &str = "packages";
@@ -19,12 +23,14 @@ const PACKAGE_CACHE_DIR: &str = "packages-cache";
 const INDEX_CACHE_FILE: &str = "universe-index.json";
 const INDEX_URL: &str = "https://packages.typst.org/preview/index.json";
 const INDEX_MAX_AGE_MS: u64 = 24 * 60 * 60 * 1000;
-const INDEX_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const INDEX_TIMEOUT: Duration = Duration::from_secs(45);
 const MAX_INDEX_BYTES: usize = 32 * 1024 * 1024;
 const PACKAGE_PATH_VARIABLE: &str = "TYPST_PACKAGE_PATH";
 const PACKAGE_CACHE_PATH_VARIABLE: &str = "TYPST_PACKAGE_CACHE_PATH";
-const OFFLINE_PROXY: &str = "http://127.0.0.1:9";
+/// A connection to port 0 fails at once. One to a port that nothing listens on
+/// can hang for half a minute on Windows.
+const OFFLINE_PROXY: &str = "http://127.0.0.1:0";
 const PROXY_VARIABLES: [&str; 6] = [
     "HTTPS_PROXY",
     "https_proxy",
@@ -34,6 +40,8 @@ const PROXY_VARIABLES: [&str; 6] = [
     "all_proxy",
 ];
 const VENDOR_COMPILE_TIMEOUT: Duration = Duration::from_secs(300);
+/// The editor starts without the packages that take longer than this.
+const EDITOR_FETCH_LIMIT: Duration = Duration::from_secs(20);
 const MAX_SCANNED_FILES: usize = 5000;
 const MAX_SCANNED_BYTES: u64 = 4 * 1024 * 1024;
 
@@ -132,6 +140,13 @@ pub(crate) fn for_compile(
     )))
 }
 
+/// What fetches packages for a compile. None when the compile doesn't use
+/// Typst packages or mustn't download any.
+pub(crate) fn installer_for(options: &crate::document_engine::CompileOptions) -> Option<Installer> {
+    let dirs = options.typst_packages.clone()?;
+    (!options.offline).then(|| Installer::new(dirs))
+}
+
 fn project_dirs(project_id: &str, data_root: &Path) -> TypstPackageDirs {
     let project = crate::project::read_meta(project_id).ok().and_then(|meta| {
         let root = crate::project_location::locate(project_id).ok()?.root;
@@ -149,6 +164,24 @@ pub(crate) fn snippet_dirs(project_id: Option<&str>) -> Result<TypstPackageDirs,
         Some(project_id) => project_dirs(project_id, &data_root),
         None => TypstPackageDirs::app(&data_root),
     })
+}
+
+/// Fetches what a project's main document needs before the editor's Tinymist
+/// starts, so that it finds whole packages and downloads none of them.
+pub(crate) async fn fetch_for_editor(project_id: &str) {
+    let project_id = project_id.to_owned();
+    let project = blocking(move || {
+        let meta = typst_meta(&project_id)?;
+        let root = crate::project_location::locate(&project_id)?.root;
+        let dirs = for_compile(&meta, &root)?;
+        Ok((dirs, root.join(&meta.main_doc), root))
+    });
+    let Ok((Some(dirs), main, root)) = project.await else {
+        return;
+    };
+    let installer = Installer::new(dirs);
+    let fetching = installer.fetch_missing(&main, &root, &|_| {});
+    let _ = tokio::time::timeout(EDITOR_FETCH_LIMIT, fetching).await;
 }
 
 pub(crate) fn language_server_environment(project_id: &str) -> Vec<(&'static str, OsString)> {
@@ -732,10 +765,19 @@ where
 }
 
 pub(crate) async fn fetch_index_bytes(url: &str, limit: usize) -> Result<Vec<u8>, String> {
+    fetch_bytes(url, "Typst Universe index", limit, INDEX_TIMEOUT).await
+}
+
+async fn fetch_bytes(
+    url: &str,
+    what: &str,
+    limit: usize,
+    timeout: Duration,
+) -> Result<Vec<u8>, String> {
     let client = reqwest::Client::builder()
         .user_agent("Oleafly")
-        .connect_timeout(INDEX_CONNECT_TIMEOUT)
-        .timeout(INDEX_TIMEOUT)
+        .connect_timeout(CONNECT_TIMEOUT)
+        .timeout(timeout)
         .build()
         .map_err(|error| format!("could not build HTTP client: {error}"))?;
     let response = client
@@ -745,7 +787,7 @@ pub(crate) async fn fetch_index_bytes(url: &str, limit: usize) -> Result<Vec<u8>
         .map_err(|error| format!("network error: {error}"))?;
     if !response.status().is_success() {
         return Err(format!(
-            "the Typst Universe index returned HTTP {}",
+            "the {what} returned HTTP {}",
             response.status().as_u16()
         ));
     }
@@ -753,14 +795,14 @@ pub(crate) async fn fetch_index_bytes(url: &str, limit: usize) -> Result<Vec<u8>
         .content_length()
         .is_some_and(|length| length > limit as u64)
     {
-        return Err("the Typst Universe index is too large".into());
+        return Err(format!("the {what} is too large"));
     }
     let bytes = response
         .bytes()
         .await
         .map_err(|error| format!("network error: {error}"))?;
     if bytes.len() > limit {
-        return Err("the Typst Universe index is too large".into());
+        return Err(format!("the {what} is too large"));
     }
     Ok(bytes.to_vec())
 }

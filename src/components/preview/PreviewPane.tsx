@@ -14,8 +14,11 @@ import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { useTourStore } from "@/store/tours";
 import { useZenStore } from "@/store/zen";
+import { LIVE_ENGINE_NAMES, useLivePagesOffered } from "@/features/live-pages/availability";
+import { liveEngineOf } from "@/features/live-pages/store";
 import type { SurfaceDocument } from "./PdfDocumentSurface";
 import { PreviewBody, type PreviewTab } from "./PreviewBody";
+import type { PdfReader } from "./use-pdf-reader";
 
 const StoreReviewHost = lazy(
   () =>
@@ -31,6 +34,10 @@ const MainAnnotationsHost = lazy(
     })),
   { warm: () => useSettingsStore.getState().pdfReview },
 );
+
+const LivePagesSurface = lazy(() => import("./LivePagesSurface").then((module) => ({ default: module.LivePagesSurface })), {
+  warm: () => useSettingsStore.getState().livePages,
+});
 
 function useCompiledCandidate(): SurfaceDocument | null {
   const pdfBytes = useCompileStore((state) => state.pdfBytes);
@@ -57,6 +64,36 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
   const zenLogsShown = useRef(false);
   const tourTabRef = useRef<PreviewTab | null>(null);
   const candidate = useCompiledCandidate();
+  const liveOffered = useLivePagesOffered();
+  const liveTabRequested = useCompileStore((state) => state.liveTabRequested);
+  const openedRef = useRef<string | null>(null);
+  const liveEngine = useFilesStore((state) => liveEngineOf(state.engine.id));
+  const live = useMemo(
+    () =>
+      liveOffered && liveEngine && projectId
+        ? {
+            engine: LIVE_ENGINE_NAMES[liveEngine],
+            render: (reader: PdfReader) => <LivePagesSurface reader={reader} projectId={projectId} active={active} />,
+          }
+        : null,
+    [active, liveEngine, liveOffered, projectId],
+  );
+
+  useEffect(() => {
+    if (!liveOffered) {
+      setTab((current) => (current === "live" ? "pdf" : current));
+      return;
+    }
+    const justOpened = openedRef.current !== projectId;
+    openedRef.current = projectId;
+    if (liveTabRequested) {
+      useCompileStore.getState().liveTabShown();
+      setTab("live");
+    } else if (justOpened) {
+      const opensOnLive = useSettingsStore.getState().previewOpensOn === "live";
+      setTab((current) => (opensOnLive ? "live" : current === "live" ? "pdf" : current));
+    }
+  }, [liveOffered, liveTabRequested, projectId]);
 
   useEffect(() => {
     const showLog = () => {
@@ -118,6 +155,7 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
       reviewHost={StoreReviewHost}
       annotationsHost={MainAnnotationsHost}
       onForwardHold={onForwardHold}
+      live={live}
     />
   );
 }

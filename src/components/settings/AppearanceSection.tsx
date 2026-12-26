@@ -54,6 +54,7 @@ import {
   type EditorModeSwitchStyle,
   type FileMoveReferences,
   PDF_DARK_MODES,
+  PREVIEW_OPENS_ON,
   TERMINAL_COLOR_THEMES,
   TERMINAL_FONTS,
   TYPST_FORMATTER_INDENT_RANGE,
@@ -67,6 +68,7 @@ import {
   type EditorLetterSpacing,
   type EditorSurface,
   type PdfDarkMode,
+  type PreviewOpensOn,
   type TerminalColorThemeId,
   type TerminalCursorStyle,
   useSettingsStore,
@@ -1427,6 +1429,35 @@ function PdfDarkColorsRow() {
   );
 }
 
+function PreviewOpensOnRow() {
+  const { t } = useTranslation(["settings"]);
+  const live = useSettingsStore((state) => state.livePages);
+  const opensOn = useSettingsStore((state) => state.previewOpensOn);
+  const setOpensOn = useSettingsStore((state) => state.setPreviewOpensOn);
+  if (!live) return null;
+  return (
+    <SettingsRow
+      testId="settings-row-preview-opens-on"
+      label={t(($) => $.settings.appearance.preview.opensOn.label)}
+      description={t(($) => $.settings.appearance.preview.opensOn.description)}
+      control={
+        <Select value={opensOn} onValueChange={(value) => setOpensOn(value as PreviewOpensOn)}>
+          <SelectTrigger className="w-[180px]" aria-label={t(($) => $.settings.appearance.preview.opensOn.label)}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PREVIEW_OPENS_ON.map((tab) => (
+              <SelectItem key={tab} value={tab}>
+                {t(($) => $.settings.appearance.preview.opensOn.tabs[tab])}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      }
+    />
+  );
+}
+
 function PdfPreviewTab() {
   const { t } = useTranslation(["common", "settings"]);
   const pdfDarkMode = useSettingsStore((state) => state.pdfDarkMode);
@@ -1439,6 +1470,7 @@ function PdfPreviewTab() {
   const setPdfReview = useSettingsStore((state) => state.setPdfReview);
   return (
     <div className="space-y-3">
+      <PreviewOpensOnRow />
       <SettingsRow
         testId="settings-row-pdf-dark-mode"
         label={t(($) => $.settings.appearance.preview.darkMode.label)}

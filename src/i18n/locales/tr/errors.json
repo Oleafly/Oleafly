@@ -229,9 +229,9 @@
     "warning_image_missing": "{{name}} görseli bulunamadığı için dışa aktarmada yok.",
     "warning_image_unconverted": "{{name}} görseli dönüştürülemedi, bu yüzden bu biçimde görünmeyebilir.",
     "warning_math_unconverted": "Bu matematik TeX olarak kaldı: {{formula}}",
-    "warning_one": "{{text}}",
     "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Bazı başvuruların henüz numarası yok. Belgeyi derleyin, sonra yeniden dışa aktarın."
+    "warning_references_unnumbered": "Bazı başvuruların henüz numarası yok. Belgeyi derleyin, sonra yeniden dışa aktarın.",
+    "warning_one": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc bu belgeyi dönüştüremedi.",
@@ -694,5 +694,15 @@
     "no_commits": "Bu projenin Git deposunda henüz işleme yok. Dosyalarınızı bir kez işleyip yeniden deneyin ya da Ayrı kopya'yı seçin.",
     "too_large": "Bu proje, kendine ait bir çalışma alanı için çok büyük. Bir sohbet çalışma alanı en fazla {{files}} dosya ve {{gigabytes}} GB alabilir.",
     "missing": "Bu sohbetin çalışma alanı artık yok. Atılmış olabilir."
+  },
+  "live_pages": {
+    "stopped": "Canlı sayfalar durdu. Yeniden deneyin veya PDF sekmesini kullanın.",
+    "timed_out": "Canlı sayfalar çok uzun sürdü. Belgedeki bir komut hiç bitmiyor olabilir. Düzeltin veya PDF sekmesini kullanın.",
+    "not_started": "Oleafly canlı sayfaları başlatamadı.",
+    "failed": "Canlı sayfalar bu belgeyi gösteremedi.",
+    "not_installed": "TeXyoN yüklü değil. İndirmek için Yeniden derle altından Canlı'yı seçin.",
+    "engine": "Canlı sayfalar yalnızca yerleşik LaTeX motorunu kullanan projelerde çalışır.",
+    "typst_version": "Canlı sayfalar için Typst 0.13 veya daha yenisi gerekir.",
+    "typst_error": "Typst belgede bir hata buldu. Derledikten sonra günlüklerde görünür."
   }
 }

@@ -132,8 +132,8 @@
         "label": "Oprește un agent tăcut după",
         "description": "Când un agent nu trimite nimic atâta timp, Oleafly îl oprește. Te poți reconecta.",
         "minutes_one": "{{count}} minut",
-        "minutes_few": "{{count}} minute",
-        "minutes_other": "{{count}} de minute"
+        "minutes_other": "{{count}} de minute",
+        "minutes_few": "{{count}} minute"
       },
       "protocolLabel": "Protocol",
       "remembered": {
@@ -195,10 +195,10 @@
         "title": "În selectorul de modele",
         "description": "Agenții ascunși își păstrează conversațiile și setările. Doar dispar din selectorul de modele.",
         "installed_one": "{{count}} agent instalat",
-        "installed_few": "{{count}} agenți instalați",
         "installed_other": "{{count}} de agenți instalați",
         "show": "Arată în selectorul de modele",
-        "reorder": "Mută {{agent}}"
+        "reorder": "Mută {{agent}}",
+        "installed_few": "{{count}} agenți instalați"
       },
       "performance": {
         "title": "Performanță",
@@ -215,11 +215,11 @@
         },
         "status": {
           "available_one": "{{count}} actualizare disponibilă",
-          "available_few": "{{count}} actualizări disponibile",
           "available_other": "{{count}} de actualizări disponibile",
           "upToDate": "Toți agenții sunt actualizați",
           "notChecked": "Nu s-a verificat încă",
-          "checking": "Se caută actualizări"
+          "checking": "Se caută actualizări",
+          "available_few": "{{count}} actualizări disponibile"
         },
         "checkNow": "Verifică acum",
         "checkedJustNow": "Verificat chiar acum",
@@ -350,9 +350,9 @@
         "deleteTitle": "Șterge instrucțiunea salvată",
         "deleteDescription": "Ștergi „{{name}}”? Această acțiune nu poate fi anulată.",
         "uses_one": "{{count}} utilizare",
-        "uses_few": "{{count}} utilizări",
         "uses_other": "{{count}} de utilizări",
-        "limit": "Poți salva cel mult {{max}} de instrucțiuni. Șterge una ca să adaugi alta."
+        "limit": "Poți salva cel mult {{max}} de instrucțiuni. Șterge una ca să adaugi alta.",
+        "uses_few": "{{count}} utilizări"
       }
     },
     "limits": {
@@ -414,11 +414,11 @@
         "removeOrphanAriaLabel": "Elimină de la favorite modelul {{model}} ({{provider}})"
       },
       "enabledAndFavoriteCount_one": "{{enabled}} din {{total}} activate, {{count}} favorit",
-      "enabledAndFavoriteCount_few": "{{enabled}} din {{total}} activate, {{count}} favorite",
       "enabledAndFavoriteCount_other": "{{enabled}} din {{total}} activate, {{count}} de favorite",
       "filterLabel": "Filtrează modelele",
       "noMatch": "Niciun model nu corespunde acestui filtru.",
-      "showInPickers": "Arată {{model}} în selectoarele de modele"
+      "showInPickers": "Arată {{model}} în selectoarele de modele",
+      "enabledAndFavoriteCount_few": "{{enabled}} din {{total}} activate, {{count}} favorite"
     },
     "personas": {
       "addStarter": "Adaugă personajul",
@@ -507,10 +507,10 @@
         "notDetected": "Nedetectat",
         "recheck": "Verifică din nou",
         "runningModels_one": "Rulează · {{count}} model",
-        "runningModels_few": "Rulează · {{count}} modele",
         "runningModels_other": "Rulează · {{count}} de modele",
         "setupSteps": "1. Instalează de la <download>ollama.com <icon></icon></download> · 2. Pornește automat (sau rulează <serve>ollama serve</serve>) · 3. Descarcă un model, de exemplu <pull>ollama pull llama3.2</pull> · 4. Verifică din nou.",
-        "start": "Pornește Ollama"
+        "start": "Pornește Ollama",
+        "runningModels_few": "Rulează · {{count}} modele"
       },
       "removeAriaLabel": "Elimină {{provider}}",
       "removeDialog": {
@@ -622,7 +622,6 @@
       },
       "empty": "Nu s-a găsit nicio abilitate. Adaugă un folder sau creează una.",
       "fileCount_one": "{{count}} fișier",
-      "fileCount_few": "{{count}} fișiere",
       "fileCount_other": "{{count}} de fișiere",
       "groups": {
         "shelf": "Raftul pe domenii",
@@ -677,9 +676,9 @@
         "summary": {
           "checking": "Se verifică folderele agenților",
           "linked_one": "{{linked}} din {{count}} agent este legat",
-          "linked_few": "{{linked}} din {{count}} agenți sunt legați",
           "linked_other": "{{linked}} din {{count}} de agenți sunt legați",
-          "none": "Nu s-a găsit niciun alt folder de agent"
+          "none": "Nu s-a găsit niciun alt folder de agent",
+          "linked_few": "{{linked}} din {{count}} agenți sunt legați"
         },
         "title": "Împarte abilitățile cu ceilalți agenți de pe acest computer"
       },
@@ -711,7 +710,8 @@
       "replaceAction": "Folosește versiunea Oleafly",
       "replaceTitle": "Înlocuiești copia ta pentru {{name}}?",
       "replaceBody": "Copia ta se mută într-un folder de rezervă. Nu se șterge nimic.",
-      "replaced": "Copia ta este în {{path}}."
+      "replaced": "Copia ta este în {{path}}.",
+      "fileCount_few": "{{count}} fișiere"
     },
     "tools": {
       "tabLabel": "Instrumente",
@@ -880,10 +880,8 @@
       "importTheme": "Importă o temă",
       "imported": "Tema a fost importată și aplicată.",
       "importedSkippedMore_one": "Tema a fost importată și aplicată. S-a sărit peste {{count}} element pe care Oleafly nu îl folosește: {{tokens}} și altele.",
-      "importedSkippedMore_few": "Tema a fost importată și aplicată. S-a sărit peste {{count}} elemente pe care Oleafly nu le folosește: {{tokens}} și altele.",
       "importedSkippedMore_other": "Tema a fost importată și aplicată. S-a sărit peste {{count}} de elemente pe care Oleafly nu le folosește: {{tokens}} și altele.",
       "importedSkipped_one": "Tema a fost importată și aplicată. S-a sărit peste {{count}} element pe care Oleafly nu îl folosește: {{tokens}}.",
-      "importedSkipped_few": "Tema a fost importată și aplicată. S-a sărit peste {{count}} elemente pe care Oleafly nu le folosește: {{tokens}}.",
       "importedSkipped_other": "Tema a fost importată și aplicată. S-a sărit peste {{count}} de elemente pe care Oleafly nu le folosește: {{tokens}}.",
       "lightRestored": "Elementele temei deschise au fost restabilite.",
       "modeDark": "Mod întunecat",
@@ -927,7 +925,9 @@
         "sidebarForeground": "Text în bara laterală",
         "pdfDarkPage": "Pagina PDF-ului întunecat",
         "pdfDarkText": "Textul PDF-ului întunecat"
-      }
+      },
+      "importedSkippedMore_few": "Tema a fost importată și aplicată. S-a sărit peste {{count}} elemente pe care Oleafly nu le folosește: {{tokens}} și altele.",
+      "importedSkipped_few": "Tema a fost importată și aplicată. S-a sărit peste {{count}} elemente pe care Oleafly nu le folosește: {{tokens}}."
     },
     "editor": {
       "autoCloseBrackets": {
@@ -1244,6 +1244,14 @@
           "label": "Modul întunecat pentru pagini web",
           "description": "Pentru documentele Quarto care generează o pagină web. Cu Urmează tema aplicației, pagina devine întunecată când aplicația este întunecată, iar imaginile își păstrează culorile. Butonul de inversare a culorilor din bara previzualizării schimbă această opțiune în Activat sau Dezactivat."
         }
+      },
+      "opensOn": {
+        "label": "Deschide proiectele la",
+        "description": "Fila la care pornește un proiect când poate arăta pagini în direct.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "În direct"
+        }
       }
     },
     "sectionName": "Aspect",
@@ -1321,8 +1329,8 @@
         "description": "Câte rânduri păstrează fiecare terminal. Mai multe rânduri folosesc mai multă memorie.",
         "label": "Istoric de derulare",
         "lines_one": "{{value}} rând",
-        "lines_few": "{{value}} rânduri",
-        "lines_other": "{{value}} de rânduri"
+        "lines_other": "{{value}} de rânduri",
+        "lines_few": "{{value}} rânduri"
       },
       "openWith": {
         "ariaLabel": "Terminalul în care se deschid folderele și comenzile",
@@ -1673,7 +1681,6 @@
       "browse": "Răsfoiește",
       "back": "Înapoi la pachete",
       "count_one": "{{count}} șablon",
-      "count_few": "{{count}} șabloane",
       "count_other": "{{count}} de șabloane",
       "installedCount": "{{installed}} din {{total}} instalate",
       "downloadPack": "Descarcă pachetul",
@@ -1712,7 +1719,8 @@
         "getTemplate": "Obține acest șablon",
         "useTemplate": "Folosește acest șablon",
         "getAndCreate": "Obține și creează proiectul"
-      }
+      },
+      "count_few": "{{count}} șabloane"
     },
     "sources": {
       "save": "Salvează",
@@ -1831,7 +1839,6 @@
       "refreshInstalled": "Reîmprospătează pachetele instalate",
       "resultsCapped": "{{total}} de rezultate TeX Live. Folosește o căutare mai precisă ca să restrângi lista.",
       "results_one": "{{count}} rezultat TeX Live.",
-      "results_few": "{{count}} rezultate TeX Live.",
       "results_other": "{{count}} de rezultate TeX Live.",
       "search": "Caută în TeX Live",
       "searching": "Se caută…",
@@ -1840,7 +1847,8 @@
         "both": "în ambii arbori",
         "system": "în arborele de sistem",
         "user": "în arborele tău personal"
-      }
+      },
+      "results_few": "{{count}} rezultate TeX Live."
     },
     "sectionName": "Motoare",
     "tagging": {
@@ -1900,12 +1908,12 @@
       },
       "languageServer": {
         "unused_one": "{{count}} descărcare de server de limbaj nu este folosită de nicio versiune Typst instalată.",
-        "unused_few": "{{count}} descărcări de server de limbaj nu sunt folosite de nicio versiune Typst instalată.",
         "unused_other": "{{count}} de descărcări de server de limbaj nu sunt folosite de nicio versiune Typst instalată.",
         "remove": "Elimină descărcările nefolosite de servere de limbaj",
         "removed_one": "S-a eliminat {{count}} descărcare de server de limbaj.",
-        "removed_few": "S-au eliminat {{count}} descărcări de server de limbaj.",
-        "removed_other": "S-au eliminat {{count}} de descărcări de server de limbaj."
+        "removed_other": "S-au eliminat {{count}} de descărcări de server de limbaj.",
+        "unused_few": "{{count}} descărcări de server de limbaj nu sunt folosite de nicio versiune Typst instalată.",
+        "removed_few": "S-au eliminat {{count}} descărcări de server de limbaj."
       },
       "error": {
         "load": "Versiunile Typst nu au putut fi citite.",
@@ -2111,26 +2119,26 @@
         "local": "Citit din Zotero de pe acest computer",
         "web": "Citit de pe zotero.org",
         "library_one": "{{name}}: {{formatted}} element",
-        "library_few": "{{name}}: {{formatted}} elemente",
-        "library_other": "{{name}}: {{formatted}} de elemente"
+        "library_other": "{{name}}: {{formatted}} de elemente",
+        "library_few": "{{name}}: {{formatted}} elemente"
       },
       "library": {
         "heading": "Biblioteci în care să cauți",
         "myLibrary": "Biblioteca mea",
         "toggle": "Caută în {{name}}",
         "items_one": "{{formatted}} element",
-        "items_few": "{{formatted}} elemente",
-        "items_other": "{{formatted}} de elemente"
+        "items_other": "{{formatted}} de elemente",
+        "items_few": "{{formatted}} elemente"
       },
       "sync": {
         "never": "Nesincronizat încă.",
         "syncing": "Se sincronizează biblioteca ta Zotero…",
         "progress": "Se sincronizează elementele: {{done}} din {{total}}…",
         "status_one": "{{formatted}} element gata de citat, sincronizat {{time}}.",
-        "status_few": "{{formatted}} elemente gata de citat, sincronizate {{time}}.",
         "status_other": "{{formatted}} de elemente gata de citat, sincronizate {{time}}.",
         "fromCache": "Zotero este închis, așa că căutarea cu @ folosește copia din ultima sincronizare.",
-        "rateLimited": "zotero.org i-a cerut lui Oleafly să aștepte. Va încerca din nou după {{time}}."
+        "rateLimited": "zotero.org i-a cerut lui Oleafly să aștepte. Va încerca din nou după {{time}}.",
+        "status_few": "{{formatted}} elemente gata de citat, sincronizate {{time}}."
       },
       "account": {
         "heading": "Contul zotero.org",
@@ -2371,8 +2379,8 @@
         "remote": "Server la distanță: {{origin}}.",
         "remoteUnknown": "Server la distanță.",
         "stdio_one": "Comandă locală: {{command}}. {{count}} argument.",
-        "stdio_few": "Comandă locală: {{command}}. {{count}} argumente.",
-        "stdio_other": "Comandă locală: {{command}}. {{count}} de argumente."
+        "stdio_other": "Comandă locală: {{command}}. {{count}} de argumente.",
+        "stdio_few": "Comandă locală: {{command}}. {{count}} argumente."
       },
       "title": "Importă servere MCP"
     },
@@ -2452,11 +2460,11 @@
         "noTools": "Niciun instrument raportat.",
         "removeLabel": "Elimină {{name}}",
         "toolCount_one": "{{count}} instrument",
-        "toolCount_few": "{{count}} instrumente",
         "toolCount_other": "{{count}} de instrumente",
         "toolsLabel": "Instrumente de la {{name}}",
         "validate": "Validează",
-        "validateLabel": "Validează {{name}}"
+        "validateLabel": "Validează {{name}}",
+        "toolCount_few": "{{count}} instrumente"
       },
       "description": "Conectează Asistentul AI la comenzi locale sau la puncte de acces MCP la distanță. Oleafly verifică fiecare server activat când se deschide această pagină, în fiecare minut și la cerere. Arată și instrumentele oferite de fiecare server.",
       "editor": {
@@ -2505,14 +2513,14 @@
       "live": {
         "checking": "Se verifică {{name}}.",
         "connected_one": "{{name}} este conectat. {{count}} instrument disponibil.",
-        "connected_few": "{{name}} este conectat. {{count}} instrumente disponibile.",
         "connected_other": "{{name}} este conectat. {{count}} de instrumente disponibile.",
         "disabled": "{{name}} este dezactivat.",
         "disabledLastCheckFailed": "{{name}} este dezactivat. Ultima verificare a eșuat.",
         "disabledLastCheckFound_one": "{{name}} este dezactivat. Ultima verificare a găsit {{count}} instrument.",
-        "disabledLastCheckFound_few": "{{name}} este dezactivat. Ultima verificare a găsit {{count}} instrumente.",
         "disabledLastCheckFound_other": "{{name}} este dezactivat. Ultima verificare a găsit {{count}} de instrumente.",
-        "failed": "Validarea {{name}} a eșuat."
+        "failed": "Validarea {{name}} a eșuat.",
+        "connected_few": "{{name}} este conectat. {{count}} instrumente disponibile.",
+        "disabledLastCheckFound_few": "{{name}} este dezactivat. Ultima verificare a găsit {{count}} instrumente."
       },
       "loading": "Se încarcă serverele...",
       "remove": {
@@ -2551,12 +2559,12 @@
     "dismissed": {
       "countTitle": "{{dismissed}} ignorate, din {{limit}} câte poate reține proiectul",
       "hidden_one": "{{count}} rezultat gramatical este ascuns în acest proiect fiindcă ai ales Ignoră în acest proiect. Dacă le arăți din nou, ele redevin subliniate.",
-      "hidden_few": "{{count}} rezultate gramaticale sunt ascunse în acest proiect fiindcă ai ales Ignoră în acest proiect. Dacă le arăți din nou, ele redevin subliniate.",
       "hidden_other": "{{count}} de rezultate gramaticale sunt ascunse în acest proiect fiindcă ai ales Ignoră în acest proiect. Dacă le arăți din nou, ele redevin subliniate.",
       "none": "Nu este nimic ignorat. Când alegi Ignoră în acest proiect pentru un rezultat gramatical, el apare aici.",
       "showAgain": "Arată-le din nou",
       "title": "Rezultate ignorate",
-      "titleInProject": "Rezultate ignorate în {{project}}"
+      "titleInProject": "Rezultate ignorate în {{project}}",
+      "hidden_few": "{{count}} rezultate gramaticale sunt ascunse în acest proiect fiindcă ai ales Ignoră în acest proiect. Dacă le arăți din nou, ele redevin subliniate."
     },
     "global": {
       "emptyDescription": "Cuvintele pe care le adaugi aici sunt sărite de corector în toate proiectele",
@@ -2603,8 +2611,8 @@
       "empty": "Deschide un proiect ca să adaugi termeni specifici lui",
       "emptyDescription": "Cuvintele adăugate pentru acest proiect sunt sărite de corector doar aici",
       "terms_one": "{{used}} / {{limit}} termen",
-      "terms_few": "{{used}} / {{limit}} termeni",
-      "terms_other": "{{used}} / {{limit}} de termeni"
+      "terms_other": "{{used}} / {{limit}} de termeni",
+      "terms_few": "{{used}} / {{limit}} termeni"
     },
     "reset": {
       "confirmationDescription": "Aceasta elimină definitiv fiecare cuvânt ignorat, global și pe proiect, și reactivează fiecare regulă gramaticală pe care ai dezactivat-o. Profilul academic își păstrează propriile reguli dezactivate. Corectura va semnala din nou acele cuvinte.",
@@ -3118,7 +3126,6 @@
       "name": "Numele profilului",
       "nameTaken": "Există deja un profil numit {{name}}.",
       "limit_one": "Poți păstra {{count}} profil. Șterge mai întâi unul.",
-      "limit_few": "Poți păstra {{count}} profiluri. Șterge mai întâi unul.",
       "limit_other": "Poți păstra {{count}} de profiluri. Șterge mai întâi unul.",
       "using": "Acum se folosește profilul {{name}}",
       "undoConfirm": "Readuci toate scurtăturile la cele din {{name}}?",
@@ -3126,12 +3133,13 @@
       "fileKind": "Profil de tastatură",
       "imported": "Acum se folosește {{name}}.",
       "importedSome_one": "Acum se folosește {{name}}. {{count}} scurtătură a fost omisă.",
-      "importedSome_few": "Acum se folosește {{name}}. {{count}} scurtături au fost omise.",
       "importedSome_other": "Acum se folosește {{name}}. {{count}} de scurtături au fost omise.",
       "exported": "{{file}} a fost salvat.",
       "exportFailed": "Profilul nu a putut fi salvat.",
       "unreadable": "{{file}} nu este nici profil de tastatură, nici fișier de scurtături VS Code.",
-      "readFailed": "Fișierul nu a putut fi citit."
+      "readFailed": "Fișierul nu a putut fi citit.",
+      "limit_few": "Poți păstra {{count}} profiluri. Șterge mai întâi unul.",
+      "importedSome_few": "Acum se folosește {{name}}. {{count}} scurtături au fost omise."
     },
     "vscode": {
       "title": "Importă din VS Code",
@@ -3139,7 +3147,6 @@
       "source": "Importă din",
       "nothing": "Niciuna dintre aceste scurtături nu este pentru ceva ce face Oleafly.",
       "skipped_one": "{{count}} scurtătură nu poate fi importată",
-      "skipped_few": "{{count}} scurtături nu pot fi importate",
       "skipped_other": "{{count}} de scurtături nu pot fi importate",
       "reasons": {
         "unknownCommand": "Oleafly nu are această acțiune",
@@ -3151,7 +3158,8 @@
       "missingTitle": "VS Code nu este pe acest computer",
       "missing": "În schimb, poți alege un fișier keybindings.json de pe alt computer.",
       "chooseFile": "Alege un fișier",
-      "submit": "Importă"
+      "submit": "Importă",
+      "skipped_few": "{{count}} scurtături nu pot fi importate"
     }
   },
   "systemIntegration": {
@@ -3254,16 +3262,16 @@
         "stopped": "Nu rulează",
         "notResponding": "Nu răspunde",
         "tasks_one": "Lucrează la {{count}} sarcină",
-        "tasks_few": "Lucrează la {{count}} sarcini",
-        "tasks_other": "Lucrează la {{count}} de sarcini"
+        "tasks_other": "Lucrează la {{count}} de sarcini",
+        "tasks_few": "Lucrează la {{count}} sarcini"
       },
       "stop": "Oprește procesul auxiliar",
       "stopHint": "Sarcinile lui se mută înapoi în Oleafly și continuă să ruleze aici.",
       "stopConfirm": {
         "title": "Oprești procesul auxiliar din fundal?",
         "description_one": "Are {{count}} sarcină, care se mută înapoi în Oleafly și continuă să ruleze aici.",
-        "description_few": "Are {{count}} sarcini, care se mută înapoi în Oleafly și continuă să ruleze aici.",
-        "description_other": "Are {{count}} de sarcini, care se mută înapoi în Oleafly și continuă să ruleze aici."
+        "description_other": "Are {{count}} de sarcini, care se mută înapoi în Oleafly și continuă să ruleze aici.",
+        "description_few": "Are {{count}} sarcini, care se mută înapoi în Oleafly și continuă să ruleze aici."
       },
       "stopFailed": "Procesul auxiliar nu s-a oprit. Încearcă din nou.",
       "openLog": "Arată jurnalul",
@@ -3329,11 +3337,11 @@
         "error": "Ștergi erorile?"
       },
       "description_one": "Se șterge {{count}} intrare și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
-      "description_few": "Se șterg cele {{count}} intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
       "description_other": "Se șterg toate cele {{count}} de intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
       "levelDescription_one": "Se șterge {{count}} intrare de la acest nivel. Restul rămâne.",
-      "levelDescription_few": "Se șterg cele {{count}} intrări de la acest nivel. Restul rămâne.",
-      "levelDescription_other": "Se șterg toate cele {{count}} de intrări de la acest nivel. Restul rămâne."
+      "levelDescription_other": "Se șterg toate cele {{count}} de intrări de la acest nivel. Restul rămâne.",
+      "description_few": "Se șterg cele {{count}} intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
+      "levelDescription_few": "Se șterg cele {{count}} intrări de la acest nivel. Restul rămâne."
     },
     "toast": {
       "exported": "Jurnale salvate în {{name}}.",
@@ -3399,19 +3407,18 @@
     },
     "problems": {
       "summary_one": "{{count}} problemă",
-      "summary_few": "{{count}} probleme",
       "summary_other": "{{count}} de probleme",
       "where": "în {{file}}, linia {{line}}: {{message}}",
       "slowRegex": "Verificarea declanșatorului fragmentului {{name}} a durat prea mult, așa că fragmentul a fost dezactivat.",
       "show": "Arată",
-      "hide": "Ascunde"
+      "hide": "Ascunde",
+      "summary_few": "{{count}} probleme"
     },
     "addDialog": {
       "title": "Adaugă fragmente",
       "packsTab": "Pachete",
       "importTab": "Importă un fișier",
       "count_one": "{{count}} fragment",
-      "count_few": "{{count}} fragmente",
       "count_other": "{{count}} de fragmente",
       "source": "Sursa: {{source}}",
       "licence": "Licența {{licence}}",
@@ -3427,12 +3434,13 @@
       "dropHint": "sau dă clic ca să alegi unul",
       "fileLabel": "Fișier de fragmente",
       "imported_one": "{{count}} fragment importat în colecția {{collection}}.",
-      "imported_few": "{{count}} fragmente importate în colecția {{collection}}.",
       "imported_other": "{{count}} de fragmente importate în colecția {{collection}}.",
       "nothing": "Nu s-au găsit fragmente în {{file}}.",
       "leftOut_one": "{{count}} intrare a fost omisă:",
-      "leftOut_few": "{{count}} intrări au fost omise:",
-      "leftOut_other": "{{count}} de intrări au fost omise:"
+      "leftOut_other": "{{count}} de intrări au fost omise:",
+      "count_few": "{{count}} fragmente",
+      "imported_few": "{{count}} fragmente importate în colecția {{collection}}.",
+      "leftOut_few": "{{count}} intrări au fost omise:"
     },
     "editor": {
       "newTitle": "Fragment nou",

@@ -27,6 +27,8 @@ const MAX_LINE_BYTES: usize = 64 * 1024;
 const LOG_TRUNCATED: &str = "\n[Oleafly: live preview output truncated]\n";
 const SERVE_FLAGS_SINCE: &str = "0.14.0";
 const STAGING_DIR: &str = "typst-watch";
+/// Typst looks for a file it missed every 0.3 s and builds when it appears.
+const MISSED_FILE: &str = "error: file not found (searched at ";
 const LEFTOVERS_FILE: &str = "typst-watch-processes.json";
 const CHUNK_CAPACITY: usize = 64;
 
@@ -289,6 +291,9 @@ pub(crate) struct WatchTarget {
     pub(crate) engine_name: String,
     pub(crate) toolchain_identity: String,
     pub(crate) glyph_check: Option<crate::typst_options::GlyphCheck>,
+    /// Where to complete packages when a build fails inside one. None when
+    /// nothing may be downloaded.
+    pub(crate) packages: Option<crate::typst_packages::TypstPackageDirs>,
 }
 
 type TargetKey = (
@@ -379,6 +384,8 @@ pub(crate) fn publish_files(paths: &PublishPaths) -> Result<PublishedFile, Strin
 #[derive(Clone, Debug)]
 pub(crate) struct WatchConfig {
     pub(crate) quiet: Duration,
+    /// How long Typst may take to notice a file it missed.
+    pub(crate) own_build: Duration,
     pub(crate) cycle_timeout: Duration,
     pub(crate) idle: Duration,
     pub(crate) backoff: Duration,
@@ -397,6 +404,7 @@ impl Default for WatchConfig {
     fn default() -> Self {
         Self {
             quiet: Duration::from_millis(60),
+            own_build: Duration::from_millis(1000),
             cycle_timeout: Duration::from_secs(300),
             idle: Duration::from_secs(30 * 60),
             backoff: Duration::from_millis(500),
@@ -488,6 +496,11 @@ pub(crate) trait WatchHost: Send + Sync + 'static {
     fn publish(&self, target: Arc<WatchTarget>) -> BoxFuture<Result<Published, String>>;
     fn diagnose(&self, target: Arc<WatchTarget>, log: String) -> BoxFuture<DiagnosedLog>;
     fn compiled(&self, _target: &WatchTarget, _result: &LiveCompileResult) {}
+    /// Completes the packages that a failed build points at. Returns whether to
+    /// build again.
+    fn mend(&self, _target: Arc<WatchTarget>, _log: String) -> BoxFuture<bool> {
+        Box::pin(std::future::ready(false))
+    }
 }
 
 #[derive(Debug)]
@@ -808,6 +821,16 @@ enum ProcessEnd {
     Exited(String),
     CycleTimeout,
     Idle,
+    BuildAgain,
+}
+
+/// What to do after a build.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Next {
+    Rest,
+    /// Typst waits for the file it missed and builds again by itself.
+    AwaitBuild,
+    Restart,
 }
 
 struct Supervisor {
@@ -950,6 +973,10 @@ impl Supervisor {
                     final_state = WatchState::Idle;
                     break;
                 }
+                ProcessEnd::BuildAgain => {
+                    failures = 0;
+                    self.status(WatchState::Restarting, None);
+                }
                 ProcessEnd::Exited(_) | ProcessEnd::CycleTimeout if self.kill.stopped() => break,
                 ProcessEnd::Exited(_) | ProcessEnd::CycleTimeout => {
                     let message = match end {
@@ -1002,18 +1029,28 @@ impl Supervisor {
         let mut parser = WatchParser::default();
         let mut quiet_until: Option<tokio::time::Instant> = None;
         let mut cycle_started: Option<Instant> = None;
+        let mut restart_at: Option<tokio::time::Instant> = None;
         let end = loop {
             let idle = self.config.heavy.quiet_time(self.config.idle, self.memory);
             let idle_at = tokio::time::Instant::from_std(self.last_activity + idle);
             let timeout_at = cycle_started
                 .map(|started| tokio::time::Instant::from_std(started + self.config.cycle_timeout))
                 .unwrap_or(idle_at);
-            let deadline = quiet_until.map_or(timeout_at, |quiet| quiet.min(timeout_at));
+            let deadline = [quiet_until, restart_at]
+                .into_iter()
+                .flatten()
+                .fold(timeout_at, tokio::time::Instant::min);
             tokio::select! {
                 chunk = chunks.recv() => match chunk {
                     Some(text) => {
+                        let mut next = None;
                         for event in parser.push(&text) {
-                            self.handle(event, &mut cycle_started).await;
+                            next = Some(self.handle(event, &mut cycle_started).await);
+                        }
+                        match next {
+                            Some(Next::Restart) => break ProcessEnd::BuildAgain,
+                            Some(next) => restart_at = self.restart_at(next),
+                            None => {}
                         }
                         quiet_until = parser
                             .has_pending()
@@ -1037,8 +1074,13 @@ impl Supervisor {
                     if quiet_until.is_some_and(|quiet| quiet <= now) {
                         quiet_until = None;
                         if let Some(event) = parser.flush() {
-                            self.handle(event, &mut cycle_started).await;
+                            match self.handle(event, &mut cycle_started).await {
+                                Next::Restart => break ProcessEnd::BuildAgain,
+                                next => restart_at = self.restart_at(next),
+                            }
                         }
+                    } else if restart_at.is_some_and(|at| at <= now) {
+                        break ProcessEnd::BuildAgain;
                     } else if cycle_started.is_some() && timeout_at <= now {
                         break ProcessEnd::CycleTimeout;
                     } else if cycle_started.is_none() && idle_at <= now {
@@ -1052,7 +1094,13 @@ impl Supervisor {
         end
     }
 
-    async fn handle(&mut self, event: ParsedEvent, cycle_started: &mut Option<Instant>) {
+    fn restart_at(&self, next: Next) -> Option<tokio::time::Instant> {
+        (next == Next::AwaitBuild).then(|| tokio::time::Instant::now() + self.config.own_build)
+    }
+
+    /// Reports the result, unless a package was completed after it and the
+    /// document has to be built again first.
+    async fn handle(&mut self, event: ParsedEvent, cycle_started: &mut Option<Instant>) -> Next {
         self.last_activity = Instant::now();
         match event {
             ParsedEvent::Started => {
@@ -1067,6 +1115,15 @@ impl Supervisor {
                 let elapsed = cycle_started
                     .take()
                     .map(|started| started.elapsed().as_millis() as u64);
+                if outcome == CycleOutcome::Errors
+                    && self.host.mend(self.target.clone(), log.clone()).await
+                {
+                    return if log.contains(MISSED_FILE) {
+                        Next::AwaitBuild
+                    } else {
+                        Next::Restart
+                    };
+                }
                 let (result, fresh) = self
                     .cycle_result(outcome, log, duration_ms.or(elapsed))
                     .await;
@@ -1092,6 +1149,7 @@ impl Supervisor {
                 self.status(WatchState::Watching, None);
             }
         }
+        Next::Rest
     }
 
     async fn cycle_result(
@@ -1181,6 +1239,12 @@ async fn prepare_target(
     if main.engine.id() != DocumentEngineId::Typst || main.root.engine != main.meta.engine {
         return Err("Live preview is only available for Typst projects.".into());
     }
+    let packages = crate::typst_packages::installer_for(&main.options);
+    if let Some(packages) = &packages {
+        packages
+            .fetch_missing(&main.project_dir.join(main_doc), &main.project_dir, &|_| {})
+            .await;
+    }
     let staging = staging_dir(project_id)?;
     tokio::fs::create_dir_all(&staging)
         .await
@@ -1241,6 +1305,7 @@ async fn prepare_target(
         engine_name: main.root.engine.clone(),
         toolchain_identity: main.toolchain_identity(),
         glyph_check,
+        packages: packages.and(main.options.typst_packages.clone()),
     })
 }
 
@@ -1289,6 +1354,15 @@ impl WatchHost for AppHost {
             )
             .await
             .unwrap_or((log, Vec::new(), Vec::new()))
+        })
+    }
+
+    fn mend(&self, target: Arc<WatchTarget>, log: String) -> BoxFuture<bool> {
+        Box::pin(async move {
+            match target.packages.clone() {
+                Some(dirs) => crate::typst_packages::Installer::new(dirs).mend(&log).await,
+                None => false,
+            }
         })
     }
 

@@ -1,5 +1,5 @@
-use std::collections::BTreeMap;
-use std::ffi::OsString;
+use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::{OsStr, OsString};
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpListener};
 use std::path::PathBuf;
 use std::process::Stdio;
@@ -14,6 +14,7 @@ use tokio::time::Instant;
 use super::protocol::{self, CompileStatus, DocumentPoint, PreviewEvent, SourcePoint};
 use super::ws::{self, Incoming, WsReader, WsWriter};
 use crate::proc::{contain_process_tree, isolate_process_tree, NoConsole, ProcessTreeGuard};
+use crate::typst_packages::PackageSpec;
 
 const EVENT_CAPACITY: usize = 256;
 const RETRY_PAUSE: Duration = Duration::from_millis(100);
@@ -60,10 +61,16 @@ fn loopback(port: u16) -> SocketAddr {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Plane {
+pub(super) enum Plane {
     Control,
     Data,
 }
+
+/// Sees every message as it arrives, before it is parsed.
+pub(super) type Tap = Arc<dyn Fn(Plane, &[u8]) + Send + Sync>;
+
+/// The page data of a long document full of images, sent whole once.
+const MAX_TAPPED_MESSAGE: u64 = 1024 * 1024 * 1024;
 
 pub(super) struct Connection {
     control: Arc<tokio::sync::Mutex<WsWriter>>,
@@ -79,11 +86,18 @@ fn spawn_reader(
     writer: Arc<tokio::sync::Mutex<WsWriter>>,
     events: broadcast::Sender<PreviewEvent>,
     alive: Arc<AtomicBool>,
+    tap: Option<Tap>,
 ) -> JoinHandle<()> {
+    if tap.is_some() {
+        reader.keep_messages_up_to(MAX_TAPPED_MESSAGE);
+    }
     tokio::spawn(async move {
         loop {
             match reader.next().await {
                 Ok(Incoming::Message(bytes)) => {
+                    if let Some(tap) = &tap {
+                        tap(plane, &bytes);
+                    }
                     let event = match plane {
                         Plane::Control => protocol::parse_control_message(&bytes),
                         Plane::Data => protocol::parse_data_message(&bytes),
@@ -111,6 +125,7 @@ impl Connection {
         data: SocketAddr,
         events: broadcast::Sender<PreviewEvent>,
         timeout: Duration,
+        tap: Option<Tap>,
     ) -> std::io::Result<Self> {
         let alive = Arc::new(AtomicBool::new(true));
         let (control_reader, control_writer) = ws::connect(control, timeout).await?;
@@ -121,6 +136,7 @@ impl Connection {
             control_writer.clone(),
             events.clone(),
             alive.clone(),
+            tap.clone(),
         );
         let (data_reader, data_writer) = match ws::connect(data, timeout).await {
             Ok(pair) => pair,
@@ -136,6 +152,7 @@ impl Connection {
             data_writer.clone(),
             events.clone(),
             alive.clone(),
+            tap,
         );
         Ok(Self {
             control: control_writer,
@@ -154,7 +171,7 @@ impl Connection {
         self.alive.load(Ordering::Acquire)
     }
 
-    async fn send(&self, plane: Plane, text: &str) -> Result<(), String> {
+    pub(super) async fn send(&self, plane: Plane, text: &str) -> Result<(), String> {
         let writer = match plane {
             Plane::Control => &self.control,
             Plane::Data => &self.data,
@@ -187,7 +204,9 @@ impl Connection {
         self.send(Plane::Control, &protocol::sync_memory_files(files))
             .await?;
         match recompile {
-            Some((start, finish)) => wait_for_compile(receiver, Some(start), finish).await,
+            Some((start, finish)) => wait_for_compile(receiver, Some(start), finish)
+                .await
+                .map(|_| ()),
             None => Ok(()),
         }
     }
@@ -299,7 +318,7 @@ pub(super) async fn wait_for_compile(
     mut receiver: broadcast::Receiver<PreviewEvent>,
     start: Option<Duration>,
     timeout: Duration,
-) -> Result<(), String> {
+) -> Result<Option<CompileStatus>, String> {
     let now = Instant::now();
     let finish = now + timeout;
     let (mut started, mut until) = match start {
@@ -308,7 +327,7 @@ pub(super) async fn wait_for_compile(
     };
     loop {
         let event = match tokio::time::timeout_at(until, receiver.recv()).await {
-            Err(_) => return Ok(()),
+            Err(_) => return Ok(None),
             Ok(Err(broadcast::error::RecvError::Lagged(_))) => continue,
             Ok(Err(broadcast::error::RecvError::Closed)) | Ok(Ok(PreviewEvent::Closed)) => {
                 return Err("the Typst preview server stopped".into())
@@ -320,9 +339,7 @@ pub(super) async fn wait_for_compile(
                 started = true;
                 until = finish;
             }
-            PreviewEvent::Compile(CompileStatus::Success | CompileStatus::Error) if started => {
-                return Ok(())
-            }
+            PreviewEvent::Compile(status) if started => return Ok(Some(status)),
             _ => {}
         }
     }
@@ -344,12 +361,28 @@ pub(super) struct ServerSpec {
     pub(super) program: PathBuf,
     pub(super) root: PathBuf,
     pub(super) main: PathBuf,
+    /// Flags for the fonts, inputs and packages the document is compiled with.
+    pub(super) flags: Vec<String>,
     pub(super) environment: Vec<(String, OsString)>,
     pub(super) external: bool,
 }
 
+/// The main document as Tinymist takes it: it stops at a backslash below the
+/// root, so a document in a folder gets there with slashes.
+fn main_argument(spec: &ServerSpec) -> OsString {
+    let parts = spec
+        .main
+        .strip_prefix(&spec.root)
+        .ok()
+        .and_then(|below| below.iter().map(OsStr::to_str).collect::<Option<Vec<_>>>());
+    match parts {
+        Some(parts) if parts.len() > 1 => spec.root.join(parts.join("/")).into_os_string(),
+        _ => spec.main.clone().into_os_string(),
+    }
+}
+
 pub(super) fn server_args(spec: &ServerSpec, data_port: u16, control_port: u16) -> Vec<OsString> {
-    vec![
+    let mut arguments: Vec<OsString> = vec![
         "preview".into(),
         "--data-plane-host".into(),
         loopback(data_port).to_string().into(),
@@ -358,8 +391,10 @@ pub(super) fn server_args(spec: &ServerSpec, data_port: u16, control_port: u16) 
         "--no-open".into(),
         "--root".into(),
         spec.root.clone().into_os_string(),
-        spec.main.clone().into_os_string(),
-    ]
+    ];
+    arguments.extend(spec.flags.iter().map(OsString::from));
+    arguments.push(main_argument(spec));
+    arguments
 }
 
 pub(super) struct KillSwitch {
@@ -454,6 +489,7 @@ pub(super) struct SessionKey {
     pub(super) root: PathBuf,
     pub(super) main: PathBuf,
     pub(super) tinymist: String,
+    pub(super) missing: BTreeSet<PackageSpec>,
 }
 
 pub(super) struct Session {
@@ -470,6 +506,7 @@ async fn connect_when_ready(
     control_port: u16,
     events: &broadcast::Sender<PreviewEvent>,
     timeouts: &Timeouts,
+    tap: Option<Tap>,
 ) -> Result<Connection, String> {
     let deadline = Instant::now() + timeouts.start;
     loop {
@@ -481,6 +518,7 @@ async fn connect_when_ready(
             loopback(data_port),
             events.clone(),
             timeouts.connect,
+            tap.clone(),
         )
         .await
         {
@@ -495,6 +533,42 @@ async fn connect_when_ready(
     }
 }
 
+/// Starts a server and connects to it, on other ports if the first ones fail.
+pub(super) async fn start_server(
+    spec: &ServerSpec,
+    ports: &(dyn Fn() -> std::io::Result<(u16, u16)> + Send + Sync),
+    timeouts: &Timeouts,
+    on_spawn: &(dyn Fn(Arc<KillSwitch>) + Send + Sync),
+    tap: Option<Tap>,
+) -> Result<(ServerProcess, Connection, broadcast::Receiver<PreviewEvent>), String> {
+    let mut last_error = String::from("the Typst preview server could not start");
+    for _ in 0..START_ATTEMPTS {
+        let (data_port, control_port) = ports()
+            .map_err(|error| format!("no free port for the Typst preview server: {error}"))?;
+        let mut process = ServerProcess::spawn(spec, data_port, control_port)?;
+        on_spawn(process.kill_switch());
+        let events = broadcast::channel(EVENT_CAPACITY).0;
+        let initial = events.subscribe();
+        match connect_when_ready(
+            &mut process,
+            data_port,
+            control_port,
+            &events,
+            timeouts,
+            tap.clone(),
+        )
+        .await
+        {
+            Ok(connection) => return Ok((process, connection, initial)),
+            Err(error) => {
+                last_error = error;
+                process.stop(timeouts.stop).await;
+            }
+        }
+    }
+    Err(last_error)
+}
+
 impl Session {
     pub(super) async fn start(
         spec: &ServerSpec,
@@ -506,27 +580,17 @@ impl Session {
     ) -> Result<Self, String> {
         let mut last_error = String::from("the Typst preview server could not start");
         for _ in 0..START_ATTEMPTS {
-            let (data_port, control_port) = ports()
-                .map_err(|error| format!("no free port for the Typst preview server: {error}"))?;
-            let mut process = ServerProcess::spawn(spec, data_port, control_port)?;
-            on_spawn(process.kill_switch());
-            let events = broadcast::channel(EVENT_CAPACITY).0;
-            let initial = events.subscribe();
-            match connect_when_ready(&mut process, data_port, control_port, &events, timeouts).await
-            {
-                Ok(connection) => {
-                    if let Err(error) = wait_for_compile(initial, None, timeouts.compile).await {
-                        last_error = error;
-                        process.stop(timeouts.stop).await;
-                        continue;
-                    }
+            let (process, connection, initial) =
+                start_server(spec, ports, timeouts, on_spawn, None).await?;
+            match wait_for_compile(initial, None, timeouts.compile).await {
+                Ok(_) => {
                     return Ok(Self {
                         key,
                         serial,
                         process,
                         connection,
                         pushed: None,
-                    });
+                    })
                 }
                 Err(error) => {
                     last_error = error;

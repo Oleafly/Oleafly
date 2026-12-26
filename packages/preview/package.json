@@ -18,7 +18,11 @@
     "./pdfWorkerRuntime": "./src/pdfWorkerRuntime.ts",
     "./pdfStandalone": "./src/pdfStandalone.ts",
     "./pdfWords": "./src/pdfWords.ts",
-    "./caretAtPoint": "./src/caretAtPoint.ts"
+    "./caretAtPoint": "./src/caretAtPoint.ts",
+    "./pageClasses": "./src/pageClasses.ts",
+    "./pageText": "./src/pageText.ts",
+    "./pdfSearch": "./src/pdfSearch.ts",
+    "./pdfOutline": "./src/pdfOutline.ts"
   },
   "dependencies": {
     "@oleafly/i18n-contract": "workspace:*",

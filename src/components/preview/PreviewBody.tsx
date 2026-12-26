@@ -31,7 +31,7 @@ import { PdfStateMessage } from "./PdfStateMessage";
 import { PdfSettingsButton, PdfShowToolbarButton, PdfToolbarControls, type PdfWindowToggle } from "./PdfToolbarControls";
 import { usePreviewHost, useWorkspace } from "./preview-host";
 import { PreviewLogActions } from "./PreviewLogActions";
-import { COMPILE_LOG_INTENT, PreviewModes } from "./PreviewModes";
+import { COMPILE_LOG_INTENT, type PreviewMode, PreviewModes } from "./PreviewModes";
 import { PreviewStartupProgress, StaleTooltipLabel } from "./preview-startup";
 import { readPreviewZoom, writePreviewZoom } from "./preview-zoom";
 import { SavePreviewDialog } from "./SavePreviewDialog";
@@ -42,6 +42,7 @@ import {
   INITIAL_PDF_OUTLINE_STATE,
   INITIAL_PDF_SEARCH_STATE,
   useHtmlDarkMode,
+  type PdfReader,
   usePdfReader,
 } from "./use-pdf-reader";
 import type { PdfReviewHostProps, PdfReviewView } from "./use-pdf-review";
@@ -59,7 +60,7 @@ const LogPane = lazy(() => import("@/components/editor/LogPane").then((module) =
 const PREVIEW_DOWNLOAD_TOAST_KEY = "preview-download";
 const LOAD_IN_FLIGHT_WAIT_MS = 700;
 
-export type PreviewTab = "pdf" | "logs";
+export type PreviewTab = PreviewMode;
 
 export interface PreviewSource {
   failure: string | null;
@@ -88,6 +89,8 @@ export interface PreviewBodyProps {
   source?: PreviewSource;
   scrollTestId?: string;
   onForwardHold?: (hold: ((jump: PreviewForwardJump) => void) | null) => void;
+  /** Draws the live pages, where the document has them. */
+  live?: { readonly engine: string; readonly render: (reader: PdfReader) => ReactNode } | null;
 }
 
 export function trimEdgeCharacter(value: string, character: string): string {
@@ -134,6 +137,8 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   const { t } = useTranslation(["common", "preview", "shell"]);
   const host = usePreviewHost();
   const model = useBodyWorkspace();
+  const { live = null } = props;
+  const liveShown = tab === "live" && live !== null;
   const status = model.status;
   const errors = model.errors ?? NO_ERRORS;
   const isImage = model.projectKind === "image" || model.projectKind === "diagram";
@@ -152,10 +157,10 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   const pageHidden = review?.dock?.fill;
   const reader = usePdfReader({
     positionKey: projectId,
-    hasDocument: viewerDocument !== null,
-    surfaceKey: tab === "pdf" ? (viewerDocument?.bytes ?? null) : null,
+    hasDocument: viewerDocument !== null || liveShown,
+    surfaceKey: liveShown ? "live" : tab === "pdf" ? (viewerDocument?.bytes ?? null) : null,
     active,
-    keyboard: tab === "pdf",
+    keyboard: tab !== "logs",
     pageHidden,
     showPage: review?.toolbar?.showPage,
     onUserZoom: () => {
@@ -281,16 +286,19 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
       documentIdentity: candidate.identity,
       message: i18n.t(($) => $.preview.viewer.loadingLatest),
     });
-    setSearchState(INITIAL_PDF_SEARCH_STATE);
-    setOutlineState({ status: "loading", items: [] });
-    if (!lastReadyDocumentRef.current) {
-      setPage(1);
-      setNumPages(0);
+    // The live pages keep their own count, search and outline while a new PDF loads behind them.
+    if (!liveShown) {
+      setSearchState(INITIAL_PDF_SEARCH_STATE);
+      setOutlineState({ status: "loading", items: [] });
+      if (!lastReadyDocumentRef.current) {
+        setPage(1);
+        setNumPages(0);
+      }
     }
     setPdfPassword("");
     setPasswordDraft("");
     setRetainedLoadFailure(null);
-  }, [active, candidate, loadInFlight, overdue, setPasswordDraft, setPage, setOutlineState, setPdfLoadState, setSearchState, setPdfPassword, setNumPages]);
+  }, [active, candidate, liveShown, loadInFlight, overdue, setPasswordDraft, setPage, setOutlineState, setPdfLoadState, setSearchState, setPdfPassword, setNumPages]);
 
   const holdForward = useForwardJumps(viewerDocument, pdfLoadState);
   const { onForwardHold } = props;
@@ -369,11 +377,11 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     />
   );
   useEffect(() => {
-    if (!displayedBytes) {
+    if (!displayedBytes && !liveShown) {
       setNumPages(0);
       setPage(1);
     }
-  }, [displayedBytes, setPage, setNumPages]);
+  }, [displayedBytes, liveShown, setPage, setNumPages]);
 
   const autoFitProjectRef = useRef<string | null | undefined>(undefined);
   useEffect(() => {
@@ -566,11 +574,11 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   };
 
   useEffect(() => {
-    if (holdTab) return;
+    if (holdTab || liveShown) return;
     if (targetUnbuilt) setTab("pdf");
     else if (status === "error" && !displayedBytes) setTab("logs");
     if (status === "success") setTab("pdf");
-  }, [holdTab, displayedBytes, status, targetUnbuilt, setTab]);
+  }, [holdTab, liveShown, displayedBytes, status, targetUnbuilt, setTab]);
 
   const hasError = status === "error" || status === "unavailable" || errors.some((error) => error.kind === "error");
   const pageAnnouncement = (): string =>
@@ -635,16 +643,18 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
         mode={tab}
         onModeChange={setTab}
         compact={!roomy}
+        live={live?.engine ?? null}
         status={status}
         errors={model.logCleared ? NO_ERRORS : errors}
         compileTimeMs={model.compileTimeMs}
       />
       {logActions && <PreviewLogActions onAskAi={hasError ? () => host.send({ action: "ask-ai" }) : null} />}
-      {tab === "pdf" && (
+      {tab !== "logs" && (
         <PdfToolbarControls
-          reviewView={review?.toolbar?.view ?? null}
+          live={liveShown}
+          reviewView={liveShown ? null : (review?.toolbar?.view ?? null)}
           isImage={isImage}
-          hasDocument={!!shownBytes || pageShown}
+          hasDocument={liveShown ? numPages > 0 : !!shownBytes || pageShown}
           numPages={numPages}
           webPage={showHtmlOutput}
           page={page}
@@ -661,13 +671,13 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           searchInputRef={searchInputRef}
           setSearchInput={setSearchInput}
           exporting={exporting}
-          exportDisplayedPreview={showHtmlOutput ? exportShownPage() : () => void exportDisplayedPreview()}
+          exportDisplayedPreview={liveShown ? undefined : showHtmlOutput ? exportShownPage() : () => void exportDisplayedPreview()}
           downloadActionLabel={showHtmlOutput ? undefined : downloadActionLabel}
           pdfSync={pdfSync}
-          annotations={annotations?.toolbar ?? null}
-          pageHidden={pageHidden}
-          onSave={showHtmlOutput && !savablePage ? undefined : startSave}
-          onCopyPath={copyPathFor()}
+          annotations={liveShown ? null : (annotations?.toolbar ?? null)}
+          pageHidden={liveShown ? false : pageHidden}
+          onSave={liveShown || (showHtmlOutput && !savablePage) ? undefined : startSave}
+          onCopyPath={liveShown ? undefined : copyPathFor()}
           inverted={showHtmlOutput ? htmlDark.shown : inverted}
           setInverted={showHtmlOutput ? htmlDark.setShown : setInverted}
           screenReaderMode={screenReaderMode}
@@ -685,7 +695,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
               ? () => void openHtmlInBrowser(projectId, shownHtml?.mainDocument)
               : undefined
           }
-          onPresent={(mode) =>
+          onPresent={liveShown ? undefined : (mode) =>
             void present({
               projectId,
               mode,
@@ -809,7 +819,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
       <div className="flex h-full flex-col items-center justify-center bg-sidebar px-6">{emptyPreviewBody()}</div>
     );
 
-  const pageShownHere = tab !== "logs" && Boolean(displayedBytes) && viewerDocument !== null && !showHtmlOutput;
+  const pageShownHere = tab === "pdf" && Boolean(displayedBytes) && viewerDocument !== null && !showHtmlOutput;
 
   return (
     <div
@@ -882,9 +892,23 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
             />
           )}
         </PdfDocumentSurface>
-        {tab !== "logs" && !pageShownHere ? renderFallbackPreview() : null}
+        {tab === "pdf" && !pageShownHere ? renderFallbackPreview() : null}
+        {liveShown ? (
+          <Suspense fallback={<OpeningIndicator />}>
+            {live.render(reader)}
+            <PdfZoomBar
+              scale={scale}
+              setScale={setScale}
+              setClampedScale={setClampedScale}
+              userZoom={userZoom}
+              fitPreview={fitPreview}
+              disabled={numPages === 0}
+              detached={props.detached}
+            />
+          </Suspense>
+        ) : null}
         <div className="sr-only" aria-live="polite">
-          {pdfIsStale ? t(($) => $.preview.a11y.stale, { explanation: staleAnnouncement }) : pageAnnouncement()}
+          {pdfIsStale && !liveShown ? t(($) => $.preview.a11y.stale, { explanation: staleAnnouncement }) : pageAnnouncement()}
           {searchState.status === "success" && searchInput.trim()
             ? ` ${t(($) => $.preview.a11y.searchResult, { current: searchState.current, total: searchState.total })}`
             : ""}

@@ -1970,6 +1970,7 @@
     "info_other": "정보 메시지 {{count}}개",
     "zeroProblems": "문제 0개",
     "showLog": "컴파일 로그 보기",
+    "goToError": "첫 번째 오류로 이동",
     "words_other": "단어 <n>{{words}}</n>개",
     "showProjectInfo": "프로젝트 정보 보기",
     "spelling": "맞춤법 <n>{{issues}}</n>",

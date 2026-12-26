@@ -65,6 +65,7 @@ exceptions = [
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-downloads" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-forge" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-history" },
+  { allow = ["AGPL-3.0-or-later"], crate = "oleafly-latex-live" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-lint" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-live" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-net" },

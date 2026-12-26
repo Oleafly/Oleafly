@@ -34,7 +34,6 @@
     "lookUp": "Buscar",
     "lookingUp": "Buscando \"{{query}}\"…",
     "matches_one": "{{count}} resultado do Crossref. Escolha um:",
-    "matches_many": "{{count}} resultados do Crossref. Escolha um:",
     "matches_other": "{{count}} resultados do Crossref. Escolha um:",
     "noResults": "Nenhum resultado encontrado. Confira o identificador ou tente outras palavras do título.",
     "placeholder": "DOI, id do arXiv, URL ou um título de artigo…",
@@ -53,7 +52,8 @@
     "addToBib": "Adicionar ao .bib",
     "addAndCite": "Adicionar e citar",
     "inFile": "Em {{file}}",
-    "keyTaken": "{{key}} já está em uso. Escolha outra chave."
+    "keyTaken": "{{key}} já está em uso. Escolha outra chave.",
+    "matches_many": "{{count}} resultados do Crossref. Escolha um:"
   },
   "backendProtocol": {
     "mismatch": "Esta janela e o backend dela foram compilados para versões diferentes do Oleafly, então alguns recursos podem não funcionar. Reinstalar o aplicativo resolve isso."
@@ -497,6 +497,10 @@
     "keymapProfile": {
       "label": "Mudar o perfil de teclado",
       "keywords": "teclado atalhos teclas perfil"
+    },
+    "livePages": {
+      "enable": "Ativar as páginas ao vivo",
+      "disable": "Desativar as páginas ao vivo"
     }
   },
   "community": {
@@ -507,11 +511,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Desligada",
-      "on": "Ligada",
-      "title": "Compilação automática",
-      "help": "Compila alguns segundos depois que você para de digitar, salvando antes o arquivo aberto. Depois de Parar, espera a sua próxima edição. Um projeto que executa código só compila ao abrir quando isto está ligado.",
-      "typstHelp": "O Typst continua rodando e atualiza o PDF logo depois que você para de digitar. O arquivo aberto é salvo sozinho enquanto esta opção estiver ligada.",
       "typstStarting": "Iniciando o Typst",
       "typstRestarting": "O Typst está reiniciando",
       "typstFailed": "O Typst parou depois de erros repetidos. Edite o arquivo para iniciá-lo de novo."
@@ -610,7 +609,28 @@
       "main": "Sempre o documento principal",
       "change": "Alterar documento principal…"
     },
-    "filling": "O projeto ainda está sendo baixado do Overleaf. Você poderá compilar quando todos os arquivos estiverem aqui."
+    "filling": "O projeto ainda está sendo baixado do Overleaf. Você poderá compilar quando todos os arquivos estiverem aqui.",
+    "timing": {
+      "title": "Quando compilar",
+      "manual": "Manual",
+      "manualDetail": "Quando você clica em Compilar de novo",
+      "auto": "Automático",
+      "autoDetail": "Quando você faz uma pausa na digitação",
+      "live": "Ao vivo",
+      "liveDetail": "Enquanto você digita",
+      "liveDownload": "Enquanto você digita. Antes, baixa {{size}}.",
+      "systemTex": "TeX do sistema",
+      "help": "Automático compila alguns segundos depois que você para de digitar, salvando antes o arquivo aberto. Depois de Parar, espera a sua próxima edição. Um projeto que executa código só compila ao abrir em Automático.",
+      "typstHelp": "Automático mantém o Typst rodando e atualiza o PDF logo depois que você para de digitar. O arquivo aberto é salvo sozinho.",
+      "liveHelp": "Ao vivo mostra páginas provisórias em uma aba própria, desenhadas pelo {{live}}. O PDF continua sendo criado por {{compiler}}. Um projeto que não pode usar Ao vivo compila como em Automático.",
+      "blocked": {
+        "compiler": "Funciona só com o compilador Tectonic",
+        "document": "Funciona só em documentos LaTeX e Typst",
+        "computer": "O TeXyoN não está disponível para este computador",
+        "typstVersion": "Precisa do Typst 0.13 ou mais recente",
+        "window": "Não enquanto o PDF está em uma janela própria"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Escolha uma data"
@@ -729,8 +749,8 @@
       "switchBack": "Voltar para o Tectonic",
       "title": "Continuar usando o Tectonic",
       "withFailures_one": "Sem instalação, funciona offline. O problema acima não vai desaparecer.",
-      "withFailures_many": "Sem instalação, funciona offline. Os problemas acima não vão desaparecer.",
-      "withFailures_other": "Sem instalação, funciona offline. Os problemas acima não vão desaparecer."
+      "withFailures_other": "Sem instalação, funciona offline. Os problemas acima não vão desaparecer.",
+      "withFailures_many": "Sem instalação, funciona offline. Os problemas acima não vão desaparecer."
     },
     "tinytex": {
       "description": "Instala um TeX Live compacto, sem precisar de permissões de administrador. O download principal tem cerca de 250 MB. Modelos de periódico podem baixar mais pacotes depois, chegando a cerca de 1 GB no total.",
@@ -988,7 +1008,6 @@
     "files": "Explorador",
     "mcp": "Atividade MCP",
     "pendingBadge_one": "{{count}} pendente",
-    "pendingBadge_many": "{{count}} pendentes",
     "pendingBadge_other": "{{count}} pendentes",
     "preflight": "Pré-verificação",
     "references": "Referências e citações",
@@ -996,7 +1015,8 @@
     "search": "Buscar no projeto",
     "sourceControl": "Controle de versão",
     "notes": "Notas",
-    "more": "Mais visualizações"
+    "more": "Mais visualizações",
+    "pendingBadge_many": "{{count}} pendentes"
   },
   "remoteMenu": {
     "accountLabel": "{{login}} em {{host}}",
@@ -1012,10 +1032,8 @@
     "commit": "Confirmar a renomeação",
     "newName": "Novo nome",
     "planFiles_one": "{{count}} arquivo",
-    "planFiles_many": "{{count}} arquivos",
     "planFiles_other": "{{count}} arquivos",
     "planSummary_one": "{{count}} edição em $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
-    "planSummary_many": "{{count}} edições em $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
     "planSummary_other": "{{count}} edições em $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
     "symbolKinds": {
       "atuse": "uma referência",
@@ -1034,7 +1052,9 @@
       "section": "uma seção",
       "theorem": "um teorema"
     },
-    "title": "Renomear <symbol>{{name}}</symbol>"
+    "title": "Renomear <symbol>{{name}}</symbol>",
+    "planFiles_many": "{{count}} arquivos",
+    "planSummary_many": "{{count}} edições em $t(shell:renameDialog.planFiles, { \"count\": {{files}} })"
   },
   "settings": {
     "close": "Fechar as configurações",
@@ -1043,7 +1063,6 @@
         "confirmDeleteAllAction": "Excluir todos os projetos",
         "confirmDeleteAllDescription": "Todos os projetos atuais vão para a Lixeira, com os arquivos e o histórico do Git. Depois você pode restaurar os projetos um a um.",
         "confirmDeleteAllTitle_one": "Excluir todo o {{count}} projeto?",
-        "confirmDeleteAllTitle_many": "Excluir todos os {{count}} projetos?",
         "confirmDeleteAllTitle_other": "Excluir todos os {{count}} projetos?",
         "deleteAll": "Excluir todos os projetos",
         "deleteAllAction": "Excluir tudo",
@@ -1051,12 +1070,13 @@
         "deleting": "Excluindo…",
         "moveFailed": "Não foi possível mover os projetos para a Lixeira.",
         "movePartial_one": "{{count}} projeto movido para a Lixeira. Os demais não foram movidos.",
-        "movePartial_many": "{{count}} projetos movidos para a Lixeira. Os demais não foram movidos.",
         "movePartial_other": "{{count}} projetos movidos para a Lixeira. Os demais não foram movidos.",
         "movedCount_one": "{{count}} projeto movido para a Lixeira.",
-        "movedCount_many": "{{count}} projetos movidos para a Lixeira.",
         "movedCount_other": "{{count}} projetos movidos para a Lixeira.",
-        "title": "Zona de risco"
+        "title": "Zona de risco",
+        "confirmDeleteAllTitle_many": "Excluir todos os {{count}} projetos?",
+        "movePartial_many": "{{count}} projetos movidos para a Lixeira. Os demais não foram movidos.",
+        "movedCount_many": "{{count}} projetos movidos para a Lixeira."
       },
       "gitHostingHint": "Faça backup de um projeto ou sincronize entre dispositivos: vincule-o a um repositório Git e use <push>Enviar</push> / <pull>Receber</pull> no controle de versão. <setup>Configurar a hospedagem Git →</setup>",
       "localFirst": "O Oleafly é local-first. Todos os projetos ficam no seu disco:",
@@ -1065,16 +1085,13 @@
         "clearAll": "Esvaziar lixeira",
         "clearFailed": "Não foi possível esvaziar a Lixeira.",
         "clearPartial_one": "{{count}} projeto excluído em definitivo. Os demais continuam na Lixeira.",
-        "clearPartial_many": "{{count}} projetos excluídos em definitivo. Os demais continuam na Lixeira.",
         "clearPartial_other": "{{count}} projetos excluídos em definitivo. Os demais continuam na Lixeira.",
         "clearedCount_one": "{{count}} projeto excluído em definitivo.",
-        "clearedCount_many": "{{count}} projetos excluídos em definitivo.",
         "clearedCount_other": "{{count}} projetos excluídos em definitivo.",
         "clearing": "Esvaziando…",
         "confirmClearAction": "Esvaziar lixeira",
         "confirmClearDescription": "Isso exclui em definitivo todos os projetos que estão na Lixeira, com os arquivos e o histórico do Git. Esta ação não pode ser desfeita.",
         "confirmClearTitle_one": "Remover {{count}} projeto da Lixeira?",
-        "confirmClearTitle_many": "Remover {{count}} projetos da Lixeira?",
         "confirmClearTitle_other": "Remover {{count}} projetos da Lixeira?",
         "confirmDeleteAction": "Excluir em definitivo",
         "confirmDeleteDescription": "Isso remove o projeto, os arquivos dele e o histórico do Git da Lixeira. Esta ação não pode ser desfeita.",
@@ -1090,7 +1107,10 @@
         "restored": "\"{{name}}\" restaurado.",
         "size": "{{size}} · sem limpeza automática",
         "subtitle": "Os projetos excluídos ficam aqui até você removê-los",
-        "title": "Lixeira"
+        "title": "Lixeira",
+        "clearPartial_many": "{{count}} projetos excluídos em definitivo. Os demais continuam na Lixeira.",
+        "clearedCount_many": "{{count}} projetos excluídos em definitivo.",
+        "confirmClearTitle_many": "Remover {{count}} projetos da Lixeira?"
       },
       "reveal": "Mostrar a pasta de projetos no Finder",
       "storage": {
@@ -1098,24 +1118,22 @@
         "desktopOnly": "Os detalhes de armazenamento estão disponíveis no aplicativo para desktop.",
         "error": "Não foi possível calcular os detalhes de armazenamento.",
         "linkedFolders_one": "{{size}} de saída de compilação e configurações para {{count}} pasta aberta",
-        "linkedFolders_many": "{{size}} de saída de compilação e configurações para {{count}} pastas abertas",
         "linkedFolders_other": "{{size}} de saída de compilação e configurações para {{count}} pastas abertas",
         "refresh": "Atualizar o uso de armazenamento",
         "stats": {
           "files": "Arquivos",
           "folders_one": "{{count}} pasta",
-          "folders_many": "{{count}} pastas",
           "folders_other": "{{count}} pastas",
           "images": "Imagens",
           "pdfs": "PDFs",
           "projects": "Projetos",
-          "projectsAndNotes": "Projetos e notas"
+          "projectsAndNotes": "Projetos e notas",
+          "folders_many": "{{count}} pastas"
         },
         "subtitle": "Projetos, prévias, histórico e dados do aplicativo",
         "title": "Uso de armazenamento",
         "total": "{{size}} na pasta de dados do Oleafly",
         "unreadable_one": "{{count}} item inacessível ficou de fora.",
-        "unreadable_many": "{{count}} itens inacessíveis ficaram de fora.",
         "unreadable_other": "{{count}} itens inacessíveis ficaram de fora.",
         "groups": {
           "projects": "Projetos",
@@ -1141,7 +1159,9 @@
           "recycleBin": "Lixeira",
           "linkedFolders": "Pastas abertas"
         },
-        "other": "Outros"
+        "other": "Outros",
+        "linkedFolders_many": "{{size}} de saída de compilação e configurações para {{count}} pastas abertas",
+        "unreadable_many": "{{count}} itens inacessíveis ficaram de fora."
       },
       "tabs": {
         "cloud": "Sincronização na nuvem",
@@ -1170,6 +1190,14 @@
         "description": "Compila com o PhiTeX, um motor TeX que você instala por conta própria, os projetos pdfLaTeX e XeLaTeX que usam latexmk. Projetos LuaLaTeX continuam no latexmk, assim como todos os projetos se o PhiTeX não estiver instalado. Desligado por padrão enquanto está em beta.",
         "notFound": "O Oleafly não encontra o PhiTeX neste computador, então os projetos latexmk continuam compilando com o latexmk.",
         "saveFailed": "Não foi possível salvar o interruptor do PhiTeX. Tente de novo."
+      },
+      "livePages": {
+        "label": "Páginas ao vivo",
+        "description": "Adiciona Ao vivo às opções de Compilar de novo. As páginas mudam enquanto você digita, em uma aba ao lado do PDF, em projetos LaTeX e Typst. Desativado por padrão enquanto está em beta.",
+        "download": "As páginas LaTeX são desenhadas pelo TeXyoN, um motor separado ({{size}}) que é baixado na primeira vez que você escolhe Ao vivo.",
+        "installed": "O TeXyoN {{version}} está instalado ({{license}}).",
+        "remove": "Remover o TeXyoN",
+        "unsupported": "O TeXyoN não está disponível para este computador, então Ao vivo funciona só em projetos Typst."
       },
       "researchTasks": {
         "description": "Um agente trabalha sozinho em uma cópia do projeto e deixa as alterações para você revisar. Muito instável: as execuções podem travar, falhar ou deixar alterações para resolver à mão, e usam a cota do seu provedor o tempo todo. Adiciona uma seção Pesquisa às Configurações. Ao desligar, todas as tarefas em andamento são interrompidas. Desligado por padrão. Ligue por sua conta e risco.",
@@ -1234,7 +1262,6 @@
       "copyInfo": "Copiar informações",
       "forksTitle": "Forks no GitHub",
       "forks_one": "{{count}} fork no GitHub",
-      "forks_many": "{{count}} forks no GitHub",
       "forks_other": "{{count}} forks no GitHub",
       "logoAlt": "Oleafly",
       "project": "Projeto",
@@ -1250,12 +1277,13 @@
       "starRepo": "Dar estrela e explorar no GitHub",
       "starsTitle": "Estrelas no GitHub",
       "stars_one": "{{count}} estrela no GitHub",
-      "stars_many": "{{count}} estrelas no GitHub",
       "stars_other": "{{count}} estrelas no GitHub",
       "support": "Se o Oleafly ajuda no seu trabalho, <star>dê uma estrela ao projeto no GitHub</star>. Esse cliquezinho ajuda mais pesquisadores a encontrá-lo e sustenta o desenvolvimento.",
       "supportAriaLabel": "Apoiar o Oleafly",
       "tagline": "Escreva, compile, revise, gerencie citações, avalie PDFs, acompanhe mudanças no Git e use os modelos de IA que você escolher. Tudo em um espaço de trabalho de código aberto.",
-      "versionShort": "v{{version}}"
+      "versionShort": "v{{version}}",
+      "forks_many": "{{count}} forks no GitHub",
+      "stars_many": "{{count}} estrelas no GitHub"
     },
     "nav": {
       "ai": "Assistente de IA",
@@ -1295,8 +1323,8 @@
       },
       "label": "Buscar nas configurações",
       "results_one": "{{count}} seção corresponde",
-      "results_many": "{{count}} seções correspondem",
-      "results_other": "{{count}} seções correspondem"
+      "results_other": "{{count}} seções correspondem",
+      "results_many": "{{count}} seções correspondem"
     },
     "sectionsNav": "Seções das configurações",
     "title": "Configurações",
@@ -1370,7 +1398,6 @@
     },
     "graph": "Grafo",
     "commitCount_one": "{{count}} commit",
-    "commitCount_many": "{{count}} commits",
     "commitCount_other": "{{count}} commits",
     "initialize": "Inicializar o repositório",
     "initialized": "Git inicializado na branch {{branch}}.",
@@ -1410,7 +1437,6 @@
     "staged": "Preparadas",
     "stagedChanges": "Alterações preparadas",
     "stagedChangeCount_one": "{{count}} alteração preparada",
-    "stagedChangeCount_many": "{{count}} alterações preparadas",
     "stagedChangeCount_other": "{{count}} alterações preparadas",
     "stash": "Guardar as alterações",
     "stashNeedsAttention": "Resolva os conflitos do stash",
@@ -1433,7 +1459,6 @@
     "unstageFor": "Tirar {{path}} da preparação",
     "unstageAll": "Tirar tudo da preparação",
     "workingChangeCount_one": "{{count}} alteração na árvore de trabalho",
-    "workingChangeCount_many": "{{count}} alterações na árvore de trabalho",
     "workingChangeCount_other": "{{count}} alterações na árvore de trabalho",
     "useCurrent": "Usar a atual",
     "useIncoming": "Usar a recebida",
@@ -1443,7 +1468,10 @@
     "currentBranchTag": "atual",
     "worktreeBranchTag": "worktree",
     "noBranchMatch": "Nenhum branch correspondente",
-    "finishMergeToSwitch": "Conclua a mesclagem antes de trocar de branch."
+    "finishMergeToSwitch": "Conclua a mesclagem antes de trocar de branch.",
+    "commitCount_many": "{{count}} commits",
+    "stagedChangeCount_many": "{{count}} alterações preparadas",
+    "workingChangeCount_many": "{{count}} alterações na árvore de trabalho"
   },
   "splash": {
     "initializing": "Inicializando o Oleafly",
@@ -1674,30 +1702,22 @@
       "created": "{{name}} criado.",
       "compiled": "Ele compila com o Typst.",
       "compileFailed_one": "Ainda não compila. {{count}} erro precisa de correção.",
-      "compileFailed_many": "Ainda não compila. {{count}} erros precisam de correção.",
       "compileFailed_other": "Ainda não compila. {{count}} erros precisam de correção.",
       "compileUnavailable": "O Oleafly não conseguiu compilá-lo: {{detail}}",
       "converted": "Convertido",
       "sources_one": "{{count}} arquivo de código",
-      "sources_many": "{{count}} arquivos de código",
       "sources_other": "{{count}} arquivos de código",
       "figures_one": "{{count}} figura",
-      "figures_many": "{{count}} figuras",
       "figures_other": "{{count}} figuras",
       "tables_one": "{{count}} tabela",
-      "tables_many": "{{count}} tabelas",
       "tables_other": "{{count}} tabelas",
       "equations_one": "{{count}} equação destacada",
-      "equations_many": "{{count}} equações destacadas",
       "equations_other": "{{count}} equações destacadas",
       "references_one": "{{count}} referência cruzada",
-      "references_many": "{{count}} referências cruzadas",
       "references_other": "{{count}} referências cruzadas",
       "mathFixed_one": "{{count}} fórmula corrigida pelo conversor de matemática",
-      "mathFixed_many": "{{count}} fórmulas corrigidas pelo conversor de matemática",
       "mathFixed_other": "{{count}} fórmulas corrigidas pelo conversor de matemática",
       "copied_one": "{{count}} arquivo copiado",
-      "copied_many": "{{count}} arquivos copiados",
       "copied_other": "{{count}} arquivos copiados",
       "style": "Estilo de bibliografia {{style}}",
       "mapping": "{{source}} para {{target}}",
@@ -1707,7 +1727,15 @@
       "location": "{{file}}, linha {{line}}",
       "noLocation": "Sem local no arquivo",
       "openAt": "Abrir {{file}} na linha {{line}}",
-      "open": "Abrir o projeto Typst"
+      "open": "Abrir o projeto Typst",
+      "compileFailed_many": "Ainda não compila. {{count}} erros precisam de correção.",
+      "sources_many": "{{count}} arquivos de código",
+      "figures_many": "{{count}} figuras",
+      "tables_many": "{{count}} tabelas",
+      "equations_many": "{{count}} equações destacadas",
+      "references_many": "{{count}} referências cruzadas",
+      "mathFixed_many": "{{count}} fórmulas corrigidas pelo conversor de matemática",
+      "copied_many": "{{count}} arquivos copiados"
     },
     "notes": {
       "missingInclude": "O arquivo {{detail}} não foi encontrado, então ficou de fora.",
@@ -1753,14 +1781,11 @@
     "built": "Compilado",
     "failed": "Falhou",
     "pages_one": "{{count}} página",
-    "pages_many": "{{count}} páginas",
     "pages_other": "{{count}} páginas",
     "pagesUnknown": "Número de páginas desconhecido",
     "errors_one": "{{count}} erro",
-    "errors_many": "{{count}} erros",
     "errors_other": "{{count}} erros",
     "warnings_one": "{{count}} aviso",
-    "warnings_many": "{{count}} avisos",
     "warnings_other": "{{count}} avisos",
     "pageChange": "O número de páginas muda de {{from}} para {{to}}.",
     "pageSame": "O número de páginas continua em {{pages}}.",
@@ -1768,7 +1793,6 @@
     "removed": "Não é mais relatado pelo Typst {{version}}",
     "noChanges": "As duas versões relatam os mesmos erros e avisos.",
     "unchanged_one": "{{count}} mensagem é igual nas duas versões.",
-    "unchanged_many": "{{count}} mensagens são iguais nas duas versões.",
     "unchanged_other": "{{count}} mensagens são iguais nas duas versões.",
     "buildFailed": "O Typst {{version}} não conseguiu compilar o projeto.",
     "switch": "Mudar para o Typst {{version}}",
@@ -1781,7 +1805,11 @@
     "openSettings": "Abrir as configurações do Typst",
     "location": "{{file}}, linha {{line}}",
     "error": "Erro",
-    "warning": "Aviso"
+    "warning": "Aviso",
+    "pages_many": "{{count}} páginas",
+    "errors_many": "{{count}} erros",
+    "warnings_many": "{{count}} avisos",
+    "unchanged_many": "{{count}} mensagens são iguais nas duas versões."
   },
   "fileRenameDialog": {
     "title": "Renomear arquivo",
@@ -1799,18 +1827,17 @@
   },
   "collabSync": {
     "paused_one": "{{count}} arquivo mudou fora do Oleafly. Enviar esta alteração para todos ou mantê-la local?",
-    "paused_many": "{{count}} arquivos mudaram fora do Oleafly. Enviar estas alterações para todos ou mantê-las locais?",
     "paused_other": "{{count}} arquivos mudaram fora do Oleafly. Enviar estas alterações para todos ou mantê-las locais?",
     "send": "Enviar",
     "keepLocal": "Manter local",
-    "unavailable": "A pasta do projeto não está disponível, então a sincronização está pausada. Ela recomeça quando a pasta voltar."
+    "unavailable": "A pasta do projeto não está disponível, então a sincronização está pausada. Ela recomeça quando a pasta voltar.",
+    "paused_many": "{{count}} arquivos mudaram fora do Oleafly. Enviar estas alterações para todos ou mantê-las locais?"
   },
   "overleafSync": {
     "button": "Sincronização com o Overleaf",
     "title": "Sincronizar com o Overleaf",
     "cancel": "Cancelar",
     "more_one": "e mais {{count}} arquivo",
-    "more_many": "e mais {{count}} arquivos",
     "more_other": "e mais {{count}} arquivos",
     "status": {
       "notLinked": "Ainda não sincronizado com o Overleaf.",
@@ -1821,8 +1848,8 @@
       "justNow": "agora mesmo",
       "synced": "Sincronizado {{time}}.",
       "conflicts_one": "{{count}} arquivo mudou nos dois lados. Escolha qual versão manter.",
-      "conflicts_many": "{{count}} arquivos mudaram nos dois lados. Escolha quais versões manter.",
-      "conflicts_other": "{{count}} arquivos mudaram nos dois lados. Escolha quais versões manter."
+      "conflicts_other": "{{count}} arquivos mudaram nos dois lados. Escolha quais versões manter.",
+      "conflicts_many": "{{count}} arquivos mudaram nos dois lados. Escolha quais versões manter."
     },
     "actions": {
       "keepInSync": "Manter sincronizado com o Overleaf",
@@ -1855,7 +1882,8 @@
       "allMine": "Manter todas as minhas",
       "allTheirs": "Usar todas as do Overleaf",
       "apply": "Aplicar e sincronizar"
-    }
+    },
+    "more_many": "e mais {{count}} arquivos"
   },
   "overleafLive": {
     "title": "Edição ao vivo com o Overleaf",
@@ -1937,7 +1965,6 @@
       "found": "detectados na sua seleção",
       "fields": "Transformar em campos",
       "fieldsFound_one": "{{count}} encontrado",
-      "fieldsFound_many": "{{count}} encontrados",
       "fieldsFound_other": "{{count}} encontrados",
       "noFields": "Nada aqui parece um campo. Você pode adicionar campos depois em Configurações.",
       "followsCaption": "segue a legenda",
@@ -1955,7 +1982,8 @@
       "saveTo": "Salvar em",
       "submit": "Salvar trecho",
       "saved": "Trecho {{name}} salvo.",
-      "missingName": "Dê um nome ao trecho."
+      "missingName": "Dê um nome ao trecho.",
+      "fieldsFound_many": "{{count}} encontrados"
     }
   },
   "defaultAppsOffer": {

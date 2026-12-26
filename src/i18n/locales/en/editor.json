@@ -2004,6 +2004,7 @@
     "info_other": "{{count}} info messages",
     "zeroProblems": "0 problems",
     "showLog": "Show the compile log",
+    "goToError": "Go to the first error",
     "words_one": "<n>{{words}}</n> word",
     "words_other": "<n>{{words}}</n> words",
     "showProjectInfo": "Show project info",

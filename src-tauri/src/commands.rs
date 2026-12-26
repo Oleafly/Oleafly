@@ -489,20 +489,38 @@ pub async fn compile_project(
         ..
     } = main;
 
+    let packages = crate::typst_packages::installer_for(&options);
+    if let Some(packages) = &packages {
+        let main_path = project_dir.join(&main_doc);
+        let fetching = |spec: &crate::typst_packages::PackageSpec| {
+            log.emit(&format!("[Oleafly] Downloading {spec}\n"));
+        };
+        let fetch = packages.fetch_missing(&main_path, &project_dir, &fetching);
+        state.compile_cancel.unless_requested(fetch).await;
+    }
+
     let started_ns = crate::pdf_review::now_ns();
-    let mut result = crate::document_engine::compile(CompileRequest {
-        log,
-        engine,
-        out_dir: &build_dir,
-        project_dir: &project_dir,
-        target: CompileTarget::Main {
-            main_document: &main_doc,
-        },
-        options,
-        cancel: Some(&state.compile_cancel),
-        prepared_spec: Some(prepared_spec),
-    })
-    .await?;
+    let run = || {
+        crate::document_engine::compile(CompileRequest {
+            log: log.clone(),
+            engine,
+            out_dir: &build_dir,
+            project_dir: &project_dir,
+            target: CompileTarget::Main {
+                main_document: &main_doc,
+            },
+            options: options.clone(),
+            cancel: Some(&state.compile_cancel),
+            prepared_spec: Some(prepared_spec.clone()),
+        })
+    };
+    let mut result = run().await?;
+    if let Some(packages) = packages.filter(|_| !result.ok && !result.stopped) {
+        let mend = packages.mend(&result.log);
+        if state.compile_cancel.unless_requested(mend).await == Some(true) {
+            result = run().await?;
+        }
+    }
     if let Err(error) = crate::project::ensure_compile_meta_unchanged(&project_id, &main_doc, &meta)
     {
         crate::pdf_review::note_compile(&project_id, &main_doc, started_ns, false);

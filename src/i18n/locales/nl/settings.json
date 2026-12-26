@@ -1234,6 +1234,14 @@
           "label": "Donkere modus voor webpagina's",
           "description": "Voor Quarto-documenten die een webpagina bouwen. Met App-thema volgen wordt de pagina donker als de app donker is, en afbeeldingen houden hun kleuren. De knop om kleuren om te keren in de werkbalk van het voorbeeld zet dit op Aan of Uit."
         }
+      },
+      "opensOn": {
+        "label": "Projecten openen op",
+        "description": "Het tabblad waarop een project begint als het livepagina's kan tonen.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Live"
+        }
       }
     },
     "sectionName": "Weergave",

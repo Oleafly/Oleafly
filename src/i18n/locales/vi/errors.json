@@ -690,5 +690,15 @@
     "no_commits": "Kho Git của dự án này chưa có commit nào. Hãy commit các tệp một lần rồi thử lại, hoặc chọn Bản sao riêng.",
     "too_large": "Dự án này quá lớn để có không gian làm việc riêng. Không gian làm việc của cuộc trò chuyện chứa tối đa {{files}} tệp và {{gigabytes}} GB.",
     "missing": "Không gian làm việc của cuộc trò chuyện này không còn nữa. Có thể nó đã bị bỏ."
+  },
+  "live_pages": {
+    "stopped": "Các trang trực tiếp đã dừng. Hãy thử lại hoặc dùng thẻ PDF.",
+    "timed_out": "Các trang trực tiếp mất quá nhiều thời gian. Có thể một lệnh trong tài liệu không bao giờ kết thúc. Hãy sửa lệnh đó hoặc dùng thẻ PDF.",
+    "not_started": "Oleafly không thể khởi động các trang trực tiếp.",
+    "failed": "Các trang trực tiếp không thể hiển thị tài liệu này.",
+    "not_installed": "TeXyoN chưa được cài đặt. Hãy chọn Trực tiếp dưới Biên dịch lại để tải xuống.",
+    "engine": "Trang trực tiếp chỉ hoạt động trong các dự án dùng công cụ LaTeX tích hợp.",
+    "typst_version": "Trang trực tiếp cần Typst 0.13 trở lên.",
+    "typst_error": "Typst tìm thấy lỗi trong tài liệu. Nhật ký sẽ hiển thị lỗi sau khi bạn biên dịch."
   }
 }

@@ -17,7 +17,9 @@ pub(crate) const VENDOR_DIR: &str = "typst-packages";
 const PACKAGE_PATH_VARIABLE: &str = "TYPST_PACKAGE_PATH";
 const PACKAGE_CACHE_PATH_VARIABLE: &str = "TYPST_PACKAGE_CACHE_PATH";
 const SOURCE_DATE_EPOCH: &str = "SOURCE_DATE_EPOCH";
-const OFFLINE_PROXY: &str = "http://127.0.0.1:9";
+/// A connection to port 0 fails at once. One to a port that nothing listens on
+/// can hang for half a minute on Windows.
+const OFFLINE_PROXY: &str = "http://127.0.0.1:0";
 const PROXY_VARIABLES: [&str; 6] = [
     "HTTPS_PROXY",
     "https_proxy",
@@ -523,8 +525,8 @@ mod tests {
             .map(|(name, value)| (name, value.to_string_lossy().into_owned()))
             .collect();
         assert_eq!(environment["SOURCE_DATE_EPOCH"], "0");
-        assert_eq!(environment["HTTPS_PROXY"], "http://127.0.0.1:9");
-        assert_eq!(environment["all_proxy"], "http://127.0.0.1:9");
+        assert_eq!(environment["HTTPS_PROXY"], "http://127.0.0.1:0");
+        assert_eq!(environment["all_proxy"], "http://127.0.0.1:0");
         assert_eq!(environment["NO_PROXY"], "");
         assert_eq!(
             PathBuf::from(&environment["TYPST_PACKAGE_CACHE_PATH"]),

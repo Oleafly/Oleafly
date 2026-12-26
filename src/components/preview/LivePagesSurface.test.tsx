@@ -1,0 +1,333 @@
+// @vitest-environment jsdom
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createRef } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import enErrors from "@/i18n/locales/en/errors.json" with { type: "json" };
+import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
+import type { PdfViewerHandle } from "@/components/pdf/PdfViewer";
+import type { LivePageInfo } from "@/features/live-pages/frame";
+import { layoutPages } from "@/features/live-pages/layout";
+import { LIVE_PAGES_OFF, useLivePagesStore } from "@/features/live-pages/store";
+
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => false, invoke: vi.fn(async () => undefined) }));
+vi.mock("@tauri-apps/plugin-shell", () => ({ open: vi.fn(async () => undefined) }));
+const controller = vi.hoisted(() => ({
+  hide: vi.fn(),
+  showLivePages: vi.fn(),
+  setLiveView: vi.fn(),
+  retryLivePages: vi.fn(),
+  openLiveSource: vi.fn(async () => undefined),
+  wantLiveText: vi.fn(),
+  text: null as null | object,
+  canvas: null as HTMLCanvasElement | null,
+  liveText: () => controller.text,
+  livePages: { canvasOf: () => controller.canvas, watch: () => () => {} },
+}));
+vi.mock("@/features/live-pages/controller", () => controller);
+const openProjectLocation = vi.hoisted(() => vi.fn(async () => true));
+vi.mock("@/lib/open-location", () => ({ openProjectLocation }));
+
+import { showLiveJump } from "@/features/live-pages/jump";
+import { useTexyonStore } from "@/features/live-pages/latex/install";
+import { open as openUrl } from "@tauri-apps/plugin-shell";
+import { LivePagesSurface } from "./LivePagesSurface";
+import { INITIAL_PDF_OUTLINE_STATE, INITIAL_PDF_SEARCH_STATE, type PdfReader } from "./use-pdf-reader";
+
+const page = (index: number, part: Partial<LivePageInfo> = {}): LivePageInfo => ({
+  index,
+  width: 600,
+  height: 800,
+  links: [],
+  destinations: [],
+  ...part,
+});
+
+function renderSurface(pages: LivePageInfo[], state: Partial<ReturnType<typeof useLivePagesStore.getState>> = {}, savedPage = 1, over: object = {}) {
+  useLivePagesStore.setState({ ...LIVE_PAGES_OFF, projectId: "p1", engine: "latex", status: "ready", drawn: true, pages, ...state });
+  const pdfRef = createRef<PdfViewerHandle>();
+  const reader = {
+    pdfRef,
+    scrollBoxRef: { current: null },
+    scale: 1,
+    pdfPageColors: undefined,
+    searchOpen: false,
+    outlineOpen: false,
+    searchInput: "",
+    deferredSearch: "",
+    searchInputRef: { current: null },
+    searchState: INITIAL_PDF_SEARCH_STATE,
+    outlineState: INITIAL_PDF_OUTLINE_STATE,
+    setSearchState: vi.fn(),
+    setOutlineState: vi.fn(),
+    setSearchOpen: vi.fn(),
+    setSearchInput: vi.fn(),
+    setOutlineOpen: vi.fn(),
+    fitMode: null,
+    fitPreview: vi.fn(() => true),
+    markPage: vi.fn(),
+    onScrollPosition: vi.fn(),
+    resumePosition: { current: vi.fn() },
+    savedPage: { current: () => savedPage },
+    ...over,
+  };
+  const view = render(<LivePagesSurface reader={reader as unknown as PdfReader} projectId="p1" active />);
+  return { ...view, reader, pdfRef };
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.clearAllMocks();
+  controller.canvas = null;
+  controller.showLivePages.mockReturnValue(controller.hide);
+  Object.defineProperty(HTMLElement.prototype, "clientHeight", { configurable: true, value: 900 });
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, value: 632 });
+});
+
+describe("LivePagesSurface", () => {
+  it("runs the engine only while it is on screen", () => {
+    const { unmount } = renderSurface([page(0)]);
+    expect(controller.showLivePages).toHaveBeenCalledOnce();
+    unmount();
+    expect(controller.hide).toHaveBeenCalledOnce();
+  });
+
+  it("mounts the pages around the view, not the whole document", () => {
+    const pages = Array.from({ length: 200 }, (_, index) => page(index));
+    const { reader } = renderSurface(pages);
+    expect(screen.getAllByTestId("live-page").length).toBeLessThan(6);
+    expect(reader.markPage).toHaveBeenLastCalledWith(1, 200);
+  });
+
+  it("answers the page box and the zoom controls", () => {
+    const pages = Array.from({ length: 50 }, (_, index) => page(index));
+    const { pdfRef, reader } = renderSurface(pages);
+    act(() => pdfRef.current?.gotoPage(30));
+    expect(pdfRef.current?.getPosition()?.page).toBe(29);
+    expect(reader.markPage).toHaveBeenLastCalledWith(30, 50);
+    expect(screen.getByLabelText(enPreview.live.page.replace("{{page}}", "30"))).toBeInTheDocument();
+    expect(pdfRef.current?.getFitScale("width")).toBe(1);
+  });
+
+  it("opens the source of the place that was clicked", () => {
+    renderSurface([page(0)]);
+    const shown = screen.getByTestId("live-page");
+    vi.spyOn(shown, "getBoundingClientRect").mockReturnValue({ left: 10, top: 20 } as DOMRect);
+    fireEvent.click(shown, { clientX: 110, clientY: 220 });
+    expect(controller.openLiveSource).toHaveBeenCalledWith(0, 100, 200);
+  });
+
+  it("follows links inside the document and opens web links outside", () => {
+    const link = { left: 0, top: 0, right: 10, bottom: 10, uri: null, destination: null };
+    const pages = [
+      page(0, {
+        links: [
+          { ...link, destination: "sec.2" },
+          { ...link, left: 20, uri: "https://example.org/a" },
+          { ...link, left: 40, uri: "file:///etc/passwd" },
+        ],
+      }),
+      page(1),
+      page(2, { destinations: [{ name: "sec.2", y: 400 }] }),
+    ];
+    const { reader } = renderSurface(pages);
+    fireEvent.click(screen.getByRole("button", { name: "https://example.org/a", hidden: true }));
+    fireEvent.click(screen.getByRole("button", { name: "file:///etc/passwd", hidden: true }));
+    expect(openUrl).toHaveBeenCalledExactlyOnceWith("https://example.org/a");
+    expect(controller.openLiveSource).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "sec.2", hidden: true }));
+    expect(reader.markPage).toHaveBeenLastCalledWith(3, 3);
+  });
+
+  it("scrolls to a line the editor asks for and marks it", () => {
+    const pages = Array.from({ length: 10 }, (_, index) => page(index));
+    const { reader } = renderSurface(pages);
+    act(() => showLiveJump({ page: 5, x: 10, y: 100, width: 50, height: 12 }));
+    const top = layoutPages(pages, 1).tops[5] ?? 0;
+    expect(reader.markPage).toHaveBeenLastCalledWith(6, 10);
+    expect(document.querySelector("section")?.scrollTop).toBe(top + 100 - 300);
+    expect(screen.getByTestId("live-flash")).toBeInTheDocument();
+  });
+
+  it("shows the first error and goes to it, and leaves warnings to the logs", async () => {
+    const warning = { severity: "warning", path: null, line: null, message: "Overfull" } as const;
+    const { unmount } = renderSurface([page(0)], {
+      problems: [{ severity: "error", path: "main.tex", line: 7, message: "Undefined control sequence" }, warning],
+    });
+    const errors = screen.getByTestId("live-errors");
+    expect(errors).toHaveTextContent("1 error");
+    fireEvent.click(errors);
+    await waitFor(() => expect(openProjectLocation).toHaveBeenCalledWith({ path: "main.tex", line: 7 }));
+    unmount();
+    renderSurface([page(0)], { problems: [warning] });
+    expect(screen.queryByTestId("live-errors")).toBeNull();
+  });
+
+  it("takes over the reading position once it has pages, and keeps its place when they change", () => {
+    const pages = Array.from({ length: 20 }, (_, index) => page(index));
+    const { pdfRef, reader } = renderSurface([]);
+    expect(reader.resumePosition.current).not.toHaveBeenCalled();
+    act(() => useLivePagesStore.setState({ pages }));
+    expect(reader.resumePosition.current).toHaveBeenCalledOnce();
+    act(() => pdfRef.current?.gotoPosition({ page: 12, fraction: 0.5 }));
+    act(() => useLivePagesStore.setState({ pages: pages.map((info) => ({ ...info })) }));
+    expect(pdfRef.current?.getPosition()).toEqual({ page: 12, fraction: 0.5 });
+    expect(reader.resumePosition.current).toHaveBeenCalledOnce();
+  });
+
+  it("asks for the page the reader was on before there are any pages", () => {
+    renderSurface([], {}, 509);
+    expect(controller.setLiveView).toHaveBeenCalledWith({ first: 508, last: 508, scale: 1 });
+  });
+
+  it("says that the rest of a long document is still coming", () => {
+    renderSurface([page(0)], { partial: true });
+    expect(screen.getByText("Typesetting the rest of the document")).toBeVisible();
+    act(() => useLivePagesStore.setState({ partial: false }));
+    expect(screen.queryByText("Typesetting the rest of the document")).toBeNull();
+  });
+
+  it("says that an empty document has no pages, which is no error", () => {
+    renderSurface([]);
+    expect(screen.getByRole("status")).toHaveTextContent("The document has no pages yet");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("says why a document has no pages", () => {
+    renderSurface([], {
+      gaveUp: true,
+      problems: [{ severity: "error", path: "main.tex", line: 2, message: "File `nope.cls' not found" }],
+    });
+    expect(screen.getByText(enErrors.live_pages.failed)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("File `nope.cls' not found");
+  });
+
+  it("shows the steps of a document that opens, like the PDF does, until a page is drawn", () => {
+    renderSurface([], { status: "starting", stage: "files" });
+    const steps = enPreview.live.steps;
+    const rows = screen.getAllByRole("listitem").map((row) => row.textContent);
+    expect(rows).toEqual([
+      expect.stringMatching(`^${steps.engine}.*${enPreview.startup.status.done}$`),
+      expect.stringMatching(`^${steps.files}.*${enPreview.startup.status.running}$`),
+      expect.stringMatching(`^${steps.pages}.*${enPreview.startup.status.queued}$`),
+      expect.stringMatching(`^${steps.drawing}.*${enPreview.startup.status.queued}$`),
+    ]);
+    act(() => useLivePagesStore.setState({ status: "ready", stage: "drawing", pages: [page(0)], drawn: false }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    act(() => useLivePagesStore.setState({ drawn: true }));
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
+  it("says how far the engine's download is", () => {
+    useTexyonStore.setState({ progress: { phase: "downloading", receivedBytes: 1, totalBytes: 3 } });
+    renderSurface([], { status: "starting", stage: "engine" });
+    expect(screen.getByText("Downloading TeXyoN, 33%")).toBeInTheDocument();
+    act(() => useTexyonStore.setState({ progress: null }));
+  });
+
+  it("spins on a page that takes a while to be drawn, and on no other", async () => {
+    vi.useFakeTimers();
+    try {
+      const { unmount } = renderSurface([page(0)]);
+      expect(screen.queryByTestId("live-page-loading")).toBeNull();
+      act(() => void vi.advanceTimersByTime(300));
+      expect(screen.getByTestId("live-page-loading")).toBeInTheDocument();
+      unmount();
+      controller.canvas = document.createElement("canvas");
+      renderSurface([page(0)]);
+      act(() => void vi.advanceTimersByTime(300));
+      expect(screen.queryByTestId("live-page-loading")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("says that it goes on when an edit takes long", () => {
+    vi.useFakeTimers();
+    try {
+      renderSurface([page(0)], { busy: true });
+      act(() => void vi.advanceTimersByTime(900));
+      expect(screen.queryByTestId("live-note")).toBeNull();
+      act(() => void vi.advanceTimersByTime(200));
+      expect(screen.getByTestId("live-note")).toHaveTextContent(enPreview.live.updating);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("asks for the words only while the reader points at the pages, searches or has the outline open", () => {
+    const { unmount } = renderSurface([page(0)]);
+    expect(controller.wantLiveText).toHaveBeenLastCalledWith(false);
+    const surface = screen.getByTestId("live-surface");
+    fireEvent.pointerMove(surface);
+    expect(controller.wantLiveText).toHaveBeenLastCalledWith(true);
+    fireEvent.pointerLeave(surface);
+    expect(controller.wantLiveText).toHaveBeenLastCalledWith(false);
+    fireEvent.pointerMove(surface);
+    act(() => useLivePagesStore.setState({ busy: true }));
+    expect(controller.wantLiveText).toHaveBeenLastCalledWith(false);
+    unmount();
+    renderSurface([page(0)], {}, 1, { outlineOpen: true });
+    expect(controller.wantLiveText).toHaveBeenLastCalledWith(true);
+  });
+
+  it("searches the words, counts the matches and steps through them", async () => {
+    const words = ["alpha beta", "gamma", "beta beta"];
+    controller.text = {
+      keyOf: () => null,
+      document: () => ({
+        numPages: words.length,
+        getPage: async (number: number) => ({
+          getTextContent: async () => ({ items: [{ str: words[number - 1], hasEOL: true }] }),
+          cleanup: () => undefined,
+        }),
+      }),
+    };
+    const { pdfRef, reader } = renderSurface([page(0), page(1), page(2)], {}, 1, { searchOpen: true, deferredSearch: "beta" });
+    const state = () => (reader as unknown as { setSearchState: ReturnType<typeof vi.fn> }).setSearchState.mock.lastCall?.[0];
+    await vi.waitFor(() => expect(state()).toMatchObject({ status: "success", current: 1, total: 3 }));
+    act(() => pdfRef.current?.findNext());
+    expect(state()).toMatchObject({ current: 2, total: 3 });
+    expect(reader.markPage).toHaveBeenLastCalledWith(3, 3);
+    act(() => pdfRef.current?.findPrevious());
+    act(() => pdfRef.current?.findPrevious());
+    expect(state()).toMatchObject({ current: 3 });
+    controller.text = null;
+  });
+
+  it("lists the headings and goes to one", async () => {
+    controller.text = {
+      keyOf: () => null,
+      document: () => ({ numPages: 3 }),
+      outline: async () => ({
+        items: [{ id: "h", title: "Methods", external: false, children: [] }],
+        placeOf: async () => ({ page: 2, y: 400 }),
+      }),
+    };
+    const { pdfRef, reader } = renderSurface([page(0), page(1), page(2)], {}, 1, { outlineOpen: true });
+    const { setOutlineState } = reader as unknown as { setOutlineState: ReturnType<typeof vi.fn> };
+    await vi.waitFor(() => expect(setOutlineState).toHaveBeenLastCalledWith(expect.objectContaining({ status: "success" })));
+    pdfRef.current?.activateOutlineItem("h");
+    await vi.waitFor(() => expect(pdfRef.current?.getPosition()).toEqual({ page: 3, fraction: 0.5 }));
+    controller.text = null;
+  });
+
+  it("doesn't jump to the source while text on the page is selected", () => {
+    renderSurface([page(0)]);
+    const shown = screen.getByTestId("live-page");
+    const text = document.createTextNode("selected words");
+    shown.append(text);
+    document.getSelection()?.selectAllChildren(shown);
+    fireEvent.click(shown);
+    expect(controller.openLiveSource).not.toHaveBeenCalled();
+    document.getSelection()?.removeAllRanges();
+    fireEvent.click(shown);
+    expect(controller.openLiveSource).toHaveBeenCalledOnce();
+  });
+
+  it("offers to try again after a failure", () => {
+    renderSurface([], { status: "failed", error: "It broke." });
+    expect(screen.getByText("It broke.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button"));
+    expect(controller.retryLivePages).toHaveBeenCalledOnce();
+  });
+});

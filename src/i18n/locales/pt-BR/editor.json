@@ -2038,6 +2038,7 @@
     "info_other": "{{count}} mensagens informativas",
     "zeroProblems": "0 problemas",
     "showLog": "Mostrar o log de compilação",
+    "goToError": "Ir para o primeiro erro",
     "words_one": "<n>{{words}}</n> palavra",
     "words_many": "<n>{{words}}</n> palavras",
     "words_other": "<n>{{words}}</n> palavras",

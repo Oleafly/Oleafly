@@ -690,5 +690,15 @@
     "no_commits": "此项目的 Git 仓库还没有提交。请先提交一次文件再重试，或选择“独立副本”。",
     "too_large": "此项目太大，无法拥有独立的工作区。对话工作区最多可容纳 {{files}} 个文件，总计 {{gigabytes}} GB。",
     "missing": "此对话的工作区已不存在，可能已被丢弃。"
+  },
+  "live_pages": {
+    "stopped": "实时页面已停止。请重试，或使用 PDF 标签页。",
+    "timed_out": "实时页面用时过长。文档中的某个命令可能永远不会结束。请修正它，或使用 PDF 标签页。",
+    "not_started": "Oleafly 无法启动实时页面。",
+    "failed": "实时页面无法显示此文档。",
+    "not_installed": "尚未安装 TeXyoN。请在“重新编译”下选择“实时”来下载。",
+    "engine": "实时页面仅适用于使用内置 LaTeX 引擎的项目。",
+    "typst_version": "实时页面需要 Typst 0.13 或更高版本。",
+    "typst_error": "Typst 在文档中发现错误。编译后可在日志中查看。"
   }
 }

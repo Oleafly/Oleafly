@@ -338,6 +338,9 @@ struct TestHost {
     seen: StdMutex<Vec<Seen>>,
     revision: AtomicU64,
     compiled: StdMutex<Vec<Option<String>>>,
+    mends: StdMutex<Vec<String>>,
+    /// The source a mended package builds from.
+    mended: Option<(PathBuf, &'static str)>,
 }
 
 impl TestHost {
@@ -346,6 +349,8 @@ impl TestHost {
             seen: StdMutex::new(Vec::new()),
             revision: AtomicU64::new(0),
             compiled: StdMutex::new(Vec::new()),
+            mends: StdMutex::new(Vec::new()),
+            mended: None,
         })
     }
 
@@ -430,6 +435,16 @@ impl WatchHost for TestHost {
     fn compiled(&self, _target: &WatchTarget, result: &LiveCompileResult) {
         self.compiled.lock().unwrap().push(result.output_id.clone());
     }
+
+    fn mend(&self, _target: Arc<WatchTarget>, log: String) -> BoxFuture<bool> {
+        let mut mends = self.mends.lock().unwrap();
+        mends.push(log);
+        let again = match &self.mended {
+            Some((main, source)) if mends.len() == 1 => std::fs::write(main, source).is_ok(),
+            _ => false,
+        };
+        Box::pin(std::future::ready(again))
+    }
 }
 
 fn live_result(ok: bool, has_pdf: bool, output_id: Option<&str>) -> LiveCompileResult {
@@ -468,6 +483,7 @@ fn a_live_pdf_goes_up_under_the_project_engine_and_main_document() {
         engine_name: "typst".into(),
         toolchain_identity: "typst 0.15.1".into(),
         glyph_check: None,
+        packages: None,
     };
     let shared = shared_output(&target, &live_result(true, true, Some("pdf-v1:1:aa"))).unwrap();
     assert_eq!(shared.project_id, "paper");
@@ -495,6 +511,7 @@ fn fast_config() -> WatchConfig {
         quiet: Duration::from_millis(40),
         backoff: Duration::from_millis(20),
         max_backoff: Duration::from_millis(80),
+        own_build: Duration::from_millis(600),
         max_failures: 3,
         stop_timeout: Duration::from_secs(2),
         grace: Duration::from_millis(400),
@@ -514,7 +531,9 @@ output="$4"
 cycle() {
   printf 'cycle saw [%s]\n' "$(cat "$input")" >> "$0.cycles"
   printf 'watching %s\nwriting to %s\n\n[00:00:00] compiling ...\n' "$input" "$output" >&2
-  if grep -q BROKEN "$input"; then
+  if grep -q LATE "$input"; then
+    printf '\nwatching %s\n\n[00:00:00] compiled with errors\n\nerror: file not found (searched at /cache/preview/late/1.0.0/typst.toml)\n\n' "$input" >&2
+  elif grep -q BROKEN "$input"; then
     printf '\nwatching %s\n\n[00:00:00] compiled with errors\n\nerror: unknown variable: broken\n  \342\224\214\342\224\200 main.typ:1:2\n  \342\224\202\n1 \342\224\202 #BROKEN\n  \342\224\202  ^^^^^^\n\n' "$input" >&2
   else
     printf '%%PDF-1.7\n1 0 obj << /Type/Pages/Count 1 >> endobj\n%% %s\n%%%%EOF\n' "$(cat "$input")" > "$output"
@@ -580,6 +599,7 @@ done
                 engine_name: "typst".into(),
                 toolchain_identity: "typst 0.15.1".into(),
                 glyph_check: None,
+                packages: None,
             };
             Self { directory, target }
         }
@@ -660,6 +680,49 @@ done
             || host.log(),
         )
         .await;
+    }
+
+    #[tokio::test]
+    async fn a_mended_package_builds_again_before_anyone_hears_of_the_failure() {
+        let fixture = Fixture::new("watch-mend", "#BROKEN\n");
+        let main = fixture.target.project_dir.join("main.typ");
+        let mut host = TestHost::new();
+        Arc::get_mut(&mut host).unwrap().mended = Some((main, "= Mended\n"));
+        let registry = Registry::new(fast_config());
+        let (session, started) = registry.ensure(host.clone(), fixture.target.clone()).await;
+        let first = session.compile(false, started).await.unwrap();
+        assert!(first.result.ok, "{}", first.result.log);
+        assert_eq!(host.results(), [(first.id, true, Some(1))]);
+        assert!(host.mends.lock().unwrap()[0].contains("unknown variable"));
+
+        assert_eq!(first.generation, 2, "started again");
+
+        fixture.write("#BROKEN\n");
+        eventually(
+            "the second #BROKEN result",
+            || host.results().len() == 2,
+            || host.log(),
+        )
+        .await;
+        assert!(!session.latest().unwrap().result.ok);
+        registry.stop("watch-mend").await;
+    }
+
+    #[tokio::test]
+    async fn typst_builds_again_by_itself_once_the_file_it_missed_is_there() {
+        for (mended, generation) in [("= Arrived\n", 1), ("#LATE\n", 2)] {
+            let fixture = Fixture::new("watch-late", "#LATE\n");
+            let main = fixture.target.project_dir.join("main.typ");
+            let mut host = TestHost::new();
+            Arc::get_mut(&mut host).unwrap().mended = Some((main, mended));
+            let registry = Registry::new(fast_config());
+            let (session, started) = registry.ensure(host.clone(), fixture.target.clone()).await;
+            let first = session.compile(false, started).await.unwrap();
+            assert_eq!(first.generation, generation, "{mended}");
+            assert_eq!(first.result.ok, generation == 1, "{}", host.log());
+            assert_eq!(host.results().len(), 1);
+            registry.stop("watch-late").await;
+        }
     }
 
     #[tokio::test]
@@ -939,6 +1002,7 @@ async fn real_typst_watch_recompiles_a_research_seed_after_each_edit() {
         engine_name: "typst".into(),
         toolchain_identity: format!("typst {version}"),
         glyph_check: None,
+        packages: None,
     };
     let host = TestHost::new();
     let registry = Registry::new(WatchConfig::default());

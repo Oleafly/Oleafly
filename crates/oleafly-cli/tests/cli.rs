@@ -2215,7 +2215,7 @@ fn typst_offline_builds_point_downloads_at_an_address_that_never_answers() {
         stderr(&output)
     );
     let environment = fixture_environment(&typst);
-    assert_eq!(environment["HTTPS_PROXY"], "http://127.0.0.1:9");
+    assert_eq!(environment["HTTPS_PROXY"], "http://127.0.0.1:0");
     assert_eq!(environment["NO_PROXY"], "");
     assert!(environment.contains_key("TYPST_PACKAGE_CACHE_PATH"));
     assert!(!environment.contains_key("GIT_DIR"));

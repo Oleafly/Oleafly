@@ -40,10 +40,13 @@ import { getEditorView } from "@/components/editor/cm/controller";
 import { getWysiwygEditor } from "@/components/editor/wysiwyg/controller";
 import { editorSelectionRevision, subscribeEditorSelection } from "@/components/editor/cm/cursor-signal";
 import { ProjectInfoPanel, useProjectInfoAttention } from "@/components/editor/ProjectInfo";
+import { openLiveError, useLiveErrors } from "@/features/live-pages/errors";
+import type { LiveProblem } from "@/features/live-pages/frame";
 import { NO_PROBLEMS, type ProblemCounts } from "@/lib/compile-problems";
 import { showCompileLog, showCompileOptions } from "@/lib/compile-preview";
 import { focusIsFree } from "@/lib/focus-free";
 import { formatList, formatNumber } from "@/lib/intl";
+import { logError } from "@/lib/log";
 import { cn } from "@/lib/utils";
 import { compileLogCleared, useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
@@ -409,7 +412,7 @@ function positionItem(reserve: string, t: EditorT): StatusControl {
   };
 }
 
-function problemsItem(problems: ProblemCounts, t: EditorT): StatusControl {
+function problemsItem(problems: ProblemCounts, liveError: LiveProblem | undefined, t: EditorT): StatusControl {
   const clean = problems.errors === 0 && problems.warnings === 0 && problems.info === 0;
   const label = clean
     ? t(($) => $.editor.statusLine.zeroProblems)
@@ -418,6 +421,10 @@ function problemsItem(problems: ProblemCounts, t: EditorT): StatusControl {
         t(($) => $.editor.statusLine.warnings, { count: problems.warnings }),
         t(($) => $.editor.statusLine.info, { count: problems.info }),
       ]);
+  const show = liveError?.path
+    ? () => void openLiveError(liveError).catch((error: unknown) => logError("open a live error", error))
+    : showCompileLog;
+  const hint = liveError?.path ? t(($) => $.editor.statusLine.goToError) : t(($) => $.editor.statusLine.showLog);
   return {
     width: clean
       ? ITEM_PADDING + ICON_WITH_GAP + textWidth(label)
@@ -425,7 +432,7 @@ function problemsItem(problems: ProblemCounts, t: EditorT): StatusControl {
         2 * PROBLEM_GAP +
         PROBLEM_TONES.reduce((sum, { key }) => sum + ICON_WITH_GAP + textWidth(formatNumber(problems[key])), 0),
     render: () => (
-      <StatusItem label={t(($) => $.editor.statusLine.showLog)} name={label} onClick={showCompileLog}>
+      <StatusItem label={hint} name={label} onClick={show}>
         {clean ? (
           <>
             <CircleCheck aria-hidden className="text-success" />
@@ -438,7 +445,7 @@ function problemsItem(problems: ProblemCounts, t: EditorT): StatusControl {
         )}
       </StatusItem>
     ),
-    renderMenu: menuItem("problems", clean ? CircleCheck : CircleX, label, showCompileLog),
+    renderMenu: menuItem("problems", clean ? CircleCheck : CircleX, label, show),
   };
 }
 
@@ -447,7 +454,9 @@ export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
   const path = useFilesStore((state) => state.activePath);
   const engine = useFilesStore((state) => (state.engineLoaded ? engineName(state.engine) : null));
   const tabSize = useSettingsStore((state) => state.editorTabSize);
-  const problems = useShownProblems();
+  const compiled = useShownProblems();
+  const live = useLiveErrors();
+  const problems = live ? { ...compiled, errors: live.length } : compiled;
   const prose = isProseSourcePath(path);
   const surface: ProofreadingSurface = visual ? "visual" : "source";
   const words = useWordTally(prose ? path : null);
@@ -461,7 +470,7 @@ export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
   const add = (id: keyof typeof KEPT, control: StatusControl) => controls.push({ id, foldOrder: KEPT[id], ...control });
 
   if (!visual) add("position", positionItem(reserve, t));
-  add("problems", problemsItem(problems, t));
+  add("problems", problemsItem(problems, live?.[0], t));
 
   if (words !== null) {
     const text = t(($) => $.editor.statusLine.words, { count: words, words: formatNumber(words) });

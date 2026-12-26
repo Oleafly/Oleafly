@@ -25,6 +25,7 @@ import {
 } from "@/store/project-index";
 import { resolveEffectiveMainDoc } from "@/lib/tex-root";
 import { resolveCompilePath } from "@/lib/compile-file-path";
+import { liveJumpsShown, showLiveJump } from "@/features/live-pages/jump";
 import { logError } from "@/lib/log";
 import { openProjectLocation } from "@/lib/open-location";
 
@@ -153,7 +154,21 @@ export function goToSyncTex() {
   }
 }
 
+async function liveForwardFromCursor(): Promise<void> {
+  const { activePath } = useFilesStore.getState();
+  const line = getCurrentLine();
+  if (!activePath || line == null) return;
+  try {
+    const { livePlaceOf } = await import("@/features/live-pages/controller");
+    const place = await livePlaceOf(activePath, line, cursorColumn());
+    if (place) showLiveJump(place);
+  } catch (error) {
+    void logError("jump to the live pages", error);
+  }
+}
+
 export function forwardFromCursor(): Promise<void> {
+  if (liveJumpsShown()) return liveForwardFromCursor();
   return import("@/features/synctex-forward").then(({ forwardFromCursor: jump }) => jump());
 }
 

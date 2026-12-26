@@ -18,9 +18,14 @@
     "followOnX": "Label and tooltip of the X (formerly Twitter) icon button under the Settings navigation. Keep X verbatim."
   },
   "compile": {
-    "autoCompile": {
-      "off": "Radio option: automatic compiling is turned off",
-      "on": "Radio option: automatic compiling is turned on"
+    "timing": {
+      "manual": "Radio option: the PDF is compiled only on request",
+      "manualDetail": "When the Manual option compiles, shown under its name",
+      "auto": "Radio option: the PDF is compiled after a pause in typing",
+      "autoDetail": "When the Auto option compiles, shown under its name",
+      "live": "Radio option: draft pages change with every key. The same word as the Live tab next to PDF",
+      "liveDetail": "When the Live option updates the pages, shown under its name",
+      "systemTex": "Shown in square brackets as the name of the compiler, for a TeX distribution installed on the computer"
     },
     "mode": {
       "normal": "Radio option for the full compile, as opposed to the fast draft mode"

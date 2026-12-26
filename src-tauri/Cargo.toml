@@ -122,6 +122,7 @@ oleafly-forge = { path = "../crates/oleafly-forge" }
 # 0.4.8 F1
 oleafly-doctools = { path = "../crates/oleafly-doctools" }
 oleafly-downloads = { path = "../crates/oleafly-downloads" }
+oleafly-latex-live = { path = "../crates/oleafly-latex-live" }
 # Dictation in the assistant composer: whisper.cpp and microphone capture,
 # all on this computer.
 oleafly-dictation = { path = "../crates/oleafly-dictation", features = ["engine"] }

@@ -119,8 +119,8 @@ function WindowCompileControls({ projectId, onDockBack }: Readonly<{ projectId: 
         compileRevision={workspace?.compileRevision ?? 0}
         recompile={(options) => command({ action: "compile", fromScratch: options?.fromScratch })}
         stopCompile={() => command({ action: "stop" })}
-        autoCompile={workspace?.autoCompile ?? false}
-        setAutoCompile={(value) => void command({ action: "auto-compile", value })}
+        timing={workspace?.autoCompile ? "auto" : "manual"}
+        setTiming={(timing) => void command({ action: "auto-compile", value: timing !== "manual" })}
         compileMode={workspace?.compileMode ?? "normal"}
         setCompileMode={(value) => void command({ action: "compile-mode", value })}
         checkSyntaxBeforeCompile={workspace?.checkSyntaxBeforeCompile ?? true}

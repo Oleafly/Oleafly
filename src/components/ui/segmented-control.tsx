@@ -18,6 +18,8 @@ interface SegmentedOption<Value extends string> {
   badge?: ReactNode;
   disabled?: boolean;
   disabledReason?: string;
+  /** What the segment is, for a name that can't say it all. */
+  hint?: string;
 }
 
 const NEXT = new Set(["ArrowRight", "ArrowDown"]);
@@ -132,6 +134,13 @@ export function SegmentedControl<Value extends string>({
         if (disabled && option.disabledReason) {
           return (
             <Tooltip key={option.value} label={option.disabledReason}>
+              {item}
+            </Tooltip>
+          );
+        }
+        if (option.hint) {
+          return (
+            <Tooltip key={option.value} wide label={option.hint} keys={option.keys}>
               {item}
             </Tooltip>
           );

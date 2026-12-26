@@ -125,6 +125,16 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
   });
   return { PdfViewer };
 });
+vi.mock("./LivePagesSurface", async () => {
+  const react = await vi.importActual<typeof import("react")>("react");
+  return {
+    LivePagesSurface: ({ reader }: { reader: { markPage: (page: number, total: number) => void } }) => {
+      const mark = react.useRef(reader.markPage);
+      react.useEffect(() => mark.current(7, 20), []);
+      return <div data-testid="mock-live-pages" />;
+    },
+  };
+});
 vi.mock("@/components/editor/LogPane", () => ({ LogPane: () => <div data-testid="mock-log-pane" /> }));
 vi.mock("@/features/synctex", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -940,5 +950,50 @@ describe.each(HOSTS)("an opened folder without a main document in the $name", (h
     expect(await screen.findByRole("status", { name: /Document startup/ })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: enPreview.actions.retryCompile })).not.toBeInTheDocument();
+  });
+});
+
+describe("live pages beside the PDF", () => {
+  const live = (opensOn: "pdf" | "live") => {
+    useSettingsStore.setState({ livePages: true, previewOpensOn: opensOn });
+    useCompileStore.setState({ live: true, autoCompile: true, liveTabRequested: false });
+  };
+  afterEach(() => {
+    useSettingsStore.setState({ livePages: false, previewOpensOn: "pdf" });
+    useCompileStore.setState({ live: false, autoCompile: false, liveTabRequested: false });
+  });
+
+  it("keep their page count when a PDF finishes behind them", async () => {
+    live("live");
+    openProject({}, { pdfBytes: null, lastCompileCheckpoint: null, status: "idle" });
+    render(<PreviewPane />);
+    await screen.findByTestId("mock-live-pages");
+    expect(screen.getByText("of 20")).toBeInTheDocument();
+    act(() => compiled(new Uint8Array([4, 5, 6]), 2, 2));
+    await act(async () => {});
+    expect(screen.getByText("of 20")).toBeInTheDocument();
+    expect(screen.getByLabelText(enPreview.pages.number)).toHaveValue("7");
+  });
+
+  it("have a tab only while Live is chosen, and a project opens on the PDF unless told otherwise", async () => {
+    live("pdf");
+    openProject({}, { status: "idle" });
+    render(<PreviewPane />);
+    expect(screen.getByTestId("preview-mode-pdf")).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByTestId("preview-mode-live")).toBeInTheDocument();
+    act(() => useCompileStore.getState().setCompileTiming("auto"));
+    expect(screen.queryByTestId("preview-mode-live")).toBeNull();
+  });
+
+  it("come up when Live is chosen, and give way to the PDF when it no longer is", async () => {
+    live("pdf");
+    useCompileStore.setState({ live: false });
+    openProject({}, { status: "idle" });
+    render(<PreviewPane />);
+    act(() => useCompileStore.getState().setCompileTiming("live"));
+    expect(screen.getByTestId("preview-mode-live")).toHaveAttribute("aria-checked", "true");
+    act(() => useCompileStore.getState().setCompileTiming("manual"));
+    expect(screen.getByTestId("preview-mode-pdf")).toHaveAttribute("aria-checked", "true");
+    expect(useCompileStore.getState()).toMatchObject({ live: false, autoCompile: false });
   });
 });

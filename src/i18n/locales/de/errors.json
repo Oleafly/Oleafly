@@ -229,9 +229,9 @@
     "warning_image_missing": "Das Bild {{name}} wurde nicht gefunden und fehlt deshalb im Export.",
     "warning_image_unconverted": "Das Bild {{name}} ließ sich nicht umwandeln und wird in diesem Format möglicherweise nicht angezeigt.",
     "warning_math_unconverted": "Diese Formel blieb als TeX erhalten: {{formula}}",
-    "warning_one": "{{text}}",
     "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Einige Verweise haben noch keine Nummer. Kompilieren Sie das Dokument und exportieren Sie dann erneut."
+    "warning_references_unnumbered": "Einige Verweise haben noch keine Nummer. Kompilieren Sie das Dokument und exportieren Sie dann erneut.",
+    "warning_one": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc konnte dieses Dokument nicht umwandeln.",
@@ -694,5 +694,15 @@
     "no_commits": "Das Git-Repository dieses Projekts hat noch keine Commits. Committen Sie Ihre Dateien einmal und versuchen Sie es erneut, oder wählen Sie „Eigene Kopie“.",
     "too_large": "Dieses Projekt ist zu groß für einen eigenen Arbeitsbereich. Ein Chat-Arbeitsbereich fasst bis zu {{files}} Dateien und {{gigabytes}} GB.",
     "missing": "Der Arbeitsbereich dieses Chats ist nicht mehr vorhanden. Möglicherweise wurde er verworfen."
+  },
+  "live_pages": {
+    "stopped": "Die Live-Seiten wurden beendet. Versuchen Sie es erneut oder nutzen Sie den PDF-Tab.",
+    "timed_out": "Die Live-Seiten haben zu lange gebraucht. Vielleicht endet ein Befehl im Dokument nie. Korrigieren Sie ihn oder nutzen Sie den PDF-Tab.",
+    "not_started": "Oleafly konnte die Live-Seiten nicht starten.",
+    "failed": "Die Live-Seiten konnten dieses Dokument nicht anzeigen.",
+    "not_installed": "TeXyoN ist nicht installiert. Wählen Sie unter „Neu kompilieren“ die Option Live, um es herunterzuladen.",
+    "engine": "Live-Seiten funktionieren nur in Projekten mit der integrierten LaTeX-Engine.",
+    "typst_version": "Live-Seiten benötigen Typst 0.13 oder neuer.",
+    "typst_error": "Typst hat einen Fehler im Dokument gefunden. Nach dem Kompilieren sehen Sie ihn in den Logs."
   }
 }

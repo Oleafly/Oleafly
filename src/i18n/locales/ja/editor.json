@@ -1970,6 +1970,7 @@
     "info_other": "{{count}} 件の情報メッセージ",
     "zeroProblems": "0 件の問題",
     "showLog": "コンパイルログを表示",
+    "goToError": "最初のエラーに移動",
     "words_other": "<n>{{words}}</n> 語",
     "showProjectInfo": "プロジェクト情報を表示",
     "spelling": "スペル <n>{{issues}}</n>",

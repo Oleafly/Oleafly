@@ -2038,6 +2038,7 @@
     "info_other": "{{count}} de mesaje informative",
     "zeroProblems": "0 probleme",
     "showLog": "Arată jurnalul de compilare",
+    "goToError": "Mergi la prima eroare",
     "words_one": "<n>{{words}}</n> cuvânt",
     "words_few": "<n>{{words}}</n> cuvinte",
     "words_other": "<n>{{words}}</n> de cuvinte",

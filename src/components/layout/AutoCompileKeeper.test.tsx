@@ -2,6 +2,7 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { noteCoauthorText, useCoauthorEdits } from "@/lib/live-file-mirror";
+import { LIVE_PAGES_OFF, useLivePagesStore } from "@/features/live-pages/store";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
@@ -37,6 +38,7 @@ async function wait(ms: number) {
 beforeEach(() => {
   vi.useFakeTimers();
   recompile.mockClear();
+  useLivePagesStore.setState(LIVE_PAGES_OFF);
   useCoauthorEdits.setState({ projectId: null, path: null, text: null, at: null });
   useFilesStore.setState({
     projectId: "p1",
@@ -52,6 +54,25 @@ afterEach(() => {
 });
 
 describe("AutoCompileKeeper", () => {
+  it("rests while the live pages are on screen, and compiles once they leave", async () => {
+    render(<AutoCompileKeeper />);
+    act(() => useLivePagesStore.setState({ shown: true, status: "ready" }));
+    type("ab");
+    await wait(10_000);
+    expect(recompile).not.toHaveBeenCalled();
+    act(() => useLivePagesStore.setState({ shown: false }));
+    await wait(AUTO_COMPILE_DEBOUNCE_MS);
+    expect(recompile).toHaveBeenCalledOnce();
+  });
+
+  it("compiles as usual when the live pages failed", async () => {
+    render(<AutoCompileKeeper />);
+    act(() => useLivePagesStore.setState({ shown: true, status: "failed" }));
+    type("ab");
+    await wait(AUTO_COMPILE_DEBOUNCE_MS);
+    expect(recompile).toHaveBeenCalledOnce();
+  });
+
   it("drops a pending compile when the user stops, and waits for the next edit", async () => {
     render(<AutoCompileKeeper />);
     act(() => useCompileStore.setState({ status: "compiling" } as never));

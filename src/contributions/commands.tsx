@@ -174,7 +174,8 @@ import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { builtInKey } from "@/lib/built-in-keys";
 import { editorActionKeys, untakenBuiltInKey } from "@/lib/editor-action-keys";
 import { toggleZenMode } from "@/lib/zen-mode";
-import { canDetachPreview, detachPreview, showPreviewInWindow, togglePreviewPane } from "@/lib/compile-preview";
+import { canDetachPreview, detachPreview, showPreviewInWindow, showPreviewPane, togglePreviewPane } from "@/lib/compile-preview";
+import { currentLiveOffer } from "@/features/live-pages/availability";
 import { isPreviewDetached } from "@/store/preview-detached";
 import {
   PANES,
@@ -875,6 +876,22 @@ export function registerPaletteCommands() {
     run: () => {
       const c = useCompileStore.getState();
       c.setAutoCompile(!c.autoCompile);
+    },
+  });
+  palette({
+    id: "palette.live-pages",
+    group: () => i18n.t(($) => $.shell.commandGroups.compile),
+    label: () =>
+      useCompileStore.getState().live
+        ? i18n.t(($) => $.shell.commands.livePages.disable)
+        : i18n.t(($) => $.shell.commands.livePages.enable),
+    icon: () => <Zap className="size-4" />,
+    order: 215,
+    when: () => currentLiveOffer()?.obstacle === null,
+    run: () => {
+      const { live, setCompileTiming } = useCompileStore.getState();
+      setCompileTiming(live ? "auto" : "live");
+      if (!live) showPreviewPane();
     },
   });
   editing({

@@ -496,6 +496,10 @@
     "keymapProfile": {
       "label": "Change keyboard profile",
       "keywords": "keyboard shortcuts keys profile keymap"
+    },
+    "livePages": {
+      "enable": "Turn on live pages",
+      "disable": "Turn off live pages"
     }
   },
   "community": {
@@ -506,11 +510,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Off",
-      "on": "On",
-      "title": "Auto compile",
-      "help": "Compiles a few seconds after you stop typing, saving the open file first. After Stop, it waits for your next edit. A project that runs code compiles on open only while this is on.",
-      "typstHelp": "Typst keeps running and updates the PDF a moment after you stop typing. The open file saves on its own while this is on.",
       "typstStarting": "Starting Typst",
       "typstRestarting": "Typst is restarting",
       "typstFailed": "Typst stopped after repeated errors. Edit the file to start it again."
@@ -609,7 +608,28 @@
       "main": "Always the main document",
       "change": "Change main document…"
     },
-    "filling": "The project is still downloading from Overleaf. You can compile once every file is here."
+    "filling": "The project is still downloading from Overleaf. You can compile once every file is here.",
+    "timing": {
+      "title": "When to compile",
+      "manual": "Manual",
+      "manualDetail": "When you press Recompile",
+      "auto": "Auto",
+      "autoDetail": "When you pause typing",
+      "live": "Live",
+      "liveDetail": "As you type",
+      "liveDownload": "As you type. Downloads {{size}} first.",
+      "systemTex": "system TeX",
+      "help": "Auto compiles a few seconds after you stop typing, saving the open file first. After Stop, it waits for your next edit. A project that runs code compiles on open only in Auto.",
+      "typstHelp": "Auto keeps Typst running and updates the PDF a moment after you stop typing. The open file saves on its own.",
+      "liveHelp": "Live shows draft pages in a tab of their own, drawn by {{live}}. {{compiler}} still makes the PDF. A project that can't use Live compiles as in Auto.",
+      "blocked": {
+        "compiler": "Works with the Tectonic compiler only",
+        "document": "Works in LaTeX and Typst documents only",
+        "computer": "TeXyoN isn't available for this computer",
+        "typstVersion": "Needs Typst 0.13 or newer",
+        "window": "Not while the PDF is in its own window"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Pick a date"
@@ -1156,6 +1176,14 @@
         "description": "Compile pdfLaTeX and XeLaTeX projects that use latexmk with PhiTeX, a TeX engine you install yourself. LuaLaTeX projects stay on latexmk, and so does every project if PhiTeX isn't installed. Off by default while still in beta.",
         "notFound": "Oleafly can't find PhiTeX on this computer, so latexmk projects still compile with latexmk.",
         "saveFailed": "The PhiTeX switch could not be saved. Try again."
+      },
+      "livePages": {
+        "label": "Live pages",
+        "description": "Adds Live to the choices under Recompile. The pages then change as you type, in a tab next to the PDF, in LaTeX and Typst projects. Off by default while still in beta.",
+        "download": "LaTeX pages are drawn by TeXyoN, a separate engine ({{size}}) that downloads when you first pick Live.",
+        "installed": "TeXyoN {{version}} is installed ({{license}}).",
+        "remove": "Remove TeXyoN",
+        "unsupported": "TeXyoN isn't available for this computer, so Live works in Typst projects only."
       },
       "researchTasks": {
         "description": "An agent works on its own in a copy of the project and leaves its changes for you to review. Highly unstable: runs can stall, fail or leave changes to sort out by hand, and they use your provider's quota the whole time. Adds a Research section to Settings. Turning it off stops every running task. Off by default. Turn it on at your own risk.",

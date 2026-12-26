@@ -53,6 +53,7 @@ import { DownloadsSection } from "@/components/settings/DownloadsSection";
 import { AISection } from "@/components/settings/AISection";
 import { IntegrationsSection } from "@/components/settings/IntegrationsSection";
 import { OverleafLiveSetting } from "@/components/layout/overleaf-sync/OverleafLiveSetting";
+import { LivePagesSetting } from "@/components/settings/LivePagesSetting";
 import { PhitexSetting } from "@/components/settings/PhitexSetting";
 import { useEngineStore } from "@/store/engine";
 import { ShellCommandRow } from "@/components/settings/ShellCommandRow";
@@ -743,6 +744,7 @@ export function SettingsModal() {
           checked={latexTools}
           onChange={setLatexTools}
         />
+        <LivePagesSetting />
         <PhitexSetting />
         <SettingsToggleRow
           testId="settings-notes"

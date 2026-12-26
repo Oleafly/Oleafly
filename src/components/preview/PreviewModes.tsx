@@ -1,6 +1,6 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, CheckCircle2, ScrollText } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ScrollText, Zap } from "lucide-react";
 import { formatWorkDuration } from "@/components/ai/work/duration";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { DocumentPdf } from "@/components/ui/extra-icons";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 export const COMPILE_LOG_INTENT = "compile-log";
 
-export type PreviewMode = "pdf" | "logs";
+export type PreviewMode = "live" | "pdf" | "logs";
 
 type Severity = "error" | "warning" | "ok";
 
@@ -53,6 +53,7 @@ export function PreviewModes({
   mode,
   onModeChange,
   compact,
+  live = null,
   status,
   errors,
   compileTimeMs,
@@ -61,10 +62,12 @@ export function PreviewModes({
     mode: PreviewMode;
     onModeChange: (mode: PreviewMode) => void;
     compact: boolean;
+    /** The program that draws the live pages, or null without them. */
+    live?: string | null;
   }
 >) {
   const { t } = useTranslation(["preview"]);
-  const { frame, minWidth } = useWidestWidth(String(compact));
+  const { frame, minWidth } = useWidestWidth(`${compact} ${live !== null}`);
   const compiling = status === "compiling";
   const severity = SEVERITY_OF[compileOutcome(status, countErrorCards(errors))];
   const severityTitle = (): string => {
@@ -125,7 +128,24 @@ export function PreviewModes({
             testId: "preview-mode-logs",
             badge: result,
           },
-          { value: "pdf", label: t(($) => $.preview.modes.pdf), icon: <DocumentPdf aria-hidden />, testId: "preview-mode-pdf" },
+          {
+            value: "pdf",
+            label: t(($) => $.preview.modes.pdf),
+            icon: <DocumentPdf aria-hidden />,
+            testId: "preview-mode-pdf",
+            hint: live === null ? undefined : t(($) => $.preview.modes.pdfHint),
+          },
+          ...(live === null
+            ? []
+            : [
+                {
+                  value: "live" as const,
+                  label: t(($) => $.preview.modes.live),
+                  icon: <Zap aria-hidden />,
+                  testId: "preview-mode-live",
+                  hint: t(($) => $.preview.modes.liveHint, { engine: live }),
+                },
+              ]),
         ]}
       />
     </div>

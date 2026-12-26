@@ -95,7 +95,6 @@
     "installJapanese": "Instalar compatibilidad con japonés (unos 450 MB)",
     "useCompiler": "Usar {{compiler}}",
     "installPackages_one": "Buscar e instalar {{name}}",
-    "installPackages_many": "Buscar e instalar {{count}} archivos",
     "installPackages_other": "Buscar e instalar {{count}} archivos",
     "downloadTypst": "Descargar Typst {{version}}",
     "useTypst": "Usar Typst {{version}}",
@@ -109,7 +108,8 @@
     "saveHtml": "Guardar el HTML en el proyecto",
     "downloadPageAsPdf": "Descargar la página que se muestra como PDF",
     "copyPath": "Copiar la ruta del resultado",
-    "invertPage": "Invertir los colores de la página web"
+    "invertPage": "Invertir los colores de la página web",
+    "installPackages_many": "Buscar e instalar {{count}} archivos"
   },
   "html": {
     "building": "Generando la página web",
@@ -308,6 +308,34 @@
   },
   "modes": {
     "label": "Modo de vista previa",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "En vivo",
+    "pdfHint": "El PDF compilado, el que compartes. Se actualiza cuando haces una pausa al escribir en esta pestaña.",
+    "liveHint": "Páginas provisionales, dibujadas por {{engine}} mientras escribes. Recompilar crea el PDF."
+  },
+  "live": {
+    "label": "Páginas en vivo",
+    "page": "Página en vivo {{page}}",
+    "rest": "Componiendo el resto del documento",
+    "empty": "El documento aún no tiene páginas",
+    "failedTitle": "Las páginas en vivo se detuvieron",
+    "failedDetail": "Inténtalo de nuevo o usa la pestaña PDF.",
+    "updating": "Actualizando las páginas",
+    "steps": {
+      "engine": "Iniciando el motor en vivo",
+      "engineStarting": "Iniciando {{engine}}",
+      "engineMayDownload": "Iniciando {{engine}}. La primera vez puede que tenga que descargarse.",
+      "downloading": "Descargando {{engine}}, {{percent}} %",
+      "installing": "Instalando {{engine}}",
+      "engineReady": "{{engine}} está en marcha",
+      "files": "Leyendo tus archivos",
+      "filesDetail": "Incluidos los cambios sin guardar",
+      "pages": "Componiendo las primeras páginas",
+      "pagesDetail": "Los paquetes que faltan se descargan la primera vez",
+      "drawing": "Dibujando las páginas",
+      "drawingDetail": "Preparando la página en la que estabas"
+    },
+    "emptyOutline": "Este documento no tiene índice.",
+    "unreadable": "El texto de este documento no se puede leer en las páginas en vivo, así que la búsqueda y el índice no funcionan."
   }
 }

@@ -1,0 +1,272 @@
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::sync::{Mutex, OnceLock, PoisonError};
+
+use serde::{Deserialize, Serialize};
+
+use crate::app_error::AppError;
+use crate::toolchain_download::{
+    ArchiveKind, CancelToken, DownloadTimeouts, InstallPhase, InstallProgress,
+    ToolchainInstallError, ToolchainInstallErrorKind, TreeInstallRequest,
+};
+
+const MANIFEST_JSON: &str = include_str!("../../resources/latex-live.json");
+const INSTALL_FOLDER: &str = "texyon";
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Manifest {
+    name: String,
+    version: String,
+    license: String,
+    source: String,
+    allowed_download_hosts: Vec<String>,
+    pack: String,
+    targets: BTreeMap<String, Artifact>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Artifact {
+    archive_sha256: String,
+    archive_size: u64,
+    executable: String,
+    url: String,
+}
+
+fn manifest() -> &'static Manifest {
+    static MANIFEST: OnceLock<Manifest> = OnceLock::new();
+    MANIFEST.get_or_init(|| {
+        serde_json::from_str(MANIFEST_JSON).expect("the bundled live preview manifest is valid")
+    })
+}
+
+fn artifact() -> Option<&'static Artifact> {
+    manifest()
+        .targets
+        .get(oleafly_core::typst_toolchain::host_target()?)
+}
+
+fn install_root() -> Result<PathBuf, String> {
+    Ok(
+        oleafly_core::typst_toolchain::toolchains_root(&crate::paths::oleafly_root()?)
+            .join(INSTALL_FOLDER),
+    )
+}
+
+fn install_dir() -> Result<PathBuf, String> {
+    Ok(install_root()?.join(&manifest().version))
+}
+
+pub(super) struct Installed {
+    pub(super) program: PathBuf,
+    pub(super) pack: PathBuf,
+}
+
+pub(super) fn installed() -> Option<Installed> {
+    let artifact = artifact()?;
+    let directory = install_dir().ok()?;
+    let candidates = crate::toolchain_download::tree_executable_candidates(std::slice::from_ref(
+        &artifact.executable,
+    ));
+    let program = crate::toolchain_download::installed_tree(
+        &directory,
+        &artifact.archive_sha256,
+        &candidates,
+    )?;
+    Some(Installed {
+        program,
+        pack: directory.join(&manifest().pack),
+    })
+}
+
+/// Where the engine keeps the packages it downloads.
+pub(super) fn cache_dir() -> Result<PathBuf, String> {
+    Ok(install_root()?.join("cache"))
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LatexLiveStatus {
+    /// There is an engine for this computer.
+    offered: bool,
+    installed: bool,
+    name: String,
+    version: String,
+    license: String,
+    source: String,
+    download_bytes: Option<u64>,
+}
+
+fn status() -> LatexLiveStatus {
+    let manifest = manifest();
+    LatexLiveStatus {
+        offered: artifact().is_some(),
+        installed: installed().is_some(),
+        name: manifest.name.clone(),
+        version: manifest.version.clone(),
+        license: manifest.license.clone(),
+        source: manifest.source.clone(),
+        download_bytes: artifact().map(|artifact| artifact.archive_size),
+    }
+}
+
+fn coded(code: &'static str) -> AppError {
+    AppError::new(code).param("tool", &manifest().name)
+}
+
+fn install_request() -> Result<TreeInstallRequest, String> {
+    let artifact = artifact().ok_or_else(|| String::from(coded("notebook.not_offered")))?;
+    Ok(TreeInstallRequest {
+        urls: vec![artifact.url.clone()],
+        allowed_hosts: manifest().allowed_download_hosts.clone(),
+        archive_kind: ArchiveKind::Zip,
+        archive_size: artifact.archive_size,
+        archive_sha256: artifact.archive_sha256.clone(),
+        install_dir: install_dir()?,
+        executables: vec![artifact.executable.clone()],
+        timeouts: DownloadTimeouts::default(),
+    })
+}
+
+fn install_failure(error: &ToolchainInstallError) -> String {
+    match error.kind() {
+        ToolchainInstallErrorKind::AlreadyInstalling => coded("notebook.busy").into(),
+        ToolchainInstallErrorKind::IntegrityFailure => coded("notebook.install_unverified").into(),
+        _ if error.digest_mismatch() => coded("notebook.install_unverified").into(),
+        ToolchainInstallErrorKind::DownloadFailed => coded("notebook.download_failed")
+            .detail(error.message())
+            .into(),
+        _ => coded("notebook.install_failed")
+            .detail(error.message())
+            .into(),
+    }
+}
+
+fn whole_percent(progress: InstallProgress) -> (InstallPhase, Option<u64>) {
+    let percent = (progress.total_bytes > 0)
+        .then(|| progress.received_bytes.min(progress.total_bytes) * 100 / progress.total_bytes);
+    (progress.phase, percent)
+}
+
+async fn blocking<T, F>(work: F) -> Result<T, String>
+where
+    T: Send + 'static,
+    F: FnOnce() -> Result<T, String> + Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|error| format!("the live preview setup stopped: {error}"))?
+}
+
+fn remove_other_versions() {
+    let Ok(entries) =
+        install_root().and_then(|root| std::fs::read_dir(root).map_err(|error| error.to_string()))
+    else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let kept = [manifest().version.as_str(), "cache"]
+            .iter()
+            .any(|kept| name == *kept)
+            || name.to_string_lossy().starts_with('.');
+        if !kept && entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            let _ = std::fs::remove_dir_all(entry.path());
+        }
+    }
+}
+
+#[tauri::command]
+pub async fn latex_live_status() -> Result<LatexLiveStatus, String> {
+    blocking(|| Ok(status())).await
+}
+
+#[tauri::command]
+pub async fn latex_live_install(
+    on_progress: tauri::ipc::Channel<InstallProgress>,
+) -> Result<LatexLiveStatus, String> {
+    let request = blocking(install_request).await?;
+    let cancel = CancelToken::new();
+    let stop = cancel.clone();
+    let last = Mutex::new(None);
+    let progress = move |progress: InstallProgress| {
+        let mark = whole_percent(progress);
+        let repeated = last
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .replace(mark)
+            == Some(mark);
+        if !repeated && on_progress.send(progress).is_err() {
+            stop.cancel();
+        }
+    };
+    crate::toolchain_download::install_tree(request, cancel, progress)
+        .await
+        .map_err(|error| install_failure(&error))?;
+    blocking(|| {
+        remove_other_versions();
+        Ok(status())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn latex_live_remove() -> Result<LatexLiveStatus, String> {
+    super::stop_all().await;
+    blocking(|| {
+        let root = install_root()?;
+        if root.exists() {
+            std::fs::remove_dir_all(&root)
+                .map_err(|error| String::from(coded("notebook.remove_failed").detail(error)))?;
+        }
+        Ok(status())
+    })
+    .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_offered_engine_is_a_pinned_file_from_an_allowed_host() {
+        let manifest = manifest();
+        assert!(!manifest.targets.is_empty());
+        for (target, artifact) in &manifest.targets {
+            assert_eq!(artifact.archive_sha256.len(), 64, "{target}");
+            assert!(artifact.archive_size > 1024 * 1024, "{target}");
+            let host = artifact
+                .url
+                .strip_prefix("https://")
+                .and_then(|rest| rest.split('/').next());
+            assert!(
+                host.is_some_and(|host| manifest
+                    .allowed_download_hosts
+                    .iter()
+                    .any(|allowed| allowed == host)),
+                "{target}"
+            );
+            assert!(
+                artifact.url.contains(&format!("v{}", manifest.version)),
+                "{target}"
+            );
+            assert_eq!(
+                artifact.executable.ends_with(".exe"),
+                target.contains("windows")
+            );
+        }
+        assert!(manifest.source.ends_with(&manifest.version));
+    }
+
+    #[test]
+    fn a_failed_check_and_a_failed_download_say_which_program_it_was() {
+        let text = String::from(coded("notebook.download_failed"));
+        assert_eq!(
+            crate::app_error::code(&text).as_deref(),
+            Some("notebook.download_failed")
+        );
+        let (params, _) = crate::app_error::parts(&text).unwrap();
+        assert_eq!(params["tool"], "TeXyoN");
+    }
+}

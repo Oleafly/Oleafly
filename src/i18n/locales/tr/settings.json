@@ -1234,6 +1234,14 @@
           "label": "Web sayfası koyu modu",
           "description": "Web sayfası oluşturan Quarto belgeleri içindir. Uygulama temasına uy seçiliyken uygulama koyu olduğunda sayfa da koyulaşır ve resimler kendi renklerini korur. Önizleme araç çubuğundaki renkleri tersine çevirme düğmesi bunu Etkin ya da Devre dışı yapar."
         }
+      },
+      "opensOn": {
+        "label": "Projelerin açılacağı sekme",
+        "description": "Canlı sayfa gösterebilen bir projenin başladığı sekme.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Canlı"
+        }
       }
     },
     "sectionName": "Görünüm",

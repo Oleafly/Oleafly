@@ -81,11 +81,11 @@
   },
   "markdown": {
     "missing_glyphs_one": "Znak {{sample}} v PDF chybí, protože ho používaná písma neobsahují. V hlavičce YAML nastavte mainfont nebo CJKmainfont na písmo, které ho obsahuje, nebo znak nahraďte obrázkem.",
-    "missing_glyphs_few": "{{count}} znaky, například {{sample}}, v PDF chybí, protože je používaná písma neobsahují. V hlavičce YAML nastavte mainfont nebo CJKmainfont na písmo, které je obsahuje, nebo je nahraďte obrázky.",
-    "missing_glyphs_many": "{{count}} znaku, například {{sample}}, v PDF chybí, protože je používaná písma neobsahují. V hlavičce YAML nastavte mainfont nebo CJKmainfont na písmo, které je obsahuje, nebo je nahraďte obrázky.",
     "missing_glyphs_other": "{{count}} znaků, například {{sample}}, v PDF chybí, protože je používaná písma neobsahují. V hlavičce YAML nastavte mainfont nebo CJKmainfont na písmo, které je obsahuje, nebo je nahraďte obrázky.",
     "image_unsupported": "Obrázek {{path}} nelze vložit do PDF. Uložte jej jako PNG, JPG, PDF, SVG, GIF, WebP nebo BMP a spusťte kompilaci znovu.",
-    "image_conversion_failed": "Oleafly nedokázal obrázek {{path}} pro PDF převést. Zkontrolujte, zda se soubor otevře, nebo jej uložte jako PNG či PDF a spusťte kompilaci znovu."
+    "image_conversion_failed": "Oleafly nedokázal obrázek {{path}} pro PDF převést. Zkontrolujte, zda se soubor otevře, nebo jej uložte jako PNG či PDF a spusťte kompilaci znovu.",
+    "missing_glyphs_few": "{{count}} znaky, například {{sample}}, v PDF chybí, protože je používaná písma neobsahují. V hlavičce YAML nastavte mainfont nebo CJKmainfont na písmo, které je obsahuje, nebo je nahraďte obrázky.",
+    "missing_glyphs_many": "{{count}} znaku, například {{sample}}, v PDF chybí, protože je používaná písma neobsahují. V hlavičce YAML nastavte mainfont nebo CJKmainfont na písmo, které je obsahuje, nebo je nahraďte obrázky."
   },
   "tex": {
     "no_host_binary": "TinyTeX nemá binární soubor {{name}} kompatibilní s tímto systémem.",
@@ -231,11 +231,11 @@
     "warning_image_missing": "Obrázek {{name}} se nepodařilo najít, a proto v exportu chybí.",
     "warning_image_unconverted": "Obrázek {{name}} se nepodařilo převést, a proto se v tomto formátu možná nezobrazí.",
     "warning_math_unconverted": "Tento matematický zápis zůstal jako TeX: {{formula}}",
+    "warning_other": "{{text}}",
+    "warning_references_unnumbered": "Některé odkazy zatím nemají číslo. Dokument zkompilujte a pak exportujte znovu.",
     "warning_one": "{{text}}",
     "warning_few": "{{text}}",
-    "warning_many": "{{text}}",
-    "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Některé odkazy zatím nemají číslo. Dokument zkompilujte a pak exportujte znovu."
+    "warning_many": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc nedokázal tento dokument převést.",
@@ -577,12 +577,8 @@
     "not_project_input": "Quarto tento soubor nepovažuje za součást projektu v této složce. Přeskakuje soubory a složky, jejichž názvy začínají znakem _, a soubory vynechané z project: render. Soubor přejmenujte, nebo jej přidejte do project: render v _quarto.yml, a spusťte kompilaci znovu.",
     "would_overwrite": "Kompilace by nahradila {{file}}, protože Quarto zapisuje svůj pracovní soubor pod tímto názvem. Přejmenujte nebo přesuňte {{file}} a spusťte kompilaci znovu.",
     "missing_glyphs_one": "Znak {{sample}} v PDF chybí, protože písmo pro něj nemá glyf. V hlavičce YAML nastavte mainfont na písmo, které ho obsahuje.",
-    "missing_glyphs_few": "{{count}} znaky, například {{sample}}, v PDF chybí, protože písmo pro ně nemá glyfy. V hlavičce YAML nastavte mainfont na písmo, které je obsahuje.",
-    "missing_glyphs_many": "{{count}} znaku, například {{sample}}, v PDF chybí, protože písmo pro ně nemá glyfy. V hlavičce YAML nastavte mainfont na písmo, které je obsahuje.",
     "missing_glyphs_other": "{{count}} znaků, například {{sample}}, v PDF chybí, protože písmo pro ně nemá glyfy. V hlavičce YAML nastavte mainfont na písmo, které je obsahuje.",
     "missing_glyphs_cjk_one": "Znak {{sample}} v PDF chybí, protože písmo pro něj nemá glyf. Přidejte do hlavičky YAML CJKmainfont: {{font}} a pdf-engine: tectonic, povolte kód v tomto projektu a spusťte kompilaci znovu.",
-    "missing_glyphs_cjk_few": "{{count}} znaky, například {{sample}}, v PDF chybí, protože písmo pro ně nemá glyfy. Přidejte do hlavičky YAML CJKmainfont: {{font}} a pdf-engine: tectonic, povolte kód v tomto projektu a spusťte kompilaci znovu.",
-    "missing_glyphs_cjk_many": "{{count}} znaku, například {{sample}}, v PDF chybí, protože písmo pro ně nemá glyfy. Přidejte do hlavičky YAML CJKmainfont: {{font}} a pdf-engine: tectonic, povolte kód v tomto projektu a spusťte kompilaci znovu.",
     "missing_glyphs_cjk_other": "{{count}} znaků, například {{sample}}, v PDF chybí, protože písmo pro ně nemá glyfy. Přidejte do hlavičky YAML CJKmainfont: {{font}} a pdf-engine: tectonic, povolte kód v tomto projektu a spusťte kompilaci znovu.",
     "calepin_needs_typst": "Calepin potřebuje Typst 0.15 nebo novější. Oleafly předává Calepinu svůj vlastní Typst, proto aktualizujte Oleafly nebo nainstalujte novější Typst.",
     "calepin_chunk_skipped": "Jazyk tohoto bloku kódu není nainstalován, nebo ho Calepin nenašel. Nainstalujte R, Python nebo jádro Jupyter, které blok uvádí, a spusťte kompilaci znovu.",
@@ -595,7 +591,11 @@
     "download_failed": "Oleafly nedokázal stáhnout nástroj {{tool}}. Zkontrolujte připojení a zkuste to znovu.",
     "install_failed": "Oleafly nedokázal nainstalovat nástroj {{tool}}.",
     "remove_failed": "Oleafly nedokázal odebrat nástroj {{tool}}.",
-    "timed_out": "Poznámkový blok běžel déle než {{minutes}} min, a proto jej Oleafly zastavil. Protokol ukazuje buňku, ke které se dostal. Tuto buňku zkraťte nebo ji uložte do mezipaměti a spusťte kompilaci znovu."
+    "timed_out": "Poznámkový blok běžel déle než {{minutes}} min, a proto jej Oleafly zastavil. Protokol ukazuje buňku, ke které se dostal. Tuto buňku zkraťte nebo ji uložte do mezipaměti a spusťte kompilaci znovu.",
+    "missing_glyphs_few": "{{count}} znaky, například {{sample}}, v PDF chybí, protože písmo pro ně nemá glyfy. V hlavičce YAML nastavte mainfont na písmo, které je obsahuje.",
+    "missing_glyphs_many": "{{count}} znaku, například {{sample}}, v PDF chybí, protože písmo pro ně nemá glyfy. V hlavičce YAML nastavte mainfont na písmo, které je obsahuje.",
+    "missing_glyphs_cjk_few": "{{count}} znaky, například {{sample}}, v PDF chybí, protože písmo pro ně nemá glyfy. Přidejte do hlavičky YAML CJKmainfont: {{font}} a pdf-engine: tectonic, povolte kód v tomto projektu a spusťte kompilaci znovu.",
+    "missing_glyphs_cjk_many": "{{count}} znaku, například {{sample}}, v PDF chybí, protože písmo pro ně nemá glyfy. Přidejte do hlavičky YAML CJKmainfont: {{font}} a pdf-engine: tectonic, povolte kód v tomto projektu a spusťte kompilaci znovu."
   },
   "attachments": {
     "too_large": "Tento soubor je větší než {{max}} MB. Připojte menší soubor.",
@@ -702,5 +702,15 @@
     "no_commits": "Repozitář Git tohoto projektu zatím nemá žádné commity. Jednou soubory commitněte a zkuste to znovu, nebo zvolte Vlastní kopii.",
     "too_large": "Tento projekt je pro vlastní pracovní prostor příliš velký. Pracovní prostor chatu pojme nejvýše {{files}} souborů a {{gigabytes}} GB.",
     "missing": "Pracovní prostor tohoto chatu už neexistuje. Možná byl zahozen."
+  },
+  "live_pages": {
+    "stopped": "Živé stránky se zastavily. Zkuste to znovu nebo použijte kartu PDF.",
+    "timed_out": "Živé stránky trvaly příliš dlouho. Některý příkaz v dokumentu možná nikdy neskončí. Opravte ho nebo použijte kartu PDF.",
+    "not_started": "Oleafly nemohl spustit živé stránky.",
+    "failed": "Živé stránky nemohly tento dokument zobrazit.",
+    "not_installed": "TeXyoN není nainstalovaný. Stáhnete ho, když pod Kompilovat znovu zvolíte Živě.",
+    "engine": "Živé stránky fungují jen v projektech s vestavěným enginem LaTeX.",
+    "typst_version": "Živé stránky vyžadují Typst 0.13 nebo novější.",
+    "typst_error": "Typst našel v dokumentu chybu. Po kompilaci ji uvidíte v protokolech."
   }
 }

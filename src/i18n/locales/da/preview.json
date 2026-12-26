@@ -307,6 +307,34 @@
   },
   "modes": {
     "label": "Visningstilstand",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Live",
+    "pdfHint": "Den kompilerede PDF, som du deler. Den opdateres, når du holder pause med at skrive på denne fane.",
+    "liveHint": "Kladdesider, tegnet af {{engine}}, mens du skriver. Kompiler igen laver PDF-filen."
+  },
+  "live": {
+    "label": "Live sider",
+    "page": "Live side {{page}}",
+    "rest": "Resten af dokumentet sættes",
+    "empty": "Dokumentet har ingen sider endnu",
+    "failedTitle": "De live sider stoppede",
+    "failedDetail": "Prøv igen, eller brug fanen PDF.",
+    "updating": "Siderne opdateres",
+    "steps": {
+      "engine": "Livemotoren startes",
+      "engineStarting": "{{engine}} startes",
+      "engineMayDownload": "{{engine}} startes. Første gang skal det måske hentes.",
+      "downloading": "{{engine}} hentes, {{percent}} %",
+      "installing": "{{engine}} installeres",
+      "engineReady": "{{engine}} kører",
+      "files": "Dine filer læses",
+      "filesDetail": "Også ændringer, der ikke er gemt",
+      "pages": "De første sider sættes",
+      "pagesDetail": "Manglende pakker hentes første gang",
+      "drawing": "Siderne tegnes",
+      "drawingDetail": "Siden, du var på, gøres klar"
+    },
+    "emptyOutline": "Dokumentet har ingen disposition.",
+    "unreadable": "Teksten i dokumentet kan ikke læses på de live sider, så søgning og disposition virker ikke."
   }
 }

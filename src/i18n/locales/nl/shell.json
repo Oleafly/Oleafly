@@ -496,6 +496,10 @@
     "keymapProfile": {
       "label": "Toetsenbordprofiel wijzigen",
       "keywords": "toetsenbord sneltoetsen toetsen profiel"
+    },
+    "livePages": {
+      "enable": "Livepagina's inschakelen",
+      "disable": "Livepagina's uitschakelen"
     }
   },
   "community": {
@@ -506,11 +510,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Uit",
-      "on": "Aan",
-      "title": "Automatisch compileren",
-      "help": "Compileert een paar seconden nadat je stopt met typen en slaat eerst het geopende bestand op. Na Stoppen wacht het op je volgende bewerking. Een project dat code uitvoert, compileert bij openen alleen als dit aan staat.",
-      "typstHelp": "Typst blijft draaien en werkt de PDF bij kort nadat je stopt met typen. Zolang dit aanstaat, wordt het geopende bestand vanzelf opgeslagen.",
       "typstStarting": "Typst starten",
       "typstRestarting": "Typst start opnieuw",
       "typstFailed": "Typst is gestopt na herhaalde fouten. Bewerk het bestand om het opnieuw te starten."
@@ -609,7 +608,28 @@
       "main": "Altijd het hoofddocument",
       "change": "Hoofddocument wijzigen…"
     },
-    "filling": "Het project wordt nog gedownload van Overleaf. Je kunt compileren zodra alle bestanden er zijn."
+    "filling": "Het project wordt nog gedownload van Overleaf. Je kunt compileren zodra alle bestanden er zijn.",
+    "timing": {
+      "title": "Wanneer compileren",
+      "manual": "Handmatig",
+      "manualDetail": "Als je op Opnieuw compileren klikt",
+      "auto": "Automatisch",
+      "autoDetail": "Als je even stopt met typen",
+      "live": "Live",
+      "liveDetail": "Terwijl je typt",
+      "liveDownload": "Terwijl je typt. Downloadt eerst {{size}}.",
+      "systemTex": "TeX van het systeem",
+      "help": "Automatisch compileert een paar seconden nadat je stopt met typen en slaat eerst het geopende bestand op. Na Stoppen wacht het op je volgende bewerking. Een project dat code uitvoert, compileert bij openen alleen met Automatisch.",
+      "typstHelp": "Automatisch houdt Typst actief en werkt de PDF bij kort nadat je stopt met typen. Het geopende bestand wordt vanzelf opgeslagen.",
+      "liveHelp": "Live toont conceptpagina's op een eigen tabblad, getekend door {{live}}. {{compiler}} maakt nog steeds de PDF. Een project dat Live niet kan gebruiken, compileert zoals bij Automatisch.",
+      "blocked": {
+        "compiler": "Werkt alleen met de compiler Tectonic",
+        "document": "Werkt alleen in LaTeX- en Typst-documenten",
+        "computer": "TeXyoN is niet beschikbaar voor deze computer",
+        "typstVersion": "Vereist Typst 0.13 of nieuwer",
+        "window": "Niet zolang de PDF in een eigen venster staat"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Kies een datum"
@@ -1156,6 +1176,14 @@
         "description": "Compileert pdfLaTeX- en XeLaTeX-projecten die latexmk gebruiken met PhiTeX, een TeX-engine die je zelf installeert. LuaLaTeX-projecten blijven op latexmk, net als alle projecten als PhiTeX niet is geïnstalleerd. Staat standaard uit zolang dit in bèta is.",
         "notFound": "Oleafly kan PhiTeX niet vinden op deze computer, dus latexmk-projecten worden nog steeds met latexmk gecompileerd.",
         "saveFailed": "De schakelaar voor PhiTeX kon niet worden opgeslagen. Probeer het opnieuw."
+      },
+      "livePages": {
+        "label": "Livepagina's",
+        "description": "Voegt Live toe aan de keuzes onder Opnieuw compileren. De pagina's veranderen dan terwijl je typt, op een tabblad naast de PDF, in LaTeX- en Typst-projecten. Staat standaard uit zolang het in bèta is.",
+        "download": "LaTeX-pagina's worden getekend door TeXyoN, een aparte engine ({{size}}) die wordt gedownload als je voor het eerst Live kiest.",
+        "installed": "TeXyoN {{version}} is geïnstalleerd ({{license}}).",
+        "remove": "TeXyoN verwijderen",
+        "unsupported": "TeXyoN is niet beschikbaar voor deze computer, dus Live werkt alleen in Typst-projecten."
       },
       "researchTasks": {
         "description": "Een agent werkt zelfstandig in een kopie van het project en laat de wijzigingen voor jou achter om te beoordelen. Zeer onstabiel: runs kunnen vastlopen, mislukken of wijzigingen achterlaten die je met de hand moet opruimen, en ze gebruiken de hele tijd het quotum van je provider. Voegt de sectie Onderzoek toe aan Instellingen. Als je het uitzet, stoppen alle lopende taken. Staat standaard uit. Zet het op eigen risico aan.",
