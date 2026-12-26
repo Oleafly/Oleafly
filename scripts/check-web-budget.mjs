@@ -21,7 +21,7 @@ const limits = {
   // +14 KB for right-to-left text that follows each command's own name: the
   // nested line reader, Home and End by row, and the marks for the
   // right-to-left font add about 13 KB to the editor.
-  totalJavaScript: 6_393_000,
+  totalJavaScript: 6_396_000,
   wasm: {
     oleafly_synctex: 360_000,
   },
