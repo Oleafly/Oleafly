@@ -29,7 +29,7 @@ fn has_extension(path: &str, extensions: &[&str]) -> bool {
 }
 
 pub fn is_latex_source_path(path: &str) -> bool {
-    has_extension(path, &["tex", "latex", "ltx", "sty", "cls"])
+    has_extension(path, &["tex", "latex", "ltx", "sty", "cls", "tikz", "pgf"])
 }
 
 pub fn is_bibtex_source_path(path: &str) -> bool {
@@ -44,6 +44,8 @@ mod tests {
     fn source_paths_follow_the_editor() {
         assert!(is_latex_source_path("chapters/intro.TEX"));
         assert!(is_latex_source_path("style.sty"));
+        assert!(is_latex_source_path("figures/diagram.tikz"));
+        assert!(is_latex_source_path("plots/curve.pgf"));
         assert!(!is_latex_source_path("notes.md"));
         assert!(is_bibtex_source_path("refs.BIB"));
         assert!(!is_bibtex_source_path("bib"));

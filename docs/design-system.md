@@ -352,7 +352,9 @@ the right it shows a slash command or a shortcut as small keycaps
 (`CommandKeys`), a check on the current choice, or a chevron when the row
 opens a list. `CommandFooter` is the bar under the list. The context goes on
 the left, and the Enter action and the other actions go on the right, each
-with its keys. A palette command that opens a list of choices, such as Change
+with its keys. The command palette draws its first rows at once and the rest
+just after, and a search shows the best 50 matches, so typing stays quick. A
+palette command that opens a list of choices, such as Change
 editor theme, passes `choices` in its registry entry and doesn't build its own
 picker.
 
@@ -550,8 +552,10 @@ only sideways and the shadow shows above and below. Safari 15, the last version
 for macOS 10.15, doesn't support it. There the row falls back to `overflow:
 hidden`, which still clips it but trims the shadow at the top and bottom. `lead` puts
 something in front of the frame that is measured but never folds, such as the
-terminal's restricted-folder badge. Only the terminal dock imports this file, so
-the group code stays out of the startup chunk.
+terminal's restricted-folder badge. `groupControl` makes a button and its row in
+the More menu from an icon, a label and what it does. Only the terminal dock and
+the action output import this file, so the group code stays out of the startup
+chunk.
 
 A menu item that can't run yet, such as Revert while an agent is still working,
 is a `ToolbarMenuItem` with `waiting` and `describedBy`. Unlike `disabled`, it
@@ -752,7 +756,8 @@ the server admin console, is made of `NavItem`s from `ui/nav-item.tsx`, with a
 `SlidingHighlight` in `NAV_HIGHLIGHT`'s colours behind them. The current item
 gets `aria-current="page"` and the same highlight as a chosen tab: the solid
 accent, with its label and icon in the accent's foreground colour. The others tint on hover and on
-keyboard focus.
+keyboard focus. A label too long for the column, as in some translations, wraps onto a second line
+under its first word, with the icon beside the first line.
 
 The row of view icons across the top of the sidebar marks the chosen view
 with a `TabIndicator` from `ui/tab-indicator.tsx` instead of a filled
@@ -1176,6 +1181,13 @@ dialogs. Its `layer` prop picks one of three stacking levels: `dialog` for
 most dialogs, `raised` for one that opens over Settings, and `nested` for a
 dialog opened from inside another.
 
+A dialog that writes into the editor closes before it writes.
+`closeDialogThen(close, insert)` from `ui/dialog.tsx` closes it straight away,
+so its focus trap lets go, and then runs the insert, which leaves the caret or
+the selection in the focused editor. A closing `DialogContent` never takes the
+focus back from an element that has it by then, so the editor keeps it. Insert
+figure and Import table work this way.
+
 Select lists, dropdown menus, context menus and popovers render in a portal at
 `z-[130]`, above every modal level, so one opened from inside a dialog always
 shows. Don't pass a `z-` class to them.
@@ -1198,7 +1210,10 @@ inside a `ModalShell`, `DialogContent` draws its backdrop and panel at the
 `data-modal-initial-focus`, else to its first text field, else to the panel
 itself. It never starts on a button or an info icon, so no dialog opens with a
 button in the focus colour or a tooltip already showing. Tab moves on to the
-first control. When a
+first control. The question before an action runs is the one exception: it is
+made for the keyboard, so its Run button has the focus when there is nothing to
+fill in. It passes `focusNow`, which moves the focus in the same moment the
+dialog appears, so a key pressed early can't reach the document behind it. When a
 `Dialog` closes, focus goes back to the control that opened it. A
 `DropdownMenu` inside a `ModalShell` is non-modal unless it passes `modal`.
 A modal menu marks everything outside it `aria-hidden`, and WebKit then
@@ -1844,7 +1859,9 @@ own, so pass `steps` and an `ariaLabel`.
 Previous, the page number as a field, "of 12" and Next, on the same pill track
 as a segmented control. The field takes digits only. Enter leaves the field,
 and `onCommit` runs when it loses focus, so the owner decides what a bad number
-does. `step` is how far Previous and Next move, 2 in a two-page spread.
+does. `shown` lists the pages on screen, such as `[2, 3]` in a two-page spread:
+Previous goes to the page before the first of them and Next to the page after
+the last.
 `compact` leaves out the total and puts "Page 3 of 12" in a tooltip.
 `pageStepperWidth(pages, total)` is the width a fitted toolbar should keep for
 it, with or without the total. The focused field gets a filled background and
@@ -1910,6 +1927,9 @@ session. With Start shell with project on, the first shell starts as the
 project opens, but `TerminalDock` itself only mounts the first time the
 terminal is shown in that project, and then takes over the shells already
 running.
+`ActionOutput` from `features/actions` takes turns with the terminal in the same
+place and is laid out the same way: a slim header with the run's name for one
+run, and with two or more a list on the right with the buttons above it.
 `TerminalRunAction` is the code block action that offers Run in terminal on a
 one-line shell command in a reply.
 

@@ -138,6 +138,16 @@ describe("LivePagesSurface", () => {
     expect(reader.markPage).toHaveBeenLastCalledWith(3, 3);
   });
 
+  it("shows where a web link leads, and a click there is not a click on the page", async () => {
+    const link = { left: 0, top: 0, right: 10, bottom: 10, uri: "https://example.org/a", destination: null };
+    renderSurface([page(0, { links: [link] })]);
+    fireEvent.mouseEnter(screen.getByRole("button", { name: link.uri, hidden: true }).parentElement as HTMLElement);
+    const bubble = await screen.findByRole("tooltip");
+    expect(bubble).toHaveTextContent(link.uri);
+    fireEvent.click(bubble);
+    expect(controller.openLiveSource).not.toHaveBeenCalled();
+  });
+
   it("scrolls to a line the editor asks for and marks it", () => {
     const pages = Array.from({ length: 10 }, (_, index) => page(index));
     const { reader } = renderSurface(pages);

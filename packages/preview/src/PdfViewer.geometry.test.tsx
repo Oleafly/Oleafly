@@ -8,6 +8,8 @@ interface PageSpec {
   height: number;
   rotation: number;
   userUnit: number;
+  box?: readonly [number, number];
+  rotate?: number;
 }
 
 const harness = vi.hoisted(() => ({
@@ -169,10 +171,19 @@ vi.mock("pdfjs-dist", () => {
     }
   }
 
+  const viewportSpec = (spec: PageSpec, rotation: number | undefined): PageSpec => {
+    if (!spec.box) return spec;
+    const turned = (((rotation ?? spec.rotate ?? 0) % 360) + 360) % 360;
+    const [width, height] = turned % 180 === 0 ? spec.box : [spec.box[1], spec.box[0]];
+    return { width, height, rotation: turned, userUnit: spec.userUnit };
+  };
+
   const makePage = (pageNumber: number) => {
     const spec = harness.specs[pageNumber - 1];
     return {
-      getViewport: ({ scale }: { scale: number }) => new MockViewport(spec, scale),
+      rotate: spec.rotate ?? 0,
+      getViewport: ({ scale, rotation }: { scale: number; rotation?: number }) =>
+        new MockViewport(viewportSpec(spec, rotation), scale),
       getTextContent: () =>
         Promise.resolve({
           items: [{
@@ -555,6 +566,22 @@ describe("PdfViewer production geometry and lifecycle wiring", () => {
     expect(second?.dataset.pdfRotation).toBe("90");
     expect(second?.dataset.pdfUserUnit).toBe("1.5");
     expect(second?.querySelector("canvas")).toBeNull();
+  });
+
+  it("sizes a page by its own /Rotate, as pdf.js shows it", async () => {
+    harness.reset([
+      { width: 595, height: 842, rotation: 0, userUnit: 1, box: [595, 842], rotate: 0 },
+      { width: 595, height: 842, rotation: 0, userUnit: 1, box: [595, 842], rotate: 90 },
+    ]);
+    const view = render(
+      <PdfViewer data={new Uint8Array([1])} scale={1} expectText={false} />,
+    );
+    await waitFor(() => expect(view.container.querySelector("[data-page='2']")).not.toBeNull());
+
+    const second = view.container.querySelector<HTMLElement>("[data-page='2']");
+    await waitFor(() => expect(second?.dataset.pdfGeometry).toBe("exact"));
+    expect(second).toHaveStyle({ width: "840px", height: "592px" });
+    expect(second?.dataset.pdfRotation).toBe("90");
   });
 
   it("makes page 1 usable when a later page hangs and another rejects in a 400-page PDF", async () => {

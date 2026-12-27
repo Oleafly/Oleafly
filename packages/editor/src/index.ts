@@ -53,7 +53,7 @@ export {
   latexIgnoredRangesField,
   mathContextAt,
 } from "./latex-lexical";
-export type { SnippetPort, SnippetSwitches } from "./snippets/port";
+export type { SlashCommand, SnippetPort, SnippetSwitches } from "./snippets/port";
 export { loadedSnippetRuntime, loadSnippetRuntime, snippetFieldSelected } from "./snippets/loader";
 export { insertTemplate as insertSnippetTemplate, templateApply } from "./snippets/template";
 export { latexSnippetLiteral } from "./latex-delimiters";

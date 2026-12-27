@@ -238,11 +238,19 @@ const limits = {
   // +10 KB, on top of 28,920,000, for the PDF sync default in Settings and its
   // English strings. CI measured 28,889,865 bytes before it and 28,895,034
   // after, and Windows builds 2,138 bytes more.
-  // +250 KB, on top of 28,970,000, for the live LaTeX and Typst pages. Three
+  // +230 KB, on top of 28,970,000, for Actions: the command model and its
+  // importers, the runner, the menu, the questions, the output pane, the
+  // action editor with its text view, the starter packs and the command
+  // palette's lists. All of it loads with its first use, and the entry stays
+  // under its own limit. A Windows build measures 29,180,082 bytes.
+  // +20 KB, on top of 29,240,000, for image fields in Typst forms (the image
+  // card, the picker and their strings). A Windows build measures 29,231,647
+  // bytes before them and 29,251,288 after.
+  // +250 KB, on top of 29,260,000, for the live LaTeX and Typst pages. Three
   // Typst renderers, one for each Tinymist version, take 149 KB of it, and one
-  // of them loads when a Typst project shows live pages. Windows measures
-  // 29,183,368 with them.
-  totalJavaScript: 29_220_000,
+  // of them loads when a Typst project shows live pages. A Windows build
+  // measures 29,467,927 bytes with them.
+  totalJavaScript: 29_510_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -250,13 +258,16 @@ const limits = {
   // The Notes namespace itself is its own lazy chunk. This gate is here to
   // catch a catalog bundled twice, which adds hundreds of KB, so real growth
   // raises it by a small step. With the right-to-left font setting as well it
-  // measures 1,128,411. The live pages take it to 1,140,415.
-  largestLocaleChunk: 1_144_000,
+  // measures 1,128,411. The keyboard profiles come on top. Actions add the names
+  // of their menu, shortcuts and errors, for 1,137,632. The rest of their text is
+  // a lazy chunk of its own. Main measures 1,144,365, and image fields in Typst
+  // forms take it to 1,145,738. The live pages take it to 1,151,412.
+  largestLocaleChunk: 1_156_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
-  // 399,167 bytes, and 400,861 with them.
-  // +1 KB for the live pages, which measure 402,016.
-  largestCss: 403_000,
+  // 399,167 bytes, and 400,861 with them. Actions take it to 402,907, and the
+  // live pages to 403,667.
+  largestCss: 405_000,
   artifactRuntime: 2_790_000,
   harperWasm: 19_000_000,
   // The real worker and the independently loaded recovery module are each

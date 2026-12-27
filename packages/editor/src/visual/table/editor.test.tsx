@@ -246,6 +246,17 @@ describe("keyboard navigation in the table grid", () => {
     expect(tabular(editor)).not.toContain("A & B");
   });
 
+  it("keeps the caret beside the table when a menu edit is undone", async () => {
+    const editor = await mount();
+    editor.dispatch({ selection: { anchor: DOC.length } });
+    selectCell(editor, 4);
+    choose("visual.table.borders", "visual.table.allBorders");
+    expect(tabular(editor)).toContain("\\hline");
+    await act(async () => key(editor, { key: "z", ctrlKey: true }));
+    expect(editor.state.doc.toString()).toBe(DOC);
+    expect(editor.state.selection.main.head).toBe(DOC.indexOf("\\begin{table}") - 1);
+  });
+
   it("ignores keys in a read-only document and hides the toolbar", async () => {
     const editor = await mount(DOC, true);
     selectCell(editor, 0);

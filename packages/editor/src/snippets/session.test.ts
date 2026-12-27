@@ -182,6 +182,18 @@ describe("mirrors", () => {
     expect(view.state.doc.toString()).toBe("\\frac{a}{bc}");
   });
 
+  it("takes a remote edit after typing shortened a field, and undo brings the field back", () => {
+    const view = expand(snippetEditor("|"), sum);
+    expect(view.state.doc.toString()).toBe("\\sum_{i=1}^{n} ");
+    type(view, "k");
+    expect(view.state.doc.toString()).toBe("\\sum_{k}^{n} ");
+    expect(() => remote(view, 0, 0, "x")).not.toThrow();
+    undo(view);
+    expect(view.state.doc.toString()).toBe("x\\sum_{i=1}^{n} ");
+    expect(innermostSnippetSession(view.state)?.active).toBe(0);
+    expect(view.state.sliceDoc(view.state.selection.main.from, view.state.selection.main.to)).toBe("i=1");
+  });
+
   it("syncs a mirror once composition ends and joins the composed undo step", async () => {
     vi.useFakeTimers();
     const transactions: Transaction[] = [];

@@ -4,6 +4,7 @@ use std::path::Path;
 use oleafly_core::typst_log::{
     parse_typst_diagnostics, parse_typst_location, typst_display_end, typst_log_category,
     typst_path_relative_to, typst_paths_match, TypstDiagnostic, TypstSeverity, TypstSpan,
+    TypstTrace,
 };
 use oleafly_core::LogCategory;
 
@@ -52,6 +53,10 @@ fn single(version: &str, case: &str) -> TypstDiagnostic {
     let mut diagnostics = parsed(version, case);
     assert_eq!(diagnostics.len(), 1, "{version} {case}: {diagnostics:#?}");
     diagnostics.remove(0)
+}
+
+fn spans(trace: &[TypstTrace]) -> Vec<TypstSpan> {
+    trace.iter().map(|point| point.span.clone()).collect()
 }
 
 fn span(file: &str, line: u32, column: u32, width: Option<u32>) -> Option<TypstSpan> {
@@ -256,12 +261,17 @@ fn every_version_keeps_the_trace_back_to_the_calling_file() {
         let cyclic = single(version, "cyclic_import");
         assert_eq!(cyclic.message, "cyclic import");
         assert_eq!(cyclic.span, span("b.typ", 1, 8, Some(10)));
-        assert_eq!(cyclic.trace, [call(1, 8, 7)], "{version}");
+        assert_eq!(spans(&cyclic.trace), [call(1, 8, 7)], "{version}");
         assert_eq!(cyclic.user_span(), cyclic.span.as_ref());
 
         let function = single(version, "function_trace");
         assert_eq!(function.span, span("main.typ", 1, 12, Some(7)));
-        assert_eq!(function.trace, [call(2, 1, 4)]);
+        assert_eq!(spans(&function.trace), [call(2, 1, 4)]);
+        assert!(
+            function.trace[0].label.contains("`f`"),
+            "{version}: {:?}",
+            function.trace
+        );
 
         let package = single(version, "package_trace");
         assert_eq!(package.message, "cannot add integer and string");
@@ -269,7 +279,7 @@ fn every_version_keeps_the_trace_back_to_the_calling_file() {
             package.span,
             span("@local/mypkg:0.1.0/lib.typ", 2, 2, Some(7))
         );
-        assert_eq!(package.trace, [call(4, 1, 7)]);
+        assert_eq!(spans(&package.trace), [call(4, 1, 7)]);
         assert_eq!(package.user_span(), Some(&call(4, 1, 7)));
 
         let nested = single(version, "subdirectory");
@@ -278,8 +288,22 @@ fn every_version_keeps_the_trace_back_to_the_calling_file() {
         assert_eq!(nested.hints.len(), 1);
         assert!(nested.hints[0].starts_with("if you meant to use subtraction"));
         assert_eq!(nested.trace.len(), 1);
-        assert_eq!(nested.trace[0].file, "main.typ");
+        assert_eq!(nested.trace[0].span.file, "main.typ");
     }
+}
+
+#[test]
+fn a_message_over_several_lines_keeps_every_line_its_location_and_its_call() {
+    let panic = single("0.15.1", "multiline_message");
+    assert_eq!(
+        panic.message,
+        "panicked with: reading is not a number with one decimal place, (\n  site: \"Ridge Lane\",\n  date: \"15 April\",\n  reading: \"7,4\",\n  funnel: \"Clear\",\n)"
+    );
+    assert_eq!(panic.span, span("main.typ", 48, 4, Some(58)));
+    assert_eq!(panic.trace.len(), 1);
+    assert_eq!(panic.trace[0].label, "while calling `map`");
+    assert_eq!(panic.trace[0].span.line, 95);
+    assert_eq!(panic.trace[0].span.column, 14);
 }
 
 #[test]
@@ -347,7 +371,7 @@ fn windows_paths_parse_with_drive_letters_and_backslashes() {
         span("chapters\\intro.typ", 3, 16, Some(3))
     );
     assert_eq!(
-        diagnostics[1].trace,
+        spans(&diagnostics[1].trace),
         [span("D:\\paper\\main.typ", 9, 1, Some(4)).unwrap()]
     );
 
@@ -357,7 +381,11 @@ fn windows_paths_parse_with_drive_letters_and_backslashes() {
     assert_eq!(short.len(), 2);
     assert_eq!(short[0].span, span("C:\\work\\main.typ", 9, 2, None));
     assert_eq!(short[1].span, span(".\\main.typ", 3, 1, None));
-    assert_eq!(short[1].trace, [span("main.typ", 4, 0, None).unwrap()]);
+    assert_eq!(
+        spans(&short[1].trace),
+        [span("main.typ", 4, 0, None).unwrap()]
+    );
+    assert_eq!(short[1].trace[0].label, "error occurred in this call");
 
     let crlf = parse_typst_diagnostics(
         "error: x\r\n  ┌─ C:\\p\\main.typ:2:3\r\n  │\r\n2 │ abc x\r\n  │    ^\r\n",

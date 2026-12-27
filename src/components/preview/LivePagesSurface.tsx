@@ -312,7 +312,7 @@ export function LivePagesSurface({ reader, projectId, active }: Readonly<LivePag
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the pages scroll with the keyboard
         tabIndex={0}
         data-select-all-scope
-        className={cn("isolate h-full overflow-auto outline-none", waiting && "invisible")}
+        className={cn("isolate h-full overflow-auto", waiting && "invisible")}
         onScroll={() => {
           look();
           reader.onScrollPosition();

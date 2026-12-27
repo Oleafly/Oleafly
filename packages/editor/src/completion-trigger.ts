@@ -15,7 +15,7 @@ export type CompletionSyntax =
   | "generic";
 
 const LATEX_SLASH_COMMAND = /(?<![\p{L}\p{N}\\])\/[A-Za-z]*$/u;
-const LATEX_AT_SHORTCUT = /@[A-Za-z()[\]{}|<>+\-*=.]*$/u;
+const LATEX_AT_SHORTCUT_CHAR = /[A-Za-z0-9()[\]{}|<>+\-*=.%&,/:;^_]/u;
 const MARKDOWN_ANCHOR = /\]\(#[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const AT_REFERENCE = /(?:^|[\s[(;,])@[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const TYPST_CITATION =
@@ -179,11 +179,20 @@ export function hyperrefOptionEndsAt(text: string, end: number, accept: CommandA
   return text.slice(at - 9, at) === String.raw`\hyperref` && accept(at - 9, "hyperref");
 }
 
+function endsInAtShortcut(text: string): boolean {
+  for (let index = text.length - 1; index >= 0; index -= 1) {
+    const char = text[index];
+    if (char === "@") return true;
+    if (!LATEX_AT_SHORTCUT_CHAR.test(char)) return false;
+  }
+  return false;
+}
+
 function latexTriggered(before: string): boolean {
   if (
     latexCommandBefore(before) !== null ||
     LATEX_SLASH_COMMAND.test(before) ||
-    LATEX_AT_SHORTCUT.test(before)
+    endsInAtShortcut(before)
   ) {
     return true;
   }

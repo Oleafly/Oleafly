@@ -12,6 +12,13 @@ export interface TypstChoiceOption {
 export type TypstFieldKind =
   | { readonly type: "text"; readonly multiline: boolean; readonly default: string | null }
   | { readonly type: "content" }
+  | {
+      readonly type: "image";
+      readonly multiple: boolean;
+      readonly caption: boolean;
+      readonly minItems: number | null;
+      readonly maxItems: number | null;
+    }
   | { readonly type: "choice"; readonly options: readonly TypstChoiceOption[]; readonly default: string | null }
   | {
       readonly type: "number";
@@ -127,8 +134,10 @@ export type TypstFormMessage =
     } & ModulePath)
   | { readonly id: "unknownKind"; readonly kind: string }
   | { readonly id: "defaultNotOption" | "duplicateOption" | "maxEqualsMin"; readonly value: string }
-  | { readonly id: "maxBelowMin"; readonly min: string; readonly max: string }
-  | ({ readonly id: "notArg" | "missingKey" | "unknownKey" | "blank" | "notFinite" } & KeyName)
+  | { readonly id: "maxBelowMin" | "maxItemsBelowMinItems"; readonly min: string; readonly max: string }
+  | ({
+      readonly id: "notArg" | "missingKey" | "unknownKey" | "blank" | "notFinite" | "notWholeNumber" | "itemsNeedMultiple";
+    } & KeyName)
   | ({ readonly id: "keyNotForKind"; readonly kind: string } & KeyName)
   | ({ readonly id: "notString" | "notNumber" | "notBoolean" } & KeyName & FoundType);
 

@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/toolbar-overflow";
 import { editorFind, editorRedo, editorUndo } from "@/components/editor/cm/controller";
 import { useEditorHistory } from "@/components/editor/history-signal";
+import { usePinnedActions } from "@/features/actions/pinned";
 import {
   TYPST_HEADING_LEVELS,
   addTypstLabel,
@@ -214,6 +215,8 @@ export function TypstToolbar({
   }, [t, visionReady, fastMath, actionKey]);
 
   const history = useEditorHistory();
+  const pinned = usePinnedActions();
+  const allControls = useMemo(() => [...controls, ...pinned], [controls, pinned]);
 
   return (
     <div data-testid="typst-toolbar" className="flex h-9 items-center gap-0.5 border-b pl-2 pr-1">
@@ -252,7 +255,7 @@ export function TypstToolbar({
         />
       )}
 
-      <ToolbarOverflow controls={controls} label={t(($) => $.editor.toolbar.moreOptions)} />
+      <ToolbarOverflow controls={allControls} label={t(($) => $.editor.toolbar.moreOptions)} />
 
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
         <TypstPackagesButton label={t(($) => $.editor.toolbar.typstPackages)} loading={t(($) => $.common.state.loading)} />

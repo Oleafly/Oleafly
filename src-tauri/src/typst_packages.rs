@@ -30,7 +30,7 @@ const PACKAGE_PATH_VARIABLE: &str = "TYPST_PACKAGE_PATH";
 const PACKAGE_CACHE_PATH_VARIABLE: &str = "TYPST_PACKAGE_CACHE_PATH";
 /// A connection to port 0 fails at once. One to a port that nothing listens on
 /// can hang for half a minute on Windows.
-const OFFLINE_PROXY: &str = "http://127.0.0.1:0";
+pub(crate) const OFFLINE_PROXY: &str = "http://127.0.0.1:0";
 const PROXY_VARIABLES: [&str; 6] = [
     "HTTPS_PROXY",
     "https_proxy",

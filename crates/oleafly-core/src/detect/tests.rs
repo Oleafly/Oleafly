@@ -118,6 +118,42 @@ fn an_include_cycle_does_not_hide_its_document() {
 }
 
 #[test]
+fn a_typst_or_markdown_document_with_a_bibliography_says_so() {
+    let directory = tree(&[
+        (
+            "latex/main.tex",
+            "\\documentclass{article}\n\\begin{document}\n\\bibliography{refs}\n\\end{document}\n",
+        ),
+        ("typst/main.typ", "= Paper\n#bibliography(\"refs.bib\")\n"),
+        ("typst/plain.typ", "= Notes\n#let my-bibliography(x) = x\n"),
+        (
+            "markdown/main.md",
+            "---\ntitle: Paper\nbibliography: refs.bib\n---\n\n# Paper\n",
+        ),
+        (
+            "markdown/inline.md",
+            "---\nreferences:\n- id: a\n---\n\nText.\n",
+        ),
+        (
+            "markdown/plain.md",
+            "# Notes\n\nbibliography: not front matter\n",
+        ),
+    ]);
+    let detection = detect(&directory);
+    let has = |path: &str| {
+        candidate(&detection, path)
+            .reasons
+            .contains(&Reason::HasBibliography)
+    };
+    assert!(has("latex/main.tex"));
+    assert!(has("typst/main.typ"));
+    assert!(has("markdown/main.md"));
+    assert!(has("markdown/inline.md"));
+    assert!(!has("typst/plain.typ"));
+    assert!(!has("markdown/plain.md"));
+}
+
+#[test]
 fn a_thesis_without_root_comments_is_found_by_structure() {
     let directory = tree(&[
         (

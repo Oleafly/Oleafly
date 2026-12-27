@@ -1,0 +1,513 @@
+{
+  "app": {
+    "recompile": "Opnieuw compileren",
+    "recompileFromScratch": "Helemaal opnieuw compileren",
+    "saveAll": "Alle bestanden opslaan",
+    "showPdf": "De PDF tonen",
+    "goToPdf": "Naar de cursor in de PDF",
+    "openPdf": "PDF openen in een andere app",
+    "showLog": "Compileerlogboek tonen",
+    "formatDocument": "Geopend bestand opmaken",
+    "saveVersion": "Versie opslaan"
+  },
+  "step": {
+    "script": "{{language}}-script",
+    "snippet": "{{name}} invoegen",
+    "action": "{{name}} uitvoeren",
+    "assistant": "Vraag de assistent"
+  },
+  "groups": {
+    "mine": "Mijn acties",
+    "project": "Dit project"
+  },
+  "menu": {
+    "title": "Acties",
+    "search": "Acties en fragmenten zoeken",
+    "searchSnippets": "Fragmenten zoeken",
+    "restricted": "Programma's staan uit in deze map",
+    "edit": "{{name}} bewerken",
+    "back": "Terug naar acties",
+    "runAgain": "{{name}} opnieuw uitvoeren",
+    "snippets": "Fragmenten",
+    "insertSnippet": "Fragment invoegen",
+    "empty": "Geen acties gevonden",
+    "noSnippets": "Geen fragmenten gevonden",
+    "create": "Nieuwe actie",
+    "manage": "Beheren"
+  },
+  "run": {
+    "stop": "Stoppen",
+    "again": "Opnieuw uitvoeren",
+    "running": "{{name}} wordt uitgevoerd.",
+    "runningStep": "{{name}}: stap {{step}} van {{total}}",
+    "finished": "{{name}} was klaar in {{duration}}.",
+    "failed": "{{name}} is mislukt.",
+    "failedAt": "{{name}} is mislukt bij stap {{step}}.",
+    "alreadyRunning": "{{name}} wordt al uitgevoerd.",
+    "noSteps": "{{name}} heeft nog geen stappen.",
+    "selectFirst": "Selecteer eerst tekst. {{name}} werkt op de selectie.",
+    "waitsForReview": "{{name}} is nieuw of gewijzigd en is daarom niet vanzelf uitgevoerd.",
+    "review": "Bekijken",
+    "nothingYet": "Je hebt nog geen actie uitgevoerd.",
+    "notRemembered": "Oleafly kon je antwoord niet opslaan en vraagt het de volgende keer weer.",
+    "compileFailed": "Het document is niet gecompileerd.",
+    "compileDidNotRun": "Het compileren is niet uitgevoerd.",
+    "fileMissing": "{{file}} bestaat niet, dus deze stap was niet nodig.",
+    "fileSame": "{{file}} is niet gewijzigd sinds de vorige keer.",
+    "noOutputFile": "Deze stap slaat de uitvoer op in een bestand, maar het bestand heeft geen naam.",
+    "noOpenFile": "Er is geen bestand geopend in de editor.",
+    "tookTooLong_one": "De actie liep langer dan {{count}} minuut zonder dat iemand keek, dus heeft Oleafly haar gestopt.",
+    "tookTooLong_other": "De actie liep langer dan {{count}} minuten zonder dat iemand keek, dus heeft Oleafly haar gestopt.",
+    "started": "Gestart. Oleafly wacht niet tot het wordt gesloten.",
+    "endedBySystem": "Iets heeft het programma beëindigd.",
+    "exitCode": "Beëindigd met afsluitcode {{code}}.",
+    "tooMuchOutput": "Het programma gaf te veel uitvoer om hier te gebruiken.",
+    "printedNothing": "Het programma gaf geen uitvoer.",
+    "savedTo": "Opgeslagen in {{file}}.",
+    "copied": "Gekopieerd naar het klembord.",
+    "replaced": "De geselecteerde tekst is vervangen.",
+    "inserted": "Ingevoegd bij de cursor.",
+    "textChanged": "De geselecteerde tekst is tijdens het uitvoeren gewijzigd, dus staat het resultaat hier.",
+    "noPlace": "Het bestand waarin de actie startte, is niet meer geopend in de editor, dus staat het resultaat hier.",
+    "inTerminal": "Wordt in de terminal uitgevoerd.",
+    "snippetFailed": "Oleafly kon het fragment niet invoegen. Zet eerst de cursor in de editor.",
+    "noAssistant": "De assistent is nog niet ingesteld.",
+    "notFormatted": "Oleafly kon dit bestand niet opmaken.",
+    "missingAction": "Oleafly kan {{name}} hier niet uitvoeren. De actie is verwijderd of voert zichzelf uit."
+  },
+  "ask": {
+    "title": "{{name}} uitvoeren?",
+    "whyProject": "Deze actie kwam met het project mee. Ze kan alles wat jij op deze computer kunt, dus lees eerst de opdrachten.",
+    "whyChanged": "Deze opdrachten zijn nieuw of gewijzigd sinds je er het laatst mee instemde.",
+    "whyAlways": "Oleafly vraagt het voor elke uitvoering. Je kunt dat wijzigen in de instellingen bij Automatisering.",
+    "whyConfirm": "Deze actie vraagt het elke keer.",
+    "whyValues": "Hier wordt een waarde deel van de code, dus controleer hoe die deze keer luidt.",
+    "inFolder": "in {{folder}}",
+    "inProject": "in de projectmap",
+    "remember": "Niet meer vragen tot de opdrachten wijzigen",
+    "missing": "Kies iets voor {{name}}.",
+    "run": "Uitvoeren",
+    "file": "Bestand",
+    "image": "Afbeelding",
+    "label": "Label",
+    "cite": "Citatie",
+    "choice": "Optie",
+    "text": "Waarde",
+    "typeToSearch": "Typ om te zoeken",
+    "nothingFound": "Niets gevonden"
+  },
+  "trust": {
+    "title": "{{name}} heeft een vertrouwde map nodig",
+    "body": "Deze map is beperkt, dus Oleafly start er geen programma's. Acties die alleen fragmenten invoegen of opdrachten van Oleafly gebruiken, werken nog wel."
+  },
+  "result": {
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "copyFailed": "Oleafly kon dat niet kopiëren."
+  },
+  "output": {
+    "title": "Uitvoer van actie",
+    "runs": "Uitvoeringen",
+    "show": "Uitvoer tonen",
+    "hide": "Verbergen",
+    "terminal": "Terminal tonen",
+    "copy": "Uitvoer kopiëren",
+    "clear": "Lijst wissen",
+    "ask": "Vraag de assistent naar deze fout",
+    "askPrompt": "Mijn actie \"{{name}}\" is mislukt. Dit was de uitvoer. Vertel me wat er misging en hoe ik het kan oplossen.\n\n{{output}}",
+    "empty": "Voer een actie uit en de uitvoer verschijnt hier",
+    "seconds": "{{value}} s",
+    "minutes": "{{minutes}} min {{seconds}} s",
+    "stepOf": "Stap {{step}} van {{total}}",
+    "finished": "Klaar in {{duration}}",
+    "failedAt": "Mislukt bij stap {{step}}",
+    "stopped": "Gestopt",
+    "skippedStep": "Overgeslagen",
+    "skipped": "{{size}} uitvoer hier weggelaten",
+    "earlierLines_one": "{{count}} eerdere regel weggelaten",
+    "earlierLines_other": "{{count}} eerdere regels weggelaten"
+  },
+  "problems": {
+    "empty": "Deze stap heeft geen opdracht.",
+    "quote": "Een aanhalingsteken wordt geopend maar nooit gesloten.",
+    "variable": "Oleafly kent de waarde {{name}} niet.",
+    "noFiles": "Geen bestand in het project komt overeen met {{pattern}}.",
+    "tooLong": "Dit levert meer tekst op dan een programma bij het starten aankan.",
+    "json": "is geen geldige JSON, dus houdt Oleafly de eerder gelezen acties.",
+    "notActions": "bevat geen lijst met acties.",
+    "tooMany": "bevat meer dan 500 acties. Alleen de eerste 500 worden gebruikt.",
+    "badAction": "heeft een actie die niet gelezen kan worden: {{name}}.",
+    "duplicate": "heeft twee acties met dezelfde id. De tweede, {{name}}, wordt weggelaten.",
+    "fileBroken": "{{file}} bevat een fout. Los die eerst op, zodat er niets verloren gaat."
+  },
+  "settings": {
+    "snippetsTab": "Fragmenten",
+    "actionsTab": "Acties",
+    "library": "Je acties",
+    "groups": "Groepen",
+    "all": "Alle acties",
+    "yours": "Van jou",
+    "packs": "Pakketten",
+    "shared": "Dit project",
+    "useGroup": "{{name}} gebruiken",
+    "import": "Importeren uit een andere editor",
+    "search": "Zoek op naam of opdracht",
+    "language": "Taal",
+    "everyLanguage": "Alle talen",
+    "name": "Naam",
+    "steps": "Stappen",
+    "shortcut": "Sneltoets",
+    "options": "Opties",
+    "none": "Nog geen acties",
+    "shown": "{{shown}} van {{total}}",
+    "changed": "Gewijzigd",
+    "restore": "{{name}} herstellen",
+    "pin": "Vastzetten op de werkbalk van de editor",
+    "unpin": "Van de werkbalk van de editor halen",
+    "run": "{{name}} uitvoeren",
+    "problems": "Sommige actiebestanden moeten worden hersteld",
+    "ask": "Vragen voor uitvoeren",
+    "askAbout": "Oleafly toont je de opdrachten van een actie uit een project of import altijd vóór de eerste uitvoering",
+    "askChanged": "Nieuw of gewijzigd",
+    "askAlways": "Elke keer",
+    "projectHint": "Sla een actie op in dit project om haar te delen. Ze komt in {{file}} in de projectmap.",
+    "projectHas": "Dit project deelt acties in {{file}}. Iedereen die het opent, ziet ze, en ieder stemt op de eigen computer in met de opdrachten."
+  },
+  "triggers": {
+    "manual": {
+      "label": "Alleen als ik haar start",
+      "about": "Via het menu, de sneltoets, het opdrachtenpalet of het slash-menu"
+    },
+    "beforeCompile": {
+      "label": "Voor het compileren",
+      "about": "Als je op Opnieuw compileren drukt. Het compileren wacht erop. Automatisch compileren start haar niet."
+    },
+    "afterCompile": {
+      "label": "Na het compileren",
+      "about": "Als een door jou gestarte compilatie is gelukt. Automatisch compileren start haar niet."
+    },
+    "onSave": {
+      "label": "Bij het opslaan",
+      "about": "Als je zelf een bestand opslaat. Automatisch opslaan start haar niet."
+    },
+    "onOpen": {
+      "label": "Bij het openen van een project",
+      "about": "Eén keer, telkens als je een passend project opent"
+    }
+  },
+  "folders": {
+    "project": "In de projectmap",
+    "file": "In de map van het geopende bestand",
+    "build": "In de buildmap"
+  },
+  "inputs": {
+    "none": "Niets",
+    "selection": "De geselecteerde tekst",
+    "file": "Het geopende bestand"
+  },
+  "outputs": {
+    "log": "Uitvoer van actie",
+    "popup": "Een klein venster",
+    "replace": "Vervangt de selectie",
+    "insert": "Invoegen bij de cursor",
+    "file": "Een bestand",
+    "clipboard": "Het klembord",
+    "terminal": "In de terminal uitvoeren",
+    "none": "Nergens, fouten blijven zichtbaar"
+  },
+  "kinds": {
+    "program": {
+      "label": "Programma",
+      "about": "makeglossaries, latexdiff, pandoc of iets anders op deze computer"
+    },
+    "script": {
+      "label": "Script",
+      "about": "Python, Bash, PowerShell, JavaScript of R, opgeslagen bij de actie"
+    },
+    "app": {
+      "label": "Oleafly-opdracht",
+      "about": "Opnieuw compileren, opslaan, de PDF tonen en meer"
+    },
+    "snippet": {
+      "label": "Fragment",
+      "about": "Een van je fragmenten, met de velden"
+    },
+    "action": {
+      "label": "Andere actie",
+      "about": "De stappen ervan lopen hier"
+    },
+    "assistant": {
+      "label": "Vraag de assistent",
+      "about": "Stuur een prompt, eventueel met de geselecteerde tekst"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "Hoofdbestand",
+    "MAIN_NAME": "Hoofdbestand zonder extensie",
+    "OPEN_FILE": "Geopend bestand",
+    "OPEN_NAME": "Geopend bestand zonder extensie",
+    "PDF_FILE": "Gecompileerde PDF",
+    "BUILD_FOLDER": "Buildmap",
+    "BUILD_NAME": "Naam van het buildbestand",
+    "LINE": "Regelnummer",
+    "COLUMN": "Kolomnummer",
+    "WORD": "Woord bij de cursor",
+    "SELECTION": "Geselecteerde tekst",
+    "CURRENT_DATE": "Datum van vandaag",
+    "PROJECT_FOLDER": "Projectmap",
+    "PROJECT_NAME": "Projectnaam"
+  },
+  "chips": {
+    "text": "Vraag: {{value}}",
+    "choice": "Vraag: {{options}}",
+    "file": "Om een bestand vragen",
+    "image": "Om een afbeelding vragen",
+    "label": "Om een label vragen",
+    "cite": "Om een citatie vragen",
+    "files": "Elk {{pattern}}"
+  },
+  "insert": {
+    "button": "Invoegen",
+    "groups": {
+      "document": "Document",
+      "build": "Buildbestanden",
+      "editor": "Editor",
+      "project": "Project",
+      "ask": "Vragen voor het uitvoeren"
+    },
+    "text": {
+      "label": "Om een waarde vragen",
+      "about": "Een invoerveld"
+    },
+    "choice": {
+      "label": "Laten kiezen",
+      "about": "Een paar opties"
+    },
+    "file": {
+      "label": "Om een bestand vragen",
+      "about": "Uit dit project"
+    },
+    "label": {
+      "label": "Om een label vragen",
+      "about": "Uit dit project"
+    },
+    "cite": {
+      "label": "Om een citatie vragen",
+      "about": "Uit je bibliografie"
+    },
+    "files": {
+      "label": "Alle passende bestanden",
+      "about": "Bijvoorbeeld elk .tex-bestand"
+    }
+  },
+  "keys": {
+    "set": "Sneltoets instellen",
+    "press": "Druk op de toetsen",
+    "remove": "Sneltoets verwijderen",
+    "needsModifier": "Gebruik een functietoets, of houd Ctrl, Cmd of Alt en Shift ingedrukt met een andere toets.",
+    "reserved": "Het systeem of de editor heeft die toetsen nodig.",
+    "usedByAction": "{{name}} gebruikt deze toetsen ook. Je eigen acties gaan voor, daarna de actie hoger in de lijst."
+  },
+  "editor": {
+    "name": "Naam",
+    "nameHint": "Bouwen met woordenlijsten",
+    "nameMissing": "Geef de actie een naam.",
+    "changeIcon": "Pictogram wijzigen",
+    "iconNumber": "Pictogram {{number}}",
+    "group": "Groep",
+    "newGroup": "Nieuwe groep",
+    "newGroupName": "Naam van de nieuwe groep",
+    "inProject": "Gedeeld met dit project",
+    "showsIn": "Zichtbaar in",
+    "everyProject": "Elk project",
+    "stepsAbout": "Ze lopen van boven naar beneden en stoppen bij de eerste fout",
+    "asText": "Als tekst tonen",
+    "addStep": "Stap toevoegen",
+    "stepOptions": "Stapopties",
+    "commandOf": "Opdracht van stap {{step}}",
+    "commandHint": "makeglossaries, latexdiff of plak een opdracht",
+    "promptOf": "Prompt van stap {{step}}",
+    "promptHint": "Kort dit in tot 150 woorden en behoud elk getal",
+    "scriptOf": "Script van stap {{step}}",
+    "scriptLanguage": "Scripttaal",
+    "arguments": "Argumenten",
+    "argumentsHint": "Waarden die het script krijgt. Het leest ook OLEAFLY_MAIN_FILE en de andere.",
+    "reads": "Leest",
+    "output": "Uitvoer",
+    "fileName": "Bestandsnaam",
+    "runsIn": "Waar het loopt",
+    "keepGoing": "Doorgaan bij fout",
+    "keepsGoing": "Gaat door bij fout",
+    "detached": "Niet wachten tot het sluit",
+    "doesNotWait": "Wacht niet",
+    "perSystem": "Anders op een ander systeem",
+    "commandOn": "Opdracht op {{system}}",
+    "sameCommand": "De opdracht hierboven",
+    "onlyIf": "Alleen als dit bestand is gewijzigd",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "duplicate": "Dupliceren",
+    "deleteStep": "Stap verwijderen",
+    "convert": "Omzetten",
+    "legacy_one": "Dit is geschreven voor Texmaker of TeXstudio. In Oleafly wordt het {{count}} stap, met paden in de buildmap.",
+    "legacy_other": "Dit is geschreven voor Texmaker of TeXstudio. In Oleafly worden het {{count}} stappen, met paden in de buildmap.",
+    "redirect": "Dit slaat de uitvoer op in een bestand. De stap kan dat zelf, zonder shell.",
+    "saveToFile": "Opslaan in {{file}}",
+    "chained": "Elke opdracht kan een eigen stap zijn, zodat je ziet welke is mislukt.",
+    "split_one": "Splitsen in {{count}} stap",
+    "split_other": "Splitsen in {{count}} stappen",
+    "shell": "Programma's starten zonder shell, zodat een bestandsnaam geen code kan uitvoeren. Pipes en $( ) vragen een scriptstap.",
+    "makeScript": "Er een script van maken",
+    "notFound": "{{program}} staat niet op deze computer.",
+    "valueAsCode": "Hier wordt een waarde deel van de code. Een scriptstap met argumenten is veiliger. Oleafly vraagt het voor elke uitvoering.",
+    "questions": "Vragen vooraf",
+    "questionLabel": "Label van vraag {{number}}",
+    "startsAs": "Begint als {{value}}",
+    "runs": "Uitvoeren",
+    "asksFirst": "Acties die iets vragen, kunnen niet vanzelf lopen. Haal de vraag weg of start de actie zelf.",
+    "pinAbout": "Toont het pictogram naast de opmaakknoppen",
+    "confirm": "Elke keer bevestigen",
+    "confirmAbout": "Voor dingen die je niet ongedaan kunt maken, zoals publiceren",
+    "slash": "Slash-menu",
+    "slashAbout": "Typ / en dit woord in de editor om haar uit te voeren",
+    "sharedKeys": "Gedeelde acties hebben geen sneltoets",
+    "sharedAbout": "Gedeelde acties kunnen geen sneltoets krijgen, niet vanzelf lopen en de werkbalk niet wijzigen. Iedereen ziet de opdrachten vóór de eerste uitvoering op de eigen computer.",
+    "lastRun": "Laatste uitvoering",
+    "runNow": "Nu uitvoeren",
+    "restore": "Herstellen",
+    "saved": "{{name}} opgeslagen",
+    "copyName": "{{name}} kopie",
+    "deleted": "{{name}} verwijderd",
+    "undo": "Ongedaan maken",
+    "deleteTitle": "{{name}} verwijderen?",
+    "deleteAbout": "Je kunt dit direct daarna ongedaan maken.",
+    "leaveTitle": "Verlaten zonder opslaan?",
+    "leaveAbout": "Je wijzigingen in {{name}} gaan verloren.",
+    "discard": "Verlaten",
+    "fixText": "Herstel eerst de hieronder gemarkeerde regels.",
+    "tooLong": "Dit is te veel voor één actie. Er passen maximaal 50 stappen in, en een script tot 64.000 tekens.",
+    "otherHome": "Een stap voert een actie van een andere plek uit. Gedeelde acties kunnen alleen gedeelde uitvoeren, en je eigen acties alleen je eigen."
+  },
+  "recipe": {
+    "label": "Stappen als tekst",
+    "hint": "Eén stap per regel. Plak een opdracht uit TeXstudio, of typ @ voor Oleafly-opdrachten.",
+    "legacy": "Dit is geschreven voor Texmaker of TeXstudio. Oleafly kan het herschrijven, met paden in de buildmap.",
+    "line": "Regel {{line}}: {{problem}}",
+    "legend": {
+      "command": "Oleafly-opdracht",
+      "variable": "waarde of vraag",
+      "output": "waar de uitvoer heen gaat",
+      "input": "wat het leest",
+      "guard": "alleen bij wijziging",
+      "folder": "waar het loopt",
+      "keepGoing": "vooraan, om na een fout door te gaan",
+      "detached": "achteraan, om niet te wachten"
+    },
+    "words": {
+      "snippet": "Fragment op naam invoegen",
+      "run": "Andere actie uitvoeren",
+      "assistant": "Prompt sturen"
+    },
+    "problems": {
+      "openScript": "Dit script eindigt nooit. Sluit het af met ```",
+      "scriptLanguage": "{{language}} is geen scripttaal. Gebruik python, shell, powershell, node of r.",
+      "unknownSnippet": "Er is geen fragment met de naam {{name}}.",
+      "unknownAction": "Er is geen actie met de naam {{name}}.",
+      "unknownCommand": "Oleafly heeft geen opdracht @{{name}}.",
+      "looseSystem": "Een regel voor {{system}} hoort onder een opdracht.",
+      "comment": "Stappen kunnen geen opmerkingen bewaren. Haal deze regel weg."
+    }
+  },
+  "import": {
+    "title": "Importeren uit een andere editor",
+    "about": "Neem de opdrachten, tags en macro's over die je in Texmaker, TeXstudio of VS Code hebt gemaakt.",
+    "from": "Uit {{name}}",
+    "looking": "Je editors worden gezocht",
+    "noneFound": "Oleafly heeft op deze computer geen opdrachten uit een andere editor gevonden.",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "action": "Actie",
+    "snippet": "Fragment",
+    "missing": "Niet geïnstalleerd",
+    "cannot": "Scripts voor een andere editor kunnen niet worden omgezet",
+    "note": "Opdrachten worden acties en tags worden fragmenten. Je ziet elke opdracht vóór de eerste uitvoering.",
+    "confirm_one": "{{count}} item importeren",
+    "confirm_other": "{{count}} items importeren",
+    "imported": "{{actions}} en {{snippets}} geïmporteerd",
+    "countActions_one": "{{count}} actie",
+    "countActions_other": "{{count}} acties",
+    "countSnippets_one": "{{count}} fragment",
+    "countSnippets_other": "{{count}} fragmenten",
+    "done_one": "{{count}} actie geïmporteerd",
+    "done_other": "{{count}} acties geïmporteerd",
+    "dropTitle": "Zet hier een bestand neer",
+    "dropHint": "Een actiebestand van Oleafly, een TeXstudio-macro, of een texstudio.ini of texmaker.ini",
+    "nothing": "Oleafly vond niets om te importeren in {{file}}.",
+    "unknownFile": "Oleafly kan {{file}} niet lezen. Kies een .json-, .ini- of .txsMacro-bestand.",
+    "tooLarge": "{{file}} is te groot."
+  },
+  "packs": {
+    "build": {
+      "name": "Bouwen",
+      "about": "Extra index- en bibliografierondes en builds met opties"
+    },
+    "check": {
+      "name": "Controleren",
+      "about": "Woorden tellen, stijlcontroles en opschonen"
+    },
+    "share": {
+      "name": "Delen",
+      "about": "Gemarkeerde wijzigingen, kleinere PDF's, Word-bestanden en archieven"
+    },
+    "questions": {
+      "language": "Taal",
+      "version": "Versie",
+      "compareWith": "Vergelijken met",
+      "quality": "Kwaliteit",
+      "resolution": "Resolutie",
+      "wordFile": "Word-bestand",
+      "savedAs": "Naam van het nieuwe bestand"
+    },
+    "actions": {
+      "glossaries": "Bouwen met makeglossaries",
+      "xindy": "Index met xindy",
+      "bibtex8": "Bibliografie met BibTeX8",
+      "typstVersion": "Een versie bouwen",
+      "quartoAll": "Alle formaten renderen",
+      "calepinAgain": "Alle chunks opnieuw uitvoeren",
+      "wordCount": "Woorden tellen met TeXcount",
+      "chktex": "Controleren met ChkTeX",
+      "tidySelection": "Selectie opschonen",
+      "sortLines": "Geselecteerde regels sorteren",
+      "typstHeadings": "Koppen weergeven",
+      "tidyTable": "Tabel uitlijnen",
+      "vale": "Tekst controleren met Vale",
+      "latexdiff": "PDF van wijzigingen",
+      "latexpand": "Eén bestand voor indiening",
+      "shrinkPdf": "PDF verkleinen",
+      "openPdf": "PDF openen in een andere app",
+      "typstPages": "Pagina's als PNG exporteren",
+      "typstArchive": "PDF/A voor het archief",
+      "word": "Exporteren naar Word",
+      "slides": "Dia's met reveal.js",
+      "reviewedWord": "Beoordeeld Word-bestand lezen",
+      "quartoPublish": "Publiceren op GitHub Pages",
+      "calepinScript": "Alleen code, voor studenten"
+    }
+  },
+  "palette": {
+    "edit": "Bewerken",
+    "lastOutput": "Laatste uitvoer tonen",
+    "copyCommands": "Opdrachten kopiëren",
+    "delete": "Verwijderen",
+    "copyText": "Tekst kopiëren",
+    "log": "Actielogboek",
+    "running": "Bezig",
+    "worked": "Gelukt",
+    "failed": "Mislukt",
+    "files": "Bestanden",
+    "once": "Opdracht",
+    "runOnce": "{{command}} uitvoeren",
+    "saveAs": "Opslaan als actie"
+  }
+}

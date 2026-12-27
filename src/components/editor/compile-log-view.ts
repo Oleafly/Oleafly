@@ -14,6 +14,7 @@ import {
   type ViewUpdate,
   WidgetType,
 } from "@codemirror/view";
+import { ENTRY_STEM } from "@/lib/compile-entry";
 
 export type LogLineCategory = "error" | "warn" | "lineref" | "register" | "normal";
 export type LogHomeRanges = (text: string) => readonly (readonly [number, number])[];
@@ -124,6 +125,18 @@ const homeRangesField = StateField.define<LogHomeRanges>({
   },
 });
 
+export const setLogJobName = StateEffect.define<string | null>();
+
+const jobNameField = StateField.define<string | null>({
+  create: () => null,
+  update(value, transaction) {
+    for (const effect of transaction.effects) if (effect.is(setLogJobName)) return effect.value;
+    return value;
+  },
+});
+
+const ENTRY_ARTIFACT = new RegExp(String.raw`${ENTRY_STEM}(?=\.(?!tex\b)[A-Za-z])`, "g");
+
 const LINE_CLASS: Record<LogLineCategory, string> = {
   error: "text-red-500 font-semibold",
   warn: "text-red-400",
@@ -166,6 +179,35 @@ class HomeWidget extends WidgetType {
 }
 
 const homeMark = Decoration.replace({ widget: new HomeWidget() });
+
+class JobNameWidget extends WidgetType {
+  constructor(readonly name: string) {
+    super();
+  }
+
+  eq(other: JobNameWidget): boolean {
+    return other.name === this.name;
+  }
+
+  toDOM(): HTMLElement {
+    const span = document.createElement("span");
+    span.textContent = this.name;
+    return span;
+  }
+
+  ignoreEvent(): boolean {
+    return false;
+  }
+}
+
+function jobNameMarks(text: string, from: number, name: string, homes: readonly (readonly [number, number])[], out: Range<Decoration>[]): void {
+  const mark = Decoration.replace({ widget: new JobNameWidget(name) });
+  for (const match of text.matchAll(ENTRY_ARTIFACT)) {
+    const start = match.index;
+    const end = start + ENTRY_STEM.length;
+    if (homes.every(([homeStart, homeEnd]) => end <= homeStart || start >= homeEnd)) out.push(mark.range(from + start, from + end));
+  }
+}
 const LINE_REF_RE = /^(l\.\d+)(?!\d)(.*)$/;
 const tokenMarks = new Map<string, Decoration>();
 
@@ -196,23 +238,35 @@ function lineMarks(text: string, from: number, category: LogLineCategory, out: R
   }
 }
 
+function decorateLine(
+  line: { from: number; text: string },
+  depth: number,
+  homeRanges: LogHomeRanges,
+  jobName: string | null,
+  ranges: Range<Decoration>[],
+): void {
+  const { text, from } = line;
+  const category = logLineCategory(text);
+  const flush = category === "error" || category === "warn" || category === "lineref";
+  ranges.push(lineDecoration(category, flush ? 0 : Math.min(depth, MAX_INDENT)).range(from));
+  lineMarks(text, from, category, ranges);
+  const homes = homeRanges(text);
+  for (const [start, end] of homes) {
+    if (end > start) ranges.push(homeMark.range(from + start, from + end));
+  }
+  if (jobName) jobNameMarks(text, from, jobName, homes, ranges);
+}
+
 function buildDecorations(view: EditorView): DecorationSet {
   const { state } = view;
   const depths = state.field(logDepthField);
   const homeRanges = state.field(homeRangesField);
+  const jobName = state.field(jobNameField);
   const ranges: Range<Decoration>[] = [];
   for (const { from, to } of view.visibleRanges) {
     for (let position = from; position <= to; ) {
       const line = state.doc.lineAt(position);
-      const text = line.text;
-      const category = logLineCategory(text);
-      const flush = category === "error" || category === "warn" || category === "lineref";
-      const indent = flush ? 0 : Math.min(depths.at(line.number), MAX_INDENT);
-      ranges.push(lineDecoration(category, indent).range(line.from));
-      lineMarks(text, line.from, category, ranges);
-      for (const [start, end] of homeRanges(text)) {
-        if (end > start) ranges.push(homeMark.range(line.from + start, line.from + end));
-      }
+      decorateLine(line, depths.at(line.number), homeRanges, jobName, ranges);
       position = line.to + 1;
     }
   }
@@ -229,7 +283,7 @@ const logDecorations = ViewPlugin.fromClass(
 
     update(update: ViewUpdate) {
       const homesChanged = update.transactions.some((transaction) =>
-        transaction.effects.some((effect) => effect.is(setLogHomeRanges)),
+        transaction.effects.some((effect) => effect.is(setLogHomeRanges) || effect.is(setLogJobName)),
       );
       if (update.docChanged || update.viewportChanged || homesChanged) {
         this.decorations = buildDecorations(update.view);
@@ -262,7 +316,7 @@ const copySelectionOnly = EditorView.domEventHandlers({
   },
 });
 
-export function compileLogViewer(homeRanges: LogHomeRanges): Extension {
+export function compileLogViewer(homeRanges: LogHomeRanges, jobName: string | null = null): Extension {
   return [
     EditorState.readOnly.of(true),
     EditorView.editable.of(false),
@@ -270,6 +324,7 @@ export function compileLogViewer(homeRanges: LogHomeRanges): Extension {
     copySelectionOnly,
     logDepthField,
     homeRangesField.init(() => homeRanges),
+    jobNameField.init(() => jobName),
     logDecorations,
     logTheme,
   ];

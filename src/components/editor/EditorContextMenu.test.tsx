@@ -587,9 +587,10 @@ describe("EditorContextMenu", () => {
     openMenu(engine, true);
 
     const roots = screen.getAllByRole("menuitem").map((item) => item.textContent?.replace(/\s+/gu, " ").trim());
-    expect(roots.slice(0, 6)).toEqual([
+    expect(roots.slice(0, 7)).toEqual([
       `${menu.askAi}${keyText("Mod-l")}`,
       enShell.snippets.saveAsSnippet,
+      enShell.actions.label,
       `${menu.cut}${keyText("Mod-x")}`,
       `${menu.copy}${keyText("Mod-c")}`,
       `${menu.paste}${keyText("Mod-v")}`,

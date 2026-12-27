@@ -19,6 +19,11 @@ vi.mock("@/lib/settings-file/native", () => ({
   pickSettingsFile: async () => native.picked,
 }));
 
+const saveAction = vi.hoisted(() => vi.fn(async (_action: unknown) => undefined));
+vi.mock("@/features/actions/store", async (original) => ({ ...(await original<typeof import("@/features/actions/store")>()), saveAction }));
+
+import { useActionStore } from "@/features/actions/store";
+import { testAction } from "@/features/actions/test-helpers";
 import { ShortcutsSection } from "./ShortcutsSection";
 
 const S = enSettings.shortcuts;
@@ -59,15 +64,29 @@ describe("a key that is taken", () => {
     expect(screen.getByTestId("shortcut-row-commandPalette")).toHaveTextContent(S.application.unbound);
   });
 
+  it("moves away from one of the user's actions, which is named first", () => {
+    const crop = { ...testAction("crop", [], { name: "Crop the figure", keys: "Alt-Shift-F3" }), source: "mine" as const, changed: false };
+    useActionStore.setState({ records: [crop] });
+    render(<ShortcutsSection />);
+    const capture = startRecording("shortcut-row-recompile");
+    fireEvent.keyDown(capture, { key: "F3", altKey: true, shiftKey: true });
+    expect(screen.getByRole("alert")).toHaveTextContent(S.error.conflict.replace("{{action}}", "Crop the figure"));
+    expect(saveAction).not.toHaveBeenCalled();
+    fireEvent.keyDown(capture, { key: "Enter" });
+    expect(appKey("recompile")).toBe("Alt-Shift-F3");
+    expect(saveAction).toHaveBeenCalledWith({ ...crop, keys: "" });
+    useActionStore.setState({ records: [] });
+  });
+
   it("stays where it is with Escape, and another key can be tried first", () => {
     render(<ShortcutsSection />);
     const capture = startRecording("shortcut-row-recompile");
     fireEvent.keyDown(capture, { key: "k", ctrlKey: true });
-    fireEvent.keyDown(capture, { key: "F9" });
-    expect(appKey("recompile")).toBe("F9");
+    fireEvent.keyDown(capture, { key: "F4" });
+    expect(appKey("recompile")).toBe("F4");
     fireEvent.keyDown(startRecording("shortcut-row-recompile"), { key: "k", ctrlKey: true });
     fireEvent.keyDown(screen.getByRole("button", { name: /^Recording / }), { key: "Escape" });
-    expect([appKey("recompile"), appKey("commandPalette")]).toEqual(["F9", "Mod-k"]);
+    expect([appKey("recompile"), appKey("commandPalette")]).toEqual(["F4", "Mod-k"]);
   });
 
   it("shows the key that was pressed and answers from the keyboard, with focus back on the key", async () => {
@@ -149,7 +168,7 @@ describe("the profile menu", () => {
 
   it("offers to undo, rename and delete only where that does something", async () => {
     useKeymapProfileStore.getState().select("texstudio");
-    useShortcutStore.getState().setBinding("recompile", { key: "F9" });
+    useShortcutStore.getState().setBinding("recompile", { key: "F4" });
     useKeymapProfileStore.getState().select("texmaker");
     useKeymapProfileStore.getState().saveAs("Thesis");
     render(<ShortcutsSection />);
@@ -166,7 +185,7 @@ describe("the profile menu", () => {
     window.confirm = () => true;
     render(<ShortcutsSection />);
     expect(screen.queryByTestId("keymap-profile-edited")).not.toBeInTheDocument();
-    fireEvent.keyDown(startRecording("shortcut-row-recompile"), { key: "F9" });
+    fireEvent.keyDown(startRecording("shortcut-row-recompile"), { key: "F4" });
     expect(screen.getByTestId("keymap-profile-edited")).toHaveTextContent(S.profiles.edited);
     await choose(S.profiles.undoChanges);
     await waitFor(() => expect(appKey("recompile")).toBe("Mod-Enter"));
@@ -203,12 +222,12 @@ describe("the profile menu", () => {
   it("imports a profile file straight away and leaves out what it can't use", async () => {
     native.picked = {
       name: "lab.keys.json",
-      text: '{"type":"oleafly-keyboard-profile","basedOn":"texmaker","shortcuts":{"teleport":"F2"},"editorKeys":{"fraction":"F9"}}',
+      text: '{"type":"oleafly-keyboard-profile","basedOn":"texmaker","shortcuts":{"teleport":"F2"},"editorKeys":{"fraction":"F4"}}',
     };
     render(<ShortcutsSection />);
     await choose(S.profiles.importFile);
     await waitFor(() => expect(useKeymapProfileStore.getState().custom).toHaveLength(1));
     expect(useKeymapProfileStore.getState().custom[0]).toMatchObject({ name: "lab", base: "texmaker" });
-    expect(useEditorKeymapStore.getState().keys).toMatchObject({ fraction: "F9", commentLine: "Mod-t" });
+    expect(useEditorKeymapStore.getState().keys).toMatchObject({ fraction: "F4", commentLine: "Mod-t" });
   });
 });

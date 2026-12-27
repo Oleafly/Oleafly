@@ -436,7 +436,8 @@ the LaTeX one.
 One snippet library serves LaTeX, Typst, Markdown and BibTeX.
 The slash menus, the `@` math shortcuts and the packs are snippets like the
 ones you write, so each one can be turned off, changed or restored in
-Settings > Snippets.
+Settings > Automation. Commands of your own live beside them, see
+[Actions](Actions.md).
 
 - A snippet fires in one of three ways. From the list: symbol triggers
   (`/table`, `@a`) appear in the completion list as you type, and word
@@ -492,7 +493,7 @@ Settings > Snippets.
 - Fast math. The Fast math packs for LaTeX and Typst hold Castel-style
   triggers such as `//` for a fraction, `x1` for `x_1`, `sr` for a square,
   and `xhat` for `\hat{x}`. They ship turned off. Turn them on from the editor
-  toolbar, the command palette (Toggle Fast math) or Settings > Snippets.
+  toolbar, the command palette (Toggle Fast math) or Settings > Automation.
   After a letter, `x/` already starts a fraction, so `//` works after a space
   or an operator.
 - Insert snippet in the command palette (`/snippets`) lists every snippet,

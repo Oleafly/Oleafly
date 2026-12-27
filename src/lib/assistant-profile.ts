@@ -108,8 +108,8 @@ const REPORTED_ERRORS = 8;
 
 function slimError(error: unknown): unknown {
   if (error === null || typeof error !== "object") return error;
-  const { file, line, message, source_line } = error as Record<string, unknown>;
-  return { file, line, message, source_line };
+  const { file, line, column, end_column, message, source_line } = error as Record<string, unknown>;
+  return { file, line, column, end_column, message, source_line };
 }
 
 function oneCompileResult(result: unknown): unknown {

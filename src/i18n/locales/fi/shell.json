@@ -95,7 +95,9 @@
     "copyName": "Kopioi komennon nimi",
     "changeShortcut": "Muuta pikanäppäintä",
     "back": "Takaisin",
-    "searchChoices": "Hae"
+    "searchChoices": "Hae",
+    "insert": "Lisää",
+    "runOnceHint": "Suorita komento aloittamalla merkillä >"
   },
   "commands": {
     "addCitation": {
@@ -665,6 +667,7 @@
     "descriptionTexMissing": "Tämä projekti kääntyy nyt latexmkillä, eikä tämä kone voi vielä ajaa sitä. Oleafly voi asentaa TinyTeXin puolestasi tai voit palata sisäänrakennettuun Tectonic-moottoriin.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX latexmkin kautta",
       "pdflatexViaLatexmk": "pdfLaTeX latexmkin kautta"
     },
     "findingNotes": {
@@ -724,6 +727,10 @@
       "shell-escape": {
         "title": "Shell escape -komennot",
         "detail": "Lähdekoodi käyttää komentoa \\write18 tai muuta shell escape -toimintoa. Vaihda järjestelmän LaTeXiin ja salli ulkoiset komennot tällä koneella vain, jos luotat jokaiseen projektin tiedostoon ja tarvittavat työkalut on asennettu."
+      },
+      "tex-capacity": {
+        "title": "Dokumentti tarvitsee enemmän muistia kuin sisäänrakennetussa moottorissa on",
+        "detail": "Sisäänrakennetussa moottorissa on kiinteä määrä muistia, ja tämä dokumentti täyttää sen. Koneellasi olevan TeX-jakelun LuaLaTeX ottaa lisää muistia sitä mukaa kuin tarvitsee."
       }
     },
     "recommended": "Suositus",
@@ -737,8 +744,10 @@
     "systemTex": {
       "found": "Tältä koneelta löytyi TeX-jakelu. Järjestelmän TeX voi lukea käyttäjätunnuksesi ulottuvilla olevia paikallisia tiedostoja, joten käytä sitä vain projekteissa, joihin luotat. TeX Live ajaa silti oman sallittujen listansa apuohjelmat, kuten EPS-muunnoksen.",
       "missing": "Tältä koneelta ei löytynyt TeX-jakelua ({{names}}).",
+      "switchLualatex": "Vaihda LuaLaTeXiin ja käännä uudelleen",
       "switchPdflatex": "Vaihda pdfLaTeXiin ja käännä uudelleen",
       "title": "Käytä järjestelmän LaTeXia (latexmk)",
+      "titleLualatex": "Käytä LuaLaTeXia järjestelmän LaTeXissa (latexmk)",
       "titlePdflatex": "Käytä pdfLaTeXia järjestelmän LaTeXissa (latexmk)",
       "use": "Käytä järjestelmän LaTeXia"
     },
@@ -1284,7 +1293,7 @@
       "shortcuts": "Pikanäppäimet",
       "research": "Tutkimus",
       "logs": "Lokit",
-      "snippets": "Katkelmat"
+      "snippets": "Automaatio"
     },
     "search": {
       "empty": "Ei vastaavia asetuksia",
@@ -1303,7 +1312,7 @@
         "shortcuts": "pikanäppäimet, näppäinyhdistelmät, näppäimet, näppäimistö",
         "research": "tutkimus tehtävät budjetti ilmoitukset hereillä pito kokeet ajot",
         "logs": "loki, lokit, virheet, varoitukset, kaatumiset, käännökset, diagnostiikka, vianmääritys, vie lokit, app.log, debug, log, logs",
-        "snippets": "laukaisimet, mallipohjat, Fast math, laajenna kirjoittaessa, Tab, täydennysluettelo, kauttaviivavalikko, @-pikavalinnat, VS Code -katkelmat, tuonti, paketit, snippets"
+        "snippets": "katkelmat, toiminnot, käyttäjän komennot, makrot, ohjelmat, skriptit, suorita, työkalurivi, pikanäppäin, xindy, makeglossaries, Texmaker, TeXstudio, käynnistimet, laukaisimet, mallipohjat, Fast math, laajenna kirjoittaessa, Tab, täydennysluettelo, kauttaviivavalikko, @-pikavalinnat, VS Code -katkelmat, tuonti, paketit, snippets"
       },
       "label": "Hae asetuksista",
       "results_one": "{{count}} osio vastaa hakua",
@@ -1972,5 +1981,19 @@
     "terminal": "Pääte",
     "assistant": "Tekoälyavustaja",
     "notifications": "Ilmoitukset"
+  },
+  "actions": {
+    "label": "Toiminnot",
+    "running": "Toiminnot, yksi on käynnissä",
+    "showOutput": "Näytä toiminnon tuloste",
+    "runLast": "Suorita viimeisin toiminto uudelleen",
+    "newAction": "Uusi toiminto",
+    "importActions": "Tuo toimintoja toisesta editorista",
+    "manage": "Hallitse toimintoja",
+    "searchActions": "Suorita toiminto",
+    "searchSnippets": "Lisää katkelma",
+    "log": "Toimintoloki",
+    "files": "Avaa tiedosto",
+    "stop": "Pysäytä {{name}}"
   }
 }

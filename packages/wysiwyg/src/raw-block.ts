@@ -4,6 +4,7 @@ import { setupLineSensitiveBlocks } from "./markdown/line-sensitive-blocks";
 import { keepsBlockHtml } from "./markdown/raw-html";
 import { wysiwygMessage } from "./messages";
 import { rawBlockPresentation } from "./raw-presentation";
+import { keepTypedText } from "./source-editing";
 
 const withRawHtml = new WeakSet<object>();
 
@@ -152,7 +153,7 @@ export const RawBlock = Node.create({
           Math.max(input.value.split(/\r?\n/u).length, 3),
           14,
         );
-        input.spellcheck = false;
+        keepTypedText(input);
         input.setAttribute("aria-label", wysiwygMessage("block.inputLabel"));
 
         let composing = false;

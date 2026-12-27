@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
 import { history } from "@codemirror/commands";
+import { indentUnit } from "@codemirror/language";
 import { searchPanelOpen, search } from "@codemirror/search";
-import { EditorState } from "@codemirror/state";
+import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -38,9 +39,9 @@ import {
 
 let view: EditorView | null = null;
 
-function mount(doc: string, anchor = 0, head = anchor): EditorView {
+function mount(doc: string, anchor = 0, head = anchor, extensions: Extension[] = []): EditorView {
   view = new EditorView({
-    state: EditorState.create({ doc, selection: { anchor, head }, extensions: [history(), search()] }),
+    state: EditorState.create({ doc, selection: { anchor, head }, extensions: [history(), search(), ...extensions] }),
     parent: document.body,
   });
   setEditorView(view);
@@ -215,6 +216,46 @@ describe("editor commands on the shared view", () => {
     insertEnvironment("center");
     expect(editor.state.doc.toString()).toBe("\\begin{center}\n  body\n\\end{center}\n");
     expect(editor.state.selection.main.head).toBe("\\begin{center}\n  body".length);
+  });
+
+  it.each([
+    ["the whole line", 0],
+    ["the text after its indentation", 2],
+  ])("wraps an indented formula line, selected as %s, with the environment at the paragraph's indentation", (_name, start) => {
+    const formula = "\\log_b (xy) = \\log_b x + \\log_b y .";
+    const doc = `Text\n\n  ${formula}\n\nMore`;
+    const lineStart = doc.indexOf(formula) - 2;
+    const editor = mount(doc, lineStart + start, lineStart + 2 + formula.length);
+    insertEnvironment("equation");
+    expect(editor.state.doc.toString()).toBe(`Text\n\n\\begin{equation}\n  ${formula}\n\\end{equation}\n\nMore`);
+    expect(editor.state.selection.main.head).toBe(`Text\n\n\\begin{equation}\n  ${formula}`.length);
+  });
+
+  it("keeps a wrapped line at its own indentation beside a sibling and indents every wrapped line", () => {
+    const doc = "\\begin{itemize}\n  \\item One\n  a &= b \\\\\n    c &= d\n\\end{itemize}";
+    const from = doc.indexOf("  a &=");
+    const to = doc.indexOf("c &= d") + "c &= d".length;
+    const editor = mount(doc, from, to);
+    insertEnvironment("align");
+    expect(editor.state.doc.toString()).toBe(
+      "\\begin{itemize}\n  \\item One\n  \\begin{align}\n    a &= b \\\\\n      c &= d\n  \\end{align}\n\\end{itemize}",
+    );
+  });
+
+  it("opens an empty environment on a blank line and keeps a selection inside a line where it was", () => {
+    const blank = mount("Text\n\nMore", 5);
+    insertEnvironment("equation");
+    expect(blank.state.doc.toString()).toBe("Text\n\\begin{equation}\n  \n\\end{equation}\nMore");
+    expect(blank.state.selection.main.head).toBe("Text\n\\begin{equation}\n  ".length);
+    const inline = mount("see x here", 4, 5);
+    insertEnvironment("center");
+    expect(inline.state.doc.toString()).toBe("see \\begin{center}\n  x\n\\end{center}\n here");
+  });
+
+  it("indents the body by two spaces like every other inserted template, whatever the tab size", () => {
+    const editor = mount("Text\n\nMore", 5, 5, [indentUnit.of("    ")]);
+    insertEnvironment("align");
+    expect(editor.state.doc.toString()).toBe("Text\n\\begin{align}\n  \n\\end{align}\nMore");
   });
 
   it("opens the search panel", () => {

@@ -3,7 +3,7 @@ import { GitBranch } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ContextStripItem } from "@/components/ai/assistant-contracts";
 import { useAgentTabFrame } from "@/components/ai/tabs/agent-tab-frame";
-import { GIT_CHANGED_EVENT } from "@/components/git/use-branch-switcher";
+import { GIT_CHANGED_EVENT } from "@/lib/source-control-events";
 import { ProjectCoverMark } from "@/components/ui/project-cover-mark";
 import { useDisplayPath } from "@/lib/display-path";
 import { folderDisplayPath } from "@/lib/library-projects";

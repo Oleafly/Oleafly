@@ -43,6 +43,8 @@ export type ShortcutId =
   | "revealInFileManager"
   | "nextTab"
   | "previousTab"
+  | "openActions"
+  | "runLastAction"
   | "focusNextPart"
   | "focusPreviousPart"
   | "notesQuickSwitcher"
@@ -249,6 +251,14 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     id: "previousTab",
     defaultBinding: UNBOUND,
     scope: "tabs",
+  },
+  {
+    id: "openActions",
+    defaultBinding: { key: "F9" },
+  },
+  {
+    id: "runLastAction",
+    defaultBinding: { key: "F9", shift: true },
   },
   {
     id: "focusNextPart",
@@ -531,7 +541,6 @@ export function bindingFromEvent(event: KeyboardEvent): ShortcutBinding | null {
 }
 
 export type ReservedShortcutAction =
-  | "closeWindow"
   | "copy"
   | "cut"
   | "hide"
@@ -556,7 +565,6 @@ export function reservedShortcutAction(binding: ShortcutBinding): ReservedShortc
     q: "quit",
     s: "save",
     v: "paste",
-    w: "closeWindow",
     x: "cut",
     " ": "systemSearch",
     space: "systemSearch",

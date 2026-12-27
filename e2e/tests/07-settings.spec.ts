@@ -279,6 +279,8 @@ test("palette lists every registered core command", async ({ tauriPage }) => {
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await pressGlobal(tauriPage, "k", { meta: true });
   await expect(tauriPage.locator("[cmdk-input]")).toBeVisible();
+  // The first rows are drawn at once, and the rest follow a moment later.
+  await expect.poll(async () => (await paletteItems(tauriPage)).some((item) => item.includes("Bulleted list")), { timeout: 10_000 }).toBe(true);
   const items = await paletteItems(tauriPage);
   for (const label of [
     "New project…",

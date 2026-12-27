@@ -393,6 +393,26 @@ fn opening_a_new_folder_registers_it_once_and_writes_nothing_inside() {
 }
 
 #[test]
+fn an_opened_folder_is_named_by_its_title_or_a_cleaned_folder_name() {
+    let fixture = Fixture::new();
+    let islands = fixture.folder("work/barrier-islands");
+    let plain = register_or_resolve_folder(&islands, Opening::Folder).unwrap();
+    assert_eq!(project_name(&plain.project_id), "Barrier islands");
+    let record = crate::linked_registry::get(&plain.project_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(record.detected_title, None);
+    let titled = fixture.folder("work/heat_island");
+    std::fs::write(
+        titled.join("main.tex"),
+        "\\documentclass{article}\n\\title{Urban heat islands}\n",
+    )
+    .unwrap();
+    let opened = register_or_resolve_folder(&titled, Opening::Folder).unwrap();
+    assert_eq!(project_name(&opened.project_id), "Urban heat islands");
+}
+
+#[test]
 fn a_subfolder_opens_the_registered_project_and_an_ancestor_is_refused() {
     let fixture = Fixture::new();
     let paper = fixture.folder("work/thesis/paper");
@@ -412,7 +432,7 @@ fn a_subfolder_opens_the_registered_project_and_an_ancestor_is_refused() {
         Err(OpenFolderError::ContainsProjects {
             children: vec![OverlapChild {
                 id: opened.project_id.clone(),
-                name: "paper".into(),
+                name: "Paper".into(),
                 relative_path: "paper".into()
             }]
         })
@@ -770,7 +790,7 @@ fn refusals_name_a_linked_project_the_way_the_library_does() {
         }
         other => panic!("{other:?}"),
     };
-    assert_eq!(research_owner(), "survey");
+    assert_eq!(research_owner(), "Survey");
     let manifest = crate::project_location::linked_state_dir(&owner)
         .unwrap()
         .unwrap()

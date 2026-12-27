@@ -98,8 +98,24 @@ fn valid_env_name(name: &str) -> bool {
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-pub(crate) fn terminal_cwd(root: &Path, rel: Option<&str>) -> Result<PathBuf, String> {
+/// The folder a terminal starts in. It is in the project, or it is the
+/// project's build folder, which an opened folder has in Oleafly's own data.
+pub(crate) fn terminal_cwd(
+    root: &Path,
+    build: Option<&Path>,
+    rel: Option<&str>,
+) -> Result<PathBuf, String> {
     let rel = rel.map(str::trim).unwrap_or_default();
+    let is_build = |path: &Path| {
+        let same = path
+            .canonicalize()
+            .ok()
+            .zip(build.and_then(|build| build.canonicalize().ok()));
+        path.is_absolute() && same.is_some_and(|(path, build)| path == build)
+    };
+    if is_build(Path::new(rel)) {
+        return Ok(crate::program_locator::child_path(Path::new(rel)));
+    }
     if rel.is_empty() || rel == "." {
         return Ok(crate::program_locator::child_path(root));
     }
@@ -516,10 +532,14 @@ mod tests {
         std::fs::write(root.join("main.tex"), "x").unwrap();
         let plain_root = crate::program_locator::child_path(root);
         for start in [None, Some(""), Some("."), Some("  ")] {
-            assert_eq!(terminal_cwd(root, start).unwrap(), plain_root, "{start:?}");
+            assert_eq!(
+                terminal_cwd(root, None, start).unwrap(),
+                plain_root,
+                "{start:?}"
+            );
         }
         assert_eq!(
-            terminal_cwd(root, Some("chapters/intro")).unwrap(),
+            terminal_cwd(root, None, Some("chapters/intro")).unwrap(),
             crate::program_locator::child_path(&root.join("chapters/intro"))
         );
         for outside in [
@@ -531,16 +551,31 @@ mod tests {
             "main.tex",
         ] {
             assert_eq!(
-                terminal_cwd(root, Some(outside)),
+                terminal_cwd(root, None, Some(outside)),
                 Err("That folder is not in this project.".to_string()),
                 "{outside}"
             );
         }
         #[cfg(windows)]
-        assert!(!terminal_cwd(root, Some("chapters"))
+        assert!(!terminal_cwd(root, None, Some("chapters"))
             .unwrap()
             .to_string_lossy()
             .starts_with(r"\\?\"));
+    }
+
+    #[test]
+    fn terminal_cwd_takes_the_build_folder_outside_the_project_and_no_other() {
+        let root = tempfile::tempdir().unwrap();
+        let data = tempfile::tempdir().unwrap();
+        let build = data.path().join("build");
+        std::fs::create_dir(&build).unwrap();
+        let start = |folder: &Path| terminal_cwd(root.path(), Some(&build), folder.to_str());
+        assert_eq!(
+            start(&build),
+            Ok(crate::program_locator::child_path(&build))
+        );
+        assert!(start(data.path()).is_err());
+        assert!(terminal_cwd(root.path(), None, build.to_str()).is_err());
     }
 
     #[cfg(unix)]
@@ -549,7 +584,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let outside = tempfile::tempdir().unwrap();
         std::os::unix::fs::symlink(outside.path(), root.path().join("elsewhere")).unwrap();
-        assert!(terminal_cwd(root.path(), Some("elsewhere")).is_err());
+        assert!(terminal_cwd(root.path(), None, Some("elsewhere")).is_err());
     }
 
     #[test]

@@ -213,9 +213,11 @@ function unresolvedReference(placeholder: string): PreviewMacro {
  * \nonumber) into the map it gets, so a shared map would leak them from one
  * preview into the next.
  */
-function previewMacros(): Record<string, PreviewMacro> {
+function previewMacros(document: DocumentMacros): Record<string, PreviewMacro> {
   const reference = unresolvedReference("??");
   return {
+    "\\ensuremath": "#1",
+    ...document,
     "\\label": dropLabel,
     "\\ref": reference,
     "\\pageref": reference,
@@ -245,8 +247,22 @@ let renderCacheBytes = 0;
 const visibilityCallbacks = new Map<Element, () => void>();
 let visibilityObserver: IntersectionObserver | null = null;
 
-function cacheKey(body: string, display: boolean): string {
-  return `${display ? "display" : "inline"}\0${body}`;
+export type DocumentMacros = Readonly<Record<string, string>>;
+
+const NO_DOCUMENT_MACROS: DocumentMacros = {};
+const macroSignatures = new WeakMap<DocumentMacros, string>();
+
+function macroSignature(macros: DocumentMacros): string {
+  let signature = macroSignatures.get(macros);
+  if (signature === undefined) {
+    signature = JSON.stringify(Object.entries(macros));
+    macroSignatures.set(macros, signature);
+  }
+  return signature;
+}
+
+function cacheKey(body: string, display: boolean, macros: DocumentMacros): string {
+  return `${display ? "display" : "inline"}\0${body}\0${macroSignature(macros)}`;
 }
 
 function readCached(key: string): MathRenderResult | null {
@@ -349,6 +365,7 @@ function sanitizeKatexAttributes(element: Element): void {
 export function renderMathExpression(
   body: string,
   display: boolean,
+  macros: DocumentMacros = NO_DOCUMENT_MACROS,
 ): MathRenderResult {
   if (body.length > MAX_EXPRESSION_INPUT) {
     return {
@@ -365,7 +382,7 @@ export function renderMathExpression(
     };
   }
 
-  const key = cacheKey(body, display);
+  const key = cacheKey(body, display, macros);
   const cached = readCached(key);
   if (cached) return cached;
 
@@ -380,7 +397,7 @@ export function renderMathExpression(
       maxExpand: 200,
       maxSize: 10,
       globalGroup: false,
-      macros: previewMacros(),
+      macros: previewMacros(macros),
     });
     if (rendered.length > MAX_RENDERED_OUTPUT) {
       result = {
@@ -427,14 +444,18 @@ function unnumbered(source: string): string {
  * environment KaTeX lacks (eqnarray, flalign, displaymath, math) falls back to
  * its body, wrapped in `aligned` when the body has rows or columns.
  */
-export function renderMathSource(source: string, display: boolean): MathRenderResult {
-  const direct = renderMathExpression(unnumbered(source), display);
+export function renderMathSource(
+  source: string,
+  display: boolean,
+  macros: DocumentMacros = NO_DOCUMENT_MACROS,
+): MathRenderResult {
+  const direct = renderMathExpression(unnumbered(source), display, macros);
   if (direct.status === "ready") return direct;
   const environment = ENVIRONMENT_SOURCE.exec(source);
   const body = environment?.[2].trim();
   if (!body) return direct;
   const wrapped = NEEDS_ALIGNMENT.test(body) ? String.raw`\begin{aligned}${body}\end{aligned}` : body;
-  const fallback = renderMathExpression(wrapped, display);
+  const fallback = renderMathExpression(wrapped, display, macros);
   return fallback.status === "ready" ? fallback : direct;
 }
 

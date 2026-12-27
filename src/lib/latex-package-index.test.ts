@@ -13,6 +13,7 @@ import {
   normalizePackageOptions,
   resetLatexPackageIndexCache,
   searchLatexPackages,
+  tikzLibraryEdit,
   usepackageEdit,
   usepackageLine,
   type LatexPackageEntry,
@@ -98,6 +99,21 @@ describe("loadedPackageNames", () => {
       "\\RequirePackage{xcolor}\n\\usepackage\n  {graphicx}\n100\\% done \\usepackage{hyperref}\n",
     ]);
     expect([...loaded].sort()).toEqual(["amsmath", "amssymb", "graphicx", "hyperref", "inputenc", "xcolor"]);
+  });
+});
+
+describe("tikzLibraryEdit", () => {
+  const DOC = "\\documentclass{article}\n\\usepackage{tikz}\n% \\usetikzlibrary{calc}\n\\usetikzlibrary{ arrows.meta }\n\\begin{document}\n\\end{document}\n";
+
+  it("adds only the libraries the preamble lacks, right after the tikz line", () => {
+    expect(apply(DOC, tikzLibraryEdit(DOC, ["arrows.meta", "calc"]))).toBe(
+      DOC.replace("{tikz}\n", "{tikz}\n\\usetikzlibrary{calc}\n"),
+    );
+    expect(tikzLibraryEdit(DOC, ["arrows.meta"])).toBe("loaded");
+  });
+
+  it("leaves a document without tikz alone", () => {
+    expect(tikzLibraryEdit("\\documentclass{article}\n\\begin{document}\n", ["calc"])).toBe("no-preamble");
   });
 });
 

@@ -4,6 +4,7 @@ import type { PageTextLayer } from "@oleafly/preview/pageText";
 import { PDF_PAGE_WRAP_CLASSES } from "@oleafly/preview/pageClasses";
 import type { PdfSearchMatch } from "@oleafly/preview/pdfSearch";
 import { Spinner } from "@/components/ui/spinner";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { LiveLink, LivePageInfo, LivePlace } from "@/features/live-pages/frame";
 import { livePages, liveText, openLiveSource } from "@/features/live-pages/controller";
 import { useLivePagesStore } from "@/features/live-pages/store";
@@ -125,6 +126,42 @@ function selectionTouches(element: Element): boolean {
   );
 }
 
+function PageLink({ link, scale, onFollow }: Readonly<{ link: LiveLink; scale: number; onFollow: (link: LiveLink) => void }>) {
+  const { t } = useTranslation(["preview"]);
+  const { uri, spot, destination } = link;
+  const button = (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={uri ?? (spot ? t(($) => $.preview.live.page, { page: spot.page + 1 }) : (destination ?? undefined))}
+      className="block size-full cursor-pointer"
+      onClick={(event) => {
+        event.stopPropagation();
+        onFollow(link);
+      }}
+    />
+  );
+  return (
+    <div
+      className="absolute z-[2]"
+      style={{
+        left: link.left * scale,
+        top: link.top * scale,
+        width: (link.right - link.left) * scale,
+        height: (link.bottom - link.top) * scale,
+      }}
+    >
+      {uri === null ? (
+        button
+      ) : (
+        <Tooltip label={uri} className="size-full">
+          {button}
+        </Tooltip>
+      )}
+    </div>
+  );
+}
+
 export const LivePage = memo(function LivePage({
   index,
   info,
@@ -173,7 +210,7 @@ export const LivePage = memo(function LivePage({
       className={cn(PDF_PAGE_WRAP_CLASSES, "absolute! left-1/2 -translate-x-1/2")}
       style={{ top, width: info.width * scale, height: info.height * scale }}
       onClick={(event) => {
-        if (selectionTouches(event.currentTarget)) return;
+        if (!event.currentTarget.contains(event.target as Node) || selectionTouches(event.currentTarget)) return;
         const box = event.currentTarget.getBoundingClientRect();
         openLiveSource(index, (event.clientX - box.left) / scale, (event.clientY - box.top) / scale).catch(
           (error: unknown) => logError("open the source of a live page", error),
@@ -188,25 +225,11 @@ export const LivePage = memo(function LivePage({
       ) : null}
       <div ref={words} className="absolute inset-0" />
       {links.map((link) => (
-        <button
+        <PageLink
           key={`${link.left} ${link.top} ${link.uri ?? link.destination}`}
-          type="button"
-          tabIndex={-1}
-          title={link.uri ?? undefined}
-          aria-label={
-            link.uri ?? (link.spot ? t(($) => $.preview.live.page, { page: link.spot.page + 1 }) : (link.destination ?? undefined))
-          }
-          className="absolute z-[2] cursor-pointer"
-          style={{
-            left: link.left * scale,
-            top: link.top * scale,
-            width: (link.right - link.left) * scale,
-            height: (link.bottom - link.top) * scale,
-          }}
-          onClick={(event) => {
-            event.stopPropagation();
-            onLink(link);
-          }}
+          link={link}
+          scale={scale}
+          onFollow={onLink}
         />
       ))}
       {flash ? (

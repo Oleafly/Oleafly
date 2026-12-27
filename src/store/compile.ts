@@ -60,6 +60,7 @@ import {
   TEX_SETUP_CODES,
   texSetupReason,
 } from "@/lib/compile-error-codes";
+import { compileHooks, compileHooksActive } from "@/lib/compile-hooks";
 import {
   locationErrorAvailability,
   projectFolderAvailable,
@@ -592,6 +593,9 @@ const INDEX_GAP_CODES: ReadonlySet<string> = new Set([
   "tex.glossary_needs_latexmk",
   "tex.glossary_resources_need_latexmk",
 ]);
+const CAPACITY_LOOP_CODE = "tex.explain.capacity_loop";
+const CAPACITY_MEMORY_CODE = "tex.explain.capacity_memory";
+const XETEX_ONLY_PACKAGE_LOAD = /\((?:[^()\s]*[\\/])?(?:xeCJK|xepersian|mathspec|zxjatype|xetexko)\.sty/;
 const JAPANESE_COMPILER_INSTALLABLE = "tex.japanese_compiler_installable";
 const T1_ENCODING_CODE = "tex.t1_fontenc_unicode_engine";
 const BUNDLED_FONT_CODE = "tex.font_in_bundle";
@@ -964,6 +968,10 @@ function onlyBundledFontErrors(errors: readonly CompileError[]): boolean {
   return fontErrors.length > 0 && fontErrors.every((error) => error.code === BUNDLED_FONT_CODE);
 }
 
+function loadsXetexOnlyPackage(log: string): boolean {
+  return XETEX_ONLY_PACKAGE_LOAD.test(log) && !log.includes("ctex-engine-xetex.def");
+}
+
 function maybeOfferEngineChoice(
   ctx: CompileApplyContext,
   log: string,
@@ -972,6 +980,7 @@ function maybeOfferEngineChoice(
 ): void {
   const files = useFilesStore.getState();
   if (ctx.crossFormat || files.engine.id !== "latex" || files.projectId !== ctx.projectId) return;
+  if (errors.some((error) => error.code === CAPACITY_LOOP_CODE)) return;
   const classified = classifyCompileFailure(log, { bundledEngine: true });
   if (ctx.offline && offlineCacheMiss(log, classified)) {
     reportOfflineCacheMiss(ctx, missingLatexFiles(log));
@@ -988,6 +997,10 @@ function maybeOfferEngineChoice(
       importCompatAction(finding.id) !== "retry-compile" &&
       !(finding.id === "fontspec" && bundledFontsOnly),
   );
+  if (errors.some((error) => error.code === CAPACITY_MEMORY_CODE)) {
+    if (loadsXetexOnlyPackage(log)) return;
+    engineFindings.unshift(importCompatFinding("tex-capacity"));
+  }
   const findings = engineGapFindings(ctx.projectId, engineFindings, errors);
   if (findings.length === 0 || engineHintDismissed(ctx.projectId, findings)) return;
   if (!offerForAttempt(ctx, { kind: "engine-gap", projectId: ctx.projectId, findings })) return;
@@ -1029,7 +1042,7 @@ function reportLostText(ctx: CompileApplyContext, errors: CompileError[]): void 
   }
   const offer = pdflatexOfferForLostText(ctx, warning.code);
   const offered = offer !== null && offerForAttempt(ctx, offer, "success");
-  if (!rememberOffer(ctx.projectId, LOST_TEXT_SIGNATURE)) return;
+  if (ctx.origin !== "explicit" || !rememberOffer(ctx.projectId, LOST_TEXT_SIGNATURE)) return;
   const action = offered
     ? {
         label: i18n.t(($) => $.preview.actions.chooseEngine),
@@ -2321,12 +2334,15 @@ function maybeOfferCompilerSwitch(ctx: CompileApplyContext, errors: readonly Com
   }
 }
 
-function codeNeededErrors(
+const MAIN_DOCUMENT_MISSING = "compile.main_missing";
+const CODES_SHOWN_AS_CARDS: ReadonlySet<string> = new Set([NOTEBOOK_CODE_NEEDED, MAIN_DOCUMENT_MISSING]);
+
+function cardErrors(
   code: string | undefined,
   message: string,
   params: Record<string, string> = {},
 ): CompileError[] | null {
-  if (code !== NOTEBOOK_CODE_NEEDED) return null;
+  if (code === undefined || !CODES_SHOWN_AS_CARDS.has(code)) return null;
   return explainCodedCompileErrors([{ kind: "error", code, message, params, line: null, file: null, explanation: null }]);
 }
 
@@ -2355,7 +2371,7 @@ function handleCompileException(ctx: CompileApplyContext, e: unknown): void {
     return;
   }
   const message = appError ? describeError(e) : String(e);
-  const codeNeeded = codeNeededErrors(appError?.code, message, appError?.params);
+  const codeNeeded = cardErrors(appError?.code, message, appError?.params);
   const failedWithReason = i18n.t(($) => $.core.compile.failedWithReason, { message });
   ctx.set((state) => {
     if (
@@ -2429,6 +2445,9 @@ function finishCompileAttempt(args: {
     }
   }
 }
+
+/** What runs before a compile the user starts. A second press waits for the same work. */
+let preparing: Promise<void> | null = null;
 
 export const useCompileStore = create<CompileState>((set, get) => ({
   status: "idle",
@@ -2578,6 +2597,13 @@ export const useCompileStore = create<CompileState>((set, get) => ({
 
   recompile: async (options) => {
     const origin = options?.origin ?? "explicit";
+    if (origin === "explicit" && compileHooksActive()) {
+      preparing ??=
+        compileHooks.before?.()?.finally(() => {
+          preparing = null;
+        }) ?? null;
+      if (preparing) await preparing;
+    }
     if (activeCompileIntent !== null || get().status === "compiling") {
       queueRerun(origin);
       return undefined;
@@ -2721,7 +2747,10 @@ export const useCompileStore = create<CompileState>((set, get) => ({
     try {
       stopLogListener = await listenHere<string>("compile:log", ({ payload }) => logPump.push(payload));
       if (identityStale() || checkpointAdvanced()) return undefined;
-      const wholeProject = options?.wholeProject === true ? ([true] as const) : ([] as const);
+      const wholeProject = options?.wholeProject === true;
+      const fromScratch = options?.fromScratch === true;
+      const scope: [] | [{ wholeProject: boolean; fromScratch: boolean }] =
+        wholeProject || fromScratch ? [{ wholeProject, fromScratch }] : [];
       const compileOnce = () =>
         compileProject(
           projectId,
@@ -2730,7 +2759,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
           get().compileMode === "fast",
           get().stopOnFirstError,
           activeTypstVariant(projectId, engine),
-          ...wholeProject,
+          ...scope,
         );
       const result = !crossFormat && livePreviewRoutes(get(), useFilesStore.getState(), projectId)
         ? await compileThroughLivePreview(
@@ -2748,7 +2777,9 @@ export const useCompileStore = create<CompileState>((set, get) => ({
         applyStoppedCompile(set, identityStale);
         return result;
       }
-      return await applyCompileResult(applyContext, result);
+      const applied = await applyCompileResult(applyContext, result);
+      if (origin === "explicit") compileHooks.after?.(applied?.ok === true);
+      return applied;
     } catch (e) {
       if (reportLocationError(projectId, e)) pauseCompileForMissingFolder(applyContext, e);
       else handleCompileException(applyContext, e);

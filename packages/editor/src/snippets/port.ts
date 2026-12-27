@@ -13,6 +13,13 @@ export interface SnippetProjectItem {
   detail?: string;
 }
 
+/** Something the slash menu starts instead of inserting text. */
+export interface SlashCommand {
+  word: string;
+  name: string;
+  run(): void;
+}
+
 export interface SnippetPort {
   library(): SnippetLibrary;
   language(): SnippetLanguage | null;
@@ -26,6 +33,7 @@ export interface SnippetPort {
   readClipboard(): Promise<string>;
   renderMathPreview?(source: string, language: SnippetLanguage): HTMLElement | null;
   editSnippet?(id: string): void;
+  slashCommands?(): readonly SlashCommand[];
   collectionName?(collection: string): string | null;
   onAutoExpanded(record: SnippetRecord): void;
   onHandTypedFraction(): void;

@@ -244,6 +244,8 @@
     "targetRecommended": "{{label}} (recomendado)",
     "arxivTitle": "Importar um artigo do arXiv",
     "arxivDescription": "O Oleafly baixa o código-fonte LaTeX do artigo e o descompacta como um projeto.",
+    "archiveTitle": "Projetos neste arquivo",
+    "archiveDescription": "Este arquivo contém mais de um projeto. Cada um que continuar marcado é importado como um projeto separado.",
     "arxivInputLabel": "ID do arXiv ou link do artigo",
     "arxivPlaceholder": "ID do arXiv ou https://arxiv.org/abs/…",
     "arxivHint": "Os arquivos de origem precisam estar disponíveis no arXiv. Se o artigo só existir em PDF, use a ferramenta de importação de PDF.",

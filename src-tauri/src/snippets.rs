@@ -1,139 +1,25 @@
-use oleafly_core::portable::{fold, is_windows_reserved_component};
-use serde::Serialize;
+use crate::json_folder::{JsonFileEntry, JsonFolder};
 use std::path::{Path, PathBuf};
-use std::time::UNIX_EPOCH;
 
-const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
-const MAX_NAME_CHARS: usize = 69;
-const STATE_FILE: &str = "_state.json";
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SnippetFileEntry {
-    pub name: String,
-    pub text: Option<String>,
-    pub error: Option<String>,
-    pub modified_ms: u64,
-}
+const FOLDER: JsonFolder = JsonFolder {
+    what: "snippet",
+    own_files: &["_state.json"],
+};
 
 fn snippets_root() -> Result<PathBuf, String> {
     Ok(crate::paths::oleafly_root()?.join("snippets"))
 }
 
-fn ensure_root(root: &Path) -> Result<(), String> {
-    std::fs::create_dir_all(root)
-        .map_err(|error| format!("failed to create the snippets folder {root:?}: {error}"))
-}
-
-fn valid_name(name: &str) -> Result<(), String> {
-    if name == STATE_FILE {
-        return Ok(());
-    }
-    let Some(stem) = name.strip_suffix(".json") else {
-        return Err(format!("{name} is not a .json file name"));
-    };
-    let mut characters = stem.chars();
-    let first_ok = characters.next().is_some_and(|c| c.is_ascii_alphanumeric());
-    let rest_ok =
-        characters.all(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '.' | '_' | '-'));
-    if !first_ok
-        || !rest_ok
-        || name.chars().count() > MAX_NAME_CHARS
-        || stem.ends_with('.')
-        || stem.ends_with(' ')
-    {
-        return Err(format!("{name} is not a valid snippet file name"));
-    }
-    if is_windows_reserved_component(name) {
-        return Err(format!("{name} is a name Windows reserves"));
-    }
-    Ok(())
-}
-
-fn modified_ms(path: &Path) -> u64 {
-    std::fs::metadata(path)
-        .and_then(|metadata| metadata.modified())
-        .ok()
-        .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
-        .map_or(0, |duration| {
-            u64::try_from(duration.as_millis()).unwrap_or(u64::MAX)
-        })
-}
-
-fn read_entry(path: &Path, name: String) -> SnippetFileEntry {
-    let modified_ms = modified_ms(path);
-    let size = std::fs::metadata(path)
-        .map(|metadata| metadata.len())
-        .unwrap_or(0);
-    if size > MAX_FILE_BYTES {
-        return SnippetFileEntry {
-            name,
-            text: None,
-            error: Some(format!(
-                "larger than {} MiB, not loaded",
-                MAX_FILE_BYTES / (1024 * 1024)
-            )),
-            modified_ms,
-        };
-    }
-    match std::fs::read_to_string(path) {
-        Ok(text) => SnippetFileEntry {
-            name,
-            text: Some(text),
-            error: None,
-            modified_ms,
-        },
-        Err(error) => SnippetFileEntry {
-            name,
-            text: None,
-            error: Some(error.to_string()),
-            modified_ms,
-        },
-    }
-}
-
-pub(crate) fn list_in(root: &Path) -> Result<Vec<SnippetFileEntry>, String> {
-    ensure_root(root)?;
-    let entries = std::fs::read_dir(root)
-        .map_err(|error| format!("failed to read the snippets folder {root:?}: {error}"))?;
-    let mut files: Vec<SnippetFileEntry> = entries
-        .filter_map(Result::ok)
-        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_file()))
-        .filter_map(|entry| {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            valid_name(&name)
-                .ok()
-                .map(|()| read_entry(&entry.path(), name))
-        })
-        .collect();
-    files.sort_by(|left, right| left.name.cmp(&right.name));
-    Ok(files)
+pub(crate) fn list_in(root: &Path) -> Result<Vec<JsonFileEntry>, String> {
+    FOLDER.list(root)
 }
 
 pub(crate) fn write_in(root: &Path, name: &str, text: &str) -> Result<(), String> {
-    valid_name(name)?;
-    if text.len() as u64 > MAX_FILE_BYTES {
-        return Err(format!(
-            "{name} is larger than {} MiB",
-            MAX_FILE_BYTES / (1024 * 1024)
-        ));
-    }
-    ensure_root(root)?;
-    let target = root.join(name);
-    let wanted = fold(name);
-    let clash = std::fs::read_dir(root)
-        .map_err(|error| format!("failed to read the snippets folder {root:?}: {error}"))?
-        .filter_map(Result::ok)
-        .map(|entry| entry.file_name().to_string_lossy().into_owned())
-        .any(|existing| existing != name && fold(&existing) == wanted);
-    if clash {
-        return Err(format!("a snippet file named like {name} already exists"));
-    }
-    crate::sandbox::atomic_write(&target, text.as_bytes())
+    FOLDER.write(root, name, text)
 }
 
 #[tauri::command]
-pub async fn snippets_list() -> Result<Vec<SnippetFileEntry>, String> {
+pub async fn snippets_list() -> Result<Vec<JsonFileEntry>, String> {
     tauri::async_runtime::spawn_blocking(|| list_in(&snippets_root()?))
         .await
         .map_err(|error| error.to_string())?
@@ -149,6 +35,9 @@ pub async fn snippets_write(name: String, text: String) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::json_folder::MAX_FILE_BYTES;
+
+    const STATE_FILE: &str = "_state.json";
 
     fn root() -> (tempfile::TempDir, PathBuf) {
         let dir = tempfile::tempdir().unwrap();
@@ -250,7 +139,7 @@ mod tests {
     #[test]
     fn oversized_files_are_reported_without_their_text() {
         let (_dir, root) = root();
-        ensure_root(&root).unwrap();
+        std::fs::create_dir_all(&root).unwrap();
         std::fs::write(
             root.join("big.json"),
             vec![b' '; (MAX_FILE_BYTES + 1) as usize],
@@ -275,7 +164,7 @@ mod tests {
     #[test]
     fn foreign_and_invalid_names_in_the_folder_are_ignored() {
         let (_dir, root) = root();
-        ensure_root(&root).unwrap();
+        std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join("notes.txt"), "x").unwrap();
         std::fs::create_dir(root.join("folder.json")).unwrap();
         write_in(&root, "ok.json", "{}").unwrap();

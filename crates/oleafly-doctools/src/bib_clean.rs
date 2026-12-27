@@ -105,7 +105,9 @@ fn author_string(entry: &Entry) -> String {
 fn person_bibtex(person: &Person) -> String {
     let family = person.name.trim();
     let given = person.given_name.trim();
-    if given.is_empty() {
+    if given.is_empty() && family.contains(char::is_whitespace) {
+        format!("{{{family}}}")
+    } else if given.is_empty() {
         family.to_string()
     } else {
         format!("{family}, {given}")
@@ -991,6 +993,27 @@ fn rename_keys(kept: &mut [Entry], actions: &mut Vec<CleanAction>) {
     }
 }
 
+fn removal_range(source: &str, start: usize, end: usize) -> std::ops::Range<usize> {
+    let line_start = source[..start].rfind('\n').map_or(0, |index| index + 1);
+    let line_end = source[end..]
+        .find('\n')
+        .map_or(source.len(), |index| end + index);
+    if !source[line_start..start].trim().is_empty() || !source[end..line_end].trim().is_empty() {
+        return start..end;
+    }
+    let mut next = line_end;
+    while next < source.len() {
+        let from = next + 1;
+        next = source[from..]
+            .find('\n')
+            .map_or(source.len(), |index| from + index);
+        if !source[from..next].trim().is_empty() {
+            return line_start..from;
+        }
+    }
+    line_start..source.len()
+}
+
 fn library_edits(
     source: &str,
     entries: Vec<Spanned<RawEntry<'_>>>,
@@ -998,6 +1021,7 @@ fn library_edits(
     renames: &HashMap<String, String>,
 ) -> Result<Vec<(std::ops::Range<usize>, String)>, DocError> {
     let mut edits = Vec::new();
+    let mut removals: Vec<std::ops::Range<usize>> = Vec::new();
     for entry in entries {
         if removed.contains(entry.v.key.v) {
             let end = entry.span.end
@@ -1005,7 +1029,11 @@ fn library_edits(
                     .find('}')
                     .ok_or("The library entry is incomplete.")?
                 + 1;
-            edits.push((entry.span.start..end, String::new()));
+            let range = removal_range(source, entry.span.start, end);
+            match removals.last_mut() {
+                Some(last) if range.start <= last.end => last.end = last.end.max(range.end),
+                _ => removals.push(range),
+            }
             continue;
         }
         if let Some(new) = renames.get(entry.v.key.v) {
@@ -1013,6 +1041,17 @@ fn library_edits(
         }
         edits.extend(relation_key_edits(source, entry.v.fields, renames));
     }
+    if let Some(last) = removals
+        .last_mut()
+        .filter(|last| last.end == source.len() && source[..last.start].ends_with('\n'))
+    {
+        let kept = source[..last.start].trim_end().len();
+        last.start = match source[kept..].find('\n') {
+            Some(index) if kept > 0 => kept + index + 1,
+            _ => 0,
+        };
+    }
+    edits.extend(removals.into_iter().map(|range| (range, String::new())));
     Ok(edits)
 }
 
@@ -1324,6 +1363,97 @@ mod tests {
         assert_eq!(Bibliography::parse(&outcome.cleaned).unwrap().len(), 1);
     }
     #[test]
+    fn removed_duplicates_take_their_line_and_one_blank_line_with_them() {
+        let first = clean_bibtex_source(
+            &(article("old", "") + "\n" + &article("richer", "journal={Journal},")),
+        )
+        .unwrap();
+        assert!(
+            first.cleaned.starts_with("@article{smith2020safe"),
+            "{}",
+            first.cleaned
+        );
+        assert!(first.cleaned.ends_with("}\n") && !first.cleaned.ends_with("\n\n"));
+
+        let middle = clean_bibtex_source(
+            &(article("kept", "journal={Journal},")
+                + "\n"
+                + &article("dup", "")
+                + "\n@book{other, author={Doe, Ann}, title={Other Book}, year={2001}}\n"),
+        )
+        .unwrap();
+        assert_eq!(middle.entries_after, 2);
+        assert_eq!(
+            middle.cleaned.matches("\n\n").count(),
+            1,
+            "{}",
+            middle.cleaned
+        );
+        assert!(!middle.cleaned.contains("\n\n\n"), "{}", middle.cleaned);
+        assert!(middle.cleaned.ends_with("}\n") && !middle.cleaned.ends_with("\n\n"));
+    }
+    #[test]
+    fn adjacent_duplicates_at_the_end_are_all_removed() {
+        let outcome = clean_bibtex_source(
+            &(article("rich", "journal={Journal},")
+                + "\n"
+                + &article("first", "")
+                + "\n"
+                + &article("second", "")),
+        )
+        .unwrap();
+        assert_eq!(outcome.entries_after, 1);
+        assert_eq!(
+            outcome.cleaned,
+            article("smith2020safe", "journal={Journal},")
+        );
+        assert_eq!(Bibliography::parse(&outcome.cleaned).unwrap().len(), 1);
+    }
+    #[test]
+    fn removed_duplicates_keep_shared_lines_comments_and_crlf() {
+        let rich = article("rich", "journal={Journal},");
+        for source in [
+            format!("{} {}", rich.trim_end(), article("dup", "")),
+            format!("{}{}", article("dup", "").trim_end(), rich),
+        ] {
+            let out = clean_bibtex_source(&source).unwrap();
+            assert_eq!(out.entries_after, 1, "{source}");
+            assert!(
+                out.cleaned.contains("@article{smith2020safe"),
+                "{}",
+                out.cleaned
+            );
+            assert!(out.cleaned.contains("Journal"), "{}", out.cleaned);
+            assert_eq!(Bibliography::parse(&out.cleaned).unwrap().len(), 1);
+        }
+        let other = "@book{other, author={Doe, Ann}, title={Other Book}, year={2001}}\n";
+        let commented = clean_bibtex_source(
+            &(article("kept", "journal={Journal},")
+                + "\n"
+                + &article("dup", "")
+                + "% note\n"
+                + other),
+        )
+        .unwrap();
+        assert!(
+            commented.cleaned.contains("}\n\n% note\n@book{"),
+            "{}",
+            commented.cleaned
+        );
+        let crlf = clean_bibtex_source(
+            &(article("kept", "journal={Journal},") + "\n" + &article("dup", "") + "\n" + other)
+                .replace('\n', "\r\n"),
+        )
+        .unwrap();
+        assert_eq!(
+            crlf.cleaned.matches("\r\n\r\n").count(),
+            1,
+            "{:?}",
+            crlf.cleaned
+        );
+        assert!(crlf.cleaned.ends_with("}\r\n") && !crlf.cleaned.contains("\r\n\r\n\r\n"));
+    }
+    #[test]
     fn conflicting_fields_and_similar_titles_are_kept_for_review() {
         let outcome = clean_bibtex_source(
             &(article("a", "note={keep me},") + &article("b", "note={keep me too},")),
@@ -1344,9 +1474,6 @@ mod tests {
     }
     #[test]
     fn entries_linked_by_crossref_or_xdata_are_never_merged() {
-        // A child shares its parent's DOI through crossref or xdata. Merging the
-        // two pointed the kept entry's link at itself, and parsing that library
-        // overflowed the stack.
         let explicit = "@inproceedings{parent, author={Smith, Jane}, title={The Art}, doi={10.1/test},}\n\
                         @inproceedings{k1, author={Smith, Jane}, title={The Art}, doi={10.1/test}, crossref={parent},}";
         let shared = "@xdata{press, publisher={Press}, doi={10.3/x}}\n\
@@ -1649,6 +1776,23 @@ mod tests {
             .err()
             .unwrap()
             .contains("not a regular"));
+    }
+    #[test]
+    fn a_braced_corporate_author_keys_by_its_first_word() {
+        let outcome = clean_bibtex_source(
+            "@techreport{notes,author={{Fenwick Soil Laboratory}},title={Notes on Rain},year={2023}}\n@book{nana,author={Emile Zola},title={Nana},year={1880}}",
+        )
+        .unwrap();
+        assert!(
+            outcome.cleaned.contains("fenwick2023notes"),
+            "{}",
+            outcome.cleaned
+        );
+        assert!(
+            outcome.cleaned.contains("zola1880nana"),
+            "{}",
+            outcome.cleaned
+        );
     }
     #[test]
     fn biblatex_date_supplies_the_citation_year() {

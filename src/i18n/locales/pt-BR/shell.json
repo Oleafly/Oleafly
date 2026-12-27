@@ -96,7 +96,9 @@
     "copyName": "Copiar o nome do comando",
     "changeShortcut": "Alterar o atalho de teclado",
     "back": "Voltar",
-    "searchChoices": "Buscar"
+    "searchChoices": "Buscar",
+    "insert": "Inserir",
+    "runOnceHint": "Comece com > para executar um comando"
   },
   "commands": {
     "addCitation": {
@@ -666,6 +668,7 @@
     "descriptionTexMissing": "Este projeto agora compila com o latexmk, e este computador ainda não consegue executá-lo. O Oleafly pode instalar o TinyTeX para você, ou você pode voltar ao motor Tectonic embutido.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX pelo latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX pelo latexmk"
     },
     "findingNotes": {
@@ -725,6 +728,10 @@
       "shell-escape": {
         "title": "Comandos de shell escape",
         "detail": "O código usa \\write18 ou outro shell escape. Mude para o LaTeX do sistema e só permita comandos externos neste computador se você confiar em todos os arquivos do projeto e as ferramentas necessárias estiverem instaladas."
+      },
+      "tex-capacity": {
+        "title": "O documento precisa de mais memória do que o motor embutido tem",
+        "detail": "O motor embutido tem uma quantidade fixa de memória, e este documento a esgota. O LuaLaTeX de uma distribuição TeX no seu computador reserva mais memória conforme precisa."
       }
     },
     "recommended": "Recomendado",
@@ -738,8 +745,10 @@
     "systemTex": {
       "found": "Uma distribuição TeX foi encontrada nesta máquina. O TeX do sistema pode ler arquivos locais acessíveis à sua conta, então use-o só em projetos em que você confia. O TeX Live continua rodando os auxiliares da própria lista de permissões dele, como a conversão de EPS.",
       "missing": "Nenhuma distribuição TeX ({{names}}) foi encontrada nesta máquina.",
+      "switchLualatex": "Mudar para LuaLaTeX e compilar de novo",
       "switchPdflatex": "Mudar para pdfLaTeX e compilar de novo",
       "title": "Usar o LaTeX do meu sistema (latexmk)",
+      "titleLualatex": "Usar o LuaLaTeX no LaTeX do meu sistema (latexmk)",
       "titlePdflatex": "Usar o pdfLaTeX no LaTeX do meu sistema (latexmk)",
       "use": "Usar o LaTeX do sistema"
     },
@@ -1300,7 +1309,7 @@
       "shortcuts": "Atalhos de teclado",
       "research": "Pesquisa",
       "logs": "Logs",
-      "snippets": "Trechos de código"
+      "snippets": "Automação"
     },
     "search": {
       "empty": "Nenhuma configuração encontrada",
@@ -1319,7 +1328,7 @@
         "shortcuts": "atalhos de teclado, atalhos, teclas, teclado",
         "research": "pesquisa tarefas orçamento notificações manter ativo experimentos execuções research tasks",
         "logs": "logs, log, erros, avisos, falhas, travamentos, compilações, builds, diagnóstico, solução de problemas, exportar logs, app.log, depuração",
-        "snippets": "gatilhos, modelos, Fast math, expandir ao digitar, Tab, lista de sugestões, autocompletar, menu de barra, atalhos @, trechos do VS Code, snippets, importar, pacotes"
+        "snippets": "trechos, ações, comandos do usuário, macros, programas, scripts, executar, barra de ferramentas, atalho, xindy, makeglossaries, Texmaker, TeXstudio, gatilhos, modelos, Fast math, expandir ao digitar, Tab, lista de sugestões, autocompletar, menu de barra, atalhos @, trechos do VS Code, snippets, importar, pacotes"
       },
       "label": "Buscar nas configurações",
       "results_one": "{{count}} seção corresponde",
@@ -2008,5 +2017,19 @@
     "terminal": "Terminal",
     "assistant": "Assistente de IA",
     "notifications": "Notificações"
+  },
+  "actions": {
+    "label": "Ações",
+    "running": "Ações, uma em execução",
+    "showOutput": "Mostrar a saída das ações",
+    "runLast": "Repetir a última ação",
+    "newAction": "Nova ação",
+    "importActions": "Importar ações de outro editor",
+    "manage": "Gerenciar ações",
+    "searchActions": "Executar uma ação",
+    "searchSnippets": "Inserir um trecho",
+    "log": "Log de ações",
+    "files": "Abrir um arquivo",
+    "stop": "Parar {{name}}"
   }
 }

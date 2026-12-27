@@ -179,8 +179,8 @@ test.describe("keyboard profiles", () => {
     await expect(page.getByTestId("keymap-profile-edited")).toHaveCount(0);
     const row = page.getByTestId("shortcut-row-recompile");
     await row.getByRole("button", { name: /^Edit / }).click();
-    await page.keyboard.press("F9");
-    await expect(row).toContainText("F9");
+    await page.keyboard.press("F4");
+    await expect(row).toContainText("F4");
     await expect(page.getByTestId("keymap-profile-edited")).toBeVisible();
 
     await choose(page, "Texmaker");
@@ -188,7 +188,7 @@ test.describe("keyboard profiles", () => {
     await page.getByTestId("keymap-profile-trigger").click();
     await expect(page.getByRole("menuitemradio", { name: /^TeXstudio/ })).toContainText("[edited]");
     await page.getByRole("menuitemradio", { name: /^TeXstudio/ }).click();
-    await expect(row).toContainText("F9");
+    await expect(row).toContainText("F4");
 
     await menu(page, S.profiles.undoChanges);
     await page.getByRole("alertdialog").getByRole("button", { name: settings.reset.button }).click();
@@ -277,7 +277,7 @@ test.describe("keyboard profiles", () => {
     await open(page, "platform=Win32");
     await choose(page, "Texmaker");
     await page.getByTestId("shortcut-row-recompile").getByRole("button", { name: /^Edit / }).click();
-    await page.keyboard.press("F9");
+    await page.keyboard.press("F4");
     await menu(page, S.profiles.export);
     await expect.poll(() => harnessCalls(page, "write_bytes_file")).toHaveLength(1);
     const [write] = await harnessCalls(page, "write_bytes_file");
@@ -287,7 +287,7 @@ test.describe("keyboard profiles", () => {
       version: 1,
       name: "Texmaker",
       basedOn: "texmaker",
-      shortcuts: { recompile: "F9" },
+      shortcuts: { recompile: "F4" },
       editorKeys: {},
     });
 
@@ -297,7 +297,7 @@ test.describe("keyboard profiles", () => {
     }, text);
     await menu(page, S.profiles.importFile);
     await expect(page.getByTestId("keymap-profile-trigger")).toHaveText("Texmaker 2");
-    await expect(page.getByTestId("shortcut-row-recompile")).toContainText("F9");
+    await expect(page.getByTestId("shortcut-row-recompile")).toContainText("F4");
     await expect(page.getByTestId("shortcut-row-compileOnly")).toContainText("F6");
 
     await page.evaluate(() => {

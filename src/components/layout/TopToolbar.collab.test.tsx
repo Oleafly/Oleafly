@@ -93,7 +93,7 @@ describe("TopToolbar collaboration items", () => {
     const share = await screen.findByRole("button", { name: enCollab.share.button }, LAZY);
     await waitFor(() => expect(view.container.querySelector('[data-toolbar-item="collab"]')).not.toBeNull(), LAZY);
     const items = toolbarItems(view.container);
-    expect(items.slice(0, items.indexOf("history") + 2)).toEqual(["collab", "compile", "export", "fork", "history", "share"]);
+    expect(items.slice(0, items.indexOf("history") + 2)).toEqual(["collab", "compile", "actions", "export", "fork", "history", "share"]);
     const collab = view.container.querySelector('[data-toolbar-item="collab"]');
     expect(collab).not.toHaveAttribute("data-overflow-order");
     expect(collab).not.toHaveAttribute("data-toolbar-icon");

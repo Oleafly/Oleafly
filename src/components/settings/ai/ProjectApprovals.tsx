@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { approvalsList, approvalsSet } from "@/lib/tauri";
+import { useApprovalModeStore } from "@/store/approval-mode";
 import { useFilesStore } from "@/store/files";
 import { Badge } from "@/components/ui/badge";
 import { DANGER_HOVER } from "@/components/ui/button";
@@ -21,8 +22,10 @@ export function ProjectApprovals() {
   });
   const remove = useMutation({
     mutationFn: (tool: string) => approvalsSet(projectId ?? "", tool, null),
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: ["project-approvals", projectId] }),
+    onSuccess: () => {
+      useApprovalModeStore.getState().fileChanged();
+      return client.invalidateQueries({ queryKey: ["project-approvals", projectId] });
+    },
   });
 
   if (!projectId) return null;

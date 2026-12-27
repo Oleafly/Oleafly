@@ -95,7 +95,9 @@
     "copyName": "Kopiera kommandonamn",
     "changeShortcut": "Ändra kortkommando",
     "back": "Tillbaka",
-    "searchChoices": "Sök"
+    "searchChoices": "Sök",
+    "insert": "Infoga",
+    "runOnceHint": "Börja med > för att köra ett kommando"
   },
   "commands": {
     "addCitation": {
@@ -665,6 +667,7 @@
     "descriptionTexMissing": "Det här projektet kompileras nu med latexmk, och den här datorn kan inte köra det än. Oleafly kan installera TinyTeX åt dig, eller så kan du gå tillbaka till den inbyggda Tectonic-motorn.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX via latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX via latexmk"
     },
     "findingNotes": {
@@ -724,6 +727,10 @@
       "shell-escape": {
         "title": "Shell escape-kommandon",
         "detail": "Källkoden använder \\write18 eller en annan shell escape. Byt till systemets LaTeX och tillåt sedan externa kommandon på den här datorn bara om du litar på varje projektfil och de verktyg som behövs är installerade."
+      },
+      "tex-capacity": {
+        "title": "Dokumentet behöver mer minne än den inbyggda motorn har",
+        "detail": "Den inbyggda motorn har en fast mängd minne, och det här dokumentet fyller den. LuaLaTeX från en TeX-distribution på din dator tar mer minne när det behövs."
       }
     },
     "recommended": "Rekommenderas",
@@ -737,8 +744,10 @@
     "systemTex": {
       "found": "En TeX-distribution hittades på den här datorn. Systemets TeX kan läsa lokala filer som ditt konto kommer åt, så använd den bara med projekt du litar på. TeX Live kör ändå hjälpprogrammen på sin egen tillåtelselista, som EPS-konvertering.",
       "missing": "Ingen TeX-distribution ({{names}}) hittades på den här datorn.",
+      "switchLualatex": "Byt till LuaLaTeX och kompilera om",
       "switchPdflatex": "Byt till pdfLaTeX och kompilera om",
       "title": "Använd mitt systems LaTeX (latexmk)",
+      "titleLualatex": "Använd LuaLaTeX i mitt systems LaTeX (latexmk)",
       "titlePdflatex": "Använd pdfLaTeX i mitt systems LaTeX (latexmk)",
       "use": "Använd systemets LaTeX"
     },
@@ -1284,7 +1293,7 @@
       "shortcuts": "Kortkommandon",
       "research": "Forskning",
       "logs": "Loggar",
-      "snippets": "Kodsnuttar"
+      "snippets": "Automatisering"
     },
     "search": {
       "empty": "Inga inställningar matchar",
@@ -1303,7 +1312,7 @@
         "shortcuts": "kortkommandon, snabbtangenter, tangentbindningar, tangenter, tangentbord",
         "research": "forskning uppgifter budget aviseringar håll vaken experiment körningar",
         "logs": "logg, loggar, log, logs, fel, varningar, krascher, byggen, diagnostik, felsökning, exportera loggar, app.log, debug",
-        "snippets": "utlösare, mallar, Fast math, infoga medan du skriver, Tab, kompletteringslista, snedstrecksmeny, @-genvägar, kodsnuttar från VS Code, snippets, importera, paket"
+        "snippets": "kodsnuttar, snippets, åtgärder, användarkommandon, makron, program, skript, kör, verktygsfält, kortkommando, xindy, makeglossaries, Texmaker, TeXstudio, utlösare, mallar, Fast math, infoga medan du skriver, Tab, kompletteringslista, snedstrecksmeny, @-genvägar, kodsnuttar från VS Code, importera, paket"
       },
       "label": "Sök i inställningar",
       "results_one": "{{count}} avsnitt matchar",
@@ -1972,5 +1981,19 @@
     "terminal": "Terminal",
     "assistant": "AI-assistent",
     "notifications": "Aviseringar"
+  },
+  "actions": {
+    "label": "Åtgärder",
+    "running": "Åtgärder, en körs",
+    "showOutput": "Visa utdata från åtgärder",
+    "runLast": "Kör senaste åtgärden igen",
+    "newAction": "Ny åtgärd",
+    "importActions": "Importera åtgärder från en annan redigerare",
+    "manage": "Hantera åtgärder",
+    "searchActions": "Kör en åtgärd",
+    "searchSnippets": "Infoga en kodsnutt",
+    "log": "Åtgärdslogg",
+    "files": "Öppna en fil",
+    "stop": "Stoppa {{name}}"
   }
 }

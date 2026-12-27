@@ -96,7 +96,9 @@
     "copyName": "Copiază numele comenzii",
     "changeShortcut": "Schimbă scurtătura de tastatură",
     "back": "Înapoi",
-    "searchChoices": "Caută"
+    "searchChoices": "Caută",
+    "insert": "Inserează",
+    "runOnceHint": "Începe cu > ca să rulezi o comandă"
   },
   "commands": {
     "addCitation": {
@@ -666,6 +668,7 @@
     "descriptionTexMissing": "Acest proiect se compilează acum cu latexmk, iar acest computer nu îl poate rula încă. Oleafly poate instala TinyTeX pentru tine sau poți reveni la motorul Tectonic inclus.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX prin latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX prin latexmk"
     },
     "findingNotes": {
@@ -725,6 +728,10 @@
       "shell-escape": {
         "title": "Comenzi externe (shell escape)",
         "detail": "Sursa folosește \\write18 sau altă comandă externă (shell escape). Treci la LaTeX-ul din sistem, apoi permite comenzile externe pe acest computer doar dacă ai încredere în fiecare fișier al proiectului și instrumentele de care are nevoie sunt instalate."
+      },
+      "tex-capacity": {
+        "title": "Documentul are nevoie de mai multă memorie decât are motorul inclus",
+        "detail": "Motorul inclus are o cantitate fixă de memorie, iar acest document o umple. LuaLaTeX dintr-o distribuție TeX de pe computerul tău cere mai multă memorie pe măsură ce are nevoie."
       }
     },
     "recommended": "Recomandat",
@@ -738,8 +745,10 @@
     "systemTex": {
       "found": "S-a găsit o distribuție TeX pe această mașină. TeX-ul din sistem poate citi fișierele locale accesibile contului tău, așa că folosește-l doar cu proiecte în care ai încredere. TeX Live rulează în continuare ajutoarele din lista lui proprie de permisiuni, precum conversia EPS.",
       "missing": "Nu s-a găsit nicio distribuție TeX ({{names}}) pe această mașină.",
+      "switchLualatex": "Treci la LuaLaTeX și recompilează",
       "switchPdflatex": "Treci la pdfLaTeX și recompilează",
       "title": "Folosește LaTeX-ul din sistemul meu (latexmk)",
+      "titleLualatex": "Folosește LuaLaTeX din LaTeX-ul sistemului meu (latexmk)",
       "titlePdflatex": "Folosește pdfLaTeX din LaTeX-ul sistemului meu (latexmk)",
       "use": "Folosește LaTeX-ul din sistem"
     },
@@ -1300,7 +1309,7 @@
       "shortcuts": "Scurtături de tastatură",
       "research": "Cercetare",
       "logs": "Jurnale",
-      "snippets": "Fragmente de cod"
+      "snippets": "Automatizare"
     },
     "search": {
       "empty": "Nicio setare nu se potrivește",
@@ -1319,7 +1328,7 @@
         "shortcuts": "scurtături de tastatură, scurtături, combinații de taste, taste, tastatură",
         "research": "cercetare sarcini buget notificări treaz experimente rulări research tasks",
         "logs": "jurnal, jurnale, logs, erori, avertismente, blocări, compilări, diagnosticare, depanare, exportă jurnalele, app.log, debug",
-        "snippets": "declanșatoare, șabloane, Fast math, extinde la tastare, Tab, lista de completări, meniu cu bară oblică, scurtături @, fragmente VS Code, snippets, import, pachete"
+        "snippets": "fragmente, acțiuni, comenzi proprii, macrocomenzi, programe, scripturi, rulare, bară de instrumente, scurtătură, xindy, makeglossaries, Texmaker, TeXstudio, declanșatoare, șabloane, Fast math, extinde la tastare, Tab, lista de completări, meniu cu bară oblică, scurtături @, fragmente VS Code, snippets, import, pachete"
       },
       "label": "Caută în setări",
       "results_one": "{{count}} secțiune se potrivește",
@@ -2008,5 +2017,19 @@
     "terminal": "Terminal",
     "assistant": "Asistentul AI",
     "notifications": "Notificări"
+  },
+  "actions": {
+    "label": "Acțiuni",
+    "running": "Acțiuni, una rulează",
+    "showOutput": "Arată rezultatul acțiunilor",
+    "runLast": "Repetă ultima acțiune",
+    "newAction": "Acțiune nouă",
+    "importActions": "Importă acțiuni din alt editor",
+    "manage": "Gestionează acțiunile",
+    "searchActions": "Rulează o acțiune",
+    "searchSnippets": "Inserează un fragment",
+    "log": "Jurnalul acțiunilor",
+    "files": "Deschide un fișier",
+    "stop": "Oprește {{name}}"
   }
 }

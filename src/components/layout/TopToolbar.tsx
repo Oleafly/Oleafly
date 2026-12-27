@@ -45,6 +45,7 @@ import { NameDialog } from "@/components/ui/name-dialog";
 import { useDismiss } from "@/components/ui/use-dismiss";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
 import { CompileControls } from "@/components/layout/CompileControls";
+import { ActionsButton } from "@/features/actions/ActionsButton";
 import {
   SidebarCollapseToggle,
   WorkspaceDockControls,
@@ -771,6 +772,9 @@ export function TopToolbar() {
         <div data-toolbar-item="compile" className="flex w-max shrink-0 items-center gap-1">
           <CompileControls iconOnly={toolbarLayout.iconOnly} />
         </div>
+        <ToolbarAction name="actions">
+          <ActionsButton />
+        </ToolbarAction>
         {projectId ? (
           <Suspense fallback={null}>
             <OverleafSyncButton />

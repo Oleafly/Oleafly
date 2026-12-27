@@ -1,6 +1,6 @@
 import { EmptyArt } from "@/components/ui/empty-art";
 import { EmptyState } from "@/components/ui/empty";
-import { Fragment, Suspense, useEffect, useId, useRef, useState } from "react";
+import { Fragment, Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { isLocalePreference, LOCALE_INFO, SUPPORTED_LOCALES } from "@oleafly/i18n-contract";
@@ -35,6 +35,7 @@ import {
 import { open as openExternal } from "@tauri-apps/plugin-shell";
 import { reportCrashToGithub } from "@/lib/crash-report";
 import { isTauri } from "@tauri-apps/api/core";
+import { leaveActionEditor } from "@/features/actions/open-settings";
 import { platform as osPlatform, arch as osArch, version as osVersion } from "@tauri-apps/plugin-os";
 import { Button } from "@/components/ui/button";
 import { NAV_HIGHLIGHT, NavItem } from "@/components/ui/nav-item";
@@ -190,8 +191,11 @@ const CollaborationSection = lazy(
   { warm: () => intended("settings") },
 );
 
-const SnippetsSection = lazy(
-  () => import("@/components/settings/snippets/SnippetsSection").then((module) => ({ default: module.SnippetsSection })),
+const AutomationSection = lazy(
+  () =>
+    Promise.all([import("@/components/settings/automation/AutomationSection"), loadNamespace("automation")]).then(([module]) => ({
+      default: module.AutomationSection,
+    })),
   { warm: () => intended("settings") },
 );
 
@@ -299,9 +303,13 @@ export function SettingsModal() {
   const forgeStatus = useForgeAccountsStore((s) => s.status);
   const forgeAccountCount = useForgeAccountsStore((s) => s.accounts.length);
 
-  const [section, setSection] = useState<Section>(() =>
+  const [section, showSection] = useState<Section>(() =>
     openingSection(useSettingsStore.getState().settingsInitialSection),
   );
+  const setSection = useCallback((next: Section) => {
+    if (next === "snippets") showSection(next);
+    else leaveActionEditor(() => showSection(next));
+  }, []);
   const [dataTab, setDataTab] = useSettingsTab("data", "local", DATA_TABS);
   const [generalTab, setGeneralTab] = useSettingsTab("general", "general", GENERAL_TABS);
   const settingsNavRequest = useCloudStore((s) => s.navRequest);
@@ -315,7 +323,7 @@ export function SettingsModal() {
       setSection("general");
     }
     requestSettingsNav(null);
-  }, [settingsNavRequest, requestSettingsNav, setDataTab]);
+  }, [settingsNavRequest, requestSettingsNav, setDataTab, setSection]);
   useEffect(() => {
     loadNamespace("settingsFile").catch((error: unknown) => void logError("load settings file strings", error));
   }, []);
@@ -358,7 +366,7 @@ export function SettingsModal() {
   const settingsInitialSection = useSettingsStore((s) => s.settingsInitialSection);
   const closeSettings = () => {
     if (useTourStore.getState().activeTourId === "settings") return;
-    setOpen(false);
+    leaveActionEditor(() => setOpen(false));
   };
   const settingsBodyRef = useScrollTopOnChange(section);
   useSlideOnChange(settingsBodyRef, navigation.findIndex(({ id }) => id === section));
@@ -396,7 +404,7 @@ export function SettingsModal() {
     if (!open) return;
     setSection(openingSection(settingsInitialSection));
     libraryRoot().then(setLibRoot).catch((error: unknown) => void logError("read the library folder", error));
-  }, [open, settingsInitialSection]);
+  }, [open, settingsInitialSection, setSection]);
 
   useEffect(() => {
     if (open) useSettingsStore.getState().rememberSettingsSection(section);
@@ -408,7 +416,7 @@ export function SettingsModal() {
     if (templateLinkSerial === seenTemplateLink.current) return;
     seenTemplateLink.current = templateLinkSerial;
     setSection("downloads");
-  }, [templateLinkSerial]);
+  }, [templateLinkSerial, setSection]);
 
   const cloudLibraryRevision = useCloudStore((s) => s.libraryRevision);
   useEffect(() => {
@@ -421,7 +429,7 @@ export function SettingsModal() {
 
   useEffect(() => {
     if (!researchTasks && section === "research") setSection("general");
-  }, [researchTasks, section]);
+  }, [researchTasks, section, setSection]);
 
   useEffect(() => {
     if (open && section === "data") void useForgeAccountsStore.getState().ensureLoaded();
@@ -812,7 +820,7 @@ export function SettingsModal() {
 
       {section === "snippets" && (
         <Suspense fallback={<OpeningIndicator />}>
-          <SnippetsSection />
+          <AutomationSection />
         </Suspense>
       )}
 

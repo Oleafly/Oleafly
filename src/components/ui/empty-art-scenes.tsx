@@ -352,6 +352,24 @@ const ART = {
       <Bar x={120} y={72} w={22} />
     </>
   ),
+  actions: (
+    <>
+      <rect className={SHAPE} x={30} y={12} width={78} height={24} rx={8} />
+      <path className={INK_LINE} d="M41 20l4 4l-4 4" />
+      <Bar x={52} y={21.5} w={42} />
+      <path className={OUTLINE} d="M46 36V47" />
+      <rect className={SHAPE} x={30} y={47} width={78} height={24} rx={8} />
+      <circle className={INK} cx={43} cy={59} r={2.5} />
+      <Bar x={52} y={56.5} w={30} />
+      <path className={cn(OUTLINE, DASHED)} d="M46 71V82" />
+      <rect className={cn(OUTLINE, DASHED)} x={30} y={82} width={78} height={20} rx={8} />
+      <path className={INK_LINE} d="M108 24H128a10 10 0 0 1 10 10V38" />
+      <path className={cn(OUTLINE, DASHED)} d="M108 92H128a10 10 0 0 0 10 -10V78" />
+      <circle className={cn(ACCENT, RING)} cx={138} cy={58} r={18} />
+      <path className="fill-primary-foreground" d="M133.5 50.5a1.2 1.2 0 0 1 1.8 -1l10.6 7.4a1.3 1.3 0 0 1 0 2.2l-10.6 7.4a1.2 1.2 0 0 1 -1.8 -1Z" />
+      <Sparkle x={170} y={30} s={6} className={INK} />
+    </>
+  ),
   skills: (
     <>
       <rect className={SHAPE} x={62} y={22} width={56} height={70} rx={8} transform="rotate(-12 90 57)" />

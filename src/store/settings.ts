@@ -602,7 +602,7 @@ export const ACCENTS: { id: string; name: string; color: string }[] = [
   { id: "teal", get name() { return i18n.t(($) => $.core.accents.teal); }, color: "#0d9488" },
 ];
 
-export const DEFAULT_HIDDEN_FILE_PATTERNS = [
+const LATEX_OUTPUT_PATTERNS: readonly string[] = [
   "*.aux",
   "*.log",
   "*.toc",
@@ -610,7 +610,6 @@ export const DEFAULT_HIDDEN_FILE_PATTERNS = [
   "*.fls",
   "*.fdb_latexmk",
   "*.synctex.gz",
-  "*.gz",
   "*.dvi",
   "*.lof",
   "*.lot",
@@ -627,18 +626,23 @@ export const DEFAULT_HIDDEN_FILE_PATTERNS = [
   "*.alg",
   "*.xdy",
   "*.xdv",
-  "*.bak",
-  "*.sav",
-  "*.tmp",
-  "*~",
-  "*.swp",
-  "*.swo",
   "*.snm",
   "*.nav",
   "*.vrb",
   "*.bcf",
   "*.run.xml",
   "*.spl",
+];
+
+export const DEFAULT_HIDDEN_FILE_PATTERNS = [
+  ...LATEX_OUTPUT_PATTERNS,
+  "*.gz",
+  "*.bak",
+  "*.sav",
+  "*.tmp",
+  "*~",
+  "*.swp",
+  "*.swo",
   ".git",
   ".DS_Store",
   ".gitignore",
@@ -715,16 +719,37 @@ function segmentIsHidden(segment: string, compiled: CompiledFilePatterns): boole
   );
 }
 
-export function fileTreePathIsHidden(
-  path: string,
-  patterns: readonly string[],
-): boolean {
-  const normalized = path.replaceAll("\\", "/").replace(/^\.\//u, "");
+const TEX_SOURCE_EXTENSIONS = ["tex", "ltx", "latex", "dtx"] as const;
+const patternsBesideLatexOutput = new WeakMap<readonly string[], readonly string[]>();
+
+function patternsMatch(normalized: string, patterns: readonly string[]): boolean {
   const compiled = compileFilePatterns(patterns);
   return (
     normalized.split("/").some((segment) => segment !== "" && segmentIsHidden(segment, compiled)) ||
     compiled.pathExpressions.some((expression) => expression.test(normalized))
   );
+}
+
+function withoutLatexOutputPatterns(patterns: readonly string[]): readonly string[] {
+  let other = patternsBesideLatexOutput.get(patterns);
+  if (!other) {
+    other = patterns.filter((pattern) => !LATEX_OUTPUT_PATTERNS.includes(pattern));
+    patternsBesideLatexOutput.set(patterns, other);
+  }
+  return other;
+}
+
+export function fileTreePathIsHidden(
+  path: string,
+  patterns: readonly string[],
+  projectFiles?: ReadonlySet<string>,
+): boolean {
+  const normalized = path.replaceAll("\\", "/").replace(/^\.\//u, "");
+  if (!patternsMatch(normalized, patterns)) return false;
+  const output = LATEX_OUTPUT_PATTERNS.find((pattern) => normalized.endsWith(pattern.slice(1)));
+  if (!projectFiles || !output || patternsMatch(normalized, withoutLatexOutputPatterns(patterns))) return true;
+  const stem = normalized.slice(0, normalized.length - output.length + 1);
+  return TEX_SOURCE_EXTENSIONS.some((extension) => projectFiles.has(`${stem}.${extension}`));
 }
 
 export const GRAMMAR_DIALECTS: {
@@ -1050,6 +1075,10 @@ interface SettingsState {
   setAiComposerHeight: (v: number) => void;
   terminalOpen: boolean;
   setTerminalOpen: (v: boolean) => void;
+  /** The terminal pane shows a terminal, or what actions printed. */
+  dockView: "terminal" | "output";
+  toggleTerminal: () => void;
+  showActionOutput: () => void;
   assistantOpen: boolean;
   setAssistantOpen: (v: boolean) => void;
   closeDocks: () => void;
@@ -1164,6 +1193,8 @@ interface SettingsState {
   /** The tab a project opens on when it can show live pages. */
   previewOpensOn: PreviewOpensOn;
   setPreviewOpensOn: (v: PreviewOpensOn) => void;
+  pdfBookSpreads: boolean;
+  setPdfBookSpreads: (v: boolean) => void;
   aiCompletion: boolean;
   setAiCompletion: (v: boolean) => void;
   aiCompletionProvider: string;
@@ -1398,6 +1429,7 @@ const PREF_DEFAULTS = {
   pdfReview: true,
   livePages: false,
   previewOpensOn: "pdf" as PreviewOpensOn,
+  pdfBookSpreads: true,
   aiCompletion: false,
   aiCompletionProvider: "",
   aiCompletionModel: "",
@@ -1502,6 +1534,7 @@ export const SECTION_SETTINGS = {
     hoverPreview: "oleafly.hoverPreview",
     pdfSyncByDefault: "oleafly.pdfSyncByDefault",
     pdfReview: "oleafly.pdfReview",
+    pdfBookSpreads: "oleafly.pdfBookSpreads",
     accentColor: "oleafly.accent",
     appThemeLight: THEME_PRESET_STORAGE_KEYS.light,
     appThemeDark: THEME_PRESET_STORAGE_KEYS.dark,
@@ -2033,7 +2066,14 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   },
   terminalOpen: false,
   setTerminalOpen: (v) => {
-    set({ terminalOpen: v });
+    set(v ? { terminalOpen: true, dockView: "terminal" } : { terminalOpen: false });
+  },
+  dockView: "terminal",
+  toggleTerminal: () => {
+    set((s) => (s.terminalOpen && s.dockView === "terminal" ? { terminalOpen: false } : { terminalOpen: true, dockView: "terminal" }));
+  },
+  showActionOutput: () => {
+    set({ terminalOpen: true, dockView: "output" });
   },
   assistantOpen: false,
   setAssistantOpen: (v) => {
@@ -2403,6 +2443,11 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   setLivePages: (v) => {
     saveLs("oleafly.livePages", v ? "1" : "0");
     set({ livePages: v });
+  },
+  pdfBookSpreads: ls("oleafly.pdfBookSpreads", "1") !== "0",
+  setPdfBookSpreads: (v) => {
+    saveLs("oleafly.pdfBookSpreads", v ? "1" : "0");
+    set({ pdfBookSpreads: v });
   },
   aiCompletion: ls("oleafly.aiCompletion", "0") === "1",
   setAiCompletion: (v) => {

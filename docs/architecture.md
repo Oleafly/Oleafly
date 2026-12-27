@@ -42,6 +42,7 @@ making document engines, filesystem policy, and external integrations explicit.
 | `packages/registry/` | Rail tabs, commands, toolsets, and context providers |
 | `packages/search-query/` | GitHub-style search queries: parsing, matching, suggestions, and edits |
 | `packages/snippets/` | Snippet files, layers, trigger matching and body rendering, with no editor or app imports |
+| `packages/actions/` | Action files, command splitting, values, the text form of steps and importers for Texmaker, TeXstudio and LaTeX Workshop, with no app imports |
 | `packages/preflight/` | Source, PDF, ATS, accessibility, and reference rules |
 | `packages/diagram/` | Host-independent diagram composer |
 | `packages/templates/` | Template gallery contracts and host integration |
@@ -245,7 +246,10 @@ engine prints for each lost character. `bibtex_log` reads BibTeX's `.blg`.
 `source_places::place_in_sources` reads the project files the log opened and
 moves each error and warning to the source line, for example from `\end{align}`
 to the row with the mistake. A file in the build folder is never left as the
-place. When LaTeX fails while reading one, the result says so instead. Each
+place. When LaTeX fails while reading one, the result says so instead. When one
+error causes the others on its line, such as `\verb` inside an argument or a
+fragile command in a section title, its card comes first and the rest say they
+follow from it. Each
 runtime records the build folder before the engine starts (`BuildBefore`), which
 is how the result tells a file left over from an earlier compile from a line
 the document wrote during this one.

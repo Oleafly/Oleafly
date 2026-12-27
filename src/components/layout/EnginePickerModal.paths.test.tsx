@@ -81,12 +81,10 @@ vi.mock("@/store/engine", () => ({
     },
   ),
 }));
-vi.mock("@oleafly/latex", () => ({
+vi.mock("@oleafly/latex", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@oleafly/latex")>()),
   IMPORT_COMPAT_CATALOG: {},
   latexmkFixesFinding: () => mocks.fixes,
-  needsPdflatexFinding: (id: string) =>
-    ["hyperref-pdftex-driver", "eps-image", "pdftex-only"].includes(id),
-  needsShellEscapeFinding: (id: string) => ["minted", "pythontex", "shell-escape"].includes(id),
 }));
 vi.mock("@/lib/toast", () => ({
   toast: {

@@ -167,6 +167,23 @@ function option(record: SnippetRecord, lookup: SnippetLookup, typed: string): Co
   };
 }
 
+/** Only a word of its own starts one, so `and/or` and paths stay text. */
+function commandOptions(port: SnippetPort, typed: string): Completion[] {
+  if (!typed.startsWith("/")) return [];
+  return (port.slashCommands?.() ?? [])
+    .filter(({ word }) => `/${word}`.startsWith(typed))
+    .map(({ word, name, run }) => ({
+      label: `/${word}`,
+      displayLabel: `/${word} ${name}`,
+      type: "snippet",
+      boost: `/${word}` === typed ? EXACT_BOOST : 0,
+      apply: (view, _completion, from, to) => {
+        view.dispatch({ changes: { from, to }, userEvent: "delete.complete" });
+        run();
+      },
+    }));
+}
+
 function runStart(line: string): number {
   let start = line.length;
   while (start > 0 && line.length - start < TOKEN_LIMIT && !SPACE.test(line[start - 1])) start -= 1;
@@ -187,15 +204,16 @@ function listAt(context: CompletionContext, lookup: SnippetLookup): CompletionRe
     const typed = line.slice(at);
     if (!allowed(typed)) continue;
     const matches = listMatches(lookup.index, lookup.ctx, typed);
-    if (matches.length === 0) continue;
+    const commands = at === start ? commandOptions(lookup.port, typed) : [];
+    if (matches.length === 0 && commands.length === 0) continue;
     const from = lookup.offset + at;
     const place = snippetPlaceAt(context.state, from, lookup.language);
     const fitting = place === null ? [] : matches.filter((record) => placeAllows(record, place));
-    if (fitting.length === 0) continue;
+    if (fitting.length === 0 && commands.length === 0) continue;
     const guard = createCompletionRequestGuard(context);
     return {
       from,
-      options: fitting.map((record) => guardCompletionForSource(guard, option(record, lookup, typed))),
+      options: [...fitting.map((record) => option(record, lookup, typed)), ...commands].map((entry) => guardCompletionForSource(guard, entry)),
     };
   }
   return null;

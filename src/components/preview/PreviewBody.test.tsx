@@ -128,8 +128,9 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
 vi.mock("./LivePagesSurface", async () => {
   const react = await vi.importActual<typeof import("react")>("react");
   return {
-    LivePagesSurface: ({ reader }: { reader: { markPage: (page: number, total: number) => void } }) => {
+    LivePagesSurface: ({ reader }: { reader: { markPage: (page: number, total: number) => void; pdfRef: { current: unknown } } }) => {
       const mark = react.useRef(reader.markPage);
+      react.useImperativeHandle(reader.pdfRef as never, () => ({ gotoPage: mocks.gotoPage, getFitScale: () => 1.5 }), []);
       react.useEffect(() => mark.current(7, 20), []);
       return <div data-testid="mock-live-pages" />;
     },
@@ -746,13 +747,13 @@ describe.each(HOSTS)("toolbar controls in the $name", (host) => {
     await waitFor(() => expect(screen.queryByLabelText(enPreview.search.input)).not.toBeInTheDocument());
   });
 
-  it("steps a two-page spread by two pages", async () => {
+  it("steps from the first page to the next spread in the two-page view", async () => {
     await host.mount();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: enPreview.pageLayout.double }));
     await waitFor(() => expect(screen.getByRole("button", { name: enPreview.pageLayout.double })).toHaveAttribute("aria-pressed", "true"));
     await user.click(screen.getByLabelText(enPreview.pages.next));
-    expect(mocks.gotoPage).toHaveBeenLastCalledWith(3);
+    expect(mocks.gotoPage).toHaveBeenLastCalledWith(2);
   });
 
   it("tells the main window which page is shown", async () => {
@@ -973,6 +974,20 @@ describe("live pages beside the PDF", () => {
     await act(async () => {});
     expect(screen.getByText("of 20")).toBeInTheDocument();
     expect(screen.getByLabelText(enPreview.pages.number)).toHaveValue("7");
+  });
+
+  it("step one page at a time after the PDF was read two pages side by side", async () => {
+    live("pdf");
+    openProject({}, { status: "idle" });
+    render(<PreviewPane />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: enPreview.pageLayout.double }));
+    await user.click(screen.getByTestId("preview-mode-live"));
+    await screen.findByTestId("mock-live-pages");
+    await user.click(screen.getByLabelText(enPreview.pages.previous));
+    expect(mocks.gotoPage).toHaveBeenLastCalledWith(6);
+    await user.click(screen.getByLabelText(enPreview.pages.next));
+    expect(mocks.gotoPage).toHaveBeenLastCalledWith(8);
   });
 
   it("have a tab only while Live is chosen, and a project opens on the PDF unless told otherwise", async () => {
