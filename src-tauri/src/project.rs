@@ -8468,7 +8468,8 @@ pub fn create_project_from_template(
             manifest.tex_flavor.as_deref(),
         )?;
         crate::document_engine::engine_for(&engine, &manifest.main_doc)?;
-        crate::assets::stage_template_fonts(&app, &manifest, &dir)?;
+        let kind = manifest.project_kind();
+        crate::assets::stage_template_fonts(&manifest, &dir)?;
         let color = color
             .filter(|c| !c.is_empty())
             .or(manifest.default_color)
@@ -8481,7 +8482,7 @@ pub fn create_project_from_template(
             typst: crate::typst_toolchain::creation_pin(&engine),
             engine,
             color,
-            kind: manifest.kind.unwrap_or_default(),
+            kind: kind.to_owned(),
             exports: Vec::new(),
             hidden: false,
             forked_from: None,

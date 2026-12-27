@@ -125,6 +125,17 @@ afterEach(() => {
 });
 
 describe("project index editing", () => {
+  it("still takes in the other files when an edit overtakes a rebuild", async () => {
+    await loadProject();
+    diskTexts["chapter.tex"] = String.raw`\section{Body}\label{sec:pulled}`;
+    const rebuilt = useIndexStore.getState().rebuildFromDisk();
+    useIndexStore.getState().updateFile("main.tex", String.raw`\section{Intro}\label{sec:typed}\input{chapter}`);
+    diskTexts["main.tex"] = String.raw`\section{Intro}\label{sec:typed}\input{chapter}`;
+    await rebuilt;
+    await settled();
+    expect(labels(useIndexStore.getState().intelligenceState.data)).toEqual(["sec:pulled", "sec:typed"]);
+  });
+
   it("re-analyzes an edited file after the idle delay", async () => {
     await loadProject();
     vi.useFakeTimers();

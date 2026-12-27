@@ -57,6 +57,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fast math works at the start of a line inside `\[ \]`, `$$` and `equation`. Triggers such as `bmat` did nothing there.
+- Every template in the template packs now works, in the app and in the CLI. About 4,100 of the 5,190 downloaded and then never appeared in New project, and `oleafly new` stopped with "The downloaded template isn't usable." That was all of the Typst and university packs and part of the community ones. Get and create project, where Open in Oleafly on the website takes you, now opens New project with that template picked. Templates you already downloaded work without downloading them again. (#690)
+- `oleafly new` now downloads the fonts a template needs. It used to stop and send you to Settings > Downloads in the app.
+- A downloaded template that Oleafly can't read is downloaded again when you get it. If it still can't be used, the CLI says why and the app writes the reason to its log.
 - An editor key recorded with Shift and a symbol, such as Ctrl+Shift+. or Ctrl+Shift+1, now works. It was saved in a form the editor never answered to. The same goes for keys recorded on a Russian, Greek, Arabic or other non-Latin layout.
 - Pointing at a scrollbar shows it again. Once it had faded, moving the pointer back over it did nothing, and beside another pane a press there resized the pane. Now a scrollbar appears, wider and darker, for as long as the pointer is anywhere on its track, and you can drag it, click the track or turn the wheel over it. It works the same everywhere: the editor, the PDF preview, the Explorer, the outline, logs, the terminal, chat, notes and Settings. The handle between two panes no longer covers the scrollbar next to it. (#681)
 - Closing the command palette with Escape puts the focus back where it was, so you can go on typing. Before, the next keys went nowhere.
