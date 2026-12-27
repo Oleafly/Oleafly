@@ -386,7 +386,7 @@ function lexIgnoredRanges(
 
 export function maskLatexIgnoredRegions(
   text: string,
-  ranges = latexIgnoredRanges(text),
+  ranges: readonly LatexIgnoredRange[] = latexIgnoredRanges(text),
 ): string {
   if (ranges.length === 0) return text;
   const characters = text.split("");
@@ -398,14 +398,35 @@ export function maskLatexIgnoredRegions(
   return characters.join("");
 }
 
+export function closedLatexIgnoredRanges(
+  doc: Text | string,
+  ignored?: readonly LatexIgnoredRange[],
+): readonly LatexIgnoredRange[] {
+  const read =
+    typeof doc === "string"
+      ? (from: number, to: number) => doc.slice(from, to)
+      : (from: number, to: number) => doc.sliceString(from, to);
+  const ranges =
+    ignored ?? latexIgnoredRanges(typeof doc === "string" ? doc : doc.toString());
+  if (ranges.some((range) => leavesBlockOpen(range, read))) {
+    return lexIgnoredRanges(
+      typeof doc === "string" ? doc : doc.toString(),
+      0,
+      true,
+      null,
+      true,
+    ).ranges;
+  }
+  return ranges;
+}
+
 export function maskClosedLatexRegions(
   text: string,
   ignored = latexIgnoredRanges(text),
   masked?: string,
 ): string {
-  if (ignored.some((range) => leavesBlockOpen(range, (from, to) => text.slice(from, to)))) {
-    return maskLatexIgnoredRegions(text, lexIgnoredRanges(text, 0, true, null, true).ranges);
-  }
+  const closed = closedLatexIgnoredRanges(text, ignored);
+  if (closed !== ignored) return maskLatexIgnoredRegions(text, closed);
   return masked ?? maskLatexIgnoredRegions(text, ignored);
 }
 

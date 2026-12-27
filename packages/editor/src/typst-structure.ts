@@ -240,6 +240,6 @@ export function typstStickyScopes(state: EditorState): StickyScope[] {
     },
   });
   for (const heading of containers[0]) close(heading.line, doc.lines);
-  scopes.sort((a, b) => a.line - b.line);
+  scopes.sort((a, b) => a.line - b.line || b.endLine - a.endLine);
   return scopes;
 }
