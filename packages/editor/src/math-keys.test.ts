@@ -69,6 +69,10 @@ describe("Tab out of math", () => {
     ["over balanced groups ahead", "$(a| + f(x))$", "$(a + f(x))|$"],
     ["past a sized delimiter", "$\\left( a| \\right) b$", "$\\left( a \\right)| b$"],
     ["past a named delimiter", "$\\left\\langle a| \\right\\rangle b$", "$\\left\\langle a \\right\\rangle| b$"],
+    ["past a delimiter with a name of its own", "$\\langle a| \\rangle b$", "$\\langle a \\rangle| b$"],
+    ["over a pair with a name ahead", "$(a| + \\lfloor x \\rfloor)$", "$(a + \\lfloor x \\rfloor)|$"],
+    ["over an escaped pair and spacing ahead", "$(a| \\, \\{b\\})$", "$(a \\, \\{b\\})|$"],
+    ["over an environment ahead", "$(a| + \\begin{matrix} (x) \\end{matrix})$", "$(a + \\begin{matrix} (x) \\end{matrix})|$"],
     ["past an escaped brace", "$\\{a|\\} b$", "$\\{a\\}| b$"],
     ["out of inline math", "$a + b|$ end", "$a + b$| end"],
     ["out of \\( \\)", "\\(a|\\) end", "\\(a\\)| end"],
@@ -185,6 +189,22 @@ describe("brackets that grow", () => {
     ["plain text", "(\\frac|", ")", "(\\frac)|"],
   ])("leaves %s as typed", async (_name, before, typed, after) => {
     expect(await type(editor(before), typed)).toBe(after);
+  });
+
+  it("grows in Markdown too, from the dollar that opened the math", async () => {
+    expect(await type(editor("costs \\$5, $(|)$", "markdown"), "\\sum_")).toBe("costs \\$5, $\\left(\\sum_|\\right)$");
+    expect(await type(editor("no math (|)", "markdown"), "\\sum_")).toBe("no math (\\sum_|)");
+  });
+
+  it("skips a spacing with a length, a closed group and an unmatched bracket", async () => {
+    expect(await type(editor("$x \\\\[2pt] {(a} (|)$"), "\\sum_")).toBe("$x \\\\[2pt] {(a} \\left(\\sum_|\\right)$");
+    expect(await type(editor("$a) + (|)$"), "\\sum_")).toBe("$a) + \\left(\\sum_|\\right)$");
+  });
+
+  it("leaves text that is pasted alone", () => {
+    const view = editor("$(|)$");
+    view.dispatch({ changes: { from: 2, insert: "\\frac{a}{b}" }, userEvent: "input.paste" });
+    expect(view.state.doc.toString()).toBe("$(\\frac{a}{b})$");
   });
 
   it("can be off", async () => {

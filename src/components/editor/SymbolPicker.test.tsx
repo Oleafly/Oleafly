@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 const insertAtCursor = vi.fn();
@@ -11,6 +11,8 @@ vi.mock("@/components/editor/typst-commands", () => ({
   insertTypstSymbol: (latex: string, glyph: string) => insertTypstSymbol(latex, glyph),
 }));
 
+import enSymbols from "@/i18n/locales/en/symbols.json";
+import { useSymbolMemory } from "@/store/symbol-memory";
 import {
   SYMBOL_CATEGORIES,
   SymbolPicker,
@@ -96,5 +98,44 @@ describe("SymbolPicker", () => {
     for (const symbol of symbols) insertToolbarSymbol(symbol, "typst");
     expect(insertTypstSymbol).toHaveBeenCalledTimes(symbols.length);
     expect(insertTypstSymbol).toHaveBeenLastCalledWith(symbols.at(-1)?.latex, symbols.at(-1)?.char);
+  });
+});
+
+describe("remembered symbols", () => {
+  const picker = enSymbols.picker;
+  const alpha = () => screen.getByLabelText(/^Insert alpha \(/);
+
+  beforeEach(() => {
+    localStorage.clear();
+    useSymbolMemory.setState({ favorites: [], uses: {} });
+  });
+
+  it("keeps favorites in a tab of their own, which then opens first", () => {
+    const { unmount } = render(<SymbolPicker />);
+    fireEvent.click(screen.getByLabelText("Insert symbol"));
+    fireEvent.click(screen.getByText(picker.favorites));
+    expect(screen.getByText(picker.favoritesEmpty)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(picker.all));
+    fireEvent.contextMenu(alpha());
+    expect(alpha()).toHaveAttribute("data-favorite");
+    unmount();
+
+    render(<SymbolPicker />);
+    fireEvent.click(screen.getByLabelText("Insert symbol"));
+    expect(alpha()).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Insert Omega \(/)).not.toBeInTheDocument();
+    fireEvent.contextMenu(alpha());
+    expect(useSymbolMemory.getState().favorites).toEqual([]);
+  });
+
+  it("collects the symbols that were used", () => {
+    render(<SymbolPicker />);
+    fireEvent.click(screen.getByLabelText("Insert symbol"));
+    expect(screen.queryByText(picker.mostUsed)).not.toBeInTheDocument();
+    fireEvent.click(alpha());
+    fireEvent.click(screen.getByLabelText("Insert symbol"));
+    fireEvent.click(screen.getByText(picker.mostUsed));
+    expect(alpha()).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Insert Omega \(/)).not.toBeInTheDocument();
   });
 });

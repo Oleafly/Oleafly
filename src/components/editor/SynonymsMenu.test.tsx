@@ -7,8 +7,11 @@ import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/component
 
 const mocks = vi.hoisted(() => ({ invoke: vi.fn(), view: null as EditorView | null }));
 vi.mock("@tauri-apps/api/core", async (original) => ({ ...(await original<object>()), invoke: mocks.invoke }));
+const pickOpenPath = vi.hoisted(() => vi.fn(async () => null));
+vi.mock("@/lib/native-file-dialog", async (original) => ({ ...(await original<object>()), pickOpenPath }));
 vi.mock("./cm/controller", () => ({ getEditorView: () => mocks.view }));
 
+import enEditor from "@/i18n/locales/en/editor.json";
 import { SynonymsMenu } from "./SynonymsMenu";
 
 function open(doc: string, cursor: number) {
@@ -72,5 +75,20 @@ describe("SynonymsMenu", () => {
   it("is not there without a word", () => {
     open("a + b", 2);
     expect(screen.queryByTestId("context-synonyms")).toBeNull();
+  });
+
+  it("says when the lookup fails", async () => {
+    mocks.invoke.mockRejectedValueOnce(new Error("no thesaurus file"));
+    open("A House here", 4);
+    await openSubmenu();
+    expect(await screen.findByText(enEditor.synonyms.failed)).toBeInTheDocument();
+  });
+
+  it("asks for a file from the menu", async () => {
+    mocks.invoke.mockResolvedValue({ available: false, meanings: [] });
+    open("Das Haus", 5);
+    await openSubmenu();
+    fireEvent.click(await screen.findByTestId("synonyms-add-file"));
+    await waitFor(() => expect(pickOpenPath).toHaveBeenCalledTimes(1));
   });
 });

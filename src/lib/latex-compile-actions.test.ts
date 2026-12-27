@@ -15,6 +15,9 @@ const mocks = vi.hoisted(() => ({
   recompileWithPreview: vi.fn(),
   refresh: vi.fn(async () => {}),
   openPicker: vi.fn(),
+  refreshEngine: vi.fn(async () => {}),
+  setLatexBuild: vi.fn(async () => {}),
+  setLatexRecipe: vi.fn(async () => {}),
 }));
 
 vi.mock("@/store/engine", () => ({
@@ -25,17 +28,19 @@ vi.mock("@/store/engine-picker", () => ({
 }));
 vi.mock("@/store/files", () => ({
   engineSwitchToastKey: (projectId: string) => `engine-switch:${projectId}`,
-  useFilesStore: { getState: () => mocks.files },
+  useFilesStore: { getState: () => ({ ...mocks.files, refreshEngine: mocks.refreshEngine }) },
 }));
 vi.mock("@/lib/compile-preview", () => ({ recompileWithPreview: mocks.recompileWithPreview }));
 vi.mock("@/store/compile", () => ({
   compileIsBusy: () => mocks.compileBusy,
   useCompileStore: { getState: () => ({ stopCompile: mocks.stopCompile }) },
 }));
+vi.mock("@/lib/latex-build", () => ({ setLatexBuild: mocks.setLatexBuild, setLatexRecipe: mocks.setLatexRecipe }));
 vi.mock("@/lib/log", () => ({ logError: vi.fn() }));
 vi.mock("@/lib/toast", () => ({ toast: { errorUnique: vi.fn() } }));
 
-import { applyShellEscape, offerTexSetupAfterSwitch } from "./latex-compile-actions";
+import { toast } from "@/lib/toast";
+import { applyShellEscape, chooseLatexRecipe, offerTexSetupAfterSwitch, saveLatexBuild } from "./latex-compile-actions";
 
 const blocked = { latexmk_blocker: { code: "tex.latexmk_missing", params: {} } };
 
@@ -211,5 +216,44 @@ describe("offerTexSetupAfterSwitch", () => {
     });
     await offerTexSetupAfterSwitch();
     expect(mocks.openPicker).not.toHaveBeenCalled();
+  });
+});
+
+describe("build recipes", () => {
+  beforeEach(() => {
+    mocks.recompileWithPreview.mockClear();
+    mocks.refreshEngine.mockClear();
+    mocks.setLatexBuild.mockClear();
+    mocks.setLatexRecipe.mockReset().mockResolvedValue(undefined);
+    vi.mocked(toast.errorUnique).mockClear();
+  });
+
+  it("builds with the recipe that was picked", async () => {
+    await chooseLatexRecipe("Draft");
+    expect(mocks.setLatexRecipe).toHaveBeenCalledWith("paper", "Draft");
+    expect(mocks.refreshEngine).toHaveBeenCalledTimes(1);
+    expect(mocks.recompileWithPreview).toHaveBeenCalledTimes(1);
+  });
+
+  it("says so and does not build when the pick can't be saved", async () => {
+    mocks.setLatexRecipe.mockRejectedValueOnce(new Error("disk full"));
+    await chooseLatexRecipe("Draft");
+    expect(toast.errorUnique).toHaveBeenCalledWith("engine-switch:paper", expect.stringMatching(/\S/u));
+    expect(mocks.recompileWithPreview).not.toHaveBeenCalled();
+    mocks.files.projectId = null;
+    await chooseLatexRecipe("Draft");
+    expect(mocks.setLatexRecipe).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves the recipes of a project, and builds only when asked and still open", async () => {
+    const build = { active: "Draft", recipes: [{ name: "Draft" }] };
+    await saveLatexBuild("paper", build, false);
+    expect(mocks.setLatexBuild).toHaveBeenCalledWith("paper", build);
+    expect(mocks.recompileWithPreview).not.toHaveBeenCalled();
+    await saveLatexBuild("paper", build, true);
+    expect(mocks.recompileWithPreview).toHaveBeenCalledTimes(1);
+    mocks.refreshEngine.mockClear();
+    await saveLatexBuild("another", build, true);
+    expect(mocks.refreshEngine).not.toHaveBeenCalled();
   });
 });

@@ -2,8 +2,14 @@
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { languageForPath } from "@oleafly/editor";
-import { afterEach, describe, expect, it } from "vitest";
-import { askedWord, replaceWithSynonym, withCaseOf } from "./thesaurus";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useToastStore } from "@/store/toast";
+
+const mocks = vi.hoisted(() => ({ invoke: vi.fn(), pickOpenPath: vi.fn() }));
+vi.mock("@tauri-apps/api/core", async (original) => ({ ...(await original<object>()), invoke: mocks.invoke }));
+vi.mock("@/lib/native-file-dialog", async (original) => ({ ...(await original<object>()), pickOpenPath: mocks.pickOpenPath }));
+
+import { addThesaurusFile, askedWord, replaceWithSynonym, withCaseOf } from "./thesaurus";
 
 function at(doc: string, path = "a.tex") {
   const position = doc.indexOf("|");
@@ -56,5 +62,33 @@ describe("a synonym in the text", () => {
     expect(view.state.selection.main.head).toBe("The Procedure".length);
     replaceWithSynonym(view, asked, "way");
     expect(view.state.doc.toString()).toBe("The Procedure works");
+  });
+});
+
+describe("adding a thesaurus file", () => {
+  const toasts = () => useToastStore.getState().toasts;
+
+  beforeEach(() => {
+    mocks.invoke.mockReset();
+    mocks.pickOpenPath.mockReset();
+    useToastStore.getState().reset();
+  });
+
+  it("names the languages that were added", async () => {
+    mocks.pickOpenPath.mockResolvedValue("C:/words/dict-de.oxt");
+    mocks.invoke.mockResolvedValue(["de_DE", "de_AT"]);
+    await addThesaurusFile();
+    expect(mocks.invoke).toHaveBeenCalledWith("add_thesaurus", expect.objectContaining({ path: "C:/words/dict-de.oxt" }));
+    expect(toasts()[0].message).toContain("de-DE, de-AT");
+  });
+
+  it("does nothing when no file is picked, and says so when a file is no thesaurus", async () => {
+    mocks.pickOpenPath.mockResolvedValueOnce(null);
+    await addThesaurusFile();
+    expect(mocks.invoke).not.toHaveBeenCalled();
+    mocks.pickOpenPath.mockResolvedValue("notes.dat");
+    mocks.invoke.mockRejectedValue(new Error("not a thesaurus"));
+    await addThesaurusFile();
+    expect(toasts()).toHaveLength(1);
   });
 });

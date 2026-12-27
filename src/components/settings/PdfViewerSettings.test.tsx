@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSettingsStore } from "@/store/settings";
 import { PdfViewerSettings } from "./PdfViewerSettings";
@@ -36,5 +37,33 @@ describe("PdfViewerSettings", () => {
     fireEvent.change(screen.getByLabelText("Command"), { target: { value: "sioyek %PDF%" } });
     expect(useSettingsStore.getState().pdfViewerCommand).toBe("sioyek %PDF%");
     expect(await screen.findByText(RETURN)).toBeInTheDocument();
+  });
+
+  it("saves the viewer that is picked and explains the default app", async () => {
+    Element.prototype.hasPointerCapture = vi.fn(() => false);
+    Element.prototype.scrollIntoView = vi.fn();
+    render(<PdfViewerSettings />);
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(await screen.findByRole("option", { name: "The default PDF app" }));
+    expect(useSettingsStore.getState().pdfViewer).toBe("system");
+    expect(screen.getByText("The default app opens the PDF without going to the line.")).toBeInTheDocument();
+  });
+
+  it("copies the command for the way back", async () => {
+    const user = userEvent.setup();
+    useSettingsStore.setState({ pdfViewer: "okular" });
+    render(<PdfViewerSettings />);
+    await screen.findByText(RETURN);
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    await expect(navigator.clipboard.readText()).resolves.toBe(RETURN);
+  });
+
+  it("still works when the viewers can't be listed", async () => {
+    viewers.mockRejectedValue(new Error("no list"));
+    useSettingsStore.setState({ pdfViewer: "custom" });
+    render(<PdfViewerSettings />);
+    await vi.waitFor(() => expect(viewers).toHaveBeenCalled());
+    expect(screen.getByLabelText("Command")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

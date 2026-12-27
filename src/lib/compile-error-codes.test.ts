@@ -21,6 +21,26 @@ const warning = (code: string | undefined) => ({
 });
 
 describe("explainCodedCompileErrors", () => {
+  it("has its own words for recipes, bibliography programs and documents with code", () => {
+    const codes: Record<string, Record<string, string>> = {
+      "tex.recipe_step_failed": { program: "makeglossaries", exitCode: "2" },
+      "tex.recipe_no_pdf": {},
+      "tex.recipe_needs_permission": { recipe: "Draft" },
+      "tex.bib_program_missing": { program: "bibtex8" },
+      "notebook.weave_failed": {},
+      "notebook.weave_error_printed": {},
+      "notebook.weave_r_missing": {},
+      "notebook.weave_julia_missing": {},
+    };
+    const explained = explainCodedCompileErrors(Object.entries(codes).map(([code, params]) => ({ ...warning(code), kind: "error", params })));
+    const messages = explained.map((entry) => entry.explanation ?? "");
+    expect(messages).not.toContain("");
+    expect(new Set(messages).size).toBe(messages.length);
+    for (const [index, params] of Object.values(codes).entries()) {
+      for (const value of Object.values(params)) expect(messages[index]).toContain(value);
+    }
+  });
+
   it("translates Typst explanations and fills in the labels on screen", () => {
     const coded = (code: string, params: Record<string, string> = {}) => ({ ...warning(code), params });
     const [variable, font, type, placeholder, sealed, pack, plain] = explainCodedCompileErrors([

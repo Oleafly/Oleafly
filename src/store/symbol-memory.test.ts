@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MOST_USED, mostUsed, useSymbolMemory } from "./symbol-memory";
 
 beforeEach(() => {
@@ -23,5 +23,17 @@ describe("symbol memory", () => {
     expect(mostUsed(useSymbolMemory.getState().uses)).toEqual(["c", "b", "a"]);
     const many = Object.fromEntries(Array.from({ length: 60 }, (_, index) => [`s${index}`, 1]));
     expect(mostUsed(many)).toHaveLength(MOST_USED);
+  });
+
+  it("starts from what was saved, without entries that make no sense", async () => {
+    const load = async (value: string) => {
+      localStorage.setItem("oleafly.symbols", value);
+      vi.resetModules();
+      const { favorites, uses } = (await import("./symbol-memory")).useSymbolMemory.getState();
+      return { favorites, uses };
+    };
+    expect(await load(JSON.stringify({ favorites: ["\\to", 4], uses: { a: 2, b: -1, c: "x" } }))).toEqual({ favorites: ["\\to"], uses: { a: 2 } });
+    expect(await load(JSON.stringify({ favorites: "no", uses: [] }))).toEqual({ favorites: [], uses: {} });
+    expect(await load("[]")).toEqual({ favorites: [], uses: {} });
   });
 });

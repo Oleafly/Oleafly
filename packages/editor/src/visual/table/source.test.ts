@@ -117,6 +117,29 @@ describe("table tools in Code view", () => {
     expect(body(view)).toBe("{lll}\n    a & 1¦ & R\\&D \\\\\n    & 2 & 4 \\\\");
   });
 
+  it("lines up a last row without a break, and rows that share a line stay as they are", () => {
+    expect(after("alignCells", "lr", "    a¦ & 1 \\\\\n    long & 200")).toBe("{lr}\n    a¦    &   1 \\\\\n    long & 200");
+    expect(after("alignCells", "ll", "    a¦ & b \\\\ long & d \\\\")).toContain("a¦");
+  });
+
+  it("empties cells, draws every border and none", () => {
+    expect(after("bordersAll", "ll", SMALL)).toMatch(/^\{\|l\|l\|\}/u);
+    expect(after("bordersNone", "|l|l|", `    \\hline\n${SMALL}\n    \\hline`)).not.toMatch(/hline|\|/u);
+    expect(after("columnLeft", "ll", "    a & b¦ \\\\\n    c & d \\\\").replace("¦", "")).toMatch(/^\{lll\}\n {4}a & +& b \\\\/u);
+  });
+
+  it("does not touch a table it cannot read, or a column with merged cells", () => {
+    const merged = "    a¦ & b \\\\\n    \\multicolumn{2}{c}{both} \\\\";
+    const view = editor(wrap("ll", merged));
+    const before = view.state.doc.toString();
+    expect(copyColumns(view, true)).toEqual({ result: { ok: false, problem: "merged" }, copied: null });
+    expect(pasteColumns(view, "x\ty", null)).toMatchObject({ ok: false });
+    expect(view.state.doc.toString()).toBe(before);
+    const outside = editor("no ¦ table");
+    expect(copyColumns(outside, false)).toEqual({ result: { ok: false, problem: "none" }, copied: null });
+    expect(pasteColumns(outside, "x", null)).toEqual({ ok: false, problem: "none" });
+  });
+
   it("reads tabularx and longtable too", () => {
     for (const [begin, end] of [["tabularx}{\\linewidth}{lX}", "tabularx"], ["longtable}{ll}", "longtable"], ["tabular*}{5cm}{ll}", "tabular*"]]) {
       const view = editor(`\\begin{${begin}\na¦ & b \\\\\n\\end{${end}}`);

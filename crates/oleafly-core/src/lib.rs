@@ -24,7 +24,6 @@ pub mod hlc;
 pub mod ids;
 mod image_check;
 pub mod latex_build;
-pub mod latex_format;
 mod latexmk_env;
 pub mod legacy_text;
 pub mod linked_capture;

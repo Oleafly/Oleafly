@@ -105,4 +105,34 @@ describe("ReplaceInProjectDialog", () => {
     await userEvent.click(screen.getByText("a colour", { exact: false }));
     expect(mocks.open).toHaveBeenCalledWith({ path: "intro.tex", range: { from: 9, to: 13 } });
   });
+
+  it("searches for what is typed, in the files that are named", async () => {
+    open("");
+    expect(screen.getByText(copy.start)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(copy.find), "colour");
+    expect(screen.getByTestId("replace-matches")).toHaveTextContent("main.tex");
+    await userEvent.type(screen.getByLabelText(copy.files), "intro.tex");
+    expect(screen.getByTestId("replace-matches")).not.toHaveTextContent("main.tex");
+    expect(screen.getByTestId("replace-matches")).toHaveTextContent("intro.tex");
+  });
+
+  it("counts the matches it does not list, and says when there are too many to replace", async () => {
+    useFilesStore.setState({ files: {} } as never);
+    useIndexStore.setState({ texts: { "a.tex": "xy ".repeat(45) } } as never);
+    open("xy");
+    expect(screen.getByText("5 more matches")).toBeInTheDocument();
+    cleanup();
+    useIndexStore.setState({ texts: { "a.tex": "xy ".repeat(5_001) } } as never);
+    open("xy");
+    expect(screen.getByText(copy.limited.replace("{{count}}", "5000"))).toBeInTheDocument();
+  });
+
+  it("stays open when the replacement fails", async () => {
+    mocks.apply.mockRejectedValueOnce(new Error("disk full"));
+    open("colour");
+    await userEvent.click(screen.getByRole("button", { name: /^Replace 4/u }));
+    expect(mocks.error).toHaveBeenCalledWith("replace in the project", expect.any(Error));
+    expect(useReplaceInProject.getState().request).not.toBeNull();
+    expect(screen.getByRole("button", { name: /^Replace 4/u })).toBeEnabled();
+  });
 });

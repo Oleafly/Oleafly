@@ -68,4 +68,25 @@ describe("BuildRecipesDialog", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Two recipes are named One.");
     expect(useBuildRecipesStore.getState().projectId).toBe("p");
   });
+
+  it("saves where the PDF is and the extra arguments, and forgets a recipe that was removed", async () => {
+    open({ id: "latexmk", latex_build: { active: "One", recipes: [{ name: "One" }, { name: "Two", use_steps: true, steps: ["make"] }] } });
+    fireEvent.change(screen.getByLabelText("Extra latexmk arguments"), { target: { value: "-g" } });
+    fireEvent.click(screen.getByRole("button", { name: "Two" }));
+    fireEvent.change(screen.getByLabelText("PDF"), { target: { value: "out/paper.pdf" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(actions.saveLatexBuild).toHaveBeenCalledTimes(1));
+    expect(actions.saveLatexBuild.mock.calls[0][1]).toMatchObject({ recipes: [{ name: "One", arguments: "-g" }, { name: "Two", pdf: "out/paper.pdf" }] });
+  });
+
+  it("shows the recipe that is left after one is removed, and then none", () => {
+    open({ latex_build: { active: null, recipes: [{ name: "One" }, { name: "Two" }] } });
+    fireEvent.click(screen.getByRole("button", { name: "Remove recipe" }));
+    expect(screen.queryByRole("button", { name: "One" })).toBeNull();
+    expect(screen.getByLabelText("Name")).toHaveValue("Two");
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: " " } });
+    expect(screen.getByRole("button", { name: "Name" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove recipe" }));
+    expect(screen.queryByTestId("recipe-form")).toBeNull();
+  });
 });

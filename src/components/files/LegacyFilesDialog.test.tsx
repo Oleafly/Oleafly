@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import shell from "@/i18n/locales/en/shell.json";
@@ -110,5 +110,30 @@ describe("LegacyFilesDialog", () => {
     show();
     expect(await screen.findByText(text.notText)).toBeInTheDocument();
     expect(screen.getByTestId("legacy-convert")).toBeDisabled();
+  });
+
+  it("says when the project can't be searched or the files can't be converted", async () => {
+    mocks.scan.mockRejectedValueOnce(new Error("no access"));
+    const view = render(<LegacyFilesDialog />);
+    act(() => useLegacyFilesStore.getState().open({ projectId: "p", path: "kapitel.tex" }));
+    expect(await screen.findByText(/no access/u)).toBeInTheDocument();
+    view.unmount();
+    mocks.convert.mockRejectedValueOnce(new Error("disk full"));
+    show();
+    await screen.findAllByTestId("legacy-group");
+    await userEvent.click(screen.getByRole("button", { name: /^Convert/u }));
+    expect(await screen.findByText(/disk full/u)).toBeInTheDocument();
+    expect(openFile).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: /^Convert/u })).toBeEnabled();
+  });
+
+  it("names a few files of a large group and counts the rest", async () => {
+    const files = Array.from({ length: 20 }, (_, index) => ({ path: `part${index}.tex`, encoding: "windows-1252", sample: [] }));
+    mocks.scan.mockResolvedValue({ files, choices: CHOICES });
+    show();
+    const group = await screen.findByTestId("legacy-group");
+    expect(group).toHaveTextContent("part0.tex");
+    expect(group).not.toHaveTextContent("part19.tex");
+    expect(group).toHaveTextContent(/\d+ more/u);
   });
 });

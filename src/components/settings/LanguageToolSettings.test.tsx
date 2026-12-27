@@ -56,4 +56,23 @@ describe("LanguageToolSettings", () => {
     await userEvent.click(screen.getByRole("button", { name: text.save }));
     expect(useSettingsStore.getState().languageToolServer).toBe("https://other.example.org");
   });
+
+  it("switches between this computer, languagetool.org and an address of one's own", async () => {
+    Element.prototype.hasPointerCapture = vi.fn(() => false);
+    Element.prototype.scrollIntoView = vi.fn();
+    useSettingsStore.setState({ languageTool: true });
+    render(<LanguageToolSettings />);
+    const pick = async (index: number) => {
+      await userEvent.click(screen.getByRole("combobox"));
+      await userEvent.click((await screen.findAllByRole("option"))[index]);
+    };
+    await pick(1);
+    expect(useSettingsStore.getState().languageToolServer).toBe("https://api.languagetool.org");
+    expect(screen.queryByRole("textbox", { name: text.address })).toBeNull();
+    await pick(2);
+    expect(screen.getByRole("textbox", { name: text.address })).toBeInTheDocument();
+    expect(useSettingsStore.getState().languageToolServer).toBe("https://api.languagetool.org");
+    await pick(0);
+    expect(useSettingsStore.getState().languageToolServer).toBe("http://localhost:8081");
+  });
 });
