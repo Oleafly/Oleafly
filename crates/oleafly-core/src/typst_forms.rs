@@ -45,6 +45,10 @@ const KIND_KEYS: &[&str] = &[
     "min",
     "max",
     "step",
+    "multiple",
+    "caption",
+    "min-items",
+    "max-items",
     "default",
 ];
 
@@ -135,6 +139,13 @@ pub enum FieldKind {
         default: Option<String>,
     },
     Content,
+    #[serde(rename_all = "camelCase")]
+    Image {
+        multiple: bool,
+        caption: bool,
+        min_items: Option<u32>,
+        max_items: Option<u32>,
+    },
     Choice {
         options: Vec<ChoiceOption>,
         default: Option<String>,
@@ -290,6 +301,9 @@ pub enum DiagnosticMessage {
     MaxBelowMin { min: String, max: String },
     MaxEqualsMin { value: String },
     StepNotPositive,
+    NotWholeNumber { key: String },
+    MaxItemsBelowMinItems { min: String, max: String },
+    ItemsNeedMultiple { key: String },
     OptionsNotList { found: ValueType },
     NoOptions,
     OptionNotStringOrTable { found: ValueType },
@@ -913,9 +927,11 @@ impl Checker<'_> {
 
     fn kind_name(&mut self, slot: &Slot<'_>) -> Option<&'static str> {
         let name = self.string(slot)?;
-        let kind = ["text", "content", "choice", "number", "scale", "toggle"]
-            .into_iter()
-            .find(|kind| *kind == name);
+        let kind = [
+            "text", "content", "image", "choice", "number", "scale", "toggle",
+        ]
+        .into_iter()
+        .find(|kind| *kind == name);
         if kind.is_none() {
             self.fault(
                 DiagnosticCode::UnknownKind,
@@ -932,6 +948,7 @@ impl Checker<'_> {
             "choice" => &["options", "default"],
             "number" => &["integer", "min", "max", "step", "default"],
             "scale" => &["min", "max", "step", "default"],
+            "image" => &["multiple", "caption", "min-items", "max-items"],
             "toggle" => &["default"],
             _ => &[],
         };
@@ -965,6 +982,7 @@ impl Checker<'_> {
             }
             "number" => self.number_kind(node, path, default),
             "scale" => self.scale_kind(node, path, default)?,
+            "image" => self.image_kind(node, path),
             "toggle" => FieldKind::Toggle {
                 default: default.and_then(|slot| self.boolean(&slot)),
             },
@@ -1003,6 +1021,57 @@ impl Checker<'_> {
             step,
             default: default.and_then(|slot| self.number(&slot)),
         })
+    }
+
+    fn image_kind(&mut self, node: Node<'_>, path: &str) -> FieldKind {
+        let multiple = self.flag(node, path, "multiple");
+        let caption = self.flag(node, path, "caption");
+        let count = |checker: &mut Self, key: &'static str| {
+            let slot = node.slot(path, key)?;
+            let number = checker.number(&slot)?;
+            if number < 0.0 || number.fract() != 0.0 || number > f64::from(u32::MAX) {
+                checker.fault(
+                    DiagnosticCode::InvalidValue,
+                    &slot,
+                    DiagnosticMessage::NotWholeNumber {
+                        key: key.to_owned(),
+                    },
+                );
+                return None;
+            }
+            if !multiple {
+                checker.report(
+                    DiagnosticCode::UnknownKey,
+                    &slot.path,
+                    slot.at,
+                    DiagnosticMessage::ItemsNeedMultiple {
+                        key: key.to_owned(),
+                    },
+                );
+                return None;
+            }
+            Some((number as u32, slot))
+        };
+        let min_items = count(self, "min-items");
+        let max_items = count(self, "max-items");
+        if let (Some((min, _)), Some((max, slot))) = (&min_items, &max_items) {
+            if max < min {
+                self.fault(
+                    DiagnosticCode::InvalidValue,
+                    slot,
+                    DiagnosticMessage::MaxItemsBelowMinItems {
+                        min: min.to_string(),
+                        max: max.to_string(),
+                    },
+                );
+            }
+        }
+        FieldKind::Image {
+            multiple,
+            caption,
+            min_items: min_items.map(|(count, _)| count),
+            max_items: max_items.map(|(count, _)| count),
+        }
     }
 
     fn bounds(

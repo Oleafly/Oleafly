@@ -12,9 +12,15 @@ import edgeCases from "/test/fixtures/typst-forms/project/edge-cases.typ?raw";
 import report from "/test/fixtures/typst-forms/project/report.typ?raw";
 import { i18n } from "/src/i18n";
 import { prepareHarnessI18n } from "./harness-i18n";
+import { FIELDS_DOCUMENT, FIELDS_FORM, harnessImages } from "./typst-forms-harness-fields";
 import "/src/styles/globals.css";
 
-const catalog = { version: "harness", watch: ["oleafly-forms.toml"], ...golden } as unknown as TypstFormCatalog;
+const catalog = {
+  version: "harness",
+  watch: ["oleafly-forms.toml"],
+  ...golden,
+  forms: [...golden.forms, FIELDS_FORM],
+} as unknown as TypstFormCatalog;
 
 function largeReport(cards: number): string {
   const header = report.split("\n").slice(0, 5).join("\n");
@@ -34,6 +40,7 @@ function largeReport(cards: number): string {
 
 function documentText(name: string): string {
   if (name === "edge-cases") return edgeCases;
+  if (name === "fields") return FIELDS_DOCUMENT;
   if (name === "large") return largeReport(300);
   return report;
 }
@@ -56,7 +63,7 @@ function mount(): void {
   const doc = view?.state.doc.toString() ?? documentText(documentSelect.value);
   view?.destroy();
   const ports = {
-    resolveImage: async () => null,
+    ...harnessImages,
     typstForms: emptyCatalog ? emptyPort : formsToggle.checked ? port : undefined,
   };
   view = new EditorView({

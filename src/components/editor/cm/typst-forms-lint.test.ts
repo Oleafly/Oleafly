@@ -25,7 +25,7 @@ import {
   vendoredPackageSpec,
 } from "./typst-forms-lint";
 
-const KINDS = "Use text, content, choice, number, scale or toggle.";
+const KINDS = "Use text, content, image, choice, number, scale or toggle.";
 const VENDORED = "typst/packages/local/acme-report/0.1.0/typst.toml";
 
 function diagnostic(overrides: Partial<TypstFormDiagnostic>): TypstFormDiagnostic {
@@ -204,6 +204,9 @@ const EVERY_MESSAGE: Record<TypstFormMessageId, TypstFormMessage> = {
   maxBelowMin: { id: "maxBelowMin", min: "5", max: "1" },
   maxEqualsMin: { id: "maxEqualsMin", value: "3" },
   stepNotPositive: { id: "stepNotPositive" },
+  notWholeNumber: { id: "notWholeNumber", key: "max-items" },
+  maxItemsBelowMinItems: { id: "maxItemsBelowMinItems", min: "3", max: "1" },
+  itemsNeedMultiple: { id: "itemsNeedMultiple", key: "min-items" },
   optionsNotList: { id: "optionsNotList", found: "inlineTable" },
   noOptions: { id: "noOptions" },
   optionNotStringOrTable: { id: "optionNotStringOrTable", found: "float" },

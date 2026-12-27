@@ -304,6 +304,95 @@
           }
         }
       ]
+    },
+    {
+      "id": "pkg:@local/acme-report:0.1.0#site-visit",
+      "function": "site-visit",
+      "binding": {
+        "kind": "package",
+        "spec": "@local/acme-report:0.1.0"
+      },
+      "label": "Site visit",
+      "summary": {
+        "named": "area"
+      },
+      "fields": [
+        {
+          "arg": {
+            "named": "area"
+          },
+          "label": "Area",
+          "help": null,
+          "placeholder": null,
+          "required": false,
+          "kind": {
+            "type": "text",
+            "multiline": false,
+            "default": null
+          }
+        },
+        {
+          "arg": {
+            "named": "risk"
+          },
+          "label": "Risk",
+          "help": null,
+          "placeholder": null,
+          "required": false,
+          "kind": {
+            "type": "scale",
+            "min": 1.0,
+            "max": 6.0,
+            "step": null,
+            "default": null
+          }
+        },
+        {
+          "arg": {
+            "named": "urgent"
+          },
+          "label": "Urgent",
+          "help": null,
+          "placeholder": null,
+          "required": false,
+          "kind": {
+            "type": "toggle",
+            "default": false
+          }
+        },
+        {
+          "arg": {
+            "named": "cover"
+          },
+          "label": "Main photo",
+          "help": null,
+          "placeholder": null,
+          "required": false,
+          "kind": {
+            "type": "image",
+            "multiple": false,
+            "caption": false,
+            "minItems": null,
+            "maxItems": null
+          }
+        },
+        {
+          "arg": {
+            "named": "photos"
+          },
+          "label": "Photos",
+          "help": null,
+          "placeholder": null,
+          "required": false,
+          "kind": {
+            "type": "image",
+            "multiple": true,
+            "caption": true,
+            "minItems": null,
+            "maxItems": 6
+          }
+        }
+      ]
     }
   ],
   "diagnostics": [

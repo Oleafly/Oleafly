@@ -247,11 +247,14 @@ const limits = {
   // action editor with its text view, the starter packs and the command
   // palette's lists. All of it loads with its first use, and the entry stays
   // under its own limit. A Windows build measures 29,180,082 bytes.
-  // +145 KB, on top of 29,240,000, for the gaps closed against TeXstudio,
+  // +20 KB, on top of 29,240,000, for image fields in Typst forms (the image
+  // card, the picker and their strings). A Windows build measures 29,231,647
+  // bytes before them and 29,251,288 after.
+  // +145 KB, on top of 29,260,000, for the gaps closed against TeXstudio,
   // Texmaker, LaTeX Workshop and LaTeX Suite (recipes, formatting, LanguageTool,
   // tables, sections, project replace, scroll sync, R documents and more). About
   // 90 KB of it is 260 new strings in 22 catalogs.
-  totalJavaScript: 29_385_000,
+  totalJavaScript: 29_405_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -261,8 +264,10 @@ const limits = {
   // raises it by a small step. With the right-to-left font setting as well it
   // measures 1,128,411. The keyboard profiles come on top. Actions add the names
   // of their menu, shortcuts and errors, for 1,137,632. The rest of their text is
-  // a lazy chunk of its own. The 260 strings of the features above add 25 KB.
-  largestLocaleChunk: 1_171_000,
+  // a lazy chunk of its own. Main measures 1,144,365, and image fields in Typst
+  // forms take it to 1,145,738.
+  // The 260 strings of the features above add 25 KB.
+  largestLocaleChunk: 1_174_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
   // 399,167 bytes, and 400,861 with them. Actions take it to 402,907.

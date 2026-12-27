@@ -4,6 +4,8 @@ import { pressedKey } from "../../../pressed-key";
 import type { TextRange } from "../../../typst-arguments";
 import type { TypstFieldKind, TypstFormField } from "../../../typst-forms";
 import type { CommitResult } from "./commit";
+import { type DetailsRenderer, type FormImagePort, ImageControl, ImagesControl } from "./ImageControls";
+import { captioned, type FormImage, withAlt } from "./images";
 import {
   canClear,
   type FieldEdit,
@@ -27,6 +29,7 @@ export interface FormFieldsProps {
   onCommit(field: number, edit: FieldEdit): Promise<CommitResult>;
   onReveal(range: TextRange): void;
   onHistory(command: HistoryCommand): void;
+  readonly images?: FormImagePort | null;
 }
 
 export const FormSaves = createContext<((save: Promise<boolean>) => void) | null>(null);
@@ -109,7 +112,7 @@ function committedText(state: FieldState): string {
 
 function defaultText(field: TypstFormField): string | null {
   const kind = field.kind;
-  if (kind.type === "content" || kind.default === null) return null;
+  if (!("default" in kind) || kind.default === null) return null;
   if (kind.type === "choice") return kind.options.find((option) => option.value === kind.default)?.label ?? kind.default;
   if (kind.type === "toggle") return editorMessage(kind.default ? "visual.typst.forms.on" : "visual.typst.forms.off");
   return String(kind.default);
@@ -157,7 +160,10 @@ export function steppedNumber(kind: NumberKind, text: string, direction: 1 | -1)
   return String(next);
 }
 
-const DraftControl: FC<ControlProps & { readonly multiline: boolean; readonly drafts?: Map<string, string> }> = ({
+const DraftControl: FC<
+  ControlProps & { readonly multiline: boolean; readonly drafts?: Map<string, string>; readonly label?: string }
+> = ({
+  label,
   id,
   field,
   state,
@@ -277,6 +283,7 @@ const DraftControl: FC<ControlProps & { readonly multiline: boolean; readonly dr
       element.current = node;
     },
     className: "ofl-visual-form-input",
+    "aria-label": label,
     dir: "auto",
     value,
     disabled,
@@ -439,16 +446,126 @@ const ToggleControl: FC<ControlProps> = ({ id, field, state, disabled, commit, r
   );
 };
 
+const NO_IMAGES: readonly FormImage[] = [];
+
+function detailField(arg: string, label: string, placeholder: string, kind: TypstFieldKind): TypstFormField {
+  return { arg: { named: arg }, label, help: null, placeholder, required: false, kind };
+}
+
+function detailState(text: string | null, type: "text" | "content"): FieldState {
+  if (text === null) return { status: "absent" };
+  return { status: "value", value: { type, value: text }, node: { from: 0, to: 0 }, written: type === "content" ? "content" : "str", layout: null };
+}
+
+const ImageField: FC<ControlProps & { readonly port: FormImagePort | null; readonly drafts?: Map<string, string> }> = ({
+  id,
+  field,
+  state,
+  disabled,
+  port,
+  drafts,
+  commit,
+  report,
+  onHistory,
+}) => {
+  const kind = field.kind;
+  if (kind.type !== "image") return null;
+  const save = (edit: FieldEdit) =>
+    commit(edit).then((result) => {
+      report(problemFor(result));
+      return result;
+    });
+  const argument = "named" in field.arg ? field.arg.named : String(field.arg.positional);
+  const captionField = (key: string, name: string) =>
+    detailField(`${argument}/${key}/caption`, name, editorMessage("visual.typst.forms.caption"), { type: "content" });
+  const altField = (key: string, name: string) =>
+    detailField(`${argument}/${key}/alt`, name, editorMessage("visual.typst.forms.altText"), {
+      type: "text",
+      multiline: false,
+      default: null,
+    });
+  const forget = (key: string) => {
+    drafts?.delete(fieldKey(captionField(key, "")));
+    drafts?.delete(fieldKey(altField(key, "")));
+  };
+  const textOf = (edit: FieldEdit) => ("set" in edit && typeof edit.set.value === "string" ? edit.set.value : "");
+  const details: DetailsRenderer = ({ key, name, image, update }) => (
+    <div className="ofl-visual-form-image-details">
+      {kind.caption && (
+        <DraftControl
+          id={`${id}-${key}-caption`}
+          label={editorMessage("visual.typst.forms.captionFor", { name })}
+          field={captionField(key, name)}
+          state={detailState(image.caption?.text ?? null, "content")}
+          disabled={disabled}
+          drafts={drafts}
+          multiline
+          commit={(edit) => update((current) => captioned(current, textOf(edit)))}
+          report={report}
+          onHistory={onHistory}
+        />
+      )}
+      <DraftControl
+        id={`${id}-${key}-alt`}
+        label={editorMessage("visual.typst.forms.altTextFor", { name })}
+        field={altField(key, name)}
+        state={detailState(image.alt, "text")}
+        disabled={disabled}
+        drafts={drafts}
+        multiline={false}
+        commit={(edit) => update((current) => withAlt(current, textOf(edit)))}
+        report={report}
+        onHistory={onHistory}
+      />
+    </div>
+  );
+  const images = state.status === "value" && state.value.type === "image" ? state.value.value : NO_IMAGES;
+  const set = (next: readonly FormImage[]): FieldEdit =>
+    next.length === 0 && canClear(field, state) ? { clear: true } : { set: { type: "image", value: next } };
+  if (kind.multiple) {
+    return (
+      <ImagesControl
+        id={id}
+        label={field.label}
+        images={images}
+        disabled={disabled}
+        port={port}
+        details={details}
+        min={kind.minItems}
+        max={kind.maxItems}
+        onRemoved={forget}
+        onChange={(next) => save(set(next))}
+      />
+    );
+  }
+  return (
+    <ImageControl
+      id={id}
+      label={field.label}
+      image={images[0] ?? null}
+      removable={!field.required}
+      disabled={disabled}
+      port={port}
+      details={details}
+      onChange={(next) => {
+        if (next?.path !== images[0]?.path) forget("single");
+        return save(set(next ? [next] : []));
+      }}
+    />
+  );
+};
+
 const FieldRow: FC<{
   readonly field: TypstFormField;
   readonly state: FieldState;
   readonly readOnly: boolean;
   readonly drafts?: Map<string, string>;
   readonly callRange: TextRange;
+  readonly images: FormImagePort | null;
   commit(edit: FieldEdit): Promise<CommitResult>;
   onReveal(range: TextRange): void;
   onHistory(command: HistoryCommand): void;
-}> = ({ field, state, readOnly, drafts, callRange, commit, onReveal, onHistory }) => {
+}> = ({ field, state, readOnly, drafts, callRange, images, commit, onReveal, onHistory }) => {
   const id = useId();
   const [problem, setProblem] = useState<Problem>(null);
   const kind = field.kind;
@@ -460,6 +577,8 @@ const FieldRow: FC<{
     ) : (
       <span className="ofl-visual-form-empty" aria-hidden="true" />
     );
+  } else if (kind.type === "image") {
+    control = <ImageField {...controlProps} port={images} drafts={drafts} />;
   } else if (kind.type === "choice") {
     control = <ChoiceControl {...controlProps} />;
   } else if (kind.type === "toggle") {
@@ -475,7 +594,7 @@ const FieldRow: FC<{
   const revealable = !readOnly;
   return (
     <div className="ofl-visual-form-field" data-field-kind={kind.type} data-field-status={state.status}>
-      <label className="ofl-visual-form-label" htmlFor={id}>
+      <label className="ofl-visual-form-label" htmlFor={kind.type === "image" ? undefined : id}>
         {field.label}
       </label>
       <div className="ofl-visual-form-value">
@@ -510,7 +629,7 @@ const FieldRow: FC<{
         )}
       </div>
       <div className="ofl-visual-form-actions">
-        {canClear(field, state) && !readOnly && (
+        {canClear(field, state) && !readOnly && !(kind.type === "image" && !kind.multiple) && (
           <button
             type="button"
             className="ofl-visual-form-action"
@@ -533,7 +652,7 @@ function fieldKey(field: TypstFormField): string {
   return "named" in field.arg ? `n:${field.arg.named}` : `p:${field.arg.positional}`;
 }
 
-export const FormFields: FC<FormFieldsProps> = ({ model, drafts, readOnly, onCommit, onReveal, onHistory }) => (
+export const FormFields: FC<FormFieldsProps> = ({ model, drafts, readOnly, images = null, onCommit, onReveal, onHistory }) => (
   <div className="ofl-visual-form-fields">
     {model.definition.fields.map((field, index) => (
       <FieldRow
@@ -543,6 +662,7 @@ export const FormFields: FC<FormFieldsProps> = ({ model, drafts, readOnly, onCom
         readOnly={readOnly}
         drafts={drafts}
         callRange={model.range}
+        images={images}
         commit={(edit) => onCommit(index, edit)}
         onReveal={onReveal}
         onHistory={onHistory}
