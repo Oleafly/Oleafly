@@ -612,7 +612,8 @@ Settings > Automation. Commands of your own live beside them, see
     `**word** ` never becomes `**word **`.
   - Several snippets can share a shortcut. The one for the file's language and
     for the text at the cursor runs, such as `\hl` in text and `\mathcolor`
-    in math.
+    in math. One limited to an environment with `inEnvironments` comes first
+    there.
   - A snippet can take over a fixed key of the editor, such as Shift+F3, and
     Settings says what it replaces. Shortcuts of the app and of actions keep
     their keys. Change those in Settings > Keyboard Shortcuts first.

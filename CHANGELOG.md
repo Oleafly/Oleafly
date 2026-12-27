@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Snippets can have their own shortcuts, such as Shift+F1 or Ctrl+Alt+H. Select text and press one to wrap it in `\hl{}`, `\textcolor{red}{}`, `#highlight[]` or whatever the snippet writes, and press it again to take that off. With nothing selected, the cursor lands inside. Set a shortcut in Settings > Automation or while saving a selection as a snippet. It works in Code and Visual mode and with several selections, and snippets for different languages, or for text and math, can share one. (#674)
+- Snippets can have their own shortcuts, such as Shift+F1 or Ctrl+Alt+H. Select text and press one to wrap it in `\hl{}`, `\textcolor{red}{}`, `#highlight[]` or whatever the snippet writes, and press it again to take that off. With nothing selected, the cursor lands inside. Set a shortcut in Settings > Automation or while saving a selection as a snippet. It works in Code and Visual mode and with several selections, and snippets for different languages, for text and math, or for different environments can share one. (#674)
 - The Wrap text collection has ready-made snippets for selected text in LaTeX, Typst, Markdown, Quarto and Calepin: highlight, color, strikethrough, small caps, quotation marks, footnotes, block quotes, bold symbols, braces, callouts, code cells and more. Find them with Wrap with in the editor's context menu, with F9 or in the command palette, or give the ones you use a shortcut.
 - Macros and tags from TeXstudio and Texmaker keep their shortcuts when you import them, and wrap the selected text as they did there. A VS Code `keybindings.json` brings over the shortcuts that insert a snippet.
 - A snippet can be for Quarto or Calepin documents only.

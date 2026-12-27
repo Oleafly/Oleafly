@@ -126,9 +126,12 @@ export function limitsEnvironments(record: SnippetRecord): boolean {
   return Boolean(record.inEnvironments?.length || record.notInEnvironments?.length);
 }
 
+export function namesEnvironment(names: readonly string[], name: string): boolean {
+  return names.includes(name) || names.includes(name.replace(/\*$/u, ""));
+}
+
 export function environmentsAllow(record: SnippetRecord, open: readonly string[]): boolean {
-  const among = (names: readonly string[]) =>
-    open.some((name) => names.includes(name) || names.includes(name.replace(/\*$/u, "")));
+  const among = (names: readonly string[]) => open.some((name) => namesEnvironment(names, name));
   if (record.notInEnvironments?.length && among(record.notInEnvironments)) return false;
   return !record.inEnvironments?.length || among(record.inEnvironments);
 }

@@ -79,7 +79,10 @@ export function newDraft(language: SnippetLanguage | null, collection = USER_COL
 
 /** Where a draft works, also before it has a name or a text. That decides which snippets it shares a shortcut with. */
 export function draftScope(
-  { languages, dialects, place, collection }: Pick<SnippetDraft, "languages" | "dialects" | "place" | "collection">,
+  { languages, dialects, place, collection, inEnvironments, notInEnvironments }: Pick<
+    SnippetDraft,
+    "languages" | "dialects" | "place" | "collection" | "inEnvironments" | "notInEnvironments"
+  >,
   base: SnippetRecord | null = null,
 ): SnippetRecord {
   return {
@@ -94,6 +97,8 @@ export function draftScope(
     place,
     inWord: false,
     lineStart: false,
+    inEnvironments: environmentNames(inEnvironments),
+    notInEnvironments: environmentNames(notInEnvironments),
     priority: 0,
     bodies: { default: [] },
     wraps: false,

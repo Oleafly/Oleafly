@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { parseSnippetFile, serializeSnippetFile } from "./file";
-import { sharesDocuments, snippetForKeys, snippetsByKeys } from "./keys";
+import { snippetForKeys, snippetsByKeys } from "./keys";
 import { buildLibrary } from "./library";
-import { listMatches } from "./match";
+import { environmentsAllow, listMatches } from "./match";
+import { sharesDocuments } from "./shares";
 import type { LayerId, SnippetRecord } from "./types";
 
 const file = (entries: Record<string, unknown>, layer: LayerId = "user", name: string = layer) => parseSnippetFile(JSON.stringify(entries), name, layer);
@@ -87,6 +88,42 @@ describe("snippetForKeys", () => {
     const only = records.filter(({ id }) => id === "typst");
     expect(pick(only, "typst", null, "text")).toBe("typst");
     expect(pick(only, "latex", null, "math")).toBeUndefined();
+  });
+});
+
+describe("snippets limited to environments", () => {
+  const { records } = file({
+    any: { body: "x", keys: "Shift-F1", languages: ["latex"] },
+    math: { body: "x", keys: "Shift-F1", languages: ["latex"], where: "math" },
+    align: { body: "x", keys: "Shift-F1", languages: ["latex"], inEnvironments: ["align"] },
+    starred: { body: "x", languages: ["latex"], inEnvironments: ["align*"] },
+    gather: { body: "x", languages: ["latex"], inEnvironments: ["gather"] },
+    both: { body: "x", languages: ["latex"], inEnvironments: ["gather", "align"] },
+    elsewhere: { body: "x", languages: ["latex"], notInEnvironments: ["align", "figure"] },
+  });
+  const record = (id: string) => records.find((candidate) => candidate.id === id) ?? expect.fail(id);
+  const inside = (open: string[]) =>
+    snippetForKeys(records.filter(({ keys }) => keys), "latex", null, (candidate) => environmentsAllow(candidate, open))?.id;
+
+  it("win a shared shortcut there and leave it alone elsewhere", () => {
+    expect(inside(["document", "align"])).toBe("align");
+    expect(inside(["document", "align*"])).toBe("align");
+    expect(inside(["document"])).toBe("math");
+  });
+
+  it.each([
+    ["align", "gather", false],
+    ["starred", "gather", false],
+    ["align", "elsewhere", false],
+    ["starred", "elsewhere", false],
+    ["align", "starred", true],
+    ["both", "align", true],
+    ["both", "elsewhere", true],
+    ["gather", "elsewhere", true],
+    ["align", "any", true],
+  ])("%s and %s share documents: %s", (a, b, expected) => {
+    expect(sharesDocuments(record(a), record(b))).toBe(expected);
+    expect(sharesDocuments(record(b), record(a))).toBe(expected);
   });
 });
 

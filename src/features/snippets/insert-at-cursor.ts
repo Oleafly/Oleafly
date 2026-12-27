@@ -44,7 +44,8 @@ function insertInVisualEditor(record: SnippetRecord, clipboard: string): boolean
 
 /** Whether the snippet is meant for the kind of text at the cursor, such as math. */
 export function fitsAtCursor(record: SnippetRecord, language: SnippetLanguage): boolean {
-  const view = isWysiwygActive() ? null : getEditorView();
+  if (isWysiwygActive()) return !record.inEnvironments?.length;
+  const view = getEditorView();
   return view === null || snippetFitsAt(view.state, record, view.state.selection.main.from, language);
 }
 
