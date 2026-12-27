@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Box, Layers, type LucideIcon, Package, Plus, User } from "lucide-react";
+import { Box, FolderOpen, Layers, type LucideIcon, Package, Plus, User } from "lucide-react";
 import type { LayerId, SnippetRecord } from "@oleafly/snippets";
 import { Button } from "@/components/ui/button";
 import { SELECTED_BORDER } from "@/components/ui/selected-border";
@@ -16,7 +16,7 @@ export interface SnippetCollection {
   enabled: boolean;
 }
 
-const LAYER_ICONS: Readonly<Record<LayerId, LucideIcon>> = { user: User, project: User, pack: Package, builtin: Box };
+const LAYER_ICONS: Readonly<Record<LayerId, LucideIcon>> = { user: User, project: FolderOpen, pack: Package, builtin: Box };
 
 export function collectionsOf(
   records: readonly SnippetRecord[],

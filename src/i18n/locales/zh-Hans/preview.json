@@ -83,6 +83,7 @@
     "invert": "反转 PDF 预览颜色。",
     "readerView": "阅读视图",
     "rotate": "顺时针旋转",
+    "scrollSync": "编辑器与 PDF 同步滚动",
     "openWindow": "在新窗口中打开 PDF",
     "keepAbove": "保持在主窗口之上",
     "hideToolbar": "隐藏工具栏",

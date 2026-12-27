@@ -1,4 +1,5 @@
 import { linter, type Diagnostic } from "@codemirror/lint";
+import { maskCodeChunks } from "@oleafly/latex";
 import {
   latexBalancedGroupEnd,
   latexInlineVerbatimSpan,
@@ -1110,7 +1111,7 @@ function maskPandocTemplate(text: string): string {
 }
 
 export function lintLatexText(source: string): Diagnostic[] {
-  const text = maskPandocTemplate(source);
+  const text = maskPandocTemplate(maskCodeChunks(source));
   const scan: LatexLintScan = {
     text,
     diagnostics: [],

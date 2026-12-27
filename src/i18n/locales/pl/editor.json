@@ -219,9 +219,67 @@
     "latexPackages": "Pakiety LaTeX",
     "preview": "Podgląd"
   },
+  "selectionPreview": {
+    "action": "Pokaż podgląd tego kodu",
+    "command": "Pokaż podgląd zaznaczonego kodu",
+    "title": "Podgląd",
+    "compiling": "Kompilowanie z preambułą tego projektu",
+    "again": "Odśwież podgląd",
+    "close": "Zamknij podgląd",
+    "firstPage": "To jest pierwsza strona.",
+    "line": "Wiersz {{line}}: {{message}}",
+    "failed": "Tego kodu nie udało się skompilować osobno."
+  },
+  "synonyms": {
+    "title": "Synonimy",
+    "looking": "Wyszukiwanie synonimów",
+    "failed": "Oleafly nie mógł wyszukać synonimów",
+    "none": "Brak synonimów dla „{{word}}”",
+    "noThesaurus": "Brak tezaurusa dla języka: {{language}}",
+    "addFile": "Dodaj plik tezaurusa",
+    "fileKind": "Słownik lub tezaurus LibreOffice",
+    "added": "Dodano tezaurus dla: {{languages}}.",
+    "addFailed": "Oleafly nie mógł dodać tego tezaurusa."
+  },
+  "tableTools": {
+    "title": "Tabela",
+    "command": "Tabela: {{action}}",
+    "nothingToPaste": "W schowku nie ma tekstu do wklejenia.",
+    "actions": {
+      "rowAbove": "Dodaj wiersz powyżej",
+      "rowBelow": "Dodaj wiersz poniżej",
+      "moveRowUp": "Przenieś wiersz w górę",
+      "moveRowDown": "Przenieś wiersz w dół",
+      "deleteRow": "Usuń wiersz",
+      "columnLeft": "Dodaj kolumnę z lewej",
+      "columnRight": "Dodaj kolumnę z prawej",
+      "moveColumnLeft": "Przenieś kolumnę w lewo",
+      "moveColumnRight": "Przenieś kolumnę w prawo",
+      "deleteColumn": "Usuń kolumnę",
+      "cutColumn": "Wytnij kolumnę",
+      "copyColumn": "Kopiuj kolumnę",
+      "pasteColumn": "Wklej kolumnę",
+      "alignLeft": "Wyrównaj kolumnę do lewej",
+      "alignCenter": "Wyśrodkuj kolumnę",
+      "alignRight": "Wyrównaj kolumnę do prawej",
+      "alignCells": "Wyrównaj komórki w kodzie",
+      "bordersBooktabs": "Styl: booktabs",
+      "bordersAll": "Styl: wszystkie krawędzie",
+      "bordersNone": "Styl: bez krawędzi",
+      "clearCells": "Wyczyść komórki"
+    },
+    "problems": {
+      "none": "Najpierw umieść kursor w tabeli.",
+      "unreadable": "Oleafly nie może odczytać tej tabeli. Sprawdź, czy każdy wiersz ma tyle komórek, ile jest kolumn.",
+      "merged": "W tej kolumnie są scalone komórki. Najpierw je podziel.",
+      "edge": "Dalej się nie da, to już brzeg tabeli."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Działania silnika dokumentów niedostępne",
     "askAi": "Zapytaj AI…",
+    "addEquationNumber": "Dodaj numer do tego wzoru",
+    "removeEquationNumber": "Usuń numer wzoru",
     "noIndexedSymbol": "W tym miejscu nie ma zindeksowanego symbolu.",
     "noRenamableSymbol": "W tym miejscu nie ma symbolu, którego nazwę można zmienić.",
     "formatDocument": "Formatuj dokument",
@@ -886,6 +944,7 @@
     },
     "snippets": {
       "inserted": "Wstawiono: {{name}}",
+      "removed": "Usunięto: {{name}}",
       "field": {
         "position": "{{current}} z {{total}}",
         "next": "Dalej",
@@ -989,6 +1048,8 @@
         "zeta": "dzeta",
         "bmatrix": "Macierz w nawiasach kwadratowych",
         "pmatrix": "Macierz w nawiasach okrągłych",
+        "identityMatrix": "Macierz jednostkowa o podanym rozmiarze, na przykład iden3",
+        "sizedMatrix": "Macierz o podanym rozmiarze, na przykład mat34",
         "cases": "Przypadki",
         "text": "Tekst",
         "sqrt": "Pierwiastek kwadratowy",
@@ -1009,14 +1070,29 @@
         "integral": "Całka",
         "partial": "Pochodna cząstkowa",
         "equiv": "Równoważność",
-        "degree": "Znak stopnia"
+        "degree": "Znak stopnia",
+        "highlight": "Wyróżnienie",
+        "color": "Kolor tekstu",
+        "strike": "Przekreślenie",
+        "smallCaps": "Kapitaliki",
+        "quotes": "Cudzysłów",
+        "footnote": "Przypis",
+        "blockQuote": "Cytat blokowy",
+        "centered": "Wyśrodkowanie",
+        "frame": "Obramowanie",
+        "boldSymbol": "Pogrubiony symbol",
+        "underbrace": "Klamra dolna",
+        "overbrace": "Klamra górna",
+        "callout": "Ramka",
+        "codeCell": "Komórka kodu"
       },
       "packs": {
         "latexAt": "Skróty @ dla LaTeX",
         "latexSlash": "Menu ukośnika dla LaTeX",
         "markdownSlash": "Menu ukośnika dla Markdown",
         "typstSlash": "Menu ukośnika dla Typst",
-        "paperStructure": "Struktura artykułu"
+        "paperStructure": "Struktura artykułu",
+        "wrapText": "Otaczanie tekstu"
       }
     },
     "latex": {
@@ -1519,7 +1595,8 @@
   "languageService": {
     "openOnTypstUniverse": "Otwórz w Typst Universe",
     "formatUnavailable": "Formater Typst nie jest jeszcze gotowy. Spróbuj ponownie za chwilę.",
-    "formatFailed": "Nie udało się sformatować tego pliku."
+    "formatFailed": "Nie udało się sformatować tego pliku.",
+    "formatNotHere": "Oleafly formatuje pliki LaTeX, BibTeX i Typst. Tego rodzaju pliku nie może sformatować."
   },
   "changedOnDisk": {
     "message": "Plik {{file}} został zmieniony na dysku, a masz w nim niezapisane zmiany.",

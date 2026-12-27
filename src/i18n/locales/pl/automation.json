@@ -310,7 +310,9 @@
     "remove": "Usuń skrót",
     "needsModifier": "Użyj klawisza funkcyjnego albo przytrzymaj Ctrl, Cmd lub Alt i Shift z innym klawiszem.",
     "reserved": "Te klawisze są potrzebne systemowi lub edytorowi.",
-    "usedByAction": "{{name}} też używa tych klawiszy. Pierwszeństwo mają Twoje akcje, a potem ta wyżej na liście."
+    "usedByAction": "{{name}} też używa tych klawiszy. Pierwszeństwo mają Twoje akcje, a potem ta wyżej na liście.",
+    "usedBySnippet": "{{name}} też używa tego skrótu. Działa ten, który pasuje do tekstu przy kursorze, a Twoje mają pierwszeństwo.",
+    "replaces": "W edytorze zastępuje to {{action}}."
   },
   "editor": {
     "name": "Nazwa",
@@ -440,6 +442,7 @@
     "snippet": "Fragment",
     "missing": "Nie zainstalowano",
     "cannot": "Skryptów napisanych dla innego edytora nie można przekształcić",
+    "keysTaken": "{{keys}} jest już zajęte: {{action}}",
     "note": "Polecenia stają się akcjami, a znaczniki fragmentami. Każde polecenie zobaczysz przed pierwszym uruchomieniem.",
     "confirm_one": "Importuj {{count}} element",
     "confirm_few": "Importuj {{count}} elementy",

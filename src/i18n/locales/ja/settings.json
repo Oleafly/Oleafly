@@ -931,6 +931,18 @@
         "description": "下付き・上付きの直後に入力した +、-、/ はその中に入ります。e^x+y は e^{x+y} になります。演算子の前にスペースを入れると添字が終わります（例: e^x +y）。",
         "label": "演算子を下付き・上付きに含める"
       },
+      "mathTabOut": {
+        "description": "数式の中で Tab を押すと、次の閉じ括弧の後ろへ移動し、その後で数式の外へ出ます。",
+        "label": "Tab で括弧や数式の外へ出る"
+      },
+      "mathCells": {
+        "description": "Fast math がオンのとき、Tab で行列や位置を揃えた数式の次のセルへ移動し、Enter で新しい行を始めます。空のセルや行で押すと外へ出ます。Shift+Enter でも外へ出られます。",
+        "label": "行列での Tab と Enter"
+      },
+      "growBrackets": {
+        "description": "Fast math がオンのとき、分数、総和、行列を囲む括弧を \\left と \\right に変えます。",
+        "label": "括弧を数式の高さに合わせる"
+      },
       "autocomplete": {
         "description": "入力に合わせてコードの候補を表示します。オフでも Ctrl+Space で開けます。",
         "label": "自動補完"
@@ -1105,6 +1117,29 @@
           "labels": "テキスト"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "⌘S または Ctrl+S を押したときに、LaTeX と BibTeX のファイルを整形します。自動保存では整形しません。",
+          "label": "保存時に整形"
+        },
+        "align": {
+          "description": "ファイルを整形するときに、表と数式の & の位置を揃えます。",
+          "label": "列の位置を揃える"
+        },
+        "indent": {
+          "description": "整形した LaTeX で、インデント 1 段階あたりの空白の数です。",
+          "label": "フォーマッターのインデント"
+        },
+        "wrap": {
+          "description": "ファイルを整形するときに、行幅を超える行を改行します。",
+          "label": "長い行を改行"
+        },
+        "lineWidth": {
+          "description": "フォーマッターが改行せずに残す行の最大の長さです。",
+          "label": "フォーマッターの行幅"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1185,6 +1220,10 @@
       "hoverPreview": {
         "description": "ライブラリでプロジェクトにカーソルを合わせると、最後にコンパイルしたページを表示します。",
         "label": "カーソルを合わせて PDF をプレビュー"
+      },
+      "scrollSync": {
+        "description": "エディタをスクロールすると PDF も同じ場所を表示します。PDF をスクロールしたときも同様です。",
+        "label": "エディタと PDF を同期してスクロール"
       },
       "review": {
         "label": "PDF レビュー",
@@ -2920,6 +2959,7 @@
         "typstOutdentItem": "リスト項目を 1 段上げる",
         "typstMathPair": "$ の数式を自動で閉じ、Space でディスプレイ数式に切り替え",
         "typstWrapSelection": "選択範囲を太字、強調、コード、数式で囲む",
+        "formatLatexDocument": "LaTeX の文書を整形",
         "formatTypstDocument": "Typst の文書を整形",
         "cut": "カット",
         "copy": "コピー",
@@ -3031,7 +3071,19 @@
         "leftDelimiter": "左の区切り記号",
         "rightDelimiter": "右の区切り記号",
         "listItem": "リスト項目",
-        "lineBreak": "改行"
+        "lineBreak": "改行",
+        "moveSectionUp": "セクションを上へ移動",
+        "moveSectionDown": "セクションを下へ移動",
+        "promoteSection": "セクションのレベルを上げる",
+        "demoteSection": "セクションのレベルを下げる",
+        "replaceInProject": "プロジェクト内の検索と置換",
+        "highlightText": "ハイライト",
+        "strikeText": "取り消し線",
+        "insertPageBreak": "改ページを挿入",
+        "toggleEquationNumber": "数式番号の有無を切り替え",
+        "toggleBookmark": "ブックマークを追加または削除",
+        "nextBookmark": "次のブックマーク",
+        "previousBookmark": "前のブックマーク"
       },
       "unbound": "未設定",
       "cleared": "{{action}} のキーの割り当てを外しました",
@@ -3376,10 +3428,12 @@
       "packs": {
         "fastMathLatex": "数式の中で、入力と同時に展開されます。分数、下付き文字とべき乗、ギリシャ文字、演算子、行列が対象です。トリガーは Gilles Castel の設定に倣っています。",
         "fastMathTypst": "同じトリガーを Typst 向けに書いたものです。分数の a/b のように、Typst が元からできることは含めていません。",
-        "paperStructure": "図、サブ図、booktabs の表、数式、定理、証明、アルゴリズム。"
+        "paperStructure": "図、サブ図、booktabs の表、数式、定理、証明、アルゴリズム。",
+        "wrapText": "選択したテキストをハイライト、色、引用符、脚注、波括弧などで囲みます。Quarto と Calepin 用のコールアウトとコードセルもあります。"
       },
       "useOn": "{{name}} を使う",
       "importIntro": "VS Code のスニペットファイル（.json または .code-snippets）を選んでください。独立したコレクションになり、オフにしたり変更したりできます。",
+      "importKeys": "VS Code の keybindings.json も使えます。ショートカットも取り込まれます。",
       "dropHere": "スニペットファイルをここにドロップ",
       "dropHint": "またはクリックしてファイルを選ぶ",
       "fileLabel": "スニペットファイル",
@@ -3430,9 +3484,15 @@
         "math": "数式: 行内数式またはディスプレイ数式の中。",
         "code": "コード: Typst のコード、または Markdown のコードブロックの中。"
       },
+      "inEnvironments": "次の環境の中だけ",
+      "notInEnvironments": "次の環境の中では使わない",
+      "environmentsHelp": "名前は半角のカンマで区切ります。両方とも空欄にすると、スニペットをどこでも使えます。",
       "firesOnly": "次の場合だけ発動",
       "wholeWord": "独立した単語のとき",
       "lineStart": "行頭のとき",
+      "overSelection": "選択したテキストの上",
+      "shortcut": "ショートカット",
+      "shortcutHelp": "エディターに挿入し、選択したテキストを囲みます。もう一度押すと元に戻ります。",
       "collection": "コレクション",
       "keptSeparately": "変更は別に保存されるため、{{collection}} の更新も引き続き受け取れます。",
       "body": "挿入するテキスト",
@@ -3471,6 +3531,7 @@
       "tryIt": {
         "title": "試す",
         "howAuto": "{{trigger}} と入力すると展開されます。",
+        "howKeys": "テキストを選択していてもいなくても、{{keys}} を押せます。",
         "howTab": "{{trigger}} と入力して、Tab を押します。",
         "howList": "{{trigger}} と入力し、Ctrl+Space を押してリストから選びます。",
         "noTrigger": "このスニペットにはトリガーがありません。コマンドパレットで /snippets から挿入してください。",

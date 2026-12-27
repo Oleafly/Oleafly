@@ -63,6 +63,12 @@ describe("ShellCommandsBanner", () => {
     expect(screen.getByRole("button", { name: copy.allow })).toBeEnabled();
   });
 
+  it("offers the same permission when a build recipe needs it", () => {
+    project(SYSTEM_TEX, [{ ...blocked, code: "tex.recipe_needs_permission" }]);
+    render(<ShellCommandsBanner />);
+    expect(screen.getByTestId("shell-commands-banner")).toHaveTextContent(copy.recipeBanner);
+  });
+
   it("allows external commands, shows the preview and compiles again", async () => {
     project(SYSTEM_TEX, [blocked]);
     render(<ShellCommandsBanner />);

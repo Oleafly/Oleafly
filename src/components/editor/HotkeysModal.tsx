@@ -32,6 +32,8 @@ import {
   useEditorKeymapStore,
 } from "@/store/editor-keymap";
 import { useActionStore } from "@/features/actions/store";
+import { snippetName } from "@/features/snippets/records";
+import { useSnippetStore } from "@/features/snippets/store";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import {
@@ -47,6 +49,7 @@ type ReferenceCategory =
   | "view"
   | "terminal"
   | "actions"
+  | "snippets"
   | "files"
   | "editor"
   | "latex"
@@ -64,6 +67,7 @@ const CATEGORY_ORDER: readonly ReferenceCategory[] = [
   "view",
   "terminal",
   "actions",
+  "snippets",
   "files",
   "editor",
   "latex",
@@ -142,6 +146,7 @@ interface ReferenceRow {
 function categoryLabel(category: ReferenceCategory): string {
   if (category === "files") return i18n.t(($) => $.workspace.files.title);
   if (category === "actions") return i18n.t(($) => $.shell.actions.label);
+  if (category === "snippets") return i18n.t(($) => $.shell.snippets.title);
   if (category === "notes") return i18n.t(($) => $.settings.shortcuts.categories.notes);
   return i18n.t(($) => $.editor.hotkeys.categories[category]);
 }
@@ -223,6 +228,7 @@ export function HotkeysModal() {
   const editorKeys = useEditorKeymapStore((s) => s.keys);
   const bindings = useShortcutStore((s) => s.bindings);
   const records = useActionStore((s) => s.records);
+  const library = useSnippetStore((s) => s.library);
   const activePath = useFilesStore((s) => (open ? s.activePath : null));
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: t rebuilds the labels when the interface language changes.
@@ -244,13 +250,17 @@ export function HotkeysModal() {
         : [],
     );
     const actions = records.flatMap(({ id, name, keys }) => (keys ? [{ id: `action-${id}`, category: "actions" as const, label: name, keys: [keys] }] : []));
+    const snippets = library.records.flatMap((record) =>
+      record.keys ? [{ id: `snippet-${record.id}`, category: "snippets" as const, label: snippetName(record), keys: [record.keys] }] : [],
+    );
     return [
       ...app,
       ...actions,
+      ...snippets,
       ...editorKeyRows(editorKeys, taken, inLanguage),
       ...builtInRows(taken, notes, inLanguage),
     ];
-  }, [activePath, bindings, editorKeys, notes, records, t]);
+  }, [activePath, bindings, editorKeys, library, notes, records, t]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: t re-runs the filter when the interface language changes.
   const filtered = useMemo(() => {

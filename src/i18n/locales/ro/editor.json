@@ -219,9 +219,67 @@
     "latexPackages": "Pachete LaTeX",
     "preview": "Previzualizare"
   },
+  "selectionPreview": {
+    "action": "Previzualizează acest cod",
+    "command": "Previzualizează codul selectat",
+    "title": "Previzualizare",
+    "compiling": "Se compilează cu preambulul acestui proiect",
+    "again": "Previzualizează din nou",
+    "close": "Închide previzualizarea",
+    "firstPage": "Aceasta este prima pagină.",
+    "line": "Linia {{line}}: {{message}}",
+    "failed": "Acest cod nu a putut fi compilat separat."
+  },
+  "synonyms": {
+    "title": "Sinonime",
+    "looking": "Se caută sinonime",
+    "failed": "Oleafly nu a putut căuta sinonime",
+    "none": "Niciun sinonim pentru „{{word}}”",
+    "noThesaurus": "Niciun dicționar de sinonime pentru limba: {{language}}",
+    "addFile": "Adaugă un dicționar de sinonime",
+    "fileKind": "Dicționar ortografic sau de sinonime LibreOffice",
+    "added": "A fost adăugat un dicționar de sinonime pentru: {{languages}}.",
+    "addFailed": "Oleafly nu a putut adăuga acest dicționar de sinonime."
+  },
+  "tableTools": {
+    "title": "Tabel",
+    "command": "Tabel: {{action}}",
+    "nothingToPaste": "Clipboardul nu conține text de lipit.",
+    "actions": {
+      "rowAbove": "Adaugă un rând deasupra",
+      "rowBelow": "Adaugă un rând dedesubt",
+      "moveRowUp": "Mută rândul în sus",
+      "moveRowDown": "Mută rândul în jos",
+      "deleteRow": "Șterge rândul",
+      "columnLeft": "Adaugă o coloană la stânga",
+      "columnRight": "Adaugă o coloană la dreapta",
+      "moveColumnLeft": "Mută coloana la stânga",
+      "moveColumnRight": "Mută coloana la dreapta",
+      "deleteColumn": "Șterge coloana",
+      "cutColumn": "Decupează coloana",
+      "copyColumn": "Copiază coloana",
+      "pasteColumn": "Lipește coloana",
+      "alignLeft": "Aliniază coloana la stânga",
+      "alignCenter": "Centrează coloana",
+      "alignRight": "Aliniază coloana la dreapta",
+      "alignCells": "Aliniază celulele în cod",
+      "bordersBooktabs": "Stil: booktabs",
+      "bordersAll": "Stil: toate chenarele",
+      "bordersNone": "Stil: fără chenare",
+      "clearCells": "Golește celulele"
+    },
+    "problems": {
+      "none": "Pune mai întâi cursorul într-un tabel.",
+      "unreadable": "Oleafly nu poate citi acest tabel. Verifică dacă fiecare rând are atâtea celule câte coloane sunt.",
+      "merged": "Această coloană are celule îmbinate. Împarte-le mai întâi.",
+      "edge": "Nu se poate mai departe, aici este marginea tabelului."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Acțiunile motorului de documente nu sunt disponibile",
     "askAi": "Întreabă AI…",
+    "addEquationNumber": "Numerotează această ecuație",
+    "removeEquationNumber": "Elimină numărul ecuației",
     "noIndexedSymbol": "Niciun simbol indexat în acest loc.",
     "noRenamableSymbol": "Niciun simbol care poate fi redenumit în acest loc.",
     "formatDocument": "Formatează documentul",
@@ -871,6 +929,7 @@
     },
     "snippets": {
       "inserted": "Fragmentul {{name}} a fost inserat",
+      "removed": "Fragmentul {{name}} a fost eliminat",
       "field": {
         "position": "{{current}} din {{total}}",
         "next": "Înainte",
@@ -974,6 +1033,8 @@
         "zeta": "zeta",
         "bmatrix": "Matrice între paranteze drepte",
         "pmatrix": "Matrice între paranteze rotunde",
+        "identityMatrix": "Matrice unitate de o anumită mărime, de exemplu iden3",
+        "sizedMatrix": "Matrice de o anumită mărime, de exemplu mat34",
         "cases": "Cazuri",
         "text": "Text",
         "sqrt": "Rădăcină pătrată",
@@ -994,14 +1055,29 @@
         "integral": "Integrală",
         "partial": "Derivată parțială",
         "equiv": "Echivalent",
-        "degree": "Simbolul gradului"
+        "degree": "Simbolul gradului",
+        "highlight": "Evidențiat",
+        "color": "Culoarea textului",
+        "strike": "Tăiat",
+        "smallCaps": "Majuscule mici",
+        "quotes": "Ghilimele",
+        "footnote": "Notă de subsol",
+        "blockQuote": "Citat în bloc",
+        "centered": "Centrat",
+        "frame": "Chenar",
+        "boldSymbol": "Simbol aldin",
+        "underbrace": "Acoladă dedesubt",
+        "overbrace": "Acoladă deasupra",
+        "callout": "Casetă de evidențiere",
+        "codeCell": "Celulă de cod"
       },
       "packs": {
         "latexAt": "Scurtături @ pentru LaTeX",
         "latexSlash": "Meniu cu bară oblică pentru LaTeX",
         "markdownSlash": "Meniu cu bară oblică pentru Markdown",
         "typstSlash": "Meniu cu bară oblică pentru Typst",
-        "paperStructure": "Structura articolului"
+        "paperStructure": "Structura articolului",
+        "wrapText": "Încadrează text"
       }
     },
     "latex": {
@@ -1502,7 +1578,8 @@
   "languageService": {
     "openOnTypstUniverse": "Deschide în Typst Universe",
     "formatUnavailable": "Formatatorul Typst nu este încă pregătit. Încearcă din nou peste câteva clipe.",
-    "formatFailed": "Acest fișier nu a putut fi formatat."
+    "formatFailed": "Acest fișier nu a putut fi formatat.",
+    "formatNotHere": "Oleafly formatează fișiere LaTeX, BibTeX și Typst. Nu poate formata acest tip de fișier."
   },
   "changedOnDisk": {
     "message": "{{file}} s-a schimbat pe disc în timp ce aveai modificări nesalvate.",

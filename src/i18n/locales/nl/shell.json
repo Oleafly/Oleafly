@@ -132,6 +132,21 @@
       "keywords": "sluiten end omgeving begin latex",
       "label": "LaTeX-omgeving sluiten"
     },
+    "removeBookmarks": {
+      "label": "Alle bladwijzers verwijderen"
+    },
+    "scrollSync": {
+      "enable": "Editor en PDF samen scrollen",
+      "disable": "Editor en PDF niet meer samen scrollen"
+    },
+    "openPdfElsewhere": {
+      "keywords": "pdf extern andere viewer programma openen",
+      "label": "PDF openen in een andere viewer"
+    },
+    "buildRecipes": {
+      "keywords": "recept build bouwen latexmkrc argumenten concept stappen",
+      "label": "Buildrecepten bewerken"
+    },
     "formatDocument": {
       "keywords": "opmaken netjes inspringen typstyle typst format",
       "label": "Document opmaken"
@@ -186,7 +201,11 @@
       "label": "Opsommingslijst"
     },
     "newProject": {
-      "label": "Nieuw project…"
+      "label": "Nieuw project"
+    },
+    "newBlankProject": {
+      "keywords": "nieuw leeg project document maken",
+      "label": "Nieuw leeg {{format}}-project"
     },
     "newTerminal": {
       "keywords": "terminal shell console nieuw",
@@ -578,6 +597,38 @@
       "reproducible": "Reproduceerbare build",
       "saveFailed": "Kon de build-instelling niet opslaan."
     },
+    "recipes": {
+      "title": "Buildrecept (dit project)",
+      "help": "Een recept verandert hoe dit project wordt gebouwd. Het kan TeX-code vóór het document uitvoeren, de latexmkrc van het project gebruiken of je eigen stappen uitvoeren.",
+      "standard": "Standaardbuild",
+      "create": "Buildrecept maken",
+      "edit": "Buildrecepten bewerken",
+      "saveFailed": "Kon de buildrecepten niet opslaan.",
+      "dialogTitle": "Buildrecepten",
+      "dialogDescription": "Elk recept is een andere manier om dit project te bouwen. Kies er een in het compileermenu.",
+      "add": "Recept toevoegen",
+      "remove": "Recept verwijderen",
+      "defaultName": "Recept {{number}}",
+      "empty": "Nog geen recepten. Voeg er een toe om een conceptversie te bouwen, de latexmkrc van het project te gebruiken of je eigen stappen uit te voeren.",
+      "name": "Naam",
+      "how": "Bouwen met",
+      "compiler": "De gekozen compiler",
+      "ownSteps": "Mijn eigen stappen",
+      "runFirst": "TeX-code die eerst wordt uitgevoerd",
+      "runFirstHelp": "Wordt vóór het document uitgevoerd, zodat je met één bestand een concept en een definitieve versie kunt maken.",
+      "latexmkrc": "De latexmkrc van het project gebruiken",
+      "latexmkrcHelp": "Leest latexmkrc of .latexmkrc uit het project, na de eigen instellingen van Oleafly.",
+      "arguments": "Extra argumenten voor latexmk",
+      "steps": "Stappen",
+      "stepsHelp": "Eén opdracht per regel, op volgorde uitgevoerd. %DOC_EXT% is het hoofddocument, %DOCFILE% is de naam ervan zonder .tex en %OUTDIR% is de buildmap. Begin een regel met - om door te gaan als de opdracht mislukt.",
+      "pdf": "PDF",
+      "pdfHelp": "Laat dit leeg als de PDF in %OUTDIR% of naast het hoofddocument komt.",
+      "needsSystemTex": "De latexmkrc, extra argumenten en je eigen stappen hebben een compiler met systeem-TeX nodig. Kies er een in het compileermenu.",
+      "allow": "Externe opdrachten toestaan",
+      "allowHelp": "Dit recept voert programma's uit op deze computer. Anderen die het project openen, beslissen dat zelf.",
+      "save": "Opslaan",
+      "saveAndUse": "Opslaan en bouwen"
+    },
     "typstVariant": {
       "title": "Variant (dit project)",
       "help": "Een variant geeft eigen waarden door aan sys.inputs, bijvoorbeeld voor een concept of een drukklare versie. De gekozen variant blijft op deze computer. Varianten voeg je toe of bewerk je in Documentinstellingen.",
@@ -769,8 +820,51 @@
     "titleImportScan": "Dit project vraagt meer dan de ingebouwde engine",
     "titleTexMissing": "Voor deze compiler is een werkende TeX-distributie nodig"
   },
+  "replaceInProject": {
+    "title": "Zoeken en vervangen in het project",
+    "close": "Zoeken en vervangen sluiten",
+    "find": "Zoeken",
+    "replace": "Vervangen door",
+    "matchCase": "Hoofdlettergevoelig",
+    "wholeWord": "Alleen hele woorden",
+    "regex": "Reguliere expressie",
+    "files": "Alleen in deze bestanden",
+    "filesPlaceholder": "Alleen in deze bestanden, zoals *.tex of chapters/",
+    "start": "Typ waar je naar zoekt. Er verandert niets totdat je vervangt.",
+    "none": "Geen treffers.",
+    "more_one": "Nog {{count}} treffer",
+    "more_other": "Nog {{count}} treffers",
+    "limited": "Alleen de eerste {{count}} treffers worden getoond en vervangen.",
+    "submit": "Alles vervangen",
+    "fileCount_one": "{{count}} bestand",
+    "fileCount_other": "{{count}} bestanden",
+    "submitCount_one": "{{count}} treffer in {{files}} vervangen",
+    "submitCount_other": "{{count}} treffers in {{files}} vervangen",
+    "done_one": "{{count}} treffer in {{files}} is vervangen.",
+    "done_other": "{{count}} treffers in {{files}} zijn vervangen.",
+    "undo": "Ongedaan maken",
+    "failed": "Deze bestanden konden niet worden gewijzigd: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Andere PDF-viewer",
+    "description": "Open de gecompileerde PDF in een ander programma, op de regel die je bewerkt. De PDF wordt daar na elke compilatie bijgewerkt.",
+    "none": "Geen",
+    "system": "De standaardapp voor PDF",
+    "systemHelp": "De standaardapp opent de PDF zonder naar de regel te gaan.",
+    "custom": "Eigen opdracht",
+    "command": "Opdracht",
+    "commandHelp": "%PDF% is de PDF, %TEX% is het geopende bestand, en %LINE% en %COLUMN% geven de plek daarin aan.",
+    "notInstalled": "Oleafly kan {{viewer}} niet vinden op deze computer.",
+    "goToPdf": "Gebruiken voor “Naar de PDF”",
+    "goToPdfHelp": "“Naar de PDF” opent deze viewer in plaats van het voorbeeld.",
+    "back": "Vanuit de viewer terug naar Oleafly",
+    "backHelp": "Plak deze opdracht in de instellingen van de viewer, bij omgekeerd zoeken (inverse search) of bij een eigen editor.",
+    "another": "een andere viewer",
+    "failed": "Kon de PDF niet openen in de andere viewer."
+  },
   "shellCommands": {
     "allow": "Externe opdrachten toestaan",
+    "recipeBanner": "Het buildrecept voor dit project voert programma's uit op deze computer. Sta ze alleen toe als je elk bestand in het project vertrouwt.",
     "banner": "Dit document voert tijdens het compileren externe opdrachten uit, en dit project blokkeert ze. Sta ze alleen toe als je elk bestand in het project vertrouwt."
   },
   "codeExecution": {
@@ -1225,7 +1319,26 @@
       "harper": {
         "description": "Controleer Engelse grammatica en stijl in LaTeX, Typst en Markdown, zowel in Broncode als in Visueel, met oplossingen in één klik.",
         "label": "Grammatica en stijl (Harper)",
-        "englishOnly": "Grammaticacontrole werkt alleen voor Engels. Deze is gepauzeerd zolang het spellingwoordenboek {{name}} is."
+        "englishOnly": "Grammaticacontrole werkt alleen voor Engels. Deze is gepauzeerd zolang het spellingwoordenboek {{name}} is. Zet LanguageTool aan om deze taal te controleren."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "Controleer grammatica in meer dan 30 talen met een LanguageTool-server. Engels blijft bij Harper, tenzij je anders kiest.",
+        "where": "Server",
+        "local": "Op deze computer",
+        "public": "languagetool.org",
+        "custom": "Een ander adres",
+        "localHelp": "Je tekst blijft op deze computer. Start eerst de server van LanguageTool. Die antwoordt op {{address}}.",
+        "publicHelp": "De tekst van het geopende bestand wordt naar languagetool.org gestuurd. De gratis dienst beperkt hoeveel er per minuut wordt gecontroleerd, dus een lang document duurt even.",
+        "customHelp": "De tekst van het geopende bestand wordt naar dit adres gestuurd.",
+        "address": "Serveradres",
+        "save": "Opslaan",
+        "test": "Verbinding testen",
+        "testing": "Bezig met testen",
+        "works": "Verbonden. De server controleert {{language}}.",
+        "worksWithout": "Verbonden, maar de server kan {{language}} niet controleren.",
+        "english": "Ook voor Engels gebruiken",
+        "englishDescription": "Controleer Engels met LanguageTool in plaats van Harper."
       },
       "offline": {
         "description": "Compileer met --only-cached en haal nooit pakketten op via het netwerk.",
@@ -1788,6 +1901,38 @@
     "error": "Fout",
     "warning": "Waarschuwing"
   },
+  "legacyFiles": {
+    "title": "{{path}} gebruikt een oudere tekstcodering",
+    "description": "Oleafly werkt met UTF-8. Controleer of de letters er goed uitzien en zet de bestanden dan om. De originele bestanden blijven bewaard.",
+    "reading": "Bestanden van het project lezen",
+    "encoding": "Codering",
+    "more_one": "en nog {{count}}",
+    "more_other": "en nog {{count}}",
+    "doesNotFit": "Deze codering past niet bij het bestand. Kies een andere.",
+    "notText": "Dit lijkt geen tekstbestand te zijn.",
+    "convert": "Omzetten en openen",
+    "converted_one": "{{count}} bestand omgezet naar UTF-8",
+    "converted_other": "{{count}} bestanden omgezet naar UTF-8",
+    "names": {
+      "western": "Westers (Latin 1, Windows)",
+      "westernEuro": "Westers met € (Latin 9)",
+      "mac": "Westers (oude Mac)",
+      "centralWindows": "Centraal-Europees (Windows)",
+      "central": "Centraal-Europees (Latin 2)",
+      "cyrillic": "Cyrillisch (Windows)",
+      "cyrillicKoi": "Cyrillisch (KOI8-R)",
+      "greek": "Grieks",
+      "turkish": "Turks",
+      "hebrew": "Hebreeuws",
+      "arabic": "Arabisch",
+      "japanese": "Japans (Shift JIS)",
+      "japaneseEuc": "Japans (EUC)",
+      "chineseSimplified": "Chinees, vereenvoudigd (GB)",
+      "chineseTraditional": "Chinees, traditioneel (Big5)",
+      "korean": "Koreaans",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Bestand hernoemen",
     "titleFolder": "Map hernoemen",
@@ -1895,8 +2040,11 @@
     "reset": "Herstellen"
   },
   "snippets": {
+    "title": "Fragmenten",
     "mySnippets": "Mijn fragmenten",
+    "thisProject": "Dit project",
     "saveAsSnippet": "Opslaan als fragment…",
+    "wrapWith": "Omsluiten met",
     "autoNote": "{{trigger}} is vervangen. Met Ongedaan maken of Backspace krijg je het terug.",
     "fastMathTip": "Met Fast math aan schrijft // in wiskunde een breuk.",
     "turnOnFastMath": "Fast math aanzetten",
@@ -1909,6 +2057,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Alle"
     },
@@ -1927,6 +2077,7 @@
       "count": "{{shown}} van {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Typ {{trigger}} om dit te krijgen zonder het palet te openen.",
+      "learnKeys": "Druk op {{keys}} om dit te krijgen zonder het palet te openen.",
       "noMatches": "Geen fragmenten gevonden."
     },
     "save": {
@@ -1936,6 +2087,7 @@
       "trigger": "Trigger",
       "triggerPlaceholder": "rtab",
       "expands": "Activering",
+      "shortcut": "Sneltoets",
       "found": "herkend in je selectie",
       "fields": "Hier velden van maken",
       "fieldsFound_one": "{{count}} gevonden",

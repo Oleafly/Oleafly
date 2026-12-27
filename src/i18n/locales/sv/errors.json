@@ -112,6 +112,19 @@
     "package_operation_timeout": "Paketåtgärden passerade gränsen på {{span}} och stoppades, så att du kan kompilera igen. TeX Live-spegeln är troligen upptagen. Försök igen senare, eller kör tlmgr själv.",
     "latexmk_build_path": "latexmk kan inte använda Oleaflys byggmapp på den här datorn eftersom sökvägen innehåller tecken som latexmk inte godtar. Byt projektet till Tectonic för att kompilera det.",
     "latexmk_network_folder": "latexmk kan inte kompilera en mapp på en nätverksresurs. Byt projektet till Tectonic eller kopiera mappen till den här datorn.",
+    "recipe_needs_system_tex": "Byggreceptet ”{{recipe}}” kör latexmk eller dina egna steg, men det här projektet använder Tectonic. Välj en kompilator från systemets TeX i kompileringsmenyn, eller byt tillbaka till standardbygget.",
+    "bib_program_missing": "Det här dokumentet anger {{program}} som bibliografiprogram, men det finns inte i din TeX-installation. Installera {{program}}, eller ta bort raden % !BIB program.",
+    "recipe_needs_permission": "Byggreceptet ”{{recipe}}” kör program på den här datorn. Tillåt externa kommandon för det här projektet, eller byt tillbaka till standardbygget.",
+    "recipe_no_latexmkrc": "Byggreceptet ”{{recipe}}” använder projektets latexmkrc, men det finns ingen latexmkrc- eller .latexmkrc-fil i projektet.",
+    "recipe_program_missing": "Byggreceptet kör {{program}}, men Oleafly hittar det inte i din TeX-distribution, i PATH eller i projektet.",
+    "recipe_step_failed": "{{program}} avslutades med kod {{exitCode}}, så resten av receptet kördes inte. Utdata finns i loggen. Börja ett steg med - för att fortsätta även om det misslyckas.",
+    "recipe_no_pdf": "Alla steg är klara, men Oleafly hittar inte PDF:en. Skriv den till %OUTDIR%, eller ange i receptet var den finns.",
+    "recipe_no_name": "Ge varje recept ett namn.",
+    "recipe_duplicate": "Två recept heter {{value}}. Ge dem var sitt namn.",
+    "recipe_too_large": "Receptet {{value}} är för långt. Flytta koden till en fil i projektet.",
+    "recipe_no_steps": "Lägg till minst ett steg i receptet {{value}}.",
+    "recipe_open_quote": "Den här raden har ett citattecken som aldrig stängs: {{value}}",
+    "recipe_pdf_path": "PDF:en måste ligga i projektet, och det gör inte {{value}}.",
     "latexmk_missing": "Den här kompilatorn behöver en TeX-distribution, och ingen hittades på den här datorn. Installera TinyTeX under Inställningar > Motorer > LaTeX, eller byt det här projektet tillbaka till Tectonic.",
     "latexmk_not_in_distribution": "TeX-verktygen i {{binDir}} innehåller inte latexmk. Lägg till det med distributionens pakethanterare, eller med MiKTeX Console i MiKTeX. Du kan också installera TinyTeX under Inställningar > Motorer > LaTeX, eller byta det här projektet tillbaka till Tectonic.",
     "latexmk_not_in_distribution_command": "TeX-verktygen i {{binDir}} innehåller inte latexmk. Kör {{command}}, installera TinyTeX under Inställningar > Motorer > LaTeX, eller byt det här projektet tillbaka till Tectonic.",
@@ -451,6 +464,12 @@
     "download_failed": "Oleafly kunde inte ladda ner {{file}}. Kontrollera anslutningen och försök igen.",
     "save_failed": "Oleafly kunde inte spara {{file}} i sin typsnittsmapp."
   },
+  "pdf_viewer": {
+    "missing": "Oleafly hittar inte {{viewer}} på den här datorn. Installera programmet, eller välj en annan PDF-visare under Inställningar > Allmänt > System.",
+    "no_command": "Ange kommandot som öppnar din PDF-visare under Inställningar > Allmänt > System.",
+    "no_pdf": "Det finns ingen PDF än. Kompilera projektet först.",
+    "blocked": "Den här datorn lät inte Oleafly starta {{viewer}}."
+  },
   "typst": {
     "unknown_variable": "Typst känner inte igen det här namnet. Kontrollera om det finns ett stavfel, definiera det med #let innan du använder det, eller importera det från filen eller paketet som definierar det.",
     "unknown_font": "Typst hittar inte det här typsnittet, så det använder ett reservtypsnitt. Jämför namnet med {{availableFonts}} under {{bodyFont}} i {{documentSettings}}. Om du vill använda ett typsnitt som inte finns i listan, lägg till dess fil i projektets typsnittsmapp. Om {{systemFonts}} är avstängt hoppas typsnitt som är installerade på den här datorn över.",
@@ -550,6 +569,10 @@
   "collab": {
     "suggestion_role": "Din roll i det här projektet tillåter inte förslag."
   },
+  "thesaurus": {
+    "unreadable": "Oleafly kunde inte läsa den här filen. Välj en LibreOffice-ordlista (.oxt) eller en synonymordbok (.dat).",
+    "none_inside": "Det finns ingen synonymordbok i den här filen. Välj en LibreOffice-ordlista (.oxt) som innehåller en, eller en synonymordbok vars filnamn börjar med th_."
+  },
   "notebook": {
     "code_needed": "{{engine}} måste köra kod för att bygga det här dokumentet, och kod är avstängd för det här projektet. Tillåt kod i det här projektet för att kompilera det.",
     "export_stopped": "Exporten stoppades.",
@@ -572,6 +595,10 @@
     "r_package_named": "Dokumentet behöver R-paketet {{package}}, som inte är installerat. Installera det och kompilera sedan igen.",
     "python_module_missing": "Python-koden i dokumentet importerar {{module}}, som inte är installerat. Installera {{package}} och kompilera sedan igen. Eller stäng av kod i menyn Kompilera för att visa koden utan att köra den.",
     "r_missing": "Det här dokumentet har R-kod, och för att bygga det behövs R även när kod är avstängd. Oleafly hittar inte R. Installera det från https://cloud.r-project.org/ och kompilera sedan igen.",
+    "weave_failed": "Koden i det här dokumentet stoppades av ett fel, så det finns ingen PDF. Loggen visar allt som koden skrev ut. Du kan också stänga av kod i kompileringsmenyn för att visa koden utan att köra den.",
+    "weave_error_printed": "Det här kodblocket stoppades av ett fel, och felet står i PDF:en.",
+    "weave_r_missing": "Det här dokumentet kör R-kod med knitr. Oleafly hittar inte R. Installera det från https://cloud.r-project.org/ och kompilera sedan igen. Eller stäng av kod i kompileringsmenyn för att visa koden utan att köra den.",
+    "weave_julia_missing": "Det här dokumentet kör Julia-kod med Weave.jl. Oleafly hittar inte Julia. Installera det från https://julialang.org/downloads/ och kompilera sedan igen. Eller stäng av kod i kompileringsmenyn för att visa koden utan att köra den.",
     "python_missing": "Det här dokumentets Python-kod behöver Python, och Oleafly hittar inte det. Installera det från https://www.python.org/downloads/ och kompilera sedan igen. Eller stäng av kod i menyn Kompilera för att visa koden utan att köra den.",
     "jupyter_missing": "Python-koden i dokumentet behöver Jupyter för att köras. Installera det med python3 -m pip install jupyter och kompilera sedan igen. Eller stäng av kod i menyn Kompilera för att visa koden utan att köra den.",
     "jupyter_missing_command": "Det här dokumentets Python-kod behöver Jupyter för att köras. Installera det med {{command}} och kompilera sedan igen. Eller stäng av kod i menyn Kompilera för att visa koden utan att köra den.",
@@ -620,6 +647,21 @@
     "wsl_no_distro": "WSL har ingen Linux-distribution än.",
     "shell_path_empty": "Ange en sökväg till ett shell i Inställningar, eller välj ett annat shell.",
     "shell_path_missing": "Det finns inget program i {{path}}."
+  },
+  "language_tool": {
+    "invalid_server": "Det där är ingen serveradress. Den ska se ut som http://localhost:8081.",
+    "needs_https": "Använd en https-adress för en server utanför ditt eget nätverk, så att din text är krypterad på vägen.",
+    "offline": "Offlineläget är på, så Oleafly använder bara LanguageTool på den här datorn.",
+    "unreachable": "Oleafly kunde inte nå LanguageTool. Kontrollera att det körs och att adressen stämmer.",
+    "rate_limited": "LanguageTool begränsar antalet förfrågningar just nu. Grammatikkontrollen kommer tillbaka efter en kort stund.",
+    "too_large": "Den här texten är för lång för LanguageTool.",
+    "http_error": "LanguageTool returnerade ett fel (HTTP {{status}}).",
+    "invalid_response": "Servern skickade ett svar som Oleafly inte kunde läsa. Kontrollera att adressen hör till LanguageTool.",
+    "unsupported_language": "LanguageTool kan inte kontrollera det här språket."
+  },
+  "legacy_files": {
+    "too_large": "Den här filen är för stor för att konverteras.",
+    "wrong_encoding": "Den valda teckenkodningen passar inte den här filen."
   },
   "mathpix": {
     "keys_missing": "Lägg först till ditt app-ID och din nyckel för Mathpix under Inställningar, AI-assistent, Verktyg.",

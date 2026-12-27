@@ -1,4 +1,5 @@
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { LATEX_CODE_SOURCE } from "@oleafly/latex";
 import { FOLDER_CHANGED_EVENT } from "@/components/layout/FolderWatchKeeper";
 import type { FolderChangePayload } from "@/lib/external-file-changes";
 import { decodeAppError, describeError } from "@/lib/app-error";
@@ -53,11 +54,11 @@ let uninstall: (() => void) | null = null;
 
 function target(): LiveTarget | null | "keep" {
   const files = useFilesStore.getState();
-  const engine = liveEngineOf(files.engine.id);
+  const engine = files.engine.runs_code ? null : liveEngineOf(files.engine.id);
   if (!files.projectId || files.loading || !files.engineLoaded || !engine || mainDocumentMissing(files)) return null;
   const compile = resolveCompileTarget();
   // A note or another document that is open for a moment doesn't end the live pages.
-  if (compile.format !== null) return "keep";
+  if (compile.format !== null || LATEX_CODE_SOURCE.test(compile.mainDoc)) return "keep";
   const { offline } = compileOfflineForEngine(files.engine, useSettingsStore.getState().offline);
   const variant = engine === "typst" ? activeTypstVariant(files.projectId, files.engine) : null;
   return {

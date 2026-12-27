@@ -219,9 +219,67 @@
     "latexPackages": "Gói LaTeX",
     "preview": "Xem trước"
   },
+  "selectionPreview": {
+    "action": "Xem trước mã này",
+    "command": "Xem trước mã đã chọn",
+    "title": "Xem trước",
+    "compiling": "Đang biên dịch với phần mở đầu của dự án này",
+    "again": "Xem trước lại",
+    "close": "Đóng bản xem trước",
+    "firstPage": "Đây là trang đầu tiên.",
+    "line": "Dòng {{line}}: {{message}}",
+    "failed": "Mã này không biên dịch được khi đứng riêng."
+  },
+  "synonyms": {
+    "title": "Từ đồng nghĩa",
+    "looking": "Đang tra từ đồng nghĩa",
+    "failed": "Oleafly không thể tra từ đồng nghĩa",
+    "none": "Không có từ đồng nghĩa cho \"{{word}}\"",
+    "noThesaurus": "Không có từ điển đồng nghĩa cho {{language}}",
+    "addFile": "Thêm tệp từ điển đồng nghĩa",
+    "fileKind": "Từ điển chính tả hoặc từ điển đồng nghĩa của LibreOffice",
+    "added": "Đã thêm từ điển đồng nghĩa cho {{languages}}.",
+    "addFailed": "Oleafly không thể thêm từ điển đồng nghĩa này."
+  },
+  "tableTools": {
+    "title": "Bảng",
+    "command": "Bảng: {{action}}",
+    "nothingToPaste": "Bộ nhớ tạm không có văn bản để dán.",
+    "actions": {
+      "rowAbove": "Thêm hàng phía trên",
+      "rowBelow": "Thêm hàng phía dưới",
+      "moveRowUp": "Di chuyển hàng lên",
+      "moveRowDown": "Di chuyển hàng xuống",
+      "deleteRow": "Xoá hàng",
+      "columnLeft": "Thêm cột bên trái",
+      "columnRight": "Thêm cột bên phải",
+      "moveColumnLeft": "Di chuyển cột sang trái",
+      "moveColumnRight": "Di chuyển cột sang phải",
+      "deleteColumn": "Xoá cột",
+      "cutColumn": "Cắt cột",
+      "copyColumn": "Sao chép cột",
+      "pasteColumn": "Dán cột",
+      "alignLeft": "Căn cột sang trái",
+      "alignCenter": "Căn cột giữa",
+      "alignRight": "Căn cột sang phải",
+      "alignCells": "Gióng thẳng các ô trong mã nguồn",
+      "bordersBooktabs": "Kiểu: booktabs",
+      "bordersAll": "Kiểu: toàn bộ viền",
+      "bordersNone": "Kiểu: không viền",
+      "clearCells": "Xoá nội dung ô"
+    },
+    "problems": {
+      "none": "Hãy đặt con trỏ vào một bảng trước.",
+      "unreadable": "Oleafly không đọc được bảng này. Hãy kiểm tra xem mỗi hàng có số ô bằng số cột không.",
+      "merged": "Cột này có ô đã gộp. Hãy tách chúng trước.",
+      "edge": "Đã ở mép bảng rồi."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Không dùng được thao tác engine tài liệu",
     "askAi": "Hỏi AI…",
+    "addEquationNumber": "Đánh số phương trình này",
+    "removeEquationNumber": "Bỏ số phương trình",
     "noIndexedSymbol": "Không có ký hiệu được lập chỉ mục tại vị trí này.",
     "noRenamableSymbol": "Không có ký hiệu đổi tên được tại vị trí này.",
     "formatDocument": "Định dạng tài liệu",
@@ -841,6 +899,7 @@
     },
     "snippets": {
       "inserted": "Đã chèn {{name}}",
+      "removed": "Đã bỏ {{name}}",
       "field": {
         "position": "{{current}}/{{total}}",
         "next": "Tiếp",
@@ -944,6 +1003,8 @@
         "zeta": "zeta",
         "bmatrix": "Ma trận trong ngoặc vuông",
         "pmatrix": "Ma trận trong ngoặc tròn",
+        "identityMatrix": "Ma trận đơn vị theo kích thước, như iden3",
+        "sizedMatrix": "Ma trận theo kích thước, như mat34",
         "cases": "Các trường hợp",
         "text": "Văn bản",
         "sqrt": "Căn bậc hai",
@@ -964,14 +1025,29 @@
         "integral": "Tích phân",
         "partial": "Đạo hàm riêng",
         "equiv": "Tương đương",
-        "degree": "Ký hiệu độ"
+        "degree": "Ký hiệu độ",
+        "highlight": "Đánh dấu",
+        "color": "Màu chữ",
+        "strike": "Gạch ngang",
+        "smallCaps": "Chữ hoa nhỏ",
+        "quotes": "Dấu ngoặc kép",
+        "footnote": "Chú thích cuối trang",
+        "blockQuote": "Trích khối",
+        "centered": "Căn giữa",
+        "frame": "Khung",
+        "boldSymbol": "Ký hiệu đậm",
+        "underbrace": "Ngoặc nhọn dưới",
+        "overbrace": "Ngoặc nhọn trên",
+        "callout": "Hộp chú thích",
+        "codeCell": "Ô mã"
       },
       "packs": {
         "latexAt": "Phím tắt @ cho LaTeX",
         "latexSlash": "Menu slash cho LaTeX",
         "markdownSlash": "Menu slash cho Markdown",
         "typstSlash": "Menu slash cho Typst",
-        "paperStructure": "Cấu trúc bài báo"
+        "paperStructure": "Cấu trúc bài báo",
+        "wrapText": "Bao quanh văn bản"
       }
     },
     "latex": {
@@ -1468,7 +1544,8 @@
   "languageService": {
     "openOnTypstUniverse": "Mở trên Typst Universe",
     "formatUnavailable": "Trình định dạng Typst chưa sẵn sàng. Hãy thử lại sau chốc lát.",
-    "formatFailed": "Không thể định dạng tệp này."
+    "formatFailed": "Không thể định dạng tệp này.",
+    "formatNotHere": "Oleafly định dạng tệp LaTeX, BibTeX và Typst. Oleafly không thể định dạng loại tệp này."
   },
   "changedOnDisk": {
     "message": "{{file}} đã thay đổi trên đĩa trong khi bạn có sửa chưa lưu.",

@@ -283,7 +283,8 @@ test("palette lists every registered core command", async ({ tauriPage }) => {
   await expect.poll(async () => (await paletteItems(tauriPage)).some((item) => item.includes("Bulleted list")), { timeout: 10_000 }).toBe(true);
   const items = await paletteItems(tauriPage);
   for (const label of [
-    "New project…",
+    "New project",
+    "New blank LaTeX project",
     "Recompile",
     "Go to PDF (SyncTeX)",
     "Export PDF…",

@@ -9,10 +9,11 @@ import { insertSnippet, insertTemplate, templateApply } from "./insert";
 import { provideSnippetRuntime } from "./loader";
 import { snippetPlaceAt } from "./place";
 import { type SnippetPort, snippetPortFacet } from "./port";
-import { activeSnippetField, mirroredFieldCovers, previousSnippetField, snippetSessionExtension } from "./session";
+import { activeSnippetField, mirroredFieldCovers, onLastSnippetField, previousSnippetField, snippetSessionExtension } from "./session";
 import { expandTabTrigger, fieldOrPopup } from "./tab";
 
 export { insertSnippet, type SnippetTriggerKind } from "./insert";
+export { fitsAt as snippetFitsAt } from "./lookup";
 
 export function snippetEditorExtensions(port: SnippetPort): Extension {
   return [
@@ -33,6 +34,7 @@ export const snippetRuntime = {
   insertSnippet,
   insertTemplate,
   mirroredFieldCovers,
+  onLastSnippetField,
   previousSnippetField,
   snippetAutoExpand,
   snippetCompletionSource,

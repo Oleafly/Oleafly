@@ -2539,3 +2539,129 @@ fn a_headless_mcp_server_exits_on_sigterm_while_its_client_keeps_stdin_open() {
         Some(0)
     );
 }
+
+fn serve_template_pack() -> String {
+    use std::io::Write as _;
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let template = |id: &str| {
+        let file = |name: &str| {
+            serde_json::json!({
+                "name": format!("{id}/{name}"),
+                "url": format!("{base}/packs/{id}/{name}"),
+            })
+        };
+        serde_json::json!({
+            "id": id,
+            "name": id,
+            "engine": "xetex",
+            "files": [file("template.json"), file("thesis.tex")],
+        })
+    };
+    let catalog = serde_json::json!({"version": 2, "packs": [{
+        "id": "university-pl",
+        "label": "University templates: Poland",
+        "index_url": format!("{base}/indexes/university-pl.json"),
+    }]});
+    let index = serde_json::json!({
+        "version": 2,
+        "id": "university-pl",
+        "templates": [template("wut-thesis"), template("unknown-engine"), template("needs-fonts")],
+    });
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let request: Vec<String> = BufReader::new(&stream)
+                .lines()
+                .map_while(Result::ok)
+                .take_while(|line| !line.is_empty())
+                .collect();
+            let path = request
+                .first()
+                .and_then(|line| line.split_whitespace().nth(1))
+                .unwrap_or_default();
+            let body = match path {
+                "/catalog-v2.json" => Some(catalog.to_string()),
+                "/indexes/university-pl.json" => Some(index.to_string()),
+                "/packs/wut-thesis/template.json" => Some(
+                    r#"{"id":"wut-thesis","name":"Thesis","kind":"thesis","engine":"pdflatex","main_doc":"thesis.tex","license":{"spdx":null}}"#.into(),
+                ),
+                "/packs/unknown-engine/template.json" => Some(
+                    r#"{"id":"unknown-engine","name":"X","engine":"no-such-engine","main_doc":"thesis.tex"}"#.into(),
+                ),
+                "/packs/needs-fonts/template.json" => Some(
+                    r#"{"id":"needs-fonts","name":"X","main_doc":"thesis.tex","requires":{"fonts":["lato"]}}"#.into(),
+                ),
+                path if path.ends_with("/thesis.tex") => {
+                    Some("\\documentclass{report}\\begin{document}x\\end{document}".into())
+                }
+                _ => None,
+            };
+            let (status, body) =
+                body.map_or(("404 Not Found", String::new()), |body| ("200 OK", body));
+            let _ = write!(
+                stream,
+                "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+        }
+    });
+    base
+}
+
+#[test]
+fn a_template_from_a_pack_downloads_and_becomes_a_project() {
+    let (data, place) = (TempDir::new().unwrap(), TempDir::new().unwrap());
+    let base = serve_template_pack();
+    let oleafly = |arguments: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_oleaflyc"))
+            .args(arguments)
+            .current_dir(place.path())
+            .env("OLEAFLY_DATA_DIR", data.path())
+            .env("OLEAFLY_PACKS_BASE_URL", &base)
+            .env("HTTPS_PROXY", "http://127.0.0.1:1")
+            .output()
+            .unwrap()
+    };
+    let new = |id: &str| oleafly(&["--events", "new", id, "--template", id, "--no-git"]);
+    let last_line = |output: &Output| -> Value {
+        let text = String::from_utf8_lossy(&output.stdout).into_owned();
+        serde_json::from_str(text.lines().last().unwrap()).unwrap()
+    };
+
+    assert!(oleafly(&["templates", "list", "--refresh"])
+        .status
+        .success());
+    let shown = oleafly(&["templates", "show", "wut-thesis"]);
+    let shown = String::from_utf8_lossy(&shown.stdout).into_owned();
+    assert!(shown.contains("wut-thesis/thesis.tex"), "{shown}");
+
+    let created = new("wut-thesis");
+    assert!(
+        created.status.success(),
+        "{}",
+        String::from_utf8_lossy(&created.stdout)
+    );
+    assert!(String::from_utf8_lossy(&created.stdout).contains(r#""event":"progress""#));
+    let project: Value = serde_json::from_slice(
+        &std::fs::read(place.path().join("wut-thesis/project.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(project["main_doc"], "thesis.tex");
+    assert!(place.path().join("wut-thesis/thesis.tex").is_file());
+
+    let unusable = new("unknown-engine");
+    assert!(!unusable.status.success());
+    let message = last_line(&unusable)["error"]["message"].to_string();
+    assert!(
+        message.contains("can't be used") && message.contains("no-such-engine"),
+        "{message}"
+    );
+
+    let offline = new("needs-fonts");
+    assert!(!offline.status.success());
+    assert_eq!(
+        last_line(&offline)["error"]["code"],
+        "fonts.download_failed"
+    );
+    assert!(!place.path().join("needs-fonts").exists());
+}

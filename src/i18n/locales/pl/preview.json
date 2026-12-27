@@ -83,6 +83,7 @@
     "invert": "Odwróć kolory podglądu PDF",
     "readerView": "Widok czytnika",
     "rotate": "Obróć zgodnie z ruchem wskazówek zegara",
+    "scrollSync": "Przewijaj edytor i PDF razem",
     "openWindow": "Otwórz PDF w nowym oknie",
     "keepAbove": "Trzymaj nad oknem głównym",
     "hideToolbar": "Ukryj pasek narzędzi",

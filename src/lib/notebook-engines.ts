@@ -16,6 +16,10 @@ export const isNotebookEngine = (
   engine: Pick<DocumentEngineDescriptor, "id"> | null | undefined,
 ): boolean => notebookEngineId(engine) !== null;
 
+export const runsDocumentCode = (
+  engine: Pick<DocumentEngineDescriptor, "id" | "runs_code"> | null | undefined,
+): boolean => isNotebookEngine(engine) || engine?.runs_code === true;
+
 export const isQuartoEngine = (
   engine: Pick<DocumentEngineDescriptor, "id"> | null | undefined,
 ): boolean => notebookEngineId(engine) === "quarto";

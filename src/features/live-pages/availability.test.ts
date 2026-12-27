@@ -36,6 +36,11 @@ describe("where live pages work", () => {
     expect(liveOfferFor(typst(false), null, false).obstacle).toBe("typstVersion");
   });
 
+  it("says no to R and Julia documents, whose code only the PDF build runs", () => {
+    expect(liveOfferFor({ ...LATEX_ENGINE, runs_code: true }, texyon(), false).obstacle).toBe("document");
+    expect(liveOfferFor({ ...LATEX_ENGINE, id: "latexmk", runs_code: true }, texyon(), false).obstacle).toBe("document");
+  });
+
   it("says no to other compilers and documents, and while the preview has its own window", () => {
     expect(liveOfferFor({ ...LATEX_ENGINE, id: "latexmk" }, texyon(), false).obstacle).toBe("compiler");
     expect(liveOfferFor({ ...LATEX_ENGINE, id: "markdown", source_format: "markdown" }, null, false).obstacle).toBe("document");

@@ -132,6 +132,21 @@
       "keywords": "sulje lopeta ympäristö aloita latex close end environment begin",
       "label": "Sulje LaTeX-ympäristö"
     },
+    "removeBookmarks": {
+      "label": "Poista kaikki kirjanmerkit"
+    },
+    "scrollSync": {
+      "enable": "Vieritä editoria ja PDF:ää yhdessä",
+      "disable": "Lopeta editorin ja PDF:n vierittäminen yhdessä"
+    },
+    "openPdfElsewhere": {
+      "keywords": "ulkoinen pdf katselin avaa ohjelma external viewer open",
+      "label": "Avaa PDF toisessa katselimessa"
+    },
+    "buildRecipes": {
+      "keywords": "resepti käännösresepti käännös latexmkrc argumentit luonnos vaiheet recipe build arguments draft steps",
+      "label": "Muokkaa käännösreseptejä"
+    },
     "formatDocument": {
       "keywords": "muotoile siisti sisennä typstyle typst format tidy indent",
       "label": "Muotoile dokumentti"
@@ -186,7 +201,11 @@
       "label": "Merkitty luettelo"
     },
     "newProject": {
-      "label": "Uusi projekti…"
+      "label": "Uusi projekti"
+    },
+    "newBlankProject": {
+      "keywords": "uusi tyhjä projekti dokumentti luo",
+      "label": "Uusi tyhjä {{format}}-projekti"
     },
     "newTerminal": {
       "keywords": "pääte shell konsoli uusi terminal console new",
@@ -578,6 +597,38 @@
       "reproducible": "Toistettava käännös",
       "saveFailed": "Käännösasetusta ei voitu tallentaa."
     },
+    "recipes": {
+      "title": "Käännösresepti (tämä projekti)",
+      "help": "Resepti muuttaa tapaa, jolla tämä projekti käännetään. Se voi suorittaa TeX-koodia ennen dokumenttia, käyttää projektin latexmkrc-tiedostoa tai suorittaa omat vaiheesi.",
+      "standard": "Tavallinen käännös",
+      "create": "Luo käännösresepti",
+      "edit": "Muokkaa käännösreseptejä",
+      "saveFailed": "Käännösreseptejä ei voitu tallentaa.",
+      "dialogTitle": "Käännösreseptit",
+      "dialogDescription": "Jokainen resepti on yksi tapa kääntää tämä projekti. Valitse resepti käännösvalikosta.",
+      "add": "Lisää resepti",
+      "remove": "Poista resepti",
+      "defaultName": "Resepti {{number}}",
+      "empty": "Reseptejä ei vielä ole. Lisää resepti, jos haluat kääntää luonnosversion, käyttää projektin latexmkrc-tiedostoa tai suorittaa omat vaiheesi.",
+      "name": "Nimi",
+      "how": "Käännöstapa",
+      "compiler": "Valitsemasi kääntäjä",
+      "ownSteps": "Omat vaiheeni",
+      "runFirst": "Ensin suoritettava TeX-koodi",
+      "runFirstHelp": "Suoritetaan ennen dokumenttia, joten samasta tiedostosta saa sekä luonnoksen että lopullisen version.",
+      "latexmkrc": "Käytä projektin latexmkrc-tiedostoa",
+      "latexmkrcHelp": "Lukee projektin tiedoston latexmkrc tai .latexmkrc Oleaflyn omien asetusten jälkeen.",
+      "arguments": "Lisäargumentit latexmk-ohjelmalle",
+      "steps": "Vaiheet",
+      "stepsHelp": "Yksi komento kullakin rivillä, suoritetaan järjestyksessä. %DOC_EXT% on päädokumentti, %DOCFILE% on sen nimi ilman .tex-päätettä ja %OUTDIR% on käännöskansio. Aloita rivi merkillä -, jos haluat jatkaa, vaikka se epäonnistuisi.",
+      "pdf": "PDF",
+      "pdfHelp": "Jätä tyhjäksi, kun PDF tulee kansioon %OUTDIR% tai päädokumentin viereen.",
+      "needsSystemTex": "latexmkrc, lisäargumentit ja omat vaiheet tarvitsevat järjestelmän TeXin kääntäjän. Valitse sellainen käännösvalikosta.",
+      "allow": "Salli ulkoiset komennot",
+      "allowHelp": "Tämä resepti suorittaa ohjelmia tällä tietokoneella. Muut projektin avaavat päättävät asiasta itse.",
+      "save": "Tallenna",
+      "saveAndUse": "Tallenna ja käännä"
+    },
     "typstVariant": {
       "title": "Muunnelma (tämä projekti)",
       "help": "Muunnelma välittää omat arvonsa kohteeseen sys.inputs, esimerkiksi luonnosta tai lopullista painoversiota varten. Valitsemasi muunnelma säilyy tällä tietokoneella. Lisää tai muokkaa muunnelmia kohdassa Dokumentin asetukset.",
@@ -769,8 +820,51 @@
     "titleImportScan": "Tämä projekti vaatii enemmän kuin sisäänrakennettu moottori",
     "titleTexMissing": "Tämä kääntäjä tarvitsee toimivan TeX-jakelun"
   },
+  "replaceInProject": {
+    "title": "Etsi ja korvaa projektissa",
+    "close": "Sulje etsiminen ja korvaaminen",
+    "find": "Etsi",
+    "replace": "Korvaava teksti",
+    "matchCase": "Huomioi kirjainkoko",
+    "wholeWord": "Kokonaiset sanat",
+    "regex": "Säännöllinen lauseke",
+    "files": "Vain näissä tiedostoissa",
+    "filesPlaceholder": "Vain näissä tiedostoissa, esimerkiksi *.tex tai chapters/",
+    "start": "Kirjoita etsittävä teksti. Mikään ei muutu ennen kuin korvaat.",
+    "none": "Ei osumia.",
+    "more_one": "{{count}} muu osuma",
+    "more_other": "{{count}} muuta osumaa",
+    "limited": "Vain ensimmäiset {{count}} osumaa näytetään ja korvataan.",
+    "submit": "Korvaa kaikki",
+    "fileCount_one": "{{count}} tiedostossa",
+    "fileCount_other": "{{count}} tiedostossa",
+    "submitCount_one": "Korvaa {{count}} osuma {{files}}",
+    "submitCount_other": "Korvaa {{count}} osumaa {{files}}",
+    "done_one": "Korvattiin {{count}} osuma {{files}}.",
+    "done_other": "Korvattiin {{count}} osumaa {{files}}.",
+    "undo": "Kumoa",
+    "failed": "Näitä tiedostoja ei voitu muuttaa: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Muu PDF-katselin",
+    "description": "Avaa käännetty PDF toisessa ohjelmassa sen rivin kohdalta, jota muokkaat. PDF päivittyy siellä jokaisen käännöksen jälkeen.",
+    "none": "Ei mitään",
+    "system": "PDF-tiedostojen oletussovellus",
+    "systemHelp": "Oletussovellus avaa PDF:n siirtymättä riville.",
+    "custom": "Mukautettu komento",
+    "command": "Komento",
+    "commandHelp": "%PDF% on PDF-tiedosto, %TEX% on avoin tiedosto, ja %LINE% ja %COLUMN% ovat kohta siinä.",
+    "notInstalled": "Oleafly ei löydä tältä tietokoneelta PDF-katselinta: {{viewer}}.",
+    "goToPdf": "Käytä sitä komennossa Siirry PDF:ään",
+    "goToPdfHelp": "Siirry PDF:ään avaa tämän katselimen esikatselun sijaan.",
+    "back": "Palaa katselimesta Oleaflyhin",
+    "backHelp": "Liitä tämä komento katselimen asetuksiin, käänteisen haun tai mukautetun editorin kohtaan.",
+    "another": "toinen katselin",
+    "failed": "PDF:ää ei voitu avata toisessa katselimessa."
+  },
   "shellCommands": {
     "allow": "Salli ulkoiset komennot",
+    "recipeBanner": "Tämän projektin käännösresepti suorittaa ohjelmia tällä tietokoneella. Salli ne vain, jos luotat jokaiseen projektin tiedostoon.",
     "banner": "Tämä dokumentti suorittaa ulkoisia komentoja käännöksen aikana, ja tämä projekti estää ne. Salli ne vain, jos luotat jokaiseen projektin tiedostoon."
   },
   "codeExecution": {
@@ -1225,7 +1319,26 @@
       "harper": {
         "description": "Tarkista englannin kielioppi ja tyyli LaTeXissa, Typstissa ja Markdownissa sekä lähdekoodi- että visuaalisessa muokkauksessa, yhden napsautuksen korjauksilla.",
         "label": "Kielioppi ja tyyli (Harper)",
-        "englishOnly": "Kieliopin tarkistus toimii vain englannille. Se on tauolla, kun oikeinkirjoitussanakirja on {{name}}."
+        "englishOnly": "Kieliopin tarkistus toimii vain englannille. Se on tauolla, kun oikolukusanakirja on {{name}}. Ota LanguageTool käyttöön, niin myös tämän kielen kielioppi tarkistetaan."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "Tarkista yli 30 kielen kielioppi LanguageTool-palvelimella. Harper tarkistaa edelleen englannin, ellet valitse toisin.",
+        "where": "Palvelin",
+        "local": "Tällä tietokoneella",
+        "public": "languagetool.org",
+        "custom": "Muu osoite",
+        "localHelp": "Tekstisi pysyy tällä tietokoneella. Käynnistä ensin LanguageToolin palvelin. Se vastaa osoitteessa {{address}}.",
+        "publicHelp": "Avoimen tiedoston teksti lähetetään osoitteeseen languagetool.org. Maksuton palvelu rajoittaa minuutissa tarkistettavan tekstin määrää, joten pitkän dokumentin tarkistus kestää hetken.",
+        "customHelp": "Avoimen tiedoston teksti lähetetään tähän osoitteeseen.",
+        "address": "Palvelimen osoite",
+        "save": "Tallenna",
+        "test": "Testaa yhteys",
+        "testing": "Testataan",
+        "works": "Yhdistetty. Palvelin tarkistaa tämän kielen: {{language}}.",
+        "worksWithout": "Yhdistetty, mutta palvelin ei voi tarkistaa tätä kieltä: {{language}}.",
+        "english": "Käytä sitä myös englannille",
+        "englishDescription": "Tarkista englanti LanguageToolilla Harperin sijaan."
       },
       "offline": {
         "description": "Käännä valitsimella --only-cached äläkä koskaan hae paketteja verkosta.",
@@ -1788,6 +1901,38 @@
     "error": "Virhe",
     "warning": "Varoitus"
   },
+  "legacyFiles": {
+    "title": "{{path}} käyttää vanhempaa merkistökoodausta",
+    "description": "Oleafly käyttää UTF-8-koodausta. Tarkista, että kirjaimet näyttävät oikeilta, ja muunna sitten. Alkuperäiset tiedostot säilytetään.",
+    "reading": "Luetaan projektin tiedostoja",
+    "encoding": "Merkistökoodaus",
+    "more_one": "ja {{count}} muu",
+    "more_other": "ja {{count}} muuta",
+    "doesNotFit": "Tämä merkistökoodaus ei sovi tiedostoon. Valitse toinen.",
+    "notText": "Tämä ei näytä tekstitiedostolta.",
+    "convert": "Muunna ja avaa",
+    "converted_one": "{{count}} tiedosto muunnettiin UTF-8-muotoon",
+    "converted_other": "{{count}} tiedostoa muunnettiin UTF-8-muotoon",
+    "names": {
+      "western": "Länsieurooppalainen (Latin 1, Windows)",
+      "westernEuro": "Länsieurooppalainen, jossa € (Latin 9)",
+      "mac": "Länsieurooppalainen (vanha Mac)",
+      "centralWindows": "Keskieurooppalainen (Windows)",
+      "central": "Keskieurooppalainen (Latin 2)",
+      "cyrillic": "Kyrillinen (Windows)",
+      "cyrillicKoi": "Kyrillinen (KOI8-R)",
+      "greek": "Kreikkalainen",
+      "turkish": "Turkkilainen",
+      "hebrew": "Heprealainen",
+      "arabic": "Arabialainen",
+      "japanese": "Japanilainen (Shift JIS)",
+      "japaneseEuc": "Japanilainen (EUC)",
+      "chineseSimplified": "Kiinalainen, yksinkertaistettu (GB)",
+      "chineseTraditional": "Kiinalainen, perinteinen (Big5)",
+      "korean": "Korealainen",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Nimeä tiedosto uudelleen",
     "titleFolder": "Nimeä kansio uudelleen",
@@ -1895,8 +2040,11 @@
     "reset": "Palauta"
   },
   "snippets": {
+    "title": "Katkelmat",
     "mySnippets": "Omat katkelmat",
+    "thisProject": "Tämä projekti",
     "saveAsSnippet": "Tallenna katkelmaksi…",
+    "wrapWith": "Ympäröi",
     "autoNote": "Laajennettiin: {{trigger}}. Kumoa tai Backspace palauttaa sen.",
     "fastMathTip": "Kun Fast math on käytössä, // kirjoittaa matematiikkaan murtoluvun.",
     "turnOnFastMath": "Ota Fast math käyttöön",
@@ -1909,6 +2057,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Mikä tahansa"
     },
@@ -1927,6 +2077,7 @@
       "count": "{{shown}}/{{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Kirjoita {{trigger}}, niin saat tämän avaamatta palettia.",
+      "learnKeys": "Paina {{keys}}, niin saat tämän avaamatta palettia.",
       "noMatches": "Ei osuvia katkelmia."
     },
     "save": {
@@ -1936,6 +2087,7 @@
       "trigger": "Laukaisin",
       "triggerPlaceholder": "rtab",
       "expands": "Laajenee",
+      "shortcut": "Pikanäppäin",
       "found": "tunnistettu valinnastasi",
       "fields": "Tee näistä kenttiä",
       "fieldsFound_one": "{{count}} löytyi",

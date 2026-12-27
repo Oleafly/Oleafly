@@ -176,7 +176,7 @@ fn engine_for(path: &str) -> Option<Engine> {
         "bib" => Some(Engine::Bibtex),
         "typ" => Some(Engine::Typst),
         "md" | "markdown" => Some(Engine::Markdown),
-        "tex" | "ltx" | "latex" | "sty" | "cls" => Some(Engine::Latex),
+        "tex" | "ltx" | "latex" | "rnw" | "jnw" | "sty" | "cls" => Some(Engine::Latex),
         _ => None,
     }
 }
@@ -427,7 +427,7 @@ fn role_of(path: &str, main_document: &str, bibliography_yaml: &BTreeSet<String>
         return FileRole::Main;
     }
     match lower_extension(path).as_str() {
-        "tex" | "ltx" | "latex" | "typ" | "md" | "markdown" => FileRole::Source,
+        "tex" | "ltx" | "latex" | "rnw" | "jnw" | "typ" | "md" | "markdown" => FileRole::Source,
         "sty" | "cls" | "bst" | "bbx" | "cbx" | "csl" => FileRole::Style,
         "bib" => FileRole::Bibliography,
         "yml" | "yaml" if bibliography_yaml.contains(path) => FileRole::Bibliography,

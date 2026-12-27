@@ -83,6 +83,7 @@
     "invert": "Farben der PDF-Vorschau umkehren",
     "readerView": "Leseansicht",
     "rotate": "Im Uhrzeigersinn drehen",
+    "scrollSync": "Editor und PDF gemeinsam scrollen",
     "openWindow": "PDF in einem neuen Fenster öffnen",
     "keepAbove": "Über dem Hauptfenster halten",
     "hideToolbar": "Werkzeugleiste ausblenden",

@@ -207,6 +207,25 @@ describe("live LaTeX pages", () => {
     expect(backend.startLatexLive).not.toHaveBeenCalled();
   });
 
+  it("stays off for a document with R or Julia code, and keeps the pages while one is open for a moment", async () => {
+    useFilesStore.setState({ engine: { ...LATEX_ENGINE, runs_code: true } } as never);
+    hide = showLivePages();
+    await settle();
+    expect(backend.startLatexLive).not.toHaveBeenCalled();
+    useFilesStore.setState({ engine: LATEX_ENGINE } as never);
+    await settle();
+    expect(backend.startLatexLive).toHaveBeenCalledOnce();
+    const report = "\\documentclass{article}\n\\begin{document}\n\\end{document}";
+    useFilesStore.setState((state) => ({
+      activePath: "report.Rnw",
+      files: { ...state.files, "report.Rnw": { content: report, dirty: false } },
+      tree: [...state.tree, { path: "report.Rnw", name: "report.Rnw", is_dir: false }],
+    }) as never);
+    await settle();
+    expect(backend.startLatexLive).toHaveBeenCalledOnce();
+    expect(backend.stop).not.toHaveBeenCalled();
+  });
+
   it("keeps the pages while a file of another kind is open for a moment", async () => {
     hide = showLivePages();
     await settle();

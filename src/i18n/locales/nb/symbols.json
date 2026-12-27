@@ -5,6 +5,9 @@
     "all": "Alle",
     "searchPlaceholder": "Søk…",
     "searchLabel": "Søk i symboler",
+    "favorites": "Favoritter",
+    "mostUsed": "Mest brukt",
+    "favoritesEmpty": "Høyreklikk på et symbol for å ta vare på det her.",
     "empty": "Ingen symboler passer.",
     "insert": "Sett inn {{name}} ({{latex}})",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

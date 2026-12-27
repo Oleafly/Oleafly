@@ -219,9 +219,67 @@
     "latexPackages": "LaTeX 패키지",
     "preview": "미리 보기"
   },
+  "selectionPreview": {
+    "action": "이 코드 미리보기",
+    "command": "선택한 코드 미리보기",
+    "title": "미리보기",
+    "compiling": "이 프로젝트의 프리앰블로 컴파일하는 중",
+    "again": "다시 미리보기",
+    "close": "미리보기 닫기",
+    "firstPage": "첫 페이지입니다.",
+    "line": "{{line}}번째 줄: {{message}}",
+    "failed": "이 코드만 따로 컴파일하지 못했습니다."
+  },
+  "synonyms": {
+    "title": "동의어",
+    "looking": "동의어를 찾는 중",
+    "failed": "Oleafly가 동의어를 찾지 못했습니다",
+    "none": "\"{{word}}\"의 동의어가 없습니다",
+    "noThesaurus": "{{language}} 동의어 사전이 없습니다",
+    "addFile": "동의어 사전 파일 추가",
+    "fileKind": "LibreOffice 맞춤법 사전 또는 동의어 사전",
+    "added": "{{languages}} 동의어 사전을 추가했습니다.",
+    "addFailed": "Oleafly가 이 동의어 사전을 추가하지 못했습니다."
+  },
+  "tableTools": {
+    "title": "표",
+    "command": "표: {{action}}",
+    "nothingToPaste": "클립보드에 붙여넣을 텍스트가 없습니다.",
+    "actions": {
+      "rowAbove": "위에 행 추가",
+      "rowBelow": "아래에 행 추가",
+      "moveRowUp": "행 위로 이동",
+      "moveRowDown": "행 아래로 이동",
+      "deleteRow": "행 삭제",
+      "columnLeft": "왼쪽에 열 추가",
+      "columnRight": "오른쪽에 열 추가",
+      "moveColumnLeft": "열 왼쪽으로 이동",
+      "moveColumnRight": "열 오른쪽으로 이동",
+      "deleteColumn": "열 삭제",
+      "cutColumn": "열 잘라내기",
+      "copyColumn": "열 복사",
+      "pasteColumn": "열 붙여넣기",
+      "alignLeft": "열 왼쪽 정렬",
+      "alignCenter": "열 가운데 정렬",
+      "alignRight": "열 오른쪽 정렬",
+      "alignCells": "소스에서 셀 줄 맞추기",
+      "bordersBooktabs": "스타일: booktabs",
+      "bordersAll": "스타일: 모든 테두리",
+      "bordersNone": "스타일: 테두리 없음",
+      "clearCells": "셀 비우기"
+    },
+    "problems": {
+      "none": "먼저 표 안에 커서를 놓으세요.",
+      "unreadable": "Oleafly가 이 표를 읽을 수 없습니다. 모든 행의 셀 수가 열 수와 같은지 확인하세요.",
+      "merged": "이 열에 병합된 셀이 있습니다. 먼저 셀을 분할하세요.",
+      "edge": "이미 표의 가장자리에 있습니다."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "문서 엔진 작업을 사용할 수 없음",
     "askAi": "AI에게 묻기…",
+    "addEquationNumber": "이 수식에 번호 매기기",
+    "removeEquationNumber": "수식 번호 제거",
     "noIndexedSymbol": "이 위치에 색인된 심볼이 없습니다.",
     "noRenamableSymbol": "이 위치에 이름을 바꿀 수 있는 심볼이 없습니다.",
     "formatDocument": "문서 서식 정리",
@@ -841,6 +899,7 @@
     },
     "snippets": {
       "inserted": "{{name}}을(를) 삽입했습니다",
+      "removed": "{{name}}을(를) 제거했습니다",
       "field": {
         "position": "{{current}} / {{total}}",
         "next": "다음",
@@ -944,6 +1003,8 @@
         "zeta": "제타",
         "bmatrix": "대괄호 행렬",
         "pmatrix": "소괄호 행렬",
+        "identityMatrix": "크기를 지정한 단위행렬(예: iden3)",
+        "sizedMatrix": "크기를 지정한 행렬(예: mat34)",
         "cases": "경우 구분",
         "text": "텍스트",
         "sqrt": "제곱근",
@@ -964,14 +1025,29 @@
         "integral": "적분",
         "partial": "편미분",
         "equiv": "동치",
-        "degree": "도 기호"
+        "degree": "도 기호",
+        "highlight": "형광펜",
+        "color": "글자 색",
+        "strike": "취소선",
+        "smallCaps": "작은 대문자",
+        "quotes": "따옴표",
+        "footnote": "각주",
+        "blockQuote": "인용 블록",
+        "centered": "가운데 정렬",
+        "frame": "테두리",
+        "boldSymbol": "굵은 기호",
+        "underbrace": "아래 중괄호",
+        "overbrace": "위 중괄호",
+        "callout": "콜아웃",
+        "codeCell": "코드 셀"
       },
       "packs": {
         "latexAt": "LaTeX @ 단축키",
         "latexSlash": "LaTeX 슬래시 메뉴",
         "markdownSlash": "Markdown 슬래시 메뉴",
         "typstSlash": "Typst 슬래시 메뉴",
-        "paperStructure": "논문 구성"
+        "paperStructure": "논문 구성",
+        "wrapText": "텍스트 감싸기"
       }
     },
     "latex": {
@@ -1468,7 +1544,8 @@
   "languageService": {
     "openOnTypstUniverse": "Typst Universe에서 열기",
     "formatUnavailable": "Typst 포매터가 아직 준비되지 않았습니다. 잠시 후 다시 시도하세요.",
-    "formatFailed": "이 파일의 서식을 정리하지 못했습니다."
+    "formatFailed": "이 파일의 서식을 정리하지 못했습니다.",
+    "formatNotHere": "Oleafly는 LaTeX, BibTeX, Typst 파일의 서식을 정리합니다. 이 종류의 파일은 서식을 정리할 수 없습니다."
   },
   "changedOnDisk": {
     "message": "저장하지 않은 편집이 있는 동안 {{file}}이(가) 디스크에서 바뀌었습니다.",

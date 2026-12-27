@@ -430,7 +430,6 @@
     "updatedToday": "Aggiornato oggi",
     "updatedYesterday": "Aggiornato ieri",
     "autosaveFailed": "Impossibile salvare le modifiche. Sono ancora nell'editor.",
-    "openFileEncoding": "Impossibile aprire \"{{path}}\" perché non è un file di testo UTF-8. Se è testo, salvalo in UTF-8 e riaprilo.",
     "openFileFailed": "Impossibile aprire \"{{path}}\". Consulta il registro dell’app per i dettagli.",
     "changedOnDiskElsewhere": "{{path}} è cambiato sul disco, quindi Oleafly non l'ha salvato. Aprilo per scegliere quale versione tenere."
   },
@@ -507,6 +506,8 @@
     "couldNotStart": "La revisione offline non è riuscita ad avviarsi.",
     "disposed": "La revisione offline è stata chiusa.",
     "invalidResponse": "La revisione offline ha restituito una risposta non valida.",
+    "languageToolFailed": "LanguageTool non ha finito di controllare la grammatica.",
+    "languageToolUnsupported": "LanguageTool non può controllare questa lingua.",
     "outOfRangeDiagnostic": "La revisione offline ha restituito una diagnostica fuori intervallo.",
     "postFailed": "Non è stato possibile inviare il documento alla revisione offline.",
     "restarted": "La revisione offline è stata riavviata.",

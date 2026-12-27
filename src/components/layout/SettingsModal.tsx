@@ -125,6 +125,8 @@ import { useSettingsTab } from "@/components/settings/use-settings-tab";
 import { AppearanceSection } from "@/components/settings/AppearanceSection";
 import { CheckpointToggles } from "@/components/settings/CheckpointToggles";
 import { ResetToDefaults } from "@/components/settings/ResetToDefaults";
+import { LanguageToolSettings } from "@/components/settings/LanguageToolSettings";
+import { PdfViewerSettings } from "@/components/settings/PdfViewerSettings";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import {
   SettingsSwitchIndicator,
@@ -258,6 +260,7 @@ export function SettingsModal() {
   const toggleSpellcheck = useSettingsStore((s) => s.toggleSpellcheck);
   const harper = useSettingsStore((s) => s.harper);
   const setHarper = useSettingsStore((s) => s.setHarper);
+  const languageTool = useSettingsStore((s) => s.languageTool);
   const dictionaryLocale = useSettingsStore((s) => s.dictionaryLocale);
   const grammarDialect = useSettingsStore((s) => s.grammarDialect);
   const setGrammarDialect = useSettingsStore((s) => s.setGrammarDialect);
@@ -1119,7 +1122,7 @@ export function SettingsModal() {
             checked={harper}
             onChange={setHarper}
           />
-          {harper && !isEnglishDictionaryLocale(dictionaryLocale) && (
+          {harper && !languageTool && !isEnglishDictionaryLocale(dictionaryLocale) && (
             <SettingsNote testId="settings-grammar-english-only">
               {t(($) => $.shell.settings.general.harper.englishOnly, {
                 name: dictionaryLabel(
@@ -1129,6 +1132,7 @@ export function SettingsModal() {
               })}
             </SettingsNote>
           )}
+          {harper && <LanguageToolSettings />}
           {harper && (
             <>
               <SettingsRow
@@ -1317,7 +1321,10 @@ export function SettingsModal() {
             changed={generalChanged}
           />
         </TabsContent>
-        <TabsContent value="system">
+        <TabsContent value="system" className="space-y-4">
+          <div className="space-y-2">
+            <PdfViewerSettings />
+          </div>
           <SystemIntegrationSection shellCommandRow={<ShellCommandRow />} />
         </TabsContent>
       </Tabs>

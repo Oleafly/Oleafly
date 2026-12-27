@@ -198,7 +198,7 @@ describe("the proofreading host", () => {
     });
     useDictionary.setState({ global: ["zeta", "alpha"], ignored: { p1: ["teh", "abc"] } });
     const key = JSON.parse(spellHost().getProofreadingContextKey("p1")) as unknown[];
-    expect(key.slice(6)).toEqual([
+    expect(key.slice(-5)).toEqual([
       ["a", "b"],
       ["y", "z"],
       useDictionary.getState().revision,

@@ -418,7 +418,6 @@
     "updatedToday": "Oppdatert i dag",
     "updatedYesterday": "Oppdatert i går",
     "autosaveFailed": "Kunne ikke lagre endringene. De er fortsatt i redigeringsprogrammet.",
-    "openFileEncoding": "«{{path}}» kan ikke åpnes fordi det ikke er en UTF-8-tekstfil. Hvis det er tekst, lagrer du den som UTF-8 og åpner den på nytt.",
     "openFileFailed": "Kunne ikke åpne «{{path}}». Se appens logg for detaljer.",
     "changedOnDiskElsewhere": "{{path}} ble endret på disken, så Oleafly lagret den ikke. Åpne den for å velge hvilken versjon du vil beholde."
   },
@@ -490,6 +489,8 @@
     "couldNotStart": "Frakoblet korrekturlesing kunne ikke starte.",
     "disposed": "Frakoblet korrekturlesing ble avsluttet.",
     "invalidResponse": "Frakoblet korrekturlesing ga et ugyldig svar.",
+    "languageToolFailed": "LanguageTool ble ikke ferdig med å sjekke grammatikken.",
+    "languageToolUnsupported": "LanguageTool kan ikke sjekke dette språket.",
     "outOfRangeDiagnostic": "Frakoblet korrekturlesing ga en diagnose utenfor gyldig område.",
     "postFailed": "Dokumentet kunne ikke sendes til frakoblet korrekturlesing.",
     "restarted": "Frakoblet korrekturlesing startet på nytt.",

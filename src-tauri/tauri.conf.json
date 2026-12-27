@@ -55,7 +55,6 @@
     ],
     "resources": {
       "resources/templates/": "resources/templates/",
-      "resources/font-packs.json": "resources/font-packs.json",
       "resources/dictionary-packs.json": "resources/dictionary-packs.json",
       "resources/template-packs.json": "resources/template-packs.json",
       "resources/deadlines-seed.json": "resources/deadlines-seed.json",

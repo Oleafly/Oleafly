@@ -219,9 +219,67 @@
     "latexPackages": "LaTeX-pakker",
     "preview": "Forhåndsvisning"
   },
+  "selectionPreview": {
+    "action": "Forhåndsvis denne kode",
+    "command": "Forhåndsvis den markerede kode",
+    "title": "Forhåndsvisning",
+    "compiling": "Kompilerer med projektets præambel",
+    "again": "Forhåndsvis igen",
+    "close": "Luk forhåndsvisningen",
+    "firstPage": "Dette er den første side.",
+    "line": "Linje {{line}}: {{message}}",
+    "failed": "Koden kunne ikke kompileres for sig selv."
+  },
+  "synonyms": {
+    "title": "Synonymer",
+    "looking": "Slår synonymer op",
+    "failed": "Oleafly kunne ikke slå synonymer op",
+    "none": "Ingen synonymer til »{{word}}«",
+    "noThesaurus": "Ingen synonymordbog til {{language}}",
+    "addFile": "Tilføj en fil med en synonymordbog",
+    "fileKind": "Ordbog eller synonymordbog fra LibreOffice",
+    "added": "Tilføjede en synonymordbog til {{languages}}.",
+    "addFailed": "Oleafly kunne ikke tilføje denne synonymordbog."
+  },
+  "tableTools": {
+    "title": "Tabel",
+    "command": "Tabel: {{action}}",
+    "nothingToPaste": "Udklipsholderen har ingen tekst, der kan sættes ind.",
+    "actions": {
+      "rowAbove": "Tilføj en række over",
+      "rowBelow": "Tilføj en række under",
+      "moveRowUp": "Flyt rækken op",
+      "moveRowDown": "Flyt rækken ned",
+      "deleteRow": "Slet rækken",
+      "columnLeft": "Tilføj en kolonne til venstre",
+      "columnRight": "Tilføj en kolonne til højre",
+      "moveColumnLeft": "Flyt kolonnen til venstre",
+      "moveColumnRight": "Flyt kolonnen til højre",
+      "deleteColumn": "Slet kolonnen",
+      "cutColumn": "Klip kolonnen",
+      "copyColumn": "Kopier kolonnen",
+      "pasteColumn": "Sæt kolonnen ind",
+      "alignLeft": "Juster kolonnen til venstre",
+      "alignCenter": "Centrer kolonnen",
+      "alignRight": "Juster kolonnen til højre",
+      "alignCells": "Stil cellerne under hinanden i kildekoden",
+      "bordersBooktabs": "Stil: booktabs",
+      "bordersAll": "Stil: alle streger",
+      "bordersNone": "Stil: ingen streger",
+      "clearCells": "Ryd cellerne"
+    },
+    "problems": {
+      "none": "Sæt først markøren i en tabel.",
+      "unreadable": "Oleafly kan ikke læse denne tabel. Kontrollér, at hver række har lige så mange celler, som der er kolonner.",
+      "merged": "Kolonnen har flettede celler. Opdel dem først.",
+      "edge": "Tabellens kant er allerede nået."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Handlinger fra dokumentmotoren er ikke tilgængelige",
     "askAi": "Spørg AI…",
+    "addEquationNumber": "Nummerer denne ligning",
+    "removeEquationNumber": "Fjern ligningens nummer",
     "noIndexedSymbol": "Der er intet indekseret symbol her.",
     "noRenamableSymbol": "Der er intet symbol her, der kan omdøbes.",
     "formatDocument": "Formater dokumentet",
@@ -856,6 +914,7 @@
     },
     "snippets": {
       "inserted": "{{name}} er indsat",
+      "removed": "{{name}} er fjernet",
       "field": {
         "position": "{{current}} af {{total}}",
         "next": "Næste",
@@ -959,6 +1018,8 @@
         "zeta": "zeta",
         "bmatrix": "Matrix i kantede parenteser",
         "pmatrix": "Matrix i runde parenteser",
+        "identityMatrix": "Enhedsmatrix i en bestemt størrelse, fx iden3",
+        "sizedMatrix": "Matrix i en bestemt størrelse, fx mat34",
         "cases": "Tilfælde",
         "text": "Tekst",
         "sqrt": "Kvadratrod",
@@ -979,14 +1040,29 @@
         "integral": "Integral",
         "partial": "Partiel afledt",
         "equiv": "Ækvivalent",
-        "degree": "Gradtegn"
+        "degree": "Gradtegn",
+        "highlight": "Fremhævning",
+        "color": "Tekstfarve",
+        "strike": "Gennemstreget",
+        "smallCaps": "Kapitæler",
+        "quotes": "Anførselstegn",
+        "footnote": "Fodnote",
+        "blockQuote": "Blokcitat",
+        "centered": "Centreret",
+        "frame": "Ramme",
+        "boldSymbol": "Fedt symbol",
+        "underbrace": "Klamme under",
+        "overbrace": "Klamme over",
+        "callout": "Infoboks",
+        "codeCell": "Kodecelle"
       },
       "packs": {
         "latexAt": "LaTeX @-genveje",
         "latexSlash": "LaTeX-skråstregsmenu",
         "markdownSlash": "Markdown-skråstregsmenu",
         "typstSlash": "Typst-skråstregsmenu",
-        "paperStructure": "Artiklens opbygning"
+        "paperStructure": "Artiklens opbygning",
+        "wrapText": "Omslut tekst"
       }
     },
     "latex": {
@@ -1485,7 +1561,8 @@
   "languageService": {
     "openOnTypstUniverse": "Åbn på Typst Universe",
     "formatUnavailable": "Typst-formateringen er ikke klar endnu. Prøv igen om et øjeblik.",
-    "formatFailed": "Filen kunne ikke formateres."
+    "formatFailed": "Filen kunne ikke formateres.",
+    "formatNotHere": "Oleafly formaterer LaTeX-, BibTeX- og Typst-filer. Den kan ikke formatere denne slags fil."
   },
   "changedOnDisk": {
     "message": "{{file}} blev ændret på disken, mens du havde ændringer, der ikke var gemt.",

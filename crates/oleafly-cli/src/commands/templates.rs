@@ -3,9 +3,12 @@ use std::path::{Path, PathBuf};
 use clap::{Args, Subcommand};
 use oleafly_core::templates::{
     declared_template_engine, instantiate_from, is_valid_id, list_templates_in_roots,
-    missing_font_packs, sort_templates, TemplateManifest,
+    sort_templates, TemplateManifest,
 };
 use oleafly_core::{Engine, InitOptions, ProjectManifest, TypstSpec, Workspace};
+use oleafly_downloads::font_packs::{
+    copy_into_project, install_font_pack, known_packs, pack_installed, FontPack, FontPackError,
+};
 use oleafly_downloads::template_packs::{
     catalog_from, packs_base_url, parse_index, refresh_catalog, v1_templates, CatalogPack,
     DownloadProgress, PackSource, PackTemplate,
@@ -394,10 +397,7 @@ async fn run_show(ctx: &Context, args: ShowArgs) -> Result<Outcome, CliError> {
             info["name"].as_str().unwrap_or(""),
             args.id
         ));
-        ctx.say(format!(
-            "Downloads from the {} pack on first use.",
-            pack.label
-        ));
+        ctx.say(format!("Downloads on first use, from {}.", pack.label));
         for file in &files {
             ctx.say(format!("  {file}"));
         }
@@ -413,31 +413,6 @@ fn folder_is_empty(dir: &Path) -> Result<bool, CliError> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(true),
         Err(error) => Err(error.into()),
     }
-}
-
-fn font_pack_dir(data_root: Option<&Path>, pack: &str) -> Option<PathBuf> {
-    if !is_valid_id(pack) {
-        return None;
-    }
-    let assets = data_root?.join("assets");
-    [
-        assets.join("fonts").join(pack),
-        assets
-            .join(oleafly_core::typst_toolchain::TYPST_FONT_PACKS_DIR)
-            .join(pack),
-    ]
-    .into_iter()
-    .find(|dir| std::fs::read_dir(dir).is_ok_and(|mut entries| entries.next().is_some()))
-}
-
-fn copy_font_pack(source: &Path, fonts: &Path) -> Result<(), CliError> {
-    std::fs::create_dir_all(fonts).map_err(CliError::from)?;
-    for entry in std::fs::read_dir(source).map_err(CliError::from)?.flatten() {
-        if entry.file_type().is_ok_and(|kind| kind.is_file()) {
-            std::fs::copy(entry.path(), fonts.join(entry.file_name())).map_err(CliError::from)?;
-        }
-    }
-    Ok(())
 }
 
 fn inside_git_repository(dir: &Path) -> bool {
@@ -581,24 +556,19 @@ fn write_project_json(dir: &Path, manifest: &ProjectManifest) -> Result<(), CliE
     file.write_all(&bytes).map_err(CliError::from)
 }
 
-async fn download_template(
-    ctx: &Context,
-    pack: &CatalogPack,
-    template: PackTemplate,
-) -> Result<(), CliError> {
-    let Some(data) = templates_data(ctx) else {
-        return Err(CliError::new(
+fn data_root(ctx: &Context) -> Result<&Path, CliError> {
+    ctx.data_root().ok_or_else(|| {
+        CliError::new(
             ErrorKind::InvalidInput,
             "environment.no_data_folder",
             "Oleafly couldn't find its data folder.",
-        ));
-    };
-    ctx.note(format!(
-        "Downloading {} from the {} pack…",
-        template.info.id, pack.label
-    ));
+        )
+    })
+}
+
+fn report_progress(ctx: &Context) -> impl Fn(DownloadProgress) + Sync {
     let events = ctx.events();
-    let report = move |progress: DownloadProgress| {
+    move |progress| {
         if events {
             let line = json!({
                 "schema_version": crate::contract::SCHEMA_VERSION,
@@ -611,10 +581,79 @@ async fn download_template(
             });
             crate::human::out_line(&line.to_string());
         }
-    };
-    oleafly_downloads::template_packs::install_templates_in(&data, pack, vec![template], &report)
-        .await
-        .map_err(|message| download_error(&message))
+    }
+}
+
+async fn download_template(
+    ctx: &Context,
+    pack: &CatalogPack,
+    template: PackTemplate,
+) -> Result<(), CliError> {
+    let templates = data_root(ctx)?.join("templates");
+    ctx.note(format!(
+        "Downloading {} from {}…",
+        template.info.id, pack.label
+    ));
+    let unusable = oleafly_downloads::template_packs::install_templates_in(
+        &templates,
+        pack,
+        vec![template],
+        &report_progress(ctx),
+    )
+    .await
+    .map_err(|message| download_error(&message))?;
+    match unusable.into_iter().next() {
+        Some(reason) => Err(unusable_template(&reason)),
+        None => Ok(()),
+    }
+}
+
+fn unusable_template(reason: &str) -> CliError {
+    CliError::new(
+        ErrorKind::Build,
+        "templates.download_failed",
+        format!("The downloaded template can't be used: {reason}"),
+    )
+}
+
+fn assets_dir(ctx: &Context) -> Result<PathBuf, CliError> {
+    data_root(ctx).map(|root| root.join("assets"))
+}
+
+async fn download_fonts(ctx: &Context, packs: &[&FontPack]) -> Result<(), CliError> {
+    for pack in packs {
+        let assets = assets_dir(ctx)?;
+        if pack_installed(&assets, pack) {
+            continue;
+        }
+        ctx.note(format!(
+            "Downloading fonts: {} ({} MB)…",
+            pack.label,
+            pack.approx_bytes.div_ceil(1_000_000)
+        ));
+        install_font_pack(&assets, pack, report_progress(ctx))
+            .await
+            .map_err(font_error)?;
+    }
+    Ok(())
+}
+
+fn font_error(error: FontPackError) -> CliError {
+    match error {
+        FontPackError::Download { file, detail } => CliError::new(
+            ErrorKind::Network,
+            "fonts.download_failed",
+            format!("Oleafly couldn't download {file}, a font this template needs: {detail}"),
+        )
+        .hint("Check your internet connection, then try again.")
+        .retryable(),
+        FontPackError::Save { file, detail } => CliError::new(
+            ErrorKind::System,
+            "fonts.write_failed",
+            format!("Oleafly couldn't save {file}, a font this template needs: {detail}"),
+        )
+        .hint("Check that Oleafly's data folder has free space and can be written to."),
+    }
 }
 
 fn download_error(message: &str) -> CliError {
@@ -698,29 +737,13 @@ async fn run_new(ctx: &Context, args: NewArgs) -> Result<Outcome, CliError> {
             let (pack, template) =
                 find_available(ctx, &template_id).ok_or_else(|| unknown_template(&template_id))?;
             download_template(ctx, &pack, template).await?;
-            find_installed(ctx, &template_id).ok_or_else(|| {
-                CliError::new(
-                    ErrorKind::Build,
-                    "templates.download_failed",
-                    "The downloaded template isn't usable.",
-                )
-            })?
+            find_installed(ctx, &template_id)
+                .ok_or_else(|| unusable_template("it isn't in the templates folder"))?
         }
     };
     let (template, template_dir, _) = found;
-    let missing: Vec<String> = missing_font_packs(&template, |pack| {
-        font_pack_dir(ctx.data_root(), pack).is_some()
-    });
-    if let Some(pack) = missing.first() {
-        return Err(CliError::new(
-            ErrorKind::MissingTool,
-            "new.font_pack_missing",
-            format!("The {} template needs the {pack} font pack.", template.id),
-        )
-        .hint(format!(
-            "Install the {pack} font pack in Oleafly under Settings › Downloads."
-        )));
-    }
+    let fonts = known_packs(&template.requires.fonts);
+    download_fonts(ctx, &fonts).await?;
     let latex_default = ctx
         .data_root()
         .and_then(crate::app_config::latex_default_engine);
@@ -738,10 +761,8 @@ async fn run_new(ctx: &Context, args: NewArgs) -> Result<Outcome, CliError> {
     let created = (|| -> Result<Value, CliError> {
         let manifest = instantiate_from(&template_dir, &dir)
             .map_err(|message| CliError::new(ErrorKind::Io, "templates.copy_failed", message))?;
-        for pack in &manifest.requires.fonts {
-            if let Some(source) = font_pack_dir(ctx.data_root(), pack) {
-                copy_font_pack(&source, &dir.join("fonts"))?;
-            }
+        for pack in &fonts {
+            copy_into_project(&assets_dir(ctx)?, pack, &dir).map_err(font_error)?;
         }
         let typst = (Engine::named(&engine) == Some(Engine::Typst)).then(|| TypstSpec {
             version: Some(
@@ -763,7 +784,7 @@ async fn run_new(ctx: &Context, args: NewArgs) -> Result<Outcome, CliError> {
             tex_flavor: tex_flavor.clone(),
             typst,
             color: manifest.default_color.clone().unwrap_or_default(),
-            kind: manifest.kind.clone().unwrap_or_default(),
+            kind: manifest.project_kind().to_string(),
             ..ProjectManifest::default()
         };
         let workspace = Workspace::from_manifest(&dir, project.clone())?;
@@ -964,30 +985,63 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn new_without_a_font_pack_names_the_pack() {
+    async fn new_copies_the_fonts_a_template_needs_and_skips_unknown_packs() {
         let data = tempfile::tempdir().unwrap();
         let place = tempfile::tempdir().unwrap();
         custom_template(
             data.path(),
             "cv",
-            json!({"id": "cv", "name": "CV", "requires": {"fonts": ["lato"]}}),
+            json!({"id": "cv", "name": "CV", "kind": "cv", "requires": {"fonts": ["Fandol", "lato"]}}),
             &[("main.tex", "\\documentclass{article}")],
         );
-        let ctx = context(place.path(), data.path());
+        let ids = [String::from("lato")];
+        let lato = known_packs(&ids)[0];
+        let installed = oleafly_downloads::font_packs::pack_dir(&data.path().join("assets"), lato);
+        std::fs::create_dir_all(&installed).unwrap();
+        for file in &lato.files {
+            std::fs::write(installed.join(&file.name), "font").unwrap();
+        }
+        let dir = place.path().join("cv");
         let args = NewArgs {
-            dir: Some(place.path().join("cv")),
+            dir: Some(dir.clone()),
             template: Some("cv".into()),
             name: None,
             engine: None,
             no_git: true,
         };
-        let error = run_new(&ctx, args).await.unwrap_err();
-        assert_eq!(
-            (error.code.as_ref(), error.exit()),
-            ("new.font_pack_missing", crate::contract::Exit::Environment)
+        assert!(
+            run_new(&context(place.path(), data.path()), args)
+                .await
+                .unwrap()
+                .ok
         );
-        assert!(error.hint.unwrap().contains("lato"));
-        assert!(!place.path().join("cv").join("project.json").exists());
+        for file in &lato.files {
+            assert!(
+                dir.join("fonts").join(&file.name).is_file(),
+                "{}",
+                file.name
+            );
+        }
+        let manifest: Value =
+            serde_json::from_slice(&std::fs::read(dir.join("project.json")).unwrap()).unwrap();
+        assert_eq!(manifest["kind"], "", "{manifest}");
+    }
+
+    #[test]
+    fn a_font_that_cannot_be_downloaded_or_saved_says_which_and_why() {
+        let (file, detail) = (String::from("Lato.ttf"), String::from("no route"));
+        let network = font_error(FontPackError::Download {
+            file: file.clone(),
+            detail: detail.clone(),
+        });
+        assert_eq!(
+            (network.kind, network.retryable),
+            (ErrorKind::Network, true)
+        );
+        assert!(network.message.contains("Lato.ttf"), "{}", network.message);
+        let disk = font_error(FontPackError::Save { file, detail });
+        assert_eq!((disk.kind, disk.retryable), (ErrorKind::System, false));
+        assert!(disk.message.contains("no route"), "{}", disk.message);
     }
 
     #[tokio::test]

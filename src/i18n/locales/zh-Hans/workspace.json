@@ -140,6 +140,18 @@
     "reload": "重新加载 Oleafly"
   },
   "structure": {
+    "goTo": "跳转到章节",
+    "moveUp": "向上移动章节",
+    "moveDown": "向下移动章节",
+    "promote": "提升章节级别",
+    "demote": "降低章节级别",
+    "sectionProblems": {
+      "none": "这里没有章节。",
+      "edge": "没有可以交换位置的同级章节。",
+      "highest": "此章节已处于最高级别。",
+      "deepest": "此章节或其中的某个章节已处于最低级别。",
+      "changed": "文件已更改。请在大纲更新后重试。"
+    },
     "ariaLabel": "文档结构",
     "collapseAll": "折叠所有结构条目",
     "empty": "项目结构图中没有受支持的文件。",
@@ -196,6 +208,7 @@
     "color": "颜色",
     "customColor": "自定义颜色",
     "dropRefused_other": "{{count}} 个文件名包含控制字符，因此不会在终端中输入。",
+    "dropWithoutPath": "此内容尚未作为文件保存在电脑上，因此没有路径可以输入到终端。请先保存，然后拖放到这里。",
     "errors": {
       "input": "shell 无法接受输入。",
       "resize": "终端无法调整大小。",

@@ -132,6 +132,8 @@
     "hotkeys": "Initialiserer Tastaturgenveje…",
     "renameSymbol": "Initialiserer Omdøb symbol…",
     "renameFile": "Initialiserer Omdøb fil…",
+    "buildRecipes": "Initialiserer Byggeopskrifter…",
+    "replaceInProject": "Initialiserer Find og erstat…",
     "addCitation": "Initialiserer Tilføj citation…",
     "zotero": "Initialiserer Zotero…",
     "tableImport": "Initialiserer tabelimporten…",

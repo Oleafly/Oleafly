@@ -71,6 +71,7 @@ flate2 = { version = "1.0", default-features = false, features = ["rust_backend"
 zip = { version = "9.1", default-features = false, features = ["deflate"] }
 # Extracting the Linux pandoc tarball on-demand (macOS/Windows ship a zip).
 tar = "0.4"
+tex-fmt = "0.6"
 # Streaming the pandoc download so we can report progress.
 futures-util = "0.3"
 fs4 = "1.1"
@@ -135,9 +136,9 @@ objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSURL", "NSGeometry", "NSData", "NSDictionary", "NSArray", "NSEnumerator", "objc2-core-foundation"] }
 # Lets AppKit size the WKWebView of Oleafly's own windows (webview_frame.rs),
 # draw installed apps' icons for the Computer Use app picker, find the allowed
-# apps that run, and hide the quick capture window's traffic lights until the
-# pointer is over it.
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "objc2-core-foundation", "NSResponder", "NSView", "NSWindow", "NSButton", "NSControl", "NSApplication", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSGraphics", "NSGraphicsContext", "NSWorkspace", "NSRunningApplication", "NSStatusItem", "NSEvent", "NSScreen", "NSPanel", "libc"] }
+# apps that run, hide the quick capture window's traffic lights until the
+# pointer is over it, and read the paths of files dropped on a window.
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "objc2-core-foundation", "NSResponder", "NSView", "NSWindow", "NSButton", "NSControl", "NSApplication", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSGraphics", "NSGraphicsContext", "NSWorkspace", "NSRunningApplication", "NSStatusItem", "NSEvent", "NSScreen", "NSPanel", "NSDragging", "NSPasteboard", "libc"] }
 dispatch2 = "0.3"
 plist = "1"
 

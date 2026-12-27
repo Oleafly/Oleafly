@@ -143,6 +143,18 @@
     "reload": "Lataa Oleafly uudelleen"
   },
   "structure": {
+    "goTo": "Siirry lukuun",
+    "moveUp": "Siirrä lukua ylös",
+    "moveDown": "Siirrä lukua alas",
+    "promote": "Nosta luvun tasoa",
+    "demote": "Laske luvun tasoa",
+    "sectionProblems": {
+      "none": "Tässä ei ole lukua.",
+      "edge": "Samalla tasolla ei ole toista lukua, jonka kanssa vaihtaa paikkaa.",
+      "highest": "Tämä luku on jo ylimmällä tasolla.",
+      "deepest": "Tämä luku tai jokin sen sisällä oleva luku on jo alimmalla tasolla.",
+      "changed": "Tiedosto muuttui. Yritä uudelleen, kun jäsennys on päivittynyt."
+    },
     "ariaLabel": "Dokumentin rakenne",
     "collapseAll": "Tiivistä kaikki rakennekohdat",
     "empty": "Projektikartassa ei ole yhtään tuettua tiedostoa.",
@@ -201,6 +213,7 @@
     "customColor": "Mukautettu väri",
     "dropRefused_one": "Tämän tiedoston nimessä on ohjausmerkki, joten pääte ei kirjoita sitä.",
     "dropRefused_other": "{{count}} tiedostonimessä on ohjausmerkkejä, joten pääte ei kirjoita niitä.",
+    "dropWithoutPath": "Tätä ei ole tallennettu tiedostoksi tietokoneelle, joten päätteellä ei ole kirjoitettavaa polkua. Tallenna se ensin ja vedä se sitten tähän.",
     "errors": {
       "input": "Syötettä ei voitu välittää shell-prosessille",
       "resize": "Päätteen kokoa ei voitu muuttaa",

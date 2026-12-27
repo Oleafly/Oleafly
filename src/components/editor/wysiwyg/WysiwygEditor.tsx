@@ -80,13 +80,15 @@ import { ProofreadingPopover } from "./ProofreadingPopover";
 import { scrollVisualSelectionLocally } from "./scroll";
 import { markdownMathRanges } from "./markdown-source";
 import { resetDesktopDocumentScroll } from "@/lib/desktop-viewport";
+import { mathMacrosForPath } from "@/lib/math-macros";
 import { publishVisualEditorHistory } from "@/components/editor/history-signal";
 import { QuoteOrBoldKey } from "@/components/editor/rich-text-controls";
 
 const FLUSH_DEBOUNCE_MS = 300;
 const EXTERNAL_DOCUMENT_SYNC = "oleaflyExternalDocumentSync";
 const PACKAGE_EXTENSIONS = createWysiwygExtensions({
-  renderMath: renderMathExpression,
+  renderMath: (body, display) =>
+    renderMathExpression(body, display, mathMacrosForPath(useFilesStore.getState().activePath).prelude(body)),
   resolveAssetUrl: resolveVisualAssetUrl,
   localizeLinkHref: localizedVisualHref,
   openLinkHref: openVisualLinkHref,
@@ -195,6 +197,9 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
     (state) => state.showWordChoice,
   );
   const grammarDialect = useSettingsStore((state) => state.grammarDialect);
+  const grammarServer = useSettingsStore((state) =>
+    state.languageTool ? `${state.languageToolServer} ${state.languageToolForEnglish}` : "",
+  );
   const dictionaryLocale = useSettingsStore(
     (state) => state.dictionaryLocale,
   );
@@ -526,6 +531,7 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
     showRegionalism,
     showWordChoice,
     grammarDialect,
+    grammarServer,
     dictionaryLocale,
     globalDictionary,
     projectDictionary,

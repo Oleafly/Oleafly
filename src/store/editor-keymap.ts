@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { EditorCommandId } from "@oleafly/editor";
-import { nonLatinLayoutKey, physicalKey } from "@oleafly/editor/pressed-key";
+import { nonLatinLayoutKey, physicalKey, typesWithoutShift } from "@oleafly/editor/pressed-key";
 import type { BuiltInKeyId } from "@/lib/built-in-keys";
 import {
   canonicalChord,
@@ -75,7 +75,7 @@ function builtInAction(id: AppEditorKeyId, builtIn: BuiltInKeyId, group: EditorK
   return { id, defaultKey: "", group, builtIn };
 }
 
-function writing(group: EditorKeyGroup, ...ids: AppEditorKeyId[]): EditorKeyDefinition[] {
+function writing(group: EditorKeyGroup, ...ids: EditorKeyId[]): EditorKeyDefinition[] {
   return ids.map((id) => ({ id, defaultKey: "", group }));
 }
 
@@ -101,9 +101,13 @@ export const EDITOR_KEY_DEFINITIONS: readonly EditorKeyDefinition[] = [
   editing("uppercase", { mac: "Ctrl-u", windows: "", linux: "" }),
   editing("lowercase", { mac: "Ctrl-Shift-u", windows: "", linux: "" }),
   editing("titleCase"),
+  editing("replaceInProject", "Mod-Shift-h"),
+  editing("toggleBookmark", "Mod-F7"),
+  editing("nextBookmark", "F7"),
+  editing("previousBookmark", "Shift-F7"),
   builtInAction("askAi", "askAiEditSelection"),
   builtInAction("toggleTabFocus", "toggleTabFocusMode"),
-  ...writing("text", "emphasis", "underline", "slanted", "typewriter", "smallCaps", "sansSerif"),
+  ...writing("text", "emphasis", "underline", "slanted", "typewriter", "smallCaps", "sansSerif", "highlightText", "strikeText"),
   ...writing(
     "math",
     "inlineMath",
@@ -116,10 +120,13 @@ export const EDITOR_KEY_DEFINITIONS: readonly EditorKeyDefinition[] = [
     "squareRoot",
     "leftDelimiter",
     "rightDelimiter",
+    "toggleEquationNumber",
   ),
   builtInAction("insertEnvironment", "surroundEnvironment", "structure"),
   builtInAction("closeEnvironment", "closeEnvironment", "structure"),
-  ...writing("structure", "listItem", "lineBreak"),
+  ...writing("structure", "listItem", "lineBreak", "insertPageBreak", "moveSectionUp", "moveSectionDown"),
+  { ...editing("promoteSection", { mac: "", windows: "Ctrl-Alt-ArrowLeft", linux: "" }), group: "structure" },
+  { ...editing("demoteSection", { mac: "", windows: "Ctrl-Alt-ArrowRight", linux: "" }), group: "structure" },
 ];
 
 export type EditorKeyBindings = Record<EditorKeyId, string>;
@@ -185,9 +192,15 @@ function isApple(): boolean {
 }
 
 // Shift is part of typing ">" or "!", and CodeMirror looks for "Ctrl->", never
-// "Ctrl-Shift->".
-function isShiftedSymbol(key: string): boolean {
-  return key.length === 1 && key !== " " && key.toLowerCase() === key.toUpperCase();
+// "Ctrl-Shift->". While Command is held, macOS reports "." for Shift and "."
+// instead, and CodeMirror looks for "Cmd-Shift-.".
+function isShiftedSymbol(event: KeyboardEvent, key: string): boolean {
+  return (
+    key.length === 1 &&
+    key !== " " &&
+    key.toLowerCase() === key.toUpperCase() &&
+    !typesWithoutShift(event, key)
+  );
 }
 
 // The name of the key as CodeMirror can find it again: the Latin letter on the
@@ -209,7 +222,7 @@ function heldModifiers(event: KeyboardEvent, key: string, apple: boolean): strin
     [event.metaKey, apple ? "Mod" : "Cmd"],
     [event.ctrlKey, apple ? "Ctrl" : "Mod"],
     [event.altKey, "Alt"],
-    [event.shiftKey && !isShiftedSymbol(key), "Shift"],
+    [event.shiftKey && !isShiftedSymbol(event, key), "Shift"],
   ];
   return held.filter(([down]) => down).map(([, name]) => name);
 }

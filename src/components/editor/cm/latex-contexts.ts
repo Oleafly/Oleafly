@@ -120,7 +120,7 @@ export function recognizeFileTarget(
 }
 
 const BIB_TARGET_RE = /\.bib$/iu;
-const SOURCE_TARGET_RE = /\.(?:tex|latex|ltx)$/iu;
+const SOURCE_TARGET_RE = /\.(?:tex|latex|ltx|rnw|jnw)$/iu;
 
 export function fileTargetAccepts(
   command: string,

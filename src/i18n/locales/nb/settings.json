@@ -941,6 +941,18 @@
         "description": "Et +, - eller / skrevet rett etter senket eller hevet skrift blir værende i det, så e^x+y blir e^{x+y}. Skriv et mellomrom før operatoren for å avslutte det, som i e^x +y.",
         "label": "Behold operatorer i senket og hevet skrift"
       },
+      "mathTabOut": {
+        "description": "Tab i matematikk hopper forbi neste avsluttende parentes, og deretter ut av matematikken.",
+        "label": "Gå ut av parenteser og matematikk med Tab"
+      },
+      "mathCells": {
+        "description": "Med Fast math slått på går Tab til neste celle i en matrise eller en justert ligning, og Enter starter en ny rad. Fra en tom celle eller rad går de ut av matrisen eller ligningen, og det gjør også Shift+Enter.",
+        "label": "Tab og Enter i matriser"
+      },
+      "growBrackets": {
+        "description": "Med Fast math slått på blir parenteser rundt en brøk, en sum eller en matrise til \\left og \\right.",
+        "label": "La parenteser vokse rundt høy matematikk"
+      },
       "autocomplete": {
         "description": "Vis kodefullføringer mens du skriver. Ctrl+Space åpner dem fortsatt når dette er av.",
         "label": "Autofullføring"
@@ -1115,6 +1127,29 @@
           "labels": "Tekst"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Rydd LaTeX- og BibTeX-filer når du trykker ⌘S eller Ctrl+S. Automatisk lagring lar dem være i fred.",
+          "label": "Formater ved lagring"
+        },
+        "align": {
+          "description": "Still &-tegnene i tabeller og ligninger på linje når en fil formateres.",
+          "label": "Still kolonner på linje"
+        },
+        "indent": {
+          "description": "Mellomrom per innrykksnivå i formatert LaTeX.",
+          "label": "Innrykk for formatering"
+        },
+        "wrap": {
+          "description": "Bryt linjer som er lengre enn linjebredden, når en fil formateres.",
+          "label": "Bryt lange linjer"
+        },
+        "lineWidth": {
+          "description": "Den lengste linjen som får stå udelt når en fil formateres.",
+          "label": "Linjebredde for formatering"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1195,6 +1230,10 @@
       "hoverPreview": {
         "description": "Vis den sist kompilerte siden når du holder pekeren over et prosjekt i biblioteket.",
         "label": "Forhåndsvis PDF ved peking"
+      },
+      "scrollSync": {
+        "description": "Når du ruller i editoren, viser PDF-en det samme stedet, og omvendt.",
+        "label": "Rull editoren og PDF-en sammen"
       },
       "review": {
         "label": "PDF-gjennomgang",
@@ -2944,6 +2983,7 @@
         "typstOutdentItem": "Flytt listepunktet ett nivå ut",
         "typstMathPair": "Lukk $-matematikk automatisk, og Mellomrom gjør den til matematikk i egen blokk",
         "typstWrapSelection": "Pakk utvalget inn som halvfet, utheving, rå tekst eller matematikk",
+        "formatLatexDocument": "Formater LaTeX-dokumentet",
         "formatTypstDocument": "Formater Typst-dokumentet",
         "cut": "Klipp ut",
         "copy": "Kopier",
@@ -3055,7 +3095,19 @@
         "leftDelimiter": "Venstre skilletegn",
         "rightDelimiter": "Høyre skilletegn",
         "listItem": "Listepunkt",
-        "lineBreak": "Linjeskift"
+        "lineBreak": "Linjeskift",
+        "moveSectionUp": "Flytt seksjonen opp",
+        "moveSectionDown": "Flytt seksjonen ned",
+        "promoteSection": "Hev seksjonsnivået",
+        "demoteSection": "Senk seksjonsnivået",
+        "replaceInProject": "Finn og erstatt i prosjektet",
+        "highlightText": "Uthev med farge",
+        "strikeText": "Gjennomstreking",
+        "insertPageBreak": "Sett inn sideskift",
+        "toggleEquationNumber": "Slå ligningsnummeret av eller på",
+        "toggleBookmark": "Legg til eller fjern et bokmerke",
+        "nextBookmark": "Neste bokmerke",
+        "previousBookmark": "Forrige bokmerke"
       },
       "unbound": "Ikke satt",
       "cleared": "{{action}}: nå uten tast",
@@ -3409,10 +3461,12 @@
       "packs": {
         "fastMathLatex": "Setter inn mens du skriver matematikk: brøker, senket skrift og potenser, greske bokstaver, operatorer og matriser. Utløserne følger oppsettet til Gilles Castel.",
         "fastMathTypst": "De samme utløserne, skrevet for Typst. Det Typst allerede gjør selv, som a/b for en brøk, er utelatt.",
-        "paperStructure": "Figurer, underfigurer, booktabs-tabeller, ligninger, teoremer, bevis og algoritmer."
+        "paperStructure": "Figurer, underfigurer, booktabs-tabeller, ligninger, teoremer, bevis og algoritmer.",
+        "wrapText": "Omslutter merket tekst: utheving, farge, anførselstegn, fotnoter, klammer og mer, pluss infobokser og kodeceller for Quarto og Calepin."
       },
       "useOn": "Bruk {{name}}",
       "importIntro": "Velg en fil med kodebiter fra VS Code (.json eller .code-snippets). Den blir en egen samling, som du kan slå av eller endre.",
+      "importKeys": "En keybindings.json fra VS Code virker også og tar med hurtigtastene.",
       "dropHere": "Slipp en fil med kodebiter her",
       "dropHint": "eller klikk for å velge en",
       "fileLabel": "Fil med kodebiter",
@@ -3465,9 +3519,15 @@
         "math": "Matematikk: inne i matematikk i linjen eller i egen blokk.",
         "code": "Kode: inne i Typst-kode eller kodeblokker i Markdown."
       },
+      "inEnvironments": "Bare i disse miljøene",
+      "notInEnvironments": "Aldri i disse miljøene",
+      "environmentsHelp": "Skill navnene med komma. La begge stå tomme for å bruke kodebiten overalt.",
       "firesOnly": "Aktiveres bare",
       "wholeWord": "som et helt ord",
       "lineStart": "i starten av en linje",
+      "overSelection": "over merket tekst",
+      "shortcut": "Hurtigtast",
+      "shortcutHelp": "Setter den inn i editoren og omslutter merket tekst. Trykk igjen for å fjerne omslutningen.",
       "collection": "Samling",
       "keptSeparately": "Endringene dine lagres for seg, så oppdateringer av {{collection}} når deg fortsatt.",
       "body": "Tekst den setter inn",
@@ -3506,6 +3566,7 @@
       "tryIt": {
         "title": "Prøv den",
         "howAuto": "Skriv {{trigger}}, så settes den inn.",
+        "howKeys": "Trykk {{keys}}, med eller uten merket tekst.",
         "howTab": "Skriv {{trigger}}, og trykk deretter Tab.",
         "howList": "Skriv {{trigger}}, trykk Ctrl+Space og velg den i listen.",
         "noTrigger": "Denne kodebiten har ingen utløser. Sett den inn fra kommandopaletten med /snippets.",

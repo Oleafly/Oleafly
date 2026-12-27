@@ -25,7 +25,11 @@ const mocks = vi.hoisted(() => ({
   setFastMath: vi.fn(async () => undefined),
 }));
 
-vi.mock("./store", () => ({ useSnippetStore: { getState: () => mocks.store } }));
+vi.mock("./store", () => ({
+  PROJECT_COLLECTION: "project/project.code-snippets",
+  projectFileOf: () => null,
+  useSnippetStore: { getState: () => mocks.store },
+}));
 vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => mocks.files } }));
 vi.mock("@/lib/toast", () => ({ toast: mocks.toast, notifyError: mocks.notifyError }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));

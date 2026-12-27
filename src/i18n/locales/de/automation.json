@@ -306,7 +306,9 @@
     "remove": "Tastenkürzel entfernen",
     "needsModifier": "Nutzen Sie eine Funktionstaste oder halten Sie Ctrl, Cmd oder Alt und Shift mit einer weiteren Taste.",
     "reserved": "Diese Tasten braucht das System oder der Editor.",
-    "usedByAction": "{{name}} verwendet diese Tasten auch. Zuerst kommen Ihre eigenen Aktionen, dann die weiter oben in der Liste."
+    "usedByAction": "{{name}} verwendet diese Tasten auch. Zuerst kommen Ihre eigenen Aktionen, dann die weiter oben in der Liste.",
+    "usedBySnippet": "{{name}} verwendet dieses Tastenkürzel auch. Es gilt der Baustein, der zum Text am Cursor passt, und Ihre eigenen kommen zuerst.",
+    "replaces": "Im Editor ersetzt das „{{action}}“."
   },
   "editor": {
     "name": "Name",
@@ -430,6 +432,7 @@
     "snippet": "Textbaustein",
     "missing": "Nicht installiert",
     "cannot": "Für andere Editoren geschriebene Skripte lassen sich nicht umwandeln",
+    "keysTaken": "{{keys}} gehört zu „{{action}}“",
     "note": "Aus Befehlen werden Aktionen und aus Tags Textbausteine. Sie sehen jeden Befehl vor seinem ersten Lauf.",
     "confirm_one": "{{count}} Element importieren",
     "confirm_other": "{{count}} Elemente importieren",

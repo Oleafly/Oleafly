@@ -9,6 +9,7 @@ export * from "./compile-log/latex-log";
 export * from "./import-compat";
 export * from "./outline-title";
 export * from "./tex-text";
+export * from "./code-chunks";
 export * from "./bibliography-resolve";
 export * from "./bibtex-entry-types";
 export * from "./html-to-latex";

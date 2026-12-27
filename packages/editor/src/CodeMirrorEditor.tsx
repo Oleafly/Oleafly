@@ -90,6 +90,10 @@ import {
   withSnippetCompletions,
 } from "./snippets/loader";
 import { type SnippetPort, snippetPortFacet } from "./snippets/port";
+import { bookmarkGutter } from "./bookmarks";
+import { regionFolding } from "./fold-regions";
+import { renumberMovedItems } from "./list-numbers";
+import { mathKeys, type MathKeysLanguage } from "./math-keys";
 import { tabOrderKeymap } from "./tab-order";
 import { backgroundFullParse, editorEndRoom, editorOverlayScrollbars } from "./scroll-surface";
 import { foldMarkerDOM, foldMarkerTheme } from "./fold-marker";
@@ -156,6 +160,9 @@ export interface EditorHost {
     autoCloseMath?: boolean;
     groupScripts?: boolean;
     scriptOperators?: boolean;
+    mathTabOut?: boolean;
+    mathCells?: boolean;
+    growBrackets?: boolean;
     cursorBlinking: EditorCursorBlinking;
     highlightCurrentLine: boolean;
     cursorHeight: EditorCursorHeight;
@@ -551,7 +558,7 @@ function spellExtensionsForPath(
 }
 
 export const isLatexSourcePath = (path: string | null): boolean =>
-  !!path && /\.(?:tex|latex|ltx|sty|cls|tikz|pgf)$/i.test(path);
+  !!path && /\.(?:tex|latex|ltx|rnw|jnw|sty|cls|tikz|pgf)$/i.test(path);
 export const isBibtexSourcePath = (path: string | null): boolean =>
   !!path && /\.bib$/i.test(path);
 export const isTypstSourcePath = (path: string | null): boolean =>
@@ -559,7 +566,7 @@ export const isTypstSourcePath = (path: string | null): boolean =>
 export const isProseSourcePath = (path: string | null): boolean =>
   !!path &&
   !isVendoredTypstPackagePath(path) &&
-  /\.(?:tex|latex|ltx|md|markdown|qmd|rmd|typ)$/i.test(path);
+  /\.(?:tex|latex|ltx|rnw|jnw|md|markdown|qmd|rmd|typ)$/i.test(path);
 const isLatexDocumentPath = (path: string | null): boolean =>
   !!path && /\.(?:tex|latex|ltx)$/i.test(path);
 const isMarkdownDocumentPath = (path: string | null): boolean =>
@@ -836,9 +843,18 @@ interface EditorPrefs {
   autoCloseMath: boolean;
   groupScripts: boolean;
   scriptOperators: boolean;
+  mathTabOut: boolean;
+  mathCells: boolean;
+  growBrackets: boolean;
   cursorBlinking: EditorCursorBlinking;
   highlightCurrentLine: boolean;
   cursorHeight: EditorCursorHeight;
+}
+
+function mathKeysLanguage(path: string | null): MathKeysLanguage | null {
+  if (isLatexSourcePath(path)) return "latex";
+  if (isTypstSourcePath(path)) return "typst";
+  return isMarkdownDocumentPath(path) ? "markdown" : null;
 }
 
 function editorPrefExtensions(
@@ -848,6 +864,9 @@ function editorPrefExtensions(
     autoCloseMath,
     groupScripts,
     scriptOperators,
+    mathTabOut,
+    mathCells,
+    growBrackets,
     cursorBlinking,
     highlightCurrentLine,
     cursorHeight,
@@ -870,12 +889,15 @@ function editorPrefExtensions(
         typstEditing({ math, wrap: autoCloseBrackets }),
       ]
     : [];
+  const mathLanguage = mathKeysLanguage(path);
   return [
     snippets ? snippetAutoExpand() : [],
     autoCloseBrackets ? closeBrackets() : [],
     ...latexPairs,
     ...typstPairs,
     math && isMarkdownDocumentPath(path) ? markdownMathPairing() : [],
+    mathLanguage === "typst" || mathLanguage === "markdown" ? renumberMovedItems() : [],
+    mathLanguage ? mathKeys({ language: mathLanguage, tabOut: mathTabOut, cells: mathCells, growBrackets }) : [],
     cursorBlinkingExtension(cursorBlinking),
     highlightCurrentLine ? highlightActiveLineWhenCollapsed() : [],
     cursorHeight === "line" ? cursorFillsLine() : [],
@@ -957,6 +979,9 @@ export function CodeMirrorEditor({
     autoCloseMath = true,
     groupScripts = true,
     scriptOperators = false,
+    mathTabOut = true,
+    mathCells = false,
+    growBrackets = false,
     cursorBlinking,
     highlightCurrentLine,
     cursorHeight,
@@ -1082,6 +1107,8 @@ export function CodeMirrorEditor({
         highlightSpecialChars(),
         foldGutter({ markerDOM: foldMarkerDOM }),
         foldMarkerTheme,
+        regionFolding(),
+        passive ? [] : bookmarkGutter(),
         editorPrefsCompartment.of(
           editorPrefExtensions(
             initialPath,
@@ -1090,6 +1117,9 @@ export function CodeMirrorEditor({
               autoCloseMath,
               groupScripts,
               scriptOperators,
+              mathTabOut,
+              mathCells,
+              growBrackets,
               cursorBlinking,
               highlightCurrentLine,
               cursorHeight,
@@ -1496,6 +1526,9 @@ export function CodeMirrorEditor({
             autoCloseMath,
             groupScripts,
             scriptOperators,
+            mathTabOut,
+            mathCells,
+            growBrackets,
             cursorBlinking,
             highlightCurrentLine,
             cursorHeight,
@@ -1504,7 +1537,7 @@ export function CodeMirrorEditor({
         ),
       ),
     });
-  }, [activePath, autoCloseBrackets, autoCloseMath, groupScripts, scriptOperators, cursorBlinking, highlightCurrentLine, cursorHeight, snippets]);
+  }, [activePath, autoCloseBrackets, autoCloseMath, groupScripts, scriptOperators, mathTabOut, mathCells, growBrackets, cursorBlinking, highlightCurrentLine, cursorHeight, snippets]);
 
   useEffect(() => {
     const view = viewRef.current;

@@ -143,6 +143,18 @@
     "reload": "Oleafly neu laden"
   },
   "structure": {
+    "goTo": "Zum Abschnitt springen",
+    "moveUp": "Abschnitt nach oben verschieben",
+    "moveDown": "Abschnitt nach unten verschieben",
+    "promote": "Abschnitt eine Ebene höher stufen",
+    "demote": "Abschnitt eine Ebene tiefer stufen",
+    "sectionProblems": {
+      "none": "Hier gibt es keinen Abschnitt.",
+      "edge": "Es gibt keinen Abschnitt derselben Ebene zum Tauschen.",
+      "highest": "Dieser Abschnitt ist schon auf der höchsten Ebene.",
+      "deepest": "Dieser Abschnitt oder einer darin ist schon auf der tiefsten Ebene.",
+      "changed": "Die Datei wurde geändert. Versuchen Sie es erneut, sobald die Gliederung aktualisiert ist."
+    },
     "ariaLabel": "Dokumentstruktur",
     "collapseAll": "Alle Strukturelemente zuklappen",
     "empty": "In der Projektkarte gibt es keine unterstützten Dateien.",
@@ -201,6 +213,7 @@
     "customColor": "Eigene Farbe",
     "dropRefused_one": "Der Name dieser Datei enthält ein Steuerzeichen, deshalb tippt das Terminal ihn nicht ein.",
     "dropRefused_other": "{{count}} Dateinamen enthalten Steuerzeichen, deshalb tippt das Terminal sie nicht ein.",
+    "dropWithoutPath": "Das ist nicht als Datei auf Ihrem Computer gespeichert, deshalb hat das Terminal keinen Pfad zum Eintippen. Speichern Sie es zuerst und ziehen Sie es dann hierher.",
     "errors": {
       "input": "Die shell konnte keine Eingabe annehmen",
       "resize": "Die Größe des Terminals ließ sich nicht ändern",

@@ -5,6 +5,8 @@ export {
   pdfPageText,
   pdfPageBox,
   pdfClientRect,
+  pdfPointAt,
+  pdfScroller,
   renderPdfClip,
   scrollWithinPane,
   setPdfLogger,

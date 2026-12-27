@@ -51,7 +51,10 @@ function buildAuthors(view: EditorView, authors: PreambleEntry[]): HTMLElement {
 }
 
 export class MakeTitleWidget extends BlockWidget {
-  constructor(readonly preamble: Preamble) {
+  constructor(
+    readonly preamble: Preamble,
+    readonly mathKey = "",
+  ) {
     super();
   }
 
@@ -63,7 +66,7 @@ export class MakeTitleWidget extends BlockWidget {
   }
 
   eq(other: MakeTitleWidget): boolean {
-    return samePreamble(other.preamble, this.preamble);
+    return other.mathKey === this.mathKey && samePreamble(other.preamble, this.preamble);
   }
 
   updateDOM(element: HTMLElement, view: EditorView): boolean {

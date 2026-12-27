@@ -188,6 +188,8 @@ Works in projects that use Tectonic.
   format 3.2 to the 3.3 that TeXyoN's newer biblatex reads. When a citation is
   undefined, Oleafly builds the PDF once in the background and typesets again.
 - **Shell commands** never run, so `minted` needs the PDF tab.
+- **R and Julia documents** (`.Rnw`, `.jnw`) need the PDF tab too, because their
+  code runs before LaTeX does.
 - **Lifetime:** an engine ends a minute after the Live tab leaves the screen, or
   after ten minutes without an edit. At most three run at a time.
 - **Code:** `crates/oleafly-latex-live` speaks TeXyoN's session protocol,
@@ -442,6 +444,58 @@ MiKTeX, or TinyTeX) via `latexmk` while preserving Oleafly's artifact layout.
   cannot start, so those calls go through `cmd.exe /D /V:OFF /C` with the path
   and every argument quoted. `/D` skips any AutoRun command and `/V:OFF` turns
   off delayed expansion, so an ambient shell setting cannot change what runs.
+
+### Build recipes
+
+A recipe is another way to build the same project, saved in `project.json` under
+`latex_build`. Choose one under **Build recipe (this project)** in the compile
+menu, and add or change them with **Edit build recipes**.
+
+- **TeX code to run first** runs before the document, so `\def\draft{}` can switch
+  one file between a draft and a final version. It works with Tectonic and with
+  system TeX.
+- **Use the project's latexmkrc** reads `latexmkrc` or `.latexmkrc` after
+  Oleafly's own settings, and **Extra latexmk arguments** are added to the call.
+- **My own steps** replaces latexmk with your commands, one on each line. They
+  can use `%DOC%`, `%DOC_EXT%`, `%DOCFILE%`, `%DIR%`, `%PROJECT%` and `%OUTDIR%`, as
+  in LaTeX Workshop. A line that starts with `-` may fail. Oleafly takes the PDF from
+  `%OUTDIR%`, from beside the main document, or from the path you give, together
+  with its SyncTeX file.
+
+Everything except the TeX code runs programs, so it needs a system TeX compiler
+and **Allow external commands**. That permission belongs to this computer and is
+never read from `project.json`. The command-line build applies only the TeX code
+and says so.
+
+### Bibliography program
+
+`% !BIB program = bibtex8` near the top of the main document makes latexmk run
+`bibtex8`, `bibtexu`, `pbibtex` or `upbibtex` in place of BibTeX. latexmk already
+picks between BibTeX and Biber from the document, so those two names change
+nothing. When the program isn't installed, the build stops and names it.
+
+### R and Julia documents
+
+A `.Rnw` file is LaTeX with R code in `<<chunks>>=` that knitr runs, and a `.jnw`
+file is the same with Julia and Weave.jl. Either can be the main document, with
+Tectonic or with system TeX.
+
+- With code off, which is the default, the document builds without running
+  anything. Chunks show their code, a result such as `\Sexpr{...}` shows as `??`, and a
+  banner offers to allow code. It is the same permission that Quarto documents and
+  external commands use, kept on this computer.
+- With code on, Oleafly runs `Rscript` or `julia` first and compiles what it wrote.
+  The woven `.tex` file, figures and knitr's cache go to `woven` in the build folder,
+  so the project stays clean. A document with `\SweaveOpts` is converted for knitr on
+  the way.
+- Errors point at the `.Rnw` file: a chunk that stops, a missing R package by name,
+  and LaTeX errors on the line they come from. SyncTeX is moved back to the source
+  the same way, by comparing the two files line by line (`weave.rs` in
+  `oleafly-core`), so jumps work in both directions.
+- In the editor, chunks are colored as code, and spelling, the syntax check, math
+  previews and the outline skip them. Visual view and formatting aren't available
+  for these files, and `oleafly build` doesn't build them yet.
+- R needs the knitr package. Julia needs Weave.jl.
 
 ## Why `project.json` matters
 

@@ -83,6 +83,7 @@
     "invert": "Käännä PDF-esikatselun värit",
     "readerView": "Lukunäkymä",
     "rotate": "Kierrä myötäpäivään",
+    "scrollSync": "Vieritä editoria ja PDF:ää yhdessä",
     "openWindow": "Avaa PDF uuteen ikkunaan",
     "keepAbove": "Pidä pääikkunan päällä",
     "hideToolbar": "Piilota työkalupalkki",

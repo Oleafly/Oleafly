@@ -5,6 +5,9 @@
     "all": "Все",
     "searchPlaceholder": "Поиск…",
     "searchLabel": "Поиск символов",
+    "favorites": "Избранное",
+    "mostUsed": "Часто используемые",
+    "favoritesEmpty": "Щёлкните символ правой кнопкой, чтобы он остался здесь.",
     "empty": "Подходящих символов нет.",
     "insert": "Вставить {{name}} ({{latex}})",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

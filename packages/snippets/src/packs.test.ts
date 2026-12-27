@@ -50,14 +50,14 @@ function render(record: SnippetRecord, language: keyof SnippetRecord["bodies"] =
 }
 
 describe("bundled and fetched packs", () => {
-  it("has the four bundled packs and the three fetched ones", () => {
+  it("has the four bundled packs and the four fetched ones", () => {
     expect([...bundled.keys()]).toEqual([
       "builtin-latex-at",
       "builtin-latex-slash",
       "builtin-markdown-slash",
       "builtin-typst-slash",
     ]);
-    expect([...fetched.keys()]).toEqual(["fast-math-latex", "fast-math-typst", "paper-structure"]);
+    expect([...fetched.keys()]).toEqual(["fast-math-latex", "fast-math-typst", "paper-structure", "wrap-text"]);
   });
 
   it("parses every pack without problems", () => {
@@ -203,6 +203,24 @@ describe("bundled and fetched packs", () => {
       { file: "fast-math-latex.json", collection: "fast-math-latex", defaultOn: false },
       { file: "fast-math-typst.json", collection: "fast-math-typst", defaultOn: false },
       { file: "paper-structure.json", collection: "paper-structure", defaultOn: true },
+      { file: "wrap-text.json", collection: "wrap-text", defaultOn: true },
     ]);
+  });
+
+  it("wraps the selected text with every Wrap text record, and never adds a trigger", () => {
+    const wrap = records("wrap-text");
+    const { records: names, packs } = JSON.parse(readFileSync(EDITOR_MESSAGES, "utf8")).package.snippets;
+    expect(all.get("wrap-text")?.header?.name).toBe(packs.wrapText);
+    for (const record of wrap) expect([record.id, names[(record.nameKey as string).split(".")[2]]]).toEqual([record.id, record.name]);
+    expect(wrap.filter((record) => record.trigger !== null || !record.wraps)).toEqual([]);
+    for (const record of wrap) {
+      for (const nodes of Object.values(record.bodies)) {
+        const { text } = renderBody(nodes, { ...ENV, selection: "a+b" });
+        expect({ id: record.id, text }).toEqual({ id: record.id, text: expect.stringContaining("a+b") });
+      }
+    }
+    const named = (id: string) => wrap.find((record) => record.id === id);
+    expect(named("wrap.callout")).toMatchObject({ languages: ["markdown"], dialects: ["quarto"] });
+    expect(named("wrap.codeCell")).toMatchObject({ languages: ["typst", "markdown"], dialects: ["quarto", "calepin"] });
   });
 });

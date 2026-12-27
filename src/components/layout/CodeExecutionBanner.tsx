@@ -4,10 +4,11 @@ import { ShieldAlert } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { WorkspaceBanner, WorkspaceBannerButton } from "@/components/ui/workspace-banner";
 import { useCollabSettingsLocked } from "@/lib/collab-live-bridge";
+import { LATEX_CODE_SOURCE } from "@oleafly/latex";
 import { applyShellEscape } from "@/lib/latex-compile-actions";
 import { basename } from "@/lib/path-utils";
 import { useCompileTarget } from "@/lib/tex-root";
-import { codeExecutionNeed, isNotebookEngine } from "@/lib/notebook-engines";
+import { codeExecutionNeed, runsDocumentCode } from "@/lib/notebook-engines";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { folderIsRestricted, useFolderAccessStore } from "@/store/folder-access";
@@ -18,21 +19,23 @@ import { codeNeededText } from "@/lib/compile-error-codes";
 export function CodeExecutionBanner() {
   const { t } = useTranslation(["shell"]);
   const projectId = useFilesStore((state) => state.projectId);
-  const blocked = useFilesStore(
-    (state) => isNotebookEngine(state.engine) && !state.engine.allow_shell_escape,
-  );
+  const allowed = useFilesStore((state) => state.engine.allow_shell_escape);
+  const canAllow = useFilesStore((state) => runsDocumentCode(state.engine) || state.engine.id === "latexmk");
   const need = useCompileStore((state) => codeExecutionNeed(state.errors));
   const reason = useCompileStore(
     (state) => state.errors.find((error) => error.code === "notebook.code_needed")?.params?.reason,
   );
-  const target = useCompileTarget((root) => (root.format === null ? null : root.mainDoc));
+  const target = useCompileTarget((root) => {
+    const otherCode = root.overriddenBy !== null && LATEX_CODE_SOURCE.test(root.mainDoc) && !canAllow;
+    return root.format === null && !otherCode ? null : root.mainDoc;
+  });
   const compiled = useCompileStore((state) => state.lastAttemptIdentity?.mainDocument ?? null);
   const followed = target !== null && target === compiled ? target : null;
   const restricted = useFolderAccessStore((state) => folderIsRestricted(state, projectId));
   const viewer = useCollabSettingsLocked(projectId);
   const [saving, setSaving] = useState(false);
   if (!projectId || !need || restricted) return null;
-  if (followed === null ? !blocked : viewer) return null;
+  if (followed === null ? allowed || !canAllow : viewer) return null;
   const allow = async () => {
     setSaving(true);
     try {

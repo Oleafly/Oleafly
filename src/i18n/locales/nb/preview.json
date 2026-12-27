@@ -83,6 +83,7 @@
     "invert": "Inverter fargene i PDF-forhåndsvisningen",
     "readerView": "Lesevisning",
     "rotate": "Roter med klokken",
+    "scrollSync": "Rull editoren og PDF-en sammen",
     "openWindow": "Åpne PDF-en i et nytt vindu",
     "keepAbove": "Hold over hovedvinduet",
     "hideToolbar": "Skjul verktøylinjen",

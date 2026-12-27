@@ -113,6 +113,19 @@
     "package_operation_timeout": "Operațiunea cu pachete a depășit limita de {{span}} și a fost oprită, ca să poți compila din nou. Probabil serverul TeX Live este ocupat. Încearcă mai târziu sau rulează tu tlmgr.",
     "latexmk_build_path": "latexmk nu poate folosi folderul de compilare Oleafly pe acest computer, deoarece calea lui conține caractere pe care latexmk nu le acceptă. Comută acest proiect pe Tectonic ca să-l poți compila.",
     "latexmk_network_folder": "latexmk nu poate compila un folder aflat pe o partajare de rețea. Comută acest proiect pe Tectonic sau copiază folderul pe acest computer.",
+    "recipe_needs_system_tex": "Rețeta de compilare „{{recipe}}” rulează latexmk sau pașii tăi, iar acest proiect folosește Tectonic. Alege din meniul de compilare un compilator din TeX-ul din sistem sau revino la compilarea standard.",
+    "bib_program_missing": "Acest document indică {{program}} ca program pentru bibliografie, iar instalarea ta TeX nu îl are. Instalează {{program}} sau elimină linia % !BIB program.",
+    "recipe_needs_permission": "Rețeta de compilare „{{recipe}}” rulează programe pe acest computer. Permite comenzile externe pentru acest proiect sau revino la compilarea standard.",
+    "recipe_no_latexmkrc": "Rețeta de compilare „{{recipe}}” folosește fișierul latexmkrc al proiectului, dar în proiect nu există niciun fișier latexmkrc sau .latexmkrc.",
+    "recipe_program_missing": "Rețeta de compilare rulează {{program}}, iar Oleafly nu îl găsește în distribuția ta TeX, în PATH sau în proiect.",
+    "recipe_step_failed": "{{program}} s-a oprit cu codul de ieșire {{exitCode}}, așa că restul rețetei nu a mai rulat. Ce a afișat programul se află în jurnal. Începe un pas cu - ca rețeta să continue chiar dacă pasul eșuează.",
+    "recipe_no_pdf": "Toți pașii s-au încheiat, dar Oleafly nu găsește PDF-ul. Scrie-l în %OUTDIR% sau precizează în rețetă unde se află.",
+    "recipe_no_name": "Dă un nume fiecărei rețete.",
+    "recipe_duplicate": "Două rețete se numesc {{value}}. Dă-i fiecăreia alt nume.",
+    "recipe_too_large": "Rețeta {{value}} este prea lungă. Mută codul într-un fișier din proiect.",
+    "recipe_no_steps": "Adaugă cel puțin un pas în rețeta {{value}}.",
+    "recipe_open_quote": "Pe această linie lipsește ghilimeaua de închidere: {{value}}",
+    "recipe_pdf_path": "PDF-ul trebuie să fie în interiorul proiectului, iar {{value}} nu este.",
     "latexmk_missing": "Acest compilator are nevoie de o distribuție TeX, iar pe acest computer nu s-a găsit niciuna. Instalează TinyTeX din Setări > Motoare > LaTeX sau trece acest proiect înapoi pe Tectonic.",
     "latexmk_not_in_distribution": "Instrumentele TeX din {{binDir}} nu includ latexmk. Adaugă-l cu managerul de pachete al distribuției tale sau, în MiKTeX, cu MiKTeX Console. Poți instala și TinyTeX din Setări > Motoare > LaTeX sau poți trece acest proiect înapoi pe Tectonic.",
     "latexmk_not_in_distribution_command": "Instrumentele TeX din {{binDir}} nu includ latexmk. Rulează {{command}}, instalează TinyTeX din Setări > Motoare > LaTeX sau trece acest proiect înapoi pe Tectonic.",
@@ -453,6 +466,12 @@
     "download_failed": "Oleafly nu a putut descărca {{file}}. Verifică conexiunea și încearcă din nou.",
     "save_failed": "Oleafly nu a putut salva {{file}} în folderul lui de fonturi."
   },
+  "pdf_viewer": {
+    "missing": "Oleafly nu găsește {{viewer}} pe acest computer. Instalează programul sau alege alt vizualizator PDF din Setări > General > Sistem.",
+    "no_command": "Introdu comanda care deschide vizualizatorul tău PDF în Setări > General > Sistem.",
+    "no_pdf": "Încă nu există un PDF. Compilează mai întâi proiectul.",
+    "blocked": "Acest computer nu a lăsat Oleafly să pornească {{viewer}}."
+  },
   "typst": {
     "unknown_variable": "Typst nu recunoaște acest nume. Verifică dacă are o greșeală de scriere, definește-l cu #let înainte să-l folosești sau importă-l din fișierul sau pachetul care îl definește.",
     "unknown_font": "Typst nu găsește acest font, așa că folosește un font de rezervă. Compară numele cu {{availableFonts}}, în secțiunea {{bodyFont}} din {{documentSettings}}. Ca să folosești un font care nu apare în listă, adaugă fișierul lui în folderul fonts al proiectului. Dacă {{systemFonts}} este dezactivat, fonturile instalate pe acest computer sunt ignorate.",
@@ -552,6 +571,10 @@
   "collab": {
     "suggestion_role": "Rolul tău în acest proiect nu permite sugestii."
   },
+  "thesaurus": {
+    "unreadable": "Oleafly nu a putut citi acest fișier. Alege un dicționar LibreOffice (.oxt) sau un fișier cu sinonime (.dat).",
+    "none_inside": "Acest fișier nu conține un dicționar de sinonime. Alege un dicționar LibreOffice (.oxt) care are unul sau un fișier cu sinonime al cărui nume începe cu th_."
+  },
   "notebook": {
     "code_needed": "{{engine}} trebuie să ruleze cod ca să compileze acest document, iar codul este oprit pentru acest proiect. Permite rularea codului în acest proiect ca să-l poți compila.",
     "export_stopped": "Exportul a fost oprit.",
@@ -574,6 +597,10 @@
     "r_package_named": "Acest document are nevoie de pachetul R {{package}}, care nu este instalat. Instalează-l, apoi compilează din nou.",
     "python_module_missing": "Codul Python din acest document importă {{module}}, care nu este instalat. Instalează {{package}}, apoi compilează din nou. Sau oprește codul din meniul Compilează ca să afișezi codul fără să-l rulezi.",
     "r_missing": "Acest document are cod R, iar construirea lui are nevoie de R chiar și cu codul dezactivat. Oleafly nu găsește R. Instalează-l de la https://cloud.r-project.org/, apoi compilează din nou.",
+    "weave_failed": "Codul din acest document s-a oprit cu o eroare, așa că nu există un PDF. Jurnalul arată tot ce a afișat. Poți și să oprești codul din meniul Compilare, ca documentul să arate codul fără să-l ruleze.",
+    "weave_error_printed": "Acest bloc de cod s-a oprit cu o eroare, iar eroarea apare în PDF.",
+    "weave_r_missing": "Acest document rulează cod R cu knitr. Oleafly nu găsește R. Instalează-l de la https://cloud.r-project.org/, apoi compilează din nou. Sau oprește codul din meniul Compilare, ca documentul să arate codul fără să-l ruleze.",
+    "weave_julia_missing": "Acest document rulează cod Julia cu Weave.jl. Oleafly nu găsește Julia. Instaleaz-o de la https://julialang.org/downloads/, apoi compilează din nou. Sau oprește codul din meniul Compilare, ca documentul să arate codul fără să-l ruleze.",
     "python_missing": "Codul Python al acestui document are nevoie de Python, iar Oleafly nu îl găsește. Instalează-l de la https://www.python.org/downloads/, apoi compilează din nou. Sau oprește codul din meniul Compilează ca să afișezi codul fără să-l rulezi.",
     "jupyter_missing": "Codul Python din acest document are nevoie de Jupyter ca să ruleze. Instalează-l cu python3 -m pip install jupyter, apoi compilează din nou. Sau oprește codul din meniul Compilează ca să afișezi codul fără să-l rulezi.",
     "jupyter_missing_command": "Codul Python al acestui document are nevoie de Jupyter ca să ruleze. Instalează-l cu {{command}}, apoi compilează din nou. Sau oprește codul din meniul Compilează ca să afișezi codul fără să-l rulezi.",
@@ -624,6 +651,21 @@
     "wsl_no_distro": "WSL nu are încă nicio distribuție Linux.",
     "shell_path_empty": "Introdu o cale de shell în Setări sau alege alt shell.",
     "shell_path_missing": "Nu există niciun program la {{path}}."
+  },
+  "language_tool": {
+    "invalid_server": "Aceasta nu este o adresă de server. O adresă arată așa: http://localhost:8081.",
+    "needs_https": "Folosește o adresă https pentru un server din afara rețelei tale, ca textul tău să fie criptat pe drum.",
+    "offline": "Modul offline este pornit, așa că Oleafly folosește doar LanguageTool de pe acest computer.",
+    "unreachable": "Oleafly nu a putut accesa LanguageTool. Verifică dacă rulează și dacă adresa este corectă.",
+    "rate_limited": "LanguageTool limitează cererile chiar acum. Verificarea gramaticală revine în scurt timp.",
+    "too_large": "Acest text este prea lung pentru LanguageTool.",
+    "http_error": "LanguageTool a returnat o eroare (HTTP {{status}}).",
+    "invalid_response": "Serverul a trimis un răspuns pe care Oleafly nu l-a putut citi. Verifică dacă adresa aparține LanguageTool.",
+    "unsupported_language": "LanguageTool nu poate verifica această limbă."
+  },
+  "legacy_files": {
+    "too_large": "Acest fișier este prea mare pentru conversie.",
+    "wrong_encoding": "Codificarea aleasă nu se potrivește cu acest fișier."
   },
   "mathpix": {
     "keys_missing": "Adaugă mai întâi ID-ul aplicației și cheia Mathpix în Setări, Asistentul AI, Instrumente.",

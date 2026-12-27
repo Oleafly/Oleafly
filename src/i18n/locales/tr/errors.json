@@ -112,6 +112,19 @@
     "package_operation_timeout": "Paket işlemi {{span}} sınırını aştığı için durduruldu, böylece yeniden derleyebilirsiniz. TeX Live yansısı büyük olasılıkla meşgul. Daha sonra yeniden deneyin veya tlmgr komutunu kendiniz çalıştırın.",
     "latexmk_build_path": "latexmk bu bilgisayarda Oleafly'nin derleme klasörünü kullanamıyor, çünkü klasörün yolunda latexmk'nin kabul etmediği karakterler var. Derlemek için bu projeyi Tectonic'e geçirin.",
     "latexmk_network_folder": "latexmk ağ paylaşımındaki bir klasörü derleyemez. Bu projeyi Tectonic'e geçirin veya klasörü bu bilgisayara kopyalayın.",
+    "recipe_needs_system_tex": "\"{{recipe}}\" derleme tarifi latexmk'yi veya kendi adımlarınızı çalıştırıyor, bu proje ise Tectonic kullanıyor. Derleme menüsünden bir sistem TeX derleyicisi seçin ya da standart derlemeye dönün.",
+    "bib_program_missing": "Bu belge kaynakça programı olarak {{program}} istiyor, ancak TeX kurulumunuzda bu program yok. {{program}} programını kurun ya da % !BIB program satırını kaldırın.",
+    "recipe_needs_permission": "\"{{recipe}}\" derleme tarifi bu bilgisayarda program çalıştırıyor. Bu proje için dış komutlara izin verin ya da standart derlemeye dönün.",
+    "recipe_no_latexmkrc": "\"{{recipe}}\" derleme tarifi projenin latexmkrc dosyasını kullanıyor, ancak projede latexmkrc veya .latexmkrc dosyası yok.",
+    "recipe_program_missing": "Derleme tarifi {{program}} programını çalıştırıyor, ancak Oleafly bu programı TeX dağıtımınızda, PATH içinde veya projede bulamıyor.",
+    "recipe_step_failed": "{{program}} programı {{exitCode}} çıkış koduyla durdu, bu yüzden tarifin geri kalanı çalışmadı. Çıktısı günlükte. Bir adım başarısız olduğunda devam etmek için adımı - ile başlatın.",
+    "recipe_no_pdf": "Tüm adımlar tamamlandı, ancak Oleafly PDF'i bulamıyor. PDF'i %OUTDIR% içine yazın ya da nerede olduğunu tarifte belirtin.",
+    "recipe_no_name": "Her tarife bir ad verin.",
+    "recipe_duplicate": "İki tarifin adı da {{value}}. Her birine ayrı bir ad verin.",
+    "recipe_too_large": "{{value}} tarifi çok uzun. Kodu projedeki bir dosyaya taşıyın.",
+    "recipe_no_steps": "{{value}} tarifine en az bir adım ekleyin.",
+    "recipe_open_quote": "Bu satırda hiç kapatılmayan bir tırnak var: {{value}}",
+    "recipe_pdf_path": "PDF projenin içinde olmalı, ancak {{value}} projenin dışında.",
     "latexmk_missing": "Bu derleyici bir TeX dağıtımı gerektiriyor ve bu bilgisayarda hiçbiri bulunamadı. TinyTeX'i Ayarlar > Motorlar > LaTeX bölümünden kurun ya da bu projeyi yeniden Tectonic'e geçirin.",
     "latexmk_not_in_distribution": "{{binDir}} içindeki TeX araçları latexmk'i içermiyor. Dağıtımınızın paket yöneticisiyle ya da MiKTeX'te MiKTeX Console ile ekleyin. TinyTeX'i Ayarlar > Motorlar > LaTeX bölümünden kurabilir veya bu projeyi yeniden Tectonic'e geçirebilirsiniz.",
     "latexmk_not_in_distribution_command": "{{binDir}} içindeki TeX araçları latexmk'i içermiyor. {{command}} komutunu çalıştırın, TinyTeX'i Ayarlar > Motorlar > LaTeX bölümünden kurun ya da bu projeyi yeniden Tectonic'e geçirin.",
@@ -451,6 +464,12 @@
     "download_failed": "Oleafly {{file}} dosyasını indiremedi. Bağlantınızı denetleyip yeniden deneyin.",
     "save_failed": "Oleafly {{file}} dosyasını yazı tipi klasörüne kaydedemedi."
   },
+  "pdf_viewer": {
+    "missing": "Oleafly bu bilgisayarda {{viewer}} programını bulamıyor. Programı kurun ya da Ayarlar > Genel > Sistem bölümünden başka bir görüntüleyici seçin.",
+    "no_command": "PDF görüntüleyicinizi açan komutu Ayarlar > Genel > Sistem bölümüne girin.",
+    "no_pdf": "Henüz PDF yok. Önce projeyi derleyin.",
+    "blocked": "Bu bilgisayar, Oleafly'nin {{viewer}} programını başlatmasına izin vermedi."
+  },
   "typst": {
     "unknown_variable": "Typst bu adı tanımıyor. Yazım hatası olup olmadığını denetleyin, kullanmadan önce #let ile tanımlayın ya da onu tanımlayan dosyadan veya paketten içe aktarın.",
     "unknown_font": "Typst bu yazı tipini bulamıyor, bu yüzden yedek bir yazı tipi kullanıyor. Adı, {{documentSettings}} içinde {{bodyFont}} altındaki {{availableFonts}} ile karşılaştırın. Listelenmeyen bir yazı tipini kullanmak için dosyasını projenin fonts klasörüne ekleyin. {{systemFonts}} kapalıysa bu bilgisayarda kurulu yazı tipleri atlanır.",
@@ -550,6 +569,10 @@
   "collab": {
     "suggestion_role": "Bu projedeki rolünüz öneri yapmaya izin vermiyor."
   },
+  "thesaurus": {
+    "unreadable": "Oleafly bu dosyayı okuyamadı. Bir LibreOffice sözlüğü (.oxt) veya bir eş anlamlılar dosyası (.dat) seçin.",
+    "none_inside": "Bu dosyada eş anlamlılar sözlüğü yok. İçinde eş anlamlılar sözlüğü olan bir LibreOffice sözlüğü (.oxt) ya da adı th_ ile başlayan bir eş anlamlılar dosyası seçin."
+  },
   "notebook": {
     "code_needed": "{{engine}} bu belgeyi derlemek için kod çalıştırmalı, ancak bu projede kod kapalı. Derlemek için bu projede kod çalıştırmaya izin verin.",
     "export_stopped": "Dışa aktarma durduruldu.",
@@ -572,6 +595,10 @@
     "r_package_named": "Bu belge kurulu olmayan {{package}} R paketine ihtiyaç duyuyor. Paketi kurun, sonra yeniden derleyin.",
     "python_module_missing": "Bu belgedeki Python kodu kurulu olmayan {{module}} modülünü içe aktarıyor. {{package}} paketini kurun, sonra yeniden derleyin. Ya da kodu çalıştırmadan göstermek için Derle menüsünden kodu kapatın.",
     "r_missing": "Bu belgede R kodu var ve kod kapalıyken bile derlemek için R gerekir. Oleafly R'ı bulamıyor. https://cloud.r-project.org/ adresinden kurun, sonra yeniden derleyin.",
+    "weave_failed": "Bu belgedeki kod bir hatayla durdu, bu yüzden PDF yok. Kodun yazdırdığı her şey günlükte görünür. Kodu çalıştırmadan göstermek için Derle menüsünden kodu da kapatabilirsiniz.",
+    "weave_error_printed": "Bu kod parçası bir hatayla durdu ve hata PDF'e yazdırıldı.",
+    "weave_r_missing": "Bu belge knitr ile R kodu çalıştırıyor. Oleafly R'ı bulamıyor. https://cloud.r-project.org/ adresinden kurun, sonra yeniden derleyin. Ya da kodu çalıştırmadan göstermek için Derle menüsünden kodu kapatın.",
+    "weave_julia_missing": "Bu belge Weave.jl ile Julia kodu çalıştırıyor. Oleafly Julia'yı bulamıyor. https://julialang.org/downloads/ adresinden kurun, sonra yeniden derleyin. Ya da kodu çalıştırmadan göstermek için Derle menüsünden kodu kapatın.",
     "python_missing": "Bu belgedeki Python kodu için Python gerekir ve Oleafly onu bulamıyor. https://www.python.org/downloads/ adresinden kurun, sonra yeniden derleyin. Ya da kodu çalıştırmadan göstermek için Derle menüsünden kodu kapatın.",
     "jupyter_missing": "Bu belgedeki Python kodunun çalışması için Jupyter gerekir. python3 -m pip install jupyter ile kurun, sonra yeniden derleyin. Ya da kodu çalıştırmadan göstermek için Derle menüsünden kodu kapatın.",
     "jupyter_missing_command": "Bu belgedeki Python kodunun çalışması için Jupyter gerekir. {{command}} ile kurun, sonra yeniden derleyin. Ya da kodu çalıştırmadan göstermek için Derle menüsünden kodu kapatın.",
@@ -620,6 +647,21 @@
     "wsl_no_distro": "WSL'de henüz bir Linux dağıtımı yok.",
     "shell_path_empty": "Ayarlar'dan bir shell yolu girin ya da başka bir shell seçin.",
     "shell_path_missing": "{{path}} konumunda bir program yok."
+  },
+  "language_tool": {
+    "invalid_server": "Bu bir sunucu adresi değil. Adres http://localhost:8081 gibi görünür.",
+    "needs_https": "Kendi ağınızın dışındaki bir sunucu için https adresi kullanın, böylece metniniz yolda şifrelenir.",
+    "offline": "Çevrimdışı kip açık, bu yüzden Oleafly yalnızca bu bilgisayardaki LanguageTool'u kullanıyor.",
+    "unreachable": "Oleafly LanguageTool'a ulaşamadı. Çalıştığını ve adresin doğru olduğunu kontrol edin.",
+    "rate_limited": "LanguageTool şu anda istekleri sınırlıyor. Dil bilgisi denetimi kısa bir süre sonra geri gelir.",
+    "too_large": "Bu metin LanguageTool için çok uzun.",
+    "http_error": "LanguageTool bir hata döndürdü (HTTP {{status}}).",
+    "invalid_response": "Oleafly sunucunun gönderdiği yanıtı okuyamadı. Adresin LanguageTool'a ait olduğunu kontrol edin.",
+    "unsupported_language": "LanguageTool bu dili denetleyemiyor."
+  },
+  "legacy_files": {
+    "too_large": "Bu dosya dönüştürülemeyecek kadar büyük.",
+    "wrong_encoding": "Seçilen kodlama bu dosyaya uymuyor."
   },
   "mathpix": {
     "keys_missing": "Önce Ayarlar, Yapay zeka asistanı, Araçlar bölümünden Mathpix uygulama kimliğinizi ve anahtarınızı ekleyin.",

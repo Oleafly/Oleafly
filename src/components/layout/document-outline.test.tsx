@@ -20,6 +20,9 @@ vi.mock("@/lib/project-intelligence/navigation", () => ({
   navigateToProjectRange: vi.fn(),
 }));
 
+const runSectionAction = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock("@/lib/section-moves", () => ({ runSectionAction }));
+
 const aux = vi.hoisted(() => ({ toc: null as AuxToc | null }));
 vi.mock("@/lib/aux-numbers", () => ({
   currentAuxToc: () => aux.toc,
@@ -602,5 +605,20 @@ describe("DocumentOutline", () => {
     await waitFor(() =>
       expect(outlineToggle).toHaveAttribute("aria-expanded", "false"),
     );
+  });
+});
+
+describe("DocumentOutline section menu", () => {
+  it("moves the heading under the pointer", async () => {
+    mount(
+      indexWith([
+        { name: "One", line: 1, from: 9, level: 1 },
+        { name: "Two", line: 4, from: 40, level: 1 },
+      ]),
+      "main.tex",
+    );
+    fireEvent.contextMenu(screen.getByText("Two"));
+    fireEvent.click(await screen.findByText("Move section up"));
+    expect(runSectionAction).toHaveBeenCalledWith("main.tex", 40, "Two", "up");
   });
 });

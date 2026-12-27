@@ -5,6 +5,9 @@
     "all": "Kaikki",
     "searchPlaceholder": "Hae…",
     "searchLabel": "Hae symboleja",
+    "favorites": "Suosikit",
+    "mostUsed": "Eniten käytetyt",
+    "favoritesEmpty": "Lisää symboli tähän napsauttamalla sitä hiiren oikealla painikkeella.",
     "empty": "Yksikään symboli ei vastaa hakua.",
     "insert": "Lisää {{name}} ({{latex}})",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

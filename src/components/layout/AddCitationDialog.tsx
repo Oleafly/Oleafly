@@ -466,7 +466,7 @@ function CitationDialog() {
             placeholder={t(($) => $.shell.addCitation.bibtexPlaceholder)}
             aria-label={t(($) => $.shell.addCitation.sourceBibtex)}
             rows={8}
-            spellCheck={false}
+            {...LITERAL_INPUT}
             data-modal-initial-focus
             className="font-mono text-xs"
           />

@@ -74,6 +74,7 @@ interface ScheduledAnalysis {
 }
 
 let rebuildSequence = 0;
+let newestRebuild = 0;
 let activeProjectId: string | null = null;
 let projectRevision = 0;
 let filesystemEpoch = 0;
@@ -110,15 +111,19 @@ function getWorkerClient(): ProjectIntelligenceWorkerClient {
   return workerClient;
 }
 
+function holdScheduledAnalysis(): void {
+  if (analysisTimer === null) return;
+  clearTimeout(analysisTimer);
+  analysisTimer = null;
+}
+
 function stopAnalysisTimer(): void {
-  if (analysisTimer !== null) {
-    clearTimeout(analysisTimer);
-    analysisTimer = null;
-  }
+  holdScheduledAnalysis();
   scheduledAnalysis = null;
 }
 
 function resetRuntimeState(): void {
+  newestRebuild = 0;
   stopAnalysisTimer();
   resetProjectSourcesCache();
   activeProjectId = null;
@@ -377,6 +382,15 @@ export function bibliographyEntryDetails(
     );
   }
   return workerClient.bibliographyEntries(snapshot.identity, entryIds);
+}
+
+/** True when an edit came in while the newest rebuild was reading. The files it read still have to reach the index. */
+function rebuildOvertakenByEdit(sequence: number, projectId: string): boolean {
+  return (
+    sequence !== rebuildSequence &&
+    sequence === newestRebuild &&
+    useFilesStore.getState().projectId === projectId
+  );
 }
 
 function rebuildSuperseded(
@@ -843,7 +857,7 @@ export const useIndexStore = create<IndexStore>((set, get) => {
       if (!projectId) return;
       ensureProject(projectId);
       rebuildSequence++;
-      stopAnalysisTimer();
+      holdScheduledAnalysis();
       projectRevision = Math.max(1, projectRevision + 1);
       filesystemEpoch++;
       externalContribution = null;
@@ -865,6 +879,7 @@ export const useIndexStore = create<IndexStore>((set, get) => {
 
     rebuildFromDisk: async () => {
       const sequence = ++rebuildSequence;
+      newestRebuild = sequence;
       const files = useFilesStore.getState();
       const projectId = files.projectId;
       if (!projectId) return;
@@ -887,6 +902,10 @@ export const useIndexStore = create<IndexStore>((set, get) => {
           readIndexSources(projectId, candidatePathsFromKnown(knownFiles)),
           recheckUnlistedAssets(projectId),
         ]);
+        if (rebuildOvertakenByEdit(sequence, projectId)) {
+          await get().rebuildFromDisk();
+          return;
+        }
         if (rebuildSuperseded(sequence, projectId, knownFiles)) {
           return;
         }

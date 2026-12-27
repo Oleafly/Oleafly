@@ -70,6 +70,7 @@ const WINDOW_ONLY = new Set([
   "Dock it back",
   "Keep above the main window",
   "More preview controls",
+  "Scroll the editor and the PDF together",
 ]);
 
 async function toolbarLabels(side: Side): Promise<string[]> {

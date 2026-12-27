@@ -5,6 +5,9 @@
     "all": "Wszystkie",
     "searchPlaceholder": "Szukaj…",
     "searchLabel": "Szukaj symboli",
+    "favorites": "Ulubione",
+    "mostUsed": "Najczęściej używane",
+    "favoritesEmpty": "Kliknij symbol prawym przyciskiem, aby zachować go tutaj.",
     "empty": "Żaden symbol nie pasuje.",
     "insert": "Wstaw {{name}} ({{latex}})",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

@@ -261,7 +261,7 @@ function mainDocument(): string {
 function sourcePattern(kind: Profile): RegExp {
   if (kind === "typst") return /\.typ$/i;
   if (kind === "markdown") return /\.(?:md|markdown|qmd|rmd)$/i;
-  return /\.(?:tex|ltx|latex)$/i;
+  return /\.(?:tex|ltx|latex|rnw|jnw)$/i;
 }
 
 function sourceTexts(): { file: string; content: string }[] {
@@ -493,7 +493,7 @@ function citesInLatex(text: string): boolean {
 export function latexCiteSources(current: string): string[] {
   if (citesInLatex(current)) return [current];
   const texts = useIndexStore.getState().texts;
-  return [current, ...Object.entries(texts).filter(([path]) => /\.(?:tex|ltx|latex)$/i.test(path)).map(([, text]) => text)];
+  return [current, ...Object.entries(texts).filter(([path]) => /\.(?:tex|ltx|latex|rnw|jnw)$/i.test(path)).map(([, text]) => text)];
 }
 
 export function unresolvedCitationKeys(): string[] {

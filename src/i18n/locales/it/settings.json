@@ -951,6 +951,18 @@
         "description": "Un +, - o / digitato subito dopo un pedice o un apice resta al suo interno, così e^x+y diventa e^{x+y}. Uno spazio prima dell'operatore lo chiude, come in e^x +y.",
         "label": "Operatori dentro pedici e apici"
       },
+      "mathTabOut": {
+        "description": "In matematica, Tab salta dopo la prossima parentesi di chiusura, poi fuori dalla matematica.",
+        "label": "Esci da parentesi e matematica con Tab"
+      },
+      "mathCells": {
+        "description": "Con Fast math attivo, Tab passa alla cella successiva di una matrice o di un'equazione allineata, ed Enter inizia una nuova riga. Una cella o una riga vuota ti fa uscire, e così anche Shift+Enter.",
+        "label": "Tab ed Enter nelle matrici"
+      },
+      "growBrackets": {
+        "description": "Con Fast math attivo, le parentesi attorno a una frazione, a una somma o a una matrice diventano \\left e \\right.",
+        "label": "Ingrandisci le parentesi attorno alle formule alte"
+      },
       "autocomplete": {
         "description": "Mostra i completamenti di codice mentre scrivi. Ctrl+Space li apre comunque quando è disattivato.",
         "label": "Completamento automatico"
@@ -1125,6 +1137,29 @@
           "labels": "Testo"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Riordina i file LaTeX e BibTeX quando premi ⌘S o Ctrl+S. Il salvataggio automatico li lascia invariati.",
+          "label": "Formatta al salvataggio"
+        },
+        "align": {
+          "description": "Allinea i segni & nelle tabelle e nelle equazioni quando un file viene formattato.",
+          "label": "Allinea le colonne"
+        },
+        "indent": {
+          "description": "Spazi per livello di rientro nel codice LaTeX formattato.",
+          "label": "Rientro del formattatore"
+        },
+        "wrap": {
+          "description": "Spezza le righe che superano la larghezza di riga quando un file viene formattato.",
+          "label": "Spezza le righe lunghe"
+        },
+        "lineWidth": {
+          "description": "Lunghezza massima di una riga che il formattatore lascia intera.",
+          "label": "Larghezza di riga del formattatore"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1205,6 +1240,10 @@
       "hoverPreview": {
         "description": "Mostra l'ultima pagina compilata quando passi sopra un progetto nella libreria.",
         "label": "Anteprima del PDF al passaggio del mouse"
+      },
+      "scrollSync": {
+        "description": "Quando scorri l'editor, il PDF mostra lo stesso punto, e viceversa.",
+        "label": "Scorri l'editor e il PDF insieme"
       },
       "review": {
         "label": "Revisione del PDF",
@@ -2968,6 +3007,7 @@
         "typstOutdentItem": "Sposta la voce dell'elenco su di un livello",
         "typstMathPair": "Chiudi automaticamente $, Space lo trasforma in matematica in display",
         "typstWrapSelection": "Racchiudi la selezione in grassetto, enfasi, codice letterale o matematica",
+        "formatLatexDocument": "Formatta il documento LaTeX",
         "formatTypstDocument": "Formatta il documento Typst",
         "cut": "Taglia",
         "copy": "Copia",
@@ -3079,7 +3119,19 @@
         "leftDelimiter": "Delimitatore sinistro",
         "rightDelimiter": "Delimitatore destro",
         "listItem": "Voce di elenco",
-        "lineBreak": "Interruzione di riga"
+        "lineBreak": "Interruzione di riga",
+        "moveSectionUp": "Sposta la sezione in alto",
+        "moveSectionDown": "Sposta la sezione in basso",
+        "promoteSection": "Alza il livello della sezione",
+        "demoteSection": "Abbassa il livello della sezione",
+        "replaceInProject": "Trova e sostituisci nel progetto",
+        "highlightText": "Evidenziato",
+        "strikeText": "Barrato",
+        "insertPageBreak": "Inserisci un'interruzione di pagina",
+        "toggleEquationNumber": "Attiva o disattiva il numero dell'equazione",
+        "toggleBookmark": "Aggiungi o rimuovi un segnalibro",
+        "nextBookmark": "Segnalibro successivo",
+        "previousBookmark": "Segnalibro precedente"
       },
       "unbound": "Non impostata",
       "cleared": "{{action}}: ora senza scorciatoia",
@@ -3441,10 +3493,12 @@
       "packs": {
         "fastMathLatex": "Si espande mentre scrivi in matematica: frazioni, pedici e potenze, lettere greche, operatori e matrici. Gli attivatori seguono la configurazione di Gilles Castel.",
         "fastMathTypst": "Gli stessi attivatori, scritti per Typst. Tralascia ciò che Typst fa già, come a/b per una frazione.",
-        "paperStructure": "Figure, sottofigure, tabelle booktabs, equazioni, teoremi, dimostrazioni e algoritmi."
+        "paperStructure": "Figure, sottofigure, tabelle booktabs, equazioni, teoremi, dimostrazioni e algoritmi.",
+        "wrapText": "Racchiude il testo selezionato: evidenziazione, colore, virgolette, note, graffe e altro, più riquadri e celle di codice per Quarto e Calepin."
       },
       "useOn": "Usa {{name}}",
       "importIntro": "Scegli un file di frammenti di VS Code (.json o .code-snippets). Diventa una raccolta a sé, che puoi disattivare o modificare.",
+      "importKeys": "Va bene anche un keybindings.json di VS Code, che porta con sé le scorciatoie.",
       "dropHere": "Trascina qui un file di frammenti",
       "dropHint": "oppure fai clic per sceglierne uno",
       "fileLabel": "File di frammenti",
@@ -3500,9 +3554,15 @@
         "math": "Matematica: dentro la matematica in linea o in display.",
         "code": "Codice: dentro il codice Typst o i blocchi di codice Markdown."
       },
+      "inEnvironments": "Solo dentro questi ambienti",
+      "notInEnvironments": "Mai dentro questi ambienti",
+      "environmentsHelp": "Separa i nomi con virgole. Lascia vuoti entrambi i campi per usare il frammento ovunque.",
       "firesOnly": "Si attiva soltanto",
       "wholeWord": "come parola intera",
       "lineStart": "a inizio riga",
+      "overSelection": "su testo selezionato",
+      "shortcut": "Scorciatoia",
+      "shortcutHelp": "Lo inserisce nell'editor e racchiude il testo selezionato. Premi di nuovo per toglierlo.",
       "collection": "Raccolta",
       "keptSeparately": "Le tue modifiche vengono conservate a parte, quindi continui a ricevere gli aggiornamenti della raccolta {{collection}}.",
       "body": "Testo inserito",
@@ -3541,6 +3601,7 @@
       "tryIt": {
         "title": "Prova",
         "howAuto": "Digita {{trigger}} e si espande.",
+        "howKeys": "Premi {{keys}}, con o senza testo selezionato.",
         "howTab": "Digita {{trigger}}, poi premi Tab.",
         "howList": "Digita {{trigger}}, premi Ctrl+Space e sceglilo dall'elenco.",
         "noTrigger": "Questo frammento non ha un attivatore. Inseriscilo dal riquadro comandi con /snippets.",

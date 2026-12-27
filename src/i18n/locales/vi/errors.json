@@ -111,6 +111,19 @@
     "package_operation_timeout": "Thao tác gói đã vượt giới hạn {{span}} và bị dừng, nên bạn có thể biên dịch lại. Máy chủ TeX Live có lẽ đang bận. Hãy thử lại sau, hoặc tự chạy tlmgr.",
     "latexmk_build_path": "latexmk không thể dùng thư mục dựng của Oleafly trên máy tính này vì đường dẫn chứa ký tự latexmk không chấp nhận. Hãy chuyển dự án này sang Tectonic để biên dịch.",
     "latexmk_network_folder": "latexmk không thể biên dịch thư mục trên ổ chia sẻ mạng. Hãy chuyển dự án sang Tectonic, hoặc sao chép thư mục về máy tính này.",
+    "recipe_needs_system_tex": "Công thức build \"{{recipe}}\" chạy latexmk hoặc các bước của riêng bạn, còn dự án này dùng Tectonic. Hãy chọn một trình biên dịch TeX hệ thống trong menu biên dịch, hoặc chuyển lại build tiêu chuẩn.",
+    "bib_program_missing": "Tài liệu này chỉ định {{program}} làm chương trình tài liệu tham khảo, nhưng bản cài TeX của bạn không có. Hãy cài {{program}}, hoặc xoá dòng % !BIB program.",
+    "recipe_needs_permission": "Công thức build \"{{recipe}}\" chạy chương trình trên máy tính này. Hãy cho phép lệnh bên ngoài cho dự án này, hoặc chuyển lại build tiêu chuẩn.",
+    "recipe_no_latexmkrc": "Công thức build \"{{recipe}}\" dùng latexmkrc của dự án, nhưng trong dự án không có tệp latexmkrc hay .latexmkrc.",
+    "recipe_program_missing": "Công thức build chạy {{program}}, nhưng Oleafly không tìm thấy nó trong bản phân phối TeX, trong PATH hay trong dự án.",
+    "recipe_step_failed": "{{program}} đã dừng với mã thoát {{exitCode}}, nên phần còn lại của công thức không chạy. Đầu ra của nó nằm trong nhật ký. Hãy bắt đầu một bước bằng - để tiếp tục khi bước đó lỗi.",
+    "recipe_no_pdf": "Mọi bước đã xong, nhưng Oleafly không tìm thấy PDF. Hãy ghi PDF vào %OUTDIR%, hoặc cho biết vị trí của nó trong công thức.",
+    "recipe_no_name": "Hãy đặt tên cho mọi công thức.",
+    "recipe_duplicate": "Có hai công thức tên là {{value}}. Hãy đặt cho mỗi công thức một tên riêng.",
+    "recipe_too_large": "Công thức {{value}} quá dài. Hãy chuyển mã sang một tệp trong dự án.",
+    "recipe_no_steps": "Hãy thêm ít nhất một bước vào công thức {{value}}.",
+    "recipe_open_quote": "Dòng này có dấu nháy chưa được đóng: {{value}}",
+    "recipe_pdf_path": "PDF phải nằm trong dự án, nhưng {{value}} thì không.",
     "latexmk_missing": "Trình biên dịch này cần một bản phân phối TeX, và không tìm thấy bản nào trên máy tính này. Hãy cài TinyTeX từ Cài đặt > Engine > LaTeX, hoặc chuyển dự án này về lại Tectonic.",
     "latexmk_not_in_distribution": "Các công cụ TeX trong {{binDir}} không có latexmk. Hãy thêm nó bằng trình quản lý gói của bản phân phối, hoặc bằng MiKTeX Console nếu dùng MiKTeX. Bạn cũng có thể cài TinyTeX từ Cài đặt > Engine > LaTeX, hoặc chuyển dự án này về lại Tectonic.",
     "latexmk_not_in_distribution_command": "Các công cụ TeX trong {{binDir}} không có latexmk. Hãy chạy {{command}}, cài TinyTeX từ Cài đặt > Engine > LaTeX, hoặc chuyển dự án này về lại Tectonic.",
@@ -449,6 +462,12 @@
     "download_failed": "Oleafly không tải được {{file}}. Hãy kiểm tra kết nối và thử lại.",
     "save_failed": "Oleafly không thể lưu {{file}} vào thư mục phông của nó."
   },
+  "pdf_viewer": {
+    "missing": "Oleafly không tìm thấy {{viewer}} trên máy tính này. Hãy cài nó, hoặc chọn trình xem khác trong Cài đặt > Chung > Hệ thống.",
+    "no_command": "Hãy nhập lệnh mở trình xem PDF của bạn trong Cài đặt > Chung > Hệ thống.",
+    "no_pdf": "Chưa có PDF. Hãy biên dịch dự án trước.",
+    "blocked": "Máy tính này không cho Oleafly khởi chạy {{viewer}}."
+  },
   "typst": {
     "unknown_variable": "Typst không nhận ra tên này. Hãy kiểm tra lỗi gõ, định nghĩa nó bằng #let trước khi dùng, hoặc nhập nó từ tệp hoặc gói định nghĩa nó.",
     "unknown_font": "Typst không tìm thấy phông chữ này, nên dùng phông dự phòng. Hãy đối chiếu tên với {{availableFonts}} dưới {{bodyFont}} trong {{documentSettings}}. Để dùng phông chữ không có trong danh sách, hãy thêm tệp của nó vào thư mục fonts của dự án. Nếu {{systemFonts}} đang tắt, các phông chữ cài trên máy tính này sẽ bị bỏ qua.",
@@ -548,6 +567,10 @@
   "collab": {
     "suggestion_role": "Vai trò của bạn trong dự án này không cho phép gợi ý."
   },
+  "thesaurus": {
+    "unreadable": "Oleafly không thể đọc tệp này. Hãy chọn một từ điển LibreOffice (.oxt) hoặc một tệp từ điển đồng nghĩa (.dat).",
+    "none_inside": "Tệp này không có từ điển đồng nghĩa. Hãy chọn một từ điển LibreOffice (.oxt) có kèm từ điển đồng nghĩa, hoặc một tệp từ điển đồng nghĩa có tên bắt đầu bằng th_."
+  },
   "notebook": {
     "code_needed": "{{engine}} phải chạy mã để dựng tài liệu này, và mã đang tắt cho dự án này. Hãy cho phép mã trong dự án để biên dịch.",
     "export_stopped": "Việc xuất đã bị dừng.",
@@ -570,6 +593,10 @@
     "r_package_named": "Tài liệu này cần gói R {{package}}, nhưng gói chưa được cài. Hãy cài gói, rồi biên dịch lại.",
     "python_module_missing": "Mã Python trong tài liệu này nhập {{module}}, nhưng mô-đun chưa được cài. Hãy cài {{package}}, rồi biên dịch lại. Hoặc tắt mã trong menu Biên dịch để hiển thị mã mà không chạy.",
     "r_missing": "Tài liệu này có mã R, và việc dựng nó cần R ngay cả khi tắt mã. Oleafly không tìm thấy R. Hãy cài từ https://cloud.r-project.org/, rồi biên dịch lại.",
+    "weave_failed": "Mã trong tài liệu này đã dừng vì lỗi, nên không có PDF. Nhật ký hiển thị mọi thứ mã đã in ra. Bạn cũng có thể tắt mã trong menu Biên dịch để hiển thị mã mà không chạy.",
+    "weave_error_printed": "Chunk này đã dừng vì lỗi, và lỗi được in trong PDF.",
+    "weave_r_missing": "Tài liệu này chạy mã R bằng knitr. Oleafly không tìm thấy R. Hãy cài từ https://cloud.r-project.org/, rồi biên dịch lại. Hoặc tắt mã trong menu Biên dịch để hiển thị mã mà không chạy.",
+    "weave_julia_missing": "Tài liệu này chạy mã Julia bằng Weave.jl. Oleafly không tìm thấy Julia. Hãy cài từ https://julialang.org/downloads/, rồi biên dịch lại. Hoặc tắt mã trong menu Biên dịch để hiển thị mã mà không chạy.",
     "python_missing": "Mã Python của tài liệu này cần Python, và Oleafly không tìm thấy nó. Hãy cài từ https://www.python.org/downloads/, rồi biên dịch lại. Hoặc tắt mã trong menu Biên dịch để hiển thị mã mà không chạy.",
     "jupyter_missing": "Mã Python trong tài liệu này cần Jupyter để chạy. Hãy cài bằng python3 -m pip install jupyter, rồi biên dịch lại. Hoặc tắt mã trong menu Biên dịch để hiển thị mã mà không chạy.",
     "jupyter_missing_command": "Mã Python của tài liệu này cần Jupyter để chạy. Hãy cài bằng {{command}}, rồi biên dịch lại. Hoặc tắt mã trong menu Biên dịch để hiển thị mã mà không chạy.",
@@ -616,6 +643,21 @@
     "wsl_no_distro": "WSL chưa có bản phân phối Linux.",
     "shell_path_empty": "Hãy nhập đường dẫn shell trong Cài đặt, hoặc chọn shell khác.",
     "shell_path_missing": "Không có chương trình tại {{path}}."
+  },
+  "language_tool": {
+    "invalid_server": "Đó không phải địa chỉ máy chủ. Địa chỉ có dạng như http://localhost:8081.",
+    "needs_https": "Hãy dùng địa chỉ https cho máy chủ bên ngoài mạng của bạn, để văn bản được mã hoá trên đường truyền.",
+    "offline": "Chế độ ngoại tuyến đang bật, nên Oleafly chỉ dùng LanguageTool trên máy tính này.",
+    "unreachable": "Oleafly không thể kết nối LanguageTool. Hãy kiểm tra xem nó có đang chạy và địa chỉ có đúng không.",
+    "rate_limited": "LanguageTool hiện đang giới hạn số yêu cầu. Kiểm tra ngữ pháp sẽ tiếp tục sau một lát.",
+    "too_large": "Văn bản này quá dài đối với LanguageTool.",
+    "http_error": "LanguageTool đã trả về lỗi (HTTP {{status}}).",
+    "invalid_response": "Máy chủ gửi phản hồi mà Oleafly không đọc được. Hãy kiểm tra xem địa chỉ có đúng là của LanguageTool không.",
+    "unsupported_language": "LanguageTool không thể kiểm tra ngôn ngữ này."
+  },
+  "legacy_files": {
+    "too_large": "Tệp này quá lớn để chuyển đổi.",
+    "wrong_encoding": "Bảng mã đã chọn không khớp với tệp này."
   },
   "mathpix": {
     "keys_missing": "Hãy thêm app ID và khoá Mathpix trong Cài đặt, Trợ lý AI, Công cụ trước.",

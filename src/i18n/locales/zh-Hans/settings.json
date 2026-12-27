@@ -931,6 +931,18 @@
         "description": "紧跟在上标或下标后输入的 +、- 或 / 会留在其中，例如 e^x+y 变成 e^{x+y}。在运算符前加空格即可结束上下标，例如 e^x +y。",
         "label": "运算符留在上下标内"
       },
+      "mathTabOut": {
+        "description": "在公式中按 Tab，会先跳到下一个右括号之后，再跳出公式。",
+        "label": "用 Tab 跳出括号和公式"
+      },
+      "mathCells": {
+        "description": "开启 Fast math 后，按 Tab 会移到矩阵或多行对齐公式的下一个单元格，按 Enter 会另起一行。在空单元格或空行中按下会离开矩阵或公式，按 Shift+Enter 也会离开。",
+        "label": "矩阵中的 Tab 和 Enter"
+      },
+      "growBrackets": {
+        "description": "开启 Fast math 后，分式、求和或矩阵两侧的括号会变为 \\left 和 \\right。",
+        "label": "括号自动适应公式高度"
+      },
       "autocomplete": {
         "description": "输入时显示代码补全。关闭后仍可用 Ctrl+Space 打开。",
         "label": "自动补全"
@@ -1105,6 +1117,29 @@
           "labels": "文字"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "按 ⌘S 或 Ctrl+S 时，整理 LaTeX 和 BibTeX 文件。自动保存不会改动它们。",
+          "label": "保存时格式化"
+        },
+        "align": {
+          "description": "格式化文件时，对齐表格和公式中的 & 符号。",
+          "label": "对齐列"
+        },
+        "indent": {
+          "description": "格式化后的 LaTeX 中每级缩进的空格数。",
+          "label": "格式化缩进"
+        },
+        "wrap": {
+          "description": "格式化文件时，将超过行宽的行断开。",
+          "label": "断开长行"
+        },
+        "lineWidth": {
+          "description": "格式化时可保持为一行的最大长度。",
+          "label": "格式化行宽"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1185,6 +1220,10 @@
       "hoverPreview": {
         "description": "在库中将鼠标悬停在项目上时，显示最后编译的页面。",
         "label": "悬停时预览 PDF"
+      },
+      "scrollSync": {
+        "description": "滚动编辑器时，PDF 会显示相同的位置，反过来也一样。",
+        "label": "编辑器与 PDF 同步滚动"
       },
       "review": {
         "label": "PDF 审阅",
@@ -2920,6 +2959,7 @@
         "typstOutdentItem": "将列表项上移一级",
         "typstMathPair": "自动闭合 $ 公式，按 Space 转为行间公式",
         "typstWrapSelection": "用粗体、强调、代码或公式包裹所选内容",
+        "formatLatexDocument": "格式化 LaTeX 文档",
         "formatTypstDocument": "格式化 Typst 文档",
         "cut": "剪切",
         "copy": "复制",
@@ -3031,7 +3071,19 @@
         "leftDelimiter": "左定界符",
         "rightDelimiter": "右定界符",
         "listItem": "列表项",
-        "lineBreak": "换行"
+        "lineBreak": "换行",
+        "moveSectionUp": "向上移动章节",
+        "moveSectionDown": "向下移动章节",
+        "promoteSection": "提升章节级别",
+        "demoteSection": "降低章节级别",
+        "replaceInProject": "在项目中查找和替换",
+        "highlightText": "高亮",
+        "strikeText": "删除线",
+        "insertPageBreak": "插入分页",
+        "toggleEquationNumber": "切换公式编号",
+        "toggleBookmark": "添加或移除书签",
+        "nextBookmark": "下一个书签",
+        "previousBookmark": "上一个书签"
       },
       "unbound": "未设置",
       "cleared": "{{action}}已设为未绑定",
@@ -3376,10 +3428,12 @@
       "packs": {
         "fastMathLatex": "在公式中边输入边展开：分式、下标和幂、希腊字母、运算符和矩阵。触发词沿用 Gilles Castel 的设置。",
         "fastMathTypst": "同样的触发词，为 Typst 编写。Typst 本身已能做到的不再包含，例如用 a/b 写分式。",
-        "paperStructure": "图片、子图、booktabs 表格、公式、定理、证明和算法。"
+        "paperStructure": "图片、子图、booktabs 表格、公式、定理、证明和算法。",
+        "wrapText": "包裹所选文本：高亮、颜色、引号、脚注、花括号等，还有用于 Quarto 和 Calepin 的标注和代码单元。"
       },
       "useOn": "使用 {{name}}",
       "importIntro": "选择一个 VS Code 代码片段文件（.json 或 .code-snippets）。它会成为一个独立的合集，你可以关闭或修改它。",
+      "importKeys": "VS Code 的 keybindings.json 也可以，快捷键会一并导入。",
       "dropHere": "将代码片段文件拖放到这里",
       "dropHint": "或点击选择文件",
       "fileLabel": "代码片段文件",
@@ -3430,9 +3484,15 @@
         "math": "公式：行内公式或行间公式之内。",
         "code": "代码：Typst 代码或 Markdown 代码块之内。"
       },
+      "inEnvironments": "仅在这些环境中",
+      "notInEnvironments": "不在这些环境中",
+      "environmentsHelp": "用英文逗号分隔名称。两项都留空时，代码片段在任何位置都可使用。",
       "firesOnly": "仅在以下情况触发",
       "wholeWord": "作为完整单词时",
       "lineStart": "位于行首时",
+      "overSelection": "覆盖所选文本时",
+      "shortcut": "快捷键",
+      "shortcutHelp": "在编辑器中插入并包裹所选文本。再按一次可取消包裹。",
       "collection": "合集",
       "keptSeparately": "你的更改会单独保存，因此仍能收到 {{collection}} 的更新。",
       "body": "插入的文本",
@@ -3471,6 +3531,7 @@
       "tryIt": {
         "title": "试一试",
         "howAuto": "输入 {{trigger}} 即可展开。",
+        "howKeys": "按 {{keys}}，有没有选中文本都可以。",
         "howTab": "输入 {{trigger}}，然后按 Tab。",
         "howList": "输入 {{trigger}}，按 Ctrl+Space，然后从列表中选择。",
         "noTrigger": "此代码片段没有触发词。请在命令面板中用 /snippets 插入。",

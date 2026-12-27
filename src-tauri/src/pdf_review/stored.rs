@@ -321,6 +321,7 @@ pub(super) fn review_options(review: &ReviewRef, options: &CompileOptions) -> Co
     CompileOptions {
         external_build: true,
         allow_shell_escape: options.allow_shell_escape && matches!(review, ReviewRef::Turn { .. }),
+        latex_recipe: crate::latex_build::code_only(options.latex_recipe.as_ref()),
         ..options.clone()
     }
 }
@@ -432,6 +433,7 @@ async fn assemble(
             )?;
         }
     }
+    let spec = crate::document_engine::with_latex_recipe(spec, main_document, &source, &options)?;
     let result = crate::document_engine::compile(CompileRequest {
         log: CompileLog::new(app, "pdf-review:log", window),
         engine: main.engine,

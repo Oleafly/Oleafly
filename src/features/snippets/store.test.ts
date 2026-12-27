@@ -9,11 +9,28 @@ const mocks = vi.hoisted(() => ({
   listSnippetFiles: vi.fn<() => Promise<SnippetFileEntry[]>>(),
   writeSnippetFile: vi.fn<(name: string, text: string) => Promise<void>>(),
   logError: vi.fn(async () => undefined),
+  listProjectSnippetFiles: vi.fn<(projectId: string) => Promise<SnippetFileEntry[]>>(async () => []),
+  files: {
+    state: { projectId: null as string | null, activePath: null, files: {}, tree: [], writeProjectFile: vi.fn(async (_projectId: string, _path: string, _text: string) => {}) },
+    listeners: new Set<(state: unknown, previous: unknown) => void>(),
+  },
+}));
+
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true }));
+vi.mock("@/store/files", () => ({
+  useFilesStore: {
+    getState: () => mocks.files.state,
+    subscribe: (listener: (state: unknown, previous: unknown) => void) => {
+      mocks.files.listeners.add(listener);
+      return () => mocks.files.listeners.delete(listener);
+    },
+  },
 }));
 
 vi.mock("@/lib/tauri", () => ({
   listSnippetFiles: mocks.listSnippetFiles,
   writeSnippetFile: mocks.writeSnippetFile,
+  listProjectSnippetFiles: mocks.listProjectSnippetFiles,
 }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@oleafly/snippets", async (importOriginal) => {
@@ -36,7 +53,7 @@ function focusListeners(): EventListenerOrEventListenerObject[] {
 }
 
 const PUBLIC = resolve(process.cwd(), "public/snippets");
-const KNOWN = ["fast-math-latex", "fast-math-typst", "paper-structure"];
+const KNOWN = ["fast-math-latex", "fast-math-typst", "paper-structure", "wrap-text"];
 const disk = new Map<string, { text: string | null; error: string | null; modifiedMs: number }>();
 let clock = 1;
 const fetchMock = vi.fn(async (url: string) => {
@@ -100,6 +117,48 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("snippets in the project folder", () => {
+  const SHARED = ".vscode/team.code-snippets";
+  const openProject = (projectId: string | null) => {
+    const previous = mocks.files.state;
+    mocks.files.state = { ...previous, projectId };
+    for (const listener of mocks.files.listeners) listener(mocks.files.state, previous);
+  };
+
+  beforeEach(() => {
+    mocks.files.listeners.clear();
+    mocks.files.state = { ...mocks.files.state, projectId: null };
+  });
+
+  it("loads them with the project, and lets them go with it", async () => {
+    mocks.listProjectSnippetFiles.mockResolvedValue([
+      { name: SHARED, text: json({ thm: { prefix: "thm", scope: "latex", body: "\\begin{theorem}$1\\end{theorem}" } }), error: null, modifiedMs: 1 },
+    ]);
+    const { useSnippetStore, projectCollectionOf } = await loaded();
+    expect(useSnippetStore.getState().library.byId("thm")).toBeUndefined();
+    openProject("p");
+    await vi.waitFor(() => expect(useSnippetStore.getState().library.byId("thm")).toBeDefined());
+    expect(useSnippetStore.getState().library.byId("thm")).toMatchObject({
+      layer: "project",
+      collection: projectCollectionOf(SHARED),
+      languages: ["latex"],
+    });
+    openProject(null);
+    await vi.waitFor(() => expect(useSnippetStore.getState().library.byId("thm")).toBeUndefined());
+  });
+
+  it("saves a snippet to the project's own file, where version control sees it", async () => {
+    mocks.files.state = { ...mocks.files.state, projectId: "p" };
+    mocks.listProjectSnippetFiles.mockResolvedValue([]);
+    const { useSnippetStore, PROJECT_COLLECTION, PROJECT_SNIPPET_FILE } = await loaded();
+    await useSnippetStore.getState().saveRecord(PROJECT_COLLECTION, userRecord("lem", { prefix: "lem", body: "x" }));
+    const [projectId, path, text] = mocks.files.state.writeProjectFile.mock.calls[0];
+    expect([projectId, path]).toEqual(["p", PROJECT_SNIPPET_FILE]);
+    expect(JSON.parse(text)).toMatchObject({ lem: { prefix: "lem", body: "x" } });
+    expect(mocks.writeSnippetFile).not.toHaveBeenCalled();
+  });
+});
+
 describe("loading the library", () => {
   it("has the bundled packs as soon as loading starts, before the folder is read", async () => {
     let listed: (entries: SnippetFileEntry[]) => void = () => undefined;
@@ -139,6 +198,7 @@ describe("loading the library", () => {
       ["fast-math-latex", "pack"],
       ["fast-math-typst", "pack"],
       ["paper-structure", "pack"],
+      ["wrap-text", "pack"],
       ["mine", "user"],
     ]);
     expect(state.disabledCollections).toEqual(["builtin-markdown-slash"]);
@@ -167,10 +227,11 @@ describe("loading the library", () => {
       "/snippets/fast-math-latex.json",
       "/snippets/fast-math-typst.json",
       "/snippets/paper-structure.json",
+      "/snippets/wrap-text.json",
     ]);
     put("mine.json", json(MINE));
     await useSnippetStore.getState().load();
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
     expect(useSnippetStore.getState().library.byId("mine.fraction")).toBeDefined();
 
     fetchMock.mockImplementationOnce(async () => ({
@@ -490,6 +551,37 @@ describe("changing snippets", () => {
     await reread.useSnippetStore.getState().saveRecord("paper-structure", original);
     expect(reread.useSnippetStore.getState().state.overrides).toEqual([]);
     expect(reread.useSnippetStore.getState().library.byId("paper.figure")?.trigger).toBe("fig");
+  });
+
+  it("gives a pack snippet a shortcut, keeps it, and takes it away again", async () => {
+    const { useSnippetStore } = await loaded();
+    const original = useSnippetStore.getState().library.byId("wrap.highlight") as SnippetRecord;
+    await useSnippetStore.getState().saveRecord("wrap-text", { ...original, keys: "Shift-F1", languages: ["markdown"], dialects: ["quarto"] });
+    expect(JSON.parse(written("_state.json") ?? "{}").overrides).toEqual([
+      { id: "wrap.highlight", collection: "wrap-text", patch: { languages: ["markdown"], dialects: ["quarto"], keys: "Shift-F1" } },
+    ]);
+    const reread = await loaded();
+    expect(reread.useSnippetStore.getState().library.byId("wrap.highlight")).toMatchObject({ keys: "Shift-F1", dialects: ["quarto"] });
+    await reread.useSnippetStore.getState().saveRecord("wrap-text", original);
+    expect(reread.useSnippetStore.getState().state.overrides).toEqual([]);
+    const callout = reread.useSnippetStore.getState().library.byId("wrap.callout") as SnippetRecord;
+    const { dialects: _quarto, ...everywhere } = callout;
+    await reread.useSnippetStore.getState().saveRecord("wrap-text", everywhere);
+    expect(reread.useSnippetStore.getState().library.byId("wrap.callout")?.dialects).toEqual([]);
+  });
+
+  it("imports the snippets of a VS Code keybindings.json with the shortcuts that are free", async () => {
+    const { useSnippetStore } = await loaded();
+    const insert = (key: string, snippet: string, when = "") => ({ key, command: "editor.action.insertSnippet", when, args: { snippet } });
+    const parsed = await useSnippetStore.getState().importVsCodeFile(
+      "keybindings.json",
+      json([insert("ctrl+alt+h", "\\hl{$TM_SELECTED_TEXT}", "editorLangId == latex"), insert("ctrl+alt+h", "x"), insert("ctrl+enter", "y"), { key: "f5", command: "other" }]),
+    );
+    expect(parsed.records.map(({ name, keys, languages }) => [name, keys, languages])).toEqual([
+      ["\\hl{$TM_SELECTED_TEXT}", "Mod-Alt-h", ["latex"]],
+      ["x", undefined, "any"],
+      ["y", undefined, "any"],
+    ]);
   });
 
   it("keeps a turned-off built-in turned off when it is edited", async () => {

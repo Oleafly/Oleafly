@@ -9,6 +9,7 @@ export class BeginTheoremWidget extends BeginWidget {
     label: string,
     readonly title: SyntaxNode | null,
     readonly titleText: string,
+    readonly mathKey = "",
   ) {
     super(environment, label);
   }
@@ -26,7 +27,7 @@ export class BeginTheoremWidget extends BeginWidget {
   }
 
   eq(other: BeginTheoremWidget): boolean {
-    return super.eq(other) && other.titleText === this.titleText;
+    return super.eq(other) && other.titleText === this.titleText && other.mathKey === this.mathKey;
   }
 
   protected buildName(name: HTMLElement, view: EditorView): void {

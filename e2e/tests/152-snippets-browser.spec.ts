@@ -5,7 +5,12 @@ const BASE_URL = process.env.OLEAFLY_BROWSER_TEST_URL ?? "http://localhost:1420"
 
 type Snapshot = { doc: string; head: number; ghost: string | null; chip: string | null; aiRequests: number; expanded: string[] };
 type Options = { fastMath: boolean; ai: string | null; user: Record<string, unknown> | null; anchor: number | null };
-type Harness = { mount(doc: string, caret: number, options: Options): Promise<void>; snapshot(): Snapshot };
+type Harness = {
+  mount(doc: string, caret: number, options: Options): Promise<void>;
+  snapshot(): Snapshot;
+  use(id: string): void;
+  selected(): string;
+};
 
 async function open(page: Page): Promise<string[]> {
   const errors: string[] = [];
@@ -131,7 +136,44 @@ async function selectionSnippets(page: Page): Promise<string[]> {
   return errors;
 }
 
+const WRAPS = {
+  Highlight: { body: "\\hl{$SELECTION}", keys: "Shift-F1" },
+  Section: { body: "\\section{$1}", keys: "Shift-F2" },
+};
+
+/** Uses a snippet as its shortcut does. Returns the document with the selected text after it. */
+async function use(page: Page, id: string): Promise<string> {
+  await page.evaluate((name) => (window as unknown as { __snippets: Harness }).__snippets.use(name), id);
+  const { doc } = await snapshot(page);
+  return `${doc} [${await page.evaluate(() => (window as unknown as { __snippets: Harness }).__snippets.selected())}]`;
+}
+
+async function shortcutSnippets(page: Page): Promise<string[]> {
+  const errors = await open(page);
+
+  await mount(page, "Some «important | words", { user: WRAPS });
+  expect(await use(page, "Highlight")).toBe("Some \\hl{important}  words [important]");
+  expect(await use(page, "Highlight")).toBe("Some important  words [important]");
+  await page.keyboard.press("ControlOrMeta+z");
+  expect((await snapshot(page)).doc).toBe("Some \\hl{important}  words");
+
+  await mount(page, "Some | words", { user: WRAPS });
+  await use(page, "Highlight");
+  await typeKeys(page, "new");
+  await page.keyboard.press("Tab");
+  await typeKeys(page, "!");
+  expect(await marked(page)).toBe("Some \\hl{new}!| words");
+
+  await mount(page, "«Results|", { user: WRAPS });
+  expect(await use(page, "Section")).toBe("\\section{Results} [Results]");
+  return errors;
+}
+
 test.describe("snippets in Chromium", () => {
+  test("a shortcut wraps the selection, takes it off again and never loses text", async ({ page }) => {
+    expect(await shortcutSnippets(page)).toEqual([]);
+  });
+
   test("hints name the snippet Tab inserts, and prose never expands", async ({ page }) => {
     expect(await hintsAndTab(page)).toEqual([]);
   });
@@ -169,6 +211,10 @@ test.describe("snippets in WebKit", () => {
       await page.close();
     }
   }
+
+  test("a shortcut wraps the selection, takes it off again and never loses text", async () => {
+    expect(await inWebKit(shortcutSnippets)).toEqual([]);
+  });
 
   test("hints name the snippet Tab inserts, and prose never expands", async () => {
     expect(await inWebKit(hintsAndTab)).toEqual([]);

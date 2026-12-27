@@ -83,6 +83,7 @@
     "invert": "Invertovat barvy náhledu PDF",
     "readerView": "Čtecí zobrazení",
     "rotate": "Otočit po směru hodinových ručiček",
+    "scrollSync": "Posouvat editor a PDF společně",
     "openWindow": "Otevřít PDF v novém okně",
     "keepAbove": "Držet nad hlavním oknem",
     "hideToolbar": "Skrýt panel nástrojů",

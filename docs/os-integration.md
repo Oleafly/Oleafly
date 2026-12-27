@@ -50,6 +50,8 @@ A file from the system opens the folder that holds it, with the same checks as a
 
 The app accepts `--open-folder <path>`, `--open-folder=<path>` and bare paths. Relative paths resolve against the working directory of the process that received them. When the app is already running, the single-instance plugin forwards a new launch's arguments and working directory, and the running app queues them the same way.
 
+`--goto <file>:<line>` or `--goto <file>:<line>:<column>` opens a file and puts the cursor there. It is what a PDF viewer calls for inverse search. **Settings › General › System** shows the full command to paste into the viewer.
+
 ## Which window opens it
 
 Every window runs in the one Oleafly process, and Rust decides which window gets each folder from the system (`src-tauri/src/project_windows.rs`):

@@ -140,6 +140,18 @@
     "reload": "重新載入 Oleafly"
   },
   "structure": {
+    "goTo": "前往章節",
+    "moveUp": "將章節上移",
+    "moveDown": "將章節下移",
+    "promote": "提高章節層級",
+    "demote": "降低章節層級",
+    "sectionProblems": {
+      "none": "這裡沒有章節。",
+      "edge": "沒有可以交換位置的同層級章節。",
+      "highest": "這個章節已經在最高層級。",
+      "deepest": "這個章節或其中的某個章節已經在最低層級。",
+      "changed": "檔案已變更。請在大綱更新後再試一次。"
+    },
     "ariaLabel": "文件結構",
     "collapseAll": "收合所有結構項目",
     "empty": "專案地圖中沒有支援的檔案。",
@@ -196,6 +208,7 @@
     "color": "顏色",
     "customColor": "自訂顏色",
     "dropRefused_other": "{{count}} 個檔名包含控制字元，因此不會在終端機中輸入。",
+    "dropWithoutPath": "此內容尚未以檔案形式儲存在電腦上，因此沒有路徑可以輸入到終端機。請先儲存，然後拖放到這裡。",
     "errors": {
       "input": "shell 無法接受輸入",
       "resize": "終端機無法調整大小",

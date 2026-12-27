@@ -107,6 +107,7 @@ fn project_engine_sync(
     let mut descriptor = crate::document_engine::descriptor_for(&meta.engine, &meta.main_doc)?;
     crate::typst_toolchain::describe_project(&mut descriptor, &meta);
     crate::typst_options::describe(&mut descriptor, &project_id, &meta);
+    crate::latex_build::describe(&mut descriptor, &meta);
     crate::document_engine::describe_notebook_output(&mut descriptor, &project_id, &meta.main_doc);
     descriptor.tex_flavor = meta.tex_flavor;
     descriptor.allow_shell_escape = meta.allow_shell_escape;
@@ -325,6 +326,7 @@ pub(crate) struct CompiledRecord {
 }
 
 pub(crate) fn record_compile_output(record: CompiledRecord) {
+    crate::pdf_viewer::compiled(&record.project_id, &record.main_doc);
     let CompiledRecord {
         project_id,
         main_doc,
@@ -731,6 +733,7 @@ pub(crate) fn requested_compile_options(
         typst: None,
         typst_packages: None,
         typst_settings: None,
+        latex_recipe: None,
         whole_project: false,
         from_scratch: false,
     }
@@ -786,6 +789,7 @@ impl MainCompile {
                 .as_deref()
                 .and_then(crate::document_engine::LatexmkFlavor::parse),
             allow_shell_escape: root.allow_shell_escape,
+            latex_recipe: crate::latex_build::for_compile(&root)?,
             external_build: location.kind == crate::project_location::ProjectKind::Linked,
             typst_packages: crate::typst_packages::for_compile(&root, &project_dir)?,
             typst_settings,
@@ -822,18 +826,19 @@ impl MainCompile {
             CompileTarget::Main {
                 main_document: main_doc,
             },
-            options,
+            options.clone(),
         )
         .await?;
-        match self.location.compile_search_dir(main_doc) {
+        let spec = match self.location.compile_search_dir(main_doc) {
             Some(compile_dir) => crate::document_engine::place_in_compile_directory(
                 self.engine.id(),
                 spec,
                 &self.project_dir,
                 &compile_dir,
-            ),
-            None => Ok(spec),
-        }
+            )?,
+            None => spec,
+        };
+        crate::document_engine::with_latex_recipe(spec, main_doc, &self.project_dir, &options)
     }
 }
 

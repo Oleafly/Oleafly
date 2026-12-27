@@ -135,6 +135,15 @@ function openPdfWithRecovery(bytes: Uint8Array): Promise<LoadedPdf> {
   return withWorkerRecovery(() => openPdf(bytes));
 }
 
+export async function pdfPageCount(bytes: Uint8Array): Promise<number> {
+  const { doc, close } = await openPdfWithRecovery(bytes);
+  try {
+    return doc.numPages;
+  } finally {
+    close();
+  }
+}
+
 export async function* renderPages(
   bytes: Uint8Array,
   pages: readonly number[],

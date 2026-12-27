@@ -50,7 +50,7 @@ const GLYPHS = {
 type GlyphKind = keyof typeof GLYPHS;
 
 const EXTENSIONS: readonly (readonly [GlyphKind, readonly string[]])[] = [
-  ["tex", ["tex", "ltx", "latex", "tikz", "dtx", "ins", "aux", "synctex", "synctex.gz"]],
+  ["tex", ["tex", "ltx", "latex", "rnw", "jnw", "tikz", "dtx", "ins", "aux", "synctex", "synctex.gz"]],
   ["style", ["sty", "cls", "clo", "bst", "bbx", "cbx", "lbx"]],
   ["typst", ["typ"]],
   ["bib", ["bib", "bbl", "bcf", "blg"]],

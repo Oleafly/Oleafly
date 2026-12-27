@@ -426,9 +426,8 @@ made for LaTeX templates are stored under `<data root>/assets/fonts/<pack>/`.
 Every installed pack folder in either place is added to `--font-path` for
 compiles, exports, queries, the font picker and Tinymist, Typst packs first,
 but only while system fonts are allowed: a project with `system_fonts: false`
-or `reproducible: true` never sees them. Each file in a Typst pack carries its
-SHA-256 in the catalog, and a download that does not match is deleted. The
-three LaTeX packs have no checksums yet. When a compile warns
+or `reproducible: true` never sees them. Each file carries its SHA-256 in the
+catalog, and a download that does not match is deleted. When a compile warns
 `unknown font family: X` and a pack lists X in `families`, the compile log
 offers to download that pack and compile again, unless another installed pack
 already has X. Add to project in Settings > Downloads copies a LaTeX pack into

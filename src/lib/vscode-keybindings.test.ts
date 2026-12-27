@@ -97,11 +97,11 @@ describe("readVscodeKeybindings", () => {
   it("lets the later rule win, for one command and for one key", () => {
     const { source } = read(
       ["f5", "latex-workshop.build"],
-      ["f7", "latex-workshop.build"],
+      ["f4", "latex-workshop.build"],
       ["f8", "latex-workshop.synctex"],
       ["f8", "editor.action.marker.next"],
     );
-    expect(source.app).toEqual({ recompile: "F7" });
+    expect(source.app).toEqual({ recompile: "F4" });
     expect(source.editor).toEqual({ nextProblem: "F8" });
   });
 

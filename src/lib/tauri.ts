@@ -1966,6 +1966,8 @@ export interface SnippetFileEntry {
   modifiedMs: number;
 }
 
+export const listProjectSnippetFiles = (projectId: string) =>
+  invoke<SnippetFileEntry[]>("project_snippets_list", { projectId });
 export const listSnippetFiles = () => invoke<SnippetFileEntry[]>("snippets_list");
 export const writeSnippetFile = (name: string, text: string) =>
   invoke<void>("snippets_write", { name, text });

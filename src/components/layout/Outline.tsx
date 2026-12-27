@@ -15,6 +15,7 @@ import {
   type IntelligenceTreeExpansionState,
   type IntelligenceTreeNode,
 } from "@/components/layout/IntelligenceTree";
+import { type SectionPlace, SectionMenu } from "@/components/layout/SectionMenu";
 import { SidebarSection } from "@/components/layout/SidebarSection";
 import { buildProjectStructureNodes } from "@/components/layout/project-intelligence-view";
 import { acceptedProjectSnapshot } from "@/lib/project-intelligence/current";
@@ -30,6 +31,16 @@ import type {
 import { useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";
 import { useOverlayScrollbar } from "@/hooks/use-overlay-scrollbar";
+
+function findNode(nodes: readonly IntelligenceTreeNode[], id: string): IntelligenceTreeNode | null {
+  const pending = [...nodes];
+  while (pending.length) {
+    const node = pending.pop();
+    if (node?.id === id) return node;
+    if (node?.children) pending.push(...node.children);
+  }
+  return null;
+}
 
 function countNodes(nodes: readonly IntelligenceTreeNode[]): number {
   let count = 0;
@@ -246,6 +257,13 @@ export function Outline({
     });
   }, [snapshot]);
 
+  const sectionAt = (element: Element): SectionPlace | null => {
+    const row = element.closest<HTMLElement>("[data-intelligence-row]");
+    const node = row ? findNode(nodes, row.dataset.intelligenceRow ?? "") : null;
+    if (node?.kind !== "section" || !node.target) return null;
+    return { path: node.target.path, from: node.target.from, title: node.label, open: () => navigate(node) };
+  };
+
   return (
     <SidebarSection
       id="project-structure"
@@ -317,33 +335,35 @@ export function Outline({
 
       {notice ? <output className="sr-only">{notice}</output> : null}
 
-      <div
-        ref={treeScrollRef}
-        className="isolate min-h-0 flex-1 overflow-auto px-1"
-      >
-            {currentSnapshot || nodeCount > 0 ? (
-              <IntelligenceTree
-                memoryProjectId={projectId}
-                memorySlot="structure"
-                scrollMemory={scrollMemory}
-                label={t(($) => $.workspace.structure.treeLabel)}
-                nodes={nodes}
-                query={filter}
-                modelKey={modelKey}
-                expansionCommandKey={expansionCommandKey}
-                expansionCommand={expansionCommand}
-                onExpansionStateChange={setTreeExpansionState}
-                onActivate={navigate}
-                emptyMessage={
-                  filter
-                    ? t(($) => $.workspace.structure.noMatch, { query: filter.trim() })
-                    : t(($) => $.workspace.structure.empty)
-                }
-              />
-            ) : (
-              <StructureUnavailable projectId={projectId} />
-            )}
-      </div>
+      <SectionMenu sectionAt={sectionAt}>
+        <div
+          ref={treeScrollRef}
+          className="isolate min-h-0 flex-1 overflow-auto px-1"
+        >
+          {currentSnapshot || nodeCount > 0 ? (
+            <IntelligenceTree
+              memoryProjectId={projectId}
+              memorySlot="structure"
+              scrollMemory={scrollMemory}
+              label={t(($) => $.workspace.structure.treeLabel)}
+              nodes={nodes}
+              query={filter}
+              modelKey={modelKey}
+              expansionCommandKey={expansionCommandKey}
+              expansionCommand={expansionCommand}
+              onExpansionStateChange={setTreeExpansionState}
+              onActivate={navigate}
+              emptyMessage={
+                filter
+                  ? t(($) => $.workspace.structure.noMatch, { query: filter.trim() })
+                  : t(($) => $.workspace.structure.empty)
+              }
+            />
+          ) : (
+            <StructureUnavailable projectId={projectId} />
+          )}
+        </div>
+      </SectionMenu>
     </SidebarSection>
   );
 }

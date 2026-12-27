@@ -6,7 +6,7 @@ const EXCERPT_CHARS = 280;
 
 function toProse(file: string, source: string): string {
   if (/\.typ$/iu.test(file)) return typstToProse(source).prose;
-  if (/\.(?:latex|ltx|tex)$/iu.test(file)) return maskToProse(source).prose;
+  if (/\.(?:latex|ltx|rnw|jnw|tex)$/iu.test(file)) return maskToProse(source).prose;
   return markdownToProse(source).prose;
 }
 

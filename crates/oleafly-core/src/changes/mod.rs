@@ -86,8 +86,8 @@ fn mode_for(path: &str) -> Mode {
         .map(|(_, extension)| extension.to_ascii_lowercase())
         .unwrap_or_default();
     match extension.as_str() {
-        "tex" | "ltx" | "latex" | "sty" | "cls" | "dtx" | "ins" | "def" | "clo" | "bbx" | "cbx"
-        | "lbx" | "rnw" | "rtex" | "tikz" => Mode::Tex,
+        "tex" | "ltx" | "latex" | "jnw" | "sty" | "cls" | "dtx" | "ins" | "def" | "clo" | "bbx"
+        | "cbx" | "lbx" | "rnw" | "rtex" | "tikz" => Mode::Tex,
         "bib" => Mode::Bib,
         "typ" => Mode::Typst,
         "md" | "markdown" | "qmd" | "rmd" => Mode::Markdown,

@@ -14,6 +14,7 @@ import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { TreeRow } from "@/components/ui/tree-row";
 import { PanelState } from "@/components/layout/IntelligenceTree";
+import { type SectionPlace, SectionMenu } from "@/components/layout/SectionMenu";
 import { SidebarSection } from "@/components/layout/SidebarSection";
 import { OutlineFileBadge } from "@/components/layout/OutlineFileBadge";
 import { jumpToOutlineItem, useDocumentOutline } from "@/components/layout/use-document-outline";
@@ -230,6 +231,13 @@ export function DocumentOutline({
   const allHeadingsCollapsed =
     hasCollapsibleHeadings &&
     [...collapsibleHeadingIds].every((id) => collapsedHeadingIds.has(id));
+  const sectionAt = (element: Element): SectionPlace | null => {
+    const row = [...(listRef.current?.children ?? [])].findIndex((child) => child.contains(element));
+    const item = headings[row]?.item;
+    if (item?.kind !== "section") return null;
+    return { path: item.file, from: item.from, title: item.title, open: () => jumpToOutlineItem(item) };
+  };
+
   return (
     <SidebarSection
       id="document-outline"
@@ -278,58 +286,60 @@ export function DocumentOutline({
             />
           </div>
         ) : (
-        <div
-          ref={listRef}
-          data-keep-scroll
-          className="min-h-0 flex-1 overflow-auto py-1"
-          onPointerEnter={() => {
-            hoveringRef.current = true;
-          }}
-          onPointerLeave={() => {
-            hoveringRef.current = false;
-          }}
-        >
-          {headings.map(({ item, itemIndex, id, hasDescendants }) => {
-              const crossFile = item.file !== activePath;
-              const active = itemIndex === activeIndex;
-              const headingCollapsed = collapsedHeadingIds.has(id);
-              const displayTitle = title(item);
-              const number = marks[itemIndex]?.number ?? null;
-              const label = number === null ? displayTitle : `${number} ${displayTitle}`;
-              return (
-                <TreeRow
-                  key={`${item.file}:${item.line}:${item.kind}:${item.title}`}
-                  depth={item.level}
-                  expanded={hasDescendants ? !headingCollapsed : undefined}
-                  onToggle={() => toggleHeading(id)}
-                  toggleLabel={t(
-                    headingCollapsed
-                      ? ($) => $.workspace.outline.expandHeading
-                      : ($) => $.workspace.outline.collapseHeading,
-                    { title: label },
-                  )}
-                  active={active}
-                  labelRef={active ? activeRef : undefined}
-                  onSelect={() => jumpToOutlineItem(item)}
-                  ariaLabel={label}
-                  tooltip={`${label} · ${item.file}:${item.line}`}
-                  label={
-                    <span dir="auto" className={cn("truncate text-left", item.kind === "file" && "text-muted-foreground")}>
-                      {number === null ? null : (
-                        <span className="mr-1.5 tabular-nums text-muted-foreground">{number}</span>
-                      )}
-                      {item.kind === "file" ? (
-                        <FileText aria-hidden className="mr-1 inline-block size-3 shrink-0 text-muted-foreground" />
-                      ) : null}
-                      {displayTitle}
-                    </span>
-                  }
-                  trailing={crossFile ? <OutlineFileBadge file={item.file} className="ml-auto" /> : null}
-                />
-              );
-            })}
-          {tooltips}
-        </div>
+        <SectionMenu sectionAt={sectionAt}>
+          <div
+            ref={listRef}
+            data-keep-scroll
+            className="min-h-0 flex-1 overflow-auto py-1"
+            onPointerEnter={() => {
+              hoveringRef.current = true;
+            }}
+            onPointerLeave={() => {
+              hoveringRef.current = false;
+            }}
+          >
+            {headings.map(({ item, itemIndex, id, hasDescendants }) => {
+                const crossFile = item.file !== activePath;
+                const active = itemIndex === activeIndex;
+                const headingCollapsed = collapsedHeadingIds.has(id);
+                const displayTitle = title(item);
+                const number = marks[itemIndex]?.number ?? null;
+                const label = number === null ? displayTitle : `${number} ${displayTitle}`;
+                return (
+                  <TreeRow
+                    key={`${item.file}:${item.line}:${item.kind}:${item.title}`}
+                    depth={item.level}
+                    expanded={hasDescendants ? !headingCollapsed : undefined}
+                    onToggle={() => toggleHeading(id)}
+                    toggleLabel={t(
+                      headingCollapsed
+                        ? ($) => $.workspace.outline.expandHeading
+                        : ($) => $.workspace.outline.collapseHeading,
+                      { title: label },
+                    )}
+                    active={active}
+                    labelRef={active ? activeRef : undefined}
+                    onSelect={() => jumpToOutlineItem(item)}
+                    ariaLabel={label}
+                    tooltip={`${label} · ${item.file}:${item.line}`}
+                    label={
+                      <span dir="auto" className={cn("truncate text-left", item.kind === "file" && "text-muted-foreground")}>
+                        {number === null ? null : (
+                          <span className="mr-1.5 tabular-nums text-muted-foreground">{number}</span>
+                        )}
+                        {item.kind === "file" ? (
+                          <FileText aria-hidden className="mr-1 inline-block size-3 shrink-0 text-muted-foreground" />
+                        ) : null}
+                        {displayTitle}
+                      </span>
+                    }
+                    trailing={crossFile ? <OutlineFileBadge file={item.file} className="ml-auto" /> : null}
+                  />
+                );
+              })}
+            {tooltips}
+          </div>
+        </SectionMenu>
         )}
     </SidebarSection>
   );

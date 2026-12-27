@@ -418,7 +418,6 @@
     "updatedToday": "Päivitetty tänään",
     "updatedYesterday": "Päivitetty eilen",
     "autosaveFailed": "Muutoksia ei voitu tallentaa. Ne ovat yhä editorissa.",
-    "openFileEncoding": "Tiedostoa ”{{path}}” ei voi avata, koska se ei ole UTF-8-tekstitiedosto. Jos se on tekstiä, tallenna se UTF-8-muodossa ja avaa se uudelleen.",
     "openFileFailed": "Tiedostoa ”{{path}}” ei voitu avata. Katso lisätiedot sovelluksen lokista.",
     "changedOnDiskElsewhere": "{{path}} muuttui levyllä, joten Oleafly ei tallentanut sitä. Avaa se ja valitse, kumman version pidät."
   },
@@ -490,6 +489,8 @@
     "couldNotStart": "Offline-kielentarkistusta ei voitu käynnistää.",
     "disposed": "Offline-kielentarkistus suljettiin.",
     "invalidResponse": "Offline-kielentarkistus palautti virheellisen vastauksen.",
+    "languageToolFailed": "LanguageTool ei saanut kieliopin tarkistusta valmiiksi.",
+    "languageToolUnsupported": "LanguageTool ei voi tarkistaa tätä kieltä.",
     "outOfRangeDiagnostic": "Offline-kielentarkistus palautti alueen ulkopuolisen huomion.",
     "postFailed": "Dokumenttia ei voitu lähettää offline-kielentarkistukseen.",
     "restarted": "Offline-kielentarkistus käynnistyi uudelleen.",

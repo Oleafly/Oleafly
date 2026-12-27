@@ -52,6 +52,9 @@ const PROOFREADING_SETTINGS = [
   "harper",
   "showRegionalism",
   "showWordChoice",
+  "languageTool",
+  "languageToolServer",
+  "languageToolForEnglish",
   "grammarDialect",
   "dictionaryLocale",
 ] as const satisfies readonly (keyof Settings)[];

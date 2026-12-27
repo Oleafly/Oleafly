@@ -418,7 +418,6 @@
     "updatedToday": "Heute aktualisiert",
     "updatedYesterday": "Gestern aktualisiert",
     "autosaveFailed": "Ihre Änderungen konnten nicht gespeichert werden. Sie sind noch im Editor.",
-    "openFileEncoding": "„{{path}}“ kann nicht geöffnet werden, weil es keine UTF-8-Textdatei ist. Wenn es Text ist, speichere die Datei als UTF-8 und öffne sie erneut.",
     "openFileFailed": "„{{path}}“ konnte nicht geöffnet werden. Einzelheiten stehen im Protokoll der App.",
     "changedOnDiskElsewhere": "{{path}} wurde auf dem Datenträger geändert, daher hat Oleafly die Datei nicht gespeichert. Öffnen Sie sie, um zu wählen, welche Version bleibt."
   },
@@ -490,6 +489,8 @@
     "couldNotStart": "Die Offline-Korrekturprüfung konnte nicht starten.",
     "disposed": "Die Offline-Korrekturprüfung wurde beendet.",
     "invalidResponse": "Die Offline-Korrekturprüfung hat eine ungültige Antwort geliefert.",
+    "languageToolFailed": "LanguageTool hat die Grammatikprüfung nicht abgeschlossen.",
+    "languageToolUnsupported": "LanguageTool kann diese Sprache nicht prüfen.",
     "outOfRangeDiagnostic": "Die Offline-Korrekturprüfung hat eine Diagnose außerhalb des Bereichs geliefert.",
     "postFailed": "Das Dokument konnte nicht an die Offline-Korrekturprüfung gesendet werden.",
     "restarted": "Die Offline-Korrekturprüfung wurde neu gestartet.",

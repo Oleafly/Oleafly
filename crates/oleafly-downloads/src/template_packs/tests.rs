@@ -430,7 +430,11 @@ fn installed_state_is_per_template_and_per_pack() {
     ]));
     std::fs::create_dir_all(dir.path().join("t1")).unwrap();
     std::fs::write(dir.path().join("t1/main.tex"), "x").unwrap();
-    std::fs::write(dir.path().join("t1/template.json"), "{}").unwrap();
+    std::fs::write(
+        dir.path().join("t1/template.json"),
+        r#"{"id":"t1","name":"One"}"#,
+    )
+    .unwrap();
     std::fs::create_dir_all(dir.path().join("t2")).unwrap();
     std::fs::write(dir.path().join("t2/main.tex"), "x").unwrap();
     let info = pack_info(&pack, dir.path());
@@ -445,6 +449,10 @@ fn installed_state_is_per_template_and_per_pack() {
     );
     std::fs::write(dir.path().join("t2/template.json"), "{}").unwrap();
     assert!(pack_info(&pack, dir.path()).installed);
+    assert!(
+        !mark_installed(dir.path(), v1_templates(&pack, None))[1].installed,
+        "a template Oleafly can't read has to be downloadable again"
+    );
 
     let v2 = CatalogPack {
         count: 2,
@@ -702,6 +710,66 @@ fn job_template(id: &str, files: Vec<PackFile>, preview: Option<String>) -> Pack
         },
         files,
     }
+}
+
+#[tokio::test]
+async fn an_unreadable_copy_is_replaced_and_an_unusable_template_says_why() {
+    let manifest = |id: &str, engine: &str| {
+        serde_json::json!({
+            "id": id,
+            "name": id,
+            "engine": engine,
+            "kind": "thesis",
+            "license": {"spdx": null, "author": null},
+        })
+        .to_string()
+        .into_bytes()
+    };
+    let server = serve(HashMap::from([
+        ("/files/a/main.tex".into(), (200, b"new".to_vec())),
+        (
+            "/files/a/template.json".into(),
+            (200, manifest("a", "pdflatex")),
+        ),
+        ("/files/b/main.tex".into(), (200, b"b".to_vec())),
+        (
+            "/files/b/template.json".into(),
+            (200, manifest("b", "word")),
+        ),
+    ]))
+    .await;
+    let root = tempfile::tempdir().unwrap();
+    let pack = from_v1(v1_pack(vec![]));
+    let dir = pack_install_dir_in(root.path(), &pack.id).unwrap();
+    std::fs::create_dir_all(dir.join("a")).unwrap();
+    std::fs::write(dir.join("a/main.tex"), "kept").unwrap();
+    std::fs::write(dir.join("a/template.json"), "{").unwrap();
+    let template = |id: &str| {
+        let files = ["main.tex", "template.json"].map(|name| format!("{id}/{name}"));
+        job_template(
+            id,
+            files
+                .iter()
+                .map(|name| served(&server.base, name))
+                .collect(),
+            None,
+        )
+    };
+    let unusable = install_templates_in(
+        root.path(),
+        &pack,
+        vec![template("a"), template("b")],
+        &|_| {},
+    )
+    .await
+    .unwrap();
+    assert_eq!(load_template(&dir.join("a")).unwrap().id, "a");
+    assert_eq!(
+        std::fs::read_to_string(dir.join("a/main.tex")).unwrap(),
+        "kept"
+    );
+    assert_eq!(unusable.len(), 1);
+    assert!(unusable[0].contains("word"), "{unusable:?}");
 }
 
 #[tokio::test]

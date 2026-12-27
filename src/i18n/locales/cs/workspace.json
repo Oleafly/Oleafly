@@ -149,6 +149,18 @@
     "reload": "Znovu načíst Oleafly"
   },
   "structure": {
+    "goTo": "Přejít na sekci",
+    "moveUp": "Přesunout sekci nahoru",
+    "moveDown": "Přesunout sekci dolů",
+    "promote": "Zvýšit úroveň sekce",
+    "demote": "Snížit úroveň sekce",
+    "sectionProblems": {
+      "none": "Tady žádná sekce není.",
+      "edge": "Není tu žádná sekce stejné úrovně, se kterou by se dala prohodit.",
+      "highest": "Tato sekce už je na nejvyšší úrovni.",
+      "deepest": "Tato sekce nebo některá z jejích podsekcí už je na nejnižší úrovni.",
+      "changed": "Soubor se změnil. Zkuste to znovu, až se osnova aktualizuje."
+    },
     "ariaLabel": "Struktura dokumentu",
     "collapseAll": "Sbalit všechny položky struktury",
     "empty": "V mapě projektu nejsou žádné podporované soubory.",
@@ -211,6 +223,7 @@
     "dropRefused_few": "Názvy {{count}} souborů obsahují řídicí znaky, proto je terminál nezadá.",
     "dropRefused_many": "Názvy {{count}} souboru obsahují řídicí znaky, proto je terminál nezadá.",
     "dropRefused_other": "Názvy {{count}} souborů obsahují řídicí znaky, proto je terminál nezadá.",
+    "dropWithoutPath": "Tohle na počítači není uložené jako soubor, proto terminál nemá cestu, kterou by zadal. Nejdřív to uložte a pak to přetáhněte sem.",
     "errors": {
       "input": "Prostředí shell nepřijalo vstup",
       "resize": "Velikost terminálu se nepodařilo změnit",

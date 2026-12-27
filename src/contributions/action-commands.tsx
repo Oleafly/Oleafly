@@ -63,7 +63,7 @@ export function registerActionCommands() {
     label: () => i18n.t(($) => $.shell.actions.newAction),
     icon: () => <Plus className="size-4" />,
     when: () => true,
-    order: -3,
+    order: 113,
     run: () => newAction(),
   });
   palette({
@@ -72,7 +72,7 @@ export function registerActionCommands() {
     keywords: "texmaker texstudio latex workshop",
     icon: () => <Download className="size-4" />,
     when: () => true,
-    order: -2,
+    order: 114,
     run: openActionImport,
   });
   palette({
@@ -80,7 +80,7 @@ export function registerActionCommands() {
     label: () => i18n.t(($) => $.shell.actions.manage),
     icon: () => <Settings2 className="size-4" />,
     when: () => true,
-    order: -1,
+    order: 115,
     run: openActionSettings,
   });
 }

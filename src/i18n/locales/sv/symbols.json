@@ -5,6 +5,9 @@
     "all": "Alla",
     "searchPlaceholder": "Sök…",
     "searchLabel": "Sök symboler",
+    "favorites": "Favoriter",
+    "mostUsed": "Mest använda",
+    "favoritesEmpty": "Här samlar du dina favoriter. Högerklicka på en symbol för att lägga till den.",
     "empty": "Inga symboler matchar.",
     "insert": "Infoga {{name}} ({{latex}})",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

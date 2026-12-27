@@ -834,7 +834,7 @@ function includeEvents(file: ScannedFile, mainDoc: string, inBody: (offset: numb
 function theoremNames(texts: Readonly<Record<string, string>>): Set<string> {
   const names = new Set(DEFAULT_THEOREMS);
   for (const [path, text] of Object.entries(texts)) {
-    if (!/\.(?:tex|ltx|latex|sty|cls)$/iu.test(path)) continue;
+    if (!/\.(?:tex|ltx|latex|rnw|jnw|sty|cls)$/iu.test(path)) continue;
     for (const match of text.matchAll(/\\(?:newtheorem\*?|newmdtheoremenv|(?:declaretheorem|newtcbtheorem)(?:\s*\[[^\]]*\])?)\s*\{([^{}]+)\}/gu)) {
       names.add(match[1].trim());
     }

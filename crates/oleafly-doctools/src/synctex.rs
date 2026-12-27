@@ -62,6 +62,46 @@ fn read_synctex_limited(
         .map_err(|error| DocError::other(error.to_string()))
 }
 
+/// Rewrites every source path to a plain absolute one, because other PDF
+/// viewers don't understand Windows' `\\?\` paths or paths relative to a
+/// folder they can't see.
+pub fn with_plain_sources(text: &str, base: &Path) -> String {
+    let mut plain = String::with_capacity(text.len());
+    for line in text.split_inclusive('\n') {
+        let entry = line
+            .strip_prefix("Input:")
+            .and_then(|rest| rest.split_once(':'))
+            .filter(|(_, path)| !path.trim_end().is_empty());
+        match entry {
+            Some((tag, path)) => {
+                let ending = &path[path.trim_end().len()..];
+                plain.push_str("Input:");
+                plain.push_str(tag);
+                plain.push(':');
+                plain.push_str(&plain_source(path.trim_end(), base));
+                plain.push_str(ending);
+            }
+            None => plain.push_str(line),
+        }
+    }
+    plain
+}
+
+fn plain_source(path: &str, base: &Path) -> String {
+    let full = oleafly_core::plain_path(&base.join(path));
+    let text = full.to_string_lossy().into_owned();
+    let slashed = if cfg!(windows) {
+        text.replace('\\', "/")
+    } else {
+        text
+    };
+    slashed
+        .split('/')
+        .filter(|part| *part != ".")
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
 /// The project folder as SyncTeX may spell it (as given, and resolved).
 pub fn project_roots(root: &Path) -> Vec<String> {
     let mut roots = vec![normalized_path(&root.to_string_lossy())];

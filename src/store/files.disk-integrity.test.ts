@@ -101,6 +101,7 @@ vi.mock("@/components/editor/wysiwyg/controller", () => ({
 
 import type { ProjectMeta, ProjectStateChanged } from "@oleafly/backend-port";
 import { useFilesStore } from "./files";
+import { useLegacyFilesStore } from "./legacy-files";
 import { isEditorMutationLocked } from "@/lib/editor-mutation-lease";
 import { diskHash } from "@/lib/disk-hash";
 
@@ -259,15 +260,14 @@ describe("text that did not change", () => {
 });
 
 describe("files that cannot be opened", () => {
-  it("tells the user once why a Windows-1250 file did not open", async () => {
+  beforeEach(() => useLegacyFilesStore.getState().close());
+
+  it("offers to convert a Windows-1250 file instead of opening it", async () => {
     mocks.readFileContent.mockRejectedValue(ENCODING_ERROR);
     await useFilesStore.getState().openFile("kapitola.tex");
     expect(useFilesStore.getState().openTabs).toEqual([]);
-    expect(mocks.toastErrorUnique).toHaveBeenCalledTimes(1);
-    const [key, message] = mocks.toastErrorUnique.mock.calls[0];
-    expect(key).toContain("kapitola.tex");
-    expect(message).toContain("kapitola.tex");
-    expect(message).toContain("UTF-8");
+    expect(useLegacyFilesStore.getState().request).toEqual({ projectId: "project", path: "kapitola.tex" });
+    expect(mocks.toastErrorUnique).not.toHaveBeenCalled();
   });
 
   it("uses the general message for other read failures", async () => {
@@ -278,14 +278,13 @@ describe("files that cannot be opened", () => {
     expect(message).not.toContain("UTF-8");
   });
 
-  it("explains why a project whose main.tex is ISO-8859-2 opened with no document", async () => {
+  it("offers to convert when a project's main.tex is ISO-8859-2", async () => {
     await useFilesStore.getState().closeProject();
     mocks.getProject.mockResolvedValue(META);
     mocks.readFileContent.mockRejectedValue(ENCODING_ERROR);
     await useFilesStore.getState().openProject("project");
     expect(useFilesStore.getState().projectId).toBe("project");
-    expect(mocks.toastErrorUnique).toHaveBeenCalledTimes(1);
-    expect(mocks.toastErrorUnique.mock.calls[0][1]).toContain("main.tex");
+    expect(useLegacyFilesStore.getState().request?.path).toBe("main.tex");
   });
 
   it("stays quiet when a newer open replaced the failed one", async () => {
@@ -296,6 +295,7 @@ describe("files that cannot be opened", () => {
     fail(ENCODING_ERROR);
     await first;
     expect(mocks.toastErrorUnique).not.toHaveBeenCalled();
+    expect(useLegacyFilesStore.getState().request).toBeNull();
   });
 });
 

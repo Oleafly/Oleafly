@@ -22,6 +22,7 @@ import {
   normalizeDictionaryLocale,
 } from "./dictionary-catalog";
 import { findingsSuppressedHere, wordsIgnoredHere } from "./ignored";
+import { usesLanguageTool, withLanguageTool } from "./language-tool";
 import "./actions";
 
 type ProofreadingDocumentInput = Omit<
@@ -263,6 +264,10 @@ class ProofreadingWorkerClient {
       ...workerInput.identity,
       requestGeneration: ++this.generation,
     };
+    const dictionaryLocale = effectiveDictionaryLocale({
+      project: workerInput.preferences.dictionaryLocale,
+      global: useSettingsStore.getState().dictionaryLocale,
+    });
     const request = {
       protocolVersion: PROOFREADING_PROTOCOL_VERSION,
       type: "proofread" as const,
@@ -288,10 +293,8 @@ class ProofreadingWorkerClient {
         dialect:
           workerInput.preferences.dialect ??
           useSettingsStore.getState().grammarDialect,
-        dictionaryLocale: effectiveDictionaryLocale({
-          project: workerInput.preferences.dictionaryLocale,
-          global: useSettingsStore.getState().dictionaryLocale,
-        }),
+        dictionaryLocale,
+        ...(workerInput.mode !== "spelling" && usesLanguageTool(dictionaryLocale) ? { grammarElsewhere: true } : {}),
       },
     };
 
@@ -650,6 +653,18 @@ class ProofreadingWorkerClient {
       );
       return;
     }
+    if (event.data.type === "result" && event.data.prose) {
+      const { requestId } = event.data;
+      const live = () => this.pending.get(requestId) === pending;
+      void withLanguageTool(pending.request, event.data, live).then((result) => {
+        if (live()) this.complete(pending, result);
+      });
+      return;
+    }
+    if (event.data.type === "result") {
+      this.complete(pending, event.data);
+      return;
+    }
     this.finishRequest(event.data.requestId);
     if (event.data.type === "error") {
       const error = new ProofreadingWorkerError(
@@ -668,18 +683,21 @@ class ProofreadingWorkerClient {
           event.data.error.retryable,
         );
       pending.reject(error);
-      return;
     }
-    this.retained.set(event.data.identity.surface, {
+  }
+
+  private complete(pending: PendingRequest, result: ProofreadingResult) {
+    this.finishRequest(result.requestId);
+    this.retained.set(result.identity.surface, {
       cacheKey: pending.cacheKey,
       projectId: pending.request.identity.projectId,
       path: pending.request.identity.path,
       text: pending.request.text,
       mode: pending.request.mode,
-      result: event.data,
+      result,
     });
-    useProofreadingStore.getState().complete(event.data);
-    pending.resolve(event.data);
+    useProofreadingStore.getState().complete(result);
+    pending.resolve(result);
   }
 
   getRetained(input: {

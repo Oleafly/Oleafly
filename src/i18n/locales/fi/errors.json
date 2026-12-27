@@ -112,6 +112,19 @@
     "package_operation_timeout": "Pakettitoiminto ylitti {{span}} rajan ja pysäytettiin, jotta kääntäminen onnistuu taas. TeX Live -peilipalvelin on todennäköisesti ruuhkainen. Yritä myöhemmin uudelleen tai aja tlmgr itse.",
     "latexmk_build_path": "latexmk ei voi käyttää Oleaflyn käännöskansiota tällä tietokoneella, koska sen polussa on merkkejä, joita latexmk ei hyväksy. Vaihda projektin kääntäjäksi Tectonic, niin voit kääntää sen.",
     "latexmk_network_folder": "latexmk ei voi kääntää verkkojaossa olevaa kansiota. Vaihda projektin kääntäjäksi Tectonic tai kopioi kansio tälle tietokoneelle.",
+    "recipe_needs_system_tex": "Käännösresepti ”{{recipe}}” käyttää latexmk-ohjelmaa tai omia vaiheitasi, mutta tämä projekti käyttää Tectonicia. Valitse käännösvalikosta järjestelmän TeXin kääntäjä tai palaa tavalliseen käännökseen.",
+    "bib_program_missing": "Tämä dokumentti tarvitsee lähdeluetteloon ohjelman {{program}}, mutta sitä ei ole TeX-asennuksessasi. Asenna {{program}} tai poista rivi % !BIB program.",
+    "recipe_needs_permission": "Käännösresepti ”{{recipe}}” suorittaa ohjelmia tällä tietokoneella. Salli ulkoiset komennot tälle projektille tai palaa tavalliseen käännökseen.",
+    "recipe_no_latexmkrc": "Käännösresepti ”{{recipe}}” käyttää projektin latexmkrc-tiedostoa, mutta projektissa ei ole tiedostoa latexmkrc eikä .latexmkrc.",
+    "recipe_program_missing": "Käännösresepti käyttää ohjelmaa {{program}}, mutta Oleafly ei löydä sitä TeX-jakelustasi, PATH-poluista eikä projektista.",
+    "recipe_step_failed": "{{program}} päättyi paluukoodilla {{exitCode}}, joten reseptin loppuosaa ei suoritettu. Ohjelman tuloste on lokissa. Aloita vaihe merkillä -, jos haluat jatkaa, vaikka se epäonnistuisi.",
+    "recipe_no_pdf": "Kaikki vaiheet valmistuivat, mutta Oleafly ei löydä PDF-tiedostoa. Kirjoita se kansioon %OUTDIR% tai kerro reseptissä, missä se on.",
+    "recipe_no_name": "Anna jokaiselle reseptille nimi.",
+    "recipe_duplicate": "Kahdella reseptillä on sama nimi: {{value}}. Anna kummallekin oma nimi.",
+    "recipe_too_large": "Resepti {{value}} on liian pitkä. Siirrä koodi projektissa olevaan tiedostoon.",
+    "recipe_no_steps": "Lisää reseptiin {{value}} vähintään yksi vaihe.",
+    "recipe_open_quote": "Tällä rivillä on lainausmerkki, jota ei suljeta: {{value}}",
+    "recipe_pdf_path": "PDF-tiedoston täytyy olla projektin sisällä, mutta {{value}} ei ole.",
     "latexmk_missing": "Tämä kääntäjä tarvitsee TeX-jakelun, eikä tältä koneelta löytynyt yhtään. Asenna TinyTeX kohdasta Asetukset > Moottorit > LaTeX tai vaihda tämän projektin kääntäjäksi takaisin Tectonic.",
     "latexmk_not_in_distribution": "Hakemiston {{binDir}} TeX-työkaluihin ei kuulu latexmk. Lisää se jakelusi pakettienhallinnalla tai MiKTeXissä MiKTeX Consolella. Voit myös asentaa TinyTeXin kohdasta Asetukset > Moottorit > LaTeX tai vaihtaa tämän projektin kääntäjäksi takaisin Tectonic.",
     "latexmk_not_in_distribution_command": "Hakemiston {{binDir}} TeX-työkaluihin ei kuulu latexmk. Suorita {{command}}, asenna TinyTeX kohdasta Asetukset > Moottorit > LaTeX tai vaihda tämän projektin kääntäjäksi takaisin Tectonic.",
@@ -451,6 +464,12 @@
     "download_failed": "Oleafly ei voinut ladata tiedostoa {{file}}. Tarkista yhteys ja yritä uudelleen.",
     "save_failed": "Oleafly ei voinut tallentaa tiedostoa {{file}} fonttikansioonsa."
   },
+  "pdf_viewer": {
+    "missing": "Oleafly ei löydä tältä tietokoneelta PDF-katselinta: {{viewer}}. Asenna se tai valitse toinen katselin kohdassa Asetukset > Yleiset > Järjestelmä.",
+    "no_command": "Anna PDF-katselimesi avaava komento kohdassa Asetukset > Yleiset > Järjestelmä.",
+    "no_pdf": "PDF-tiedostoa ei vielä ole. Käännä projekti ensin.",
+    "blocked": "Tämä tietokone ei antanut Oleaflyn käynnistää PDF-katselinta: {{viewer}}."
+  },
   "typst": {
     "unknown_variable": "Typst ei tunnista tätä nimeä. Tarkista kirjoitusvirheet, määrittele se komennolla #let ennen käyttöä tai tuo se tiedostosta tai paketista, joka määrittelee sen.",
     "unknown_font": "Typst ei löydä tätä fonttia, joten se käyttää varafonttia. Vertaa nimeä kohtaan {{availableFonts}} osiossa {{bodyFont}} kohdassa {{documentSettings}}. Jos haluat käyttää fonttia, jota ei ole luettelossa, lisää sen tiedosto projektin fonts-kansioon. Jos {{systemFonts}} on pois päältä, tähän tietokoneeseen asennetut fontit ohitetaan.",
@@ -550,6 +569,10 @@
   "collab": {
     "suggestion_role": "Roolisi tässä projektissa ei salli ehdotuksia."
   },
+  "thesaurus": {
+    "unreadable": "Oleafly ei voinut lukea tätä tiedostoa. Valitse LibreOffice-sanakirja (.oxt) tai synonyymisanakirja (.dat).",
+    "none_inside": "Tässä tiedostossa ei ole synonyymisanakirjaa. Valitse LibreOffice-sanakirja (.oxt), jossa sellainen on, tai synonyymisanakirja, jonka tiedostonimi alkaa merkeillä th_."
+  },
   "notebook": {
     "code_needed": "{{engine}} joutuu suorittamaan koodia tämän dokumentin kääntämiseksi, ja koodin suoritus on tässä projektissa pois päältä. Salli koodi tässä projektissa, jotta voit kääntää dokumentin.",
     "export_stopped": "Vienti pysäytettiin.",
@@ -572,6 +595,10 @@
     "r_package_named": "Tämä dokumentti tarvitsee R-paketin {{package}}, jota ei ole asennettu. Asenna se ja käännä sitten uudelleen.",
     "python_module_missing": "Dokumentin Python-koodi tuo moduulin {{module}}, jota ei ole asennettu. Asenna {{package}} ja käännä sitten uudelleen. Tai ota koodi pois päältä Käännä-valikosta, niin koodi näytetään suorittamatta.",
     "r_missing": "Tässä dokumentissa on R-koodia, ja sen kääntäminen vaatii R:n, vaikka koodi olisi pois päältä. Oleafly ei löydä R:ää. Asenna se osoitteesta https://cloud.r-project.org/ ja käännä sitten uudelleen.",
+    "weave_failed": "Tämän dokumentin koodi pysähtyi virheeseen, joten PDF-tiedostoa ei syntynyt. Lokissa näkyy kaikki, mitä koodi tulosti. Voit myös poistaa koodin suorituksen käytöstä käännösvalikossa, jolloin koodi näytetään mutta sitä ei suoriteta.",
+    "weave_error_printed": "Tämä lohko pysähtyi virheeseen, ja virhe näkyy PDF-tiedostossa.",
+    "weave_r_missing": "Tämä dokumentti suorittaa R-koodia knitr-paketilla. Oleafly ei löydä R:ää. Asenna se osoitteesta https://cloud.r-project.org/ ja käännä sitten uudelleen. Voit myös poistaa koodin suorituksen käytöstä käännösvalikossa, jolloin koodi näytetään mutta sitä ei suoriteta.",
+    "weave_julia_missing": "Tämä dokumentti suorittaa Julia-koodia Weave.jl-paketilla. Oleafly ei löydä Juliaa. Asenna se osoitteesta https://julialang.org/downloads/ ja käännä sitten uudelleen. Voit myös poistaa koodin suorituksen käytöstä käännösvalikossa, jolloin koodi näytetään mutta sitä ei suoriteta.",
     "python_missing": "Tämän dokumentin Python-koodi tarvitsee Pythonin, eikä Oleafly löydä sitä. Asenna se osoitteesta https://www.python.org/downloads/ ja käännä sitten uudelleen. Tai ota koodi pois päältä Käännä-valikosta, niin koodi näytetään suorittamatta.",
     "jupyter_missing": "Dokumentin Python-koodi tarvitsee Jupyterin toimiakseen. Asenna se komennolla python3 -m pip install jupyter ja käännä sitten uudelleen. Tai ota koodi pois päältä Käännä-valikosta, niin koodi näytetään suorittamatta.",
     "jupyter_missing_command": "Tämän dokumentin Python-koodi tarvitsee Jupyterin toimiakseen. Asenna se komennolla {{command}} ja käännä sitten uudelleen. Tai ota koodi pois päältä Käännä-valikosta, niin koodi näytetään suorittamatta.",
@@ -620,6 +647,21 @@
     "wsl_no_distro": "WSL:ssä ei ole vielä Linux-jakelua.",
     "shell_path_empty": "Anna shellin polku asetuksissa tai valitse toinen shell.",
     "shell_path_missing": "Polusta {{path}} ei löydy ohjelmaa."
+  },
+  "language_tool": {
+    "invalid_server": "Tuo ei ole palvelimen osoite. Osoite on muotoa http://localhost:8081.",
+    "needs_https": "Käytä https-osoitetta, kun palvelin on oman verkkosi ulkopuolella, jotta tekstisi kulkee salattuna.",
+    "offline": "Offline-tila on päällä, joten Oleafly käyttää LanguageToolia vain tällä tietokoneella.",
+    "unreachable": "Oleafly ei saanut yhteyttä LanguageTooliin. Tarkista, että se on käynnissä ja että osoite on oikea.",
+    "rate_limited": "LanguageTool rajoittaa pyyntöjä juuri nyt. Kieliopin tarkistus jatkuu hetken kuluttua.",
+    "too_large": "Tämä teksti on liian pitkä LanguageToolille.",
+    "http_error": "LanguageTool palautti virheen (HTTP {{status}}).",
+    "invalid_response": "Palvelin lähetti vastauksen, jota Oleafly ei voinut lukea. Tarkista, että osoite kuuluu LanguageToolille.",
+    "unsupported_language": "LanguageTool ei voi tarkistaa tätä kieltä."
+  },
+  "legacy_files": {
+    "too_large": "Tämä tiedosto on liian suuri muunnettavaksi.",
+    "wrong_encoding": "Valittu merkistökoodaus ei sovi tähän tiedostoon."
   },
   "mathpix": {
     "keys_missing": "Lisää ensin Mathpixin sovellustunnus ja avain kohdassa Asetukset, Tekoäly, Työkalut.",

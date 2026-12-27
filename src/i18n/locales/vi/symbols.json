@@ -5,6 +5,9 @@
     "all": "Tất cả",
     "searchPlaceholder": "Tìm kiếm…",
     "searchLabel": "Tìm ký hiệu",
+    "favorites": "Yêu thích",
+    "mostUsed": "Dùng nhiều nhất",
+    "favoritesEmpty": "Nhấp chuột phải vào một ký hiệu để giữ nó ở đây.",
     "empty": "Không có ký hiệu nào khớp.",
     "insert": "Chèn {{name}} ({{latex}})",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

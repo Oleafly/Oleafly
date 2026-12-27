@@ -79,6 +79,8 @@ at the pinned tag.
 | fancy-regex | MIT |
 | dom_query | MIT |
 | encoding_rs | (Apache-2.0 OR MIT) AND BSD-3-Clause |
+| chardetng | Apache-2.0 OR MIT |
+| tex-fmt | MIT |
 | notify-rust | MIT OR Apache-2.0 |
 | rpassword | Apache-2.0 |
 | similar | Apache-2.0 |
@@ -139,6 +141,8 @@ are compiled into it:
 | Data | Where | License |
 |---|---|---|
 | [unimathsymbols.txt](http://milde.users.sourceforge.net/LUCR/Math/), © 2011 Günter Milde | `public/latex-intelligence/unimath.json`, a modified form of that file | LPPL 1.3+ |
+| Moby Thesaurus II, by Grady Ward | the English synonyms in `src-tauri/resources/thesaurus-en.gz`, made by `scripts/build-thesaurus.mjs`, which picks and ranks a part of the list | Public domain |
+| Word frequency list from [Harper](https://github.com/automattic/harper) | read by `scripts/build-thesaurus.mjs` to rank those synonyms; the list itself is not shipped | Apache-2.0 |
 | [LaTeX Workshop](https://github.com/James-Yu/LaTeX-Workshop), © James Yu | compile-log parsers ported to TypeScript in `packages/latex/src/compile-log/` | MIT |
 | [LaTeX Workshop](https://github.com/James-Yu/LaTeX-Workshop), © James Yu | the math `@` shortcuts in `src/features/snippets/packs/builtin-latex-at.json`, taken from its `data/at-suggestions.json` | MIT |
 | [Citation Style Language styles](https://github.com/citation-style-language/styles) | eight bundled styles through Citation.js and `src/assets/csl/` | CC BY-SA 3.0 |

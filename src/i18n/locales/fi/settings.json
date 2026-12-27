@@ -941,6 +941,18 @@
         "description": "Heti ala- tai yläindeksin perään kirjoitettu +, - tai / jää indeksiin, joten e^x+y muuttuu muotoon e^{x+y}. Välilyönti ennen operaattoria päättää indeksin, kuten e^x +y.",
         "label": "Operaattorit ala- ja yläindekseihin"
       },
+      "mathTabOut": {
+        "description": "Matematiikassa Tab hyppää seuraavan sulkevan sulkeen yli ja sitten ulos matematiikasta.",
+        "label": "Poistu sulkeista ja matematiikasta Tab-näppäimellä"
+      },
+      "mathCells": {
+        "description": "Kun Fast math on käytössä, Tab siirtyy matriisin tai kohdistetun kaavan seuraavaan soluun ja Enter aloittaa uuden rivin. Tyhjästä solusta tai tyhjältä riviltä ne siirtyvät ulos matriisista tai kaavasta, samoin Shift+Enter.",
+        "label": "Tab ja Enter matriiseissa"
+      },
+      "growBrackets": {
+        "description": "Kun Fast math on käytössä, murtoluvun, summan tai matriisin ympärillä olevista sulkeista tulee \\left ja \\right.",
+        "label": "Suurenna sulkeet korkeiden kaavojen ympärillä"
+      },
       "autocomplete": {
         "description": "Näytä koodin täydennykset kirjoittaessa. Ctrl+Space avaa ne edelleen, vaikka tämä olisi pois.",
         "label": "Automaattitäydennys"
@@ -1115,6 +1127,29 @@
           "labels": "Teksti"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Siistii LaTeX- ja BibTeX-tiedostot, kun painat ⌘S tai Ctrl+S. Automaattinen tallennus jättää ne ennalleen.",
+          "label": "Muotoile tallennettaessa"
+        },
+        "align": {
+          "description": "Kohdista taulukoiden ja kaavojen &-merkit allekkain, kun tiedosto muotoillaan.",
+          "label": "Kohdista sarakkeet"
+        },
+        "indent": {
+          "description": "Välilyöntejä sisennystasoa kohden muotoillussa LaTeXissa.",
+          "label": "Muotoilijan sisennys"
+        },
+        "wrap": {
+          "description": "Katkaise rivinleveyttä pidemmät rivit, kun tiedosto muotoillaan.",
+          "label": "Katkaise pitkät rivit"
+        },
+        "lineWidth": {
+          "description": "Pisin rivi, jonka muotoilija jättää katkaisematta.",
+          "label": "Muotoilijan rivinleveys"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1195,6 +1230,10 @@
       "hoverPreview": {
         "description": "Näytä viimeisin käännetty sivu, kun viet osoittimen projektin päälle kirjastossa.",
         "label": "Esikatsele PDF osoittimella"
+      },
+      "scrollSync": {
+        "description": "Kun vierität editoria, PDF näyttää saman kohdan, ja päinvastoin.",
+        "label": "Vieritä editoria ja PDF:ää yhdessä"
       },
       "review": {
         "label": "PDF-tarkastus",
@@ -2944,6 +2983,7 @@
         "typstOutdentItem": "Siirrä luettelokohtaa yksi taso ylemmäs",
         "typstMathPair": "Sulje $-matematiikka automaattisesti, välilyönti muuttaa sen erilliseksi kaavaksi",
         "typstWrapSelection": "Ympäröi valinta lihavoinnilla, korostuksella, raakatekstillä tai matematiikalla",
+        "formatLatexDocument": "Muotoile LaTeX-dokumentti",
         "formatTypstDocument": "Muotoile Typst-dokumentti",
         "cut": "Leikkaa",
         "copy": "Kopioi",
@@ -3055,7 +3095,19 @@
         "leftDelimiter": "Vasen erotin",
         "rightDelimiter": "Oikea erotin",
         "listItem": "Luettelokohta",
-        "lineBreak": "Rivinvaihto"
+        "lineBreak": "Rivinvaihto",
+        "moveSectionUp": "Siirrä lukua ylös",
+        "moveSectionDown": "Siirrä lukua alas",
+        "promoteSection": "Nosta luvun tasoa",
+        "demoteSection": "Laske luvun tasoa",
+        "replaceInProject": "Etsi ja korvaa projektissa",
+        "highlightText": "Korosta värillä",
+        "strikeText": "Yliviivaus",
+        "insertPageBreak": "Lisää sivunvaihto",
+        "toggleEquationNumber": "Kaavan numero päälle tai pois",
+        "toggleBookmark": "Lisää tai poista kirjanmerkki",
+        "nextBookmark": "Seuraava kirjanmerkki",
+        "previousBookmark": "Edellinen kirjanmerkki"
       },
       "unbound": "Ei asetettu",
       "cleared": "{{action}}: nyt ilman näppäintä",
@@ -3409,10 +3461,12 @@
       "packs": {
         "fastMathLatex": "Laajenee kirjoittaessa matematiikassa: murtoluvut, alaindeksit ja potenssit, kreikkalaiset kirjaimet, operaattorit ja matriisit. Laukaisimet noudattavat Gilles Castelin mallia.",
         "fastMathTypst": "Samat laukaisimet Typst-kielelle kirjoitettuina. Mukana ei ole sitä, minkä Typst tekee jo itse, kuten a/b murtolukuna.",
-        "paperStructure": "Kuvat, alakuvat, booktabs-taulukot, kaavat, lauseet, todistukset ja algoritmit."
+        "paperStructure": "Kuvat, alakuvat, booktabs-taulukot, kaavat, lauseet, todistukset ja algoritmit.",
+        "wrapText": "Ympäröi valitun tekstin: korostus, väri, lainausmerkit, alaviitteet, aaltosulkeet ja muuta sekä huomiolaatikot ja koodisolut Quartolle ja Calepinille."
       },
       "useOn": "Käytä pakettia {{name}}",
       "importIntro": "Valitse VS Code -katkelmatiedosto (.json tai .code-snippets). Siitä tulee oma kokoelmansa, jonka voit poistaa käytöstä tai jota voit muuttaa.",
+      "importKeys": "Myös VS Coden keybindings.json käy ja tuo pikanäppäimensä mukanaan.",
       "dropHere": "Pudota katkelmatiedosto tähän",
       "dropHint": "tai valitse tiedosto napsauttamalla",
       "fileLabel": "Katkelmatiedosto",
@@ -3465,9 +3519,15 @@
         "math": "Matematiikka: tekstin sisäisessä tai erillisessä matematiikassa.",
         "code": "Koodi: Typst-koodissa tai Markdown-koodilohkoissa."
       },
+      "inEnvironments": "Vain näissä ympäristöissä",
+      "notInEnvironments": "Ei koskaan näissä ympäristöissä",
+      "environmentsHelp": "Erota nimet pilkuilla. Jätä molemmat tyhjiksi, jos haluat käyttää katkelmaa kaikkialla.",
       "firesOnly": "Laukeaa vain",
       "wholeWord": "kokonaisena sanana",
       "lineStart": "rivin alussa",
+      "overSelection": "valitun tekstin päälle",
+      "shortcut": "Pikanäppäin",
+      "shortcutHelp": "Lisää sen editoriin ja ympäröi valitun tekstin. Paina uudelleen, niin ympäröinti poistuu.",
       "collection": "Kokoelma",
       "keptSeparately": "Muutoksesi säilytetään erikseen, joten saat edelleen kokoelman {{collection}} päivitykset.",
       "body": "Lisättävä teksti",
@@ -3506,6 +3566,7 @@
       "tryIt": {
         "title": "Kokeile",
         "howAuto": "Kirjoita {{trigger}}, niin se laajenee.",
+        "howKeys": "Paina {{keys}}, teksti valittuna tai ilman.",
         "howTab": "Kirjoita {{trigger}} ja paina sitten Tab.",
         "howList": "Kirjoita {{trigger}}, paina Ctrl+Space ja valitse se luettelosta.",
         "noTrigger": "Tällä katkelmalla ei ole laukaisinta. Lisää se komentopaletista komennolla /snippets.",

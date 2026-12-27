@@ -306,7 +306,9 @@
     "remove": "Sneltoets verwijderen",
     "needsModifier": "Gebruik een functietoets, of houd Ctrl, Cmd of Alt en Shift ingedrukt met een andere toets.",
     "reserved": "Het systeem of de editor heeft die toetsen nodig.",
-    "usedByAction": "{{name}} gebruikt deze toetsen ook. Je eigen acties gaan voor, daarna de actie hoger in de lijst."
+    "usedByAction": "{{name}} gebruikt deze toetsen ook. Je eigen acties gaan voor, daarna de actie hoger in de lijst.",
+    "usedBySnippet": "{{name}} gebruikt deze sneltoets ook. Het fragment dat bij de tekst bij de cursor past wordt gebruikt, en die van jou gaan voor.",
+    "replaces": "In de editor komt dit in de plaats van {{action}}."
   },
   "editor": {
     "name": "Naam",
@@ -430,6 +432,7 @@
     "snippet": "Fragment",
     "missing": "Niet geïnstalleerd",
     "cannot": "Scripts voor een andere editor kunnen niet worden omgezet",
+    "keysTaken": "{{keys}} is in gebruik door {{action}}",
     "note": "Opdrachten worden acties en tags worden fragmenten. Je ziet elke opdracht vóór de eerste uitvoering.",
     "confirm_one": "{{count}} item importeren",
     "confirm_other": "{{count}} items importeren",

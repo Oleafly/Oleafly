@@ -111,6 +111,19 @@
     "package_operation_timeout": "パッケージ操作が {{span}} の上限を超えたため停止しました。再度コンパイルできます。TeX Live のミラーが混雑している可能性があります。しばらくしてから再試行するか、tlmgr を自分で実行してください。",
     "latexmk_build_path": "このコンピュータ上の Oleafly のビルドフォルダのパスに latexmk が受け付けない文字が含まれているため、latexmk はこのフォルダを使用できません。コンパイルするには、このプロジェクトを Tectonic に切り替えてください。",
     "latexmk_network_folder": "latexmk はネットワーク共有上のフォルダをコンパイルできません。このプロジェクトを Tectonic に切り替えるか、フォルダをこのコンピュータにコピーしてください。",
+    "recipe_needs_system_tex": "ビルドレシピ「{{recipe}}」は latexmk または独自の手順を実行しますが、このプロジェクトは Tectonic を使っています。コンパイルメニューでシステム TeX のコンパイラを選ぶか、標準ビルドに戻してください。",
+    "bib_program_missing": "この文書は参考文献のプログラムに {{program}} を指定していますが、お使いの TeX ディストリビューションにはありません。{{program}} をインストールするか、% !BIB program の行を削除してください。",
+    "recipe_needs_permission": "ビルドレシピ「{{recipe}}」はこのコンピュータでプログラムを実行します。このプロジェクトで外部コマンドを許可するか、標準ビルドに戻してください。",
+    "recipe_no_latexmkrc": "ビルドレシピ「{{recipe}}」はプロジェクトの latexmkrc を使いますが、プロジェクトに latexmkrc または .latexmkrc ファイルがありません。",
+    "recipe_program_missing": "このビルドレシピは {{program}} を実行しますが、Oleafly は TeX ディストリビューション、PATH、プロジェクトのどこにも見つけられません。",
+    "recipe_step_failed": "{{program}} が終了コード {{exitCode}} で停止したため、レシピの残りの手順は実行されませんでした。出力はログにあります。手順の先頭に - を付けると、失敗しても続行します。",
+    "recipe_no_pdf": "すべての手順が終わりましたが、Oleafly は PDF を見つけられません。PDF を %OUTDIR% に書き出すか、レシピで場所を指定してください。",
+    "recipe_no_name": "すべてのレシピに名前を付けてください。",
+    "recipe_duplicate": "{{value}} という名前のレシピが 2 つあります。それぞれ別の名前を付けてください。",
+    "recipe_too_large": "レシピ {{value}} が長すぎます。コードをプロジェクト内のファイルに移してください。",
+    "recipe_no_steps": "レシピ {{value}} に手順を 1 つ以上追加してください。",
+    "recipe_open_quote": "この行には閉じられていない引用符があります: {{value}}",
+    "recipe_pdf_path": "PDF はプロジェクトの中になければなりませんが、{{value}} は外にあります。",
     "latexmk_missing": "このコンパイラには TeX ディストリビューションが必要ですが、このコンピュータには見つかりませんでした。設定 > エンジン > LaTeX から TinyTeX をインストールするか、このプロジェクトを Tectonic に戻してください。",
     "latexmk_not_in_distribution": "{{binDir}} の TeX ツールに latexmk が含まれていません。お使いのディストリビューションのパッケージマネージャー（MiKTeX の場合は MiKTeX Console）で追加してください。設定 > エンジン > LaTeX から TinyTeX をインストールするか、このプロジェクトを Tectonic に戻すこともできます。",
     "latexmk_not_in_distribution_command": "{{binDir}} の TeX ツールに latexmk が含まれていません。{{command}} を実行するか、設定 > エンジン > LaTeX から TinyTeX をインストールするか、このプロジェクトを Tectonic に戻してください。",
@@ -449,6 +462,12 @@
     "download_failed": "Oleafly が {{file}} をダウンロードできませんでした。接続を確認して、もう一度お試しください。",
     "save_failed": "Oleafly が {{file}} をフォントフォルダに保存できませんでした。"
   },
+  "pdf_viewer": {
+    "missing": "Oleafly はこのコンピュータで {{viewer}} を見つけられません。インストールするか、設定 > 一般 > システムで別のビューアを選んでください。",
+    "no_command": "PDF ビューアを開くコマンドを、設定 > 一般 > システムで入力してください。",
+    "no_pdf": "PDF がまだありません。先にプロジェクトをコンパイルしてください。",
+    "blocked": "このコンピュータでは、Oleafly から {{viewer}} を起動できませんでした。"
+  },
   "typst": {
     "unknown_variable": "Typst がこの名前を認識しません。つづりを確認するか、使う前に #let で定義するか、定義しているファイルやパッケージから import してください。",
     "unknown_font": "Typst がこのフォントを見つけられないため、代替フォントを使っています。「{{documentSettings}}」の「{{bodyFont}}」にある「{{availableFonts}}」と名前を照らして確認してください。一覧にないフォントを使うには、そのファイルをプロジェクトの fonts フォルダに追加してください。「{{systemFonts}}」がオフの場合、このコンピュータにインストールされているフォントは使われません。",
@@ -548,6 +567,10 @@
   "collab": {
     "suggestion_role": "このプロジェクトでのあなたの役割では、提案はできません。"
   },
+  "thesaurus": {
+    "unreadable": "Oleafly はこのファイルを読み取れませんでした。LibreOffice の辞書（.oxt）または類義語辞典のファイル（.dat）を選んでください。",
+    "none_inside": "このファイルには類義語辞典がありません。類義語辞典を含む LibreOffice の辞書（.oxt）か、名前が th_ で始まる類義語辞典のファイルを選んでください。"
+  },
   "notebook": {
     "code_needed": "{{engine}} はこの文書をビルドするためにコードを実行する必要がありますが、このプロジェクトではコードがオフになっています。コンパイルするには、このプロジェクトでコードを許可してください。",
     "export_stopped": "書き出しは停止されました。",
@@ -570,6 +593,10 @@
     "r_package_named": "この文書には R パッケージ {{package}} が必要ですが、インストールされていません。インストールしてから、もう一度コンパイルしてください。",
     "python_module_missing": "この文書の Python コードは {{module}} を読み込みますが、インストールされていません。{{package}} をインストールしてから、もう一度コンパイルしてください。または、コンパイルメニューでコードをオフにすると、コードを実行せずに表示します。",
     "r_missing": "この文書には R のコードがあり、コードをオフにしていてもビルドに R が必要です。Oleafly は R を見つけられません。https://cloud.r-project.org/ からインストールして、もう一度コンパイルしてください。",
+    "weave_failed": "この文書のコードがエラーで停止したため、PDF はありません。コードの出力はすべてログで確認できます。コンパイルメニューでコードをオフにすると、実行せずにコードを表示できます。",
+    "weave_error_printed": "このチャンクはエラーで停止しました。エラーの内容は PDF に出力されています。",
+    "weave_r_missing": "この文書は knitr で R のコードを実行しますが、Oleafly は R を見つけられません。https://cloud.r-project.org/ から R をインストールして、もう一度コンパイルしてください。コンパイルメニューでコードをオフにすると、実行せずにコードを表示できます。",
+    "weave_julia_missing": "この文書は Weave.jl で Julia のコードを実行しますが、Oleafly は Julia を見つけられません。https://julialang.org/downloads/ から Julia をインストールして、もう一度コンパイルしてください。コンパイルメニューでコードをオフにすると、実行せずにコードを表示できます。",
     "python_missing": "この文書の Python コードには Python が必要ですが、Oleafly は見つけられません。https://www.python.org/downloads/ からインストールして、もう一度コンパイルしてください。または、コンパイルメニューでコードをオフにすると、コードを実行せずに表示します。",
     "jupyter_missing": "この文書の Python コードを実行するには Jupyter が必要です。python3 -m pip install jupyter でインストールしてから、もう一度コンパイルしてください。または、コンパイルメニューでコードをオフにすると、コードを実行せずに表示します。",
     "jupyter_missing_command": "この文書の Python コードを実行するには Jupyter が必要です。{{command}} でインストールしてから、もう一度コンパイルしてください。または、コンパイルメニューでコードをオフにすると、コードを実行せずに表示します。",
@@ -616,6 +643,21 @@
     "wsl_no_distro": "WSL に Linux ディストリビューションがまだありません。",
     "shell_path_empty": "設定で Shell のパスを入力するか、別の shell を選んでください。",
     "shell_path_missing": "{{path}} にプログラムがありません。"
+  },
+  "language_tool": {
+    "invalid_server": "サーバーのアドレスではありません。http://localhost:8081 のような形式で入力してください。",
+    "needs_https": "ご自身のネットワークの外にあるサーバーには、https のアドレスを使ってください。テキストが暗号化されて送信されます。",
+    "offline": "オフラインモードが有効なため、Oleafly はこのコンピュータの LanguageTool だけを使います。",
+    "unreachable": "Oleafly は LanguageTool に接続できませんでした。LanguageTool が動作しているか、アドレスが正しいかを確認してください。",
+    "rate_limited": "LanguageTool が現在リクエストを制限しています。少し待つと文法チェックが再開します。",
+    "too_large": "このテキストは長すぎるため、LanguageTool でチェックできません。",
+    "http_error": "LanguageTool がエラーを返しました（HTTP {{status}}）。",
+    "invalid_response": "サーバーの応答を Oleafly が読み取れませんでした。アドレスが LanguageTool のものか確認してください。",
+    "unsupported_language": "LanguageTool はこの言語をチェックできません。"
+  },
+  "legacy_files": {
+    "too_large": "このファイルは大きすぎて変換できません。",
+    "wrong_encoding": "選んだエンコーディングはこのファイルに合っていません。"
   },
   "mathpix": {
     "keys_missing": "先に「設定 → AI → ツール」で Mathpix のアプリ ID とキーを追加してください。",

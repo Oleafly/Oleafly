@@ -21,7 +21,7 @@ export interface LiveOffer {
 
 export const LIVE_ENGINE_NAMES: Record<LiveEngineId, string> = { latex: "TeXyoN", typst: "Tinymist" };
 
-type Engine = Pick<DocumentEngineDescriptor, "id" | "source_format" | "capabilities">;
+type Engine = Pick<DocumentEngineDescriptor, "id" | "source_format" | "capabilities" | "runs_code">;
 
 export function liveOfferFor(engine: Engine, texyon: LatexLiveInstall | null, detached: boolean): LiveOffer {
   const blocked = (obstacle: LiveObstacle): LiveOffer => ({ name: null, obstacle, download: null });
@@ -30,6 +30,8 @@ export function liveOfferFor(engine: Engine, texyon: LatexLiveInstall | null, de
     if (!engine.capabilities.supports_synctex) return blocked("typstVersion");
     return { name: LIVE_ENGINE_NAMES.typst, obstacle: detached ? "window" : null, download: null };
   }
+  // R and Julia documents need their code run first, which only the PDF build does.
+  if (engine.runs_code) return blocked("document");
   if (engine.id === "latex") {
     if (texyon && !texyon.offered) return blocked("computer");
     return {

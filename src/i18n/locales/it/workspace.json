@@ -146,6 +146,18 @@
     "reload": "Ricarica Oleafly"
   },
   "structure": {
+    "goTo": "Vai alla sezione",
+    "moveUp": "Sposta la sezione in alto",
+    "moveDown": "Sposta la sezione in basso",
+    "promote": "Alza il livello della sezione",
+    "demote": "Abbassa il livello della sezione",
+    "sectionProblems": {
+      "none": "Qui non c'è nessuna sezione.",
+      "edge": "Non c'è nessuna sezione dello stesso livello con cui scambiarla.",
+      "highest": "Questa sezione è già al livello più alto.",
+      "deepest": "Questa sezione, o una al suo interno, è già al livello più basso.",
+      "changed": "Il file è cambiato. Riprova quando la struttura si sarà aggiornata."
+    },
     "ariaLabel": "Mappa del progetto",
     "collapseAll": "Comprimi tutti gli elementi della mappa",
     "empty": "Nella mappa del progetto non è presente nessun file supportato.",
@@ -206,6 +218,7 @@
     "dropRefused_one": "Il nome di questo file contiene un carattere di controllo, quindi il terminale non lo digiterà.",
     "dropRefused_many": "{{count}} nomi di file contengono caratteri di controllo, quindi il terminale non li digiterà.",
     "dropRefused_other": "{{count}} nomi di file contengono caratteri di controllo, quindi il terminale non li digiterà.",
+    "dropWithoutPath": "Questo elemento non è salvato come file sul computer, quindi il terminale non ha un percorso da digitare. Salvalo prima, poi trascinalo qui.",
     "errors": {
       "input": "La shell non ha potuto accettare l'input",
       "resize": "Non è stato possibile ridimensionare il terminale",

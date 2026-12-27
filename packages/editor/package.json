@@ -14,6 +14,8 @@
     "./cursor-height": "./src/cursor-height.ts",
     "./diagnostic-card": "./src/diagnostic-card.ts",
     "./latex-analysis": "./src/latex-analysis.ts",
+    "./math-macros": "./src/math-macros.ts",
+    "./table-tools": "./src/table-tools.ts",
     "./math-render": "./src/math-render.ts",
     "./math-render-loader": "./src/math-render-loader.ts",
     "./typst-math-render": "./src/typst-math-render.ts",
@@ -29,7 +31,6 @@
     "./visual": "./src/visual/index.ts",
     "./visual/appearance": "./src/visual/appearance.ts",
     "./visual/select-text": "./src/visual/select-text.ts",
-    "./visual/math-preview-macros": "./src/visual/math-preview-macros.ts",
     "./latex-tree": "./src/latex-tree.ts",
     "./typst-syntax": "./src/typst-syntax.ts",
     "./typst-arguments": "./src/typst-arguments.ts",
@@ -69,6 +70,7 @@
     "@replit/codemirror-vim": "^6.4.0",
     "codemirror-lang-latex": "*",
     "katex": "*",
-    "react": "*"
+    "react": "*",
+    "w3c-keyname": "^2.2.8"
   }
 }

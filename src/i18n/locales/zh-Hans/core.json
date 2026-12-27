@@ -406,7 +406,6 @@
     "updatedToday": "今天更新",
     "updatedYesterday": "昨天更新",
     "autosaveFailed": "无法保存你的更改。更改仍保留在编辑器中。",
-    "openFileEncoding": "无法打开“{{path}}”，因为它不是 UTF-8 文本文件。如果是文本文件，请以 UTF-8 保存后重新打开。",
     "openFileFailed": "无法打开“{{path}}”。详情请查看应用日志。",
     "changedOnDiskElsewhere": "{{path}} 已在磁盘上更改，因此 Oleafly 没有保存它。请打开该文件，选择要保留的版本。"
   },
@@ -473,6 +472,8 @@
     "couldNotStart": "离线校对无法启动。",
     "disposed": "离线校对已释放。",
     "invalidResponse": "离线校对返回了无效响应。",
+    "languageToolFailed": "LanguageTool 未能完成语法检查。",
+    "languageToolUnsupported": "LanguageTool 无法检查此语言。",
     "outOfRangeDiagnostic": "离线校对返回了超出范围的诊断。",
     "postFailed": "无法将文档发送至离线校对。",
     "restarted": "离线校对已重启",

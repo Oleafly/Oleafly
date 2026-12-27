@@ -160,7 +160,7 @@ const MARKDOWN_HEADING = /^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$/u;
 
 function headingPattern(path: string): RegExp | null {
   const extension = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
-  if (["tex", "ltx", "sty", "cls"].includes(extension)) return LATEX_HEADING;
+  if (["tex", "ltx", "rnw", "jnw", "sty", "cls"].includes(extension)) return LATEX_HEADING;
   if (extension === "typ") return TYPST_HEADING;
   if (["md", "markdown", "qmd", "rmd"].includes(extension)) return MARKDOWN_HEADING;
   return null;
@@ -182,7 +182,7 @@ export function sectionHeading(path: string, text: string, line: number): string
 function fenceLanguage(path: string): string {
   const extension = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
   if (extension === "bib") return "bibtex";
-  if (["tex", "sty", "cls", "ltx"].includes(extension)) return "latex";
+  if (["tex", "sty", "cls", "ltx", "rnw", "jnw"].includes(extension)) return "latex";
   if (extension === "typ") return "typst";
   if (["md", "markdown", "qmd", "rmd"].includes(extension)) return "markdown";
   return "";

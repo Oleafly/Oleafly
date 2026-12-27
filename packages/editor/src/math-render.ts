@@ -1,5 +1,6 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import { type MathMacro, type MathPrelude, NO_MATH_PRELUDE } from "./math-macros";
 import type { MathExpression } from "./math-source";
 import { editorMessage } from "./messages";
 import {
@@ -48,6 +49,8 @@ export interface MountMathPreviewOptions {
 const MAX_RENDERED_OUTPUT = 256_000;
 const MAX_CACHE_ENTRIES = 160;
 const MAX_CACHE_BYTES = 2 * 1024 * 1024;
+const MAX_EXPANSIONS = 200;
+const MAX_PRELUDE_EXPANSIONS = 1_000;
 
 const SAFE_KATEX_ELEMENTS = new Set([
   "annotation",
@@ -180,9 +183,15 @@ interface MacroContext {
   future(): { text: string };
   popToken(): { text: string };
   consumeArg(delimiters?: string[]): unknown;
+  consumeArgs(count: number): { text: string }[][];
 }
 
-type PreviewMacro = string | ((context: object) => string);
+interface MacroExpansion {
+  tokens: { text: string }[];
+  numArgs: number;
+}
+
+type PreviewMacro = string | MacroExpansion | ((context: object) => string | MacroExpansion);
 
 // \label{key}, or cleveref's \label[type]{key}. Labels belong to the LaTeX
 // build, so the preview reads past the label and renders nothing for it.
@@ -207,17 +216,22 @@ function unresolvedReference(placeholder: string): PreviewMacro {
   };
 }
 
+function chooseBy(marker: string): PreviewMacro {
+  return (context) => {
+    const [tested, matching, other] = (context as MacroContext).consumeArgs(3);
+    return { tokens: tested.length === 1 && tested[0].text === marker ? matching : other, numArgs: 0 };
+  };
+}
+
 /**
  * Macros for LaTeX commands KaTeX lacks. Build a new map for every render:
  * KaTeX writes \gdef definitions (including the ones behind \tag and
  * \nonumber) into the map it gets, so a shared map would leak them from one
  * preview into the next.
  */
-function previewMacros(document: DocumentMacros): Record<string, PreviewMacro> {
+function previewMacros(): Record<string, PreviewMacro> {
   const reference = unresolvedReference("??");
   return {
-    "\\ensuremath": "#1",
-    ...document,
     "\\label": dropLabel,
     "\\ref": reference,
     "\\pageref": reference,
@@ -228,7 +242,56 @@ function previewMacros(document: DocumentMacros): Record<string, PreviewMacro> {
     "\\eqref": unresolvedReference("(??)"),
     "\\shoveleft": "#1",
     "\\shoveright": "#1",
+    "\\ensuremath": "#1",
+    "\\xspace": "",
+    "\\protect": "",
+    "\\mbox": String.raw`\text{#1}`,
+    "\\IfBooleanTF": chooseBy(String.raw`\BooleanTrue`),
+    "\\IfBooleanT": String.raw`\IfBooleanTF{#1}{#2}{}`,
+    "\\IfBooleanF": String.raw`\IfBooleanTF{#1}{}{#2}`,
+    "\\IfNoValueTF": chooseBy(String.raw`\NoValue`),
+    "\\IfNoValueT": String.raw`\IfNoValueTF{#1}{#2}{}`,
+    "\\IfNoValueF": String.raw`\IfNoValueTF{#1}{}{#2}`,
+    "\\IfValueTF": String.raw`\IfNoValueTF{#1}{#3}{#2}`,
+    "\\IfValueT": String.raw`\IfNoValueTF{#1}{}{#2}`,
+    "\\IfValueF": String.raw`\IfNoValueTF{#1}{#2}{}`,
   };
+}
+
+const KEPT_MACROS: ReadonlySet<string> = new Set(Object.keys(previewMacros()));
+const MAX_COMPILED_PRELUDES = 200;
+const knownToKatex = new Map<string, boolean>();
+const compiledPreludes = new Map<string, Record<string, PreviewMacro>>();
+
+function defineInto(macros: Record<string, PreviewMacro>, tex: string): boolean {
+  try {
+    katex.renderToString(tex, { macros, globalGroup: true, throwOnError: true, strict: "ignore", trust: false });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function replacesKatexCommand({ name }: MathMacro): boolean {
+  let known = knownToKatex.get(name);
+  if (known === undefined) {
+    known = !defineInto({}, `\\newcommand{\\${name}}{}`);
+    knownToKatex.set(name, known);
+  }
+  return known;
+}
+
+function compiledPrelude(key: string, macros: readonly MathMacro[]): Record<string, PreviewMacro> {
+  let compiled = compiledPreludes.get(key);
+  if (!compiled) {
+    compiled = previewMacros();
+    for (const { name, tex } of macros) {
+      if (!KEPT_MACROS.has(`\\${name}`)) for (const definition of tex) defineInto(compiled, definition);
+    }
+    if (compiledPreludes.size >= MAX_COMPILED_PRELUDES) compiledPreludes.clear();
+    compiledPreludes.set(key, compiled);
+  }
+  return { ...compiled };
 }
 
 // KaTeX has no multline. gather gives each of its lines a centred row, which
@@ -247,22 +310,8 @@ let renderCacheBytes = 0;
 const visibilityCallbacks = new Map<Element, () => void>();
 let visibilityObserver: IntersectionObserver | null = null;
 
-export type DocumentMacros = Readonly<Record<string, string>>;
-
-const NO_DOCUMENT_MACROS: DocumentMacros = {};
-const macroSignatures = new WeakMap<DocumentMacros, string>();
-
-function macroSignature(macros: DocumentMacros): string {
-  let signature = macroSignatures.get(macros);
-  if (signature === undefined) {
-    signature = JSON.stringify(Object.entries(macros));
-    macroSignatures.set(macros, signature);
-  }
-  return signature;
-}
-
-function cacheKey(body: string, display: boolean, macros: DocumentMacros): string {
-  return `${display ? "display" : "inline"}\0${body}\0${macroSignature(macros)}`;
+function cacheKey(body: string, display: boolean, prelude: MathPrelude): string {
+  return `${display ? "display" : "inline"}\0${prelude.key}\0${body}`;
 }
 
 function readCached(key: string): MathRenderResult | null {
@@ -362,10 +411,66 @@ function sanitizeKatexAttributes(element: Element): void {
   }
 }
 
+function renderWithMacros(
+  body: string,
+  display: boolean,
+  macros: Record<string, PreviewMacro>,
+  maxExpand: number,
+): MathRenderResult {
+  try {
+    const rendered = katex.renderToString(katexSource(body), {
+      displayMode: display,
+      output: "htmlAndMathml",
+      throwOnError: true,
+      strict: "error",
+      trust: false,
+      maxExpand,
+      maxSize: 10,
+      globalGroup: false,
+      macros,
+    });
+    if (rendered.length > MAX_RENDERED_OUTPUT) {
+      return {
+        status: "error",
+        html: "",
+        message: editorMessage("math.outputTooLarge"),
+      };
+    }
+    const sanitized = sanitizeKatexHtml(rendered);
+    return sanitized
+      ? { status: "ready", html: sanitized }
+      : {
+          status: "error",
+          html: "",
+          message: editorMessage("math.unsafeOutput"),
+        };
+  } catch (error) {
+    return {
+      status: "error",
+      html: "",
+      message: conciseKatexError(error),
+    };
+  }
+}
+
+function renderWithPrelude(body: string, display: boolean, prelude: MathPrelude): MathRenderResult {
+  const plain = () => renderWithMacros(body, display, previewMacros(), MAX_EXPANSIONS);
+  if (prelude.macros.length === 0) return plain();
+  const render = (key: string, macros: readonly MathMacro[]) =>
+    renderWithMacros(body, display, compiledPrelude(key, macros), MAX_PRELUDE_EXPANSIONS);
+  const first = render(prelude.key, prelude.macros);
+  if (first.status === "ready") return first;
+  const added = prelude.macros.filter((macro) => !replacesKatexCommand(macro));
+  const second = added.length === prelude.macros.length || added.length === 0 ? first : render(`added\0${prelude.key}`, added);
+  if (second.status === "ready") return second;
+  const third = plain();
+  return third.status === "ready" ? third : first;
+}
+
 export function renderMathExpression(
   body: string,
   display: boolean,
-  macros: DocumentMacros = NO_DOCUMENT_MACROS,
+  prelude: MathPrelude = NO_MATH_PRELUDE,
 ): MathRenderResult {
   if (body.length > MAX_EXPRESSION_INPUT) {
     return {
@@ -382,47 +487,10 @@ export function renderMathExpression(
     };
   }
 
-  const key = cacheKey(body, display, macros);
+  const key = cacheKey(body, display, prelude);
   const cached = readCached(key);
   if (cached) return cached;
-
-  let result: MathRenderResult;
-  try {
-    const rendered = katex.renderToString(katexSource(body), {
-      displayMode: display,
-      output: "htmlAndMathml",
-      throwOnError: true,
-      strict: "error",
-      trust: false,
-      maxExpand: 200,
-      maxSize: 10,
-      globalGroup: false,
-      macros: previewMacros(macros),
-    });
-    if (rendered.length > MAX_RENDERED_OUTPUT) {
-      result = {
-        status: "error",
-        html: "",
-        message: editorMessage("math.outputTooLarge"),
-      };
-    } else {
-      const sanitized = sanitizeKatexHtml(rendered);
-      result = sanitized
-        ? { status: "ready", html: sanitized }
-        : {
-            status: "error",
-            html: "",
-            message: editorMessage("math.unsafeOutput"),
-          };
-    }
-  } catch (error) {
-    result = {
-      status: "error",
-      html: "",
-      message: conciseKatexError(error),
-    };
-  }
-
+  const result = renderWithPrelude(body, display, prelude);
   writeCached(key, result);
   return result;
 }
@@ -447,15 +515,15 @@ function unnumbered(source: string): string {
 export function renderMathSource(
   source: string,
   display: boolean,
-  macros: DocumentMacros = NO_DOCUMENT_MACROS,
+  prelude: MathPrelude = NO_MATH_PRELUDE,
 ): MathRenderResult {
-  const direct = renderMathExpression(unnumbered(source), display, macros);
+  const direct = renderMathExpression(unnumbered(source), display, prelude);
   if (direct.status === "ready") return direct;
   const environment = ENVIRONMENT_SOURCE.exec(source);
   const body = environment?.[2].trim();
   if (!body) return direct;
   const wrapped = NEEDS_ALIGNMENT.test(body) ? String.raw`\begin{aligned}${body}\end{aligned}` : body;
-  const fallback = renderMathExpression(wrapped, display, macros);
+  const fallback = renderMathExpression(wrapped, display, prelude);
   return fallback.status === "ready" ? fallback : direct;
 }
 

@@ -286,6 +286,11 @@ export async function gotoPdfPage(page: number, waitMs = 0): Promise<boolean> {
   }
 }
 
+export function pdfScroller(): HTMLElement | null {
+  const [first] = pages;
+  return first ? scrollParent(first.el) : null;
+}
+
 export function pdfPointAt(
   clientX: number,
   clientY: number,

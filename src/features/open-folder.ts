@@ -1,4 +1,5 @@
 import { i18n } from "@/i18n";
+import { openProjectLocation } from "@/lib/open-location";
 import { activeChatRuns, isWorkspaceScope } from "@/components/ai/chat-run-registry";
 import { decodeAppError, describeError } from "@/lib/app-error";
 import { holdBootSplash, releaseBootSplash } from "@/lib/boot-telemetry";
@@ -339,7 +340,13 @@ function presentOnceOpen(folder: OpenedFolder, blocked: SaveBlockedState): void 
 
 function presentFolder(folder: OpenedFolder): void {
   useOpenFolderStore.getState().present(folder);
-  if (folder.file) void useFilesStore.getState().openFile(folder.file);
+  if (!folder.file) return;
+  if (folder.line == null) {
+    void useFilesStore.getState().openFile(folder.file);
+    return;
+  }
+  const place = { path: folder.file, line: folder.line };
+  void openProjectLocation(folder.column == null ? place : { ...place, column: folder.column });
 }
 
 function projectRuns(projectId: string) {
