@@ -189,6 +189,7 @@ oleafly-research = { path = "../crates/oleafly-research", features = ["test-supp
 oleafly-downloads = { path = "../crates/oleafly-downloads", features = ["test-support"] }
 oleafly-online = { path = "../crates/oleafly-online", features = ["test-support"] }
 oleafly-live = { path = "../crates/oleafly-live", features = ["test-support"] }
+oleafly-latex-live = { path = "../crates/oleafly-latex-live", features = ["test-support"] }
 oleafly-forge = { path = "../crates/oleafly-forge", features = ["test-support"] }
 
 [target.'cfg(windows)'.dev-dependencies]

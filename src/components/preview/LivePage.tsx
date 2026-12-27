@@ -126,6 +126,23 @@ function selectionTouches(element: Element): boolean {
   );
 }
 
+/** A click goes to the source at that spot. Clicks on links aren't meant for the page. */
+function useSourceClicks(index: number, scale: number, page: RefObject<HTMLDivElement | null>): void {
+  useEffect(() => {
+    const element = page.current;
+    if (!element) return;
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as Element).closest("button") || selectionTouches(element)) return;
+      const box = element.getBoundingClientRect();
+      openLiveSource(index, (event.clientX - box.left) / scale, (event.clientY - box.top) / scale).catch(
+        (error: unknown) => logError("open the source of a live page", error),
+      );
+    };
+    element.addEventListener("click", onClick);
+    return () => element.removeEventListener("click", onClick);
+  }, [index, page, scale]);
+}
+
 function PageLink({ link, scale, onFollow }: Readonly<{ link: LiveLink; scale: number; onFollow: (link: LiveLink) => void }>) {
   const { t } = useTranslation(["preview"]);
   const { uri, spot, destination } = link;
@@ -135,10 +152,7 @@ function PageLink({ link, scale, onFollow }: Readonly<{ link: LiveLink; scale: n
       tabIndex={-1}
       aria-label={uri ?? (spot ? t(($) => $.preview.live.page, { page: spot.page + 1 }) : (destination ?? undefined))}
       className="block size-full cursor-pointer"
-      onClick={(event) => {
-        event.stopPropagation();
-        onFollow(link);
-      }}
+      onClick={() => onFollow(link)}
     />
   );
   return (
@@ -182,11 +196,13 @@ export const LivePage = memo(function LivePage({
   onLink: (link: LiveLink) => void;
 }>) {
   const { t } = useTranslation(["preview"]);
+  const page = useRef<HTMLDivElement>(null);
   const picture = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const drawn = useDrawing(index, picture);
   const found = useWords(index, scale, wordsWanted, matches, words);
   const links = found ?? info.links;
+  useSourceClicks(index, scale, page);
   const [late, setLate] = useState(false);
   useEffect(() => {
     if (drawn) {
@@ -198,9 +214,9 @@ export const LivePage = memo(function LivePage({
   }, [drawn]);
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: a click goes to the source at that spot, which a key can't point at
     // biome-ignore lint/a11y/useSemanticElements: a page of a document has no element of its own
     <div
+      ref={page}
       role="group"
       aria-label={t(($) => $.preview.live.page, { page: index + 1 })}
       aria-busy={!drawn || undefined}
@@ -209,13 +225,6 @@ export const LivePage = memo(function LivePage({
       data-pdf-rendered={drawn}
       className={cn(PDF_PAGE_WRAP_CLASSES, "absolute! left-1/2 -translate-x-1/2")}
       style={{ top, width: info.width * scale, height: info.height * scale }}
-      onClick={(event) => {
-        if (!event.currentTarget.contains(event.target as Node) || selectionTouches(event.currentTarget)) return;
-        const box = event.currentTarget.getBoundingClientRect();
-        openLiveSource(index, (event.clientX - box.left) / scale, (event.clientY - box.top) / scale).catch(
-          (error: unknown) => logError("open the source of a live page", error),
-        );
-      }}
     >
       <div ref={picture} className="absolute inset-0" />
       {!drawn && late ? (

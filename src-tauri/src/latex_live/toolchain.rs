@@ -177,6 +177,15 @@ fn remove_other_versions() {
     }
 }
 
+fn remove() -> Result<LatexLiveStatus, String> {
+    let root = install_root()?;
+    if root.exists() {
+        std::fs::remove_dir_all(&root)
+            .map_err(|error| String::from(coded("notebook.remove_failed").detail(error)))?;
+    }
+    Ok(status())
+}
+
 #[tauri::command]
 pub async fn latex_live_status() -> Result<LatexLiveStatus, String> {
     blocking(|| Ok(status())).await
@@ -214,19 +223,11 @@ pub async fn latex_live_install(
 #[tauri::command]
 pub async fn latex_live_remove() -> Result<LatexLiveStatus, String> {
     super::stop_all().await;
-    blocking(|| {
-        let root = install_root()?;
-        if root.exists() {
-            std::fs::remove_dir_all(&root)
-                .map_err(|error| String::from(coded("notebook.remove_failed").detail(error)))?;
-        }
-        Ok(status())
-    })
-    .await
+    blocking(remove).await
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     #[test]
@@ -257,6 +258,174 @@ mod tests {
             );
         }
         assert!(manifest.source.ends_with(&manifest.version));
+    }
+
+    struct DataDir {
+        _directory: tempfile::TempDir,
+        _env: std::sync::MutexGuard<'static, ()>,
+    }
+
+    impl DataDir {
+        fn new() -> Self {
+            let env = crate::paths::data_dir_env_lock();
+            let directory = tempfile::tempdir().unwrap();
+            std::env::set_var("OLEAFLY_DATA_DIR", directory.path());
+            Self {
+                _directory: directory,
+                _env: env,
+            }
+        }
+    }
+
+    impl Drop for DataDir {
+        fn drop(&mut self) {
+            std::env::remove_var("OLEAFLY_DATA_DIR");
+        }
+    }
+
+    /// Leaves the files a finished download leaves.
+    fn set_up(artifact: &Artifact) -> PathBuf {
+        let directory = install_dir().unwrap();
+        let program = directory.join(&artifact.executable);
+        std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+        std::fs::write(&program, "engine").unwrap();
+        std::fs::write(
+            directory.join(crate::toolchain_download::TREE_RECEIPT),
+            &artifact.archive_sha256,
+        )
+        .unwrap();
+        program
+    }
+
+    /// Where the engine's program goes, set up like a finished download.
+    #[cfg(target_os = "linux")]
+    pub(in crate::latex_live) fn set_up_program() -> Option<PathBuf> {
+        artifact().map(set_up)
+    }
+
+    #[test]
+    fn an_engine_counts_as_installed_once_its_download_is_whole() {
+        let _data = DataDir::new();
+        let Some(artifact) = artifact() else {
+            assert!(!status().offered);
+            return;
+        };
+        let before = status();
+        assert_eq!((before.offered, before.installed), (true, false));
+        assert_eq!(before.download_bytes, Some(artifact.archive_size));
+
+        let program = set_up(artifact);
+        let found = installed().unwrap();
+        assert_eq!(found.program, program);
+        assert_eq!(found.pack, install_dir().unwrap().join(&manifest().pack));
+        assert!(status().installed);
+
+        std::fs::write(
+            install_dir()
+                .unwrap()
+                .join(crate::toolchain_download::TREE_RECEIPT),
+            "another archive",
+        )
+        .unwrap();
+        assert!(!status().installed);
+    }
+
+    #[test]
+    fn an_update_drops_older_engines_and_keeps_the_downloaded_packages() {
+        let _data = DataDir::new();
+        let Some(artifact) = artifact() else { return };
+        remove_other_versions();
+        set_up(artifact);
+        let root = install_root().unwrap();
+        for folder in ["0.1.0", "cache", ".staging"] {
+            std::fs::create_dir_all(root.join(folder)).unwrap();
+        }
+        std::fs::write(root.join("note.txt"), "").unwrap();
+        remove_other_versions();
+        let mut left: Vec<String> = std::fs::read_dir(&root)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .collect();
+        left.sort();
+        let mut kept = vec![".staging", "cache", "note.txt", &manifest().version];
+        kept.sort_unstable();
+        assert_eq!(left, kept);
+        assert_eq!(cache_dir().unwrap(), root.join("cache"));
+    }
+
+    #[test]
+    fn removing_the_engine_takes_its_packages_along_and_can_be_repeated() {
+        let _data = DataDir::new();
+        let Some(artifact) = artifact() else { return };
+        set_up(artifact);
+        std::fs::create_dir_all(cache_dir().unwrap()).unwrap();
+        assert!(
+            tauri::async_runtime::block_on(latex_live_status())
+                .unwrap()
+                .installed
+        );
+        for _ in 0..2 {
+            let status = tauri::async_runtime::block_on(latex_live_remove()).unwrap();
+            assert!(!status.installed);
+            assert!(!install_root().unwrap().exists());
+        }
+    }
+
+    #[test]
+    fn the_download_is_the_pinned_archive_for_this_computer() {
+        let _data = DataDir::new();
+        let Some(artifact) = artifact() else {
+            assert_eq!(
+                crate::app_error::code(&install_request().err().unwrap()).as_deref(),
+                Some("notebook.not_offered")
+            );
+            return;
+        };
+        let request = install_request().unwrap();
+        assert_eq!(request.urls, [artifact.url.as_str()]);
+        assert_eq!(request.archive_sha256, artifact.archive_sha256);
+        assert_eq!(request.archive_size, artifact.archive_size);
+        assert_eq!(request.executables, [artifact.executable.as_str()]);
+        assert_eq!(request.install_dir, install_dir().unwrap());
+        assert!(request.allowed_hosts.contains(&"github.com".to_owned()));
+    }
+
+    #[test]
+    fn a_download_reports_whole_percents_so_the_window_isnt_flooded() {
+        let at = |received_bytes, total_bytes| {
+            whole_percent(InstallProgress {
+                phase: InstallPhase::Downloading,
+                received_bytes,
+                total_bytes,
+            })
+        };
+        assert_eq!(at(0, 0), (InstallPhase::Downloading, None));
+        assert_eq!(at(1, 200).1, Some(0));
+        assert_eq!(at(199, 200).1, Some(99));
+        assert_eq!(at(300, 200).1, Some(100));
+    }
+
+    #[test]
+    fn a_failed_install_keeps_what_went_wrong() {
+        let _data = DataDir::new();
+        let Ok(mut request) = install_request() else {
+            return;
+        };
+        request.executables.clear();
+        let error = tauri::async_runtime::block_on(crate::toolchain_download::install_tree(
+            request,
+            CancelToken::new(),
+            |_| {},
+        ))
+        .unwrap_err();
+        let text = install_failure(&error);
+        assert_eq!(
+            crate::app_error::code(&text).as_deref(),
+            Some("notebook.install_failed")
+        );
+        let (params, detail) = crate::app_error::parts(&text).unwrap();
+        assert_eq!(params["tool"], "TeXyoN");
+        assert_eq!(detail.as_deref(), Some(error.message()));
     }
 
     #[test]

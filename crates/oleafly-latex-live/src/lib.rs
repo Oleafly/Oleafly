@@ -94,6 +94,14 @@ impl From<std::io::Error> for LiveError {
     }
 }
 
+/// A reply the way the engine sends it, for a test that stands in for one.
+#[cfg(any(test, feature = "test-support"))]
+pub fn engine_reply(reply: &serde_json::Value) -> Vec<u8> {
+    let body = rmp_serde::to_vec_named(reply).expect("a reply can be encoded");
+    let length = u32::try_from(body.len()).expect("a reply is short");
+    [&length.to_le_bytes()[..], &body].concat()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

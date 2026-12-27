@@ -70,19 +70,46 @@ fn pages_in(log: &str) -> Option<usize> {
     tail[open + 1..].split(' ').next()?.parse().ok()
 }
 
+/// Runs file work away from the workers that talk to the engines.
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+fn prepare_build(out: &Path, main: &str) -> Result<(), Box<dyn std::error::Error>> {
+    std::fs::create_dir_all(out)?;
+    write_tex_defaults(&out.join(TEX_DEFAULTS_DIR))?;
+    std::fs::write(
+        out.join(ENTRY_TEX),
+        latex_entry_source_with(main, None, true)?,
+    )?;
+    Ok(())
+}
+
+/// Copies a project to a folder of its own and finds its main document.
+fn copy_project(source: &Path, project: &Path) -> Result<String, String> {
+    let _ = std::fs::remove_dir_all(project);
+    copy_tree(source, project).map_err(|error| error.to_string())?;
+    main_document(project).ok_or_else(|| "no main .tex".to_owned())
+}
+
+async fn text_of(path: &Path) -> String {
+    tokio::fs::read(path)
+        .await
+        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+        .unwrap_or_default()
+}
+
 async fn full(tools: &Tools, project: &Path, main: &str) -> Value {
     let out = project.join(".oleafly/build");
-    let prepare = || -> Result<(), Box<dyn std::error::Error>> {
-        std::fs::create_dir_all(&out)?;
-        write_tex_defaults(&out.join(TEX_DEFAULTS_DIR))?;
-        std::fs::write(
-            out.join(ENTRY_TEX),
-            latex_entry_source_with(main, None, true)?,
-        )?;
-        Ok(())
-    };
-    if let Err(error) = prepare() {
-        return json!({ "ok": false, "error": error.to_string() });
+    let (folder, document) = (out.clone(), main.to_owned());
+    let prepared =
+        blocking(move || prepare_build(&folder, &document).map_err(|error| error.to_string()));
+    if let Err(error) = prepared.await {
+        return json!({ "ok": false, "error": error });
     }
     let defaults = out.join(TEX_DEFAULTS_DIR);
     let flags = EngineFlags::default();
@@ -105,9 +132,7 @@ async fn full(tools: &Tools, project: &Path, main: &str) -> Value {
         Ok(Err(error)) => return json!({ "ok": false, "error": error.to_string() }),
         Err(_) => return json!({ "ok": false, "error": "timeout" }),
     };
-    let log = std::fs::read(out.join(format!("{ENTRY_STEM}.log")))
-        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-        .unwrap_or_default();
+    let log = text_of(&out.join(format!("{ENTRY_STEM}.log"))).await;
     let text = String::from_utf8_lossy(&output.stderr);
     let errors: Vec<&str> = text
         .lines()
@@ -204,9 +229,7 @@ async fn live(tools: &Tools, project: &Path, main: &str) -> Result<Value, LiveEr
         },
     };
     let session = LiveSession::open(spec).await?;
-    let mut text = std::fs::read(project.join(main))
-        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-        .unwrap_or_default();
+    let mut text = text_of(&project.join(main)).await;
     let mut revision = 1;
     let mut view = View {
         first: 0,
@@ -319,7 +342,7 @@ async fn live(tools: &Tools, project: &Path, main: &str) -> Result<Value, LiveEr
     let export = match session.export(1_767_225_600).await {
         Ok(pdf) => {
             if std::env::var_os("KEEP_PROJECTS").is_some() {
-                let _ = std::fs::write(project.join("_live.pdf"), &pdf);
+                let _ = tokio::fs::write(project.join("_live.pdf"), &pdf).await;
             }
             json!({ "ok": pdf.starts_with(b"%PDF"), "kb": pdf.len() / 1024, "ms": started.elapsed().as_millis() as u64 })
         }
@@ -346,10 +369,8 @@ async fn live(tools: &Tools, project: &Path, main: &str) -> Result<Value, LiveEr
     });
     if let Some(folder) = std::env::var_os("LIVE_LOG_DIR") {
         let name = project.file_name().unwrap_or_default().to_string_lossy();
-        let _ = std::fs::write(
-            Path::new(&folder).join(format!("{name}.log")),
-            session.log().await,
-        );
+        let log = session.log().await;
+        let _ = tokio::fs::write(Path::new(&folder).join(format!("{name}.log")), log).await;
     }
     session.shutdown().await;
     Ok(result)
@@ -364,12 +385,10 @@ async fn check(tools: &Tools, source: &Path) -> Value {
         .collect::<Vec<_>>();
     let id = format!("{}/{}", id[1], id[0]);
     let project = tools.work.join("projects").join(id.replace('/', "__"));
-    let _ = std::fs::remove_dir_all(&project);
-    if let Err(error) = copy_tree(source, &project) {
-        return json!({ "id": id, "skipped": error.to_string() });
-    }
-    let Some(main) = main_document(&project) else {
-        return json!({ "id": id, "skipped": "no main .tex" });
+    let (from, to) = (source.to_owned(), project.clone());
+    let main = match blocking(move || copy_project(&from, &to)).await {
+        Ok(main) => main,
+        Err(reason) => return json!({ "id": id, "skipped": reason }),
     };
     let full = if std::env::var_os("LIVE_ONLY").is_some() {
         Value::Null
@@ -381,7 +400,7 @@ async fn check(tools: &Tools, source: &Path) -> Value {
         Err(error) => json!({ "ok": false, "error": error.to_string() }),
     };
     if std::env::var_os("KEEP_PROJECTS").is_none() {
-        let _ = std::fs::remove_dir_all(&project);
+        let _ = tokio::fs::remove_dir_all(&project).await;
     }
     json!({ "id": id, "main": main, "full": full, "live": live })
 }

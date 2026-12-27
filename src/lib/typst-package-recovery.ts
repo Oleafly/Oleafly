@@ -20,9 +20,9 @@ export function watchFailedTypstDownloads(restart: () => void): () => void {
   let tried = "";
   return useCompileStore.subscribe((state, previous) => {
     if (state.lastCompileCheckpoint === previous.lastCompileCheckpoint || state.status !== "success") return;
-    const failed = failedDownloads();
+    const failed = failedDownloads().sort((left, right) => left.localeCompare(right));
     if (failed.length === 0) return;
-    const key = [useFilesStore.getState().projectId, ...failed.sort()].join("\n");
+    const key = [useFilesStore.getState().projectId, ...failed].join("\n");
     if (key === tried) return;
     tried = key;
     restart();

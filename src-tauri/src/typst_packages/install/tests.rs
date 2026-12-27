@@ -360,18 +360,18 @@ async fn the_bundled_typst_builds_after_a_damaged_package_is_mended() {
     };
     let fixture = fixture(IMPORTS_OUTER);
     fixture.fetch().await;
-    let build = || {
-        let mut command = std::process::Command::new(&typst);
+    let build = || async {
+        let mut command = tokio::process::Command::new(&typst);
         command
             .args(["compile", "--root"])
             .args([&fixture.root, &fixture.main, &fixture.root.join("out.pdf")])
             .envs(fixture.installer.dirs.environment())
             .envs(super::super::offline_environment());
-        let output = command.output().unwrap();
+        let output = command.output().await.unwrap();
         let log = String::from_utf8_lossy(&output.stderr).into_owned();
         (output.status.success(), log)
     };
-    let (built, log) = build();
+    let (built, log) = build().await;
     assert!(built, "{log}");
 
     let inner = fixture.folder(INNER);
@@ -382,10 +382,10 @@ async fn the_bundled_typst_builds_after_a_damaged_package_is_mended() {
     )
     .unwrap();
     for _ in 0..2 {
-        let (built, log) = build();
+        let (built, log) = build().await;
         assert!(!built);
         assert!(fixture.installer.mend(&log).await, "{log}");
     }
-    let (built, log) = build();
+    let (built, log) = build().await;
     assert!(built, "{log}");
 }

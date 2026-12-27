@@ -558,8 +558,7 @@ mod tests {
                 let reply = answer(&request);
                 heard.lock().unwrap().push(request);
                 let Some(reply) = reply else { return };
-                let reply = rmp_serde::to_vec_named(&reply).unwrap();
-                replies.write_u32_le(reply.len() as u32).await.unwrap();
+                let reply = crate::engine_reply(&reply);
                 replies.write_all(&reply).await.unwrap();
             }
         });

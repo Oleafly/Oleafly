@@ -25,10 +25,11 @@ type Engine = Pick<DocumentEngineDescriptor, "id" | "source_format" | "capabilit
 
 export function liveOfferFor(engine: Engine, texyon: LatexLiveInstall | null, detached: boolean): LiveOffer {
   const blocked = (obstacle: LiveObstacle): LiveOffer => ({ name: null, obstacle, download: null });
+  const inWindow = detached ? "window" : null;
   if (engine.id === "typst") {
     // Tinymist answers questions about the pages from the same version on.
     if (!engine.capabilities.supports_synctex) return blocked("typstVersion");
-    return { name: LIVE_ENGINE_NAMES.typst, obstacle: detached ? "window" : null, download: null };
+    return { name: LIVE_ENGINE_NAMES.typst, obstacle: inWindow, download: null };
   }
   // R and Julia documents need their code run first, which only the PDF build does.
   if (engine.runs_code) return blocked("document");
@@ -36,7 +37,7 @@ export function liveOfferFor(engine: Engine, texyon: LatexLiveInstall | null, de
     if (texyon && !texyon.offered) return blocked("computer");
     return {
       name: LIVE_ENGINE_NAMES.latex,
-      obstacle: detached ? "window" : null,
+      obstacle: inWindow,
       download: texyon && !texyon.installed ? texyon.downloadBytes : null,
     };
   }
