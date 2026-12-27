@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Omega } from "lucide-react";
@@ -13,6 +13,7 @@ import { insertAtCursor } from "@/components/editor/cm/controller";
 import { insertTypstSymbol } from "@/components/editor/typst-commands";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { useFilesStore } from "@/store/files";
+import { mostUsed, useSymbolMemory } from "@/store/symbol-memory";
 
 export type SymbolLanguage = "latex" | "typst";
 type TypstSymbolsModule = typeof import("@/components/editor/typst-symbols");
@@ -375,6 +376,7 @@ function SymbolButton({
 }: Readonly<{ symbol: ToolbarSymbol; language: SymbolLanguage; code: string }>) {
   const { t } = useTranslation(["common", "symbols"]);
   const name = symbol.name();
+  const favorite = useSymbolMemory((memory) => memory.favorites.includes(symbol.latex));
   return (
     <Tooltip
       label={
@@ -390,10 +392,18 @@ function SymbolButton({
       <PopoverPrimitive.Close asChild>
         <button
           type="button"
-          onClick={() => insertToolbarSymbol(symbol, language)}
+          onClick={() => {
+            useSymbolMemory.getState().recordUse(symbol.latex);
+            insertToolbarSymbol(symbol, language);
+          }}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            useSymbolMemory.getState().toggleFavorite(symbol.latex);
+          }}
+          data-favorite={favorite || undefined}
           aria-label={t(($) => $.symbols.picker.insert, { name, latex: code })}
           className={cn(
-            "flex h-9 min-w-9 items-center justify-center rounded-md bg-muted px-1.5 text-foreground transition-colors hover:bg-accent",
+            "flex h-9 min-w-9 items-center justify-center rounded-md bg-muted px-1.5 text-foreground transition-colors hover:bg-accent data-favorite:bg-primary/15",
             symbol.char.length > 2 ? "text-xs" : "text-base",
           )}
         >
@@ -409,6 +419,11 @@ const dedupeByLatex = (items: ToolbarSymbol[]) => [
 ];
 
 const ALL_SYMBOLS = dedupeByLatex(SYMBOL_CATEGORIES.flatMap((c) => c.items));
+const BY_LATEX: ReadonlyMap<string, ToolbarSymbol> = new Map(ALL_SYMBOLS.map((symbol) => [symbol.latex, symbol]));
+
+function symbolsNamed(names: readonly string[]): ToolbarSymbol[] {
+  return names.flatMap((name) => BY_LATEX.get(name) ?? []);
+}
 
 export function SymbolPicker({
   menuRow,
@@ -416,7 +431,15 @@ export function SymbolPicker({
 }: Readonly<{ menuRow?: boolean; language?: SymbolLanguage }>) {
   const { t } = useTranslation(["common", "symbols"]);
   const [query, setQuery] = useState("");
-  const [activeTab, setActiveTab] = useState("all");
+  const favorites = useSymbolMemory((memory) => memory.favorites);
+  const uses = useSymbolMemory((memory) => memory.uses);
+  const remembered = useMemo(
+    () => ({ favorites: symbolsNamed(favorites), used: symbolsNamed(mostUsed(uses)) }),
+    [favorites, uses],
+  );
+  const [chosenTab, setActiveTab] = useState<string | null>(null);
+  const firstTab = remembered.favorites.length > 0 ? "favorites" : "all";
+  const activeTab = chosenTab ?? firstTab;
   const q = query.trim().toLowerCase();
   const gridRef = useScrollTopOnChange(`${activeTab}\n${q}`);
   const typstSymbols = useTypstSymbols(language);
@@ -425,7 +448,9 @@ export function SymbolPicker({
     typstSymbols?.typstSymbolLabel(symbol.latex, typstVersion) ?? symbol.latex;
 
   const tabItems =
-    activeTab === "all"
+    activeTab === "favorites" || activeTab === "used"
+      ? remembered[activeTab]
+      : activeTab === "all"
       ? ALL_SYMBOLS
       : (SYMBOL_CATEGORIES.find((c) => c.id === activeTab) ?? SYMBOL_CATEGORIES[0]).items;
 
@@ -460,6 +485,14 @@ export function SymbolPicker({
       <div className="flex h-96">
         <div className="flex w-40 shrink-0 flex-col gap-0.5 overflow-y-auto border-r p-2">
           {[
+            {
+              id: "favorites",
+              label: () => t(($) => $.symbols.picker.favorites),
+              items: remembered.favorites,
+            },
+            ...(remembered.used.length > 0
+              ? [{ id: "used", label: () => t(($) => $.symbols.picker.mostUsed), items: remembered.used }]
+              : []),
             {
               id: "all",
               label: () => t(($) => $.symbols.picker.all),
@@ -500,7 +533,9 @@ export function SymbolPicker({
           <div ref={gridRef} className="flex flex-1 flex-wrap content-start gap-1 overflow-y-auto p-2">
             {visibleItems.length === 0 ? (
               <p className="w-full py-4 text-center text-xs text-muted-foreground">
-                {t(($) => $.symbols.picker.empty)}
+                {!q && activeTab === "favorites"
+                  ? t(($) => $.symbols.picker.favoritesEmpty)
+                  : t(($) => $.symbols.picker.empty)}
               </p>
             ) : (
               visibleItems.map((s) => (

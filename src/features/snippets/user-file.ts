@@ -9,10 +9,14 @@ export function unreadableProblem(collection: string, name: string, reason: stri
   return { collection, line: 1, code: "unreadable", message: `${name} could not be read.${detail}`, severity: "error" };
 }
 
-export function parseUserFile(name: string, text: string): ParsedSnippetFile {
-  const collection = collectionOf(name);
+export function parseUserFile(
+  name: string,
+  text: string,
+  collection = collectionOf(name),
+  layer: "user" | "project" = "user",
+): ParsedSnippetFile {
   try {
-    return parseSnippetFile(text, collection, "user");
+    return parseSnippetFile(text, collection, layer);
   } catch (error) {
     return { collection, records: [], problems: [unreadableProblem(collection, name, describeError(error))] };
   }

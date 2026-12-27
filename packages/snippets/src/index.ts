@@ -2,7 +2,7 @@ export * from "./types";
 export { dialectAllows } from "./applies";
 export { bodyUses, escapeBodyText, parseBody, serializeBody } from "./body";
 export { parseCodeMirrorTemplate } from "./codemirror-template";
-export { type LanguageName, languageNames, parseSnippetFile, readLanguageNames, serializeSnippetFile } from "./file";
+export { isEnvironmentList, type LanguageName, languageNames, parseSnippetFile, readLanguageNames, serializeSnippetFile } from "./file";
 export * from "./keys";
 export { type KeyedSnippet, snippetsFromKeybindings } from "./vscode-keys";
 export { applyHelper, applyRegexTransform, formatDate, mirrorText } from "./helpers";

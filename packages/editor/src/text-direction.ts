@@ -78,7 +78,8 @@ type Surroundings = "text" | "code" | "verbatim";
 
 function inVerbatimEnvironment(state: EditorState, lineFrom: number, at: number): boolean {
   return latexIgnoredRangesIn(state).some(
-    (range) => range.kind === "verbatim-environment" && range.from < lineFrom && range.to > at,
+    (range) =>
+      (range.kind === "verbatim-environment" || range.kind === "code-chunk") && range.from < lineFrom && range.to > at,
   );
 }
 

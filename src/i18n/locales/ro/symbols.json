@@ -5,6 +5,9 @@
     "all": "Toate",
     "searchPlaceholder": "Caută…",
     "searchLabel": "Caută simboluri",
+    "favorites": "Favorite",
+    "mostUsed": "Cele mai folosite",
+    "favoritesEmpty": "Fă clic dreapta pe un simbol ca să-l păstrezi aici.",
     "empty": "Niciun simbol nu corespunde.",
     "insert": "Inserează {{name}} ({{latex}})",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

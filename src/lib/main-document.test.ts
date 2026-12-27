@@ -34,7 +34,7 @@ describe("main document helpers", () => {
   });
 
   it("offers every source family for a main document", () => {
-    expect(ALL_MAIN_EXTENSIONS).toEqual(["tex", "ltx", "latex", "typ", "md", "markdown", "qmd", "rmd"]);
+    expect(ALL_MAIN_EXTENSIONS).toEqual(["tex", "ltx", "latex", "rnw", "jnw", "typ", "md", "markdown", "qmd", "rmd"]);
   });
 
   it("reports a missing main only for an opened folder whose main file is not in the tree", () => {

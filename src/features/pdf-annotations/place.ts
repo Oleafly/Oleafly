@@ -23,7 +23,7 @@ export interface PlaceDeps {
 }
 
 const CONCURRENT_NOTES = 4;
-const LATEX_FILE = /\.(?:latex|ltx|tex)$/iu;
+const LATEX_FILE = /\.(?:latex|ltx|rnw|jnw|tex)$/iu;
 const LATEX_MARKUP = /[\\~$]/u;
 const LATEX_COMMAND = /\\[A-Za-z@]+\*?(?:\s*\[[^\]]*\])*(?:\s*\{[^{}]*\})*/gu;
 const ENOUGH_WORDS = 3;

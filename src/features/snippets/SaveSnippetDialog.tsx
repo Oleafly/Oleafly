@@ -15,8 +15,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SectionHeading } from "@/components/ui/section-heading";
 import { describeError } from "@/lib/app-error";
 import { toast } from "@/lib/toast";
+import { useFilesStore } from "@/store/files";
 import { draftRecord, draftScope, newDraft, uniqueRecordId } from "./draft";
-import { collectionName, expandLabel, languageLabel, placeLabel, userCollections } from "./records";
+import { collectionName, expandLabel, languageLabel, placeLabel, writableCollections } from "./records";
 import { type SnippetSelection, useSaveSnippetDialog } from "./save-dialog";
 import { useSnippetStore } from "./store";
 
@@ -25,7 +26,9 @@ function SaveSnippetForm({ selection, onClose }: Readonly<{ selection: SnippetSe
   const id = useId();
   const files = useSnippetStore((store) => store.files);
   const disk = useSnippetStore((store) => store.disk);
-  const collections = useMemo(() => userCollections(disk), [disk]);
+  const project = useSnippetStore((store) => store.project);
+  const projectOpen = useFilesStore((state) => state.projectId !== null);
+  const collections = useMemo(() => writableCollections(disk, project, projectOpen), [disk, project, projectOpen]);
   const suggestions = useMemo<FieldSuggestion[]>(
     () => (selection.language ? suggestFields(selection.text, selection.language) : []),
     [selection],

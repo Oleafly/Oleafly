@@ -7,7 +7,7 @@ import { type CompileOfferAction, loadOfferStores, runCompileOffer } from "@/lib
 import { applyShellEscape, offerTexSetupAfterSwitch } from "@/lib/latex-compile-actions";
 import { logError } from "@/lib/log";
 import { isMainShortcut, raisesMain } from "@/lib/preview-shortcuts";
-import { isCalepinEngine, isNotebookEngine } from "@/lib/notebook-engines";
+import { isCalepinEngine, runsDocumentCode } from "@/lib/notebook-engines";
 import { toast } from "@/lib/toast";
 import { applyTypstCompileOptions, chooseTypstVariant } from "@/lib/typst-compile-actions";
 import type { TypstOptionsUpdate } from "@/lib/typst-options";
@@ -118,7 +118,7 @@ async function run(projectId: string, payload: PreviewWorkspaceCommand, raise: (
       }
       return null;
     case "code-execution":
-      if (typeof payload.value === "boolean" && isNotebookEngine(files.engine)) {
+      if (typeof payload.value === "boolean" && runsDocumentCode(files.engine)) {
         await applyShellEscape(payload.value, { recompile: true });
       }
       return null;

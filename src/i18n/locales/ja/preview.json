@@ -83,6 +83,7 @@
     "invert": "PDF プレビューの色を反転",
     "readerView": "リーダー表示",
     "rotate": "時計回りに回転",
+    "scrollSync": "エディタと PDF を同期してスクロール",
     "openWindow": "PDF を新しいウィンドウで開く",
     "keepAbove": "メインウィンドウより手前に表示",
     "hideToolbar": "ツールバーを隠す",

@@ -219,9 +219,67 @@
     "latexPackages": "Paquets LaTeX",
     "preview": "Aperçu"
   },
+  "selectionPreview": {
+    "action": "Afficher un aperçu de ce code",
+    "command": "Afficher un aperçu du code sélectionné",
+    "title": "Aperçu",
+    "compiling": "Compilation avec le préambule de ce projet",
+    "again": "Actualiser l'aperçu",
+    "close": "Fermer l'aperçu",
+    "firstPage": "Voici la première page.",
+    "line": "Ligne {{line}} : {{message}}",
+    "failed": "Ce code n'a pas pu être compilé seul."
+  },
+  "synonyms": {
+    "title": "Synonymes",
+    "looking": "Recherche de synonymes",
+    "failed": "Oleafly n'a pas pu chercher de synonymes",
+    "none": "Aucun synonyme pour « {{word}} »",
+    "noThesaurus": "Aucun dictionnaire des synonymes en {{language}}",
+    "addFile": "Ajouter un dictionnaire des synonymes",
+    "fileKind": "Dictionnaire LibreOffice (orthographe ou synonymes)",
+    "added": "Dictionnaire des synonymes ajouté pour {{languages}}.",
+    "addFailed": "Oleafly n'a pas pu ajouter ce dictionnaire des synonymes."
+  },
+  "tableTools": {
+    "title": "Tableau",
+    "command": "Tableau : {{action}}",
+    "nothingToPaste": "Le presse-papiers ne contient aucun texte à coller.",
+    "actions": {
+      "rowAbove": "Ajouter une ligne au-dessus",
+      "rowBelow": "Ajouter une ligne en dessous",
+      "moveRowUp": "Déplacer la ligne vers le haut",
+      "moveRowDown": "Déplacer la ligne vers le bas",
+      "deleteRow": "Supprimer la ligne",
+      "columnLeft": "Ajouter une colonne à gauche",
+      "columnRight": "Ajouter une colonne à droite",
+      "moveColumnLeft": "Déplacer la colonne vers la gauche",
+      "moveColumnRight": "Déplacer la colonne vers la droite",
+      "deleteColumn": "Supprimer la colonne",
+      "cutColumn": "Couper la colonne",
+      "copyColumn": "Copier la colonne",
+      "pasteColumn": "Coller la colonne",
+      "alignLeft": "Aligner la colonne à gauche",
+      "alignCenter": "Centrer la colonne",
+      "alignRight": "Aligner la colonne à droite",
+      "alignCells": "Aligner les cellules dans le code",
+      "bordersBooktabs": "Style : booktabs",
+      "bordersAll": "Style : toutes les bordures",
+      "bordersNone": "Style : aucune bordure",
+      "clearCells": "Vider les cellules"
+    },
+    "problems": {
+      "none": "Placez d'abord le curseur dans un tableau.",
+      "unreadable": "Oleafly ne peut pas lire ce tableau. Vérifiez que chaque ligne a autant de cellules qu'il y a de colonnes.",
+      "merged": "Cette colonne contient des cellules fusionnées. Scindez-les d'abord.",
+      "edge": "Le bord du tableau est déjà atteint."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Actions du moteur de document indisponibles",
     "askAi": "Demander à l'IA…",
+    "addEquationNumber": "Numéroter cette équation",
+    "removeEquationNumber": "Retirer le numéro de l'équation",
     "noIndexedSymbol": "Aucun symbole indexé à cet endroit.",
     "noRenamableSymbol": "Aucun symbole renommable à cet endroit.",
     "formatDocument": "Formater le document",
@@ -975,6 +1033,8 @@
         "zeta": "zêta",
         "bmatrix": "Matrice entre crochets",
         "pmatrix": "Matrice entre parenthèses",
+        "identityMatrix": "Matrice identité d'une taille donnée, comme iden3",
+        "sizedMatrix": "Matrice d'une taille donnée, comme mat34",
         "cases": "Cas",
         "text": "Texte",
         "sqrt": "Racine carrée",
@@ -1518,7 +1578,8 @@
   "languageService": {
     "openOnTypstUniverse": "Ouvrir sur Typst Universe",
     "formatUnavailable": "Le formateur Typst n'est pas encore prêt. Réessayez dans un instant.",
-    "formatFailed": "Impossible de formater ce fichier."
+    "formatFailed": "Impossible de formater ce fichier.",
+    "formatNotHere": "Oleafly formate les fichiers LaTeX, BibTeX et Typst. Il ne peut pas formater ce type de fichier."
   },
   "changedOnDisk": {
     "message": "{{file}} a été modifié sur le disque alors que vous aviez des modifications non enregistrées.",

@@ -131,6 +131,8 @@
     "hotkeys": "「キーボードショートカット」を初期化しています…",
     "renameSymbol": "「シンボルの名前を変更」を初期化しています…",
     "renameFile": "「ファイル名を変更」を初期化しています…",
+    "buildRecipes": "「ビルドレシピ」を初期化しています…",
+    "replaceInProject": "「検索と置換」を初期化しています…",
     "addCitation": "「引用を追加」を初期化しています…",
     "zotero": "Zotero を初期化しています…",
     "tableImport": "表のインポートを初期化しています…",

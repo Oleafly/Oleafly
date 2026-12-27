@@ -19,7 +19,7 @@ import { FolderUnavailableBanner } from "@/components/layout/FolderUnavailableBa
 import { OpenedFolderBanners } from "@/components/open-folder/OpenedFolderBanners";
 import { CollabActivitySlot, CollabSyncPauseSlot, ShareDialogHost } from "@/components/collab/CollabSlots";
 import { ShellCommandsBanner } from "@/components/layout/ShellCommandsBanner";
-import { codeExecutionNeed, isNotebookEngine } from "@/lib/notebook-engines";
+import { codeExecutionNeed, isNotebookEngine, runsDocumentCode } from "@/lib/notebook-engines";
 import { ZenSession } from "@/components/layout/ZenSession";
 import { ZenCompileCorner, ZenTitleStrip } from "@/components/layout/ZenChrome";
 import { OpenFolderKeeper } from "@/components/open-folder/OpenFolderKeeper";
@@ -62,6 +62,7 @@ import {
 } from "@/components/editor/LanguageServiceRuntimeBoundary";
 import { Library } from "@/components/library/Library";
 import { AutoCompileKeeper } from "@/components/layout/AutoCompileKeeper";
+import { ScrollSyncKeeper } from "@/components/layout/ScrollSyncKeeper";
 import { CompileAnnouncer } from "@/components/layout/CompileAnnouncer";
 import { bootSplashHeld, dismissBootSplash, markBootStage } from "@/lib/boot-telemetry";
 import { useFilesStore } from "@/store/files";
@@ -315,7 +316,7 @@ const TypstCjkFontBanner = lazy(() =>
 
 function CodeExecutionSlot() {
   const blocked = useFilesStore(
-    (state) => state.projectId !== null && isNotebookEngine(state.engine) && !state.engine.allow_shell_escape,
+    (state) => state.projectId !== null && runsDocumentCode(state.engine) && !state.engine.allow_shell_escape,
   );
   const notice = useCompileStore((state) => codeExecutionNeed(state.errors) !== null);
   if (!blocked && !notice) return null;
@@ -1526,6 +1527,7 @@ export default function App() {
       <LanguageServiceRuntime />
       <Contained resetKey={projectId}>
         <AutoCompileKeeper />
+        <ScrollSyncKeeper />
       </Contained>
       <Contained resetKey={projectId}>
         <ActionsKeeper />

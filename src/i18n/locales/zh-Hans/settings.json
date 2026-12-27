@@ -931,6 +931,18 @@
         "description": "紧跟在上标或下标后输入的 +、- 或 / 会留在其中，例如 e^x+y 变成 e^{x+y}。在运算符前加空格即可结束上下标，例如 e^x +y。",
         "label": "运算符留在上下标内"
       },
+      "mathTabOut": {
+        "description": "在公式中按 Tab，会先跳到下一个右括号之后，再跳出公式。",
+        "label": "用 Tab 跳出括号和公式"
+      },
+      "mathCells": {
+        "description": "开启 Fast math 后，按 Tab 会移到矩阵或多行对齐公式的下一个单元格，按 Enter 会另起一行。在空单元格或空行中按下会离开矩阵或公式，按 Shift+Enter 也会离开。",
+        "label": "矩阵中的 Tab 和 Enter"
+      },
+      "growBrackets": {
+        "description": "开启 Fast math 后，分式、求和或矩阵两侧的括号会变为 \\left 和 \\right。",
+        "label": "括号自动适应公式高度"
+      },
       "autocomplete": {
         "description": "输入时显示代码补全。关闭后仍可用 Ctrl+Space 打开。",
         "label": "自动补全"
@@ -1105,6 +1117,29 @@
           "labels": "文字"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "按 ⌘S 或 Ctrl+S 时，整理 LaTeX 和 BibTeX 文件。自动保存不会改动它们。",
+          "label": "保存时格式化"
+        },
+        "align": {
+          "description": "格式化文件时，对齐表格和公式中的 & 符号。",
+          "label": "对齐列"
+        },
+        "indent": {
+          "description": "格式化后的 LaTeX 中每级缩进的空格数。",
+          "label": "格式化缩进"
+        },
+        "wrap": {
+          "description": "格式化文件时，将超过行宽的行断开。",
+          "label": "断开长行"
+        },
+        "lineWidth": {
+          "description": "格式化时可保持为一行的最大长度。",
+          "label": "格式化行宽"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1185,6 +1220,10 @@
       "hoverPreview": {
         "description": "在库中将鼠标悬停在项目上时，显示最后编译的页面。",
         "label": "悬停时预览 PDF"
+      },
+      "scrollSync": {
+        "description": "滚动编辑器时，PDF 会显示相同的位置，反过来也一样。",
+        "label": "编辑器与 PDF 同步滚动"
       },
       "review": {
         "label": "PDF 审阅",
@@ -2912,6 +2951,7 @@
         "typstOutdentItem": "将列表项上移一级",
         "typstMathPair": "自动闭合 $ 公式，按 Space 转为行间公式",
         "typstWrapSelection": "用粗体、强调、代码或公式包裹所选内容",
+        "formatLatexDocument": "格式化 LaTeX 文档",
         "formatTypstDocument": "格式化 Typst 文档",
         "cut": "剪切",
         "copy": "复制",
@@ -3023,7 +3063,19 @@
         "leftDelimiter": "左定界符",
         "rightDelimiter": "右定界符",
         "listItem": "列表项",
-        "lineBreak": "换行"
+        "lineBreak": "换行",
+        "moveSectionUp": "向上移动章节",
+        "moveSectionDown": "向下移动章节",
+        "promoteSection": "提升章节级别",
+        "demoteSection": "降低章节级别",
+        "replaceInProject": "在项目中查找和替换",
+        "highlightText": "高亮",
+        "strikeText": "删除线",
+        "insertPageBreak": "插入分页",
+        "toggleEquationNumber": "切换公式编号",
+        "toggleBookmark": "添加或移除书签",
+        "nextBookmark": "下一个书签",
+        "previousBookmark": "上一个书签"
       },
       "unbound": "未设置",
       "cleared": "{{action}}已设为未绑定",
@@ -3424,6 +3476,9 @@
         "math": "公式：行内公式或行间公式之内。",
         "code": "代码：Typst 代码或 Markdown 代码块之内。"
       },
+      "inEnvironments": "仅在这些环境中",
+      "notInEnvironments": "不在这些环境中",
+      "environmentsHelp": "用英文逗号分隔名称。两项都留空时，代码片段在任何位置都可使用。",
       "firesOnly": "仅在以下情况触发",
       "wholeWord": "作为完整单词时",
       "lineStart": "位于行首时",

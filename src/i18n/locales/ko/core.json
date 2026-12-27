@@ -406,7 +406,6 @@
     "updatedToday": "오늘 업데이트",
     "updatedYesterday": "어제 업데이트",
     "autosaveFailed": "변경 내용을 저장하지 못했습니다. 변경 내용은 편집기에 그대로 있습니다.",
-    "openFileEncoding": "\"{{path}}\" 파일은 UTF-8 텍스트 파일이 아니어서 열 수 없습니다. 텍스트 파일이라면 UTF-8로 저장한 뒤 다시 여세요.",
     "openFileFailed": "\"{{path}}\" 파일을 열 수 없습니다. 자세한 내용은 앱 로그를 확인하세요.",
     "changedOnDiskElsewhere": "{{path}}이(가) 디스크에서 바뀌어 Oleafly가 저장하지 않았습니다. 파일을 열어 남길 버전을 고르세요."
   },
@@ -473,6 +472,8 @@
     "couldNotStart": "오프라인 교정을 시작하지 못했습니다.",
     "disposed": "오프라인 교정이 해제되었습니다.",
     "invalidResponse": "오프라인 교정이 올바르지 않은 응답을 반환했습니다.",
+    "languageToolFailed": "LanguageTool이 문법 검사를 끝내지 못했습니다.",
+    "languageToolUnsupported": "LanguageTool은 이 언어를 검사할 수 없습니다.",
     "outOfRangeDiagnostic": "오프라인 교정이 범위를 벗어난 진단을 반환했습니다.",
     "postFailed": "문서를 오프라인 교정으로 보내지 못했습니다.",
     "restarted": "오프라인 교정을 다시 시작했습니다.",

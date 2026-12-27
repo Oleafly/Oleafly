@@ -131,6 +131,21 @@
       "keywords": "關閉 結束 環境 begin end latex close environment",
       "label": "關閉 LaTeX 環境"
     },
+    "removeBookmarks": {
+      "label": "移除所有書籤"
+    },
+    "scrollSync": {
+      "enable": "編輯器與 PDF 同步捲動",
+      "disable": "停止編輯器與 PDF 同步捲動"
+    },
+    "openPdfElsewhere": {
+      "keywords": "外部 檢視器 閱讀器 開啟 external pdf viewer open",
+      "label": "在其他檢視器中開啟 PDF"
+    },
+    "buildRecipes": {
+      "keywords": "建置 配方 編譯 引數 參數 草稿 步驟 recipe build latexmkrc arguments draft steps",
+      "label": "編輯建置配方"
+    },
     "formatDocument": {
       "keywords": "格式化 整理 縮排 typstyle typst format tidy indent",
       "label": "格式化文件"
@@ -578,6 +593,38 @@
       "reproducible": "可重現建置",
       "saveFailed": "無法儲存建置設定。"
     },
+    "recipes": {
+      "title": "建置配方（本專案）",
+      "help": "建置配方會改變此專案的建置方式。它可以在文件之前執行 TeX 程式碼、使用專案的 latexmkrc，或執行你自訂的步驟。",
+      "standard": "標準建置",
+      "create": "建立建置配方",
+      "edit": "編輯建置配方",
+      "saveFailed": "無法儲存建置配方。",
+      "dialogTitle": "建置配方",
+      "dialogDescription": "每個配方都是建置此專案的另一種方式。請在編譯選單中選擇一個。",
+      "add": "新增配方",
+      "remove": "移除配方",
+      "defaultName": "配方 {{number}}",
+      "empty": "還沒有配方。新增一個配方，即可建置草稿版本、使用專案的 latexmkrc，或執行你自訂的步驟。",
+      "name": "名稱",
+      "how": "建置方式",
+      "compiler": "你選擇的編譯器",
+      "ownSteps": "自訂步驟",
+      "runFirst": "先執行的 TeX 程式碼",
+      "runFirstHelp": "在文件之前執行，這樣同一個檔案可以產生草稿版與定稿版。",
+      "latexmkrc": "使用專案的 latexmkrc",
+      "latexmkrcHelp": "在 Oleafly 自己的設定之後，讀取專案中的 latexmkrc 或 .latexmkrc。",
+      "arguments": "額外的 latexmk 引數",
+      "steps": "步驟",
+      "stepsHelp": "每行一個指令，依序執行。%DOC_EXT% 是主要文件，%DOCFILE% 是主要文件不含 .tex 的名稱，%OUTDIR% 是建置資料夾。在行首加上 -，即使該指令失敗也會繼續。",
+      "pdf": "PDF",
+      "pdfHelp": "如果 PDF 輸出到 %OUTDIR% 或主要文件旁邊，請留空。",
+      "needsSystemTex": "latexmkrc、額外引數與自訂步驟需要系統 TeX 編譯器。請在編譯選單中選擇一個。",
+      "allow": "允許外部命令",
+      "allowHelp": "這個配方會在這台電腦上執行程式。開啟此專案的其他人會自行決定是否允許。",
+      "save": "儲存",
+      "saveAndUse": "儲存並建置"
+    },
     "typstVariant": {
       "title": "變體（本專案）",
       "help": "變體會把自己的值傳給 sys.inputs，例如草稿版或定稿版建置。你選擇的變體只會儲存在這台電腦上。可在文件設定中新增或編輯變體。",
@@ -747,8 +794,47 @@
     "titleImportScan": "這個專案需要的功能超出內建引擎",
     "titleTexMissing": "這個編譯器需要可用的 TeX 發行版"
   },
+  "replaceInProject": {
+    "title": "在專案中尋找與取代",
+    "close": "關閉尋找與取代",
+    "find": "尋找",
+    "replace": "取代為",
+    "matchCase": "大小寫須相符",
+    "wholeWord": "全字拼寫須相符",
+    "regex": "規則運算式",
+    "files": "僅限這些檔案",
+    "filesPlaceholder": "僅限這些檔案，例如 *.tex 或 chapters/",
+    "start": "輸入要尋找的內容。在你按下取代之前，不會變更任何內容。",
+    "none": "沒有相符項目。",
+    "more_other": "還有 {{count}} 個相符項目",
+    "limited": "只會顯示並取代前 {{count}} 個相符項目。",
+    "submit": "全部取代",
+    "fileCount_other": "{{count}} 個檔案",
+    "submitCount_other": "取代 {{files}}中的 {{count}} 個相符項目",
+    "done_other": "已取代 {{files}}中的 {{count}} 個相符項目。",
+    "undo": "復原",
+    "failed": "無法變更以下檔案：{{files}}。"
+  },
+  "pdfViewer": {
+    "label": "其他 PDF 檢視器",
+    "description": "在其他程式中開啟編譯好的 PDF，並移到你正在編輯的那一行。每次編譯後，其中的 PDF 都會更新。",
+    "none": "無",
+    "system": "預設的 PDF 應用程式",
+    "systemHelp": "預設應用程式會開啟 PDF，但不會移到對應的行。",
+    "custom": "自訂指令",
+    "command": "指令",
+    "commandHelp": "%PDF% 是 PDF，%TEX% 是開啟的檔案，%LINE% 與 %COLUMN% 是檔案中的位置。",
+    "notInstalled": "Oleafly 在這台電腦上找不到 {{viewer}}。",
+    "goToPdf": "用於「前往 PDF」",
+    "goToPdfHelp": "「前往 PDF」會開啟這個檢視器，而不是預覽。",
+    "back": "從檢視器返回 Oleafly",
+    "backHelp": "將這個指令貼到檢視器設定中的反向搜尋或自訂編輯器選項裡。",
+    "another": "其他檢視器",
+    "failed": "無法在其他檢視器中開啟 PDF。"
+  },
   "shellCommands": {
     "allow": "允許外部命令",
+    "recipeBanner": "此專案的建置配方會在這台電腦上執行程式。只有在你信任專案中的每個檔案時才允許。",
     "banner": "此文件在編譯時會執行外部命令，但此專案封鎖了這些命令。只有在你信任專案中的每個檔案時才允許。"
   },
   "codeExecution": {
@@ -1183,7 +1269,26 @@
       "harper": {
         "description": "在 LaTeX、Typst 與 Markdown 的原始碼與視覺化編輯中檢查英文文法與風格，並提供一鍵修正。",
         "label": "文法與風格（Harper）",
-        "englishOnly": "文法檢查僅適用於英文。拼字字典為 {{name}} 時暫停。"
+        "englishOnly": "文法檢查僅適用於英文。拼字字典為 {{name}} 時會暫停。開啟 LanguageTool 即可檢查該語言。"
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "使用 LanguageTool 伺服器檢查 30 多種語言的文法。除非你另行選擇，英文仍由 Harper 檢查。",
+        "where": "伺服器",
+        "local": "在這台電腦上",
+        "public": "languagetool.org",
+        "custom": "其他位址",
+        "localHelp": "你的文字會留在這台電腦上。請先啟動 LanguageTool 伺服器。它的位址是 {{address}}。",
+        "publicHelp": "開啟中檔案的文字會傳送到 languagetool.org。免費服務會限制每分鐘的檢查量，因此較長的文件需要一些時間。",
+        "customHelp": "開啟中檔案的文字會傳送到這個位址。",
+        "address": "伺服器位址",
+        "save": "儲存",
+        "test": "測試連線",
+        "testing": "正在測試",
+        "works": "已連線，可以檢查 {{language}}。",
+        "worksWithout": "已連線，但無法檢查 {{language}}。",
+        "english": "也用於英文",
+        "englishDescription": "使用 LanguageTool 取代 Harper 檢查英文。"
       },
       "offline": {
         "description": "使用 --only-cached 編譯，絕不透過網路取得套件。",
@@ -1728,6 +1833,36 @@
     "error": "錯誤",
     "warning": "警告"
   },
+  "legacyFiles": {
+    "title": "{{path}} 使用較舊的文字編碼",
+    "description": "Oleafly 使用 UTF-8。請確認文字顯示正確，然後轉換。原始檔案會保留。",
+    "reading": "正在讀取專案的檔案",
+    "encoding": "編碼",
+    "more_other": "以及另外 {{count}} 個",
+    "doesNotFit": "這個編碼與檔案不符。請選擇其他編碼。",
+    "notText": "這看起來不是文字檔。",
+    "convert": "轉換並開啟",
+    "converted_other": "已將 {{count}} 個檔案轉換為 UTF-8",
+    "names": {
+      "western": "西歐（Latin 1，Windows）",
+      "westernEuro": "西歐，含 €（Latin 9）",
+      "mac": "西歐（舊版 Mac）",
+      "centralWindows": "中歐（Windows）",
+      "central": "中歐（Latin 2）",
+      "cyrillic": "斯拉夫文（Windows）",
+      "cyrillicKoi": "斯拉夫文（KOI8-R）",
+      "greek": "希臘文",
+      "turkish": "土耳其文",
+      "hebrew": "希伯來文",
+      "arabic": "阿拉伯文",
+      "japanese": "日文（Shift JIS）",
+      "japaneseEuc": "日文（EUC）",
+      "chineseSimplified": "簡體中文（GB）",
+      "chineseTraditional": "繁體中文（Big5）",
+      "korean": "韓文",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "重新命名檔案",
     "titleFolder": "重新命名資料夾",
@@ -1834,6 +1969,7 @@
   "snippets": {
     "title": "程式碼片段",
     "mySnippets": "我的程式碼片段",
+    "thisProject": "本專案",
     "saveAsSnippet": "儲存為程式碼片段…",
     "wrapWith": "包覆為",
     "autoNote": "已展開 {{trigger}}。復原或按 Backspace 可還原。",

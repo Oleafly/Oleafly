@@ -418,7 +418,6 @@
     "updatedToday": "Opdateret i dag",
     "updatedYesterday": "Opdateret i går",
     "autosaveFailed": "Kunne ikke gemme dine ændringer. De er stadig i editoren.",
-    "openFileEncoding": "\"{{path}}\" kan ikke åbnes, fordi det ikke er en UTF-8-tekstfil. Hvis det er tekst, så gem den som UTF-8, og åbn den igen.",
     "openFileFailed": "\"{{path}}\" kunne ikke åbnes. Se appens log for detaljer.",
     "changedOnDiskElsewhere": "{{path}} blev ændret på disken, så Oleafly gemte den ikke. Åbn den for at vælge, hvilken version du vil beholde."
   },
@@ -490,6 +489,8 @@
     "couldNotStart": "Offlinekorrekturlæsningen kunne ikke starte.",
     "disposed": "Offlinekorrekturlæsningen blev lukket ned.",
     "invalidResponse": "Offlinekorrekturlæsningen gav et ugyldigt svar.",
+    "languageToolFailed": "LanguageTool blev ikke færdig med at tjekke grammatikken.",
+    "languageToolUnsupported": "LanguageTool kan ikke tjekke dette sprog.",
     "outOfRangeDiagnostic": "Offlinekorrekturlæsningen gav en diagnostik uden for området.",
     "postFailed": "Dokumentet kunne ikke sendes til offlinekorrekturlæsning.",
     "restarted": "Offlinekorrekturlæsningen er genstartet.",

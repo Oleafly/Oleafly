@@ -132,6 +132,8 @@
     "hotkeys": "Alustetaan pikanäppäimiä…",
     "renameSymbol": "Alustetaan symbolin uudelleennimeämistä…",
     "renameFile": "Alustetaan tiedoston uudelleennimeämistä…",
+    "buildRecipes": "Alustetaan käännösreseptejä…",
+    "replaceInProject": "Alustetaan etsimistä ja korvaamista…",
     "addCitation": "Alustetaan viittauksen lisäämistä…",
     "zotero": "Alustetaan Zoteroa…",
     "tableImport": "Alustetaan taulukon tuontia…",

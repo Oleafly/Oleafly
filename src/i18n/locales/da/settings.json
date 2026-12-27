@@ -941,6 +941,18 @@
         "description": "Et +, - eller / skrevet lige efter sænket eller hævet skrift bliver i det, så e^x+y bliver til e^{x+y}. Skriv et mellemrum før operatoren for at afslutte det, som i e^x +y.",
         "label": "Behold operatorer i sænket og hævet skrift"
       },
+      "mathTabOut": {
+        "description": "Tab i matematik springer forbi den næste afsluttende parentes og derefter ud af matematikken.",
+        "label": "Spring ud af parenteser og matematik med Tab"
+      },
+      "mathCells": {
+        "description": "Med Fast math slået til går Tab til næste celle i en matrix eller en opstillet ligning, og Enter starter en ny række. I en tom celle eller række kommer du på den måde ud af matricen eller ligningen, ligesom med Shift+Enter.",
+        "label": "Tab og Enter i matricer"
+      },
+      "growBrackets": {
+        "description": "Med Fast math slået til bliver parenteser om en brøk, en sum eller en matrix til \\left og \\right.",
+        "label": "Lad parenteser vokse om høj matematik"
+      },
       "autocomplete": {
         "description": "Vis kodefuldførelser, mens du skriver. Ctrl+Space åbner dem stadig, når dette er slået fra.",
         "label": "Automatisk fuldførelse"
@@ -1115,6 +1127,29 @@
           "labels": "Tekst"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Ryd op i LaTeX- og BibTeX-filer, når du trykker på ⌘S eller Ctrl+S. Automatisk gemning lader dem være.",
+          "label": "Formater ved gemning"
+        },
+        "align": {
+          "description": "Stil &-tegnene i tabeller og ligninger under hinanden, når en fil formateres.",
+          "label": "Juster kolonner"
+        },
+        "indent": {
+          "description": "Mellemrum pr. indrykningsniveau i formateret LaTeX.",
+          "label": "Indrykning for formatering"
+        },
+        "wrap": {
+          "description": "Ombryd linjer, der er længere end linjebredden, når en fil formateres.",
+          "label": "Ombryd lange linjer"
+        },
+        "lineWidth": {
+          "description": "Den længste linje, som formateringen ikke ombryder.",
+          "label": "Linjebredde for formatering"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1195,6 +1230,10 @@
       "hoverPreview": {
         "description": "Vis den senest kompilerede side, når du holder musen over et projekt i biblioteket.",
         "label": "Forhåndsvis PDF, når musen holdes over"
+      },
+      "scrollSync": {
+        "description": "Når du ruller i editoren, viser PDF'en det samme sted, og omvendt.",
+        "label": "Rul editoren og PDF'en sammen"
       },
       "review": {
         "label": "PDF-gennemgang",
@@ -2936,6 +2975,7 @@
         "typstOutdentItem": "Ryk listepunktet et niveau op",
         "typstMathPair": "Luk $-matematik automatisk, mellemrum gør det til matematik på egen linje",
         "typstWrapSelection": "Omgiv markeringen med fed, fremhævet, rå tekst eller matematik",
+        "formatLatexDocument": "Formater LaTeX-dokumentet",
         "formatTypstDocument": "Formater Typst-dokumentet",
         "cut": "Klip",
         "copy": "Kopier",
@@ -3047,7 +3087,19 @@
         "leftDelimiter": "Venstre afgrænser",
         "rightDelimiter": "Højre afgrænser",
         "listItem": "Listepunkt",
-        "lineBreak": "Linjeskift"
+        "lineBreak": "Linjeskift",
+        "moveSectionUp": "Flyt afsnittet op",
+        "moveSectionDown": "Flyt afsnittet ned",
+        "promoteSection": "Hæv afsnittets niveau",
+        "demoteSection": "Sænk afsnittets niveau",
+        "replaceInProject": "Find og erstat i projektet",
+        "highlightText": "Fremhævning",
+        "strikeText": "Gennemstreget",
+        "insertPageBreak": "Indsæt sideskift",
+        "toggleEquationNumber": "Slå ligningens nummer til eller fra",
+        "toggleBookmark": "Tilføj eller fjern et bogmærke",
+        "nextBookmark": "Næste bogmærke",
+        "previousBookmark": "Forrige bogmærke"
       },
       "unbound": "Ikke angivet",
       "cleared": "{{action}}: nu uden genvej",
@@ -3459,6 +3511,9 @@
         "math": "Matematik: inde i matematik i linjen eller på egen linje.",
         "code": "Kode: inde i Typst-kode eller kodeblokke i Markdown."
       },
+      "inEnvironments": "Kun i disse miljøer",
+      "notInEnvironments": "Aldrig i disse miljøer",
+      "environmentsHelp": "Adskil navne med kommaer. Lad begge stå tomme for at bruge kodestumpen overalt.",
       "firesOnly": "Aktiveres kun",
       "wholeWord": "som et helt ord",
       "lineStart": "i starten af en linje",

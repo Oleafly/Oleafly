@@ -917,6 +917,10 @@ export const FILE_MOVE_REFERENCE_OPTIONS: readonly FileMoveReferences[] = [
   "never",
 ];
 
+export const LATEX_FORMATTER_LINE_WIDTH_RANGE = { min: 60, max: 160, step: 10 } as const;
+
+export const LATEX_FORMATTER_INDENT_RANGE = { min: 1, max: 8, step: 1 } as const;
+
 export const TYPST_FORMATTER_LINE_WIDTH_RANGE = { min: 40, max: 200, step: 10 } as const;
 
 export const TYPST_FORMATTER_INDENT_RANGE = { min: 1, max: 8, step: 1 } as const;
@@ -953,6 +957,14 @@ interface SettingsState {
   setEditorAutoCloseMath: (v: boolean) => void;
   editorGroupScripts: boolean;
   setEditorGroupScripts: (v: boolean) => void;
+  scrollSync: boolean;
+  setScrollSync: (v: boolean) => void;
+  editorMathTabOut: boolean;
+  setEditorMathTabOut: (v: boolean) => void;
+  editorMathCells: boolean;
+  setEditorMathCells: (v: boolean) => void;
+  editorGrowBrackets: boolean;
+  setEditorGrowBrackets: (v: boolean) => void;
   editorScriptOperators: boolean;
   setEditorScriptOperators: (v: boolean) => void;
   editorAutoCloseEnvironments: boolean;
@@ -991,6 +1003,16 @@ interface SettingsState {
   setZenFullScreen: (v: boolean) => void;
   zenShowPdfOnCompile: boolean;
   setZenShowPdfOnCompile: (v: boolean) => void;
+  latexFormatOnSave: boolean;
+  setLatexFormatOnSave: (v: boolean) => void;
+  latexFormatterWrap: boolean;
+  setLatexFormatterWrap: (v: boolean) => void;
+  latexFormatterLineWidth: number;
+  setLatexFormatterLineWidth: (v: number) => void;
+  latexFormatterIndent: number;
+  setLatexFormatterIndent: (v: number) => void;
+  latexFormatterAlign: boolean;
+  setLatexFormatterAlign: (v: boolean) => void;
   typstFormatOnSave: boolean;
   setTypstFormatOnSave: (v: boolean) => void;
   typstFormatterLineWidth: number;
@@ -1005,6 +1027,18 @@ interface SettingsState {
   toggleSpellcheck: () => void;
   harper: boolean;
   setHarper: (v: boolean) => void;
+  pdfViewer: PdfViewerKind;
+  setPdfViewer: (v: PdfViewerKind) => void;
+  pdfViewerCommand: string;
+  setPdfViewerCommand: (v: string) => void;
+  pdfViewerForGoToPdf: boolean;
+  setPdfViewerForGoToPdf: (v: boolean) => void;
+  languageTool: boolean;
+  setLanguageTool: (v: boolean) => void;
+  languageToolServer: string;
+  setLanguageToolServer: (v: string) => void;
+  languageToolForEnglish: boolean;
+  setLanguageToolForEnglish: (v: boolean) => void;
   grammarDialect: GrammarDialect;
   setGrammarDialect: (v: GrammarDialect) => void;
   uiLocalePreference: LocalePreference;
@@ -1248,6 +1282,14 @@ interface SettingsState {
 
 export type DefaultLatexEngine = "tectonic" | "latexmk";
 
+export const PDF_VIEWER_KINDS = ["none", "system", "sumatra", "skim", "okular", "zathura", "custom"] as const;
+export type PdfViewerKind = (typeof PDF_VIEWER_KINDS)[number];
+
+function readPdfViewer(): PdfViewerKind {
+  const stored = ls("oleafly.pdfViewer", "none");
+  return PDF_VIEWER_KINDS.find((kind) => kind === stored) ?? "none";
+}
+
 function readDefaultLatexEngine(raw: string): DefaultLatexEngine {
   return raw === "latexmk" ? "latexmk" : "tectonic";
 }
@@ -1331,6 +1373,10 @@ const PREF_DEFAULTS = {
   editorAutoCloseBrackets: true,
   editorAutoCloseMath: true,
   editorGroupScripts: true,
+  scrollSync: false,
+  editorMathTabOut: true,
+  editorMathCells: true,
+  editorGrowBrackets: true,
   editorScriptOperators: false,
   editorAutoCloseEnvironments: true,
   editorGhostCompletion: true,
@@ -1350,6 +1396,11 @@ const PREF_DEFAULTS = {
   fileMoveReferences: "ask" as FileMoveReferences,
   zenFullScreen: true,
   zenShowPdfOnCompile: true,
+  latexFormatOnSave: false,
+  latexFormatterWrap: false,
+  latexFormatterLineWidth: 80,
+  latexFormatterIndent: 2,
+  latexFormatterAlign: true,
   typstFormatOnSave: false,
   typstFormatterLineWidth: 120,
   typstFormatterIndent: 2,
@@ -1357,6 +1408,12 @@ const PREF_DEFAULTS = {
   typstLint: false,
   spellcheck: true,
   harper: true,
+  languageTool: false,
+  languageToolServer: "http://localhost:8081",
+  languageToolForEnglish: false,
+  pdfViewer: "none" as PdfViewerKind,
+  pdfViewerCommand: "",
+  pdfViewerForGoToPdf: false,
   grammarDialect: "american" as GrammarDialect,
   uiLocalePreference: "system" as LocalePreference,
   dictionaryLocale: DEFAULT_DICTIONARY_LOCALE,
@@ -1440,6 +1497,12 @@ export const SECTION_SETTINGS = {
     uiLocalePreference: "oleafly.locale",
     spellcheck: "oleafly.spellcheck",
     harper: "oleafly.harper",
+    languageTool: "oleafly.languageTool",
+    languageToolServer: "oleafly.languageTool.server",
+    languageToolForEnglish: "oleafly.languageTool.english",
+    pdfViewer: "oleafly.pdfViewer",
+    pdfViewerCommand: "oleafly.pdfViewer.command",
+    pdfViewerForGoToPdf: "oleafly.pdfViewer.goToPdf",
     grammarDialect: "oleafly.harper.dialect",
     dictionaryLocale: "oleafly.dictionary.locale",
     showRegionalism: "oleafly.harper.regionalism",
@@ -1466,6 +1529,10 @@ export const SECTION_SETTINGS = {
     editorAutoCloseBrackets: "oleafly.editor.closeBrackets",
     editorAutoCloseMath: "oleafly.editor.closeMath",
     editorGroupScripts: "oleafly.editor.groupScripts",
+    scrollSync: "oleafly.scrollSync",
+    editorMathTabOut: "oleafly.editor.mathTabOut",
+    editorMathCells: "oleafly.editor.mathCells",
+    editorGrowBrackets: "oleafly.editor.growBrackets",
     editorScriptOperators: "oleafly.editor.scriptOperators",
     editorAutoCloseEnvironments: "oleafly.editor.closeEnvironments",
     editorGhostCompletion: "oleafly.editor.ghostCompletion",
@@ -1479,6 +1546,11 @@ export const SECTION_SETTINGS = {
     fileMoveReferences: "oleafly.editor.fileMoveReferences",
     zenFullScreen: "oleafly.zen.fullScreen",
     zenShowPdfOnCompile: "oleafly.zen.showPdfOnCompile",
+    latexFormatOnSave: "oleafly.latex.formatOnSave",
+    latexFormatterWrap: "oleafly.latex.formatterWrap",
+    latexFormatterLineWidth: "oleafly.latex.formatterLineWidth",
+    latexFormatterIndent: "oleafly.latex.formatterIndent",
+    latexFormatterAlign: "oleafly.latex.formatterAlign",
     typstFormatOnSave: "oleafly.typst.formatOnSave",
     typstFormatterLineWidth: "oleafly.typst.formatterLineWidth",
     typstFormatterIndent: "oleafly.typst.formatterIndent",
@@ -1743,6 +1815,26 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     saveLs("oleafly.editor.groupScripts", v ? "1" : "0");
     set({ editorGroupScripts: v });
   },
+  scrollSync: ls("oleafly.scrollSync", "0") === "1",
+  setScrollSync: (v) => {
+    saveLs("oleafly.scrollSync", v ? "1" : "0");
+    set({ scrollSync: v });
+  },
+  editorMathTabOut: ls("oleafly.editor.mathTabOut", "1") !== "0",
+  setEditorMathTabOut: (v) => {
+    saveLs("oleafly.editor.mathTabOut", v ? "1" : "0");
+    set({ editorMathTabOut: v });
+  },
+  editorMathCells: ls("oleafly.editor.mathCells", "1") !== "0",
+  setEditorMathCells: (v) => {
+    saveLs("oleafly.editor.mathCells", v ? "1" : "0");
+    set({ editorMathCells: v });
+  },
+  editorGrowBrackets: ls("oleafly.editor.growBrackets", "1") !== "0",
+  setEditorGrowBrackets: (v) => {
+    saveLs("oleafly.editor.growBrackets", v ? "1" : "0");
+    set({ editorGrowBrackets: v });
+  },
   editorScriptOperators: ls("oleafly.editor.scriptOperators", "0") === "1",
   setEditorScriptOperators: (v) => {
     saveLs("oleafly.editor.scriptOperators", v ? "1" : "0");
@@ -1846,6 +1938,41 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     saveLs("oleafly.editor.fileMoveReferences", v);
     set({ fileMoveReferences: v });
   },
+  latexFormatOnSave: ls("oleafly.latex.formatOnSave", "0") === "1",
+  setLatexFormatOnSave: (v) => {
+    saveLs("oleafly.latex.formatOnSave", v ? "1" : "0");
+    set({ latexFormatOnSave: v });
+  },
+  latexFormatterWrap: ls("oleafly.latex.formatterWrap", "0") === "1",
+  setLatexFormatterWrap: (v) => {
+    saveLs("oleafly.latex.formatterWrap", v ? "1" : "0");
+    set({ latexFormatterWrap: v });
+  },
+  latexFormatterLineWidth: wholeIn(
+    LATEX_FORMATTER_LINE_WIDTH_RANGE,
+    Number(ls("oleafly.latex.formatterLineWidth", "")),
+    PREF_DEFAULTS.latexFormatterLineWidth,
+  ),
+  setLatexFormatterLineWidth: (v) => {
+    const width = wholeIn(LATEX_FORMATTER_LINE_WIDTH_RANGE, v, PREF_DEFAULTS.latexFormatterLineWidth);
+    saveLs("oleafly.latex.formatterLineWidth", String(width));
+    set({ latexFormatterLineWidth: width });
+  },
+  latexFormatterIndent: wholeIn(
+    LATEX_FORMATTER_INDENT_RANGE,
+    Number(ls("oleafly.latex.formatterIndent", "")),
+    PREF_DEFAULTS.latexFormatterIndent,
+  ),
+  setLatexFormatterIndent: (v) => {
+    const indent = wholeIn(LATEX_FORMATTER_INDENT_RANGE, v, PREF_DEFAULTS.latexFormatterIndent);
+    saveLs("oleafly.latex.formatterIndent", String(indent));
+    set({ latexFormatterIndent: indent });
+  },
+  latexFormatterAlign: ls("oleafly.latex.formatterAlign", "1") !== "0",
+  setLatexFormatterAlign: (v) => {
+    saveLs("oleafly.latex.formatterAlign", v ? "1" : "0");
+    set({ latexFormatterAlign: v });
+  },
   typstFormatOnSave: ls("oleafly.typst.formatOnSave", "0") === "1",
   setTypstFormatOnSave: (v) => {
     saveLs("oleafly.typst.formatOnSave", v ? "1" : "0");
@@ -1893,6 +2020,40 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     saveLs("oleafly.harper", v ? "1" : "0");
     set({ harper: v });
     notifyProofreadingSettingsChanged("harper", get());
+  },
+  pdfViewer: readPdfViewer(),
+  setPdfViewer: (v) => {
+    saveLs("oleafly.pdfViewer", v);
+    set({ pdfViewer: v });
+  },
+  pdfViewerCommand: ls("oleafly.pdfViewer.command", ""),
+  setPdfViewerCommand: (v) => {
+    saveLs("oleafly.pdfViewer.command", v);
+    set({ pdfViewerCommand: v });
+  },
+  pdfViewerForGoToPdf: ls("oleafly.pdfViewer.goToPdf", "0") === "1",
+  setPdfViewerForGoToPdf: (v) => {
+    saveLs("oleafly.pdfViewer.goToPdf", v ? "1" : "0");
+    set({ pdfViewerForGoToPdf: v });
+  },
+  languageTool: ls("oleafly.languageTool", "0") === "1",
+  setLanguageTool: (v) => {
+    saveLs("oleafly.languageTool", v ? "1" : "0");
+    set({ languageTool: v });
+    notifyProofreadingSettingsChanged("languageTool", get());
+  },
+  languageToolServer: ls("oleafly.languageTool.server", "") || PREF_DEFAULTS.languageToolServer,
+  setLanguageToolServer: (v) => {
+    const languageToolServer = v.trim() || PREF_DEFAULTS.languageToolServer;
+    saveLs("oleafly.languageTool.server", languageToolServer);
+    set({ languageToolServer });
+    notifyProofreadingSettingsChanged("languageToolServer", get());
+  },
+  languageToolForEnglish: ls("oleafly.languageTool.english", "0") === "1",
+  setLanguageToolForEnglish: (v) => {
+    saveLs("oleafly.languageTool.english", v ? "1" : "0");
+    set({ languageToolForEnglish: v });
+    notifyProofreadingSettingsChanged("languageToolForEnglish", get());
   },
   grammarDialect: readGrammarDialect(
     ls("oleafly.harper.dialect", "american"),
@@ -2555,6 +2716,9 @@ const SYNCED_SETTINGS: Readonly<Record<string, string | null>> = Object.assign(
 const PROOFREADING_SETTINGS: readonly PrefKey[] = [
   "spellcheck",
   "harper",
+  "languageTool",
+  "languageToolServer",
+  "languageToolForEnglish",
   "grammarDialect",
   "dictionaryLocale",
   "showRegionalism",

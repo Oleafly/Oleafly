@@ -4,6 +4,7 @@ import { ShieldAlert } from "lucide-react";
 import { needsShellEscapeFinding } from "@oleafly/latex";
 import { Spinner } from "@/components/ui/spinner";
 import { WorkspaceBanner, WorkspaceBannerButton } from "@/components/ui/workspace-banner";
+import { RECIPE_NEEDS_PERMISSION } from "@/lib/compile-error-codes";
 import { applyShellEscape } from "@/lib/latex-compile-actions";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
@@ -17,7 +18,8 @@ export function ShellCommandsBanner() {
   const blockedOnSystemTex = useFilesStore(
     (state) => state.engine.id === "latexmk" && !state.engine.allow_shell_escape,
   );
-  const needed = useCompileStore(
+  const recipe = useCompileStore((state) => state.errors.some((error) => error.code === RECIPE_NEEDS_PERMISSION));
+  const documentNeeds = useCompileStore(
     (state) =>
       state.errors.some((error) => error.code?.startsWith(DENIED_CODE) ?? false) ||
       (state.offer?.kind === "engine-gap" &&
@@ -26,7 +28,7 @@ export function ShellCommandsBanner() {
   );
   const restricted = useFolderAccessStore((state) => folderIsRestricted(state, projectId));
   const [saving, setSaving] = useState(false);
-  if (!projectId || !blockedOnSystemTex || !needed || restricted) return null;
+  if (!projectId || !blockedOnSystemTex || !(recipe || documentNeeds) || restricted) return null;
   const allow = async () => {
     setSaving(true);
     await applyShellEscape(true, { recompile: true });
@@ -35,7 +37,9 @@ export function ShellCommandsBanner() {
   return (
     <WorkspaceBanner tone="primary" data-testid="shell-commands-banner">
       <ShieldAlert aria-hidden className="size-3.5 shrink-0 text-primary" />
-      <p className="min-w-0 flex-1">{t(($) => $.shell.shellCommands.banner)}</p>
+      <p className="min-w-0 flex-1">
+        {recipe ? t(($) => $.shell.shellCommands.recipeBanner) : t(($) => $.shell.shellCommands.banner)}
+      </p>
       <WorkspaceBannerButton
         tone="primary"
         className="text-primary"

@@ -219,9 +219,67 @@
     "latexPackages": "LaTeX-pakketten",
     "preview": "Voorbeeld"
   },
+  "selectionPreview": {
+    "action": "Voorbeeld van deze code tonen",
+    "command": "Voorbeeld van de geselecteerde code tonen",
+    "title": "Voorbeeld",
+    "compiling": "Compileren met de preambule van dit project",
+    "again": "Voorbeeld opnieuw maken",
+    "close": "Voorbeeld sluiten",
+    "firstPage": "Dit is de eerste pagina.",
+    "line": "Regel {{line}}: {{message}}",
+    "failed": "Deze code kon niet op zichzelf worden gecompileerd."
+  },
+  "synonyms": {
+    "title": "Synoniemen",
+    "looking": "Synoniemen opzoeken",
+    "failed": "Oleafly kon geen synoniemen opzoeken",
+    "none": "Geen synoniemen voor \"{{word}}\"",
+    "noThesaurus": "Geen thesaurus voor {{language}}",
+    "addFile": "Thesaurusbestand toevoegen",
+    "fileKind": "Woordenboek of thesaurus van LibreOffice",
+    "added": "Thesaurus toegevoegd voor {{languages}}.",
+    "addFailed": "Oleafly kon deze thesaurus niet toevoegen."
+  },
+  "tableTools": {
+    "title": "Tabel",
+    "command": "Tabel: {{action}}",
+    "nothingToPaste": "Het klembord bevat geen tekst om te plakken.",
+    "actions": {
+      "rowAbove": "Rij erboven toevoegen",
+      "rowBelow": "Rij eronder toevoegen",
+      "moveRowUp": "Rij omhoog verplaatsen",
+      "moveRowDown": "Rij omlaag verplaatsen",
+      "deleteRow": "Rij verwijderen",
+      "columnLeft": "Kolom links toevoegen",
+      "columnRight": "Kolom rechts toevoegen",
+      "moveColumnLeft": "Kolom naar links verplaatsen",
+      "moveColumnRight": "Kolom naar rechts verplaatsen",
+      "deleteColumn": "Kolom verwijderen",
+      "cutColumn": "Kolom knippen",
+      "copyColumn": "Kolom kopiëren",
+      "pasteColumn": "Kolom plakken",
+      "alignLeft": "Kolom links uitlijnen",
+      "alignCenter": "Kolom centreren",
+      "alignRight": "Kolom rechts uitlijnen",
+      "alignCells": "Cellen in de broncode onder elkaar zetten",
+      "bordersBooktabs": "Stijl: booktabs",
+      "bordersAll": "Stijl: alle randen",
+      "bordersNone": "Stijl: geen randen",
+      "clearCells": "Cellen leegmaken"
+    },
+    "problems": {
+      "none": "Zet de cursor eerst in een tabel.",
+      "unreadable": "Oleafly kan deze tabel niet lezen. Controleer of elke rij evenveel cellen heeft als er kolommen zijn.",
+      "merged": "Deze kolom heeft samengevoegde cellen. Splits die eerst.",
+      "edge": "De rand van de tabel is al bereikt."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Acties van de document-engine niet beschikbaar",
     "askAi": "AI vragen…",
+    "addEquationNumber": "Deze vergelijking nummeren",
+    "removeEquationNumber": "Vergelijkingsnummer verwijderen",
     "noIndexedSymbol": "Op deze plek staat geen geïndexeerd symbool.",
     "noRenamableSymbol": "Op deze plek staat geen symbool dat hernoemd kan worden.",
     "formatDocument": "Document opmaken",
@@ -960,6 +1018,8 @@
         "zeta": "zèta",
         "bmatrix": "Matrix tussen blokhaken",
         "pmatrix": "Matrix tussen ronde haakjes",
+        "identityMatrix": "Eenheidsmatrix van een bepaalde grootte, zoals iden3",
+        "sizedMatrix": "Matrix van een bepaalde grootte, zoals mat34",
         "cases": "Gevallen",
         "text": "Tekst",
         "sqrt": "Vierkantswortel",
@@ -1501,7 +1561,8 @@
   "languageService": {
     "openOnTypstUniverse": "Openen in Typst Universe",
     "formatUnavailable": "De Typst-opmaker is nog niet klaar. Probeer het zo opnieuw.",
-    "formatFailed": "Kon dit bestand niet opmaken."
+    "formatFailed": "Kon dit bestand niet opmaken.",
+    "formatNotHere": "Oleafly kan LaTeX-, BibTeX- en Typst-bestanden opmaken, maar dit soort bestand niet."
   },
   "changedOnDisk": {
     "message": "{{file}} is op schijf gewijzigd terwijl je niet-opgeslagen wijzigingen had.",

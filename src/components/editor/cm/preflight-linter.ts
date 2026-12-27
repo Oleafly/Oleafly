@@ -1,5 +1,6 @@
 import { linter, type Action, type Diagnostic } from "@codemirror/lint";
 import { attachProofreadingCard } from "@oleafly/editor";
+import { maskCodeChunks } from "@oleafly/latex";
 import { looksLikeResumeSource, message, runSourceRules, withoutIgnored, type Finding } from "@oleafly/preflight";
 import type { WritingSettings } from "@oleafly/preflight/writing/settings";
 import { preflightDetail, preflightMessage } from "@/components/preflight/message";
@@ -124,7 +125,7 @@ export function preflightDiagnostics(
   language: PreflightSourceLanguage,
 ): Diagnostic[] | Promise<Diagnostic[]> {
   if (useFilesStore.getState().engine.capabilities.source_preflight_profile !== language) return [];
-  if (language === "latex") return latexEditorDiagnostics(text);
+  if (language === "latex") return latexEditorDiagnostics(maskCodeChunks(text));
   if (!useSettingsStore.getState().showPreflightHints) return [];
   return import("@/store/preflight-typst").then(({ typstEditorFindings }) =>
     toDiagnostics(shownHints(typstEditorFindings(text, useFilesStore.getState().engine))),

@@ -54,6 +54,10 @@ const LATEX_KEYS = {
   leftDelimiter: "Mod-Shift-l",
   rightDelimiter: "Mod-Shift-r",
   duplicate: "",
+  nextBookmark: "",
+  previousBookmark: "",
+  promoteSection: "",
+  demoteSection: "",
 } as const;
 
 // Read from the editors' own sources: uiconfig.xml, texstudio.cpp and
@@ -106,8 +110,8 @@ const PRESETS: Readonly<Record<KeymapPresetId, KeymapPreset>> = {
       slanted: "Mod-Shift-s",
       commentLine: "Mod-t",
       uncommentLine: "Mod-u",
-      indentMore: "Mod->",
-      indentLess: "Mod-<",
+      indentMore: { key: "Mod->", mac: "Mod-Shift-." },
+      indentLess: { key: "Mod-<", mac: "Mod-Shift-," },
       gotoLine: "Mod-g",
       findNext: { windows: "Mod-m", linux: "Mod-m" },
       replace: "Mod-r",

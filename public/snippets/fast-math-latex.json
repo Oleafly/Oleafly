@@ -771,6 +771,24 @@
     "languages": ["latex"],
     "where": "math"
   },
+  "fm.identity": {
+    "name": "Identity matrix of a size, like iden3",
+    "nameKey": "snippets.records.identityMatrix",
+    "prefix": "re:(?<![\\\\A-Za-z])iden(\\d)",
+    "body": "\\begin{pmatrix} ${=for(i, 1, [[0]], for(j, 1, [[0]], i == j ? 1 : 0, ' & '), ' \\\\\\\\ ')} \\end{pmatrix}$0",
+    "expand": "auto",
+    "languages": ["latex"],
+    "where": "math"
+  },
+  "fm.sized-matrix": {
+    "name": "Matrix of a size, like mat34",
+    "nameKey": "snippets.records.sizedMatrix",
+    "prefix": "re:(?<![\\\\A-Za-z])mat(\\d)(\\d)",
+    "body": "\\begin{pmatrix} ${=for(i, 1, [[0]], for(j, 1, [[1]], field(), ' & '), ' \\\\\\\\ ')} \\end{pmatrix}$0",
+    "expand": "auto",
+    "languages": ["latex"],
+    "where": "math"
+  },
   "fm.cases": {
     "name": "Cases",
     "nameKey": "snippets.records.cases",

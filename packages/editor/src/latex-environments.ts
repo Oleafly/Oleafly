@@ -189,7 +189,7 @@ function closingsAhead(text: string, name: string): number {
   return closings;
 }
 
-function openEnvironmentsBefore(state: EditorState, pos: number): string[] {
+export function openEnvironmentsBefore(state: EditorState, pos: number): string[] {
   const text = latexMaskedSlice(state, Math.max(0, pos - ENVIRONMENT_SCAN_LIMIT), pos);
   const open: string[] = [];
   ENVIRONMENT_EDGE.lastIndex = 0;

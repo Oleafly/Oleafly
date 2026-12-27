@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { COMMAND_ITEM } from "@/components/ui/command-dialog";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -209,7 +209,7 @@ function QuestionField({ question, label, value, onChange, first }: Readonly<{ q
   return (
     <Field id={id} label={label}>
       {kind === "text" ? (
-        <Input id={id} value={value} data-modal-initial-focus={first || undefined} autoComplete="off" spellCheck={false} onChange={(event) => onChange(event.target.value)} />
+        <Input {...LITERAL_INPUT} id={id} value={value} data-modal-initial-focus={first || undefined} autoComplete="off" onChange={(event) => onChange(event.target.value)} />
       ) : (
         <ItemPicker id={id} label={label} kind={kind} value={value} onChange={onChange} first={first} />
       )}

@@ -75,8 +75,15 @@ const limits = {
   // GitLab, Codeberg, Gitea and Forgejo logos the remote menu shows (4.2 KB of
   // it). The Dropbox and Google Drive logos moved to the Cloud tab and left the
   // entry. The entry measures 4,657,262 bytes with them.
-  largestJavaScript: 5_157_000,
-  entryJavaScript: 5_157_000,
+  // +75 KB for the gaps closed against other LaTeX editors: math keys, project
+  // macros, section moves, bookmarks, tables, LanguageTool, their palette
+  // commands and 15 KB of English strings. Their dialogs load on first use. A
+  // Windows build measures 5,227,730 bytes.
+  // +8 KB for the listener that gives snippets their own shortcuts, and its
+  // strings. Main measures 5,232,236 bytes, already over the old limit, and
+  // 5,238,213 with them.
+  largestJavaScript: 5_240_000,
+  entryJavaScript: 5_240_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
@@ -243,14 +250,17 @@ const limits = {
   // action editor with its text view, the starter packs and the command
   // palette's lists. All of it loads with its first use, and the entry stays
   // under its own limit. A Windows build measures 29,180,082 bytes.
-  // +25 KB, on top of 29,240,000, for snippets with their own shortcuts and the
-  // menu that wraps selected text. The listener for their keys is in the entry,
-  // which grows 5,699 bytes to 5,134,025. The snippet engine still loads with
-  // its first use.
-  // +20 KB for image fields in Typst forms (the image card, the picker and
-  // their strings), 19,641 bytes. A Windows build measures 29,277,272 bytes with
-  // both.
-  totalJavaScript: 29_285_000,
+  // +20 KB, on top of 29,240,000, for image fields in Typst forms (the image
+  // card, the picker and their strings). A Windows build measures 29,231,647
+  // bytes before them and 29,251,288 after.
+  // +145 KB, on top of 29,260,000, for the gaps closed against TeXstudio,
+  // Texmaker, LaTeX Workshop and LaTeX Suite (recipes, formatting, LanguageTool,
+  // tables, sections, project replace, scroll sync, R documents and more). About
+  // 90 KB of it is 260 new strings in 22 catalogs.
+  // +25 KB, on top of 29,405,000, for snippets with their own shortcuts and the
+  // menu that wraps selected text. The snippet engine still loads with its first
+  // use.
+  totalJavaScript: 29_430_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -260,10 +270,12 @@ const limits = {
   // raises it by a small step. With the right-to-left font setting as well it
   // measures 1,128,411. The keyboard profiles come on top. Actions add the names
   // of their menu, shortcuts and errors, for 1,137,632. The rest of their text is
-  // a lazy chunk of its own. Main measures 1,144,365. Image fields in Typst
-  // forms add 1,373, and the names of the Wrap text snippets and what a
-  // snippet's shortcut can say add 1,548, for 1,147,286.
-  largestLocaleChunk: 1_149_000,
+  // a lazy chunk of its own. Main measures 1,144,365, and image fields in Typst
+  // forms take it to 1,145,738.
+  // The 260 strings of the features above add 25 KB.
+  // The names of the Wrap text snippets and what a snippet's shortcut can say
+  // add 1,548.
+  largestLocaleChunk: 1_174_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
   // 399,167 bytes, and 400,861 with them. Actions take it to 402,907.

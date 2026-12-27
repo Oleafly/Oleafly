@@ -132,6 +132,8 @@
     "hotkeys": "Initializing Keyboard Shortcuts…",
     "renameSymbol": "Initializing Rename symbol…",
     "renameFile": "Initializing Rename file…",
+    "buildRecipes": "Initializing Build recipes…",
+    "replaceInProject": "Initializing Find and replace…",
     "addCitation": "Initializing Add citation…",
     "zotero": "Initializing Zotero…",
     "tableImport": "Initializing the table import…",

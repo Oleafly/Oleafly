@@ -42,14 +42,17 @@ import {
   snippetClashes,
   uniqueRecordId,
 } from "@/features/snippets/draft";
-import { collectionName, isMathPlace, languageLabel, snippetName, userCollections } from "@/features/snippets/records";
+import { collectionName, isMathPlace, languageLabel, snippetName, writableCollections } from "@/features/snippets/records";
 import { useSnippetStore } from "@/features/snippets/store";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useFilesStore } from "@/store/files";
 import { describeError } from "@/lib/app-error";
 import { SnippetBodyEditor } from "./SnippetBodyEditor";
 import { SnippetKeysField } from "./SnippetKeysField";
 import { SnippetTryIt } from "./SnippetTryIt";
 
+const ONLY_IN_EXAMPLE = "align, gather";
+const NEVER_IN_EXAMPLE = "tikzpicture";
 const WHERE = ["any", "text", "math", "code"] as const;
 const MATH_KINDS = ["math", "inline-math", "display-math"] as const;
 const VARIABLES = ["SELECTION", "CLIPBOARD", "DATE", "TM_FILENAME", "PROJECT_NAME"] as const;
@@ -118,7 +121,7 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
   const [saveError, setSaveError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const view = useRef<EditorView | null>(null);
-  const own = base === null || base.layer === "user";
+  const own = base === null || base.layer === "user" || base.layer === "project";
   const keys = bodyKeys(draft.languages);
   const activeTab = keys.includes(tab) ? tab : keys[0];
   const recordId = base?.id ?? uniqueRecordId(draft.name, (candidate) => library.all.some((record) => record.id === candidate));
@@ -127,7 +130,9 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
   const [tried, setTried] = useState(result.record);
   if (settled && settled !== tried) setTried(settled);
   const clashes = useMemo(() => snippetClashes(draft, library, base), [draft, library, base]);
-  const collections = useMemo(() => userCollections(disk), [disk]);
+  const project = useSnippetStore((store) => store.project);
+  const projectOpen = useFilesStore((state) => state.projectId !== null);
+  const collections = useMemo(() => writableCollections(disk, project, projectOpen), [disk, project, projectOpen]);
   const name = draft.name.trim() || t(($) => $.settings.snippets.editor.newTitle);
   const trigger = draft.trigger.trim();
   const pressedLanguages = languageNames(draft);
@@ -332,6 +337,28 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
         <Field id={`${id}-keys`} label={t(($) => $.settings.snippets.editor.shortcut)}>
           <SnippetKeysField id={`${id}-keys`} value={draft.keys} scope={keysScope} onChange={(keys) => update({ keys })} />
           <Help>{t(($) => $.settings.snippets.editor.shortcutHelp)}</Help>
+        </Field>
+
+        <Field id={`${id}-inside`} label={t(($) => $.settings.snippets.editor.inEnvironments)}>
+          <Input
+            id={`${id}-inside`}
+            {...LITERAL_INPUT}
+            className="font-mono"
+            value={draft.inEnvironments}
+            placeholder={ONLY_IN_EXAMPLE}
+            onChange={(event) => update({ inEnvironments: event.target.value })}
+          />
+        </Field>
+        <Field id={`${id}-outside`} label={t(($) => $.settings.snippets.editor.notInEnvironments)}>
+          <Input
+            id={`${id}-outside`}
+            {...LITERAL_INPUT}
+            className="font-mono"
+            value={draft.notInEnvironments}
+            placeholder={NEVER_IN_EXAMPLE}
+            onChange={(event) => update({ notInEnvironments: event.target.value })}
+          />
+          <Help>{t(($) => $.settings.snippets.editor.environmentsHelp)}</Help>
         </Field>
 
         <Field label={t(($) => $.settings.snippets.editor.collection)}>

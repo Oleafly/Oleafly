@@ -159,6 +159,20 @@ describe("editorKeyFromEvent", () => {
       "Alt-ArrowUp",
     );
   });
+
+  it.each([
+    ["Mod-Shift-.", { key: ".", code: "Period", keyCode: 190, metaKey: true }],
+    ["Mod-Shift-1", { key: "1", code: "Digit1", keyCode: 49, metaKey: true }],
+    ["Mod-Shift-k", { key: "k", code: "KeyK", keyCode: 75, metaKey: true }],
+    ["Mod-Ctrl->", { key: ">", code: "Period", keyCode: 190, metaKey: true, ctrlKey: true }],
+    ["Mod-Alt-Shift-1", { key: "⁄", code: "Digit1", keyCode: 49, metaKey: true, altKey: true }],
+    ["Ctrl-Alt-Shift-1", { key: "!", code: "Digit1", keyCode: 49, ctrlKey: true, altKey: true }],
+    ["Ctrl->", { key: ">", code: "Period", keyCode: 190, ctrlKey: true }],
+  ])("keeps Shift in %s, as WebKit reports the key on macOS", (expected, init) => {
+    setPlatform("MacIntel");
+    const event = keyEvent({ ...init, shiftKey: true });
+    expect(editorKeyFromEvent(event)).toBe(expected);
+  });
 });
 
 

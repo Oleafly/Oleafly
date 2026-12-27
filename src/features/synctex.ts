@@ -27,6 +27,7 @@ import { resolveEffectiveMainDoc } from "@/lib/tex-root";
 import { resolveCompilePath } from "@/lib/compile-file-path";
 import { logError, logWarning } from "@/lib/log";
 import { openProjectLocation } from "@/lib/open-location";
+import { goToPdfUsesExternalViewer } from "@/lib/pdf-viewer";
 
 const loadTypstSync = () => import("@/features/typst-sync");
 
@@ -143,7 +144,20 @@ export function pdfInOwnWindow(projectId: string | null): boolean {
   return projectId !== null && usePreviewDetachedStore.getState().projectId === projectId;
 }
 
+export async function openPdfAtCursor(): Promise<void> {
+  const [{ openPdfElsewhere }, { settledExternalPlace }] = await Promise.all([
+    import("@/lib/pdf-viewer"),
+    import("@/features/synctex-forward"),
+  ]);
+  const { mainDoc } = resolveEffectiveMainDoc();
+  await openPdfElsewhere(mainDoc, await settledExternalPlace());
+}
+
 export function goToSyncTex() {
+  if (goToPdfUsesExternalViewer()) {
+    void openPdfAtCursor();
+    return;
+  }
   const s = useSettingsStore.getState();
   if (s.viewMode === "editor" && !pdfInOwnWindow(useFilesStore.getState().projectId)) {
     s.setViewMode("split");
@@ -154,6 +168,7 @@ export function goToSyncTex() {
 }
 
 export function forwardFromCursor(): Promise<void> {
+  if (goToPdfUsesExternalViewer()) return openPdfAtCursor();
   return import("@/features/synctex-forward").then(({ forwardFromCursor: jump }) => jump());
 }
 

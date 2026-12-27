@@ -2,6 +2,7 @@ import {
   buildLibrary,
   EXPANDS,
   idLine,
+  isEnvironmentList,
   isOneOf,
   parseBody,
   parseJsonc,
@@ -23,7 +24,14 @@ import { isRecord } from "@/lib/is-record";
 import { logError } from "@/lib/log";
 import { numberedPath } from "@/lib/path-utils";
 import { isWindowsReservedComponent } from "@/lib/project-notes";
-import { listSnippetFiles, writeSnippetFile, type SnippetFileEntry } from "@/lib/tauri";
+import { isTauri } from "@tauri-apps/api/core";
+import {
+  listProjectSnippetFiles,
+  listSnippetFiles,
+  type SnippetFileEntry,
+  writeSnippetFile,
+} from "@/lib/tauri";
+import { useFilesStore } from "@/store/files";
 import latexAt from "./packs/builtin-latex-at.json?raw";
 import latexSlash from "./packs/builtin-latex-slash.json?raw";
 import markdownSlash from "./packs/builtin-markdown-slash.json?raw";
@@ -33,6 +41,10 @@ import {
   type DiskFile,
   EMPTY_STATE,
   type OverrideChange,
+  projectCollectionOf,
+  projectFileOf,
+  PROJECT_SNIPPET_EXTENSION,
+  type ProjectSnippets,
   type PackSet,
   type SnippetFileText,
   type SnippetState,
@@ -48,6 +60,7 @@ const PACK_FILE = /^[a-z0-9][a-z0-9-]*\.json$/u;
 const COLLECTION_ID = /^[a-z0-9][a-z0-9-]*$/u;
 const NAME_CHARACTERS = /[^A-Za-z0-9 ._-]+/gu;
 const STEM_LIMIT = 56;
+const PROJECT_SETTLE_MS = 600;
 const BODY_KEYS: readonly string[] = [...SNIPPET_LANGUAGES, "default"];
 const BUNDLED: readonly (readonly [string, string])[] = [
   ["builtin-latex-at", latexAt],
@@ -59,8 +72,8 @@ const BUNDLED: readonly (readonly [string, string])[] = [
 type Patch = NonNullable<SnippetOverride["patch"]>;
 type PatchKey = keyof Patch;
 /** What takes away a value that the original has. */
-const CLEARED: Partial<Record<PatchKey, unknown>> = { dialects: [], keys: "" };
-const PATCH_KEYS: readonly PatchKey[] = ["trigger", "expand", "place", "inWord", "lineStart", "priority", "languages", "dialects", "keys", "name", "bodies"];
+const CLEARED: Partial<Record<PatchKey, unknown>> = { inEnvironments: [], notInEnvironments: [], dialects: [], keys: "" };
+const PATCH_KEYS: readonly PatchKey[] = ["inEnvironments", "notInEnvironments", "trigger", "expand", "place", "inWord", "lineStart", "priority", "languages", "dialects", "keys", "name", "bodies"];
 
 let bundled: ParsedSnippetFile[] | null = null;
 let loading: Promise<void> | null = null;
@@ -128,6 +141,8 @@ function readBodies(raw: unknown): Patch["bodies"] | null {
 }
 
 const PATCH_VALUES: Readonly<Record<Exclude<PatchKey, "bodies">, (value: unknown) => boolean>> = {
+  inEnvironments: isEnvironmentList,
+  notInEnvironments: isEnvironmentList,
   trigger: (value) => value === null || typeof value === "string",
   expand: (value) => isOneOf(EXPANDS, value),
   place: (value) => isOneOf(PLACES, value),
@@ -283,13 +298,17 @@ function loadPacks(): Promise<PackSet | null> {
   return fetchingPacks;
 }
 
-function readUserFile(entry: SnippetFileEntry, good: ParsedSnippetFile | null): DiskFile {
-  const collection = collectionOf(entry.name);
+function readUserFile(
+  entry: SnippetFileEntry,
+  good: ParsedSnippetFile | null,
+  collection = collectionOf(entry.name),
+  layer: "user" | "project" = "user",
+): DiskFile {
   const base = { name: entry.name, modifiedMs: entry.modifiedMs, text: entry.text };
   const parsed: ParsedSnippetFile =
     entry.text === null
       ? { collection, records: [], problems: [unreadableProblem(collection, entry.name, entry.error)] }
-      : parseUserFile(entry.name, entry.text);
+      : parseUserFile(entry.name, entry.text, collection, layer);
   if (!wholeFileProblem(parsed)) return { ...base, parsed, good: parsed };
   return { ...base, parsed: good ? { ...good, problems: parsed.problems } : parsed, good };
 }
@@ -337,9 +356,26 @@ function readDisk(entries: readonly SnippetFileEntry[], current: readonly DiskFi
   return sameFiles(disk, current) ? current : disk;
 }
 
+async function readProject(): Promise<ProjectSnippets> {
+  const { projectId } = useFilesStore.getState();
+  const known = useSnippetStore.getState().project;
+  if (!projectId || !isTauri()) return known.projectId === null ? known : { projectId: null, files: [] };
+  const entries = await listProjectSnippetFiles(projectId).catch((error: unknown) => {
+    void logError("list the project's snippets", error);
+    return [];
+  });
+  const previous = new Map(known.projectId === projectId ? known.files.map((file) => [file.name, file]) : []);
+  const files = entries.map((entry): DiskFile => {
+    const old = previous.get(entry.name);
+    if (old && old.text === entry.text) return old;
+    return readUserFile(entry, old?.good ?? null, projectCollectionOf(entry.name), "project");
+  });
+  return known.projectId === projectId && sameFiles(files, known.files) ? known : { projectId, files };
+}
+
 async function refresh(force: boolean): Promise<void> {
   const packs = useSnippetStore.getState().packs ?? (await loadPacks());
-  const entries = await listSnippetFiles();
+  const [entries, project] = await Promise.all([listSnippetFiles(), readProject()]);
   const current = useSnippetStore.getState();
   const defaults: SnippetState = { ...EMPTY_STATE, disabledCollections: [...(packs?.defaultOff ?? [])] };
   const stateEntry = entries.find((entry) => entry.name === STATE_FILE);
@@ -348,24 +384,27 @@ async function refresh(force: boolean): Promise<void> {
     ? readStateFile(stateEntry, fallback)
     : { state: defaults, problems: [] };
   const disk = readDisk(entries, current.disk, stateProblems);
-  if (current.status === "ready" && disk === current.disk && packs === current.packs && !force) return;
+  const sameProject = project === current.project;
+  if (current.status === "ready" && disk === current.disk && packs === current.packs && sameProject && !force) return;
   const state = pendingEdits.reduce((next, pending) => pending.edit(next), withNewPackDefaults(stored, packs));
   const listed = [
     ...bundledFiles(),
     ...(packs?.files ?? []),
     ...disk.filter((file) => file.name !== STATE_FILE).map((file) => file.parsed),
+    ...project.files.map((file) => file.parsed),
   ];
   const ready = current.status === "ready";
   const files = ready && sameFiles(listed, current.files) ? current.files : listed;
   const sameState = ready && sameValue(state, current.state) && sameValue(stateProblems, current.stateProblems);
   if (ready && files === current.files && sameState && packs === current.packs) {
-    if (disk !== current.disk) useSnippetStore.setState({ disk });
+    if (disk !== current.disk || !sameProject) useSnippetStore.setState({ disk, project });
     return;
   }
   const kept = sameState ? { state: current.state, stateProblems: current.stateProblems } : { state, stateProblems };
   useSnippetStore.setState({
     status: "ready",
     disk,
+    project,
     packs,
     files,
     ...kept,
@@ -373,9 +412,26 @@ async function refresh(force: boolean): Promise<void> {
   });
 }
 
+function snippetFilesIn(tree: readonly { path: string }[] | null | undefined): string {
+  return (tree ?? []).flatMap((entry) => (entry.path.endsWith(PROJECT_SNIPPET_EXTENSION) ? [entry.path] : [])).join("\n");
+}
+
+function watchProject(): void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  useFilesStore.subscribe((state, previous) => {
+    const switched = state.projectId !== previous.projectId;
+    const saved = state.files !== previous.files && state.activePath?.endsWith(PROJECT_SNIPPET_EXTENSION);
+    const listed = state.tree !== previous.tree && snippetFilesIn(state.tree) !== snippetFilesIn(previous.tree);
+    if (!switched && !saved && !listed) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => void useSnippetStore.getState().load(), switched ? 0 : PROJECT_SETTLE_MS);
+  });
+}
+
 function watchFocus(): void {
   if (watching) return;
   watching = true;
+  watchProject();
   window.addEventListener("focus", () => {
     void useSnippetStore.getState().load();
   });
@@ -498,6 +554,16 @@ function userFile(collection: string): DiskFile | undefined {
   return useSnippetStore.getState().disk.find((file) => file.name !== STATE_FILE && collectionOf(file.name) === collection);
 }
 
+async function writeProjectRecords(path: string, change: (records: SnippetRecord[]) => SnippetRecord[]): Promise<void> {
+  const { projectId, files } = useSnippetStore.getState().project;
+  const open = useFilesStore.getState().projectId;
+  if (!open || (projectId !== null && projectId !== open)) throw new Error("Open the project first");
+  const disk = files.find((file) => file.name === path);
+  if (disk?.parsed.problems.some((problem) => problem.severity === "error")) return refused(disk);
+  const text = serializeSnippetFile(change([...(disk?.parsed.records ?? [])]), disk?.parsed.header);
+  await afterWrite(() => useFilesStore.getState().writeProjectFile(open, path, text));
+}
+
 function writeUserRecords(collection: string, change: (records: SnippetRecord[]) => SnippetRecord[]): Promise<void> {
   const disk = userFile(collection);
   if (disk?.parsed.problems.some((problem) => problem.severity === "error")) return refused(disk);
@@ -524,6 +590,11 @@ function applyOverride(change: OverrideChange): Promise<void> {
 async function applyRecord(collection: string, record: SnippetRecord): Promise<void> {
   const file = useSnippetStore.getState().files.find((candidate) => candidate.collection === collection);
   const original = file?.records.find((candidate) => candidate.id === record.id);
+  const projectPath = projectFileOf(collection);
+  if (projectPath) {
+    const shared: SnippetRecord = { ...record, collection, layer: "project" };
+    return writeProjectRecords(projectPath, (records) => withRecord(records, shared));
+  }
   if (original && original.layer !== "user") {
     const disabled = findOverride(record.id, collection)?.disabled === true;
     const patch = patchBetween(original, record);
@@ -532,12 +603,14 @@ async function applyRecord(collection: string, record: SnippetRecord): Promise<v
   }
   if (file && !userFile(collection)) throw new Error(`${collection} is not a collection of your own snippets`);
   const saved: SnippetRecord = { ...record, collection, layer: "user" };
-  return writeUserRecords(collection, (records) => {
-    const index = records.findIndex((candidate) => candidate.id === record.id);
-    if (index < 0) return [...records, saved];
-    records[index] = saved;
-    return records;
-  });
+  return writeUserRecords(collection, (records) => withRecord(records, saved));
+}
+
+function withRecord(records: SnippetRecord[], saved: SnippetRecord): SnippetRecord[] {
+  const index = records.findIndex((candidate) => candidate.id === saved.id);
+  if (index < 0) return [...records, saved];
+  records[index] = saved;
+  return records;
 }
 
 export function setOverride(change: OverrideChange): Promise<void> {
@@ -550,6 +623,8 @@ export function saveRecord(collection: string, record: SnippetRecord): Promise<v
 
 export function deleteRecord(collection: string, id: string): Promise<void> {
   return queued(() => {
+    const projectPath = projectFileOf(collection);
+    if (projectPath) return writeProjectRecords(projectPath, (records) => records.filter((record) => record.id !== id));
     if (userFile(collection)) return writeUserRecords(collection, (records) => records.filter((record) => record.id !== id));
     return applyOverride({ ...(findOverride(id, collection) ?? { id, collection }), disabled: true });
   });

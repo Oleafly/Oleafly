@@ -68,9 +68,13 @@ mod ipc_body;
 mod json_folder;
 mod known_folders;
 mod language_service;
+mod language_tool;
+mod latex_build;
 mod latex_engine;
+mod latex_format;
 mod latex_package_index;
 mod leftover_processes;
+mod legacy_files;
 mod library_db;
 mod linked_copy;
 mod linked_registry;
@@ -109,6 +113,7 @@ mod pdf_annotated;
 mod pdf_annotations;
 mod pdf_review;
 mod pdf_sync;
+mod pdf_viewer;
 mod proc;
 mod process_identity;
 mod program_locator;
@@ -161,6 +166,7 @@ mod terminal;
 mod test_wait;
 mod tex_distro;
 mod text_search;
+mod thesaurus;
 mod tinytex_archive;
 mod toolchain_download;
 mod tray;
@@ -754,6 +760,12 @@ pub fn run() {
             artifact_frame::artifact_frame_close,
             artifact_frame::artifact_frame_runtime_url,
             typst_query::typst_document_insights,
+            latex_format::format_latex_source,
+            legacy_files::legacy_files_scan,
+            legacy_files::legacy_file_preview,
+            legacy_files::legacy_files_convert,
+            language_tool::language_tool_check,
+            language_tool::language_tool_status,
             typst_slide_notes::typst_slide_notes,
             arxiv_import::extract_arxiv_source,
             research_tasks::research_tasks_set_enabled,
@@ -1290,6 +1302,10 @@ pub fn run() {
             typst_watch::typst_watch_compile,
             typst_watch::typst_watch_stop,
             typst_upgrade::typst_upgrade_check,
+            pdf_viewer::open_in_pdf_viewer,
+            pdf_viewer::pdf_viewers,
+            latex_build::set_latex_build,
+            latex_build::set_latex_recipe,
             typst_options::typst_project_options,
             typst_options::set_typst_project_options,
             typst_options::typst_project_fonts,
@@ -1391,6 +1407,8 @@ pub fn run() {
             dictionaries::install_dictionary,
             dictionaries::remove_dictionary,
             dictionaries::read_dictionary,
+            thesaurus::word_synonyms,
+            thesaurus::add_thesaurus,
             dictation::dictation_status,
             dictation::dictation_models,
             dictation::dictation_download_model,
@@ -1402,6 +1420,7 @@ pub fn run() {
             dictation::dictation_cancel,
             dictation::dictation_open_privacy_settings,
             snippets::snippets_list,
+            snippets::project_snippets_list,
             snippets::snippets_write,
             user_actions::actions_list,
             user_actions::actions_write,

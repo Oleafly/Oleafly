@@ -5,6 +5,9 @@
     "all": "Tümü",
     "searchPlaceholder": "Ara…",
     "searchLabel": "Sembollerde ara",
+    "favorites": "Favoriler",
+    "mostUsed": "En çok kullanılanlar",
+    "favoritesEmpty": "Bir sembolü burada tutmak için ona sağ tıklayın.",
     "empty": "Eşleşen sembol yok.",
     "insert": "{{name}} ekle ({{latex}})",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

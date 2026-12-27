@@ -19,10 +19,10 @@ import {
 import { hasMouseDownEffect, pointerSelectionTracking, selectionAtMouseDown } from "./selection";
 import { loadedMathRender, loadMathRender, type MathRenderModule } from "../math-render-loader";
 import { paintTypstMath, typstMathTheme } from "../typst-math-render";
+import { mathMacrosIn } from "../math-macros";
 import { type MathSourceFormat, scanMathEnvironments, scanMathExpressions } from "../math-source";
 import { typstMathAt } from "../math-typst";
 import { editorMessage } from "../messages";
-import { setMathPreviewMacros } from "./math-preview-macros";
 
 export interface MathPreviewTarget {
   from: number;
@@ -135,18 +135,9 @@ function paintMathError(output: HTMLElement, message: string) {
   output.replaceChildren(error);
 }
 
-const NO_MACROS: Readonly<Record<string, string>> = {};
-
-const mathPreviewMacros = StateField.define<Readonly<Record<string, string>>>({
-  create: () => NO_MACROS,
-  update: (value, tr) => {
-    for (const effect of tr.effects) if (effect.is(setMathPreviewMacros)) return effect.value;
-    return value;
-  },
-});
-
-function paintMath(render: MathRenderModule, output: HTMLElement, target: MathPreviewTarget, macros: Readonly<Record<string, string>>) {
-  const result = render.renderMathSource(target.body, target.display, macros);
+function paintMath(render: MathRenderModule, output: HTMLElement, target: MathPreviewTarget, state: EditorState) {
+  const prelude = mathMacrosIn(state).prelude(target.body);
+  const result = render.renderMathSource(target.body, target.display, prelude);
   if (result.status !== "ready") {
     paintMathError(output, result.message ?? editorMessage("math.notRendered"));
     return;
@@ -242,8 +233,7 @@ function createTooltipView(view: EditorView, target: MathPreviewTarget): Tooltip
   output.className = "ofl-visual-math-tooltip-output";
   const typst = view.state.facet(mathPreviewFormat) === "typst";
   const render = typst ? null : loadedMathRender();
-  const macros = view.state.field(mathPreviewMacros, false) ?? NO_MACROS;
-  if (render) paintMath(render, output, target, macros);
+  if (render) paintMath(render, output, target, view.state);
   let cancelTypst = () => {};
   let destroyed = false;
 
@@ -356,7 +346,7 @@ function createTooltipView(view: EditorView, target: MathPreviewTarget): Tooltip
       void loadMathRender().then(
         (loaded) => {
           if (destroyed) return;
-          paintMath(loaded, output, target, macros);
+          paintMath(loaded, output, target, view.state);
           fitOnceFontsLoad();
         },
         () => {
@@ -436,6 +426,12 @@ function previewFlags(
   return { enabled, focused, hideRequested };
 }
 
+function targetMacrosChanged({ target }: MathPreviewTooltipState, tr: Transaction): boolean {
+  const before = mathMacrosIn(tr.startState);
+  const after = mathMacrosIn(tr.state);
+  return target !== null && before !== after && before.prelude(target.body).key !== after.prelude(target.body).key;
+}
+
 export const mathPreviewTooltipField = StateField.define<MathPreviewTooltipState>({
   create: (state) =>
     resolveState(state, state.facet(mathPreviewFormat), state.facet(mathPreviewEnabled), null),
@@ -463,10 +459,10 @@ export const mathPreviewTooltipField = StateField.define<MathPreviewTooltipState
       };
     }
 
-    const macrosChanged = tr.effects.some((effect) => effect.is(setMathPreviewMacros));
+    const newMacros = targetMacrosChanged(value, tr);
     if (
-      !macrosChanged &&
       !tr.docChanged &&
+      !newMacros &&
       !tr.selection &&
       !hasMouseDownEffect(tr) &&
       enabled === value.enabled &&
@@ -477,8 +473,8 @@ export const mathPreviewTooltipField = StateField.define<MathPreviewTooltipState
       return value;
     }
 
-    const sameFormat = format === tr.startState.facet(mathPreviewFormat);
-    return resolveState(tr.state, format, enabled, hidden, sameFormat && !macrosChanged ? value : null, focused);
+    const reusable = format === tr.startState.facet(mathPreviewFormat) && !newMacros;
+    return resolveState(tr.state, format, enabled, hidden, reusable ? value : null, focused);
   },
 
   provide: (self) => showTooltip.compute([self], (state) => state.field(self).tooltip),
@@ -511,7 +507,6 @@ export function mathPreviewTooltip(format: MathSourceFormat = "latex"): Extensio
     mathPreviewTooltipTheme,
     mathPreviewFormat.of(format),
     pointerSelectionTracking,
-    mathPreviewMacros,
     mathPreviewTooltipField,
     followEditorFocus,
     escapeHidesPreview,

@@ -40,6 +40,12 @@ it("takes the next keys, waiting out the modifiers", async () => {
   expect(changed).toHaveBeenLastCalledWith("");
 });
 
+it("takes focus when it starts to listen, which a click alone doesn't give a button on macOS", () => {
+  render(<Field />);
+  fireEvent.click(button());
+  expect(button()).toHaveFocus();
+});
+
 it("refuses a plain letter and the app's own keys, and says whose they are", async () => {
   render(<Field />);
   await userEvent.click(button());

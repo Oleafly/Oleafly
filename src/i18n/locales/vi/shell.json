@@ -131,6 +131,21 @@
       "keywords": "đóng kết thúc môi trường environment begin latex",
       "label": "Đóng môi trường LaTeX"
     },
+    "removeBookmarks": {
+      "label": "Xoá mọi dấu trang"
+    },
+    "scrollSync": {
+      "enable": "Cuộn trình soạn thảo và PDF cùng nhau",
+      "disable": "Ngừng cuộn trình soạn thảo và PDF cùng nhau"
+    },
+    "openPdfElsewhere": {
+      "keywords": "bên ngoài pdf trình xem mở",
+      "label": "Mở PDF trong trình xem khác"
+    },
+    "buildRecipes": {
+      "keywords": "công thức build recipe dựng latexmkrc đối số bản nháp bước",
+      "label": "Sửa công thức build"
+    },
     "formatDocument": {
       "keywords": "định dạng gọn gàng thụt lề typstyle typst",
       "label": "Định dạng tài liệu"
@@ -578,6 +593,38 @@
       "reproducible": "Build tái lập",
       "saveFailed": "Không lưu được cài đặt build."
     },
+    "recipes": {
+      "title": "Công thức build (dự án này)",
+      "help": "Công thức thay đổi cách build dự án này. Nó có thể chạy mã TeX trước tài liệu, dùng latexmkrc của dự án, hoặc chạy các bước của riêng bạn.",
+      "standard": "Build tiêu chuẩn",
+      "create": "Tạo công thức build",
+      "edit": "Sửa công thức build",
+      "saveFailed": "Không lưu được các công thức build.",
+      "dialogTitle": "Công thức build",
+      "dialogDescription": "Mỗi công thức là một cách khác để build dự án này. Hãy chọn một công thức trong menu biên dịch.",
+      "add": "Thêm công thức",
+      "remove": "Xoá công thức",
+      "defaultName": "Công thức {{number}}",
+      "empty": "Chưa có công thức nào. Hãy thêm một công thức để build bản nháp, dùng latexmkrc của dự án, hoặc chạy các bước của riêng bạn.",
+      "name": "Tên",
+      "how": "Build bằng",
+      "compiler": "Trình biên dịch bạn đã chọn",
+      "ownSteps": "Các bước của riêng tôi",
+      "runFirst": "Mã TeX chạy trước",
+      "runFirstHelp": "Chạy trước tài liệu, nên một tệp có thể tạo cả bản nháp lẫn bản cuối.",
+      "latexmkrc": "Dùng latexmkrc của dự án",
+      "latexmkrcHelp": "Đọc latexmkrc hoặc .latexmkrc từ dự án sau các cài đặt riêng của Oleafly.",
+      "arguments": "Đối số latexmk bổ sung",
+      "steps": "Các bước",
+      "stepsHelp": "Mỗi dòng một lệnh, chạy theo thứ tự. %DOC_EXT% là tài liệu chính, %DOCFILE% là tên của nó không có .tex, và %OUTDIR% là thư mục dựng. Hãy bắt đầu một dòng bằng - để tiếp tục khi lệnh đó lỗi.",
+      "pdf": "PDF",
+      "pdfHelp": "Để trống khi PDF được ghi vào %OUTDIR% hoặc bên cạnh tài liệu chính.",
+      "needsSystemTex": "latexmkrc, đối số bổ sung và các bước của riêng bạn cần trình biên dịch TeX hệ thống. Hãy chọn trong menu biên dịch.",
+      "allow": "Cho phép lệnh bên ngoài",
+      "allowHelp": "Công thức này chạy chương trình trên máy tính này. Những người khác mở dự án sẽ tự quyết định.",
+      "save": "Lưu",
+      "saveAndUse": "Lưu và build"
+    },
     "typstVariant": {
       "title": "Biến thể (dự án này)",
       "help": "Biến thể truyền các giá trị riêng của nó vào sys.inputs, ví dụ bản nháp hoặc bản camera-ready. Biến thể bạn chọn chỉ lưu trên máy này. Thêm hoặc sửa biến thể trong Cài đặt tài liệu.",
@@ -747,8 +794,47 @@
     "titleImportScan": "Dự án này cần nhiều hơn engine tích hợp sẵn",
     "titleTexMissing": "Trình biên dịch này cần một bản phân phối TeX hoạt động được"
   },
+  "replaceInProject": {
+    "title": "Tìm và thay thế trong dự án",
+    "close": "Đóng tìm và thay thế",
+    "find": "Tìm",
+    "replace": "Thay bằng",
+    "matchCase": "Phân biệt hoa thường",
+    "wholeWord": "Khớp toàn từ",
+    "regex": "Biểu thức chính quy",
+    "files": "Chỉ trong các tệp này",
+    "filesPlaceholder": "Chỉ trong các tệp này, như *.tex hoặc chapters/",
+    "start": "Hãy nhập nội dung cần tìm. Không có gì thay đổi cho tới khi bạn thay thế.",
+    "none": "Không có kết quả khớp.",
+    "more_other": "Thêm {{count}} kết quả",
+    "limited": "Chỉ {{count}} kết quả đầu tiên được hiển thị và thay thế.",
+    "submit": "Thay thế tất cả",
+    "fileCount_other": "{{count}} tệp",
+    "submitCount_other": "Thay thế {{count}} kết quả trong {{files}}",
+    "done_other": "Đã thay thế {{count}} kết quả trong {{files}}.",
+    "undo": "Hoàn tác",
+    "failed": "Không thể thay đổi các tệp này: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Trình xem PDF khác",
+    "description": "Mở PDF đã biên dịch trong chương trình khác, tại dòng bạn đang sửa. PDF ở đó được cập nhật sau mỗi lần biên dịch.",
+    "none": "Không có",
+    "system": "Ứng dụng PDF mặc định",
+    "systemHelp": "Ứng dụng mặc định mở PDF mà không đi tới dòng đang sửa.",
+    "custom": "Lệnh tuỳ chỉnh",
+    "command": "Lệnh",
+    "commandHelp": "%PDF% là tệp PDF, %TEX% là tệp đang mở, còn %LINE% và %COLUMN% là vị trí trong tệp đó.",
+    "notInstalled": "Oleafly không tìm thấy {{viewer}} trên máy tính này.",
+    "goToPdf": "Dùng cho lệnh Đi tới PDF",
+    "goToPdfHelp": "Đi tới PDF sẽ mở trình xem này thay vì bản xem trước.",
+    "back": "Quay lại Oleafly từ trình xem",
+    "backHelp": "Hãy dán lệnh này vào cài đặt của trình xem, ở mục tìm kiếm ngược hoặc trình soạn thảo tuỳ chỉnh.",
+    "another": "trình xem khác",
+    "failed": "Không mở được PDF trong trình xem khác."
+  },
   "shellCommands": {
     "allow": "Cho phép lệnh bên ngoài",
+    "recipeBanner": "Công thức build của dự án này chạy chương trình trên máy tính này. Chỉ cho phép nếu bạn tin cậy mọi tệp trong dự án.",
     "banner": "Tài liệu này chạy lệnh bên ngoài khi biên dịch, và dự án này chặn chúng. Chỉ cho phép nếu bạn tin cậy mọi tệp trong dự án."
   },
   "codeExecution": {
@@ -1183,7 +1269,26 @@
       "harper": {
         "description": "Kiểm tra ngữ pháp và phong cách tiếng Anh trong LaTeX, Typst và Markdown, ở cả Mã nguồn và Trình soạn thảo trực quan, với sửa một chạm.",
         "label": "Ngữ pháp & phong cách (Harper)",
-        "englishOnly": "Kiểm tra ngữ pháp chỉ hoạt động với tiếng Anh. Tính năng tạm dừng khi từ điển chính tả là {{name}}."
+        "englishOnly": "Kiểm tra ngữ pháp chỉ hoạt động với tiếng Anh. Tính năng tạm dừng khi từ điển chính tả là {{name}}. Hãy bật LanguageTool để kiểm tra ngôn ngữ này."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "Kiểm tra ngữ pháp cho hơn 30 ngôn ngữ bằng máy chủ LanguageTool. Tiếng Anh vẫn dùng Harper trừ khi bạn chọn khác.",
+        "where": "Máy chủ",
+        "local": "Trên máy tính này",
+        "public": "languagetool.org",
+        "custom": "Địa chỉ khác",
+        "localHelp": "Văn bản của bạn ở lại trên máy tính này. Hãy khởi động máy chủ LanguageTool trước. Máy chủ phản hồi tại {{address}}.",
+        "publicHelp": "Văn bản của tệp đang mở được gửi tới languagetool.org. Dịch vụ miễn phí giới hạn lượng kiểm tra mỗi phút, nên tài liệu dài sẽ mất một lúc.",
+        "customHelp": "Văn bản của tệp đang mở được gửi tới địa chỉ này.",
+        "address": "Địa chỉ máy chủ",
+        "save": "Lưu",
+        "test": "Kiểm tra kết nối",
+        "testing": "Đang kiểm tra",
+        "works": "Đã kết nối. Máy chủ kiểm tra được {{language}}.",
+        "worksWithout": "Đã kết nối, nhưng máy chủ không kiểm tra được {{language}}.",
+        "english": "Dùng cho cả tiếng Anh",
+        "englishDescription": "Kiểm tra tiếng Anh bằng LanguageTool thay vì Harper."
       },
       "offline": {
         "description": "Biên dịch với --only-cached và không bao giờ tải gói qua mạng.",
@@ -1728,6 +1833,36 @@
     "error": "Lỗi",
     "warning": "Cảnh báo"
   },
+  "legacyFiles": {
+    "title": "{{path}} dùng bảng mã văn bản cũ",
+    "description": "Oleafly dùng UTF-8. Hãy kiểm tra xem các chữ có hiển thị đúng không, rồi chuyển đổi. Các tệp gốc được giữ lại.",
+    "reading": "Đang đọc các tệp của dự án",
+    "encoding": "Bảng mã",
+    "more_other": "và {{count}} tệp khác",
+    "doesNotFit": "Bảng mã này không khớp với tệp. Hãy chọn bảng mã khác.",
+    "notText": "Đây có vẻ không phải tệp văn bản.",
+    "convert": "Chuyển đổi và mở",
+    "converted_other": "Đã chuyển đổi {{count}} tệp sang UTF-8",
+    "names": {
+      "western": "Tây Âu (Latin 1, Windows)",
+      "westernEuro": "Tây Âu có € (Latin 9)",
+      "mac": "Tây Âu (Mac cũ)",
+      "centralWindows": "Trung Âu (Windows)",
+      "central": "Trung Âu (Latin 2)",
+      "cyrillic": "Chữ Kirin (Windows)",
+      "cyrillicKoi": "Chữ Kirin (KOI8-R)",
+      "greek": "Tiếng Hy Lạp",
+      "turkish": "Tiếng Thổ Nhĩ Kỳ",
+      "hebrew": "Tiếng Do Thái",
+      "arabic": "Tiếng Ả Rập",
+      "japanese": "Tiếng Nhật (Shift JIS)",
+      "japaneseEuc": "Tiếng Nhật (EUC)",
+      "chineseSimplified": "Tiếng Trung giản thể (GB)",
+      "chineseTraditional": "Tiếng Trung phồn thể (Big5)",
+      "korean": "Tiếng Hàn",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Đổi tên tệp",
     "titleFolder": "Đổi tên thư mục",
@@ -1834,6 +1969,7 @@
   "snippets": {
     "title": "Đoạn mã",
     "mySnippets": "Đoạn mã của tôi",
+    "thisProject": "Dự án này",
     "saveAsSnippet": "Lưu thành đoạn mã…",
     "wrapWith": "Bao quanh bằng",
     "autoNote": "Đã mở rộng {{trigger}}. Hoàn tác hoặc Backspace sẽ trả lại.",

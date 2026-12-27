@@ -3,6 +3,7 @@ import { type KeyboardEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { KbdShortcut } from "@/components/ui/kbd";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
+import { useInitialFocus } from "@/components/ui/use-initial-focus";
 import { bindingOf } from "@/features/actions/key-bindings";
 import { useNativeShortcutsPaused } from "@/lib/native-dock-shortcuts";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export function KeysField({
   const { t } = useTranslation(["automation"]);
   const [recording, setRecording] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
+  const fieldRef = useInitialFocus<HTMLButtonElement>(recording);
   // For keys that something else got after they were set here.
   const said = useMemo(() => {
     const binding = value ? bindingOf(value) : null;
@@ -64,6 +66,7 @@ export function KeysField({
     <div className="space-y-1.5">
       <div className="flex h-9 items-center gap-1">
         <button
+          ref={fieldRef}
           id={id}
           type="button"
           data-testid={testId}

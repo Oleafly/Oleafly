@@ -1,4 +1,5 @@
 import { bodyUses } from "./body";
+import { formulaHasFields } from "./formula";
 import type { BodyNode } from "./types";
 
 type Field = Extract<BodyNode, { kind: "field" }>;
@@ -27,7 +28,7 @@ function everyNode(nodes: readonly BodyNode[], visit: (node: BodyNode) => void):
 export function bodyHasFields(nodes: readonly BodyNode[]): boolean {
   let found = false;
   everyNode(nodes, (node) => {
-    if ("index" in node && node.index !== 0) found = true;
+    if (node.kind === "formula" ? formulaHasFields(node.source) : "index" in node && node.index !== 0) found = true;
   });
   return found;
 }

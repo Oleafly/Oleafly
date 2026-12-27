@@ -2,6 +2,7 @@
 import katex from "katex";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MathDelimiter, MathExpression } from "./math-source";
+import { MathMacros, mathMacroEvents } from "./math-macros";
 import { mountMathPreview, renderMathExpression, renderMathSource } from "./math-render";
 import { setEditorTranslator } from "./messages";
 
@@ -97,10 +98,15 @@ describe("renderMathSource", () => {
   it("knows the macros a project defines, \\ensuremath included", () => {
     expect(renderMathSource(String.raw`\etasq = .45`, false).status).toBe("error");
     expect(renderMathSource(String.raw`\etasq = .45`, false).message).toContain("Undefined control sequence");
-    const macros = { "\\etasq": String.raw`\ensuremath{\eta_p^2}`, "\\vec": String.raw`\mathbf{#1}` };
-    expect(renderMathSource(String.raw`\etasq = .45`, false, macros).status).toBe("ready");
-    expect(renderMathSource(String.raw`\vec{x}`, false, macros).html).toContain("mathbf");
-    expect(renderMathSource(String.raw`\etasq = .45`, false, {}).status).toBe("error");
+    const macros = new MathMacros(
+      mathMacroEvents(String.raw`\newcommand{\etasq}{\ensuremath{\eta_p^2}}\renewcommand{\vec}[1]{\mathbf{#1}}`).flatMap((event) =>
+        event.kind === "macro" ? [event.macro] : [],
+      ),
+    );
+    const render = (source: string) => renderMathSource(source, false, macros.prelude(source));
+    expect(render(String.raw`\etasq = .45`).status).toBe("ready");
+    expect(render(String.raw`\vec{x}`).html).toContain("mathbf");
+    expect(renderMathSource(String.raw`\etasq = .45`, false).status).toBe("error");
   });
 
   it.each([

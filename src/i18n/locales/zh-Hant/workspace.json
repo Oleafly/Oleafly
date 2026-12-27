@@ -140,6 +140,18 @@
     "reload": "重新載入 Oleafly"
   },
   "structure": {
+    "goTo": "前往章節",
+    "moveUp": "將章節上移",
+    "moveDown": "將章節下移",
+    "promote": "提高章節層級",
+    "demote": "降低章節層級",
+    "sectionProblems": {
+      "none": "這裡沒有章節。",
+      "edge": "沒有可以交換位置的同層級章節。",
+      "highest": "這個章節已經在最高層級。",
+      "deepest": "這個章節或其中的某個章節已經在最低層級。",
+      "changed": "檔案已變更。請在大綱更新後再試一次。"
+    },
     "ariaLabel": "文件結構",
     "collapseAll": "收合所有結構項目",
     "empty": "專案地圖中沒有支援的檔案。",

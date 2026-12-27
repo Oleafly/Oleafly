@@ -44,6 +44,8 @@ describe("bodyHasFields", () => {
     ["\\hl{$SELECTION}$0", false],
     ["\\hl{${SELECTION:$1}}", true],
     ["\\textcolor{${1|red,blue|}}{$SELECTION}", true],
+    ["${=selection()}", false],
+    ["${=field(selection())}", true],
   ])("%s", (body, expected) => {
     expect(bodyHasFields(nodes(body))).toBe(expected);
   });

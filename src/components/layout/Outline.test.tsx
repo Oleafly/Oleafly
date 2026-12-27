@@ -8,6 +8,9 @@ vi.mock("@/lib/project-intelligence/navigation", () => ({
   navigateToProjectRange,
 }));
 
+const runSectionAction = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock("@/lib/section-moves", () => ({ runSectionAction }));
+
 import { analyzeProjectFile } from "@/lib/project-intelligence/analyze-file";
 import { assembleProjectIntelligence } from "@/lib/project-intelligence/assemble";
 import type { ProjectIntelligenceState } from "@/lib/project-intelligence/types";
@@ -391,5 +394,30 @@ describe("Outline with a snapshot", () => {
     render(<Outline defaultCollapsed />);
     expect(screen.queryByLabelText(copy.filterLabel)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { expanded: false })).toBeInTheDocument();
+  });
+});
+
+describe("Outline section menu", () => {
+  it("moves and changes the level of the section under the pointer", async () => {
+    withSnapshot();
+    render(<Outline />);
+    const user = userEvent.setup();
+    for (const [label, action] of [
+      [copy.moveUp, "up"],
+      [copy.moveDown, "down"],
+      [copy.promote, "promote"],
+      [copy.demote, "demote"],
+    ] as const) {
+      await user.pointer({ keys: "[MouseRight]", target: await screen.findByText("Introduction") });
+      await user.click(await screen.findByText(label));
+      expect(runSectionAction).toHaveBeenLastCalledWith("main.tex", 0, "Introduction", action);
+    }
+  });
+
+  it("opens no menu on a row that is not a section", async () => {
+    withSnapshot();
+    render(<Outline />);
+    await userEvent.setup().pointer({ keys: "[MouseRight]", target: await screen.findByText("main.tex") });
+    expect(screen.queryByText(copy.moveUp)).not.toBeInTheDocument();
   });
 });

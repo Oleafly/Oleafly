@@ -117,7 +117,7 @@ fn modified_ms(path: &Path) -> u64 {
         })
 }
 
-fn read_entry(path: &Path, name: String) -> JsonFileEntry {
+pub(crate) fn read_entry(path: &Path, name: String) -> JsonFileEntry {
     let modified_ms = modified_ms(path);
     let size = std::fs::metadata(path).map_or(0, |metadata| metadata.len());
     let read = if size > MAX_FILE_BYTES {

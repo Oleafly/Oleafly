@@ -219,9 +219,67 @@
     "latexPackages": "LaTeX 套件",
     "preview": "預覽"
   },
+  "selectionPreview": {
+    "action": "預覽這段程式碼",
+    "command": "預覽選取的程式碼",
+    "title": "預覽",
+    "compiling": "正在使用此專案的序言區編譯",
+    "again": "重新預覽",
+    "close": "關閉預覽",
+    "firstPage": "這裡顯示的是第一頁。",
+    "line": "第 {{line}} 行：{{message}}",
+    "failed": "這段程式碼無法單獨編譯。"
+  },
+  "synonyms": {
+    "title": "同義詞",
+    "looking": "正在查詢同義詞",
+    "failed": "Oleafly 無法查詢同義詞",
+    "none": "「{{word}}」沒有同義詞",
+    "noThesaurus": "沒有 {{language}} 的同義詞字典",
+    "addFile": "加入同義詞字典檔",
+    "fileKind": "LibreOffice 字典或同義詞字典",
+    "added": "已加入 {{languages}} 的同義詞字典。",
+    "addFailed": "Oleafly 無法加入這個同義詞字典。"
+  },
+  "tableTools": {
+    "title": "表格",
+    "command": "表格：{{action}}",
+    "nothingToPaste": "剪貼簿中沒有可貼上的文字。",
+    "actions": {
+      "rowAbove": "在上方插入列",
+      "rowBelow": "在下方插入列",
+      "moveRowUp": "將列上移",
+      "moveRowDown": "將列下移",
+      "deleteRow": "刪除列",
+      "columnLeft": "在左側插入欄",
+      "columnRight": "在右側插入欄",
+      "moveColumnLeft": "將欄左移",
+      "moveColumnRight": "將欄右移",
+      "deleteColumn": "刪除欄",
+      "cutColumn": "剪下欄",
+      "copyColumn": "複製欄",
+      "pasteColumn": "貼上欄",
+      "alignLeft": "欄靠左對齊",
+      "alignCenter": "欄置中對齊",
+      "alignRight": "欄靠右對齊",
+      "alignCells": "在原始碼中對齊儲存格",
+      "bordersBooktabs": "樣式：booktabs",
+      "bordersAll": "樣式：全部框線",
+      "bordersNone": "樣式：無框線",
+      "clearCells": "清空儲存格"
+    },
+    "problems": {
+      "none": "請先將游標放在表格中。",
+      "unreadable": "Oleafly 無法讀取這個表格。請檢查每一列的儲存格數是否與欄數相同。",
+      "merged": "這一欄有合併的儲存格。請先分割它們。",
+      "edge": "已經在表格邊緣了。"
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "文件引擎操作無法使用",
     "askAi": "詢問 AI…",
+    "addEquationNumber": "為這個方程式編號",
+    "removeEquationNumber": "移除方程式編號",
     "noIndexedSymbol": "此位置沒有已建立索引的符號。",
     "noRenamableSymbol": "此位置沒有可重新命名的符號。",
     "formatDocument": "格式化文件",
@@ -945,6 +1003,8 @@
         "zeta": "澤塔",
         "bmatrix": "方括號矩陣",
         "pmatrix": "圓括號矩陣",
+        "identityMatrix": "指定大小的單位矩陣，例如 iden3",
+        "sizedMatrix": "指定大小的矩陣，例如 mat34",
         "cases": "分段函數",
         "text": "文字",
         "sqrt": "平方根",
@@ -1484,7 +1544,8 @@
   "languageService": {
     "openOnTypstUniverse": "在 Typst Universe 開啟",
     "formatUnavailable": "Typst 格式化工具尚未就緒。請稍後再試。",
-    "formatFailed": "無法格式化這個檔案。"
+    "formatFailed": "無法格式化這個檔案。",
+    "formatNotHere": "Oleafly 可以格式化 LaTeX、BibTeX 與 Typst 檔案，但無法格式化這類檔案。"
   },
   "changedOnDisk": {
     "message": "{{file}} 已在磁碟上變更，而你還有尚未儲存的編輯。",

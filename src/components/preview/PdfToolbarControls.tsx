@@ -16,6 +16,7 @@ import {
   ListTree,
   Maximize,
   Minimize,
+  MoveVertical,
   PanelTopClose,
   PanelTopOpen,
   Presentation,
@@ -104,6 +105,7 @@ export interface PdfToolbarControlsProps {
   onOpenInBrowser?: () => void;
   onCopyPath?: () => void;
   webPage?: boolean;
+  scrollSync?: PdfWindowToggle | null;
   annotations?: PdfAnnotationsToolbar | null;
   pageHidden?: boolean;
   keepAbove?: PdfWindowToggle | null;
@@ -203,7 +205,7 @@ const SEGMENT_ICON = 26;
 const SEGMENTS_FRAME = 8;
 
 export function PdfToolbarControls({
-  reviewView = null, isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, shownPages, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput,  exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, pageHidden = false, keepAbove = null
+  reviewView = null, isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, shownPages, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput,  exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, pageHidden = false, keepAbove = null, scrollSync = null
 }: Readonly<PdfToolbarControlsProps>) {
   const pdfShown = hasDocument && !webPage;
   const { t } = useTranslation(["preview", "ai", "annotations"]);
@@ -531,6 +533,15 @@ export function PdfToolbarControls({
           active: screenReaderMode,
           kept: KEPT.reader,
         }),
+        ...(scrollSync
+          ? [
+              iconControl("scroll-sync", MoveVertical, t(($) => $.preview.actions.scrollSync), () => scrollSync.setEnabled(!scrollSync.enabled), {
+                disabled: !hasDocument,
+                active: scrollSync.enabled,
+                kept: KEPT.reader,
+              }),
+            ]
+          : []),
         iconControl("rotate", RotateCw, t(($) => $.preview.actions.rotate), onRotate, {
           disabled: !hasDocument || rotationPending,
           kept: KEPT.rotate,

@@ -931,6 +931,18 @@
         "description": "Dấu +, - hoặc / gõ ngay sau chỉ số dưới hoặc chỉ số trên sẽ nằm trong đó, nên e^x+y thành e^{x+y}. Gõ dấu cách trước toán tử để kết thúc chỉ số, như e^x +y.",
         "label": "Giữ toán tử trong chỉ số dưới và trên"
       },
+      "mathTabOut": {
+        "description": "Trong công thức toán, Tab nhảy qua dấu ngoặc đóng kế tiếp, rồi ra khỏi công thức.",
+        "label": "Dùng Tab để ra khỏi ngoặc và công thức toán"
+      },
+      "mathCells": {
+        "description": "Khi bật Fast math, Tab chuyển tới ô tiếp theo của ma trận hoặc phương trình căn chỉnh, và Enter bắt đầu hàng mới. Nhấn ở ô hoặc hàng trống sẽ thoát ra ngoài, và Shift+Enter cũng vậy.",
+        "label": "Tab và Enter trong ma trận"
+      },
+      "growBrackets": {
+        "description": "Khi bật Fast math, dấu ngoặc bao quanh phân số, tổng hoặc ma trận sẽ thành \\left và \\right.",
+        "label": "Giãn dấu ngoặc theo chiều cao công thức"
+      },
       "autocomplete": {
         "description": "Hiện gợi ý mã khi bạn nhập. Ctrl+Space vẫn mở gợi ý khi tắt tuỳ chọn này.",
         "label": "Tự động hoàn thành"
@@ -1105,6 +1117,29 @@
           "labels": "Chữ"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Sắp xếp tệp LaTeX và BibTeX khi bạn nhấn ⌘S hoặc Ctrl+S. Tự động lưu không thay đổi tệp.",
+          "label": "Định dạng khi lưu"
+        },
+        "align": {
+          "description": "Gióng thẳng các dấu & trong bảng và phương trình khi định dạng tệp.",
+          "label": "Gióng thẳng cột"
+        },
+        "indent": {
+          "description": "Số dấu cách cho mỗi cấp thụt lề trong LaTeX đã định dạng.",
+          "label": "Thụt lề của trình định dạng"
+        },
+        "wrap": {
+          "description": "Tách các dòng dài hơn độ rộng dòng khi định dạng tệp.",
+          "label": "Tách dòng dài"
+        },
+        "lineWidth": {
+          "description": "Độ dài tối đa của dòng mà trình định dạng để nguyên, không tách.",
+          "label": "Độ rộng dòng của trình định dạng"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1185,6 +1220,10 @@
       "hoverPreview": {
         "description": "Hiện trang đã biên dịch gần nhất khi bạn rê chuột qua một dự án trong thư viện.",
         "label": "Xem trước PDF khi rê chuột"
+      },
+      "scrollSync": {
+        "description": "Khi bạn cuộn trình biên tập, PDF hiện cùng vị trí, và ngược lại.",
+        "label": "Cuộn trình biên tập và PDF cùng nhau"
       },
       "review": {
         "label": "Duyệt PDF",
@@ -2912,6 +2951,7 @@
         "typstOutdentItem": "Nâng mục danh sách lên một cấp",
         "typstMathPair": "Tự đóng toán $, Space biến thành toán hiển thị",
         "typstWrapSelection": "Bọc vùng chọn trong strong, emphasis, raw hoặc math",
+        "formatLatexDocument": "Định dạng tài liệu LaTeX",
         "formatTypstDocument": "Định dạng tài liệu Typst",
         "cut": "Cắt",
         "copy": "Sao chép",
@@ -3023,7 +3063,19 @@
         "leftDelimiter": "Dấu phân cách trái",
         "rightDelimiter": "Dấu phân cách phải",
         "listItem": "Mục danh sách",
-        "lineBreak": "Ngắt dòng"
+        "lineBreak": "Ngắt dòng",
+        "moveSectionUp": "Di chuyển mục lên",
+        "moveSectionDown": "Di chuyển mục xuống",
+        "promoteSection": "Tăng cấp của mục",
+        "demoteSection": "Giảm cấp của mục",
+        "replaceInProject": "Tìm và thay thế trong dự án",
+        "highlightText": "Đánh dấu",
+        "strikeText": "Gạch ngang",
+        "insertPageBreak": "Chèn ngắt trang",
+        "toggleEquationNumber": "Bật/tắt số phương trình",
+        "toggleBookmark": "Thêm hoặc bỏ dấu trang",
+        "nextBookmark": "Dấu trang tiếp theo",
+        "previousBookmark": "Dấu trang trước"
       },
       "unbound": "Chưa đặt",
       "cleared": "{{action}} hiện không có phím",
@@ -3424,6 +3476,9 @@
         "math": "Toán: bên trong toán trong dòng hoặc toán hiển thị.",
         "code": "Mã: bên trong mã Typst hoặc khối mã Markdown."
       },
+      "inEnvironments": "Chỉ bên trong các môi trường này",
+      "notInEnvironments": "Không bao giờ bên trong các môi trường này",
+      "environmentsHelp": "Phân tách các tên bằng dấu phẩy. Để trống cả hai để dùng đoạn mã ở mọi nơi.",
       "firesOnly": "Chỉ kích hoạt",
       "wholeWord": "khi là một từ trọn vẹn",
       "lineStart": "ở đầu dòng",

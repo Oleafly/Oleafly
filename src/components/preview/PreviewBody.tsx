@@ -83,6 +83,7 @@ export interface PreviewBodyProps {
   detached?: boolean;
   onWindow: () => void;
   keepAbove?: PdfWindowToggle | null;
+  scrollSync?: PdfWindowToggle | null;
   reviewHost: ComponentType<PdfReviewHostProps> | null;
   annotationsHost: ComponentType<PdfAnnotationsHostProps> | null;
   source?: PreviewSource;
@@ -682,6 +683,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           detached={props.detached}
           onWindow={props.onWindow}
           keepAbove={props.keepAbove}
+          scrollSync={props.scrollSync}
           onOpenInBrowser={
             showHtmlOutput && htmlBuiltAt !== null && projectId
               ? () => void openHtmlInBrowser(projectId, shownHtml?.mainDocument)

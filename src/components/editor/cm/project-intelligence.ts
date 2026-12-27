@@ -108,7 +108,7 @@ import {
   useZoteroStaleStore,
 } from "@/features/zotero-actions";
 
-const SUPPORTED_SOURCE_RE = /\.(?:tex|latex|ltx|sty|cls|md|markdown|qmd|rmd|typ|bib)$/i;
+const SUPPORTED_SOURCE_RE = /\.(?:tex|latex|ltx|rnw|jnw|sty|cls|md|markdown|qmd|rmd|typ|bib)$/i;
 const FILTERED_COMPLETION_LIMIT = 200;
 
 function bestNames(names: readonly string[], query: string): string[] {
@@ -1565,7 +1565,7 @@ function linkDestinationCompletion(
 ): CompletionResult | null | undefined {
   const before = context.state.sliceDoc(Math.max(0, context.pos - 1_000), context.pos);
   if (isMarkdownPath(path)) return markdownPathCompletion(context, path, before);
-  if (/\.(?:tex|latex|ltx)$/i.test(path)) return latexHrefCompletion(context, path, before);
+  if (/\.(?:tex|latex|ltx|rnw|jnw)$/i.test(path)) return latexHrefCompletion(context, path, before);
   return undefined;
 }
 
@@ -1583,7 +1583,7 @@ export const projectIntelligenceCompletion: CompletionSource = (
   if (link !== undefined) return link;
   const snapshot = current?.snapshot ?? retainedSnapshot(path);
   if (!snapshot) {
-    return /\.(?:tex|latex|ltx|sty|cls)$/i.test(path)
+    return /\.(?:tex|latex|ltx|rnw|jnw|sty|cls)$/i.test(path)
       ? latexReferenceCitationCompletions(context)
       : null;
   }
@@ -1597,7 +1597,7 @@ export const projectIntelligenceCompletion: CompletionSource = (
     context.pos,
   );
   const normalizedPath = path.toLocaleLowerCase();
-  if (/\.(?:tex|latex|ltx|sty|cls)$/.test(normalizedPath)) {
+  if (/\.(?:tex|latex|ltx|rnw|jnw|sty|cls)$/.test(normalizedPath)) {
     return latexCompletion(context, snapshot, guard, before);
   }
   if (isMarkdownPath(path)) {
@@ -2020,7 +2020,7 @@ export function projectIntelligenceExtensions(): Extension[] {
   return [diagnostics, lifecycle];
 }
 
-const LATEX_SOURCE_RE = /\.(?:tex|latex|ltx|sty|cls)$/i;
+const LATEX_SOURCE_RE = /\.(?:tex|latex|ltx|rnw|jnw|sty|cls)$/i;
 
 export function projectCompletionSourcesForPath(
   path: string | null,

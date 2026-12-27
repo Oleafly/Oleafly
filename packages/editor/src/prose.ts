@@ -34,6 +34,7 @@ export {
   type ProofreadingIdentity,
   type ProofreadingInput,
   type ProofreadingMode,
+  type ProofreadingProse,
   type ProofreadingRequest,
   type ProofreadingResult,
   type ProofreadingResultStatus,

@@ -7,6 +7,8 @@ const MAIN_FAMILIES: Readonly<Record<string, SourceFamily>> = {
   tex: "latex",
   ltx: "latex",
   latex: "latex",
+  rnw: "latex",
+  jnw: "latex",
   typ: "typst",
   md: "markdown",
   markdown: "markdown",

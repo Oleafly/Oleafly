@@ -79,6 +79,9 @@ const isBoolean = (value: unknown): value is boolean => typeof value === "boolea
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const isVersion = (value: unknown): value is [number, number] =>
   Array.isArray(value) && value.length === 2 && value.every((part) => Number.isInteger(part) && part >= 0);
+const ENVIRONMENT_NAME = /^[A-Za-z][A-Za-z0-9@:_-]*\*?$/u;
+export const isEnvironmentList = (value: unknown): value is string[] =>
+  isStringList(value) && value.length <= 50 && value.every((name) => ENVIRONMENT_NAME.test(name));
 export type LanguageName = SnippetLanguage | SnippetDialect;
 const LANGUAGE_NAMES: readonly LanguageName[] = [...SNIPPET_LANGUAGES, ...SNIPPET_DIALECTS];
 const isLanguages = (value: unknown): value is LanguageName[] | "any" =>
@@ -217,6 +220,8 @@ function readRecord(id: string, entry: unknown, collection: string, layer: Layer
   if (!keys && entry.keys !== undefined && entry.keys !== "") {
     warnings.push({ code: "bad-keys", message: `"${id}" has a shortcut Oleafly can't read (${quote(entry.keys)}), so it has none` });
   }
+  const inEnvironments = optional(entry, id, "inEnvironments", isEnvironmentList) ?? [];
+  const notInEnvironments = optional(entry, id, "notInEnvironments", isEnvironmentList) ?? [];
   if (visual && (isRegex || first === null || [...first].length !== 1 || rest.length > 0)) {
     throw new Skip("visual-trigger", `"${id}" is a visual snippet, so its trigger must be one character, and it was left out`);
   }
@@ -268,6 +273,8 @@ function readRecord(id: string, entry: unknown, collection: string, layer: Layer
   if (visual) record.visual = true;
   if (keys) record.keys = keys;
   if (named && named.dialects.length > 0) record.dialects = named.dialects;
+  if (inEnvironments.length > 0) record.inEnvironments = inEnvironments;
+  if (notInEnvironments.length > 0) record.notInEnvironments = notInEnvironments;
   return { record, warnings };
 }
 
@@ -355,6 +362,8 @@ function recordJson(record: SnippetRecord): Record<string, unknown> {
   if (record.priority !== 0) json.priority = record.priority;
   if (record.visual) json.visual = true;
   if (record.typstSince !== undefined) json.typstSince = record.typstSince;
+  if (record.inEnvironments?.length) json.inEnvironments = record.inEnvironments;
+  if (record.notInEnvironments?.length) json.notInEnvironments = record.notInEnvironments;
   return json;
 }
 

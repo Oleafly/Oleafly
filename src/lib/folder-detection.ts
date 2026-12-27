@@ -60,6 +60,8 @@ export interface FolderDetection {
 }
 
 export interface OpenedFolder {
+  line?: number | null;
+  column?: number | null;
   project_id: string;
   detection: FolderDetection;
   file: string | null;

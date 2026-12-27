@@ -5,6 +5,9 @@
     "all": "전체",
     "searchPlaceholder": "검색…",
     "searchLabel": "기호 검색",
+    "favorites": "즐겨찾기",
+    "mostUsed": "자주 사용",
+    "favoritesEmpty": "기호를 오른쪽 클릭하면 여기에 보관됩니다.",
     "empty": "일치하는 기호가 없습니다.",
     "insert": "{{name}} 삽입({{latex}})",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

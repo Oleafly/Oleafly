@@ -951,6 +951,18 @@
         "description": "Um +, - ou / digitado logo depois de um subscrito ou sobrescrito fica dentro dele, então e^x+y vira e^{x+y}. Digite um espaço antes do operador para encerrá-lo, como em e^x +y.",
         "label": "Operadores dentro de subscritos e sobrescritos"
       },
+      "mathTabOut": {
+        "description": "Na matemática, Tab pula para depois do próximo parêntese, colchete ou chave de fechamento e, em seguida, sai da matemática.",
+        "label": "Tab sai de parênteses e da matemática"
+      },
+      "mathCells": {
+        "description": "Com Fast math ativado, Tab vai para a próxima célula de uma matriz ou de uma equação alinhada, e Enter começa uma nova linha. Em uma célula ou linha vazia, essas teclas saem dela, assim como Shift+Enter.",
+        "label": "Tab e Enter em matrizes"
+      },
+      "growBrackets": {
+        "description": "Com Fast math ativado, os parênteses e colchetes em volta de uma fração, uma soma ou uma matriz viram \\left e \\right.",
+        "label": "Ajustar parênteses e colchetes à altura da matemática"
+      },
       "autocomplete": {
         "description": "Mostra sugestões de código enquanto você digita. Ctrl+Space continua abrindo as sugestões quando isso está desligado.",
         "label": "Autocompletar"
@@ -1125,6 +1137,29 @@
           "labels": "Texto"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Arruma os arquivos LaTeX e BibTeX quando você pressiona ⌘S ou Ctrl+S. O salvamento automático não mexe neles.",
+          "label": "Formatar ao salvar"
+        },
+        "align": {
+          "description": "Alinha os sinais & em tabelas e equações quando um arquivo é formatado.",
+          "label": "Alinhar colunas"
+        },
+        "indent": {
+          "description": "Espaços por nível de recuo no LaTeX formatado.",
+          "label": "Recuo do formatador"
+        },
+        "wrap": {
+          "description": "Divide as linhas mais longas que a largura de linha quando um arquivo é formatado.",
+          "label": "Dividir linhas longas"
+        },
+        "lineWidth": {
+          "description": "A linha mais longa que o formatador deixa inteira.",
+          "label": "Largura de linha do formatador"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1205,6 +1240,10 @@
       "hoverPreview": {
         "description": "Mostra a última página compilada quando você passa o mouse sobre um projeto na biblioteca.",
         "label": "Prévia do PDF ao passar o mouse"
+      },
+      "scrollSync": {
+        "description": "Quando você rola o editor, o PDF mostra o mesmo ponto, e vice-versa.",
+        "label": "Rolar o editor e o PDF juntos"
       },
       "review": {
         "label": "Revisão do PDF",
@@ -2960,6 +2999,7 @@
         "typstOutdentItem": "Subir o item da lista um nível",
         "typstMathPair": "Fechar $ automaticamente, Space transforma em matemática destacada",
         "typstWrapSelection": "Envolver a seleção em negrito, ênfase, código literal ou matemática",
+        "formatLatexDocument": "Formatar documento LaTeX",
         "formatTypstDocument": "Formatar documento Typst",
         "cut": "Recortar",
         "copy": "Copiar",
@@ -3071,7 +3111,19 @@
         "leftDelimiter": "Delimitador esquerdo",
         "rightDelimiter": "Delimitador direito",
         "listItem": "Item de lista",
-        "lineBreak": "Quebra de linha"
+        "lineBreak": "Quebra de linha",
+        "moveSectionUp": "Mover a seção para cima",
+        "moveSectionDown": "Mover a seção para baixo",
+        "promoteSection": "Elevar o nível da seção",
+        "demoteSection": "Rebaixar o nível da seção",
+        "replaceInProject": "Localizar e substituir no projeto",
+        "highlightText": "Realce",
+        "strikeText": "Tachado",
+        "insertPageBreak": "Inserir quebra de página",
+        "toggleEquationNumber": "Ativar ou desativar o número da equação",
+        "toggleBookmark": "Adicionar ou remover um marcador",
+        "nextBookmark": "Próximo marcador",
+        "previousBookmark": "Marcador anterior"
       },
       "unbound": "Não definido",
       "cleared": "{{action}}: agora sem atalho",
@@ -3494,6 +3546,9 @@
         "math": "Matemática: dentro de matemática em linha ou destacada.",
         "code": "Código: dentro de código Typst ou de blocos de código Markdown."
       },
+      "inEnvironments": "Só dentro destes ambientes",
+      "notInEnvironments": "Nunca dentro destes ambientes",
+      "environmentsHelp": "Separe os nomes com vírgulas. Deixe os dois campos vazios para usar o trecho em qualquer lugar.",
       "firesOnly": "Só dispara",
       "wholeWord": "como palavra inteira",
       "lineStart": "no início de uma linha",

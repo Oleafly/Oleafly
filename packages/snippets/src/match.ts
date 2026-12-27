@@ -122,6 +122,17 @@ export function placeAllows(record: SnippetRecord, place: ResolvedPlace): boolea
   }
 }
 
+export function limitsEnvironments(record: SnippetRecord): boolean {
+  return Boolean(record.inEnvironments?.length || record.notInEnvironments?.length);
+}
+
+export function environmentsAllow(record: SnippetRecord, open: readonly string[]): boolean {
+  const among = (names: readonly string[]) =>
+    open.some((name) => names.includes(name) || names.includes(name.replace(/\*$/u, "")));
+  if (record.notInEnvironments?.length && among(record.notInEnvironments)) return false;
+  return !record.inEnvironments?.length || among(record.inEnvironments);
+}
+
 function sortHits(hits: Hit[], end: number): Hit[] {
   return hits.sort((a, b) => compareCandidates(a.record, b.record, end - a.from, end - b.from));
 }

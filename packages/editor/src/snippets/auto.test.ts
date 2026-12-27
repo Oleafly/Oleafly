@@ -9,6 +9,7 @@ import { latexScriptGroups } from "../latex-scripts";
 import { stubRangeGeometry } from "../test-geometry";
 import { installEnglishEditorMessages } from "../test-messages";
 import { lastAutoExpansion, restoreAutoTrigger, snippetAutoExpand } from "./auto";
+import { mathKeys } from "../math-keys";
 import { insertSnippet } from "./insert";
 import type { SnippetPort } from "./port";
 import { snippetSessions } from "./session";
@@ -54,6 +55,33 @@ describe("snippetAutoExpand", () => {
     const view = type(mathEditor("$x |$", { onAutoExpanded }), "//");
     expect(withCursor(view)).toBe("$x \\frac{|}{}$");
     expect(onAutoExpanded).toHaveBeenCalledWith(expect.objectContaining({ id: "math.frac" }));
+  });
+
+  it("expands at the start of a line in display math", () => {
+    for (const [open, close] of [["\\[", "\\]"], ["$$", "$$"], ["\\begin{align}", "\\end{align}"]]) {
+      expect(withCursor(type(mathEditor(`${open}\n|\n${close}`), "//"))).toBe(`${open}\n\\frac{|}{}\n${close}`);
+      expect(withCursor(type(mathEditor(`${open}\n  |\n${close}`), "//"))).toBe(`${open}\n  \\frac{|}{}\n${close}`);
+    }
+  });
+
+  it("puts the last stop before the bracket that grew around the snippet", async () => {
+    const view = snippetEditor("$(|)$", {
+      port: portWith(ENTRIES),
+      extensions: [
+        latexLanguage(),
+        snippetAutoExpand(),
+        mathKeys({ language: "latex", tabOut: true, cells: true, growBrackets: true }),
+      ],
+    });
+    type(view, "//");
+    await Promise.resolve();
+    expect(withCursor(view)).toBe("$\\left(\\frac{|}{}\\right)$");
+    type(view, "a");
+    press(view, "Tab");
+    type(view, "b");
+    press(view, "Tab");
+    type(view, "c");
+    expect(withCursor(view)).toBe("$\\left(\\frac{a}{b}c|\\right)$");
   });
 
   it("gives back the typed trigger on one undo, and redo expands it again", () => {

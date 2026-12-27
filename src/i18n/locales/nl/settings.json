@@ -941,6 +941,18 @@
         "description": "Een +, - of / die je direct na een subscript of superscript typt, blijft erin, zodat e^x+y e^{x+y} wordt. Typ een spatie voor de operator om het af te sluiten, zoals in e^x +y.",
         "label": "Operatoren in sub- en superscript houden"
       },
+      "mathTabOut": {
+        "description": "Tab springt in wiskunde voorbij het volgende sluithaakje, en daarna uit de wiskunde.",
+        "label": "Met Tab uit haakjes en wiskunde springen"
+      },
+      "mathCells": {
+        "description": "Met Fast math aan gaat Tab naar de volgende cel van een matrix of uitgelijnde vergelijking, en begint Enter een nieuwe rij. In een lege cel of rij verlaat je zo de matrix of vergelijking, net als met Shift+Enter.",
+        "label": "Tab en Enter in matrices"
+      },
+      "growBrackets": {
+        "description": "Met Fast math aan worden haakjes om een breuk, een som of een matrix \\left en \\right.",
+        "label": "Haakjes laten meegroeien met hoge wiskunde"
+      },
       "autocomplete": {
         "description": "Toon code-aanvullingen terwijl je typt. Ctrl+Space opent ze nog steeds als dit uitstaat.",
         "label": "Automatisch aanvullen"
@@ -1115,6 +1127,29 @@
           "labels": "Tekst"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Maakt LaTeX- en BibTeX-bestanden netjes op als je op ⌘S of Ctrl+S drukt. Automatisch opslaan laat ze ongemoeid.",
+          "label": "Opmaken bij opslaan"
+        },
+        "align": {
+          "description": "Zet de &-tekens in tabellen en vergelijkingen onder elkaar als een bestand wordt opgemaakt.",
+          "label": "Kolommen uitlijnen"
+        },
+        "indent": {
+          "description": "Spaties per inspringniveau in opgemaakte LaTeX.",
+          "label": "Inspringing van de opmaker"
+        },
+        "wrap": {
+          "description": "Breekt regels af die langer zijn dan de regelbreedte als een bestand wordt opgemaakt.",
+          "label": "Lange regels afbreken"
+        },
+        "lineWidth": {
+          "description": "De langste regel die de opmaker niet afbreekt.",
+          "label": "Regelbreedte van de opmaker"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1195,6 +1230,10 @@
       "hoverPreview": {
         "description": "Toon de laatst gecompileerde pagina als je in de bibliotheek over een project beweegt.",
         "label": "PDF tonen bij aanwijzen"
+      },
+      "scrollSync": {
+        "description": "Als je in de editor scrolt, toont de PDF dezelfde plek, en andersom.",
+        "label": "Editor en PDF samen scrollen"
       },
       "review": {
         "label": "PDF-review",
@@ -2936,6 +2975,7 @@
         "typstOutdentItem": "Het lijstitem één niveau omhoog zetten",
         "typstMathPair": "$ voor wiskunde automatisch sluiten, met Spatie wordt het wiskunde op een eigen regel",
         "typstWrapSelection": "De selectie omsluiten met vet, nadruk, ruwe tekst of wiskunde",
+        "formatLatexDocument": "LaTeX-document opmaken",
         "formatTypstDocument": "Typst-document opmaken",
         "cut": "Knippen",
         "copy": "Kopiëren",
@@ -3047,7 +3087,19 @@
         "leftDelimiter": "Linkerscheidingsteken",
         "rightDelimiter": "Rechterscheidingsteken",
         "listItem": "Lijstitem",
-        "lineBreak": "Regeleinde"
+        "lineBreak": "Regeleinde",
+        "moveSectionUp": "Sectie omhoog verplaatsen",
+        "moveSectionDown": "Sectie omlaag verplaatsen",
+        "promoteSection": "Sectieniveau verhogen",
+        "demoteSection": "Sectieniveau verlagen",
+        "replaceInProject": "Zoeken en vervangen in het project",
+        "highlightText": "Markeren",
+        "strikeText": "Doorhalen",
+        "insertPageBreak": "Pagina-einde invoegen",
+        "toggleEquationNumber": "Vergelijkingsnummer aan- of uitzetten",
+        "toggleBookmark": "Bladwijzer toevoegen of verwijderen",
+        "nextBookmark": "Volgende bladwijzer",
+        "previousBookmark": "Vorige bladwijzer"
       },
       "unbound": "Niet ingesteld",
       "cleared": "{{action}}: nu zonder toets",
@@ -3459,6 +3511,9 @@
         "math": "Wiskunde: in wiskunde in de tekst of op een eigen regel.",
         "code": "Code: in Typst-code of Markdown-codeblokken."
       },
+      "inEnvironments": "Alleen in deze omgevingen",
+      "notInEnvironments": "Nooit in deze omgevingen",
+      "environmentsHelp": "Scheid namen met komma's. Laat beide leeg om het fragment overal te gebruiken.",
       "firesOnly": "Alleen activeren",
       "wholeWord": "als heel woord",
       "lineStart": "aan het begin van een regel",

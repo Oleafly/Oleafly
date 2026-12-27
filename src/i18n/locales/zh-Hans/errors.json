@@ -111,6 +111,19 @@
     "package_operation_timeout": "宏包操作超出了 {{span}} 的限制并已停止，你可以重新编译。TeX Live 镜像可能正忙。请稍后重试，或自行运行 tlmgr。",
     "latexmk_build_path": "Oleafly 在这台电脑上的构建文件夹路径包含 latexmk 不接受的字符，因此 latexmk 无法使用它。请将此项目切换到 Tectonic 进行编译。",
     "latexmk_network_folder": "latexmk 无法编译网络共享上的文件夹。请将此项目切换到 Tectonic，或将文件夹复制到这台电脑。",
+    "recipe_needs_system_tex": "构建方案“{{recipe}}”会运行 latexmk 或你自定义的步骤，而此项目使用 Tectonic。请在编译菜单中选择一个系统 TeX 编译器，或切换回标准构建。",
+    "bib_program_missing": "此文档指定 {{program}} 作为参考文献程序，但你的 TeX 发行版中没有它。请安装 {{program}}，或删除 % !BIB program 这一行。",
+    "recipe_needs_permission": "构建方案“{{recipe}}”会在这台电脑上运行程序。请为此项目允许外部命令，或切换回标准构建。",
+    "recipe_no_latexmkrc": "构建方案“{{recipe}}”使用项目的 latexmkrc，但项目中没有 latexmkrc 或 .latexmkrc 文件。",
+    "recipe_program_missing": "此构建方案会运行 {{program}}，但 Oleafly 在你的 TeX 发行版、PATH 和项目中都找不到它。",
+    "recipe_step_failed": "{{program}} 已停止，退出代码为 {{exitCode}}，因此方案的其余步骤没有运行。它的输出在日志中。在步骤开头加上 -，即使该步骤失败也会继续。",
+    "recipe_no_pdf": "所有步骤都已完成，但 Oleafly 找不到 PDF。请将它写入 %OUTDIR%，或在方案中指明它的位置。",
+    "recipe_no_name": "请为每个方案命名。",
+    "recipe_duplicate": "有两个方案都名为 {{value}}。请为每个方案使用不同的名称。",
+    "recipe_too_large": "方案 {{value}} 太长。请将代码移到项目中的文件里。",
+    "recipe_no_steps": "请为方案 {{value}} 至少添加一个步骤。",
+    "recipe_open_quote": "这一行有未闭合的引号：{{value}}",
+    "recipe_pdf_path": "PDF 必须位于项目内，而 {{value}} 不在项目内。",
     "latexmk_missing": "此编译器需要 TeX 发行版，但这台电脑上没有找到。请在设置 > 引擎 > LaTeX 中安装 TinyTeX，或将此项目切换回 Tectonic。",
     "latexmk_not_in_distribution": "{{binDir}} 中的 TeX 工具不包含 latexmk。请用你的发行版的包管理器添加它。如果使用 MiKTeX，则用 MiKTeX Console 添加。你也可以在设置 > 引擎 > LaTeX 中安装 TinyTeX，或将此项目切换回 Tectonic。",
     "latexmk_not_in_distribution_command": "{{binDir}} 中的 TeX 工具不包含 latexmk。请运行 {{command}}，或在设置 > 引擎 > LaTeX 中安装 TinyTeX，或将此项目切换回 Tectonic。",
@@ -449,6 +462,12 @@
     "download_failed": "Oleafly 无法下载 {{file}}。请检查网络连接后重试。",
     "save_failed": "Oleafly 无法将 {{file}} 保存到其字体文件夹。"
   },
+  "pdf_viewer": {
+    "missing": "Oleafly 在这台电脑上找不到 {{viewer}}。请安装它，或在设置 > 通用 > 系统中选择其他查看器。",
+    "no_command": "请在设置 > 通用 > 系统中输入用于打开 PDF 查看器的命令。",
+    "no_pdf": "还没有 PDF。请先编译项目。",
+    "blocked": "这台电脑不允许 Oleafly 启动 {{viewer}}。"
+  },
   "typst": {
     "unknown_variable": "Typst 不认识这个名称。请检查是否拼写有误，在使用前用 #let 定义它，或从定义它的文件或包中导入。",
     "unknown_font": "Typst 找不到这个字体，因此改用备用字体。请在 {{documentSettings}} 的 {{bodyFont}} 下，对照 {{availableFonts}} 核对名称。若要使用未列出的字体，请把它的文件添加到项目的字体文件夹。如果 {{systemFonts}} 已关闭，这台电脑上安装的字体会被忽略。",
@@ -548,6 +567,10 @@
   "collab": {
     "suggestion_role": "你在此项目中的角色不允许提建议。"
   },
+  "thesaurus": {
+    "unreadable": "Oleafly 无法读取此文件。请选择 LibreOffice 词典（.oxt）或同义词词典文件（.dat）。",
+    "none_inside": "此文件中没有同义词词典。请选择包含同义词词典的 LibreOffice 词典（.oxt），或名称以 th_ 开头的同义词词典文件。"
+  },
   "notebook": {
     "code_needed": "{{engine}} 需要运行代码才能构建此文档，但此项目的代码已关闭。要编译此文档，请在此项目中允许代码。",
     "export_stopped": "导出已停止。",
@@ -570,6 +593,10 @@
     "r_package_named": "此文档需要 R 包 {{package}}，但它尚未安装。请安装后重新编译。",
     "python_module_missing": "此文档中的 Python 代码导入了 {{module}}，但它尚未安装。请安装 {{package}}，然后重新编译。也可以在“编译”菜单中关闭代码，只显示代码而不运行。",
     "r_missing": "此文档含有 R 代码，即使关闭了代码，构建它也需要 R，而 Oleafly 找不到 R。请从 https://cloud.r-project.org/ 安装，然后重新编译。",
+    "weave_failed": "此文档中的代码因出错而停止，因此没有生成 PDF。日志中有它输出的全部内容。你也可以在编译菜单中关闭代码，这样只会显示代码而不运行。",
+    "weave_error_printed": "此代码块因出错而停止，错误信息已输出在 PDF 中。",
+    "weave_r_missing": "此文档使用 knitr 运行 R 代码，但 Oleafly 找不到 R。请从 https://cloud.r-project.org/ 安装 R，然后重新编译。也可以在编译菜单中关闭代码，这样只会显示代码而不运行。",
+    "weave_julia_missing": "此文档使用 Weave.jl 运行 Julia 代码，但 Oleafly 找不到 Julia。请从 https://julialang.org/downloads/ 安装 Julia，然后重新编译。也可以在编译菜单中关闭代码，这样只会显示代码而不运行。",
     "python_missing": "此文档中的 Python 代码需要 Python，而 Oleafly 找不到它。请从 https://www.python.org/downloads/ 安装，然后重新编译。也可以在“编译”菜单中关闭代码，只显示代码而不运行。",
     "jupyter_missing": "此文档中的 Python 代码需要 Jupyter 才能运行。请用 python3 -m pip install jupyter 安装，然后重新编译。也可以在“编译”菜单中关闭代码，只显示代码而不运行。",
     "jupyter_missing_command": "此文档中的 Python 代码需要 Jupyter 才能运行。请用 {{command}} 安装，然后重新编译。也可以在“编译”菜单中关闭代码，只显示代码而不运行。",
@@ -616,6 +643,21 @@
     "wsl_no_distro": "WSL 中还没有 Linux 发行版。",
     "shell_path_empty": "请在设置中输入 shell 路径，或选择其他 shell。",
     "shell_path_missing": "在 {{path}} 找不到程序。"
+  },
+  "language_tool": {
+    "invalid_server": "这不是服务器地址。地址应类似于 http://localhost:8081。",
+    "needs_https": "对于你自己网络之外的服务器，请使用 https 地址，这样你的文本在传输过程中会加密。",
+    "offline": "离线模式已开启，因此 Oleafly 只会使用这台电脑上的 LanguageTool。",
+    "unreachable": "Oleafly 无法连接到 LanguageTool。请检查它是否正在运行，以及地址是否正确。",
+    "rate_limited": "LanguageTool 正在限制请求频率。稍等片刻后，语法检查会恢复。",
+    "too_large": "此文本太长，LanguageTool 无法检查。",
+    "http_error": "LanguageTool 返回了错误（HTTP {{status}}）。",
+    "invalid_response": "服务器返回了 Oleafly 无法读取的响应。请检查该地址是否属于 LanguageTool。",
+    "unsupported_language": "LanguageTool 无法检查此语言。"
+  },
+  "legacy_files": {
+    "too_large": "此文件太大，无法转换。",
+    "wrong_encoding": "所选编码与此文件不符。"
   },
   "mathpix": {
     "keys_missing": "请先在“设置 → AI 助手 → 工具”中添加你的 Mathpix 应用 ID 和密钥。",

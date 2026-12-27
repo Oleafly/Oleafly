@@ -108,6 +108,13 @@ describe("resume checks", () => {
 });
 
 describe("writing diagnostics", () => {
+  it("reads the prose around R code, not the code", async () => {
+    const quotes = (diagnostics: readonly { from: number; to: number }[], text: string) =>
+      diagnostics.map((diagnostic) => text.slice(diagnostic.from, diagnostic.to)).filter((marked) => marked.includes('"'));
+    const text = 'Before.\n\n<<a, fig.cap="A plot">>=\nx <- "code"\n@\n\nSome "prose" here, and \\Sexpr{paste("a")}.';
+    expect(quotes(await preflightDiagnostics(text, "latex"), text)).toEqual(['"prose"']);
+  });
+
   it("offers a one-click fix and an Ignore action for writing findings", async () => {
     const { EditorState } = await import("@codemirror/state");
     const text = "Convolutional neural network(CNN) works.";

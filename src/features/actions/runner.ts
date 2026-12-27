@@ -519,7 +519,9 @@ class Runner {
       await writeClipboardText(text);
       return { state: "ok", note: i18n.t(($) => $.automation.run.copied) };
     }
-    const placed: Placement = putText(text, this.context.spot, step.output === "replace" ? "replace" : "insert");
+    const { spot } = this.context;
+    const replacement = spot?.text.endsWith("\n") ? `${text}\n` : text;
+    const placed: Placement = step.output === "replace" ? putText(replacement, spot, "replace") : putText(text, spot, "insert");
     this.flushed = false;
     if (placed === "placed") return { state: "ok", note: step.output === "replace" ? i18n.t(($) => $.automation.run.replaced) : i18n.t(($) => $.automation.run.inserted) };
     const note = placed === "changed" ? i18n.t(($) => $.automation.run.textChanged) : i18n.t(($) => $.automation.run.noPlace);
