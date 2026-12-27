@@ -73,6 +73,7 @@ describe("what an action has", () => {
     await user.click(button("LaTeX"));
     await user.click(button("Typst"));
     await user.click(button("LaTeX"));
+    expect(screen.getByRole("textbox", { name: editor.slash })).toHaveAttribute("autocorrect", "off");
     await user.type(screen.getByRole("textbox", { name: editor.slash }), "ma ke!");
     await choose(user, editor.runs, triggers.onSave.label);
     await user.click(screen.getByRole("switch", { name: settings.pin }));

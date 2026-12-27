@@ -111,11 +111,14 @@ function getWorkerClient(): ProjectIntelligenceWorkerClient {
   return workerClient;
 }
 
+function holdScheduledAnalysis(): void {
+  if (analysisTimer === null) return;
+  clearTimeout(analysisTimer);
+  analysisTimer = null;
+}
+
 function stopAnalysisTimer(): void {
-  if (analysisTimer !== null) {
-    clearTimeout(analysisTimer);
-    analysisTimer = null;
-  }
+  holdScheduledAnalysis();
   scheduledAnalysis = null;
 }
 
@@ -854,7 +857,7 @@ export const useIndexStore = create<IndexStore>((set, get) => {
       if (!projectId) return;
       ensureProject(projectId);
       rebuildSequence++;
-      stopAnalysisTimer();
+      holdScheduledAnalysis();
       projectRevision = Math.max(1, projectRevision + 1);
       filesystemEpoch++;
       externalContribution = null;

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { Popover, PopoverClose } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -402,7 +402,7 @@ export function ActionEditor({ from }: Readonly<{ from: ActionDraft }>) {
           <SettingsRow
             label={t(($) => $.automation.editor.slash)}
             description={t(($) => $.automation.editor.slashAbout)}
-            control={<Input aria-label={t(($) => $.automation.editor.slash)} className="h-8 w-60 font-mono text-xs" maxLength={40} placeholder={SLASH_EXAMPLE} value={action.slash} onChange={(event) => update({ slash: event.target.value.replace(/[^A-Za-z0-9-]/gu, "") })} />}
+            control={<Input {...LITERAL_INPUT} aria-label={t(($) => $.automation.editor.slash)} className="h-8 w-60 font-mono text-xs" maxLength={40} placeholder={SLASH_EXAMPLE} value={action.slash} onChange={(event) => update({ slash: event.target.value.replace(/[^A-Za-z0-9-]/gu, "") })} />}
           />
         </div>
       )}

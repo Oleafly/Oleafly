@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuItemText, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip } from "@/components/ui/tooltip";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
@@ -322,7 +322,7 @@ function CommandOptions({ step, onChange }: Readonly<{ step: CommandStep; onChan
       <span>{t(($) => $.automation.editor.output)}</span>
       <SmallSelect className="w-48" label={t(($) => $.automation.editor.output)} value={step.output} options={outputs.map((id) => ({ id, label: outputLabel(id) }))} onChange={(output) => onChange({ ...step, output })} />
       {step.output === "file" ? (
-        <Input aria-label={t(($) => $.automation.editor.fileName)} className="h-8 w-44 font-mono text-xs" placeholder={FILE_EXAMPLE} value={step.outputFile ?? ""} onChange={(event) => onChange({ ...step, outputFile: event.target.value })} />
+        <Input {...LITERAL_INPUT} aria-label={t(($) => $.automation.editor.fileName)} className="h-8 w-44 font-mono text-xs" placeholder={FILE_EXAMPLE} value={step.outputFile ?? ""} onChange={(event) => onChange({ ...step, outputFile: event.target.value })} />
       ) : null}
       {step.folder === "project" ? null : <span>{folderLabel(step.folder)}</span>}
       {step.keepGoing ? <span>{t(($) => $.automation.editor.keepsGoing)}</span> : null}

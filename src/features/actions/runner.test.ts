@@ -185,6 +185,14 @@ describe("where output goes", () => {
     expect(view.state.doc.toString()).toBe("ONE\nend");
   });
 
+  it("keeps the last line break of whole lines, so the next line stays on its own", async () => {
+    await own("sort", [replace]);
+    view.dispatch({ selection: { anchor: 0, head: view.state.doc.toString().indexOf("end") } });
+    reply({ stdout: "one\nthree\ntwo\n" });
+    await start("sort");
+    expect(view.state.doc.toString()).toBe("one\nthree\ntwo\nend");
+  });
+
   it("follows the text when lines are added above it, and never overwrites an edit", async () => {
     await own("sort", [replace]);
     let release = () => {};
