@@ -213,7 +213,7 @@ describe("SnippetEditor", () => {
     expect(screen.queryByText(/takes the place/u)).toBeNull();
 
     await screen.findByText("Press Shift+F2, with or without text selected.");
-    const view = tryIt();
+    const view = await waitFor(tryIt);
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: "a word" }, selection: EditorSelection.range(2, 6) });
     fireEvent.keyDown(view.contentDOM, { key: "F2", shiftKey: true });
     expect(view.state.doc.toString()).toBe("a \\hl{word}");
@@ -229,14 +229,16 @@ describe("SnippetEditor", () => {
     setup({ base: null, draft: newDraft("markdown") });
     await userEvent.type(screen.getByLabelText(copy.name), "Callout");
     setBody("::: x");
-    const pressed = () => ["Typst", "Calepin", "Markdown", "Quarto", "Any"].filter((name) => screen.getByRole("button", { name }).getAttribute("aria-pressed") === "true");
-    await userEvent.click(screen.getByRole("button", { name: "Quarto" }));
+    await screen.findByTestId("snippet-try-it");
+    const chip = (name: string) => within(screen.getByText(copy.languages).parentElement as HTMLElement).getByRole("button", { name });
+    const pressed = () => ["Typst", "Calepin", "Markdown", "Quarto", "Any"].filter((name) => chip(name).getAttribute("aria-pressed") === "true");
+    await userEvent.click(chip("Quarto"));
     expect(pressed()).toEqual(["Quarto"]);
-    await userEvent.click(screen.getByRole("button", { name: "Calepin" }));
+    await userEvent.click(chip("Calepin"));
     await userEvent.click(screen.getByRole("button", { name: copy.save }));
     expect(saved()[1]).toMatchObject({ languages: ["typst", "markdown"], dialects: ["quarto", "calepin"] });
-    await userEvent.click(screen.getByRole("button", { name: "Markdown" }));
-    await userEvent.click(screen.getByRole("button", { name: "Calepin" }));
+    await userEvent.click(chip("Markdown"));
+    await userEvent.click(chip("Calepin"));
     expect(pressed()).toEqual(["Markdown"]);
     await userEvent.click(screen.getByRole("button", { name: copy.save }));
     expect(saved()[1].dialects).toBeUndefined();
