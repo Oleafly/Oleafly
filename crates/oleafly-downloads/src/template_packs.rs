@@ -1,4 +1,5 @@
 use futures_util::{StreamExt, TryStreamExt};
+use oleafly_core::templates::load_template;
 use serde::{Deserialize, Deserializer, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -911,7 +912,8 @@ pub fn mark_installed(dir: &Path, templates: Vec<PackTemplate>) -> Vec<PackTempl
     templates
         .into_iter()
         .map(|template| PackTemplateInfo {
-            installed: template_installed(dir, &template.files),
+            installed: template_installed(dir, &template.files)
+                && load_template(&dir.join(&template.info.id)).is_ok(),
             ..template.info
         })
         .collect()
@@ -1213,7 +1215,7 @@ pub async fn download_templates<F: Fn(DownloadProgress) + Sync>(
         .await
 }
 
-async fn install_lock(dir: &Path) -> Result<std::fs::File, String> {
+pub(crate) async fn install_lock(dir: &Path) -> Result<std::fs::File, String> {
     tokio::fs::create_dir_all(dir)
         .await
         .map_err(|e| e.to_string())?;
@@ -1242,7 +1244,7 @@ async fn install_lock(dir: &Path) -> Result<std::fs::File, String> {
                 tokio::time::sleep(Duration::from_millis(200)).await;
             }
             Err(fs4::TryLockError::WouldBlock) => {
-                return Err("another install of this template pack is still running".into())
+                return Err("another install is still running".into())
             }
             Err(fs4::TryLockError::Error(error)) => return Err(error.to_string()),
         }
@@ -1307,17 +1309,40 @@ pub async fn refresh_catalog(templates_root: &Path, force: bool) -> Result<bool,
     result.map(|()| true)
 }
 
+fn forget_unreadable_manifests(folders: &[PathBuf]) {
+    for folder in folders {
+        if load_template(folder).is_err() {
+            let _ = std::fs::remove_file(folder.join(MANIFEST));
+        }
+    }
+}
+
 pub async fn install_templates_in<F: Fn(DownloadProgress) + Sync>(
     templates_root: &Path,
     pack: &CatalogPack,
     templates: Vec<PackTemplate>,
     emit: &F,
-) -> Result<(), String> {
+) -> Result<Vec<String>, String> {
     let dir = pack_install_dir_in(templates_root, &pack.id)?;
     let with_previews = matches!(pack.source, PackSource::Index(_));
-    let plan_dir = dir.clone();
-    let plan = blocking(move || Ok(plan_downloads(&plan_dir, templates, with_previews))).await?;
-    download_templates(&shared_client()?, &dir, plan, emit).await
+    let folders: Vec<PathBuf> = templates
+        .iter()
+        .map(|template| dir.join(&template.info.id))
+        .collect();
+    let (plan_dir, stale) = (dir.clone(), folders.clone());
+    let plan = blocking(move || {
+        forget_unreadable_manifests(&stale);
+        Ok(plan_downloads(&plan_dir, templates, with_previews))
+    })
+    .await?;
+    download_templates(&shared_client()?, &dir, plan, emit).await?;
+    blocking(move || {
+        Ok(folders
+            .iter()
+            .filter_map(|folder| load_template(folder).err())
+            .collect())
+    })
+    .await
 }
 
 #[cfg(test)]
