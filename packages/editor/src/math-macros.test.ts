@@ -178,10 +178,11 @@ describe("mathMacroEvents", () => {
   });
 
   it("reads a long class file full of unclosed groups quickly", () => {
-    const source = String.raw`\newcommand{\a}{` .repeat(20_000);
+    const source = `${String.raw`\newcommand{\a}{`.repeat(20_000)}${String.raw`\newcommand{\ok}{\{x\}}`}`;
     const start = performance.now();
-    mathMacroEvents(source);
+    const events = mathMacroEvents(source);
     expect(performance.now() - start).toBeLessThan(5_000);
+    expect(events.map((event) => (event.kind === "macro" ? event.macro.name : event.target))).toEqual(["ok"]);
   });
 });
 

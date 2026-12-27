@@ -41,10 +41,29 @@ function controlWords(tex: string): string[] {
   return Array.from(tex.matchAll(CONTROL_WORD), (match) => match[1]);
 }
 
+function matchBraces(text: string): Int32Array {
+  const ends = new Int32Array(text.length);
+  const stack: number[] = [];
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code === 92) {
+      index += 1;
+      continue;
+    }
+    if (code === 123) {
+      stack.push(index);
+    } else if (code === 125 && stack.length > 0) {
+      ends[stack.pop() as number] = index + 1;
+    }
+  }
+  return ends;
+}
+
 class Cursor {
   constructor(
     private readonly text: string,
     public at: number,
+    private readonly braceEnds?: Int32Array,
   ) {}
 
   skipSpace(): void {
@@ -54,6 +73,13 @@ class Cursor {
   group(opening = "{", closing = "}"): string | null {
     this.skipSpace();
     if (this.text[this.at] !== opening) return null;
+    if (opening === "{" && closing === "}" && this.braceEnds && this.text.charCodeAt(this.at - 1) !== 92) {
+      const end = this.braceEnds[this.at];
+      if (end === 0 || end - this.at > MAX_GROUP) return null;
+      const start = this.at;
+      this.at = end;
+      return this.text.slice(start + 1, end - 1);
+    }
     const window = this.text.slice(this.at, this.at + MAX_GROUP);
     const end = latexBalancedGroupEnd(window, 0, opening, closing);
     if (end === null) return null;
@@ -232,8 +258,14 @@ function listed(event: MathMacroEvent | null): MathMacroEvent[] {
   return event ? [event] : [];
 }
 
-function readCommand(text: string, command: string, starred: boolean, from: number): Reading {
-  const cursor = new Cursor(text, from);
+function readCommand(
+  text: string,
+  command: string,
+  starred: boolean,
+  from: number,
+  braceEnds?: Int32Array,
+): Reading {
+  const cursor = new Cursor(text, from, braceEnds);
   const provide = command.toLowerCase().startsWith("provide");
   let events: MathMacroEvent[];
   if (command === "DeclareMathOperator") events = listed(operatorDefinition(cursor, starred));
@@ -253,10 +285,11 @@ export function mathMacroEvents(source: string): MathMacroEvent[] {
   const scanner = new RegExp(COMMAND);
   if (!scanner.test(source)) return [];
   const text = maskLatexIgnoredRegions(source);
+  const braceEnds = text.length > MAX_GROUP ? matchBraces(text) : undefined;
   const events: MathMacroEvent[] = [];
   scanner.lastIndex = 0;
   for (let match = scanner.exec(text); match; match = scanner.exec(text)) {
-    const reading = readCommand(text, match[1], match[2] === "*", scanner.lastIndex);
+    const reading = readCommand(text, match[1], match[2] === "*", scanner.lastIndex, braceEnds);
     events.push(...reading.events);
     scanner.lastIndex = reading.end;
   }
