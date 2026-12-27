@@ -219,9 +219,67 @@
     "latexPackages": "Pacotes LaTeX",
     "preview": "Pré-visualização"
   },
+  "selectionPreview": {
+    "action": "Ver a prévia deste código",
+    "command": "Ver a prévia do código selecionado",
+    "title": "Prévia",
+    "compiling": "Compilando com o preâmbulo deste projeto",
+    "again": "Gerar a prévia de novo",
+    "close": "Fechar a prévia",
+    "firstPage": "Esta é a primeira página.",
+    "line": "Linha {{line}}: {{message}}",
+    "failed": "Este código não compilou sozinho."
+  },
+  "synonyms": {
+    "title": "Sinônimos",
+    "looking": "Buscando sinônimos",
+    "failed": "O Oleafly não conseguiu buscar sinônimos",
+    "none": "Nenhum sinônimo para “{{word}}”",
+    "noThesaurus": "Não há dicionário de sinônimos para {{language}}",
+    "addFile": "Adicionar um dicionário de sinônimos",
+    "fileKind": "Dicionário ortográfico ou de sinônimos do LibreOffice",
+    "added": "Dicionário de sinônimos adicionado para {{languages}}.",
+    "addFailed": "O Oleafly não conseguiu adicionar este dicionário de sinônimos."
+  },
+  "tableTools": {
+    "title": "Tabela",
+    "command": "Tabela: {{action}}",
+    "nothingToPaste": "A área de transferência não tem texto para colar.",
+    "actions": {
+      "rowAbove": "Adicionar linha acima",
+      "rowBelow": "Adicionar linha abaixo",
+      "moveRowUp": "Mover linha para cima",
+      "moveRowDown": "Mover linha para baixo",
+      "deleteRow": "Excluir linha",
+      "columnLeft": "Adicionar coluna à esquerda",
+      "columnRight": "Adicionar coluna à direita",
+      "moveColumnLeft": "Mover coluna para a esquerda",
+      "moveColumnRight": "Mover coluna para a direita",
+      "deleteColumn": "Excluir coluna",
+      "cutColumn": "Recortar coluna",
+      "copyColumn": "Copiar coluna",
+      "pasteColumn": "Colar coluna",
+      "alignLeft": "Alinhar coluna à esquerda",
+      "alignCenter": "Centralizar coluna",
+      "alignRight": "Alinhar coluna à direita",
+      "alignCells": "Alinhar as células no código",
+      "bordersBooktabs": "Estilo: booktabs",
+      "bordersAll": "Estilo: todas as bordas",
+      "bordersNone": "Estilo: sem bordas",
+      "clearCells": "Limpar células"
+    },
+    "problems": {
+      "none": "Coloque antes o cursor em uma tabela.",
+      "unreadable": "O Oleafly não consegue ler esta tabela. Verifique se o número de células de cada linha é igual ao número de colunas.",
+      "merged": "Esta coluna tem células mescladas. Divida-as antes.",
+      "edge": "Já está na borda da tabela."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Ações do motor de documento indisponíveis",
     "askAi": "Perguntar à IA…",
+    "addEquationNumber": "Numerar esta equação",
+    "removeEquationNumber": "Remover o número da equação",
     "noIndexedSymbol": "Nenhum símbolo indexado neste ponto.",
     "noRenamableSymbol": "Nenhum símbolo renomeável neste ponto.",
     "formatDocument": "Formatar documento",
@@ -974,6 +1032,8 @@
         "zeta": "zeta",
         "bmatrix": "Matriz entre colchetes",
         "pmatrix": "Matriz entre parênteses",
+        "identityMatrix": "Matriz identidade de um tamanho, como iden3",
+        "sizedMatrix": "Matriz de um tamanho, como mat34",
         "cases": "Casos",
         "text": "Texto",
         "sqrt": "Raiz quadrada",
@@ -1502,7 +1562,8 @@
   "languageService": {
     "openOnTypstUniverse": "Abrir no Typst Universe",
     "formatUnavailable": "O formatador do Typst ainda não está pronto. Tente de novo daqui a pouco.",
-    "formatFailed": "Não foi possível formatar este arquivo."
+    "formatFailed": "Não foi possível formatar este arquivo.",
+    "formatNotHere": "O Oleafly formata arquivos LaTeX, BibTeX e Typst. Ele não consegue formatar este tipo de arquivo."
   },
   "changedOnDisk": {
     "message": "{{file}} mudou no disco enquanto você tinha edições não salvas.",

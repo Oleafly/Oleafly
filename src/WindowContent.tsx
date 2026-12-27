@@ -14,6 +14,9 @@ import { loadNamespace } from "@/i18n";
 import { useTypstMigrationStore } from "@/store/typst-migration";
 import { useRenameStore } from "@/store/rename";
 import { useFileRenameStore } from "@/store/file-rename";
+import { useBuildRecipesStore } from "@/store/build-recipes";
+import { useReplaceInProject } from "@/store/replace-in-project";
+import { useLegacyFilesStore } from "@/store/legacy-files";
 import { useCitationStore } from "@/store/citation";
 import { useZoteroDialogStore } from "@/store/zotero-dialogs";
 import { useTableImportStore } from "@/store/table-import";
@@ -62,6 +65,27 @@ const FileRenameDialog = mountOnFirstOpen(
   () => useFileRenameStore((state) => state.target !== null),
   () => useFileRenameStore.getState().close(),
   { loading: <OpeningIndicator surface="renameFile" /> },
+);
+const LegacyFilesDialog = mountOnFirstOpen(
+  lazy(() =>
+    import("@/components/files/LegacyFilesDialog").then((module) => ({ default: module.LegacyFilesDialog })), { warm: true }),
+  () => useLegacyFilesStore((state) => state.request !== null),
+  () => useLegacyFilesStore.getState().close(),
+  { loading: <OpeningIndicator surface="renameFile" /> },
+);
+const BuildRecipesDialog = mountOnFirstOpen(
+  lazy(() =>
+    import("@/components/layout/BuildRecipesDialog").then((module) => ({ default: module.BuildRecipesDialog })), { warm: true }),
+  () => useBuildRecipesStore((state) => state.projectId !== null),
+  () => useBuildRecipesStore.getState().close(),
+  { loading: <OpeningIndicator surface="buildRecipes" /> },
+);
+const ReplaceInProjectDialog = mountOnFirstOpen(
+  lazy(() =>
+    import("@/components/layout/ReplaceInProjectDialog").then((module) => ({ default: module.ReplaceInProjectDialog })), { warm: true }),
+  () => useReplaceInProject((state) => state.request !== null),
+  () => useReplaceInProject.getState().close(),
+  { loading: <OpeningIndicator surface="replaceInProject" /> },
 );
 const FileReferencesDialog = lazy(() =>
   import("@/components/files/FileReferencesDialog").then((module) => ({ default: module.FileReferencesDialog })), { warm: true });
@@ -261,6 +285,9 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
       </Contained>
       <RenameDialog />
       <FileRenameDialog />
+      <LegacyFilesDialog />
+      <BuildRecipesDialog />
+      <ReplaceInProjectDialog />
       <Contained>
         <Suspense fallback={null}>
           <FileReferencesDialog />

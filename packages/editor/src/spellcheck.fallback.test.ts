@@ -281,6 +281,7 @@ describe("worker proofreading", () => {
     ["main.tex", "latex"],
     ["notes.markdown", "markdown"],
     ["paper.typ", "typst"],
+    ["paper.Rnw", "latex"],
   ])("sends %s to the worker as %s", async (path, format) => {
     const text = "A wrod here.";
     const proofread = vi.fn(async () => workerResult(text, "wrod"));
@@ -288,6 +289,10 @@ describe("worker proofreading", () => {
     const editor = mount(text, createSpellLinter());
     expect(flagged(editor, await linted(editor, 1))).toEqual(["wrod"]);
     expect(proofread).toHaveBeenCalledWith(expect.objectContaining({ format, mode: "spelling", path }));
+    proofread.mockClear();
+    const both = mount(text, spellLintExtensions({ spell: true, harper: true }));
+    expect(flagged(both, await linted(both, 1))).toEqual(["wrod"]);
+    expect(proofread).toHaveBeenCalledWith(expect.objectContaining({ format, path }));
   });
 
   it("does not send other files to the worker", async () => {

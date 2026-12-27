@@ -11,6 +11,7 @@ import { offsetEdits } from "@/lib/analysis/language-service-results";
 import { TextPositionIndex } from "@/lib/language-service";
 import { logError } from "@/lib/log";
 import { getEditorView } from "./controller";
+import { formatLatex, isLatexFormattable } from "./latex-format";
 import { toast } from "@/lib/toast";
 import { reportFileSaveFailure, useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
@@ -53,13 +54,15 @@ export function languageServiceFormattingAvailable(): boolean {
   );
 }
 
+function problemText(outcome: "unavailable" | "failed"): string {
+  if (outcome === "failed") return i18n.t(($) => $.editor.languageService.formatFailed);
+  return TYPST_PATH.test(useFilesStore.getState().activePath ?? "")
+    ? i18n.t(($) => $.editor.languageService.formatUnavailable)
+    : i18n.t(($) => $.editor.languageService.formatNotHere);
+}
+
 function reportFormatProblem(outcome: "unavailable" | "failed"): void {
-  toast.infoUnique(
-    LANGUAGE_SERVICE_FORMAT_TOAST_KEY,
-    outcome === "unavailable"
-      ? i18n.t(($) => $.editor.languageService.formatUnavailable)
-      : i18n.t(($) => $.editor.languageService.formatFailed),
-  );
+  toast.infoUnique(LANGUAGE_SERVICE_FORMAT_TOAST_KEY, problemText(outcome));
 }
 
 function formatProblem(outcome: "unavailable" | "failed", quiet: boolean): FormatOutcome {
@@ -156,16 +159,30 @@ export function formatWithLanguageService(
   return requestFormattingEdits(view, scope, options.quiet === true);
 }
 
+export function formattingAvailable(): boolean {
+  return isLatexFormattable(useFilesStore.getState().activePath) || languageServiceFormattingAvailable();
+}
+
+export async function formatSource(
+  view: EditorView,
+  scope: FormatScope = "document",
+  options: { quiet?: boolean } = {},
+): Promise<FormatOutcome> {
+  if (!isLatexFormattable(useFilesStore.getState().activePath)) return formatWithLanguageService(view, scope, options);
+  const outcome = await formatLatex(view, scope);
+  return outcome === "failed" ? formatProblem(outcome, options.quiet === true) : outcome;
+}
+
 export function formatsOnSave(path: string | null): boolean {
-  return Boolean(
-    path && TYPST_PATH.test(path) && useSettingsStore.getState().typstFormatOnSave,
-  );
+  const { latexFormatOnSave, typstFormatOnSave } = useSettingsStore.getState();
+  if (isLatexFormattable(path)) return latexFormatOnSave;
+  return Boolean(path && TYPST_PATH.test(path) && typstFormatOnSave);
 }
 
 export async function formatBeforeSave(view: EditorView): Promise<void> {
   if (!formatsOnSave(useFilesStore.getState().activePath)) return;
   try {
-    await formatWithLanguageService(view, "document", { quiet: true });
+    await formatSource(view, "document", { quiet: true });
   } catch (error) {
     void logError("format before save", error);
   }
@@ -182,7 +199,7 @@ async function saveFormattedFile(projectId: string | null, path: string | null):
   await files.saveFile(path, { overwrite: true });
 }
 
-export async function saveTypstDocument(view: EditorView): Promise<void> {
+export async function saveFormattedDocument(view: EditorView): Promise<void> {
   const { projectId, activePath } = useFilesStore.getState();
   await formatBeforeSave(view);
   try {
@@ -201,14 +218,18 @@ function activeTypstPath(): boolean {
   return Boolean(path && TYPST_PATH.test(path));
 }
 
+function activeFormattablePath(): boolean {
+  return activeTypstPath() || isLatexFormattable(useFilesStore.getState().activePath);
+}
+
 export function languageServiceFormattingKeymap(): Extension {
   return Prec.high(
     keymap.of([
       ...builtInKeys("formatTypstDocument").map((key) => ({
         key,
         run: (view: EditorView) => {
-          if (!activeTypstPath()) return false;
-          void formatWithLanguageService(view, "document");
+          if (!activeFormattablePath()) return false;
+          void formatSource(view, "document");
           return true;
         },
       })),
@@ -216,7 +237,7 @@ export function languageServiceFormattingKeymap(): Extension {
         key: builtInKey("saveAndFormatTypst"),
         run: (view) => {
           if (!activeTypstPath()) return false;
-          void saveTypstDocument(view);
+          void saveFormattedDocument(view);
           return true;
         },
       },

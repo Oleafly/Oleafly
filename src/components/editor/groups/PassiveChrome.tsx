@@ -74,7 +74,7 @@ export function PassiveChrome({ path }: Readonly<{ path: string }>) {
   const readOnly = useReadOnlyFileKind(path);
   const profile = formattingProfileForPath(engine, engineLoaded, path);
   const visual = mode === "visual";
-  const crumbs = !zen && !diagramMain && /\.(?:tex|latex|ltx|typ)$/iu.test(path);
+  const crumbs = !zen && !diagramMain && /\.(?:tex|latex|ltx|rnw|jnw|typ)$/iu.test(path);
   return (
     <>
       <div inert data-passive-chrome={path} className="flex shrink-0 flex-col">

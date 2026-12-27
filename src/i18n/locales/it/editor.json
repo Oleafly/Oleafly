@@ -219,9 +219,67 @@
     "latexPackages": "Pacchetti LaTeX",
     "preview": "Anteprima"
   },
+  "selectionPreview": {
+    "action": "Mostra l'anteprima di questo codice",
+    "command": "Mostra l'anteprima del codice selezionato",
+    "title": "Anteprima",
+    "compiling": "Compilazione con il preambolo di questo progetto",
+    "again": "Aggiorna l'anteprima",
+    "close": "Chiudi l'anteprima",
+    "firstPage": "Questa è la prima pagina.",
+    "line": "Riga {{line}}: {{message}}",
+    "failed": "Non è stato possibile compilare questo codice da solo."
+  },
+  "synonyms": {
+    "title": "Sinonimi",
+    "looking": "Ricerca dei sinonimi",
+    "failed": "Oleafly non è riuscito a cercare i sinonimi",
+    "none": "Nessun sinonimo per “{{word}}”",
+    "noThesaurus": "Nessun dizionario dei sinonimi in {{language}}",
+    "addFile": "Aggiungi un dizionario dei sinonimi",
+    "fileKind": "Dizionario LibreOffice (ortografia o sinonimi)",
+    "added": "Dizionario dei sinonimi aggiunto per {{languages}}.",
+    "addFailed": "Oleafly non è riuscito ad aggiungere questo dizionario dei sinonimi."
+  },
+  "tableTools": {
+    "title": "Tabella",
+    "command": "Tabella: {{action}}",
+    "nothingToPaste": "Negli appunti non c'è testo da incollare.",
+    "actions": {
+      "rowAbove": "Aggiungi una riga sopra",
+      "rowBelow": "Aggiungi una riga sotto",
+      "moveRowUp": "Sposta la riga in alto",
+      "moveRowDown": "Sposta la riga in basso",
+      "deleteRow": "Elimina la riga",
+      "columnLeft": "Aggiungi una colonna a sinistra",
+      "columnRight": "Aggiungi una colonna a destra",
+      "moveColumnLeft": "Sposta la colonna a sinistra",
+      "moveColumnRight": "Sposta la colonna a destra",
+      "deleteColumn": "Elimina la colonna",
+      "cutColumn": "Taglia la colonna",
+      "copyColumn": "Copia la colonna",
+      "pasteColumn": "Incolla la colonna",
+      "alignLeft": "Allinea la colonna a sinistra",
+      "alignCenter": "Allinea la colonna al centro",
+      "alignRight": "Allinea la colonna a destra",
+      "alignCells": "Allinea le celle nel sorgente",
+      "bordersBooktabs": "Stile: booktabs",
+      "bordersAll": "Stile: tutti i bordi",
+      "bordersNone": "Stile: nessun bordo",
+      "clearCells": "Svuota le celle"
+    },
+    "problems": {
+      "none": "Metti prima il cursore in una tabella.",
+      "unreadable": "Oleafly non riesce a leggere questa tabella. Controlla che ogni riga abbia tante celle quante sono le colonne.",
+      "merged": "Questa colonna contiene celle unite. Dividile prima.",
+      "edge": "È già al bordo della tabella."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Azioni del motore del documento non disponibili",
     "askAi": "Chiedi all'AI…",
+    "addEquationNumber": "Numera questa equazione",
+    "removeEquationNumber": "Rimuovi il numero dell'equazione",
     "noIndexedSymbol": "Nessun simbolo indicizzato in questa posizione.",
     "noRenamableSymbol": "Nessun simbolo rinominabile in questa posizione.",
     "formatDocument": "Formatta il documento",
@@ -974,6 +1032,8 @@
         "zeta": "zeta",
         "bmatrix": "Matrice tra parentesi quadre",
         "pmatrix": "Matrice tra parentesi tonde",
+        "identityMatrix": "Matrice identità di una data dimensione, come iden3",
+        "sizedMatrix": "Matrice di una data dimensione, come mat34",
         "cases": "Casi",
         "text": "Testo",
         "sqrt": "Radice quadrata",
@@ -1502,7 +1562,8 @@
   "languageService": {
     "openOnTypstUniverse": "Apri su Typst Universe",
     "formatUnavailable": "Il formattatore di Typst non è ancora pronto. Riprova tra un momento.",
-    "formatFailed": "Impossibile formattare questo file."
+    "formatFailed": "Impossibile formattare questo file.",
+    "formatNotHere": "Oleafly formatta i file LaTeX, BibTeX e Typst. Non può formattare questo tipo di file."
   },
   "changedOnDisk": {
     "message": "{{file}} è cambiato sul disco mentre avevi modifiche non salvate.",

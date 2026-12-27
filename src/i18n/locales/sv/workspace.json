@@ -143,6 +143,18 @@
     "reload": "Läs in Oleafly på nytt"
   },
   "structure": {
+    "goTo": "Gå till avsnittet",
+    "moveUp": "Flytta avsnittet uppåt",
+    "moveDown": "Flytta avsnittet nedåt",
+    "promote": "Höj avsnittets nivå",
+    "demote": "Sänk avsnittets nivå",
+    "sectionProblems": {
+      "none": "Det finns inget avsnitt här.",
+      "edge": "Det finns inget avsnitt på samma nivå att byta plats med.",
+      "highest": "Det här avsnittet är redan på den högsta nivån.",
+      "deepest": "Det här avsnittet eller ett avsnitt i det är redan på den lägsta nivån.",
+      "changed": "Filen har ändrats. Försök igen när dispositionen har uppdaterats."
+    },
     "ariaLabel": "Dokumentets struktur",
     "collapseAll": "Fäll ihop alla strukturposter",
     "empty": "Det finns inga filer som stöds i projektkartan.",

@@ -430,7 +430,6 @@
     "updatedToday": "Actualizado hoy",
     "updatedYesterday": "Actualizado ayer",
     "autosaveFailed": "No se pudieron guardar los cambios. Siguen en el editor.",
-    "openFileEncoding": "No se puede abrir \"{{path}}\" porque no es un archivo de texto UTF-8. Si es texto, guárdalo en UTF-8 y vuelve a abrirlo.",
     "openFileFailed": "No se pudo abrir \"{{path}}\". Consulta el registro de la aplicación para más detalles.",
     "changedOnDiskElsewhere": "{{path}} cambió en el disco, así que Oleafly no lo guardó. Ábrelo para elegir qué versión conservar."
   },
@@ -507,6 +506,8 @@
     "couldNotStart": "No se pudo iniciar la corrección sin conexión.",
     "disposed": "Se cerró la corrección sin conexión.",
     "invalidResponse": "La corrección sin conexión devolvió una respuesta no válida.",
+    "languageToolFailed": "LanguageTool no terminó de revisar la gramática.",
+    "languageToolUnsupported": "LanguageTool no puede revisar este idioma.",
     "outOfRangeDiagnostic": "La corrección sin conexión devolvió un diagnóstico fuera de rango.",
     "postFailed": "No se pudo enviar el documento a la corrección sin conexión.",
     "restarted": "La corrección sin conexión se reinició.",

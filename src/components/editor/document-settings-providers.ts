@@ -277,7 +277,7 @@ function latexEnvironment(text: string, context: ProviderContext): LatexEnvironm
 
 const latexProvider: DocumentSettingsProvider = {
   id: "latex",
-  file: /\.(?:tex|ltx|latex)$/iu,
+  file: /\.(?:tex|ltx|latex|rnw|jnw)$/iu,
   sections: [
     { id: "page", fields: ["paper", "columns", "margin"] },
     { id: "text", fields: ["font", "fontSize", "lang"] },

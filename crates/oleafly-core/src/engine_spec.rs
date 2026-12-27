@@ -164,6 +164,18 @@ pub fn latex_entry_source_with(
     shipped_bibliography: Option<&str>,
     t1_shim: bool,
 ) -> crate::Result<String> {
+    latex_entry_source_after(main_document, shipped_bibliography, t1_shim, None)
+}
+
+pub fn latex_entry_source_after(
+    main_document: &str,
+    shipped_bibliography: Option<&str>,
+    t1_shim: bool,
+    run_first: Option<&str>,
+) -> crate::Result<String> {
+    let run_first = run_first
+        .map(|code| format!("{}\n", code.trim_end()))
+        .unwrap_or_default();
     validate_latex_main_document(main_document)?;
     let t1_shim = if t1_shim { T1_ENCODING_SHIM } else { "" };
     let bibliography = shipped_bibliography
@@ -195,6 +207,7 @@ pub fn latex_entry_source_with(
          \\ifdefined\\pdfoutput\\AddToHook{{package/iftex/before}}{{\\global\\pdfoutput=0 }}\\fi\n\
          {t1_shim}\
          {bibliography}\
+         {run_first}\
          \\input{{\\detokenize{{{main_document}}}}}\n"
     ))
 }
@@ -392,6 +405,18 @@ pub fn latexmk_args(
     // run is latexmk's whole job.
     args.push(entry_arg.into());
     args
+}
+
+/// Runs another BibTeX for a document that names one in a magic comment.
+/// `program` comes from a fixed list, so nothing in it reaches a shell.
+pub fn use_bibliography_program(args: &mut Vec<String>, program: &str) {
+    let Some(outdir) = args.iter().position(|arg| arg.starts_with("-outdir=")) else {
+        return;
+    };
+    args.splice(
+        outdir..outdir,
+        ["-e".to_owned(), format!("$bibtex = q/{program} %O %S/;")],
+    );
 }
 
 pub fn latexmk_owned_path_text(

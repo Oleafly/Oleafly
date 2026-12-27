@@ -146,6 +146,18 @@
     "reload": "Recargar Oleafly"
   },
   "structure": {
+    "goTo": "Ir a la sección",
+    "moveUp": "Mover la sección hacia arriba",
+    "moveDown": "Mover la sección hacia abajo",
+    "promote": "Subir el nivel de la sección",
+    "demote": "Bajar el nivel de la sección",
+    "sectionProblems": {
+      "none": "Aquí no hay ninguna sección.",
+      "edge": "No hay ninguna sección del mismo nivel con la que intercambiarla.",
+      "highest": "Esta sección ya está en el nivel más alto.",
+      "deepest": "Esta sección, o una que está dentro de ella, ya está en el nivel más bajo.",
+      "changed": "El archivo cambió. Inténtalo de nuevo cuando se actualice el esquema."
+    },
     "ariaLabel": "Estructura del documento",
     "collapseAll": "Contraer todos los elementos de la estructura",
     "empty": "No hay archivos compatibles en el mapa del proyecto.",

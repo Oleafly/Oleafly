@@ -83,6 +83,7 @@
     "invert": "PDF önizleme renklerini tersine çevir",
     "readerView": "Okuyucu görünümü",
     "rotate": "Saat yönünde döndür",
+    "scrollSync": "Düzenleyiciyi ve PDF'i birlikte kaydır",
     "openWindow": "PDF'yi yeni bir pencerede aç",
     "keepAbove": "Ana pencerenin üstünde tut",
     "hideToolbar": "Araç çubuğunu gizle",

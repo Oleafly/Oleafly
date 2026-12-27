@@ -134,6 +134,8 @@
     "hotkeys": "Inicjowanie skrótów klawiaturowych…",
     "renameSymbol": "Inicjowanie zmiany nazwy symbolu…",
     "renameFile": "Inicjowanie zmiany nazwy pliku…",
+    "buildRecipes": "Inicjowanie przepisów kompilacji…",
+    "replaceInProject": "Inicjowanie znajdowania i zamiany…",
     "addCitation": "Inicjowanie dodawania cytowania…",
     "zotero": "Inicjowanie Zotero…",
     "tableImport": "Inicjowanie importu tabeli…",

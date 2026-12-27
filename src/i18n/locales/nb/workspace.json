@@ -143,6 +143,18 @@
     "reload": "Last Oleafly på nytt"
   },
   "structure": {
+    "goTo": "Gå til seksjonen",
+    "moveUp": "Flytt seksjonen opp",
+    "moveDown": "Flytt seksjonen ned",
+    "promote": "Hev seksjonsnivået",
+    "demote": "Senk seksjonsnivået",
+    "sectionProblems": {
+      "none": "Det er ingen seksjon her.",
+      "edge": "Det er ingen seksjon på samme nivå å bytte plass med.",
+      "highest": "Denne seksjonen er allerede på det høyeste nivået.",
+      "deepest": "Denne seksjonen eller en seksjon i den er allerede på det laveste nivået.",
+      "changed": "Filen er endret. Prøv igjen når disposisjonen er oppdatert."
+    },
     "ariaLabel": "Dokumentstruktur",
     "collapseAll": "Slå sammen alle strukturelementer",
     "empty": "Prosjektkartet inneholder ingen støttede filer.",

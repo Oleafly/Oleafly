@@ -5,6 +5,9 @@
     "all": "すべて",
     "searchPlaceholder": "検索…",
     "searchLabel": "記号を検索",
+    "favorites": "お気に入り",
+    "mostUsed": "よく使う記号",
+    "favoritesEmpty": "記号を右クリックすると、ここに置いておけます。",
     "empty": "一致する記号はありません。",
     "insert": "{{name}}（{{latex}}）を挿入",
     "tooltip": "{{name}} <macro>({{latex}})</macro>"

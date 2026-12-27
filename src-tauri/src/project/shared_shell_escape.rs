@@ -32,7 +32,7 @@ fn to_confirm(project_id: &str, allow: bool) -> Result<Option<String>, String> {
         return Ok(None);
     }
     crate::trust::require_trusted(project_id, crate::trust::Capability::ShellEscape)?;
-    if !super::engine_runs_project_code(&super::read_meta(project_id)?.engine) {
+    if !super::project_runs_code(&super::read_meta(project_id)?) {
         return Err(super::SHELL_ESCAPE_NEEDS_LATEXMK.into());
     }
     shared_project_of(project_id)
@@ -72,7 +72,13 @@ fn dialog_keys(engine: &str) -> (&'static str, &'static str, &'static str) {
 
 pub(crate) async fn ask(app: tauri::AppHandle, project_id: String) -> bool {
     let engine = super::read_meta(&project_id)
-        .map(|meta| meta.engine)
+        .map(|meta| {
+            if super::engine_runs_project_code(&meta.engine) {
+                meta.engine
+            } else {
+                "quarto".to_owned()
+            }
+        })
         .unwrap_or_default();
     let (title, message, confirm) = dialog_keys(&engine);
     crate::trust::native_confirm(&app, title, crate::i18n::t(message), confirm)

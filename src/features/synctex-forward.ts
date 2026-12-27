@@ -10,6 +10,7 @@ import { sameCompileOutput, type CompileSuccessCheckpoint } from "@/lib/compile-
 import { engineSyncsPath } from "@/lib/document-engine";
 import { logError } from "@/lib/log";
 import { FORWARD_HOLD_MS, sendPreviewForward, showForwardHere, type PreviewForwardJump } from "@/lib/preview-forward";
+import type { PdfViewerPlace } from "@/lib/pdf-viewer";
 import { synctexForward, type SynctexForwardHit, type SynctexRect } from "@/lib/tauri";
 import { resolveCompilePath } from "@/lib/compile-file-path";
 import { resolveEffectiveMainDoc } from "@/lib/tex-root";
@@ -130,6 +131,18 @@ async function settledForwardJump(deadline: number): Promise<PreviewForwardJump 
   const attempt = await forwardJump(await compileSettled(deadline));
   if (attempt !== OVERTAKEN) return attempt;
   return Date.now() < deadline ? settledForwardJump(deadline) : null;
+}
+
+export async function settledExternalPlace(): Promise<PdfViewerPlace | null> {
+  await compileSettled(Date.now() + FORWARD_HOLD_MS);
+  const { activePath, engine, engineLoaded } = useFilesStore.getState();
+  const line = getCurrentLine();
+  if (!engineLoaded || !engineSyncsPath(engine, activePath) || !activePath || line === null) return null;
+  const place = { file: activePath, line, column: (cursorColumn() ?? 0) + 1 };
+  const snapshot = currentSyncTexContext()?.[1];
+  if (!snapshot) return place;
+  const mapped = await mapStaleLine(snapshot, activePath, line, true).catch(() => null);
+  return mapped ? { file: mapped[1], line: mapped[2] } : place;
 }
 
 export async function forwardFromCursor(): Promise<void> {

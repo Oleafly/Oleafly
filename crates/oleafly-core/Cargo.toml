@@ -13,6 +13,8 @@ test-support = []
 [dependencies]
 aho-corasick = "1"
 blake3 = "1.8"
+chardetng = "1"
+encoding_rs = "0.8"
 fastcdc = "5"
 crc32fast = "1"
 fs4 = "1.1"

@@ -143,6 +143,18 @@
     "reload": "Oleafly opnieuw laden"
   },
   "structure": {
+    "goTo": "Naar de sectie",
+    "moveUp": "Sectie omhoog verplaatsen",
+    "moveDown": "Sectie omlaag verplaatsen",
+    "promote": "Sectieniveau verhogen",
+    "demote": "Sectieniveau verlagen",
+    "sectionProblems": {
+      "none": "Er is hier geen sectie.",
+      "edge": "Er is geen sectie van hetzelfde niveau om mee te wisselen.",
+      "highest": "Deze sectie staat al op het hoogste niveau.",
+      "deepest": "Deze sectie of een sectie erin staat al op het laagste niveau.",
+      "changed": "Het bestand is gewijzigd. Probeer het opnieuw als het overzicht is bijgewerkt."
+    },
     "ariaLabel": "Documentstructuur",
     "collapseAll": "Alle structuuritems inklappen",
     "empty": "De projectkaart bevat geen ondersteunde bestanden.",

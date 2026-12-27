@@ -52,7 +52,7 @@ impl Engine {
             .and_then(std::ffi::OsStr::to_str)
             .unwrap_or_default();
         match extension.to_ascii_lowercase().as_str() {
-            "tex" | "ltx" | "latex" => Ok(Self::Tectonic),
+            "tex" | "ltx" | "latex" | "rnw" | "jnw" => Ok(Self::Tectonic),
             "typ" => Ok(Self::Typst),
             "md" | "markdown" => Ok(Self::Markdown),
             "qmd" | "rmd" => Ok(Self::Quarto),
@@ -72,7 +72,7 @@ impl Engine {
             Self::Tectonic | Self::Latexmk => {
                 matches!(
                     extension.to_ascii_lowercase().as_str(),
-                    "tex" | "ltx" | "latex"
+                    "tex" | "ltx" | "latex" | "rnw" | "jnw"
                 )
             }
             Self::Typst | Self::Calepin => extension.eq_ignore_ascii_case("typ"),

@@ -211,7 +211,9 @@ writing, and the right one is about the file.
   compile options.
 - Spaces: the indent size. A click opens a menu with 2, 4 and 8 spaces. It
   changes the same setting as Settings > Appearance > Editor > Tab size.
-- UTF-8: files are always read and written as UTF-8. It isn't a button.
+- UTF-8: files are always read and written as UTF-8. It isn't a button. A file
+  in an older encoding is converted first, see
+  [Files in older encodings](#files-in-older-encodings).
 
 The line shows for text files in Code view. In Markdown's Visual view it
 leaves out the position and the spaces. It doesn't show for PDFs, images,
@@ -288,6 +290,26 @@ cursor is in. Its menu can hide the preview until you leave the equation, or
 switch it off entirely. Settings > Appearance > Editor > Math preview brings
 it back.
 
+Rendered math uses the commands your document defines. That goes for the math
+preview, equations in Visual view, and the equation shown when you point at a
+reference. Oleafly reads `\newcommand` and its variants, `\def`, `\let`,
+`\DeclareMathOperator`, `\DeclarePairedDelimiter` and
+`\DeclarePairedDelimiterX`, and `\NewDocumentCommand` with `m`, `o`, `O{}` and
+`s` arguments. It finds them in the main document, in every file that document
+reads, and in `.sty` and `.cls` files kept in the project. A Markdown file uses
+the ones written in the file itself. When a project holds several documents, a
+chapter uses the macros of the document it is compiled with.
+
+- A change shows a moment after you stop typing, and only the equations that
+  use that command are drawn again.
+- When a command is defined twice, the later definition counts everywhere in the
+  document.
+- A definition that KaTeX, which draws the previews, can't handle is left out.
+  If it replaces a command KaTeX knows, the preview shows KaTeX's own version.
+  Otherwise it names the command it couldn't draw. The PDF isn't affected.
+- Commands that come from a package in your TeX distribution, such as `\qty` from
+  siunitx, are not read.
+
 Pasting formatted text from a browser or an office suite converts it to
 LaTeX. Pasting or dropping an image file saves it into the project and inserts
 a figure snippet. The image goes in the `figures/` folder beside the main
@@ -333,7 +355,9 @@ The symbol palette groups Greek letters, operators, relations, arrows, set
 theory, logic, calculus, functions, brackets, accents, dots and spacing, and
 miscellaneous symbols. Search by symbol or command, then insert it at the
 current cursor. The full [symbol catalog in the README](../README.md#a-searchable-latex-symbol-palette)
-lists every category and command. In a `.typ` file the palette shows and
+lists every category and command. Right-click a symbol to keep it under
+**Favorites**, and the ones you insert often collect under **Most used**. Both
+lists stay on this computer. In a `.typ` file the palette shows and
 inserts Typst symbol names. The Typst toolbar has the same insertion tools as
 the LaTeX one.
 
@@ -342,8 +366,107 @@ the LaTeX one.
 </div>
 <p align="center"><em>Browse or search the symbol catalog, then insert the command where you are writing.</em></p>
 
+## Writing in Code view
+
+These work in the source editor. The commands are in the command palette, and
+Settings > Keyboard Shortcuts > Editor keys can give each one a key.
+
+### Moving through math
+
+- Tab inside brackets jumps past the closing one, and at the end of a formula it
+  leaves the math. It works for `( )`, `[ ]`, `{ }`, `\{ \}`, `\left \right`
+  pairs and every kind of math delimiter.
+- With Fast math on, Tab moves to the next cell in a matrix, an `align`, a
+  `cases` or another aligned environment, and writes the `&` when there is no
+  next cell. Enter starts a new row with `\\`. An empty last cell or row leaves
+  the environment, and Shift-Enter leaves it from anywhere.
+- With Fast math on, brackets around a fraction, a sum, an integral or a matrix
+  become `\left` and `\right` as you type. One undo takes that back.
+- Settings > Appearance > Editor turns each of these off. A snippet's own fields
+  and an open completion list still get Tab first.
+
+### Tables
+
+Right-click inside a `tabular`, `tabularx`, `tabular*` or `longtable` and choose
+**Table**, or search for "Table" in the command palette. You can add, delete and
+move rows and columns, cut, copy and paste a column, set a column's alignment,
+apply booktabs, full or no borders, and line up the `&` signs. Moving or deleting
+a column changes the column specification with it. A copied column pastes into a
+spreadsheet, and columns from a spreadsheet paste into a table, which grows when
+it needs more rows. Every change is one undo step. A column with merged cells has
+to be split first.
+
+### Sections
+
+**Move section up** and **Move section down** swap a section, with everything in
+it, with its neighbour of the same level. **Raise section level** and **Lower
+section level** change a section and the sections inside it, so `\section`
+becomes `\chapter` or `\subsection`. They are in the command palette and when you
+right-click a heading in Outline or Structure, and work in LaTeX, Typst and
+Markdown. On Windows, Ctrl-Alt-Left and Ctrl-Alt-Right raise and lower.
+
+### Synonyms
+
+Right-click a word and point at **Synonyms** to replace it. Capital letters
+carry over. English works right away and offline, from a list built from the
+public-domain Moby Thesaurus (`scripts/build-thesaurus.mjs` picks and ranks the
+words). For another language, Oleafly uses the thesaurus files of LibreOffice when
+that is installed. Otherwise **Add a thesaurus file** takes a LibreOffice
+dictionary (`.oxt`) or a MyThes file (`th_*.dat`) and keeps a copy in Oleafly's
+own folder. The language is the one spelling uses for the document.
+
+### Bookmarks, folds and marks
+
+- Ctrl-F7 (Command-F7 on macOS) sets a bookmark on a line, and F7 and Shift-F7
+  move between them, through every file of the project. A bookmark stays with its
+  line while you edit. Bookmarks are kept on this computer.
+- `% region Notes` and `% endregion` make the lines between them foldable, and can
+  nest. In Typst write `// region`, in Markdown `<!-- region -->`. TeXstudio's
+  `% BEGIN_FOLD` and `% END_FOLD` work too.
+- **Number this equation** in the context menu turns `\[ \]` into a numbered
+  `equation`, or takes the number off again, for `align` and `gather` too.
+- **Highlight**, **Strikethrough** and **Insert page break** are commands for
+  LaTeX, Typst and Markdown. In LaTeX, highlighting writes `\hl` from the `soul`
+  package, and strikethrough writes `\sout` from `ulem`.
+- Moving, copying or deleting a line in a list such as `1.` `2.` `3.` renumbers
+  the list in Typst and Markdown.
+
+### Previewing a part
+
+**Preview this code** in the context menu, or **Preview the selected code** in
+the command palette, compiles the selection with the document's own preamble and
+shows the result above the text. Without a selection it takes the environment or
+formula around the cursor. It works for tables, TikZ pictures and packages that the
+math preview can't draw. The preview is a copy, so the PDF doesn't change.
+
+### Replacing in the whole project
+
+Ctrl-Shift-H (Command-Shift-H) opens **Find and replace in the project** with the
+selected text. It lists every match, with the new text beside the old, and you can
+leave a file out by unticking it. Match case, whole word, regular expressions with
+`$1`, and a file filter such as `*.tex` narrow it down. Nothing changes until you
+replace, and the message afterwards has an **Undo** for all files.
+
+### Files in older encodings
+
+Oleafly works with UTF-8. When you open a project with files in an older encoding,
+such as Latin-1 or Windows-1251, it guesses each file's encoding, shows a few
+lines so you can check the letters, and converts them when you agree. It updates
+`\usepackage[latin1]{inputenc}` and `% !TeX encoding` lines to match, keeps the line
+endings, and keeps the originals in its data folder.
+
 ## Proofreading
 
+- LanguageTool can check grammar in more than thirty languages. Turn it on in
+  Settings > General and choose a server: one on this computer
+  (`http://localhost:8081`), languagetool.org, or your own address. With a server
+  on this computer the text never leaves it. The other two receive the prose of
+  the open file, without commands, math and comments, and a server outside your
+  network needs https. English stays with Harper unless you choose LanguageTool
+  for it. The requests go through `src-tauri/src/language_tool.rs`, and offline mode
+  allows only a server on this computer.
+- `% !TeX spellcheck = de-DE` near the top of a file, or of the main document,
+  sets the spelling language, as in TeXstudio. It wins over the project's choice.
 - Two checkers share one worker pass. Hunspell owns spelling against the
   selected dictionary pack. Harper owns grammar and style.
 - Five dictionary packs ship with the app: English (United States, United
@@ -496,6 +619,20 @@ Settings > Automation. Commands of your own live beside them, see
   toolbar, the command palette (Toggle Fast math) or Settings > Automation.
   After a letter, `x/` already starts a fraction, so `//` works after a space
   or an operator.
+- Shared snippets. A project can bring its own: every `*.code-snippets` file in
+  the project folder, its `.vscode` folder or its `snippets` folder is read, so
+  co-authors get the same snippets from Git or a shared folder. They show under
+  This project in Settings > Automation. Save as snippet can write to them.
+- Formulas. `${=...}` works out text when the snippet is inserted. It knows
+  numbers, text, the captures of a `re:` trigger as `[[0]]`, `[[1]]`, arithmetic,
+  comparisons, `a ? b : c`, `for(i, 1, 3, ..., ', ')`, `field()` for a new field,
+  and `upper`, `lower`, `length`, `pad`, `round`, `floor`, `ceil`, `abs`, `min`,
+  `max`, `number` and `date`. So `re:iden(\\d)` can write an identity matrix of
+  any size. It is a small language of its own, not JavaScript, so a snippet from
+  someone else can't run code.
+- `inEnvironments` and `notInEnvironments` limit a snippet to certain
+  environments, such as `["align", "tikzpicture"]`. The snippet editor has a field
+  for each.
 - Insert snippet in the command palette (`/snippets`) lists every snippet,
   the open file's language first, with a preview. Save as snippet in the
   editor's context menu turns a selection into a snippet and suggests which
@@ -612,6 +749,13 @@ Reset to defaults at the foot of Appearance.
   superscripts, keep operators in subscripts and superscripts (off by
   default), auto-close environments, inline suggestion, non-blinking cursor
   and sticky scroll.
+- Tab out of brackets and math, Tab and Enter in matrices, and Grow brackets
+  around tall math. See [Moving through math](#moving-through-math).
+- LaTeX: Format on save, Align columns, Formatter indent, Break long lines and
+  Formatter line width. Format document (Shift-Alt-F) tidies LaTeX and BibTeX
+  files with `tex-fmt`. Oleafly applies only the changes in spaces and line breaks,
+  and refuses a result that would change anything else. Verbatim text and
+  comments keep their form.
 - Typst: Format on save, Formatter line width, Formatter indent, Parameter
   name hints and Typst lint checks.
 

@@ -11,7 +11,14 @@ import {
   serializeBody,
 } from "@oleafly/snippets";
 import { i18n } from "@/i18n";
-import { collectionOf, STATE_FILE } from "./store";
+import {
+  collectionOf,
+  PROJECT_COLLECTION,
+  projectCollectionOf,
+  projectFileOf,
+  type ProjectSnippets,
+  STATE_FILE,
+} from "./store";
 
 export const USER_COLLECTION = "my-snippets";
 
@@ -95,7 +102,8 @@ export function snippetMatchesTerms(record: SnippetRecord, terms: readonly strin
 export function collectionName(collection: string, files: readonly ParsedSnippetFile[]): string {
   if (collection === USER_COLLECTION) return i18n.t(($) => $.shell.snippets.mySnippets);
   const header = files.find((file) => file.collection === collection)?.header;
-  return editorMessageOr(header?.nameKey, header?.name ?? collection);
+  if (collection === PROJECT_COLLECTION && !header?.name) return i18n.t(($) => $.shell.snippets.thisProject);
+  return editorMessageOr(header?.nameKey, header?.name ?? projectFileOf(collection) ?? collection);
 }
 
 export function expandLabel(expand: Expand): string {
@@ -112,6 +120,17 @@ export function placeLabel(place: Place): string {
 
 export function isMathPlace(place: Place): boolean {
   return place === "math" || place === "inline-math" || place === "display-math";
+}
+
+export function writableCollections(
+  disk: readonly { name: string }[],
+  project: ProjectSnippets,
+  projectOpen: boolean,
+): string[] {
+  const shared = project.files.map((file) => projectCollectionOf(file.name));
+  const own = userCollections(disk);
+  if (!projectOpen) return own;
+  return [...own, PROJECT_COLLECTION, ...shared.filter((collection) => collection !== PROJECT_COLLECTION)];
 }
 
 export function userCollections(disk: readonly { name: string }[]): string[] {

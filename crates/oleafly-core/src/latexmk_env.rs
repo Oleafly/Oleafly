@@ -92,7 +92,7 @@ pub fn linked_bibtex_search_entry(link: &str, project_root: &Path, compile_dir: 
     }
 }
 
-fn prepend_search_entry(entry: &str, existing: Option<&str>) -> String {
+pub fn prepend_search_entry(entry: &str, existing: Option<&str>) -> String {
     match existing.filter(|value| !value.is_empty()) {
         Some(value) => format!("{entry}{TEX_SEARCH_PATH_SEPARATOR}{value}"),
         None => format!("{entry}{TEX_SEARCH_PATH_SEPARATOR}"),
@@ -108,6 +108,12 @@ const PROJECT_SEARCH_VARIABLES: [&str; 5] = [
 ];
 
 const DOCUMENT_FOLDER_VARIABLE: &str = "OLEAFLY_DOCUMENT_FOLDER";
+
+pub fn tex_search_folder(folder: &Path, working_dir: &Path) -> Option<String> {
+    crate::engine_spec::latexmk_absolute_path_text(folder, cfg!(windows))
+        .filter(|_| !breaks_tex_search_path(folder))
+        .or_else(|| latex_route(working_dir, folder))
+}
 
 pub const BIBTEX_SEARCH_VARIABLES: [&str; 2] = ["BIBINPUTS", "BSTINPUTS"];
 

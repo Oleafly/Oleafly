@@ -1,4 +1,5 @@
-import { KNOWN_VARIABLES } from "./body";
+import { highestIndex, KNOWN_VARIABLES } from "./body";
+import { FormulaError, type FormulaPart, runFormula } from "./formula";
 import { applyRegexTransform, formatDate, mirrorText } from "./helpers";
 import type { BodyNode, Helper, ProjectFieldKind, RegexTransform } from "./types";
 
@@ -178,11 +179,13 @@ class Emitter {
   readonly fields = new Map<number, FieldSpec>();
   readonly mirrors: MirrorSpec[] = [];
   readonly fieldTexts = new Map<number, string>();
+  private made = 0;
 
   constructor(
     private readonly env: RenderEnv,
     private readonly earlier: ReadonlyMap<number, string>,
     private readonly variable: (node: Variable) => string,
+    private readonly highest: number,
   ) {}
 
   private push(value: string): void {
@@ -214,6 +217,23 @@ class Emitter {
     }
     this.fields.set(index, { index, ranges: [{ from, to: this.text.length }], ...extra });
     this.fieldTexts.set(index, this.text.slice(from));
+  }
+
+  private formula(source: string): void {
+    let parts: FormulaPart[] = [];
+    try {
+      parts = runFormula(source, this.env);
+    } catch (error) {
+      if (!(error instanceof FormulaError)) throw error;
+    }
+    for (const part of parts) {
+      const from = this.text.length;
+      this.pushIndented(part.text);
+      if (part.kind === "field") {
+        this.made += 1;
+        this.addField(this.highest + this.made, from, {});
+      }
+    }
   }
 
   emit(nodes: readonly BodyNode[]): void {
@@ -258,6 +278,9 @@ class Emitter {
         case "capture":
           this.push(this.env.captures[node.group - 1] ?? "");
           break;
+        case "formula":
+          this.formula(node.source);
+          break;
       }
     }
   }
@@ -281,9 +304,9 @@ export function renderBody(nodes: BodyNode[], env: RenderEnv): Rendered {
     }
     return node.regex ? applyRegexTransform(value, node.regex) : value;
   };
-  const first = new Emitter(env, new Map(), variable);
+  const first = new Emitter(env, new Map(), variable, highestIndex(nodes));
   first.emit(nodes);
-  const emitter = new Emitter(env, first.fieldTexts, variable);
+  const emitter = new Emitter(env, first.fieldTexts, variable, highestIndex(nodes));
   emitter.emit(nodes);
   const fields = [...emitter.fields.values()].sort(fieldOrder);
   const exitField = emitter.fields.get(0);

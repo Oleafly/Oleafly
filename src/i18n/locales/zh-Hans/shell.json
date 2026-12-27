@@ -131,6 +131,21 @@
       "keywords": "关闭 结束 环境 begin latex",
       "label": "关闭 LaTeX 环境"
     },
+    "removeBookmarks": {
+      "label": "移除所有书签"
+    },
+    "scrollSync": {
+      "enable": "编辑器与 PDF 同步滚动",
+      "disable": "停止编辑器与 PDF 同步滚动"
+    },
+    "openPdfElsewhere": {
+      "keywords": "外部 pdf 查看器 阅读器 打开",
+      "label": "在其他查看器中打开 PDF"
+    },
+    "buildRecipes": {
+      "keywords": "构建 方案 配方 编译 latexmkrc 参数 草稿 步骤",
+      "label": "编辑构建方案"
+    },
     "formatDocument": {
       "keywords": "格式化 整理 缩进 typstyle typst",
       "label": "格式化文档"
@@ -578,6 +593,38 @@
       "reproducible": "可复现构建",
       "saveFailed": "无法保存构建设置。"
     },
+    "recipes": {
+      "title": "构建方案（本项目）",
+      "help": "构建方案会改变此项目的构建方式。它可以在文档之前运行 TeX 代码、使用项目的 latexmkrc，或运行你自定义的步骤。",
+      "standard": "标准构建",
+      "create": "创建构建方案",
+      "edit": "编辑构建方案",
+      "saveFailed": "无法保存构建方案。",
+      "dialogTitle": "构建方案",
+      "dialogDescription": "每个方案都是构建此项目的另一种方式。请在编译菜单中选择一个。",
+      "add": "添加方案",
+      "remove": "移除方案",
+      "defaultName": "方案 {{number}}",
+      "empty": "还没有方案。添加一个方案，即可构建草稿版本、使用项目的 latexmkrc，或运行你自定义的步骤。",
+      "name": "名称",
+      "how": "构建方式",
+      "compiler": "你选择的编译器",
+      "ownSteps": "自定义步骤",
+      "runFirst": "先运行的 TeX 代码",
+      "runFirstHelp": "在文档之前运行，这样同一个文件可以生成草稿版和最终版。",
+      "latexmkrc": "使用项目的 latexmkrc",
+      "latexmkrcHelp": "在 Oleafly 自己的设置之后，读取项目中的 latexmkrc 或 .latexmkrc。",
+      "arguments": "额外的 latexmk 参数",
+      "steps": "步骤",
+      "stepsHelp": "每行一条命令，按顺序运行。%DOC_EXT% 是主文档，%DOCFILE% 是主文档不带 .tex 的名称，%OUTDIR% 是构建文件夹。在行首加上 -，即使该命令失败也会继续。",
+      "pdf": "PDF",
+      "pdfHelp": "如果 PDF 输出到 %OUTDIR% 或主文档旁边，请留空。",
+      "needsSystemTex": "latexmkrc、额外参数和自定义步骤需要系统 TeX 编译器。请在编译菜单中选择一个。",
+      "allow": "允许外部命令",
+      "allowHelp": "此方案会在这台电脑上运行程序。打开此项目的其他人会自行决定是否允许。",
+      "save": "保存",
+      "saveAndUse": "保存并构建"
+    },
     "typstVariant": {
       "title": "变体（本项目）",
       "help": "变体会将自己的值传给 sys.inputs，例如草稿版或终稿版构建。你选择的变体只保存在这台电脑上。可在文档设置中添加或编辑变体。",
@@ -747,8 +794,47 @@
     "titleImportScan": "内置引擎无法满足此项目的需求。",
     "titleTexMissing": "此编译器需要一个可用的 TeX 发行版"
   },
+  "replaceInProject": {
+    "title": "在项目中查找和替换",
+    "close": "关闭查找和替换",
+    "find": "查找",
+    "replace": "替换为",
+    "matchCase": "区分大小写",
+    "wholeWord": "全字匹配",
+    "regex": "正则表达式",
+    "files": "仅限这些文件",
+    "filesPlaceholder": "仅限这些文件，例如 *.tex 或 chapters/",
+    "start": "输入要查找的内容。在你点击替换之前，不会更改任何内容。",
+    "none": "没有匹配项。",
+    "more_other": "还有 {{count}} 处匹配",
+    "limited": "只会显示并替换前 {{count}} 处匹配。",
+    "submit": "全部替换",
+    "fileCount_other": "{{count}} 个文件",
+    "submitCount_other": "替换 {{files}}中的 {{count}} 处匹配",
+    "done_other": "已替换 {{files}}中的 {{count}} 处匹配。",
+    "undo": "撤销",
+    "failed": "无法更改以下文件：{{files}}。"
+  },
+  "pdfViewer": {
+    "label": "其他 PDF 查看器",
+    "description": "在其他程序中打开编译好的 PDF，并定位到你正在编辑的行。每次编译后，其中的 PDF 都会更新。",
+    "none": "无",
+    "system": "默认 PDF 应用",
+    "systemHelp": "默认应用会打开 PDF，但不会跳转到对应的行。",
+    "custom": "自定义命令",
+    "command": "命令",
+    "commandHelp": "%PDF% 是 PDF，%TEX% 是打开的文件，%LINE% 和 %COLUMN% 是文件中的位置。",
+    "notInstalled": "Oleafly 在这台电脑上找不到 {{viewer}}。",
+    "goToPdf": "用于“跳转到 PDF”",
+    "goToPdfHelp": "“跳转到 PDF”会打开此查看器，而不是预览。",
+    "back": "从查看器返回 Oleafly",
+    "backHelp": "将此命令粘贴到查看器设置中的反向搜索或自定义编辑器选项里。",
+    "another": "其他查看器",
+    "failed": "无法在其他查看器中打开 PDF。"
+  },
   "shellCommands": {
     "allow": "允许外部命令",
+    "recipeBanner": "此项目的构建方案会在这台电脑上运行程序。仅在你信任项目中每个文件时才允许。",
     "banner": "此文档在编译时会运行外部命令，但此项目阻止了这些命令。仅在你信任项目中每个文件时才允许。"
   },
   "codeExecution": {
@@ -1183,7 +1269,26 @@
       "harper": {
         "description": "在 LaTeX、Typst 与 Markdown 的源码和可视化编辑中检查英语语法和风格，并提供一键修复。",
         "label": "语法与风格（Harper）",
-        "englishOnly": "语法检查仅适用于英语。拼写词典为 {{name}} 时暂停。"
+        "englishOnly": "语法检查仅适用于英语。拼写词典为 {{name}} 时会暂停。开启 LanguageTool 即可检查该语言。"
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "使用 LanguageTool 服务器检查 30 多种语言的语法。除非你另行选择，英语仍由 Harper 检查。",
+        "where": "服务器",
+        "local": "在这台电脑上",
+        "public": "languagetool.org",
+        "custom": "其他地址",
+        "localHelp": "你的文本会留在这台电脑上。请先启动 LanguageTool 服务器。它的地址是 {{address}}。",
+        "publicHelp": "打开的文件中的文本会发送到 languagetool.org。免费服务会限制每分钟的检查量，因此较长的文档需要一些时间。",
+        "customHelp": "打开的文件中的文本会发送到此地址。",
+        "address": "服务器地址",
+        "save": "保存",
+        "test": "测试连接",
+        "testing": "正在测试",
+        "works": "已连接，可以检查 {{language}}。",
+        "worksWithout": "已连接，但无法检查 {{language}}。",
+        "english": "也用于英语",
+        "englishDescription": "使用 LanguageTool 代替 Harper 检查英语。"
       },
       "offline": {
         "description": "使用 --only-cached 编译，从不联网获取软件包。",
@@ -1728,6 +1833,36 @@
     "error": "错误",
     "warning": "警告"
   },
+  "legacyFiles": {
+    "title": "{{path}} 使用较旧的文本编码",
+    "description": "Oleafly 使用 UTF-8。请确认文字显示正确，然后转换。原始文件会保留。",
+    "reading": "正在读取项目文件",
+    "encoding": "编码",
+    "more_other": "以及另外 {{count}} 个",
+    "doesNotFit": "此编码与该文件不符。请选择其他编码。",
+    "notText": "这看起来不是文本文件。",
+    "convert": "转换并打开",
+    "converted_other": "已将 {{count}} 个文件转换为 UTF-8",
+    "names": {
+      "western": "西欧（Latin 1，Windows）",
+      "westernEuro": "西欧，含 €（Latin 9）",
+      "mac": "西欧（旧版 Mac）",
+      "centralWindows": "中欧（Windows）",
+      "central": "中欧（Latin 2）",
+      "cyrillic": "西里尔文（Windows）",
+      "cyrillicKoi": "西里尔文（KOI8-R）",
+      "greek": "希腊文",
+      "turkish": "土耳其文",
+      "hebrew": "希伯来文",
+      "arabic": "阿拉伯文",
+      "japanese": "日文（Shift JIS）",
+      "japaneseEuc": "日文（EUC）",
+      "chineseSimplified": "简体中文（GB）",
+      "chineseTraditional": "繁体中文（Big5）",
+      "korean": "韩文",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "重命名文件",
     "titleFolder": "重命名文件夹",
@@ -1833,6 +1968,7 @@
   },
   "snippets": {
     "mySnippets": "我的代码片段",
+    "thisProject": "本项目",
     "saveAsSnippet": "保存为代码片段…",
     "autoNote": "已展开 {{trigger}}。撤销或按 Backspace 可恢复。",
     "fastMathTip": "开启 Fast math 后，在公式中输入 // 即可写出分式。",

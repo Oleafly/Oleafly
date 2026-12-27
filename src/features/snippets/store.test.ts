@@ -9,11 +9,28 @@ const mocks = vi.hoisted(() => ({
   listSnippetFiles: vi.fn<() => Promise<SnippetFileEntry[]>>(),
   writeSnippetFile: vi.fn<(name: string, text: string) => Promise<void>>(),
   logError: vi.fn(async () => undefined),
+  listProjectSnippetFiles: vi.fn<(projectId: string) => Promise<SnippetFileEntry[]>>(async () => []),
+  files: {
+    state: { projectId: null as string | null, activePath: null, files: {}, tree: [], writeProjectFile: vi.fn(async (_projectId: string, _path: string, _text: string) => {}) },
+    listeners: new Set<(state: unknown, previous: unknown) => void>(),
+  },
+}));
+
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true }));
+vi.mock("@/store/files", () => ({
+  useFilesStore: {
+    getState: () => mocks.files.state,
+    subscribe: (listener: (state: unknown, previous: unknown) => void) => {
+      mocks.files.listeners.add(listener);
+      return () => mocks.files.listeners.delete(listener);
+    },
+  },
 }));
 
 vi.mock("@/lib/tauri", () => ({
   listSnippetFiles: mocks.listSnippetFiles,
   writeSnippetFile: mocks.writeSnippetFile,
+  listProjectSnippetFiles: mocks.listProjectSnippetFiles,
 }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@oleafly/snippets", async (importOriginal) => {
@@ -98,6 +115,48 @@ beforeEach(() => {
 afterEach(() => {
   for (const listener of focusListeners()) window.removeEventListener("focus", listener);
   vi.unstubAllGlobals();
+});
+
+describe("snippets in the project folder", () => {
+  const SHARED = ".vscode/team.code-snippets";
+  const openProject = (projectId: string | null) => {
+    const previous = mocks.files.state;
+    mocks.files.state = { ...previous, projectId };
+    for (const listener of mocks.files.listeners) listener(mocks.files.state, previous);
+  };
+
+  beforeEach(() => {
+    mocks.files.listeners.clear();
+    mocks.files.state = { ...mocks.files.state, projectId: null };
+  });
+
+  it("loads them with the project, and lets them go with it", async () => {
+    mocks.listProjectSnippetFiles.mockResolvedValue([
+      { name: SHARED, text: json({ thm: { prefix: "thm", scope: "latex", body: "\\begin{theorem}$1\\end{theorem}" } }), error: null, modifiedMs: 1 },
+    ]);
+    const { useSnippetStore, projectCollectionOf } = await loaded();
+    expect(useSnippetStore.getState().library.byId("thm")).toBeUndefined();
+    openProject("p");
+    await vi.waitFor(() => expect(useSnippetStore.getState().library.byId("thm")).toBeDefined());
+    expect(useSnippetStore.getState().library.byId("thm")).toMatchObject({
+      layer: "project",
+      collection: projectCollectionOf(SHARED),
+      languages: ["latex"],
+    });
+    openProject(null);
+    await vi.waitFor(() => expect(useSnippetStore.getState().library.byId("thm")).toBeUndefined());
+  });
+
+  it("saves a snippet to the project's own file, where version control sees it", async () => {
+    mocks.files.state = { ...mocks.files.state, projectId: "p" };
+    mocks.listProjectSnippetFiles.mockResolvedValue([]);
+    const { useSnippetStore, PROJECT_COLLECTION, PROJECT_SNIPPET_FILE } = await loaded();
+    await useSnippetStore.getState().saveRecord(PROJECT_COLLECTION, userRecord("lem", { prefix: "lem", body: "x" }));
+    const [projectId, path, text] = mocks.files.state.writeProjectFile.mock.calls[0];
+    expect([projectId, path]).toEqual(["p", PROJECT_SNIPPET_FILE]);
+    expect(JSON.parse(text)).toMatchObject({ lem: { prefix: "lem", body: "x" } });
+    expect(mocks.writeSnippetFile).not.toHaveBeenCalled();
+  });
 });
 
 describe("loading the library", () => {

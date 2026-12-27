@@ -166,6 +166,21 @@ export interface DocumentEngineDescriptor {
     typst_missing?: string | null;
     typst_vendor_packages?: boolean;
     typst_options?: TypstOptionsDescriptor | null;
+    latex_build?: LatexBuild | null;
+    runs_code?: boolean;
+}
+export interface LatexRecipe {
+    name: string;
+    run_first?: string;
+    use_latexmkrc?: boolean;
+    arguments?: string;
+    use_steps?: boolean;
+    steps?: string[];
+    pdf?: string | null;
+}
+export interface LatexBuild {
+    active?: string | null;
+    recipes?: LatexRecipe[];
 }
 export interface TypstOptionsDescriptor {
     system_fonts: boolean;

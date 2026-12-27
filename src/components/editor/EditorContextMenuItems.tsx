@@ -1,11 +1,17 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { EditorView } from "@codemirror/view";
 import {
   AlignLeft,
+  ArrowDown,
+  ArrowDownToLine,
   ArrowDownUp,
+  ArrowLeft,
+  ArrowLeftToLine,
   ArrowRight,
   ArrowRightToLine,
+  ArrowUp,
+  ArrowUpToLine,
   Asterisk,
   Bold,
   BookmarkPlus,
@@ -29,6 +35,7 @@ import {
   Plus,
   Quote,
   Rows3,
+  ScanEye,
   Scissors,
   SearchCode,
   Sigma,
@@ -37,11 +44,16 @@ import {
   SquareSigma,
   Strikethrough,
   Table,
+  Trash2,
   Tag,
   TextSelect,
   Type,
   Underline,
 } from "lucide-react";
+import { cursorInTable, runTableAction, type SourceTableAction, TABLE_ACTION_GROUPS } from "@/lib/table-tools";
+import { displayMathAt, EDITOR_COMMANDS, isNumberedDisplay } from "@oleafly/editor";
+import { LATEX_CODE_SOURCE } from "@oleafly/latex";
+import { canPreviewSelection, previewSelection } from "@/features/selection-preview";
 import { builtInKey } from "@/lib/built-in-keys";
 import { useShortcutKey } from "@/store/shortcuts";
 import { untakenBuiltInKey, useEditorActionKey } from "@/lib/editor-action-keys";
@@ -53,10 +65,11 @@ import {
   ContextMenuSubTrigger,
 } from "@/components/ui/context-menu";
 import { getEditorView, wrapSelectionOrPlaceholder } from "./cm/controller";
+import { SynonymsMenu } from "./SynonymsMenu";
 import { commentTarget, requestComment, useCommentsRail } from "@/components/collab/comments-rail";
 import { useCollabReady } from "@/components/collab/CollabSlots";
 import { openInlineEdit } from "./cm/inline-ai/openSession";
-import { formatWithLanguageService, type FormatScope } from "./cm/language-service-format";
+import { formatSource, type FormatScope } from "./cm/language-service-format";
 import { copySelection, cutSelection, hasSelectedText, pasteClipboard, selectAllText } from "./clipboard-commands";
 import {
   explainMissingAnalysis,
@@ -125,7 +138,23 @@ import {
 function runLanguageServiceFormat(scope: FormatScope) {
   const view = getEditorView();
   if (!view) return;
-  void formatWithLanguageService(view, scope);
+  void formatSource(view, scope);
+}
+
+function FormatItems() {
+  const { t } = useTranslation(["common", "editor"]);
+  const formattable = useFilesStore((state) => !LATEX_CODE_SOURCE.test(state.activePath ?? ""));
+  if (!formattable) return null;
+  return (
+    <>
+      <ContextMenuItem keys={untakenBuiltInKey("formatTypstDocument")} onClick={() => runLanguageServiceFormat("document")}>
+        <AlignLeft className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.formatDocument)}
+      </ContextMenuItem>
+      <ContextMenuItem onClick={() => runLanguageServiceFormat("selection")}>
+        <AlignLeft className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.formatSelection)}
+      </ContextMenuItem>
+    </>
+  );
 }
 
 function withView(action: (view: EditorView) => unknown) {
@@ -218,6 +247,7 @@ function EditMenuItems() {
       </ContextMenuItem>
       <ActionsSubmenu />
       <CommentMenuItem />
+      <SynonymsMenu />
       <ContextMenuSeparator />
       <ClipboardMenuItems />
       <ContextMenuSeparator />
@@ -380,12 +410,7 @@ function TypstMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
         </ContextMenuItem>
       </ImportExportSubmenu>
       <ContextMenuSeparator />
-      <ContextMenuItem keys={untakenBuiltInKey("formatTypstDocument")} onClick={() => runLanguageServiceFormat("document")}>
-        <AlignLeft className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.formatDocument)}
-      </ContextMenuItem>
-      <ContextMenuItem onClick={() => runLanguageServiceFormat("selection")}>
-        <AlignLeft className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.formatSelection)}
-      </ContextMenuItem>
+      <FormatItems />
     </>
   );
 }
@@ -483,12 +508,77 @@ function openStyleRuleFromSelection() {
   useStyleRuleDialogStore.getState().show(selected.split("\n")[0].slice(0, 200));
 }
 
+function EquationNumberItem() {
+  const { t } = useTranslation(["editor"]);
+  const view = getEditorView();
+  const math = view && !view.state.readOnly ? displayMathAt(view.state) : null;
+  if (!math) return null;
+  return (
+    <ContextMenuItem data-testid="context-equation-number" onClick={() => withView(EDITOR_COMMANDS.toggleEquationNumber)}>
+      <Hash className="mr-2 size-4" />{" "}
+      {isNumberedDisplay(math)
+        ? t(($) => $.editor.contextMenu.removeEquationNumber)
+        : t(($) => $.editor.contextMenu.addEquationNumber)}
+    </ContextMenuItem>
+  );
+}
+
+const TABLE_ICONS: Readonly<Partial<Record<SourceTableAction, LucideIcon>>> = {
+  rowAbove: ArrowUpToLine,
+  rowBelow: ArrowDownToLine,
+  moveRowUp: ArrowUp,
+  moveRowDown: ArrowDown,
+  deleteRow: Trash2,
+  columnLeft: ArrowLeftToLine,
+  columnRight: ArrowRightToLine,
+  moveColumnLeft: ArrowLeft,
+  moveColumnRight: ArrowRight,
+  deleteColumn: Trash2,
+  cutColumn: Scissors,
+  copyColumn: Copy,
+  pasteColumn: ClipboardPaste,
+};
+
+function TableToolsMenu() {
+  const { t } = useTranslation(["editor"]);
+  if (!cursorInTable()) return null;
+  return (
+    <Submenu icon={Table} label={t(($) => $.editor.tableTools.title)} className="w-60">
+      {TABLE_ACTION_GROUPS.map((group, index) => (
+        <Fragment key={group[0]}>
+          {index > 0 && <ContextMenuSeparator />}
+          {group.map((action) => {
+            const Icon = TABLE_ICONS[action];
+            return (
+              <ContextMenuItem
+                key={action}
+                data-testid={`table-${action}`}
+                className={Icon ? undefined : "pl-8"}
+                onClick={() => void runTableAction(action)}
+              >
+                {Icon && <Icon className="mr-2 size-4" />} {t(($) => $.editor.tableTools.actions[action])}
+              </ContextMenuItem>
+            );
+          })}
+        </Fragment>
+      ))}
+    </Submenu>
+  );
+}
+
 function LatexMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
   const { t } = useTranslation(["common", "editor"]);
   const actionKey = useEditorActionKey();
   return (
     <>
       <LatexNavigationItems pdfSync={pdfSync} />
+      <TableToolsMenu />
+      <EquationNumberItem />
+      {canPreviewSelection() && (
+        <ContextMenuItem data-testid="context-preview-selection" onClick={() => void previewSelection()}>
+          <ScanEye className="mr-2 size-4" /> {t(($) => $.editor.selectionPreview.action)}
+        </ContextMenuItem>
+      )}
       <Submenu icon={Type} label={t(($) => $.editor.contextMenu.format)}>
         <ContextMenuItem keys={builtInKey("bold")} onClick={insertBold}>
           <Bold className="mr-2 size-4" /> {t(($) => $.editor.toolbar.bold)}
@@ -550,6 +640,8 @@ function LatexMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
         <SpellCheck className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.makeStyleRule)}
       </ContextMenuItem>
       <ImportExportSubmenu />
+      <ContextMenuSeparator />
+      <FormatItems />
     </>
   );
 }

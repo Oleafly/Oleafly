@@ -20,7 +20,7 @@ const view = vi.hoisted(() => ({
 }));
 
 const formatting = vi.hoisted(() => ({
-  formatWithLanguageService: vi.fn(async () => "formatted"),
+  formatSource: vi.fn(async () => "formatted"),
 }));
 
 const controller = vi.hoisted(() => ({
@@ -121,6 +121,23 @@ vi.mock("@/components/editor/cm/controller", () => controller);
 vi.mock("./cm/inline-ai/openSession", () => inlineAi);
 vi.mock("@/features/snippets/save-dialog", () => snippetDialog);
 vi.mock("./cm/language-service-format", () => formatting);
+const table = vi.hoisted(() => ({ inside: false, run: vi.fn(async () => undefined) }));
+const equation = vi.hoisted(() => ({ at: null as null | { environment: string | null } }));
+vi.mock("@oleafly/editor", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@oleafly/editor")>()),
+  displayMathAt: () => equation.at,
+}));
+const selectionPreview = vi.hoisted(() => ({ available: false, show: vi.fn(async () => undefined) }));
+vi.mock("@/features/selection-preview", () => ({
+  canPreviewSelection: () => selectionPreview.available,
+  previewSelection: selectionPreview.show,
+}));
+vi.mock("./SynonymsMenu", () => ({ SynonymsMenu: () => null }));
+vi.mock("@/lib/table-tools", () => ({
+  cursorInTable: () => table.inside,
+  runTableAction: table.run,
+  TABLE_ACTION_GROUPS: [["rowAbove", "rowBelow"], ["alignCells"]],
+}));
 vi.mock("@/lib/index/nav", () => nav);
 vi.mock("@/lib/file-references/rename-at-cursor", () => fileRename);
 vi.mock("@/features/synctex", () => synctex);
@@ -202,6 +219,48 @@ describe("EditorContextMenu", () => {
     expect(screen.queryByText(menu.askAi)).not.toBeInTheDocument();
   });
 
+  it("shows the table tools only inside a table", () => {
+    openMenu(LATEX_ENGINE, true);
+    expect(screen.queryByText(en.tableTools.title)).not.toBeInTheDocument();
+    table.inside = true;
+    try {
+      openMenu(LATEX_ENGINE, true);
+      openSubmenus(en.tableTools.title);
+      fireEvent.click(screen.getByTestId("table-rowBelow"));
+      expect(table.run).toHaveBeenCalledWith("rowBelow");
+    } finally {
+      table.inside = false;
+    }
+  });
+
+  it("numbers a display equation, or takes its number away", () => {
+    openMenu(LATEX_ENGINE, true);
+    expect(screen.queryByTestId("context-equation-number")).not.toBeInTheDocument();
+    try {
+      equation.at = { environment: null };
+      openMenu(LATEX_ENGINE, true);
+      expect(screen.getByTestId("context-equation-number")).toHaveTextContent(menu.addEquationNumber);
+      equation.at = { environment: "equation" };
+      openMenu(LATEX_ENGINE, true);
+      expect(screen.getByTestId("context-equation-number")).toHaveTextContent(menu.removeEquationNumber);
+    } finally {
+      equation.at = null;
+    }
+  });
+
+  it("previews the selected code when something can be previewed", () => {
+    openMenu(LATEX_ENGINE, true);
+    expect(screen.queryByTestId("context-preview-selection")).not.toBeInTheDocument();
+    selectionPreview.available = true;
+    try {
+      openMenu(LATEX_ENGINE, true);
+      fireEvent.click(screen.getByTestId("context-preview-selection"));
+      expect(selectionPreview.show).toHaveBeenCalledOnce();
+    } finally {
+      selectionPreview.available = false;
+    }
+  });
+
   it("places the caret at the pointer before opening", () => {
     openMenu(LATEX_ENGINE, true);
 
@@ -222,11 +281,18 @@ describe("EditorContextMenu", () => {
   it("formats the document or the selection from the Typst menu", () => {
     openMenu(engineWithProfile("typst"), true);
     fireEvent.click(screen.getByText(menu.formatDocument));
-    expect(formatting.formatWithLanguageService).toHaveBeenCalledWith(view, "document");
+    expect(formatting.formatSource).toHaveBeenCalledWith(view, "document");
 
     openMenu(engineWithProfile("typst"), true);
     fireEvent.click(screen.getByText(menu.formatSelection));
-    expect(formatting.formatWithLanguageService).toHaveBeenCalledWith(view, "selection");
+    expect(formatting.formatSource).toHaveBeenCalledWith(view, "selection");
+  });
+
+  it("formats from the LaTeX menu", () => {
+    formatting.formatSource.mockClear();
+    openMenu(LATEX_ENGINE, true);
+    fireEvent.click(screen.getByText(menu.formatDocument));
+    expect(formatting.formatSource).toHaveBeenCalledWith(view, "document");
   });
 
   // Nineteen menu walks: 3.3 s on a Windows runner, over 5 s under load.

@@ -5,7 +5,7 @@ import {
   type SpellingWordSpan,
 } from "./spelling-words";
 import { escapeRegExp } from "./regexp";
-import { isBackslashEscaped } from "@oleafly/latex";
+import { codeChunkRanges, isBackslashEscaped } from "@oleafly/latex";
 
 export interface Range {
   from: number;
@@ -42,7 +42,7 @@ const OPAQUE_ARG_CMDS = new Set([
   "ce", "ch", "chemfig",
   "gls", "Gls", "glspl", "Glspl", "acrshort", "Acrshort", "acrlong",
   "Acrlong", "acrfull", "Acrfull", "index",
-  "vspace", "hspace", "vskip", "hskip", "addvspace", "addtolength",
+  "vspace", "hspace", "vskip", "hskip", "addvspace", "addtolength", "Sexpr", "SweaveOpts",
   "title", "subtitle", "author", "date", "subject", "keywords",
   "institute", "affiliation",
   "renewenvironment",
@@ -57,7 +57,7 @@ const INLINE_ARG_CMDS = new Set([
   "SI", "SIrange", "qty", "qtyrange", "num", "numrange", "unit", "ang",
   "ce", "ch", "chemfig",
   "gls", "Gls", "glspl", "Glspl", "acrshort", "Acrshort", "acrlong",
-  "Acrlong", "acrfull", "Acrfull",
+  "Acrlong", "acrfull", "Acrfull", "Sexpr",
 ]);
 
 const CITE_LIKE = /(?:^cite|cites?$)/iu;
@@ -247,6 +247,11 @@ function collectLatexRegions(
       blanks: spans ? clampSpans(spans) : [{ from, to }],
     });
   };
+
+  for (const { from, to } of codeChunkRanges(text)) {
+    push(from, to, "block");
+    blankSource(from, to);
+  }
 
   for (const pattern of [
     /(?:https?:\/\/|www\.)[^\s<>{}\\]+/giu,

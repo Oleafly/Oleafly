@@ -143,6 +143,18 @@
     "reload": "Oleafly'yi yeniden yükle"
   },
   "structure": {
+    "goTo": "Bölüme git",
+    "moveUp": "Bölümü yukarı taşı",
+    "moveDown": "Bölümü aşağı taşı",
+    "promote": "Bölüm düzeyini yükselt",
+    "demote": "Bölüm düzeyini düşür",
+    "sectionProblems": {
+      "none": "Burada bölüm yok.",
+      "edge": "Yer değiştirilecek aynı düzeyde bir bölüm yok.",
+      "highest": "Bu bölüm zaten en üst düzeyde.",
+      "deepest": "Bu bölüm veya içindeki bir bölüm zaten en alt düzeyde.",
+      "changed": "Dosya değişti. Yapı güncellendiğinde yeniden deneyin."
+    },
     "ariaLabel": "Belge yapısı",
     "collapseAll": "Tüm yapı ögelerini daralt",
     "empty": "Proje haritasında desteklenen dosya yok.",

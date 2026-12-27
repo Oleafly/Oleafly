@@ -46,6 +46,7 @@ import { useToolsImageReady } from "@/hooks/use-tools-image-ready";
 import { goToSyncTex } from "@/features/synctex";
 import { engineSyncsPath } from "@/lib/document-engine";
 import { openDiagramComposer } from "@/features/open-tool";
+import { LATEX_CODE_SOURCE } from "@oleafly/latex";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { useActiveFileReadOnly } from "@/lib/read-only-files";
@@ -506,22 +507,27 @@ export function EditorToolbar({
   }, [t, visionReady, fastMath, actionKey]);
 
   const history = useEditorHistory();
+  const codeDocument = useFilesStore((state) => LATEX_CODE_SOURCE.test(state.activePath ?? ""));
   const pinned = usePinnedActions();
   const allControls = useMemo(() => [...controls, ...pinned], [controls, pinned]);
 
   return (
     <div data-testid="editor-toolbar" className="flex h-9 items-center gap-0.5 border-b pl-2 pr-1">
-      <WysiwygModeSwitch
-        wysiwyg={wysiwyg}
-        onToggle={onToggleWysiwyg}
-        secondLabel={
-          projectKind === "diagram"
-            ? t(($) => $.editor.toolbar.canvas)
-            : t(($) => $.editor.toolbar.visual)
-        }
-        data-tour="wysiwyg-toggle"
-      />
-      <ToolbarDivider />
+      {!codeDocument && (
+        <>
+          <WysiwygModeSwitch
+            wysiwyg={wysiwyg}
+            onToggle={onToggleWysiwyg}
+            secondLabel={
+              projectKind === "diagram"
+                ? t(($) => $.editor.toolbar.canvas)
+                : t(($) => $.editor.toolbar.visual)
+            }
+            data-tour="wysiwyg-toggle"
+          />
+          <ToolbarDivider />
+        </>
+      )}
 
       <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo)} keys={builtInKey("undo")}>
         <Undo2 className="size-4" />

@@ -1344,6 +1344,8 @@ async function analyze(
     });
   }
 
+  if (request.preferences.grammarElsewhere) return analyzeForGrammarElsewhere(request);
+
   const keys = analysisKeys(request);
   const cached = readCache(keys.key, request.text, keys.ignoredKey);
   if (cached) {
@@ -1365,6 +1367,24 @@ async function analyze(
   if (request.mode === "grammar") return analyzeGrammarMode(request, keys);
   if (request.mode === "spelling") return analyzeSpellingMode(request, keys);
   return analyzeCombinedMode(request, keys);
+}
+
+async function analyzeForGrammarElsewhere(
+  request: ProofreadingRequest,
+): Promise<ProofreadingResult | ProofreadingError> {
+  const { prose, map, masked } = grammarInput(request);
+  const sent = {
+    text: prose,
+    map,
+    masked: masked.map(({ from, to }) => ({ from, to })),
+  };
+  if (request.mode === "grammar") return { ...resultResponse(request, "ready", []), prose: sent };
+  const spelling = await analyze({
+    ...request,
+    mode: "spelling",
+    preferences: { ...request.preferences, grammarElsewhere: false },
+  });
+  return spelling.type === "result" ? { ...spelling, prose: sent } : spelling;
 }
 
 function grammarSupported(request: ProofreadingRequest): boolean {

@@ -83,6 +83,7 @@
     "invert": "Invert PDF preview colors",
     "readerView": "Reader view",
     "rotate": "Rotate clockwise",
+    "scrollSync": "Scroll the editor and the PDF together",
     "openWindow": "Open the PDF in a new window",
     "keepAbove": "Keep above the main window",
     "hideToolbar": "Hide toolbar",

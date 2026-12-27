@@ -23,7 +23,10 @@ const limits = {
   // right-to-left font add about 13 KB to the editor.
   // +30 KB for image fields in Typst forms (the image card, the picker and
   // their strings): 6,394,986 bytes before them, about 6,422,300 after.
-  totalJavaScript: 6_426_000,
+  // +25 KB for the editor features people miss from other LaTeX editors: math
+  // keys, project macros, table tools, section moves, bookmarks and folds, about
+  // 6,447,200 bytes with them.
+  totalJavaScript: 6_451_000,
   wasm: {
     oleafly_synctex: 360_000,
   },

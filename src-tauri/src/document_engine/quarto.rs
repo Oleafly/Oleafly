@@ -1509,7 +1509,7 @@ fn quoted_name(rest: &str) -> Option<String> {
     (!name.is_empty()).then_some(name)
 }
 
-fn missing_r_package(message: &str) -> Option<String> {
+pub(super) fn missing_r_package(message: &str) -> Option<String> {
     let (_, rest) = message.split_once("there is no package called")?;
     quoted_name(rest)
 }

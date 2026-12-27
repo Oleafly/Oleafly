@@ -83,6 +83,7 @@
     "invert": "PDF 미리보기 색상 반전",
     "readerView": "읽기 보기",
     "rotate": "시계 방향으로 회전",
+    "scrollSync": "편집기와 PDF 함께 스크롤",
     "openWindow": "PDF를 새 창에서 열기",
     "keepAbove": "기본 창 위에 유지",
     "hideToolbar": "도구 모음 숨기기",

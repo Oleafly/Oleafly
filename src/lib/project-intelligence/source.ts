@@ -1,3 +1,4 @@
+import { maskCodeChunks } from "@oleafly/latex";
 import { isVendoredTypstPackagePath } from "@oleafly/editor/typst-syntax";
 import { isHayagrivaPath } from "@/lib/citation/hayagriva";
 import { dirname } from "@/lib/path-utils";
@@ -8,7 +9,7 @@ import type {
 } from "./types";
 
 export const INDEXABLE_PROJECT_FILE =
-  /\.(?:tex|ltx|latex|sty|cls|typ|md|markdown|qmd|rmd|bib)$/i;
+  /\.(?:tex|ltx|latex|rnw|jnw|sty|cls|typ|md|markdown|qmd|rmd|bib)$/i;
 
 const LOCKFILE_YAML = /(?:^|[-_.])lock\.ya?ml$/;
 
@@ -26,7 +27,7 @@ export function engineForPath(
   if (lower.endsWith(".bib")) return "bibtex";
   if (lower.endsWith(".typ")) return "typst";
   if (/\.(?:md|markdown|qmd|rmd)$/.test(lower)) return "markdown";
-  if (/\.(?:tex|ltx|latex|sty|cls)$/i.test(lower)) return "latex";
+  if (/\.(?:tex|ltx|latex|rnw|jnw|sty|cls)$/i.test(lower)) return "latex";
   return null;
 }
 
@@ -201,7 +202,7 @@ export function stableId(
 }
 
 export function maskLatexComments(text: string): string {
-  const chars = text.split("");
+  const chars = maskCodeChunks(text).split("");
   let comment = false;
   for (let index = 0; index < chars.length; index++) {
     if (comment) {

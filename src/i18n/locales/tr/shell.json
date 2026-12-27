@@ -132,6 +132,21 @@
       "keywords": "ortam kapat close end environment begin latex",
       "label": "LaTeX ortamını kapat"
     },
+    "removeBookmarks": {
+      "label": "Tüm yer imlerini kaldır"
+    },
+    "scrollSync": {
+      "enable": "Düzenleyiciyi ve PDF'i birlikte kaydır",
+      "disable": "Düzenleyiciyi ve PDF'i birlikte kaydırmayı durdur"
+    },
+    "openPdfElsewhere": {
+      "keywords": "dış pdf görüntüleyici aç başka program external pdf viewer open",
+      "label": "PDF'i başka bir görüntüleyicide aç"
+    },
+    "buildRecipes": {
+      "keywords": "tarif derleme latexmkrc argümanlar taslak adımlar recipe build arguments draft steps",
+      "label": "Derleme tariflerini düzenle"
+    },
     "formatDocument": {
       "keywords": "biçimlendir düzenle girinti typstyle typst format tidy indent",
       "label": "Belgeyi biçimlendir"
@@ -579,6 +594,38 @@
       "reproducible": "Yinelenebilir derleme",
       "saveFailed": "Derleme ayarı kaydedilemedi."
     },
+    "recipes": {
+      "title": "Derleme tarifi (bu proje)",
+      "help": "Tarif, bu projenin nasıl derlendiğini değiştirir. Belgeden önce TeX kodu çalıştırabilir, projenin latexmkrc dosyasını kullanabilir veya kendi adımlarınızı çalıştırabilir.",
+      "standard": "Standart derleme",
+      "create": "Derleme tarifi oluştur",
+      "edit": "Derleme tariflerini düzenle",
+      "saveFailed": "Derleme tarifleri kaydedilemedi.",
+      "dialogTitle": "Derleme tarifleri",
+      "dialogDescription": "Her tarif, bu projeyi derlemenin başka bir yoludur. Derleme menüsünden birini seçin.",
+      "add": "Tarif ekle",
+      "remove": "Tarifi kaldır",
+      "defaultName": "Tarif {{number}}",
+      "empty": "Henüz tarif yok. Taslak sürüm derlemek, projenin latexmkrc dosyasını kullanmak veya kendi adımlarınızı çalıştırmak için bir tarif ekleyin.",
+      "name": "Ad",
+      "how": "Derleme yöntemi",
+      "compiler": "Seçtiğiniz derleyici",
+      "ownSteps": "Kendi adımlarım",
+      "runFirst": "Önce çalıştırılacak TeX kodu",
+      "runFirstHelp": "Belgeden önce çalışır, böylece tek bir dosyadan hem taslak hem son sürüm çıkabilir.",
+      "latexmkrc": "Projenin latexmkrc dosyasını kullan",
+      "latexmkrcHelp": "Oleafly'nin kendi ayarlarından sonra projedeki latexmkrc veya .latexmkrc dosyasını okur.",
+      "arguments": "Ek latexmk argümanları",
+      "steps": "Adımlar",
+      "stepsHelp": "Her satıra bir komut yazın, komutlar sırayla çalışır. %DOC_EXT% ana belge, %DOCFILE% ana belgenin .tex uzantısı olmayan adı, %OUTDIR% ise derleme klasörüdür. Bir satır başarısız olduğunda devam etmek için satırı - ile başlatın.",
+      "pdf": "PDF",
+      "pdfHelp": "PDF %OUTDIR% içine veya ana belgenin yanına yazılıyorsa boş bırakın.",
+      "needsSystemTex": "latexmkrc, ek argümanlar ve kendi adımlarınız bir sistem TeX derleyicisi gerektirir. Derleme menüsünden birini seçin.",
+      "allow": "Dış komutlara izin ver",
+      "allowHelp": "Bu tarif bu bilgisayarda program çalıştırır. Projeyi açan diğer kişiler kendi kararını verir.",
+      "save": "Kaydet",
+      "saveAndUse": "Kaydet ve derle"
+    },
     "typstVariant": {
       "title": "Varyant (bu proje)",
       "help": "Bir varyant, taslak veya baskıya hazır derleme gibi kendi değerlerini sys.inputs içine aktarır. Seçtiğiniz varyant bu bilgisayarda kalır. Varyantları Belge ayarlarında ekleyin veya düzenleyin.",
@@ -749,8 +796,51 @@
     "titleImportScan": "Bu proje yerleşik motordan fazlasını gerektiriyor",
     "titleTexMissing": "Bu derleyici çalışan bir TeX dağıtımı gerektiriyor"
   },
+  "replaceInProject": {
+    "title": "Projede bul ve değiştir",
+    "close": "Bul ve değiştir penceresini kapat",
+    "find": "Bul",
+    "replace": "Şununla değiştir",
+    "matchCase": "Büyük küçük harf eşleştir",
+    "wholeWord": "Tam sözcük",
+    "regex": "Düzenli ifade",
+    "files": "Yalnızca bu dosyalarda",
+    "filesPlaceholder": "Yalnızca bu dosyalarda, örneğin *.tex veya chapters/",
+    "start": "Aranacak metni yazın. Siz değiştirene kadar hiçbir şey değişmez.",
+    "none": "Eşleşme yok.",
+    "more_one": "{{count}} eşleşme daha",
+    "more_other": "{{count}} eşleşme daha",
+    "limited": "Yalnızca ilk {{count}} eşleşme gösterilir ve değiştirilir.",
+    "submit": "Tümünü değiştir",
+    "fileCount_one": "{{count}} dosya",
+    "fileCount_other": "{{count}} dosya",
+    "submitCount_one": "{{files}} içinde {{count}} eşleşmeyi değiştir",
+    "submitCount_other": "{{files}} içinde {{count}} eşleşmeyi değiştir",
+    "done_one": "{{files}} içinde {{count}} eşleşme değiştirildi.",
+    "done_other": "{{files}} içinde {{count}} eşleşme değiştirildi.",
+    "undo": "Geri al",
+    "failed": "Bu dosyalar değiştirilemedi: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Başka PDF görüntüleyici",
+    "description": "Derlenen PDF'i başka bir programda, düzenlediğiniz satırda açar. PDF orada her derlemeden sonra güncellenir.",
+    "none": "Yok",
+    "system": "Varsayılan PDF uygulaması",
+    "systemHelp": "Varsayılan uygulama PDF'i açar ama satıra gitmez.",
+    "custom": "Özel komut",
+    "command": "Komut",
+    "commandHelp": "%PDF% PDF'in kendisi, %TEX% açık dosya, %LINE% ve %COLUMN% ise dosyadaki yerdir.",
+    "notInstalled": "Oleafly bu bilgisayarda {{viewer}} programını bulamıyor.",
+    "goToPdf": "\"PDF'e git\" için bunu kullan",
+    "goToPdfHelp": "\"PDF'e git\", önizleme yerine bu görüntüleyiciyi açar.",
+    "back": "Görüntüleyiciden Oleafly'ye dön",
+    "backHelp": "Bu komutu, görüntüleyicinin ayarlarında ters arama veya özel düzenleyici için ayrılan yere yapıştırın.",
+    "another": "başka bir görüntüleyici",
+    "failed": "PDF diğer görüntüleyicide açılamadı."
+  },
   "shellCommands": {
     "allow": "Dış komutlara izin ver",
+    "recipeBanner": "Bu projenin derleme tarifi bu bilgisayarda program çalıştırıyor. Bunlara yalnızca projedeki her dosyaya güveniyorsanız izin verin.",
     "banner": "Bu belge derlenirken dış komutlar çalıştırıyor ve bu proje bunları engelliyor. Bunlara yalnızca projedeki her dosyaya güveniyorsanız izin verin."
   },
   "codeExecution": {
@@ -1197,7 +1287,26 @@
       "harper": {
         "description": "LaTeX, Typst ve Markdown'da hem Kaynak hem Görsel düzenlemede İngilizce dil bilgisini ve üslubu tek tıklamalık düzeltmelerle denetler.",
         "label": "Dil bilgisi ve üslup (Harper)",
-        "englishOnly": "Dil bilgisi denetimi yalnızca İngilizce için çalışır. Yazım sözlüğü {{name}} olduğu sürece duraklatılır."
+        "englishOnly": "Dil bilgisi denetimi yalnızca İngilizce için çalışır. Yazım sözlüğü {{name}} olduğu sürece duraklatılır. Bu dili de denetlemek için LanguageTool'u açın."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "30'dan fazla dilde dil bilgisini bir LanguageTool sunucusuyla denetler. Siz başka bir seçim yapmadıkça İngilizceyi Harper denetlemeyi sürdürür.",
+        "where": "Sunucu",
+        "local": "Bu bilgisayarda",
+        "public": "languagetool.org",
+        "custom": "Başka bir adres",
+        "localHelp": "Metniniz bu bilgisayarda kalır. Önce LanguageTool sunucusunu başlatın. Sunucu {{address}} adresinde yanıt verir.",
+        "publicHelp": "Açık dosyanın metni languagetool.org adresine gönderilir. Ücretsiz hizmet dakikada denetlediği miktarı sınırlar, bu yüzden uzun bir belge biraz zaman alır.",
+        "customHelp": "Açık dosyanın metni bu adrese gönderilir.",
+        "address": "Sunucu adresi",
+        "save": "Kaydet",
+        "test": "Bağlantıyı test et",
+        "testing": "Test ediliyor",
+        "works": "Bağlandı. Denetlenen dil: {{language}}.",
+        "worksWithout": "Bağlandı, ancak sunucu şu dili denetleyemiyor: {{language}}.",
+        "english": "İngilizce için de kullan",
+        "englishDescription": "İngilizceyi Harper yerine LanguageTool ile denetler."
       },
       "offline": {
         "description": "--only-cached ile derler ve paketleri ağ üzerinden hiç indirmez.",
@@ -1760,6 +1869,38 @@
     "error": "Hata",
     "warning": "Uyarı"
   },
+  "legacyFiles": {
+    "title": "{{path}} eski bir metin kodlaması kullanıyor",
+    "description": "Oleafly UTF-8 ile çalışır. Harflerin doğru göründüğünü kontrol edin, sonra dönüştürün. Özgün dosyalar saklanır.",
+    "reading": "Projenin dosyaları okunuyor",
+    "encoding": "Kodlama",
+    "more_one": "ve {{count}} dosya daha",
+    "more_other": "ve {{count}} dosya daha",
+    "doesNotFit": "Bu kodlama dosyaya uymuyor. Başka birini seçin.",
+    "notText": "Bu bir metin dosyasına benzemiyor.",
+    "convert": "Dönüştür ve aç",
+    "converted_one": "{{count}} dosya UTF-8 kodlamasına dönüştürüldü",
+    "converted_other": "{{count}} dosya UTF-8 kodlamasına dönüştürüldü",
+    "names": {
+      "western": "Batı Avrupa (Latin 1, Windows)",
+      "westernEuro": "Batı Avrupa, € ile (Latin 9)",
+      "mac": "Batı Avrupa (eski Mac)",
+      "centralWindows": "Orta Avrupa (Windows)",
+      "central": "Orta Avrupa (Latin 2)",
+      "cyrillic": "Kiril (Windows)",
+      "cyrillicKoi": "Kiril (KOI8-R)",
+      "greek": "Yunanca",
+      "turkish": "Türkçe",
+      "hebrew": "İbranice",
+      "arabic": "Arapça",
+      "japanese": "Japonca (Shift JIS)",
+      "japaneseEuc": "Japonca (EUC)",
+      "chineseSimplified": "Basitleştirilmiş Çince (GB)",
+      "chineseTraditional": "Geleneksel Çince (Big5)",
+      "korean": "Korece",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Dosyayı yeniden adlandır",
     "titleFolder": "Klasörü yeniden adlandır",
@@ -1868,6 +2009,7 @@
   },
   "snippets": {
     "mySnippets": "Parçacıklarım",
+    "thisProject": "Bu proje",
     "saveAsSnippet": "Parçacık olarak kaydet…",
     "autoNote": "Genişletildi: {{trigger}}. Geri al veya Backspace onu geri getirir.",
     "fastMathTip": "Fast math açıkken // matematikte kesir yazar.",

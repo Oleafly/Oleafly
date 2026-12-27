@@ -961,6 +961,18 @@
         "description": "Znak +, - nebo / napsaný hned za dolní nebo horní index v něm zůstane, takže z e^x+y je e^{x+y}. Mezera před operátorem index ukončí, například e^x +y.",
         "label": "Operátory v indexech a exponentech"
       },
+      "mathTabOut": {
+        "description": "Tab v matematice přeskočí za nejbližší uzavírací závorku a potom ven z matematiky.",
+        "label": "Opouštět závorky a matematiku klávesou Tab"
+      },
+      "mathCells": {
+        "description": "Se zapnutým Fast math přejde Tab na další buňku matice nebo zarovnané rovnice a Enter začne nový řádek. V prázdné buňce nebo na prázdném řádku tyto klávesy matici nebo rovnici opustí, stejně jako Shift+Enter.",
+        "label": "Tab a Enter v maticích"
+      },
+      "growBrackets": {
+        "description": "Se zapnutým Fast math se závorky kolem zlomku, sumy nebo matice změní na \\left a \\right.",
+        "label": "Zvětšovat závorky kolem vysokých výrazů"
+      },
       "autocomplete": {
         "description": "Zobrazovat doplňování kódu už při psaní. Když je vypnuté, otevřete je pomocí Ctrl+Space.",
         "label": "Automatické doplňování"
@@ -1135,6 +1147,29 @@
           "labels": "Text"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Uklidí soubory LaTeX a BibTeX, když stisknete ⌘S nebo Ctrl+S. Automatické ukládání je nechá být.",
+          "label": "Formátovat při uložení"
+        },
+        "align": {
+          "description": "Při formátování souboru srovná znaky & v tabulkách a rovnicích pod sebe.",
+          "label": "Zarovnávat sloupce"
+        },
+        "indent": {
+          "description": "Počet mezer na úroveň odsazení ve formátovaném kódu LaTeX.",
+          "label": "Odsazení formátovače"
+        },
+        "wrap": {
+          "description": "Při formátování souboru rozdělí řádky delší než nastavená šířka řádku.",
+          "label": "Dělit dlouhé řádky"
+        },
+        "lineWidth": {
+          "description": "Nejdelší řádek, který formátovač nechá vcelku.",
+          "label": "Šířka řádku formátovače"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1215,6 +1250,10 @@
       "hoverPreview": {
         "description": "Zobrazit poslední zkompilovanou stránku, když v knihovně najedete na projekt.",
         "label": "Náhled PDF při najetí"
+      },
+      "scrollSync": {
+        "description": "Když posouváte editor, PDF ukazuje stejné místo, a naopak.",
+        "label": "Posouvat editor a PDF společně"
       },
       "review": {
         "label": "Revize PDF",
@@ -2984,6 +3023,7 @@
         "typstOutdentItem": "Posunout položku seznamu o úroveň výš",
         "typstMathPair": "Automaticky uzavřít matematiku $, mezerník z ní udělá rovnici na samostatném řádku",
         "typstWrapSelection": "Obalit výběr tučným písmem, zdůrazněním, surovým textem nebo matematikou",
+        "formatLatexDocument": "Formátovat dokument LaTeX",
         "formatTypstDocument": "Formátovat dokument Typst",
         "cut": "Vyjmout",
         "copy": "Kopírovat",
@@ -3095,7 +3135,19 @@
         "leftDelimiter": "Levý oddělovač",
         "rightDelimiter": "Pravý oddělovač",
         "listItem": "Položka seznamu",
-        "lineBreak": "Zalomení řádku"
+        "lineBreak": "Zalomení řádku",
+        "moveSectionUp": "Přesunout sekci nahoru",
+        "moveSectionDown": "Přesunout sekci dolů",
+        "promoteSection": "Zvýšit úroveň sekce",
+        "demoteSection": "Snížit úroveň sekce",
+        "replaceInProject": "Najít a nahradit v projektu",
+        "highlightText": "Zvýraznění",
+        "strikeText": "Přeškrtnuté",
+        "insertPageBreak": "Vložit zalomení stránky",
+        "toggleEquationNumber": "Zapnout nebo vypnout číslo rovnice",
+        "toggleBookmark": "Přidat nebo odebrat záložku",
+        "nextBookmark": "Další záložka",
+        "previousBookmark": "Předchozí záložka"
       },
       "unbound": "Nenastaveno",
       "cleared": "{{action}}: nyní bez zkratky",
@@ -3527,6 +3579,9 @@
         "math": "Matematika: uvnitř matematiky v řádku nebo na samostatném řádku.",
         "code": "Kód: uvnitř kódu Typst nebo bloků kódu Markdown."
       },
+      "inEnvironments": "Jen v těchto prostředích",
+      "notInEnvironments": "Nikdy v těchto prostředích",
+      "environmentsHelp": "Názvy oddělte čárkami. Když necháte obě pole prázdná, úryvek bude fungovat všude.",
       "firesOnly": "Spouští se jen",
       "wholeWord": "jako celé slovo",
       "lineStart": "na začátku řádku",

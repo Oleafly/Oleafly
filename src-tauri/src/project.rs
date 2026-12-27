@@ -75,6 +75,12 @@ pub struct ProjectMeta {
     pub tex_flavor: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub typst: Option<oleafly_core::TypstSpec>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "oleafly_core::latex_build::lenient_latex_build"
+    )]
+    pub latex_build: Option<oleafly_core::latex_build::LatexBuild>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dictionary_locale: Option<String>,
     #[serde(default)]
@@ -180,6 +186,7 @@ pub(crate) fn project_state_engine(
         crate::document_engine::descriptor_for(&effective.engine, &effective.main_doc)?;
     crate::typst_toolchain::describe_project(&mut engine, &effective);
     crate::typst_options::describe(&mut engine, project_id, &effective);
+    crate::latex_build::describe(&mut engine, &effective);
     crate::document_engine::describe_notebook_output(&mut engine, project_id, &effective.main_doc);
     engine.tex_flavor = effective.tex_flavor;
     engine.allow_shell_escape = effective.allow_shell_escape;
@@ -241,6 +248,7 @@ fn untrusted_view(project: &ProjectMeta) -> ProjectMeta {
     }
     restricted.tex_flavor = None;
     restricted.allow_shell_escape = false;
+    crate::latex_build::drop_programs(&mut restricted);
     restricted
 }
 
@@ -261,6 +269,10 @@ const SHELL_ESCAPE_NEEDS_LATEXMK: &str =
 
 pub(crate) fn engine_runs_project_code(engine: &str) -> bool {
     oleafly_core::Engine::named(engine).is_some_and(oleafly_core::Engine::runs_project_code)
+}
+
+fn project_runs_code(meta: &ProjectMeta) -> bool {
+    engine_runs_project_code(&meta.engine) || oleafly_core::weave::is_woven_source(&meta.main_doc)
 }
 
 pub(crate) fn engine_runs_notebook_code(engine: &str) -> bool {
@@ -847,6 +859,7 @@ fn missing_project_meta(project_id: &str, location: &ProjectLocation) -> Project
         tex: None,
         tex_flavor: None,
         typst: None,
+        latex_build: None,
         allow_shell_escape: false,
         checkpoints: oleafly_core::CheckpointPolicy::default(),
         pdf_sync: None,
@@ -875,7 +888,7 @@ fn read_routed_meta(project_id: &str, route: &Route) -> Result<ProjectMeta, Stri
         }
     }
     meta.allow_shell_escape =
-        engine_runs_project_code(&meta.engine) && shell_escape_trusted(project_id).unwrap_or(false);
+        project_runs_code(&meta) && shell_escape_trusted(project_id).unwrap_or(false);
     Ok(meta)
 }
 
@@ -2496,6 +2509,23 @@ async fn write_project_file(
     })
     .await
     .map_err(|e| format!("file write task failed: {e}"))?
+}
+
+pub(crate) fn replace_project_text(
+    project_id: &str,
+    path: &str,
+    expected_hash: &str,
+    text: &str,
+) -> Result<(), String> {
+    let relative = mutation_relative_path(project_id, path, false)?;
+    let admission = admit_mutation(project_id, vec![MutationScope::file(relative)], None)?;
+    admission.run_with_change_status(|| {
+        let target = resolve(project_id, path)?;
+        ensure_disk_unchanged(&target, Some(expected_hash), path)?;
+        let written = write_project_bytes(project_id, &target, path, text.as_bytes())?;
+        Ok(((), written))
+    })?;
+    Ok(())
 }
 
 pub(crate) fn write_synced_pdf(project_id: &str, path: &str, bytes: &[u8]) -> Result<bool, String> {
@@ -4139,6 +4169,21 @@ pub(crate) fn set_project_typst_vendor_packages_unlocked(
     })
 }
 
+pub(crate) fn update_latex_build_unlocked(
+    project_id: &str,
+    update: impl FnOnce(&mut oleafly_core::latex_build::LatexBuild) -> Result<(), String>,
+) -> Result<ProjectMeta, String> {
+    with_project_metadata(project_id, || {
+        let mut meta = read_meta(project_id)?;
+        let mut build = meta.latex_build.take().unwrap_or_default();
+        update(&mut build)?;
+        let build = build.checked().map_err(crate::latex_build::recipe_error)?;
+        meta.latex_build = (!build.is_empty()).then_some(build);
+        write_device_meta(project_id, &meta)?;
+        read_meta(project_id)
+    })
+}
+
 pub(crate) fn update_project_typst_spec_unlocked(
     project_id: &str,
     update: impl FnOnce(&mut oleafly_core::TypstSpec) -> Result<(), String>,
@@ -4349,7 +4394,7 @@ fn set_project_shell_escape_unlocked(
     }
     with_project_metadata(project_id, || {
         let mut meta = read_meta(project_id)?;
-        if allow_shell_escape && !engine_runs_project_code(&meta.engine) {
+        if allow_shell_escape && !project_runs_code(&meta) {
             return Err(SHELL_ESCAPE_NEEDS_LATEXMK.into());
         }
         if allow_shell_escape {
@@ -4723,6 +4768,7 @@ fn create_markdown_project_in(
         write_meta_at(
             &dir.join("project.json"),
             &ProjectMeta {
+                latex_build: None,
                 dictionary_locale: None,
                 name,
                 main_doc: "main.md".into(),
@@ -5649,6 +5695,7 @@ fn create_project_from_ad_hoc_blocking(
         write_meta_at(
             &staging.join("project.json"),
             &ProjectMeta {
+                latex_build: None,
                 dictionary_locale: None,
                 name: project_name,
                 main_doc,
@@ -5747,6 +5794,7 @@ fn create_project_from_pdf_conversion_blocking(
         write_meta_at(
             &staging.join("project.json"),
             &ProjectMeta {
+                latex_build: None,
                 dictionary_locale: None,
                 name,
                 main_doc: default_main_doc(),
@@ -5797,6 +5845,7 @@ fn create_typst_project_in(
         write_meta_at(
             &dir.join("project.json"),
             &ProjectMeta {
+                latex_build: None,
                 dictionary_locale: None,
                 name,
                 main_doc: "main.typ".into(),
@@ -6464,6 +6513,7 @@ fn create_image_project_in(
         write_meta_at(
             &dir.join("project.json"),
             &ProjectMeta {
+                latex_build: None,
                 dictionary_locale: None,
                 name,
                 main_doc: default_main_doc(),
@@ -6567,6 +6617,7 @@ pub(crate) fn create_diagram_project_from(
         write_meta_at(
             &dir.join("project.json"),
             &ProjectMeta {
+                latex_build: None,
                 dictionary_locale: None,
                 name,
                 main_doc: document.main_doc.into(),
@@ -6647,6 +6698,7 @@ pub(crate) fn create_note_project_from(
         write_meta_at(
             &dir.join("project.json"),
             &ProjectMeta {
+                latex_build: None,
                 dictionary_locale: None,
                 name,
                 main_doc: NOTE_FILE.into(),
@@ -7086,6 +7138,7 @@ pub(crate) fn get_or_create_scratch_project_blocking() -> Result<String, String>
             write_meta_at(
                 &meta_file,
                 &ProjectMeta {
+                    latex_build: None,
                     dictionary_locale: None,
                     name: "Diagram Composer Scratch".to_string(),
                     main_doc: default_main_doc(),
@@ -7988,6 +8041,7 @@ async fn create_project_from_pandoc_source(
         write_meta_at(
             &staging.join("project.json"),
             &ProjectMeta {
+                latex_build: None,
                 dictionary_locale: None,
                 name,
                 main_doc,
@@ -8421,6 +8475,7 @@ pub fn create_project_from_template(
             .or(manifest.default_color)
             .unwrap_or_default();
         let mut meta = ProjectMeta {
+            latex_build: None,
             dictionary_locale: None,
             name,
             main_doc: manifest.main_doc,
@@ -15961,6 +16016,7 @@ mod tests {
     #[test]
     fn typst_project_metadata_round_trips() {
         let meta = ProjectMeta {
+            latex_build: None,
             dictionary_locale: None,
             name: "Typst paper".into(),
             main_doc: "chapters/main.typ".into(),
@@ -18474,6 +18530,7 @@ mod tests {
         let projects = crate::paths::projects_root().unwrap();
 
         let project_meta = |name: &str| ProjectMeta {
+            latex_build: None,
             dictionary_locale: None,
             name: name.into(),
             main_doc: "main.tex".into(),
@@ -18525,6 +18582,7 @@ mod tests {
                 write_meta_at(
                     &staging.join("project.json"),
                     &ProjectMeta {
+                        latex_build: None,
                         dictionary_locale: None,
                         name: "Published".into(),
                         main_doc: "main.tex".into(),

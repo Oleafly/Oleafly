@@ -931,6 +931,18 @@
         "description": "緊接在上標或下標後輸入的 +、- 或 / 會留在其中，例如 e^x+y 變成 e^{x+y}。在運算子前加空格即可結束上下標，例如 e^x +y。",
         "label": "運算子留在上下標內"
       },
+      "mathTabOut": {
+        "description": "在公式中按 Tab，會先跳到下一個右括號之後，再跳出公式。",
+        "label": "用 Tab 跳出括號與公式"
+      },
+      "mathCells": {
+        "description": "開啟 Fast math 後，按 Tab 會移到矩陣或多行對齊公式的下一個儲存格，按 Enter 會另起一列。在空的儲存格或空的列中按下會離開矩陣或公式，按 Shift+Enter 也會離開。",
+        "label": "矩陣中的 Tab 與 Enter"
+      },
+      "growBrackets": {
+        "description": "開啟 Fast math 後，分數、求和或矩陣兩側的括號會變成 \\left 與 \\right。",
+        "label": "括號自動配合公式高度"
+      },
       "autocomplete": {
         "description": "輸入時顯示程式碼補完。關閉後仍可按 Ctrl+Space 開啟。",
         "label": "自動完成"
@@ -1105,6 +1117,29 @@
           "labels": "文字"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "按 ⌘S 或 Ctrl+S 時，整理 LaTeX 與 BibTeX 檔案。自動儲存不會變動它們。",
+          "label": "儲存時格式化"
+        },
+        "align": {
+          "description": "格式化檔案時，對齊表格與公式中的 & 符號。",
+          "label": "對齊欄"
+        },
+        "indent": {
+          "description": "格式化後的 LaTeX 中，每一層縮排的空格數。",
+          "label": "格式化工具縮排"
+        },
+        "wrap": {
+          "description": "格式化檔案時，將超過行寬的行斷開。",
+          "label": "斷開長行"
+        },
+        "lineWidth": {
+          "description": "格式化工具會保留為一行的最大長度。",
+          "label": "格式化工具行寬"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1185,6 +1220,10 @@
       "hoverPreview": {
         "description": "在專案庫中把滑鼠停在專案上時，顯示上次編譯的頁面。",
         "label": "滑鼠停留時預覽 PDF"
+      },
+      "scrollSync": {
+        "description": "捲動編輯器時，PDF 會顯示相同的位置，反過來也一樣。",
+        "label": "編輯器與 PDF 同步捲動"
       },
       "review": {
         "label": "PDF 審閱",
@@ -2912,6 +2951,7 @@
         "typstOutdentItem": "將清單項目往上移一層",
         "typstMathPair": "自動閉合 $ 數學式，按 Space 轉為行間公式",
         "typstWrapSelection": "以粗體、強調、程式碼或數學式包住選取範圍",
+        "formatLatexDocument": "格式化 LaTeX 文件",
         "formatTypstDocument": "格式化 Typst 文件",
         "cut": "剪下",
         "copy": "複製",
@@ -3023,7 +3063,19 @@
         "leftDelimiter": "左定界符",
         "rightDelimiter": "右定界符",
         "listItem": "清單項目",
-        "lineBreak": "換行"
+        "lineBreak": "換行",
+        "moveSectionUp": "將章節上移",
+        "moveSectionDown": "將章節下移",
+        "promoteSection": "提高章節層級",
+        "demoteSection": "降低章節層級",
+        "replaceInProject": "在專案中尋找與取代",
+        "highlightText": "醒目提示",
+        "strikeText": "刪除線",
+        "insertPageBreak": "插入換頁",
+        "toggleEquationNumber": "切換方程式編號",
+        "toggleBookmark": "新增或移除書籤",
+        "nextBookmark": "下一個書籤",
+        "previousBookmark": "上一個書籤"
       },
       "unbound": "未設定",
       "cleared": "{{action}} 現在沒有綁定按鍵",
@@ -3422,6 +3474,9 @@
         "math": "公式：行內公式或行間公式之內。",
         "code": "程式碼：Typst 程式碼或 Markdown 程式碼區塊之內。"
       },
+      "inEnvironments": "只在這些環境中",
+      "notInEnvironments": "不在這些環境中",
+      "environmentsHelp": "請用半形逗號分隔名稱。兩項都留空時，程式碼片段在任何位置都能使用。",
       "firesOnly": "僅在以下情況觸發",
       "wholeWord": "為完整單字時",
       "lineStart": "位於行首時",

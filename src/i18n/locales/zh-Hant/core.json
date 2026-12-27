@@ -406,7 +406,6 @@
     "updatedToday": "今天更新",
     "updatedYesterday": "昨天更新",
     "autosaveFailed": "無法儲存你的變更。變更仍保留在編輯器中。",
-    "openFileEncoding": "無法開啟「{{path}}」，因為它不是 UTF-8 文字檔。如果是文字檔，請以 UTF-8 儲存後再重新開啟。",
     "openFileFailed": "無法開啟「{{path}}」。詳情請查看應用程式記錄。",
     "changedOnDiskElsewhere": "{{path}} 已在磁碟上變更，因此 Oleafly 沒有儲存它。請開啟該檔案，選擇要保留的版本。"
   },
@@ -473,6 +472,8 @@
     "couldNotStart": "離線校對無法啟動。",
     "disposed": "離線校對已釋放。",
     "invalidResponse": "離線校對傳回無效的回應。",
+    "languageToolFailed": "LanguageTool 未能完成文法檢查。",
+    "languageToolUnsupported": "LanguageTool 無法檢查這種語言。",
     "outOfRangeDiagnostic": "離線校對傳回超出範圍的診斷結果。",
     "postFailed": "無法將文件傳送至離線校對。",
     "restarted": "離線校對已重新啟動。",

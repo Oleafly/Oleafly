@@ -1,12 +1,15 @@
 import { loadedMathRender, loadMathRender, type MathRenderModule } from "@oleafly/editor/math-render-loader";
 import type { SnippetLanguage } from "@oleafly/snippets";
+import { mathMacrosForPath } from "@/lib/math-macros";
+import { useFilesStore } from "@/store/files";
 
 function paintMath(element: HTMLElement, source: string, language: SnippetLanguage, render: MathRenderModule): void {
   if (language === "typst") {
     render.paintTypstMath(element, source, render.typstMathTheme(element));
     return;
   }
-  const result = render.renderMathSource(source, true);
+  const prelude = mathMacrosForPath(useFilesStore.getState().activePath).prelude(source);
+  const result = render.renderMathSource(source, true, prelude);
   if (result.status === "ready") element.innerHTML = result.html;
   else element.remove();
 }

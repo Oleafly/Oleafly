@@ -149,6 +149,18 @@
     "reload": "Przeładuj Oleafly"
   },
   "structure": {
+    "goTo": "Przejdź do sekcji",
+    "moveUp": "Przenieś sekcję w górę",
+    "moveDown": "Przenieś sekcję w dół",
+    "promote": "Podnieś poziom sekcji",
+    "demote": "Obniż poziom sekcji",
+    "sectionProblems": {
+      "none": "Nie ma tu żadnej sekcji.",
+      "edge": "Nie ma sekcji tego samego poziomu, z którą można by ją zamienić.",
+      "highest": "Ta sekcja jest już na najwyższym poziomie.",
+      "deepest": "Ta sekcja albo jedna z jej podsekcji jest już na najniższym poziomie.",
+      "changed": "Plik się zmienił. Spróbuj ponownie, gdy konspekt się zaktualizuje."
+    },
     "ariaLabel": "Struktura dokumentu",
     "collapseAll": "Zwiń wszystkie elementy struktury",
     "empty": "W mapie projektu nie ma obsługiwanych plików.",

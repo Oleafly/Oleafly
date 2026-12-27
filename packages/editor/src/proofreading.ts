@@ -56,7 +56,7 @@ export interface ProofreadingDiagnostic {
   to: number;
   message: string;
   kind: string;
-  source: "harper" | "hunspell";
+  source: "harper" | "hunspell" | "languagetool";
   word: string;
   suggestions: ProofreadingSuggestion[];
   suggestionsDeferred?: boolean;
@@ -86,7 +86,14 @@ export interface ProofreadingRequest {
     dictionaryLocale?: string;
     disabledRules?: string[];
     enabledRules?: string[];
+    grammarElsewhere?: boolean;
   };
+}
+
+export interface ProofreadingProse {
+  text: string;
+  map: number[] | null;
+  masked: { from: number; to: number }[];
 }
 
 export interface ProofreadingResult {
@@ -99,6 +106,7 @@ export interface ProofreadingResult {
   message?: string;
   activeDictionaryLocale?: string;
   truncated?: boolean;
+  prose?: ProofreadingProse;
 }
 
 export interface ProofreadingError {
@@ -282,6 +290,7 @@ export function isProofreadingWorkerResponse(
   const message = candidate.message;
   const activeDictionaryLocale = candidate.activeDictionaryLocale;
   const truncated = candidate.truncated;
+  if (candidate.prose !== undefined && !validProse(candidate.prose)) return false;
   if (
     !["ready", "partial", "too_large", "unsupported"].includes(
       typeof status === "string" ? status : "",
@@ -325,7 +334,8 @@ export function isProofreadingWorkerResponse(
       typeof kind !== "string" ||
       kind.length > 256 ||
       (diagnostic.source !== "harper" &&
-        diagnostic.source !== "hunspell") ||
+        diagnostic.source !== "hunspell" &&
+        diagnostic.source !== "languagetool") ||
       typeof word !== "string" ||
       word.length > PROOFREADING_LIMITS.grammarCharacters ||
       !Array.isArray(suggestions) ||
@@ -337,6 +347,17 @@ export function isProofreadingWorkerResponse(
     }
     return suggestions.every(validSuggestion);
   });
+}
+
+function validProse(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const { text, map, masked } = value as Record<string, unknown>;
+  return (
+    typeof text === "string" &&
+    text.length <= PROOFREADING_LIMITS.grammarCharacters * 2 &&
+    (map === null || (Array.isArray(map) && map.length <= text.length + 1)) &&
+    Array.isArray(masked)
+  );
 }
 
 const SENTENCE_END = /[.?!]/u;

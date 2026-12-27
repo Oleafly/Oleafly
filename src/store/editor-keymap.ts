@@ -75,7 +75,7 @@ function builtInAction(id: AppEditorKeyId, builtIn: BuiltInKeyId, group: EditorK
   return { id, defaultKey: "", group, builtIn };
 }
 
-function writing(group: EditorKeyGroup, ...ids: AppEditorKeyId[]): EditorKeyDefinition[] {
+function writing(group: EditorKeyGroup, ...ids: EditorKeyId[]): EditorKeyDefinition[] {
   return ids.map((id) => ({ id, defaultKey: "", group }));
 }
 
@@ -101,9 +101,13 @@ export const EDITOR_KEY_DEFINITIONS: readonly EditorKeyDefinition[] = [
   editing("uppercase", { mac: "Ctrl-u", windows: "", linux: "" }),
   editing("lowercase", { mac: "Ctrl-Shift-u", windows: "", linux: "" }),
   editing("titleCase"),
+  editing("replaceInProject", "Mod-Shift-h"),
+  editing("toggleBookmark", "Mod-F7"),
+  editing("nextBookmark", "F7"),
+  editing("previousBookmark", "Shift-F7"),
   builtInAction("askAi", "askAiEditSelection"),
   builtInAction("toggleTabFocus", "toggleTabFocusMode"),
-  ...writing("text", "emphasis", "underline", "slanted", "typewriter", "smallCaps", "sansSerif"),
+  ...writing("text", "emphasis", "underline", "slanted", "typewriter", "smallCaps", "sansSerif", "highlightText", "strikeText"),
   ...writing(
     "math",
     "inlineMath",
@@ -116,10 +120,13 @@ export const EDITOR_KEY_DEFINITIONS: readonly EditorKeyDefinition[] = [
     "squareRoot",
     "leftDelimiter",
     "rightDelimiter",
+    "toggleEquationNumber",
   ),
   builtInAction("insertEnvironment", "surroundEnvironment", "structure"),
   builtInAction("closeEnvironment", "closeEnvironment", "structure"),
-  ...writing("structure", "listItem", "lineBreak"),
+  ...writing("structure", "listItem", "lineBreak", "insertPageBreak", "moveSectionUp", "moveSectionDown"),
+  { ...editing("promoteSection", { mac: "", windows: "Ctrl-Alt-ArrowLeft", linux: "" }), group: "structure" },
+  { ...editing("demoteSection", { mac: "", windows: "Ctrl-Alt-ArrowRight", linux: "" }), group: "structure" },
 ];
 
 export type EditorKeyBindings = Record<EditorKeyId, string>;

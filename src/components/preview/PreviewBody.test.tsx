@@ -854,7 +854,8 @@ describe("the same toolbar in both windows", () => {
     const labels = () =>
       [...document.querySelectorAll("button[aria-label], input[aria-label]")]
         .map((element) => (element.getAttribute("aria-label") ?? "").replace(/\d+/g, "#"))
-        .filter((label) => label !== enPreview.actions.openWindow && label !== enAi.shell.dockBack);
+        .filter((label) => label !== enPreview.actions.openWindow && label !== enAi.shell.dockBack)
+        .filter((label) => label !== enPreview.actions.scrollSync);
     const pane = await HOSTS[0].mount();
     const paneLabels = labels();
     pane.unmount();

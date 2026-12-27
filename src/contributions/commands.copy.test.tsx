@@ -151,6 +151,10 @@ vi.mock("@/features/cite-oleafly", () => ({
   runCiteOleaflyAction: mocks.runCiteOleaflyAction,
 }));
 vi.mock("@/lib/tauri", () => ({ clearBuildCache: mocks.clearBuildCache }));
+vi.mock("@/lib/table-tools", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/table-tools")>()),
+  cursorInTable: () => false,
+}));
 vi.mock("@/components/editor/cm/controller", () => ({
   getEditorView: mocks.getEditorView,
   insertAtCursor: mocks.insertAtCursor,

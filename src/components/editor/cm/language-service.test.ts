@@ -23,7 +23,7 @@ import {
   formatActiveBeforeSave,
   formatsOnSave,
   formatWithLanguageService,
-  saveTypstDocument,
+  saveFormattedDocument,
 } from "./language-service-format";
 import { setEditorView } from "./controller";
 
@@ -330,7 +330,7 @@ describe("Typst requests through the editor", () => {
       requestFormatting.mockResolvedValue([
         { newText: "#let f(a, b) = a", range: range(0, 0, 13) },
       ]);
-      await saveTypstDocument(view);
+      await saveFormattedDocument(view);
       expect(view.state.doc.toString()).toBe("#let f(a, b) = a\n");
       expect(saveFile).toHaveBeenCalledWith("main.typ", { overwrite: true });
     });
@@ -342,7 +342,7 @@ describe("Typst requests through the editor", () => {
         useFilesStore.setState({ activePath: "other.typ" });
         return [{ newText: "#let f(a, b) = a", range: range(0, 0, 13) }];
       });
-      await saveTypstDocument(editor(text, 0));
+      await saveFormattedDocument(editor(text, 0));
       expect(saveFile).toHaveBeenCalledOnce();
       expect(saveFile).toHaveBeenCalledWith("main.typ", { overwrite: true });
     });
@@ -351,7 +351,7 @@ describe("Typst requests through the editor", () => {
       const text = "#let f(a,b)=a\n";
       activate(text);
       useSettingsStore.getState().setTypstFormatOnSave(false);
-      await saveTypstDocument(editor(text, 0));
+      await saveFormattedDocument(editor(text, 0));
       expect(requestFormatting).not.toHaveBeenCalled();
       expect(saveFile).toHaveBeenCalledWith("main.typ", { overwrite: true });
     });
@@ -366,7 +366,7 @@ describe("Typst requests through the editor", () => {
       view.dispatch = () => {
         throw new Error("read-only editor");
       };
-      await expect(saveTypstDocument(view)).resolves.toBeUndefined();
+      await expect(saveFormattedDocument(view)).resolves.toBeUndefined();
       expect(saveFile).toHaveBeenCalledWith("main.typ", { overwrite: true });
     });
 

@@ -143,6 +143,18 @@
     "reload": "Genindlæs Oleafly"
   },
   "structure": {
+    "goTo": "Gå til afsnittet",
+    "moveUp": "Flyt afsnittet op",
+    "moveDown": "Flyt afsnittet ned",
+    "promote": "Hæv afsnittets niveau",
+    "demote": "Sænk afsnittets niveau",
+    "sectionProblems": {
+      "none": "Der er intet afsnit her.",
+      "edge": "Der er ikke noget afsnit på samme niveau at bytte plads med.",
+      "highest": "Afsnittet er allerede på det højeste niveau.",
+      "deepest": "Afsnittet eller et afsnit i det er allerede på det laveste niveau.",
+      "changed": "Filen er ændret. Prøv igen, når dispositionen er opdateret."
+    },
     "ariaLabel": "Dokumentets struktur",
     "collapseAll": "Fold alle strukturpunkter sammen",
     "empty": "Der er ingen understøttede filer i projektkortet.",

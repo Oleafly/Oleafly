@@ -54,6 +54,10 @@ const LATEX_KEYS = {
   leftDelimiter: "Mod-Shift-l",
   rightDelimiter: "Mod-Shift-r",
   duplicate: "",
+  nextBookmark: "",
+  previousBookmark: "",
+  promoteSection: "",
+  demoteSection: "",
 } as const;
 
 // Read from the editors' own sources: uiconfig.xml, texstudio.cpp and

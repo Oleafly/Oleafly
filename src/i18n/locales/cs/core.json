@@ -442,7 +442,6 @@
     "updatedToday": "Aktualizováno dnes",
     "updatedYesterday": "Aktualizováno včera",
     "autosaveFailed": "Změny se nepodařilo uložit. Pořád je máte v editoru.",
-    "openFileEncoding": "Soubor „{{path}}“ nelze otevřít, protože nejde o textový soubor v kódování UTF-8. Pokud jde o text, uložte ho v UTF-8 a otevřete ho znovu.",
     "openFileFailed": "Soubor „{{path}}“ nelze otevřít. Podrobnosti najdete v protokolu aplikace.",
     "changedOnDiskElsewhere": "Soubor {{path}} se na disku změnil, proto ho Oleafly neuložil. Otevřete ho a vyberte, kterou verzi ponechat."
   },
@@ -524,6 +523,8 @@
     "couldNotStart": "Offline korekturu se nepodařilo spustit.",
     "disposed": "Offline korektura byla ukončena.",
     "invalidResponse": "Offline korektura vrátila neplatnou odpověď.",
+    "languageToolFailed": "LanguageTool nedokončil kontrolu gramatiky.",
+    "languageToolUnsupported": "LanguageTool tento jazyk kontrolovat neumí.",
     "outOfRangeDiagnostic": "Offline korektura vrátila diagnostiku mimo rozsah.",
     "postFailed": "Dokument se nepodařilo odeslat offline korektuře.",
     "restarted": "Offline korektura byla restartována.",

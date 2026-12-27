@@ -83,6 +83,7 @@
     "invert": "Invertera färgerna i PDF-förhandsvisningen",
     "readerView": "Läsvy",
     "rotate": "Rotera medurs",
+    "scrollSync": "Rulla redigeraren och PDF:en tillsammans",
     "openWindow": "Öppna PDF:en i ett nytt fönster",
     "keepAbove": "Håll ovanför huvudfönstret",
     "hideToolbar": "Dölj verktygsfältet",

@@ -133,6 +133,21 @@
       "keywords": "închide încheie mediu begin latex",
       "label": "Închide mediul LaTeX"
     },
+    "removeBookmarks": {
+      "label": "Elimină toate semnele de carte"
+    },
+    "scrollSync": {
+      "enable": "Derulează împreună editorul și PDF-ul",
+      "disable": "Nu mai derula împreună editorul și PDF-ul"
+    },
+    "openPdfElsewhere": {
+      "keywords": "vizualizator pdf extern deschide",
+      "label": "Deschide PDF-ul în alt vizualizator"
+    },
+    "buildRecipes": {
+      "keywords": "rețetă compilare latexmkrc argumente ciornă pași",
+      "label": "Editează rețetele de compilare"
+    },
     "formatDocument": {
       "keywords": "formatează aranjează indentare typstyle typst",
       "label": "Formatează documentul"
@@ -580,6 +595,38 @@
       "reproducible": "Compilare reproductibilă",
       "saveFailed": "Setarea de compilare nu a putut fi salvată."
     },
+    "recipes": {
+      "title": "Rețetă de compilare (acest proiect)",
+      "help": "O rețetă schimbă modul în care este compilat acest proiect. Poate rula cod TeX înaintea documentului, poate folosi fișierul latexmkrc al proiectului sau poate rula pașii tăi.",
+      "standard": "Compilare standard",
+      "create": "Creează o rețetă de compilare",
+      "edit": "Editează rețetele de compilare",
+      "saveFailed": "Rețetele de compilare nu au putut fi salvate.",
+      "dialogTitle": "Rețete de compilare",
+      "dialogDescription": "Fiecare rețetă este un alt mod de a compila acest proiect. Alege una din meniul de compilare.",
+      "add": "Adaugă o rețetă",
+      "remove": "Elimină rețeta",
+      "defaultName": "Rețeta {{number}}",
+      "empty": "Încă nu există rețete. Adaugă una ca să compilezi o versiune de ciornă, să folosești fișierul latexmkrc al proiectului sau să rulezi pașii tăi.",
+      "name": "Nume",
+      "how": "Compilează cu",
+      "compiler": "Compilatorul ales de tine",
+      "ownSteps": "Pașii mei",
+      "runFirst": "Cod TeX de rulat mai întâi",
+      "runFirstHelp": "Rulează înaintea documentului, astfel încât un singur fișier poate produce o ciornă și o versiune finală.",
+      "latexmkrc": "Folosește fișierul latexmkrc al proiectului",
+      "latexmkrcHelp": "Citește latexmkrc sau .latexmkrc din proiect după setările proprii ale Oleafly.",
+      "arguments": "Argumente suplimentare pentru latexmk",
+      "steps": "Pași",
+      "stepsHelp": "Câte o comandă pe fiecare linie, rulate în ordine. %DOC_EXT% este documentul principal, %DOCFILE% este numele lui fără .tex, iar %OUTDIR% este folderul de compilare. Începe o linie cu - ca rețeta să continue chiar dacă acea comandă eșuează.",
+      "pdf": "PDF",
+      "pdfHelp": "Lasă gol dacă PDF-ul ajunge în %OUTDIR% sau lângă documentul principal.",
+      "needsSystemTex": "Fișierul latexmkrc, argumentele suplimentare și pașii tăi au nevoie de un compilator din TeX-ul din sistem. Alege unul din meniul de compilare.",
+      "allow": "Permite comenzi externe",
+      "allowHelp": "Această rețetă rulează programe pe acest computer. Celelalte persoane care deschid proiectul decid singure.",
+      "save": "Salvează",
+      "saveAndUse": "Salvează și compilează"
+    },
     "typstVariant": {
       "title": "Variantă (acest proiect)",
       "help": "O variantă transmite propriile valori către sys.inputs, de exemplu pentru o versiune de ciornă sau una finală. Varianta aleasă rămâne pe acest computer. Adaugă sau editează variante în Setările documentului.",
@@ -751,8 +798,55 @@
     "titleImportScan": "Acest proiect are nevoie de mai mult decât motorul inclus",
     "titleTexMissing": "Acest compilator are nevoie de o distribuție TeX funcțională"
   },
+  "replaceInProject": {
+    "title": "Caută și înlocuiește în proiect",
+    "close": "Închide căutarea și înlocuirea",
+    "find": "Caută",
+    "replace": "Înlocuiește cu",
+    "matchCase": "Respectă majusculele",
+    "wholeWord": "Cuvânt întreg",
+    "regex": "Expresie regulată",
+    "files": "Doar în aceste fișiere",
+    "filesPlaceholder": "Doar în aceste fișiere, de ex. *.tex sau chapters/",
+    "start": "Scrie ce vrei să cauți. Nu se schimbă nimic până nu înlocuiești.",
+    "none": "Nicio potrivire.",
+    "more_one": "Încă {{count}} potrivire",
+    "more_few": "Încă {{count}} potriviri",
+    "more_other": "Încă {{count}} de potriviri",
+    "limited": "Sunt afișate și înlocuite doar primele {{count}} de potriviri.",
+    "submit": "Înlocuiește tot",
+    "fileCount_one": "{{count}} fișier",
+    "fileCount_few": "{{count}} fișiere",
+    "fileCount_other": "{{count}} de fișiere",
+    "submitCount_one": "Înlocuiește {{count}} potrivire în {{files}}",
+    "submitCount_few": "Înlocuiește {{count}} potriviri în {{files}}",
+    "submitCount_other": "Înlocuiește {{count}} de potriviri în {{files}}",
+    "done_one": "{{count}} potrivire a fost înlocuită în {{files}}.",
+    "done_few": "{{count}} potriviri au fost înlocuite în {{files}}.",
+    "done_other": "{{count}} de potriviri au fost înlocuite în {{files}}.",
+    "undo": "Anulează",
+    "failed": "Aceste fișiere nu au putut fi modificate: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Alt vizualizator PDF",
+    "description": "Deschide PDF-ul compilat în alt program, la linia pe care o editezi. PDF-ul se actualizează acolo după fiecare compilare.",
+    "none": "Niciunul",
+    "system": "Aplicația PDF implicită",
+    "systemHelp": "Aplicația implicită deschide PDF-ul fără să meargă la linie.",
+    "custom": "Comandă personalizată",
+    "command": "Comandă",
+    "commandHelp": "%PDF% este PDF-ul, %TEX% este fișierul deschis, iar %LINE% și %COLUMN% indică locul din el.",
+    "notInstalled": "Oleafly nu găsește {{viewer}} pe acest computer.",
+    "goToPdf": "Folosește-l pentru Mergi la PDF",
+    "goToPdfHelp": "Mergi la PDF deschide acest vizualizator în locul previzualizării.",
+    "back": "Revino în Oleafly din vizualizator",
+    "backHelp": "Lipește această comandă în setările vizualizatorului, la căutare inversă (inverse search) sau la editor personalizat.",
+    "another": "alt vizualizator",
+    "failed": "PDF-ul nu a putut fi deschis în celălalt vizualizator."
+  },
   "shellCommands": {
     "allow": "Permite comenzi externe",
+    "recipeBanner": "Rețeta de compilare a acestui proiect rulează programe pe acest computer. Permite-le doar dacă ai încredere în fiecare fișier din proiect.",
     "banner": "Acest document rulează comenzi externe la compilare, iar acest proiect le blochează. Permite-le doar dacă ai încredere în fiecare fișier din proiect."
   },
   "codeExecution": {
@@ -1211,7 +1305,26 @@
       "harper": {
         "description": "Verifică gramatica și stilul englezesc în LaTeX, Typst și Markdown, atât în modul Sursă, cât și în Vizual, cu corecturi dintr-un clic.",
         "label": "Gramatică și stil (Harper)",
-        "englishOnly": "Verificarea gramaticală funcționează doar pentru engleză. Este în pauză cât timp dicționarul ortografic este {{name}}."
+        "englishOnly": "Verificarea gramaticală funcționează doar pentru engleză. Este în pauză cât timp dicționarul ortografic este {{name}}. Activează LanguageTool ca să verifici și această limbă."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "Verifică gramatica în peste 30 de limbi cu un server LanguageTool. Engleza rămâne la Harper, dacă nu alegi altfel.",
+        "where": "Server",
+        "local": "Pe acest computer",
+        "public": "languagetool.org",
+        "custom": "Altă adresă",
+        "localHelp": "Textul tău rămâne pe acest computer. Pornește mai întâi serverul LanguageTool. El răspunde la {{address}}.",
+        "publicHelp": "Textul fișierului deschis este trimis la languagetool.org. Serviciul gratuit limitează cât text verifică pe minut, așa că un document lung durează ceva mai mult.",
+        "customHelp": "Textul fișierului deschis este trimis la această adresă.",
+        "address": "Adresa serverului",
+        "save": "Salvează",
+        "test": "Testează conexiunea",
+        "testing": "Se testează",
+        "works": "Conectat. Această limbă este acceptată: {{language}}.",
+        "worksWithout": "Conectat, dar această limbă nu este acceptată: {{language}}.",
+        "english": "Folosește-l și pentru engleză",
+        "englishDescription": "Verifică engleza cu LanguageTool în loc de Harper."
       },
       "offline": {
         "description": "Compilează cu --only-cached și nu descărca niciodată pachete prin rețea.",
@@ -1792,6 +1905,40 @@
     "error": "Eroare",
     "warning": "Avertisment"
   },
+  "legacyFiles": {
+    "title": "{{path}} folosește o codificare de text mai veche",
+    "description": "Oleafly lucrează cu UTF-8. Verifică dacă literele arată corect, apoi convertește. Fișierele originale se păstrează.",
+    "reading": "Se citesc fișierele proiectului",
+    "encoding": "Codificare",
+    "more_one": "și încă {{count}}",
+    "more_few": "și încă {{count}}",
+    "more_other": "și încă {{count}}",
+    "doesNotFit": "Această codificare nu se potrivește cu fișierul. Alege alta.",
+    "notText": "Acesta nu pare un fișier text.",
+    "convert": "Convertește și deschide",
+    "converted_one": "{{count}} fișier a fost convertit în UTF-8",
+    "converted_few": "{{count}} fișiere au fost convertite în UTF-8",
+    "converted_other": "{{count}} de fișiere au fost convertite în UTF-8",
+    "names": {
+      "western": "Occidentală (Latin 1, Windows)",
+      "westernEuro": "Occidentală cu € (Latin 9)",
+      "mac": "Occidentală (Mac vechi)",
+      "centralWindows": "Central-europeană (Windows)",
+      "central": "Central-europeană (Latin 2)",
+      "cyrillic": "Chirilică (Windows)",
+      "cyrillicKoi": "Chirilică (KOI8-R)",
+      "greek": "Greacă",
+      "turkish": "Turcă",
+      "hebrew": "Ebraică",
+      "arabic": "Arabă",
+      "japanese": "Japoneză (Shift JIS)",
+      "japaneseEuc": "Japoneză (EUC)",
+      "chineseSimplified": "Chineză simplificată (GB)",
+      "chineseTraditional": "Chineză tradițională (Big5)",
+      "korean": "Coreeană",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Redenumește fișierul",
     "titleFolder": "Redenumește folderul",
@@ -1903,6 +2050,7 @@
   },
   "snippets": {
     "mySnippets": "Fragmentele mele",
+    "thisProject": "Acest proiect",
     "saveAsSnippet": "Salvează ca fragment…",
     "autoNote": "{{trigger}} a fost extins. Anulează sau Backspace îl readuce.",
     "fastMathTip": "Cu Fast math activat, // scrie o fracție în formule.",
