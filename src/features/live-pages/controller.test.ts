@@ -21,6 +21,8 @@ const backend = vi.hoisted(() => ({
   removeLatexLive: vi.fn(),
 }));
 vi.mock("./latex/backend", () => backend);
+const pdf = vi.hoisted(() => ({ open: vi.fn() }));
+vi.mock("@oleafly/preview/pdfStandalone", () => ({ openStandalonePdf: pdf.open }));
 const readFileContent = vi.hoisted(() => vi.fn(async () => "changed outside"));
 vi.mock("@/lib/tauri", async (original) => ({ ...(await original<object>()), readFileContent }));
 
@@ -30,9 +32,19 @@ import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";
 import type { LiveEngine } from "./latex/backend";
-import { HIDDEN_LIMIT_MS, livePages, retryLivePages, setLiveView, showLivePages } from "./controller";
+import {
+  HIDDEN_LIMIT_MS,
+  livePages,
+  livePlaceOf,
+  liveText,
+  openLiveSource,
+  retryLivePages,
+  setLiveView,
+  showLivePages,
+  wantLiveText,
+} from "./controller";
 import type { LiveFrame, LiveView } from "./frame";
-import { PASS_IDLE_MS, TAIL_IDLE_MS } from "./latex/loop";
+import { PASS_IDLE_MS, TAIL_IDLE_MS, TEXT_IDLE_MS } from "./latex/loop";
 import type { SourceUpdate } from "./latex/sources";
 import { LIVE_PAGES_OFF, useLivePagesStore } from "./store";
 
@@ -55,6 +67,9 @@ let passes = 0;
 let finished: LiveFrame[] = [];
 let answer: (update: SourceUpdate) => Promise<Partial<LiveFrame>>;
 let passAnswer: Partial<LiveFrame>;
+const text = vi.fn(async () => new Uint8Array());
+const pageOf = vi.fn(async (_path: string, _line: number) => null);
+const sourceOf = vi.fn(async (_page: number, _x: number, _y: number) => null);
 const draw = vi.fn(async (_pages: readonly number[], _scale: number) => []);
 
 function engine(): LiveEngine {
@@ -69,10 +84,10 @@ function engine(): LiveEngine {
       return { ...FRAME, rerun: false, ...passAnswer };
     },
     draw,
-    text: async () => new Uint8Array(),
+    text,
     cancel: async () => undefined,
-    pageOf: async () => null,
-    sourceOf: async () => null,
+    pageOf,
+    sourceOf,
     stop: backend.stop,
   };
 }
@@ -294,6 +309,60 @@ describe("live LaTeX pages", () => {
     await settle();
     expect(readFileContent).toHaveBeenCalledWith("p1", "main.tex");
     expect(Object.keys(compiled.at(-1)?.edits ?? {})).toEqual(["main.tex"]);
+  });
+
+  it("goes on when a file that changed outside the editor can't be read", async () => {
+    hide = showLivePages();
+    await settle();
+    useFilesStore.setState({ files: {} } as never);
+    readFileContent.mockRejectedValueOnce(new Error("locked"));
+    const runs = compiled.length;
+    listeners.get(FOLDER_CHANGED_EVENT)?.({ payload: { projectId: "p1", paths: ["main.tex"], rescan: false } });
+    await settle();
+    expect(logError).toHaveBeenCalledWith("read a changed file for the live pages", expect.any(Error));
+    expect(compiled.length).toBeGreaterThan(runs);
+  });
+
+  it("reads the words in a pause, when someone wants them, and says so when it can't", async () => {
+    pdf.open.mockResolvedValue({ numPages: 1, destroy: vi.fn(), document: { numPages: 1 } });
+    answer = async () => ({ changed: [0] });
+    hide = showLivePages();
+    await settle(TEXT_IDLE_MS * 2);
+    expect(text).not.toHaveBeenCalled();
+    wantLiveText(true);
+    wantLiveText(true);
+    await settle(TEXT_IDLE_MS * 2);
+    expect(text).toHaveBeenCalledOnce();
+    expect(liveText()?.keyOf(0)).not.toBeNull();
+    text.mockRejectedValueOnce(new Error("image inclusion failed for a.eps"));
+    type("one!");
+    await settle(TEXT_IDLE_MS * 4);
+    expect(logError).toHaveBeenCalledWith("read the text of the live pages", expect.any(Error));
+    expect(liveText()?.unreadable).toBe(true);
+    wantLiveText(false);
+  });
+
+  it("asks the engine for places, and says so when it won't stop", async () => {
+    hide = showLivePages();
+    await settle();
+    expect(await livePlaceOf("main.tex", 3, 9)).toBeNull();
+    expect(pageOf).toHaveBeenCalledExactlyOnceWith("main.tex", 3);
+    await openLiveSource(0, 5, 6);
+    expect(sourceOf).toHaveBeenCalledExactlyOnceWith(0, 5, 6);
+    backend.stop.mockRejectedValueOnce(new Error("stuck"));
+    retryLivePages();
+    await settle();
+    expect(logError).toHaveBeenCalledWith("stop live LaTeX pages", expect.any(Error));
+  });
+
+  it("starts with the project's sources as soon as the index has read them", async () => {
+    useIndexStore.setState({ texts: {}, intelligenceState: { identity: null } } as never);
+    hide = showLivePages();
+    await settle();
+    expect(compiled).toHaveLength(0);
+    useIndexStore.setState({ texts: { "b.tex": "chapter" }, intelligenceState: { identity: { projectId: "p1" } } } as never);
+    await settle();
+    expect(compiled[0]?.texts).toEqual({ "main.tex": "one", "b.tex": "chapter" });
   });
 
   it("draws pages that scroll into view", async () => {

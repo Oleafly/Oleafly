@@ -11,12 +11,13 @@ const engine = vi.hoisted(() => ({
   },
   edits: [] as { files: Record<string, string>; removed: readonly string[] }[],
   edit: vi.fn(),
+  pageOf: vi.fn(async () => ({ page: 1, x: 0, y: 0, width: 1, height: 1 })),
   stop: vi.fn(async () => undefined),
 }));
 vi.mock("./backend", () => ({
   startTypstLive: vi.fn(async (_document: object, on: NonNullable<typeof engine.on>) => {
     engine.on = on;
-    return { tinymist: "0.15.8", edit: engine.edit, pageOf: vi.fn(), sourceOf: vi.fn(async () => ({ path: "main.typ", line: 1, character: 2 })), stop: engine.stop };
+    return { tinymist: "0.15.8", edit: engine.edit, pageOf: engine.pageOf, sourceOf: vi.fn(async () => ({ path: "main.typ", line: 1, character: 2 })), stop: engine.stop };
   }),
 }));
 const problems = vi.hoisted(() => ({ found: null as null | object[], changed: null as null | (() => void) }));
@@ -27,25 +28,34 @@ vi.mock("./problems", () => ({
     return () => undefined;
   },
 }));
-const looks = vi.hoisted(() => ({ pages: ["a", "b", "c"], drawn: [] as number[], width: 100, incomplete: new Set<number>() }));
+const looks = vi.hoisted(() => ({ pages: ["a", "b", "c"], drawn: [] as number[], width: 100, incomplete: new Set<number>(), opens: true, merges: true, reads: 0 }));
+const logError = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock("@/lib/log", async (original) => ({ ...(await original<object>()), logError }));
 vi.mock("./renderer", () => ({
   TypstPages: {
-    open: async () => ({
-      merge: async () => looks.pages.map(() => ({ width: looks.width, height: 200 })),
+    open: async () => looks.opens ? ({
+      merge: async () => {
+        if (!looks.merges) throw new Error("unreachable");
+        return looks.pages.map(() => ({ width: looks.width, height: 200 }));
+      },
       draw: async (page: number, _canvas: HTMLCanvasElement, _scale: number, key?: string) => {
         const now = looks.pages[page] ?? "";
         if (now !== key) looks.drawn.push(page);
         return now;
       },
       needsMore: async (page: number) => looks.incomplete.delete(page),
-      semantics: async (page: number) => ({ key: looks.pages[page], html: "" }),
+      semantics: async (page: number) => {
+        looks.reads += 1;
+        return { key: looks.pages[page], html: `<span class="typst-content-text" style="font-size: calc(var(--data-text-height) * 10)">page ${looks.pages[page]}</span>` };
+      },
       close: vi.fn(),
-    }),
+    }) : Promise.reject(new Error("no renderer")),
   },
 }));
 
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
+import { useIndexStore } from "@/store/project-index";
 import { LivePages } from "../pages";
 import type { LiveFrame, LiveView } from "../frame";
 import type { LiveHost } from "../session";
@@ -87,6 +97,9 @@ beforeEach(() => {
   });
   looks.pages = ["a", "b", "c"];
   looks.drawn = [];
+  looks.opens = true;
+  looks.merges = true;
+  looks.reads = 0;
   view = { first: 0, last: 1, scale: 2 };
   held = new LivePages();
   frames = [];
@@ -306,6 +319,110 @@ describe("a live Typst document", () => {
     await settle(5000);
     expect(startTypstLive).toHaveBeenCalledTimes(1);
     session.stop();
+  });
+
+  it("reads the words of a page again only when it looks different", async () => {
+    const session = await startTypstSession(target, host());
+    send(true);
+    await settle(TEXT_REST_MS);
+    const words = await session.text?.read(1);
+    expect(words).toMatchObject({ width: 100, height: 200, links: [] });
+    expect(await session.text?.read(1)).toBe(words);
+    looks.pages = ["a", "b2", "c"];
+    expect(await session.text?.read(1)).not.toBe(words);
+    expect(looks.reads).toBe(3);
+    await expect(session.text?.read(9)).rejects.toThrow("no page 9");
+    session.wantText(true);
+    session.compiled();
+    session.stop();
+  });
+
+  it("lists the headings Tinymist tells of", async () => {
+    const session = await startTypstSession(target, host());
+    send(true);
+    engine.on?.notice({ kind: "outline", items: [{ title: "Methods", position: { page_no: 2, x: 0, y: 40 }, children: [] }] });
+    await settle(TEXT_REST_MS);
+    const outline = await session.text?.outline();
+    expect(outline?.items.map(({ title }) => title)).toEqual(["Methods"]);
+    expect(await outline?.placeOf(outline.items[0]?.id ?? "")).toEqual({ page: 1, y: 40 });
+    session.stop();
+  });
+
+  it("finds the place of a line in the text the editor has, or in a file that isn't open", async () => {
+    useIndexStore.setState({ texts: { "part.typ": "indexed" } } as never);
+    open("typed");
+    const session = await startTypstSession(target, host());
+    expect(await session.pageOf("main.typ", 1, 2)).toMatchObject({ page: 1 });
+    await session.pageOf("part.typ", 3, null);
+    expect(engine.pageOf.mock.calls).toEqual([
+      ["main.typ", "typed", 1, 2],
+      ["part.typ", "indexed", 3, null],
+    ]);
+    expect(await session.pageOf("unknown.typ", 1, null)).toBeNull();
+    session.stop();
+  });
+
+  it("redraws a page just outside the view after the ones in it", async () => {
+    const session = await startTypstSession(target, host());
+    send(true);
+    await settle();
+    held.draw(await session.draw([2], 2), 2);
+    frames = [];
+    looks.pages = ["a", "b2", "c2"];
+    send();
+    await settle();
+    expect(frames.map(({ rasters }) => rasters.map(({ index }) => index))).toEqual([[1], [2]]);
+    session.stop();
+  });
+
+  it("says that the engine is lost when an edit or the page data breaks it", async () => {
+    const on = host();
+    engine.edit.mockRejectedValue(new Error("gone"));
+    open("typed");
+    const session = await startTypstSession(target, on);
+    await settle();
+    expect(on.lost).toHaveBeenCalledOnce();
+    expect(on.busy).toHaveBeenLastCalledWith(false);
+    looks.merges = false;
+    send(true);
+    await settle();
+    expect(on.lost).toHaveBeenCalledTimes(2);
+    session.stop();
+    send(true);
+    await settle();
+    expect(on.lost).toHaveBeenCalledTimes(2);
+  });
+
+  it("passes on that the engine rests, and says so when it won't stop", async () => {
+    const on = host();
+    const session = await startTypstSession(target, on);
+    engine.on?.notice({ kind: "idle" });
+    expect(on.rested).toHaveBeenCalledOnce();
+    engine.stop.mockRejectedValueOnce(new Error("stuck"));
+    session.stop();
+    await settle();
+    expect(logError).toHaveBeenCalledExactlyOnceWith("stop live Typst pages", expect.any(Error));
+  });
+
+  it("leaves no engine behind when its pages can't be drawn, or it is closed during a new start", async () => {
+    looks.opens = false;
+    await expect(startTypstSession(target, host())).rejects.toThrow("no renderer");
+    expect(engine.stop).toHaveBeenCalledOnce();
+    looks.opens = true;
+    const session = await startTypstSession(target, host());
+    engine.on?.notice({ kind: "compileStatus", status: "CompileError" });
+    const starting = vi.mocked(startTypstLive).getMockImplementation();
+    let begin: () => void = () => undefined;
+    vi.mocked(startTypstLive).mockImplementationOnce(async (...args) => {
+      await new Promise<void>((resolve) => (begin = resolve));
+      return (starting as typeof startTypstLive)(...args);
+    });
+    engine.stop.mockClear();
+    await settle(600);
+    session.stop();
+    begin();
+    await settle();
+    expect(engine.stop).toHaveBeenCalledTimes(2);
   });
 
   it("counts a column the way the editor does", async () => {

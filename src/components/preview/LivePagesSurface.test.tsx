@@ -26,6 +26,10 @@ const controller = vi.hoisted(() => ({
 vi.mock("@/features/live-pages/controller", () => controller);
 const openProjectLocation = vi.hoisted(() => vi.fn(async () => true));
 vi.mock("@/lib/open-location", () => ({ openProjectLocation }));
+const layPageText = vi.hoisted(() => vi.fn());
+vi.mock("@oleafly/preview/pageText", () => ({ layPageText }));
+const logError = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock("@/lib/log", async (original) => ({ ...(await original<object>()), logError }));
 
 import { showLiveJump } from "@/features/live-pages/jump";
 import { useTexyonStore } from "@/features/live-pages/latex/install";
@@ -78,6 +82,7 @@ beforeEach(() => {
   localStorage.clear();
   vi.clearAllMocks();
   controller.canvas = null;
+  controller.text = null;
   controller.showLivePages.mockReturnValue(controller.hide);
   Object.defineProperty(HTMLElement.prototype, "clientHeight", { configurable: true, value: 900 });
   Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, value: 632 });
@@ -332,6 +337,160 @@ describe("LivePagesSurface", () => {
     document.getSelection()?.removeAllRanges();
     fireEvent.click(shown);
     expect(controller.openLiveSource).toHaveBeenCalledOnce();
+  });
+
+  const layers = () => {
+    const laid: { zoom: ReturnType<typeof vi.fn>; mark: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> }[] = [];
+    layPageText.mockImplementation(async () => {
+      const layer = { zoom: vi.fn(), mark: vi.fn(), remove: vi.fn() };
+      laid.push(layer);
+      return layer;
+    });
+    return laid;
+  };
+  const reads = (key: string | null, links: LivePageInfo["links"] | null = null) => ({
+    keyOf: () => key,
+    document: () => null,
+    read: vi.fn(async () => ({ content: { items: [], styles: {}, lang: null }, width: 600, height: 800, links })),
+  });
+  const newText = (text: object | null) => {
+    controller.text = text;
+    act(() => useLivePagesStore.setState(({ textVersion }) => ({ textVersion: textVersion + 1 })));
+  };
+
+  it("lays the words over a page when the reader points at it, and takes them off while the page is newer", async () => {
+    const laid = layers();
+    const text = reads("a", [{ left: 1, top: 1, right: 9, bottom: 9, uri: "https://example.org/b", destination: null }]);
+    controller.text = text;
+    const { unmount } = renderSurface([page(0)]);
+    expect(text.read).not.toHaveBeenCalled();
+    fireEvent.pointerMove(screen.getByTestId("live-surface"));
+    expect(await screen.findByRole("button", { name: "https://example.org/b", hidden: true })).toBeInTheDocument();
+    expect(layPageText).toHaveBeenCalledExactlyOnceWith(await text.read.mock.results[0]?.value, expect.objectContaining({ page: 1, scale: 1 }));
+    const [, { t }] = layPageText.mock.lastCall as [object, { t: (key: string, params: object) => string }];
+    expect(t("a11y.textLayer", { page: 1 })).toBe(enPreview.package.a11y.textLayer.replace("{{page}}", "1"));
+    expect(laid[0]?.mark).toHaveBeenLastCalledWith([]);
+    newText(reads(null));
+    expect(laid[0]?.remove).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: "https://example.org/b", hidden: true })).toBeNull();
+    newText(reads("b"));
+    await waitFor(() => expect(laid).toHaveLength(2));
+    await waitFor(() => expect(laid[1]?.zoom).toHaveBeenCalledWith(1));
+    unmount();
+    expect(laid[1]?.remove).toHaveBeenCalledOnce();
+  });
+
+  it("drops words that come too late for the page on screen", async () => {
+    const late = { zoom: vi.fn(), mark: vi.fn(), remove: vi.fn() };
+    let arrive: (layer: object) => void = () => undefined;
+    layPageText.mockImplementationOnce(() => new Promise((resolve) => (arrive = resolve)));
+    controller.text = reads("a");
+    renderSurface([page(0)], {}, 1, { outlineOpen: true });
+    await waitFor(() => expect(layPageText).toHaveBeenCalledOnce());
+    newText(reads(null));
+    await act(async () => arrive(late));
+    expect(late.remove).toHaveBeenCalledOnce();
+    expect(late.zoom).not.toHaveBeenCalled();
+  });
+
+  it("tries the words of a page again after they couldn't be read", async () => {
+    const laid = layers();
+    controller.text = { ...reads("a"), read: vi.fn(async () => Promise.reject(new Error("gone"))) };
+    renderSurface([page(0)]);
+    fireEvent.pointerMove(screen.getByTestId("live-surface"));
+    await waitFor(() => expect(logError).toHaveBeenCalledWith("read the words of a live page", expect.any(Error)));
+    newText(reads("a"));
+    await waitFor(() => expect(laid).toHaveLength(1));
+  });
+
+  it("goes to the place of a link that knows its page, and names that page", () => {
+    const link = { left: 0, top: 0, right: 10, bottom: 10, uri: null, destination: "3 400", spot: { page: 2, y: 400 } };
+    const { pdfRef } = renderSurface([page(0, { links: [link] }), page(1), page(2)]);
+    fireEvent.click(screen.getByRole("button", { name: enPreview.live.page.replace("{{page}}", "3"), hidden: true }));
+    expect(pdfRef.current?.getPosition()).toEqual({ page: 3, fraction: 0.5 });
+  });
+
+  it("lets the mark on a line fade", () => {
+    vi.useFakeTimers();
+    try {
+      renderSurface([page(0)]);
+      act(() => showLiveJump({ page: 0, x: 10, y: 100, width: 50, height: 12 }));
+      expect(screen.getByTestId("live-flash")).toBeInTheDocument();
+      act(() => void vi.advanceTimersByTime(2000));
+      expect(screen.queryByTestId("live-flash")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the words while the focus stays on the pages, and closes the search", () => {
+    const { reader } = renderSurface([page(0)], {}, 1, { searchOpen: true });
+    fireEvent.click(screen.getByRole("button", { name: enPreview.search.close }));
+    expect(reader.setSearchOpen).toHaveBeenCalledWith(false);
+    expect(reader.setSearchInput).toHaveBeenCalledWith("");
+    const { unmount } = renderSurface([page(0)]);
+    const surface = screen.getAllByTestId("live-surface").at(-1) as HTMLElement;
+    const pages = surface.querySelector("section") as HTMLElement;
+    fireEvent.focus(pages);
+    expect(controller.wantLiveText).toHaveBeenLastCalledWith(true);
+    fireEvent.blur(pages, { relatedTarget: pages });
+    expect(controller.wantLiveText).toHaveBeenLastCalledWith(true);
+    fireEvent.blur(pages, { relatedTarget: document.body });
+    expect(controller.wantLiveText).toHaveBeenLastCalledWith(false);
+    unmount();
+  });
+
+  it("says that it is still searching until the words are there, and when they can't be read", async () => {
+    controller.text = reads(null);
+    const { reader } = renderSurface([page(0), page(1)], {}, 1, { searchOpen: true, deferredSearch: "beta" });
+    const { setSearchState } = reader as unknown as { setSearchState: ReturnType<typeof vi.fn> };
+    expect(setSearchState).toHaveBeenLastCalledWith(expect.objectContaining({ status: "searching", query: "beta", totalPages: 2 }));
+    newText({ ...reads(null), unreadable: true });
+    expect(setSearchState).toHaveBeenLastCalledWith(expect.objectContaining({ status: "error", message: enPreview.live.unreadable }));
+    newText({ ...reads(null), document: () => ({ numPages: 1, getPage: async () => Promise.reject(new Error("gone")) }) });
+    await waitFor(() =>
+      expect(setSearchState).toHaveBeenLastCalledWith(expect.objectContaining({ status: "error", message: enPreview.package.search.failed })),
+    );
+  });
+
+  it("says when a document has no headings, and when they can't be read", async () => {
+    const outline = (read: () => Promise<object>) => ({ ...reads(null), document: () => ({ numPages: 1 }), outline: read });
+    controller.text = reads(null);
+    const { reader, pdfRef } = renderSurface([page(0)], {}, 1, { outlineOpen: true });
+    const { setOutlineState } = reader as unknown as { setOutlineState: ReturnType<typeof vi.fn> };
+    expect(setOutlineState).toHaveBeenLastCalledWith({ status: "loading", items: [] });
+    newText(outline(async () => ({ items: [], placeOf: async () => Promise.reject(new Error("gone")) })));
+    await waitFor(() =>
+      expect(setOutlineState).toHaveBeenLastCalledWith({ status: "success", items: [], message: enPreview.live.emptyOutline }),
+    );
+    pdfRef.current?.activateOutlineItem("h");
+    await waitFor(() => expect(logError).toHaveBeenCalledWith("go to a heading on the live pages", expect.any(Error)));
+    newText(outline(async () => Promise.reject(new Error("gone"))));
+    await waitFor(() =>
+      expect(setOutlineState).toHaveBeenLastCalledWith({ status: "error", items: [], message: enPreview.live.unreadable }),
+    );
+    newText({ ...reads(null), unreadable: true });
+    expect(setOutlineState).toHaveBeenLastCalledWith({ status: "error", items: [], message: enPreview.live.unreadable });
+  });
+
+  it("follows the scroll, and leaves the outline when it is closed", async () => {
+    const pages = Array.from({ length: 10 }, (_, index) => page(index));
+    const { reader } = renderSurface(pages, {}, 1, { outlineOpen: true });
+    const box = document.querySelector("section") as HTMLElement;
+    box.scrollTop = layoutPages(pages, 1).tops[4] ?? 0;
+    fireEvent.scroll(box);
+    expect(reader.onScrollPosition).toHaveBeenCalled();
+    expect(reader.markPage).toHaveBeenLastCalledWith(5, 10);
+    fireEvent.click(await screen.findByRole("button", { name: enPreview.outline.close }));
+    expect(reader.setOutlineOpen).toHaveBeenCalledWith(false);
+  });
+
+  it("says so when it failed and nothing says why", () => {
+    const { unmount } = renderSurface([], { status: "failed" });
+    expect(screen.getByText(enPreview.live.failedDetail)).toBeInTheDocument();
+    unmount();
+    renderSurface([], { gaveUp: true });
+    expect(screen.getByRole("alert")).toHaveTextContent(enPreview.live.failedDetail);
   });
 
   it("offers to try again after a failure", () => {

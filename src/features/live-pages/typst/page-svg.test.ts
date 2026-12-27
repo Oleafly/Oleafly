@@ -21,6 +21,13 @@ describe("what the canvas leaves out of a live Typst page", () => {
     ]);
   });
 
+  it("follows letters that are turned or moved, and passes over a transform it doesn't know", () => {
+    const placed = (transform: string) => readStrokes(svg(`<g transform="${transform}">${text(' stroke="#000"')}</g>`))[0]?.matrix.map((value) => Math.round(value * 1000) / 1000 + 0);
+    expect(placed("rotate(90)")).toEqual([0, 0.02, 0.02, 0, 0, 0]);
+    expect(placed("matrix(1 0 0 1 5 6) scale(2)")).toEqual([0.04, 0, 0, -0.04, 5, 6]);
+    expect(placed("translate(7) skewX(10)")).toEqual([0.02, 0, 0, -0.02, 7, 0]);
+  });
+
   it("finds nothing on a page without any, and leaves lines and unknown paints alone", () => {
     expect(readStrokes(svg(page(`${text("")}<path class="typst-shape" stroke="#000" d="M 0 0"/>`)))).toEqual([]);
     expect(readStrokes(svg(page(text(' stroke="url(#gradient)"'))))).toEqual([]);

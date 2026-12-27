@@ -769,6 +769,19 @@ describe("applying a settings file", () => {
     expect(readThemeCustomization()).toMatchObject({ light: { primary: "#112233" }, radius: "4px" });
   });
 
+  it("applies Live, and goes back to how the file says it compiles without it", async () => {
+    const apply = async (compile: object) => {
+      const read = readSettingsFile(fileWith({ engine: { compile } }), snapshot());
+      if (!read.ok) throw new Error("expected a valid file");
+      await applySettingsPlan(read.plan, THEME);
+      const { live, autoCompile } = useCompileStore.getState();
+      return { live, autoCompile };
+    };
+    expect(await apply({ live: true })).toMatchObject({ live: true });
+    expect(await apply({ autoCompile: true, live: false })).toEqual({ live: false, autoCompile: true });
+    expect(await apply({ autoCompile: false })).toEqual({ live: false, autoCompile: false });
+  });
+
   it("merges AI and checkpoint settings into the latest config", async () => {
     mocks.getConfig.mockResolvedValue(baseConfig({ ai_starter_personas_seeded: false }));
     const read = readSettingsFile(
