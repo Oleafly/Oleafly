@@ -74,6 +74,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { ClockCheck } from "@/components/icons/ClockCheck";
+import { FileIcon } from "@/components/files/fileIcon";
 import { pressedKey } from "@oleafly/editor/pressed-key";
 import { registerCommand, type AppContext } from "@oleafly/registry";
 import type { Editor, TiptapEditorHTMLElement } from "@tiptap/core";
@@ -166,6 +167,7 @@ import {
 } from "@/features/open-tool";
 import { openFolderInNewWindow, openFolderWithPicker, openNewWindow } from "@/features/open-folder";
 import { logError } from "@/lib/log";
+import { notifyError } from "@/lib/toast";
 import { openTypstPackages } from "@/components/typst-packages/open";
 import { openLatexPackages } from "@/components/packages/open";
 import { useChapterImportStore } from "@/store/chapter-import";
@@ -275,8 +277,23 @@ export const runEngineFormatting = (action: EngineFormattingAction) => {
 
 const toggleTheme = () => window.dispatchEvent(new CustomEvent("oleafly:toggle-theme"));
 const openNewProject = () => useSettingsStore.getState().setNewProjectOpen(true);
+const BLANK_PROJECTS = [
+  { format: "LaTeX", template: "blank", file: "main.tex" },
+  { format: "Typst", template: "blank-typst", file: "main.typ" },
+  { format: "Markdown", template: "blank-markdown", file: "main.md" },
+  { format: "Quarto", template: "blank-quarto", file: "main.qmd" },
+  { format: "Calepin", template: "blank-calepin", file: "main.typ" },
+] as const;
+const createBlankProject = (template: string) =>
+  useFilesStore
+    .getState()
+    .createFromTemplate(i18n.t(($) => $.library.newProject.untitled), template)
+    .catch((error: unknown) =>
+      notifyError("create blank project", error, i18n.t(($) => $.library.newProject.createFailed)),
+    );
 const ENGLISH_KEYWORDS = {
   createProject: "new project create template gallery",
+  newBlankProject: "new blank empty project document create scratch",
   theme: "theme dark light appearance mode",
   generateFigure: "figure diagram draw tikz cetz fletcher typst plot chart illustration",
   diagramComposer: "diagram figure tikz composer draw canvas",
@@ -748,10 +765,24 @@ export function registerPaletteCommands() {
     id: "palette.new-project",
     group: () => i18n.t(($) => $.shell.commandGroups.project),
     label: () => i18n.t(($) => $.shell.commands.newProject.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.createProject.keywords)} ${ENGLISH_KEYWORDS.createProject}`,
     icon: () => <FolderPlus className="size-4" />,
     keys: () => shortcutKey("newProject"),
     order: 100,
     run: openNewProject,
+  });
+  BLANK_PROJECTS.forEach(({ format, template, file }, index) => {
+    palette({
+      id: `palette.new-${template}`,
+      group: () => i18n.t(($) => $.shell.commandGroups.project),
+      label: () => i18n.t(($) => $.shell.commands.newBlankProject.label, { format }),
+      keywords: () =>
+        `${i18n.t(($) => $.shell.commands.newBlankProject.keywords)} ${ENGLISH_KEYWORDS.newBlankProject}`,
+      icon: () => <FileIcon name={file} />,
+      order: 101 + index,
+      run: () => void createBlankProject(template),
+    });
   });
   registerCommand({
     id: "palette.open-folder",

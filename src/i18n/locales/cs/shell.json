@@ -188,7 +188,11 @@
       "label": "Odrážkový seznam"
     },
     "newProject": {
-      "label": "Nový projekt…"
+      "label": "Nový projekt"
+    },
+    "newBlankProject": {
+      "keywords": "nový prázdný projekt dokument vytvořit",
+      "label": "Nový prázdný projekt {{format}}"
     },
     "newTerminal": {
       "keywords": "terminál shell konzole nový",

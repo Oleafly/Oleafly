@@ -1081,6 +1081,7 @@ mod tests {
     fn the_bundled_quarto_templates_compile_with_code_off() {
         let templates = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/templates");
         for (folder, main) in [
+            ("blank-quarto", "main.qmd"),
             ("quarto-article", "main.qmd"),
             ("quarto-slides", "slides.qmd"),
         ] {

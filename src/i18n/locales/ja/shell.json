@@ -185,7 +185,11 @@
       "label": "箇条書き"
     },
     "newProject": {
-      "label": "新規プロジェクト…"
+      "label": "新規プロジェクト"
+    },
+    "newBlankProject": {
+      "keywords": "新規 白紙 空 プロジェクト 文書 作成",
+      "label": "新規の白紙 {{format}} プロジェクト"
     },
     "newTerminal": {
       "keywords": "ターミナル shell コンソール 新規",

@@ -1,0 +1,14 @@
+{
+  "id": "blank-quarto",
+  "name": "Blank Quarto document",
+  "category": "Blank",
+  "description": "A minimal Quarto document to start from scratch, rendered to PDF through Typst.",
+  "main_doc": "main.qmd",
+  "engine": "quarto",
+  "layout": "single-column",
+  "pages": "single",
+  "default_color": "#447099",
+  "license": { "spdx": "MIT", "author": "Oleafly", "url": "https://github.com/Oleafly/Oleafly" },
+  "requires": { "packages": [], "fonts": [], "engine": "quarto" },
+  "order": 3
+}

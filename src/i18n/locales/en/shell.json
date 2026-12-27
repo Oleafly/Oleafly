@@ -186,7 +186,11 @@
       "label": "Bulleted list"
     },
     "newProject": {
-      "label": "New project…"
+      "label": "New project"
+    },
+    "newBlankProject": {
+      "keywords": "new blank empty project document create scratch",
+      "label": "New blank {{format}} project"
     },
     "newTerminal": {
       "keywords": "terminal shell console new",

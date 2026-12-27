@@ -187,7 +187,11 @@
       "label": "Liste à puces"
     },
     "newProject": {
-      "label": "Nouveau projet…"
+      "label": "Nouveau projet"
+    },
+    "newBlankProject": {
+      "keywords": "nouveau projet vierge vide document créer",
+      "label": "Nouveau projet {{format}} vierge"
     },
     "newTerminal": {
       "keywords": "terminal shell console nouveau",

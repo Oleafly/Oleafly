@@ -185,7 +185,11 @@
       "label": "无序列表"
     },
     "newProject": {
-      "label": "新建项目…"
+      "label": "新建项目"
+    },
+    "newBlankProject": {
+      "keywords": "新建 空白 项目 文档 创建",
+      "label": "新建空白 {{format}} 项目"
     },
     "newTerminal": {
       "keywords": "终端 shell 控制台 新建",

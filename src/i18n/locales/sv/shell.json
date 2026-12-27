@@ -186,7 +186,11 @@
       "label": "Punktlista"
     },
     "newProject": {
-      "label": "Nytt projekt…"
+      "label": "Nytt projekt"
+    },
+    "newBlankProject": {
+      "keywords": "nytt tomt projekt dokument skapa",
+      "label": "Nytt tomt {{format}}-projekt"
     },
     "newTerminal": {
       "keywords": "terminal shell konsol ny",

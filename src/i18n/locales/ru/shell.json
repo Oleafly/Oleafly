@@ -188,7 +188,11 @@
       "label": "Маркированный список"
     },
     "newProject": {
-      "label": "Новый проект…"
+      "label": "Новый проект"
+    },
+    "newBlankProject": {
+      "keywords": "новый пустой проект документ создать",
+      "label": "Новый пустой проект {{format}}"
     },
     "newTerminal": {
       "keywords": "терминал консоль новый terminal shell console new",

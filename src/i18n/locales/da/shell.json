@@ -186,7 +186,11 @@
       "label": "Punktopstilling"
     },
     "newProject": {
-      "label": "Nyt projekt…"
+      "label": "Nyt projekt"
+    },
+    "newBlankProject": {
+      "keywords": "nyt tomt projekt dokument opret",
+      "label": "Nyt tomt {{format}}-projekt"
     },
     "newTerminal": {
       "keywords": "terminal shell konsol ny console new",

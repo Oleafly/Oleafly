@@ -186,7 +186,11 @@
       "label": "Merkitty luettelo"
     },
     "newProject": {
-      "label": "Uusi projekti…"
+      "label": "Uusi projekti"
+    },
+    "newBlankProject": {
+      "keywords": "uusi tyhjä projekti dokumentti luo",
+      "label": "Uusi tyhjä {{format}}-projekti"
     },
     "newTerminal": {
       "keywords": "pääte shell konsoli uusi terminal console new",

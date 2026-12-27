@@ -186,7 +186,11 @@
       "label": "Madde imli liste"
     },
     "newProject": {
-      "label": "Yeni proje…"
+      "label": "Yeni proje"
+    },
+    "newBlankProject": {
+      "keywords": "yeni boş proje belge oluştur",
+      "label": "Yeni boş {{format}} projesi"
     },
     "newTerminal": {
       "keywords": "terminal shell konsol yeni console new",

@@ -185,7 +185,11 @@
       "label": "Danh sách gạch đầu dòng"
     },
     "newProject": {
-      "label": "Dự án mới…"
+      "label": "Dự án mới"
+    },
+    "newBlankProject": {
+      "keywords": "dự án mới trống tài liệu tạo",
+      "label": "Dự án {{format}} trống mới"
     },
     "newTerminal": {
       "keywords": "terminal shell console mới",
