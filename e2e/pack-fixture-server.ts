@@ -57,7 +57,8 @@ const CJK_JSON = JSON.stringify({
   description: CJK_DESCRIPTION,
   main_doc: "main.tex",
   engine: "xetex",
-  license: { spdx: "CC0-1.0", author: "Oleafly", url: "" },
+  kind: "thesis",
+  license: { spdx: null, author: null, label: "Unlicensed (no license stated)" },
 });
 
 const CJK_TEX = [

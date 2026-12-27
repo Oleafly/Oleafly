@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::path::{Component, Path, PathBuf};
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{Engine, SourceFamily, TexFlavor};
 
@@ -17,6 +17,10 @@ fn default_engine_kind() -> String {
     "tectonic".to_string()
 }
 
+fn text_or_null<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    Ok(Option::deserialize(deserializer)?.unwrap_or_default())
+}
+
 pub const META_FILES: &[&str] = &[
     "template.json",
     "preview.png",
@@ -29,14 +33,16 @@ pub const PREVIEW_FILES: &[(&str, &str)] =
 pub const MAX_COPY_DEPTH: usize = 16;
 pub const CUSTOM_CATEGORY: &str = "Custom";
 const LATEXMK: &str = "latexmk";
+const IMAGE_KIND: &str = "image";
+const PDFLATEX_ENGINE: &str = "pdflatex";
 
 #[derive(Debug, Deserialize, Serialize, Clone, Default, PartialEq, Eq)]
 pub struct TemplateLicense {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "text_or_null")]
     pub spdx: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "text_or_null")]
     pub author: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "text_or_null")]
     pub url: String,
 }
 
@@ -48,6 +54,8 @@ pub struct TemplateRequires {
     pub fonts: Vec<String>,
     #[serde(default = "default_engine_kind")]
     pub engine: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tex_flavor: Option<String>,
 }
 
 impl Default for TemplateRequires {
@@ -56,6 +64,7 @@ impl Default for TemplateRequires {
             packages: Vec::new(),
             fonts: Vec::new(),
             engine: default_engine_kind(),
+            tex_flavor: None,
         }
     }
 }
@@ -64,9 +73,9 @@ impl Default for TemplateRequires {
 pub struct TemplateManifest {
     pub id: String,
     pub name: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "text_or_null")]
     pub category: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "text_or_null")]
     pub description: String,
     #[serde(default = "default_main_doc")]
     pub main_doc: String,
@@ -94,6 +103,15 @@ pub struct TemplateManifest {
     pub tex_flavor: Option<String>,
 }
 
+impl TemplateManifest {
+    pub fn project_kind(&self) -> &'static str {
+        match self.kind.as_deref() {
+            Some(IMAGE_KIND) => IMAGE_KIND,
+            _ => "",
+        }
+    }
+}
+
 pub fn is_valid_id(id: &str) -> bool {
     !id.is_empty()
         && id
@@ -105,8 +123,24 @@ pub fn read_manifest(dir: &Path) -> Result<TemplateManifest, String> {
     let path = dir.join("template.json");
     let text = std::fs::read_to_string(&path)
         .map_err(|e| format!("failed to read {}: {e}", path.display()))?;
-    serde_json::from_str(&text)
-        .map_err(|e| format!("invalid template.json in {}: {e}", dir.display()))
+    let mut manifest: TemplateManifest = serde_json::from_str(&text)
+        .map_err(|e| format!("invalid template.json in {}: {e}", dir.display()))?;
+    manifest.tex_flavor = manifest
+        .tex_flavor
+        .or_else(|| manifest.requires.tex_flavor.take());
+    if manifest.engine == PDFLATEX_ENGINE {
+        manifest.engine = default_engine();
+    }
+    while let Some(main_doc) = manifest.main_doc.strip_prefix("./") {
+        manifest.main_doc = main_doc.to_string();
+    }
+    Ok(manifest)
+}
+
+pub fn load_template(dir: &Path) -> Result<TemplateManifest, String> {
+    let manifest = read_manifest(dir)?;
+    validate_manifest_dir(dir, &manifest)?;
+    Ok(manifest)
 }
 
 pub fn source_root(dir: &Path, manifest: &TemplateManifest) -> Result<PathBuf, String> {
@@ -170,12 +204,7 @@ pub fn validate_manifest_files(dir: &Path, manifest: &TemplateManifest) -> Resul
             manifest.main_doc
         ));
     }
-    let image = match manifest.kind.as_deref() {
-        Some("image") => true,
-        None | Some("") | Some("document") => false,
-        Some(_) => return Err("unsupported template kind".into()),
-    };
-    if image && !supports_image_templates(engine) {
+    if manifest.project_kind() == IMAGE_KIND && !supports_image_templates(engine) {
         return Err("template kind is unsupported by its document engine".into());
     }
     Ok(())
@@ -205,12 +234,9 @@ pub fn list_templates_in_roots(
                 continue;
             }
             let dir = entry.path();
-            let Ok(manifest) = read_manifest(&dir) else {
+            let Ok(manifest) = load_template(&dir) else {
                 continue;
             };
-            if validate_manifest_dir(&dir, &manifest).is_err() {
-                continue;
-            }
             if !seen.insert(manifest.id.clone()) {
                 continue;
             }
@@ -229,8 +255,7 @@ pub fn sort_templates(items: &mut [(TemplateManifest, PathBuf, &'static str)]) {
 }
 
 pub fn instantiate_from(src: &Path, dest: &Path) -> Result<TemplateManifest, String> {
-    let manifest = read_manifest(src)?;
-    validate_manifest_dir(src, &manifest)?;
+    let manifest = load_template(src)?;
     let root = source_root(src, &manifest)?;
     copy_tree_with(&root, dest, 0, manifest.files_dir.is_none())?;
     Ok(manifest)
@@ -271,19 +296,6 @@ pub fn copy_tree_with(
         }
     }
     Ok(())
-}
-
-pub fn missing_font_packs(
-    manifest: &TemplateManifest,
-    available: impl Fn(&str) -> bool,
-) -> Vec<String> {
-    manifest
-        .requires
-        .fonts
-        .iter()
-        .filter(|pack| !available(pack))
-        .cloned()
-        .collect()
 }
 
 pub fn new_project_engine(
@@ -426,6 +438,86 @@ mod tests {
     }
 
     #[test]
+    fn every_manifest_shape_the_template_packs_published_is_usable() {
+        let unlicensed = serde_json::json!({
+            "spdx": null, "author": null, "url": "https://example.edu", "label": "Unlicensed"
+        });
+        let latexmk = |flavor: &str| {
+            serde_json::json!({
+                "engine": "latexmk",
+                "main_doc": "main.tex",
+                "license": unlicensed,
+                "requires": {"packages": [], "fonts": [], "engine": "latexmk", "tex_flavor": flavor},
+                "kind": "thesis",
+                "country": "JP",
+            })
+        };
+        let mut shapes = vec![
+            (
+                serde_json::json!({"engine": "pdflatex", "main_doc": "main.tex", "requires": {"engine": "tectonic"}}),
+                ("xetex", None),
+            ),
+            (
+                serde_json::json!({"engine": "typst", "main_doc": "./main.typ", "description": null, "kind": "letter"}),
+                ("typst", None),
+            ),
+        ];
+        for kind in [
+            "assignment",
+            "book",
+            "cv",
+            "homework",
+            "lab-report",
+            "letter",
+            "notes",
+            "other",
+            "paper",
+            "poster",
+            "proposal",
+            "report",
+            "slides",
+            "thesis",
+        ] {
+            shapes.push((
+                serde_json::json!({"engine": "typst", "main_doc": "main.typ", "license": unlicensed, "kind": kind}),
+                ("typst", None),
+            ));
+        }
+        for flavor in crate::TexFlavor::ALL {
+            shapes.push((latexmk(flavor.as_str()), ("latexmk", Some(flavor.as_str()))));
+        }
+        let base = tempfile::tempdir().unwrap();
+        for (index, (mut shape, expected)) in shapes.into_iter().enumerate() {
+            let id = format!("template-{index}");
+            shape["id"] = id.clone().into();
+            shape["name"] = "A template".into();
+            let dir = base.path().join(&id);
+            std::fs::create_dir_all(&dir).unwrap();
+            for main in ["main.tex", "main.typ"] {
+                std::fs::write(dir.join(main), "x").unwrap();
+            }
+            std::fs::write(dir.join("template.json"), shape.to_string()).unwrap();
+            let manifest = load_template(&dir).unwrap_or_else(|error| panic!("{shape}: {error}"));
+            assert_eq!(manifest.project_kind(), "", "{shape}");
+            assert!(manifest.main_doc.starts_with("main."), "{shape}");
+            let engine = declared_template_engine(
+                &manifest.engine,
+                &manifest.main_doc,
+                manifest.tex_flavor.as_deref(),
+                None,
+            )
+            .unwrap();
+            assert_eq!(
+                (engine.0.as_str(), engine.1.as_deref()),
+                expected,
+                "{shape}"
+            );
+        }
+        let listed = list_templates_in_roots(&[(base.path().to_path_buf(), "pack")]);
+        assert_eq!(listed.len(), 21);
+    }
+
+    #[test]
     fn markdown_templates_cannot_be_image_projects() {
         let base = tempfile::tempdir().unwrap();
         let dir = base.path().join("notes");
@@ -435,8 +527,7 @@ mod tests {
             serde_json::from_value(serde_json::json!({"id": "notes", "name": "Notes", "main_doc": "main.md", "engine": "markdown"})).unwrap();
         validate_manifest_dir(&dir, &manifest).unwrap();
         manifest.kind = Some("image".into());
-        assert!(validate_manifest_dir(&dir, &manifest).is_err());
-        manifest.kind = Some("poster".into());
+        assert_eq!(manifest.project_kind(), "image");
         assert!(validate_manifest_dir(&dir, &manifest).is_err());
     }
 
@@ -589,18 +680,6 @@ mod tests {
         assert_eq!(
             declared_template_engine("typst", "main.typ", None, None).unwrap(),
             ("typst".into(), None)
-        );
-    }
-
-    #[test]
-    fn missing_font_packs_are_the_ones_not_available() {
-        let manifest: TemplateManifest = serde_json::from_value(serde_json::json!({
-            "id": "cv", "name": "CV", "requires": {"fonts": ["lato", "inter"]}
-        }))
-        .unwrap();
-        assert_eq!(
-            missing_font_packs(&manifest, |pack| pack == "inter"),
-            ["lato"]
         );
     }
 }
