@@ -30,7 +30,7 @@ const WORD_BEFORE = String.raw`(?<![\p{L}\p{M}\p{N}_])`;
 const WORD_AFTER = String.raw`(?![\p{L}\p{M}\p{N}_])`;
 
 function escaped(text: string): string {
-  return text.replace(/[\\^$.*+?()[\]{}|/-]/gu, String.raw`\$&`);
+  return text.replace(/[\\^$.*+?()[\]{}|/]/gu, String.raw`\$&`);
 }
 
 export function searchPattern(query: ReplaceQuery): RegExp | null {
@@ -68,7 +68,10 @@ function fileFilter(pattern: string): (file: string) => boolean {
   if (parts.length === 0) return () => true;
   const tests = parts.map((part) => {
     if (!/[*?]/u.test(part)) return (file: string) => file.toLowerCase().includes(part.toLowerCase());
-    const source = escaped(part).replace(/\\\*\\\*/gu, ".*").replace(/\\\*/gu, "[^/]*").replace(/\\\?/gu, "[^/]");
+    const source = escaped(part)
+      .replaceAll(String.raw`\*\*`, ".*")
+      .replaceAll(String.raw`\*`, "[^/]*")
+      .replaceAll(String.raw`\?`, "[^/]");
     const expression = new RegExp(`(?:^|/)${source}$`, "iu");
     return (file: string) => expression.test(file);
   });

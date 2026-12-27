@@ -47,6 +47,15 @@ function commandAt(text: string, at: number): string {
   return text.slice(at + 1, end);
 }
 
+function commandLength(text: string, at: number, command: string): number {
+  const length = Math.max(1, command.length);
+  const open = at + length + 1;
+  const optional = command !== "" && command !== "left" && !/^[bB]ig/u.test(command);
+  if (text[open] !== "[" || (!optional && text[at + 1] !== "\\")) return length;
+  const close = text.indexOf("]", open);
+  return close < 0 || text.slice(open, close).includes("\n") ? length : close - at;
+}
+
 function delimiterEnd(text: string, at: number): number {
   let cursor = at;
   while (text[cursor] === " ") cursor += 1;
@@ -433,13 +442,7 @@ export function bracketGrowth(state: EditorState, pos: number, language: MathKey
       else if (next === ")" || next === "]") break;
       const command = commandAt(text, at);
       if (command === "end" && at >= caret && groups.length === 0 && open.length === 0) break;
-      at += Math.max(1, command.length);
-      const optional = command !== "" && command !== "left" && !/^[bB]ig/u.test(command) && text[at + 1] === "[";
-      const spacing = next === "\\" && text[at + 1] === "[";
-      if (optional || spacing) {
-        const end = text.indexOf("]", at + 1);
-        if (end > 0 && !text.slice(at + 1, end).includes("\n")) at = end;
-      }
+      at += commandLength(text, at, command);
       continue;
     }
     if (character === "$") break;

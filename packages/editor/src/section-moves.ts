@@ -128,8 +128,8 @@ function sectionAt(sections: readonly DocumentSection[], pos: number): number {
 }
 
 function splitGap(block: string): { text: string; gap: string } {
-  const gap = /(?:\r?\n[ \t]*)*$/u.exec(block)?.[0] ?? "";
-  return { text: block.slice(0, block.length - gap.length), gap };
+  const at = block.indexOf("\n", block.trimEnd().length);
+  return at < 0 ? { text: block, gap: "" } : { text: block.slice(0, at), gap: block.slice(at) };
 }
 
 function moved(state: EditorState, structure: Structure, index: number, down: boolean, pos: number): TransactionSpec | SectionProblem {

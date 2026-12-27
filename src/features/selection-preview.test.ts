@@ -40,6 +40,17 @@ describe("the document that is compiled", () => {
     expect(wrappedSelection("\\textbf{x}", "text")).toBe("\\textbf{x}");
   });
 
+  it.each([
+    ["a \\\\[2pt]", "a"],
+    ["a \\\\ \\\\[1em]\n", "a"],
+    ["[a, b]", "[a, b]"],
+    ["x_{[1]} \\\\[2pt] y]", null],
+    ["\\\\", ""],
+  ])("drops only the line breaks at the end of %j", (text, left) => {
+    if (left === null) expect(wrappedSelection(text, "inline-math")).toBe(`\\(${text}\\)`);
+    else expect(wrappedSelection(text, "inline-math")).toBe(`\\(${left}\\)`);
+  });
+
   it("leaves the R code of the main document out", () => {
     const root = "\\documentclass{article}\n<<setup>>=\nx$y % z\n@\n\\newcommand{\\R}{x}\n\\begin{document}\nbody\n\\end{document}";
     const { source } = previewSource(root, "report.Rnw", "Mean \\Sexpr{mean(x$y)}");

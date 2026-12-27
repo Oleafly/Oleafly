@@ -51,6 +51,17 @@ describe("replacing across a project", () => {
     expect(matches.map((match) => match.insert)).toEqual(["2^x$\nx^2"]);
   });
 
+  it("finds plain text with hyphens and other marks, also in file names", () => {
+    const texts = { "state-of-the-art.tex": "A state-of-the-art e-mail.", "notes.tex": "state-of-the-art" };
+    const { matches } = planReplace(texts, query("state-of-the-art", "modern"));
+    expect(matches.map((match) => match.file)).toEqual(["notes.tex", "state-of-the-art.tex"]);
+    expect(patternProblem(query("e-mail", "email", { wholeWord: true }))).toBeNull();
+    expect(planReplace(texts, query("state", "x", { files: "state-of-*.te?" })).matches).toHaveLength(1);
+    for (const mark of "\\^$.*+?()[]{}|/-#&~,:;<>=!'\"%@`") {
+      expect(planReplace({ a: `x${mark}y xy` }, query(`x${mark}y`, "z")).matches, mark).toHaveLength(1);
+    }
+  });
+
   it("explains a broken expression instead of failing", () => {
     expect(patternProblem(query("(", "x", { regex: true }))).toMatch(/group|parenthes/iu);
     expect(patternProblem(query("(", "x"))).toBeNull();

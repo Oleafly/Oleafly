@@ -78,9 +78,20 @@ export function previewRange(state: EditorState): PreviewRange | null {
   return enclosingEnvironment(state, head) ?? paragraphAt(state, head);
 }
 
+function lastBreak(text: string): number {
+  if (text.endsWith("\\\\")) return text.length - 2;
+  return text.endsWith("]") ? text.indexOf("\\\\[", text.lastIndexOf("]", text.length - 2) + 1) : -1;
+}
+
+function withoutLastBreaks(text: string): string {
+  let rest = text.trimEnd();
+  for (let at = lastBreak(rest); at >= 0; at = lastBreak(rest)) rest = rest.slice(0, at).trimEnd();
+  return rest;
+}
+
 export function wrappedSelection(text: string, mode: PreviewMode): string {
   if (mode === "text") return text;
-  const body = text.replace(/\\label\{[^{}]*\}/gu, "").trim().replace(/(?:\\\\(?:\[[^\]]*\])?\s*)+$/u, "").trim();
+  const body = withoutLastBreaks(text.replace(/\\label\{[^{}]*\}/gu, "").trim());
   if (mode === "inline-math") return `\\(${body}\\)`;
   return /(?:^|[^\\])&|\\\\/u.test(body) ? `\\[\\begin{aligned}\n${body}\n\\end{aligned}\\]` : `\\[${body}\\]`;
 }

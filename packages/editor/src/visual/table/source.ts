@@ -61,19 +61,23 @@ function groupEnd(text: string, open: number, closing: string): number {
   return -1;
 }
 
+function afterSpace(text: string, from: number): number {
+  let at = from;
+  while (/\s/u.test(text.charAt(at))) at += 1;
+  return at;
+}
+
 function tableSource(text: string): { doc: string; shift: number } | null {
   const begin = /^\\begin[ \t]*\{([^}]*)\}/u.exec(text);
   const end = text.lastIndexOf(String.raw`\end`);
   if (!begin || end < 0) return null;
-  let at = begin[0].length;
-  const skipSpace = () => {
-    while (/\s/u.test(text.charAt(at))) at += 1;
-  };
+  let at = afterSpace(text, begin[0].length);
   let widths = /^(?:tabular\*|tabularx|tabulary)$/u.test(begin[1]) ? 1 : 0;
-  for (skipSpace(); text[at] === "[" || (text[at] === "{" && widths > 0); skipSpace()) {
+  while (text[at] === "[" || (text[at] === "{" && widths > 0)) {
     if (text[at] === "{") widths -= 1;
-    at = groupEnd(text, at, text[at] === "[" ? "]" : "}");
-    if (at < 0) return null;
+    const after = groupEnd(text, at, text[at] === "[" ? "]" : "}");
+    if (after < 0) return null;
+    at = afterSpace(text, after);
   }
   if (text[at] !== "{") return null;
   return { doc: STANDARD_BEGIN + text.slice(at, end) + STANDARD_END, shift: at - STANDARD_BEGIN.length };
@@ -434,7 +438,8 @@ function columnRows(bench: Workbench, minColumn: number, maxColumn: number): str
     const cells: string[] = [];
     for (let column = minColumn; column <= maxColumn; column += 1) {
       const cell = model.cellAt(row, column);
-      cells.push(bench.state.sliceDoc(cell.from, cell.to).replace(/\s*\n\s*/gu, " ").trim());
+      const lines = bench.state.sliceDoc(cell.from, cell.to).split("\n");
+      cells.push(lines.map((line) => line.trim()).filter(Boolean).join(" "));
     }
     return cells;
   });
@@ -457,6 +462,12 @@ export function copyColumns(view: EditorView, cut: boolean): { result: TableResu
   return failed ? { result: problem(failed), copied: null } : { result: commit(bench), copied };
 }
 
+function pastedRows(text: string): string[][] {
+  const lines = text.replace(/\r\n?/gu, "\n").split("\n");
+  while (lines.length > 1 && lines.at(-1) === "") lines.pop();
+  return lines.map((line) => line.split("\t"));
+}
+
 function escapeCell(text: string): string {
   return text.replace(/(?<!\\)&/gu, String.raw`\&`);
 }
@@ -464,7 +475,7 @@ function escapeCell(text: string): string {
 export function pasteColumns(view: EditorView, text: string, remembered: CopiedColumns | null): TableResult {
   const bench = openTable(view);
   if (typeof bench === "string") return problem(bench);
-  const lines = text.replace(/\r\n?/gu, "\n").replace(/\n+$/u, "").split("\n").map((line) => line.split("\t"));
+  const lines = pastedRows(text);
   const width = Math.max(...lines.map((line) => line.length));
   const { row, column } = bench.selection.head;
   const extra = lines.length - bench.parsed.model.rowCount;

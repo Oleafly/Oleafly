@@ -193,7 +193,8 @@ pub(super) async fn weave(
     let out_dir = spec.artifacts.output_dir.clone();
     let folder = woven_dir(&out_dir);
     let output = woven_tex(&out_dir);
-    std::fs::create_dir_all(&folder)
+    tokio::fs::create_dir_all(&folder)
+        .await
         .map_err(|error| format!("failed to create {}: {error}", folder.display()))?;
     let source = read_text(&job.source)?;
     let mut woven = Woven {
@@ -219,7 +220,7 @@ pub(super) async fn weave(
     };
     let script = folder.join(job.weaver.script_name());
     write_text(&script, job.weaver.script())?;
-    match std::fs::remove_file(&output) {
+    match tokio::fs::remove_file(&output).await {
         Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
             return Err(format!("failed to clear {}: {error}", output.display()))
         }
