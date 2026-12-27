@@ -246,8 +246,11 @@ const limits = {
   // +25 KB, on top of 29,240,000, for snippets with their own shortcuts and the
   // menu that wraps selected text. The listener for their keys is in the entry,
   // which grows 5,699 bytes to 5,134,025. The snippet engine still loads with
-  // its first use. A Windows build measures 29,257,616 bytes.
-  totalJavaScript: 29_265_000,
+  // its first use.
+  // +20 KB for image fields in Typst forms (the image card, the picker and
+  // their strings), 19,641 bytes. A Windows build measures 29,277,272 bytes with
+  // both.
+  totalJavaScript: 29_285_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -257,9 +260,10 @@ const limits = {
   // raises it by a small step. With the right-to-left font setting as well it
   // measures 1,128,411. The keyboard profiles come on top. Actions add the names
   // of their menu, shortcuts and errors, for 1,137,632. The rest of their text is
-  // a lazy chunk of its own. The names of the Wrap text snippets and what a
-  // snippet's shortcut can say take it from 1,144,365 to 1,145,913.
-  largestLocaleChunk: 1_148_000,
+  // a lazy chunk of its own. Main measures 1,144,365. Image fields in Typst
+  // forms add 1,373, and the names of the Wrap text snippets and what a
+  // snippet's shortcut can say add 1,548, for 1,147,286.
+  largestLocaleChunk: 1_149_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
   // 399,167 bytes, and 400,861 with them. Actions take it to 402,907.
