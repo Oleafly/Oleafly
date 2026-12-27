@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useFilesStore } from "@/store/files";
+import { listenForSnippetKeys } from "@/features/snippets/keys";
 import { listenForActionKeys } from "./keys";
 import { startLoadingActions } from "./store";
 import { watchTriggers } from "./triggers";
@@ -11,9 +12,11 @@ export function ActionsKeeper() {
     if (!projectId) return;
     startLoadingActions();
     const stopKeys = listenForActionKeys();
+    const stopSnippetKeys = listenForSnippetKeys();
     const stopTriggers = watchTriggers(projectId);
     return () => {
       stopKeys();
+      stopSnippetKeys();
       stopTriggers();
     };
   }, [projectId]);

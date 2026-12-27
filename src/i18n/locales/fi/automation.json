@@ -306,7 +306,9 @@
     "remove": "Poista pikanäppäin",
     "needsModifier": "Käytä toimintonäppäintä tai pidä Ctrl, Cmd tai Alt ja Shift painettuna toisen näppäimen kanssa.",
     "reserved": "Järjestelmä tai editori tarvitsee nämä näppäimet.",
-    "usedByAction": "Myös {{name}} käyttää näitä näppäimiä. Omat toimintosi ovat etusijalla, sitten luettelossa ylempänä oleva."
+    "usedByAction": "Myös {{name}} käyttää näitä näppäimiä. Omat toimintosi ovat etusijalla, sitten luettelossa ylempänä oleva.",
+    "usedBySnippet": "Myös {{name}} käyttää tätä pikanäppäintä. Kohdistimen tekstiin sopiva suoritetaan, ja omasi ovat etusijalla.",
+    "replaces": "Editorissa tämä korvaa toiminnon {{action}}."
   },
   "editor": {
     "name": "Nimi",
@@ -430,6 +432,7 @@
     "snippet": "Katkelma",
     "missing": "Ei asennettu",
     "cannot": "Toiselle editorille kirjoitettuja skriptejä ei voi muuntaa",
+    "keysTaken": "{{keys}} on jo käytössä: {{action}}",
     "note": "Komennoista tulee toimintoja ja tageista katkelmia. Näet jokaisen komennon ennen sen ensimmäistä suoritusta.",
     "confirm_one": "Tuo {{count}} kohde",
     "confirm_other": "Tuo {{count}} kohdetta",

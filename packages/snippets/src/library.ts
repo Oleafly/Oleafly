@@ -1,8 +1,9 @@
+import { inLanguage, layerRank } from "./applies";
 import { bodiesWrap } from "./file";
 import { compileTrigger, type EndClass, regexEndClass } from "./trigger";
-import { LAYERS, type LayerId, type ParsedSnippetFile, type SnippetLanguage, type SnippetProblem, type SnippetRecord } from "./types";
+import type { ParsedSnippetFile, SnippetLanguage, SnippetProblem, SnippetRecord } from "./types";
 
-type Patchable = "inEnvironments" | "notInEnvironments" | "trigger" | "expand" | "place" | "inWord" | "lineStart" | "priority" | "languages" | "name" | "bodies";
+type Patchable = "inEnvironments" | "notInEnvironments" | "trigger" | "expand" | "place" | "inWord" | "lineStart" | "priority" | "languages" | "dialects" | "keys" | "name" | "bodies";
 
 export interface SnippetOverride {
   id: string;
@@ -31,10 +32,6 @@ export interface SnippetLibrary {
   readonly problems: readonly SnippetProblem[];
   byId(id: string): SnippetRecord | undefined;
   forLanguage(language: SnippetLanguage): LanguageIndex;
-}
-
-export function layerRank(layer: LayerId): number {
-  return LAYERS.indexOf(layer);
 }
 
 export function compareCandidates(a: SnippetRecord, b: SnippetRecord, lengthA: number, lengthB: number): number {
@@ -88,11 +85,6 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V): void {
   const list = map.get(key);
   if (!list) map.set(key, [value]);
   else if (!list.includes(value)) list.push(value);
-}
-
-function inLanguage(record: SnippetRecord, language: SnippetLanguage): boolean {
-  const listed = record.languages === "any" || record.languages.includes(language);
-  return listed && (record.bodies[language] !== undefined || record.bodies.default !== undefined);
 }
 
 function buildIndex(records: readonly SnippetRecord[], language: SnippetLanguage): LanguageIndex {

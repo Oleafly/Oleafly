@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { buildLibrary, parseSnippetFile } from "@oleafly/snippets";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,6 +25,7 @@ vi.mock("@/features/actions/store", async (original) => ({ ...(await original<ty
 
 import { useActionStore } from "@/features/actions/store";
 import { testAction } from "@/features/actions/test-helpers";
+import { useSnippetStore } from "@/features/snippets/store";
 import { ShortcutsSection } from "./ShortcutsSection";
 
 const S = enSettings.shortcuts;
@@ -76,6 +78,37 @@ describe("a key that is taken", () => {
     expect(appKey("recompile")).toBe("Alt-Shift-F3");
     expect(saveAction).toHaveBeenCalledWith({ ...crop, keys: "" });
     useActionStore.setState({ records: [] });
+  });
+
+  it("moves away from every snippet that has it, unless the shortcut never works in the document", () => {
+    const initial = useSnippetStore.getState();
+    const saveRecord = vi.fn(async () => undefined);
+    const entries = {
+      hl: { name: "Highlight", body: "x", keys: "Alt-Shift-F4", languages: ["latex"] },
+      quote: { name: "Quote", body: "y", keys: "Alt-Shift-F4", languages: ["typst"] },
+    };
+    const files = [parseSnippetFile(JSON.stringify(entries), "mine", "user")];
+    useSnippetStore.setState({ saveRecord, library: buildLibrary({ files, disabledCollections: new Set(), overrides: [], disabledRegex: new Set() }) });
+    const pressed = { key: "F4", altKey: true, shiftKey: true };
+    render(<ShortcutsSection />);
+
+    fireEvent.keyDown(startRecording("shortcut-row-assistantEffort"), pressed);
+    expect(appKey("assistantEffort")).toBe("Alt-Shift-F4");
+    useShortcutStore.getState().resetBinding("assistantEffort");
+    expect(saveRecord).not.toHaveBeenCalled();
+
+    const capture = startRecording("shortcut-row-recompile");
+    fireEvent.keyDown(capture, pressed);
+    expect(screen.getByRole("alert")).toHaveTextContent(S.error.conflict.replace("{{action}}", "Highlight"));
+    expect(saveRecord).not.toHaveBeenCalled();
+    fireEvent.keyDown(capture, { key: "Enter" });
+    expect(appKey("recompile")).toBe("Alt-Shift-F4");
+    expect(saveRecord.mock.calls).toEqual([
+      ["mine", expect.objectContaining({ id: "hl" })],
+      ["mine", expect.objectContaining({ id: "quote" })],
+    ]);
+    expect(saveRecord.mock.calls.flat().filter((part) => typeof part === "object" && "keys" in part)).toEqual([]);
+    useSnippetStore.setState(initial, true);
   });
 
   it("stays where it is with Escape, and another key can be tried first", () => {

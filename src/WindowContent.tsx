@@ -153,7 +153,7 @@ const FormImageDialog = mountOnFirstOpen(
 );
 const SaveSnippetDialog = mountOnFirstOpen(
   lazy(() =>
-    import("@/features/snippets/SaveSnippetDialog").then((module) => ({ default: module.SaveSnippetDialog }))),
+    Promise.all([import("@/features/snippets/SaveSnippetDialog"), loadNamespace("automation")]).then(([module]) => ({ default: module.SaveSnippetDialog }))),
   () => useSaveSnippetDialog((state) => state.selection !== null),
   () => useSaveSnippetDialog.getState().close(),
   { loading: <OpeningIndicator surface="saveSnippet" /> },

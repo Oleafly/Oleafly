@@ -344,6 +344,10 @@ export function runFormula(source: string, scope: FormulaScope): FormulaPart[] {
   return parts;
 }
 
+export function formulaHasFields(source: string): boolean {
+  return /\bfield\s*\(/u.test(source);
+}
+
 export function formulaUsesSelection(source: string): boolean {
   return /\bselection\s*\(/u.test(source);
 }

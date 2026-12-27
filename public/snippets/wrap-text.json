@@ -1,0 +1,310 @@
+{
+  "$pack": {
+    "name": "Wrap text",
+    "nameKey": "snippets.packs.wrapText"
+  },
+  "wrap.highlight": {
+    "name": "Highlight",
+    "nameKey": "snippets.records.highlight",
+    "body": {
+      "latex": "\\hl{$SELECTION}",
+      "typst": "#highlight[$SELECTION]",
+      "markdown": "[$SELECTION]{.mark}"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "text"
+  },
+  "wrap.color": {
+    "name": "Text color",
+    "nameKey": "snippets.records.color",
+    "body": {
+      "latex": "\\textcolor{${1|red,blue,teal,orange,purple,gray|}}{$SELECTION}",
+      "typst": "#text(fill: ${1|red,blue,teal,orange,purple,gray|})[$SELECTION]",
+      "markdown": "[$SELECTION]{style=\"color: ${1|red,blue,teal,orange,purple,gray|}\"}"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "quarto"
+    ],
+    "where": "text"
+  },
+  "wrap.strike": {
+    "name": "Strikethrough",
+    "nameKey": "snippets.records.strike",
+    "body": {
+      "latex": "\\sout{$SELECTION}",
+      "typst": "#strike[$SELECTION]",
+      "markdown": "~~$SELECTION~~"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "text"
+  },
+  "wrap.smallCaps": {
+    "name": "Small caps",
+    "nameKey": "snippets.records.smallCaps",
+    "body": {
+      "latex": "\\textsc{$SELECTION}",
+      "typst": "#smallcaps[$SELECTION]",
+      "markdown": "[$SELECTION]{.smallcaps}"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "text"
+  },
+  "wrap.quotes": {
+    "name": "Quotation marks",
+    "nameKey": "snippets.records.quotes",
+    "body": {
+      "latex": "``$SELECTION''",
+      "typst": "\"$SELECTION\"",
+      "markdown": "\"$SELECTION\""
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "text"
+  },
+  "wrap.footnote": {
+    "name": "Footnote",
+    "nameKey": "snippets.records.footnote",
+    "body": {
+      "latex": "\\footnote{$SELECTION}",
+      "typst": "#footnote[$SELECTION]",
+      "markdown": "^[$SELECTION]"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "text"
+  },
+  "wrap.blockQuote": {
+    "name": "Block quote",
+    "nameKey": "snippets.records.blockQuote",
+    "body": {
+      "latex": [
+        "\\begin{quote}",
+        "\t$SELECTION",
+        "\\end{quote}"
+      ],
+      "typst": [
+        "#quote(block: true)[",
+        "\t$SELECTION",
+        "]"
+      ],
+      "markdown": "${SELECTION/^/> /gm}"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "text"
+  },
+  "wrap.centered": {
+    "name": "Centered",
+    "nameKey": "snippets.records.centered",
+    "body": {
+      "latex": [
+        "\\begin{center}",
+        "\t$SELECTION",
+        "\\end{center}"
+      ],
+      "typst": [
+        "#align(center)[",
+        "\t$SELECTION",
+        "]"
+      ]
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst"
+    ],
+    "where": "text"
+  },
+  "wrap.frame": {
+    "name": "Frame",
+    "nameKey": "snippets.records.frame",
+    "body": {
+      "latex": "\\fbox{$SELECTION}",
+      "typst": "#box(stroke: 0.5pt, inset: 3pt)[$SELECTION]"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst"
+    ],
+    "where": "text"
+  },
+  "wrap.boldSymbol": {
+    "name": "Bold symbol",
+    "nameKey": "snippets.records.boldSymbol",
+    "body": {
+      "latex": "\\boldsymbol{$SELECTION}",
+      "typst": "bold($SELECTION)",
+      "markdown": "\\boldsymbol{$SELECTION}"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "math"
+  },
+  "wrap.mathColor": {
+    "name": "Text color",
+    "nameKey": "snippets.records.color",
+    "body": {
+      "latex": "\\textcolor{${1|red,blue,teal,orange,purple,gray|}}{$SELECTION}",
+      "typst": "text(fill: #${1|red,blue,teal,orange,purple,gray|}, $SELECTION)"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst"
+    ],
+    "where": "math"
+  },
+  "wrap.mathText": {
+    "name": "Text",
+    "nameKey": "snippets.records.text",
+    "body": {
+      "latex": "\\text{$SELECTION}",
+      "typst": "\"$SELECTION\"",
+      "markdown": "\\text{$SELECTION}"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "math"
+  },
+  "wrap.fraction": {
+    "name": "Fraction",
+    "nameKey": "snippets.records.fraction",
+    "body": {
+      "latex": "\\frac{$SELECTION}{${1:b}}$0",
+      "typst": "frac($SELECTION, ${1:b})$0",
+      "markdown": "\\frac{$SELECTION}{${1:b}}$0"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "math"
+  },
+  "wrap.underbrace": {
+    "name": "Underbrace",
+    "nameKey": "snippets.records.underbrace",
+    "body": {
+      "latex": "\\underbrace{$SELECTION}_{$1}$0",
+      "typst": "underbrace($SELECTION, $1)$0",
+      "markdown": "\\underbrace{$SELECTION}_{$1}$0"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "math"
+  },
+  "wrap.overbrace": {
+    "name": "Overbrace",
+    "nameKey": "snippets.records.overbrace",
+    "body": {
+      "latex": "\\overbrace{$SELECTION}^{$1}$0",
+      "typst": "overbrace($SELECTION, $1)$0",
+      "markdown": "\\overbrace{$SELECTION}^{$1}$0"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "math"
+  },
+  "wrap.cancel": {
+    "name": "Strikethrough",
+    "nameKey": "snippets.records.strike",
+    "body": {
+      "latex": "\\cancel{$SELECTION}",
+      "typst": "cancel($SELECTION)",
+      "markdown": "\\cancel{$SELECTION}"
+    },
+    "expand": "list",
+    "languages": [
+      "latex",
+      "typst",
+      "markdown"
+    ],
+    "where": "math"
+  },
+  "wrap.callout": {
+    "name": "Callout",
+    "nameKey": "snippets.records.callout",
+    "body": {
+      "markdown": [
+        "::: {.callout-${1|note,tip,important,warning,caution|}}",
+        "$SELECTION",
+        ":::"
+      ]
+    },
+    "expand": "list",
+    "languages": [
+      "quarto"
+    ],
+    "where": "text"
+  },
+  "wrap.codeCell": {
+    "name": "Code cell",
+    "nameKey": "snippets.records.codeCell",
+    "body": {
+      "markdown": [
+        "```{${1|python,r,julia|}}",
+        "$SELECTION",
+        "```"
+      ],
+      "typst": [
+        "```${1|python,r,julia|}",
+        "$SELECTION",
+        "```"
+      ]
+    },
+    "expand": "list",
+    "languages": [
+      "calepin",
+      "quarto"
+    ],
+    "where": "text"
+  }
+}

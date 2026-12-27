@@ -3,7 +3,7 @@ import { builtInLabel, keyActionLabel } from "@/components/settings/shortcuts/ke
 import { canonicalChord } from "@/lib/keyboard";
 import { builtInUsingKey } from "@/lib/keymap-conflicts";
 import { EDITOR_KEY_DEFINITIONS, useEditorKeymapStore } from "@/store/editor-keymap";
-import { bindingKey, isValidBinding, reservedShortcutAction, SHORTCUT_DEFINITIONS, type ShortcutBinding, sameShortcutBinding, useShortcutStore } from "@/store/shortcuts";
+import { bindingKey, isValidBinding, reservedShortcutAction, SHORTCUT_DEFINITIONS, type ShortcutBinding, type ShortcutDefinition, sameShortcutBinding, useShortcutStore } from "@/store/shortcuts";
 import { useActionStore } from "./store";
 
 const MODIFIERS = { Mod: "mod", Ctrl: "ctrl", Alt: "alt", Shift: "shift" } as const;
@@ -23,18 +23,24 @@ export function bindingOf(keys: string): ShortcutBinding | null {
   return isValidBinding(binding) ? binding : null;
 }
 
-/** What has these keys in a project: an app shortcut, an editor key or a built-in one. An empty name is a key the system or the editor can't do without. */
-export function appKeyOwner(binding: ShortcutBinding): string | null {
-  if (reservedShortcutAction(binding)) return "";
+/** The app shortcut or the recorded editor key with these keys. Both can be changed in Settings. */
+export function changeableOwner(binding: ShortcutBinding, counts: (shortcut: ShortcutDefinition) => boolean): string | null {
   const wanted = canonicalChord(bindingKey(binding));
   if (wanted === null) return null;
   const { bindings } = useShortcutStore.getState();
-  const app = SHORTCUT_DEFINITIONS.find(({ id, scope }) => scope !== "notes" && canonicalChord(bindingKey(bindings[id])) === wanted);
+  const app = SHORTCUT_DEFINITIONS.find((shortcut) => counts(shortcut) && canonicalChord(bindingKey(bindings[shortcut.id])) === wanted);
   if (app) return keyActionLabel({ kind: "app", id: app.id });
   const { keys } = useEditorKeymapStore.getState();
   const editor = EDITOR_KEY_DEFINITIONS.find(({ id }) => canonicalChord(keys[id]) === wanted);
-  if (editor) return keyActionLabel({ kind: "editor", id: editor.id });
-  const builtIn = builtInUsingKey(wanted, (category) => category !== "notes");
+  return editor ? keyActionLabel({ kind: "editor", id: editor.id }) : null;
+}
+
+/** What has these keys in a project: an app shortcut, an editor key or a built-in one. An empty name is a key the system or the editor can't do without. */
+export function appKeyOwner(binding: ShortcutBinding): string | null {
+  if (reservedShortcutAction(binding)) return "";
+  const owner = changeableOwner(binding, ({ scope }) => scope !== "notes");
+  if (owner !== null) return owner;
+  const builtIn = builtInUsingKey(bindingKey(binding), (category) => category !== "notes");
   return builtIn ? builtInLabel(builtIn) : null;
 }
 

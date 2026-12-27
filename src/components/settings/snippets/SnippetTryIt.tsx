@@ -1,16 +1,20 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { EditorView } from "@codemirror/view";
+import { Prec } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
 import { CircleCheck, CircleMinus } from "lucide-react";
 import { languageForPath, type SnippetPort } from "@oleafly/editor";
-import { snippetEditorExtensions } from "@oleafly/editor/snippets/runtime";
-import { buildLibrary, type Place, placeAllows, type SnippetLanguage, type SnippetLibrary, type SnippetRecord } from "@oleafly/snippets";
+import { insertSnippet, snippetEditorExtensions } from "@oleafly/editor/snippets/runtime";
+import { buildLibrary, DIALECT_LANGUAGE, type Place, placeAllows, type SnippetLanguage, type SnippetLibrary, type SnippetRecord } from "@oleafly/snippets";
 import { CodeField } from "@/components/tools/CodeField";
 import { Chip } from "@/components/ui/chip";
+import { bindingOf } from "@/features/actions/key-bindings";
 import { createSnippetPort } from "@/features/snippets/port";
 import { isMathPlace, languageLabel } from "@/features/snippets/records";
 import { TONES } from "@/components/ui/tones";
 import { useEditorThemeId } from "@/hooks/use-editor-theme";
+import { keyText } from "@/lib/keyboard";
+import { matchesShortcut } from "@/store/shortcuts";
 import { SAMPLE_PATH } from "./SnippetBodyEditor";
 
 type TryPlace = "text" | "math";
@@ -48,6 +52,7 @@ function tryPort(record: () => SnippetRecord, language: SnippetLanguage): Snippe
     ...createSnippetPort(() => path),
     library: () => libraryOf(record()),
     language: () => language,
+    dialect: () => record().dialects?.find((dialect) => DIALECT_LANGUAGE[dialect] === language) ?? null,
     editSnippet: undefined,
     enabled: () => ({ list: true, tab: true, auto: true, hint: true }),
     recordUse: () => undefined,
@@ -55,6 +60,22 @@ function tryPort(record: () => SnippetRecord, language: SnippetLanguage): Snippe
     onHandTypedFraction: () => undefined,
     reportSlowRegex: () => undefined,
   };
+}
+
+/** The shortcut works here as it will in the editor, also over selected text. */
+function tryKeys(record: () => SnippetRecord) {
+  return Prec.highest(
+    EditorView.domEventHandlers({
+      keydown: (event, view) => {
+        const { keys } = record();
+        const binding = keys ? bindingOf(keys) : null;
+        if (!binding || !matchesShortcut(event, binding)) return false;
+        const { from, to } = view.state.selection.main;
+        insertSnippet(view, record(), from, to, "key");
+        return true;
+      },
+    }),
+  );
 }
 
 function firesIn(record: SnippetRecord, language: SnippetLanguage, place: TryPlace): "language" | "place" | null {
@@ -81,7 +102,7 @@ export function SnippetTryIt({
     latest.current = record;
   }, [record]);
   const port = useMemo(() => tryPort(() => latest.current, language), [language]);
-  const extensions = useCallback(() => [languageForPath(SAMPLE_PATH[language]) ?? [], snippetEditorExtensions(port)], [port, language]);
+  const extensions = useCallback(() => [languageForPath(SAMPLE_PATH[language]) ?? [], snippetEditorExtensions(port), tryKeys(() => latest.current)], [port, language]);
   const doc = activePlace === "math" && mathDoc ? mathDoc : "|";
   const caret = doc.indexOf("|");
   const blocked = firesIn(record, language, activePlace);
@@ -108,6 +129,7 @@ export function SnippetTryIt({
   );
 
   const how = (() => {
+    if (record.keys) return t(($) => $.settings.snippets.editor.tryIt.howKeys, { keys: keyText(record.keys) });
     if (!trigger) return t(($) => $.settings.snippets.editor.tryIt.noTrigger);
     if (record.expand === "auto") return t(($) => $.settings.snippets.editor.tryIt.howAuto, { trigger });
     if (record.expand === "tab") return t(($) => $.settings.snippets.editor.tryIt.howTab, { trigger });

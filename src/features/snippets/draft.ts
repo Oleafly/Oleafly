@@ -2,11 +2,13 @@ import {
   applyHelper,
   type BodyNode,
   type Expand,
+  languageNames,
   parseBody,
   parseSnippetFile,
   type Place,
   REGEX_PREFIX,
   SNIPPET_LANGUAGES,
+  type SnippetDialect,
   type SnippetLanguage,
   type SnippetLibrary,
   type SnippetRecord,
@@ -23,9 +25,13 @@ export interface SnippetDraft {
   regex: boolean;
   expand: Expand;
   languages: SnippetLanguage[] | "any";
+  dialects: SnippetDialect[];
+  keys: string;
   place: Place;
   wholeWord: boolean;
   lineStart: boolean;
+  /** Typing the trigger over selected text wraps the text. */
+  visual: boolean;
   inEnvironments: string;
   notInEnvironments: string;
   bodies: Partial<Record<BodyKey, string>>;
@@ -59,12 +65,40 @@ export function newDraft(language: SnippetLanguage | null, collection = USER_COL
     regex: false,
     expand: "tab",
     languages: language ? [language] : "any",
+    dialects: [],
+    keys: "",
     place: "any",
     wholeWord: true,
     lineStart: false,
+    visual: false,
     inEnvironments: "",
     notInEnvironments: "",
     bodies: {},
+  };
+}
+
+/** Where a draft works, also before it has a name or a text. That decides which snippets it shares a shortcut with. */
+export function draftScope(
+  { languages, dialects, place, collection }: Pick<SnippetDraft, "languages" | "dialects" | "place" | "collection">,
+  base: SnippetRecord | null = null,
+): SnippetRecord {
+  return {
+    id: base?.id ?? "",
+    name: "",
+    trigger: null,
+    aliases: [],
+    regex: null,
+    expand: "tab",
+    languages,
+    dialects,
+    place,
+    inWord: false,
+    lineStart: false,
+    priority: 0,
+    bodies: { default: [] },
+    wraps: false,
+    collection: base?.collection ?? collection,
+    layer: base?.layer ?? "user",
   };
 }
 
@@ -81,9 +115,12 @@ export function draftFromRecord(record: SnippetRecord): SnippetDraft {
     regex: record.regex !== null,
     expand: record.expand,
     languages: record.languages === "any" ? "any" : [...record.languages],
+    dialects: [...(record.dialects ?? [])],
+    keys: record.keys ?? "",
     place: record.place,
     wholeWord: !record.inWord,
     lineStart: record.lineStart,
+    visual: record.visual === true,
     inEnvironments: (record.inEnvironments ?? []).join(", "),
     notInEnvironments: (record.notInEnvironments ?? []).join(", "),
     bodies,
@@ -121,7 +158,9 @@ function entryJson(draft: SnippetDraft, base: SnippetRecord | null, name: string
     ...(base?.description === undefined ? {} : { description: base.description }),
     body,
     expand: draft.expand,
-    ...(languages ? { languages } : {}),
+    ...(languages ? { languages: languageNames({ languages, dialects: draft.dialects }) } : {}),
+    ...(draft.keys ? { keys: draft.keys } : {}),
+    ...(draft.visual ? { visual: true } : {}),
     where: draft.place,
     inWord: !draft.wholeWord,
     lineStart: draft.lineStart,

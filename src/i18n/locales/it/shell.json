@@ -2049,9 +2049,11 @@
     "reset": "Reimposta"
   },
   "snippets": {
+    "title": "Frammenti",
     "mySnippets": "I miei frammenti",
     "thisProject": "Questo progetto",
     "saveAsSnippet": "Salva come frammento…",
+    "wrapWith": "Racchiudi con",
     "autoNote": "{{trigger}} espanso. Annulla o Backspace lo ripristinano.",
     "fastMathTip": "Con Fast math attivo, // scrive una frazione in matematica.",
     "turnOnFastMath": "Attiva Fast math",
@@ -2064,6 +2066,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Qualsiasi"
     },
@@ -2082,6 +2086,7 @@
       "count": "{{shown}} di {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Digita {{trigger}} per ottenerlo senza aprire il riquadro comandi.",
+      "learnKeys": "Premi {{keys}} per ottenerlo senza aprire il riquadro comandi.",
       "noMatches": "Nessun frammento corrisponde."
     },
     "save": {
@@ -2091,6 +2096,7 @@
       "trigger": "Attivatore",
       "triggerPlaceholder": "rtab",
       "expands": "Espansione",
+      "shortcut": "Scorciatoia",
       "found": "rilevati dalla selezione",
       "fields": "Trasforma in campi",
       "fieldsFound_one": "{{count}} trovato",

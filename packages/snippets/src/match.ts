@@ -1,11 +1,13 @@
+import { dialectAllows } from "./applies";
 import { compareCandidates, compareKeys, keysOf, type LanguageIndex } from "./library";
 import { EVERY_KEY } from "./trigger";
-import type { Expand, ResolvedPlace, SnippetLanguage, SnippetRecord } from "./types";
+import type { Expand, ResolvedPlace, SnippetDialect, SnippetLanguage, SnippetRecord } from "./types";
 
 export interface MatchContext {
   language: SnippetLanguage;
   lineBefore: string;
   typstVersion?: [number, number];
+  dialect?: SnippetDialect | null;
 }
 
 export interface Hit {
@@ -77,7 +79,8 @@ function lowerBound(keys: readonly KeyEntry[], prefix: string): number {
   return low;
 }
 
-function versionAllows(record: SnippetRecord, ctx: MatchContext): boolean {
+function documentAllows(record: SnippetRecord, ctx: MatchContext): boolean {
+  if (!dialectAllows(record, ctx.language, ctx.dialect)) return false;
   const since = record.typstSince;
   const version = ctx.typstVersion;
   if (!since || !version) return true;
@@ -167,7 +170,7 @@ function regexHits(
   const tail = line.slice(offset);
   for (const bucket of regexBuckets(index, line.slice(-1))) {
     for (const record of bucket) {
-      if (record.expand !== expand || slowRecords.has(record) || !versionAllows(record, ctx)) continue;
+      if (record.expand !== expand || slowRecords.has(record) || !documentAllows(record, ctx)) continue;
       const [match, slow] = slowExec(record.regex as RegExp, tail);
       if (slow) {
         slowRecords.add(record);
@@ -183,7 +186,7 @@ function regexHits(
 }
 
 export function visualCandidates(index: LanguageIndex, char: string, ctx: MatchContext): SnippetRecord[] {
-  return (index.visualByChar.get(char) ?? []).filter((record) => versionAllows(record, ctx));
+  return (index.visualByChar.get(char) ?? []).filter((record) => documentAllows(record, ctx));
 }
 
 export function autoCandidates(
@@ -195,7 +198,7 @@ export function autoCandidates(
   const line = ctx.lineBefore;
   const hits: Hit[] = [];
   for (const record of index.autoByLastChar.get(lastChar) ?? []) {
-    if (!versionAllows(record, ctx)) continue;
+    if (!documentAllows(record, ctx)) continue;
     const keys = keysOf(record)
       .filter((key) => key.endsWith(lastChar) && line.endsWith(key))
       .sort((a, b) => b.length - a.length);
@@ -213,7 +216,7 @@ function exactHits(index: LanguageIndex, ctx: MatchContext, accept: (record: Sni
   for (let length = Math.min(table.longest, line.length); length >= 1; length -= 1) {
     const from = line.length - length;
     for (const record of table.exact.get(line.slice(from)) ?? []) {
-      if (!accept(record) || !versionAllows(record, ctx) || hits.some((hit) => hit.record === record)) continue;
+      if (!accept(record) || !documentAllows(record, ctx) || hits.some((hit) => hit.record === record)) continue;
       if (boundaryAllows(record, line, from)) hits.push({ record, from, captures: [] });
     }
   }
@@ -238,7 +241,7 @@ export function listMatches(index: LanguageIndex, ctx: MatchContext, typed: stri
   const matches: SnippetRecord[] = [];
   for (let position = lowerBound(keys, typed); position < keys.length && keys[position].key.startsWith(typed); position += 1) {
     const { record } = keys[position];
-    if (record.expand === "auto" || matches.includes(record) || !versionAllows(record, ctx)) continue;
+    if (record.expand === "auto" || matches.includes(record) || !documentAllows(record, ctx)) continue;
     if (boundaryAllows(record, line, from)) matches.push(record);
   }
   return matches;
@@ -260,7 +263,7 @@ export function hintCandidate(index: LanguageIndex, ctx: MatchContext): HintCand
   for (let position = lowerBound(keys, word); position < keys.length && keys[position].key.startsWith(word); position += 1) {
     const entry = keys[position];
     const { record } = entry;
-    if (entry.key === word || record.expand === "auto" || !versionAllows(record, ctx)) continue;
+    if (entry.key === word || record.expand === "auto" || !documentAllows(record, ctx)) continue;
     if (!boundaryAllows(record, line, from)) continue;
     if (!found) {
       found = entry;

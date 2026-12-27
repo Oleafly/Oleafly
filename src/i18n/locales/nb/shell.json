@@ -2008,9 +2008,11 @@
     "reset": "Tilbakestill"
   },
   "snippets": {
+    "title": "Kodebiter",
     "mySnippets": "Mine kodebiter",
     "thisProject": "Dette prosjektet",
     "saveAsSnippet": "Lagre som kodebit…",
+    "wrapWith": "Omslutt med",
     "autoNote": "{{trigger}} ble erstattet. Angre eller Backspace gir deg den tilbake.",
     "fastMathTip": "Med Fast math slått på skriver // en brøk i matematikk.",
     "turnOnFastMath": "Slå på Fast math",
@@ -2023,6 +2025,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Alle"
     },
@@ -2041,6 +2045,7 @@
       "count": "{{shown}} av {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Skriv {{trigger}} for å få denne uten å åpne paletten.",
+      "learnKeys": "Trykk {{keys}} for å få denne uten å åpne paletten.",
       "noMatches": "Ingen kodebiter passer."
     },
     "save": {
@@ -2050,6 +2055,7 @@
       "trigger": "Utløser",
       "triggerPlaceholder": "rtab",
       "expands": "Aktivering",
+      "shortcut": "Hurtigtast",
       "found": "funnet i det du har merket",
       "fields": "Gjør disse om til felt",
       "fieldsFound_one": "{{count}} funnet",

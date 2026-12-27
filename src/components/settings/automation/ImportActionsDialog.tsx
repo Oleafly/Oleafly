@@ -14,13 +14,16 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { lookForProgram, refreshKnown, useKnownPrograms } from "@/features/actions/current-values";
 import { STEP_ICONS } from "@/features/actions/icons";
 import { actionImportSources } from "@/features/actions/ipc";
-import { keysToImport } from "@/features/actions/key-bindings";
+import { bindingOf, keysToImport } from "@/features/actions/key-bindings";
 import { useAutomationSettings } from "@/features/actions/open-settings";
 import { saveActions, useActionStore } from "@/features/actions/store";
 import { stepSummary } from "@/features/actions/step-text";
+import { keysKeptBy, snippetKeysToImport, snippetWithKeys } from "@/features/snippets/key-bindings";
+import { snippetName } from "@/features/snippets/records";
 import { useSnippetStore } from "@/features/snippets/store";
 import { i18n } from "@/i18n";
 import { describeError } from "@/lib/app-error";
+import { keyText } from "@/lib/keyboard";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -67,12 +70,14 @@ function actionsFrom(items: readonly ImportedItem[], group: string): Action[] {
 /** One collection in VS Code's format, which the snippet library reads. */
 function snippetFileFrom(items: readonly ImportedItem[]): string | null {
   const names = new Map<string, number>();
+  const taken = new Set<string>();
   const entries = items.flatMap((item) => {
     if (item.kind !== "snippet") return [];
     const count = (names.get(item.name) ?? 0) + 1;
     names.set(item.name, count);
     const name = count === 1 ? item.name : `${item.name} ${count}`;
-    return [[name, { ...(item.trigger ? { prefix: item.trigger } : {}), body: item.body.split("\n"), scope: "latex" }] as const];
+    const keys = snippetKeysToImport(item.keys, taken);
+    return [[name, { ...(item.trigger ? { prefix: item.trigger } : {}), ...(keys ? { keys } : {}), body: item.body.split("\n"), scope: "latex" }] as const];
   });
   return entries.length > 0 ? JSON.stringify(Object.fromEntries(entries), null, 2) : null;
 }
@@ -86,11 +91,11 @@ async function bringOver(source: Source, chosen: readonly ImportedItem[]): Promi
   return { actions: actions.length, snippets: saved?.records.length ?? 0 };
 }
 
-const FIELD = /\\([\\$}])|\$\{\d+(?::([^}]*))?(?:@\w+)?\}|\$\d+/gu;
+const FIELD = /\\([\\$}])|\$\{\d+:\$\{TM_SELECTED_TEXT(?::([^}]*))?\}\}|\$\{\d+(?::([^}]*))?(?:@\w+)?\}|\$\d+/gu;
 
 /** A snippet as it goes into the document, without the escapes its file needs. */
 export function readableBody(body: string): string {
-  return body.replace(FIELD, (_all, escaped?: string, text?: string) => escaped ?? (text || "…"));
+  return body.replace(FIELD, (_all, escaped?: string, selected?: string, text?: string) => escaped ?? (selected || text || "…"));
 }
 
 function Missing({ command }: Readonly<{ command: string }>) {
@@ -121,6 +126,17 @@ function Converted({ steps }: Readonly<{ steps: readonly Step[] }>) {
   );
 }
 
+/** The shortcut a macro keeps, or why it can't. */
+function ImportedKeys({ keys }: Readonly<{ keys: string }>) {
+  const { t } = useTranslation(["automation"]);
+  const binding = keys ? bindingOf(keys) : null;
+  if (!binding) return null;
+  const snippet = snippetWithKeys(binding);
+  const owner = keysKeptBy(binding) ?? (snippet ? snippetName(snippet) : null);
+  if (owner === null) return <KbdShortcut keys={keys} size="sm" className="gap-0.5" />;
+  return <span className="text-xs text-muted-foreground">{t(($) => $.automation.import.keysTaken, { keys: keyText(keys), action: owner })}</span>;
+}
+
 function ItemRow({ item, id, checked, onChange }: Readonly<{ item: ImportedItem; id: string; checked: boolean; onChange: (checked: boolean) => void }>) {
   const { t } = useTranslation(["automation"]);
   const skipped = item.kind === "skipped";
@@ -133,6 +149,7 @@ function ItemRow({ item, id, checked, onChange }: Readonly<{ item: ImportedItem;
           <span className="mt-0.5 flex flex-wrap items-center gap-1">
             <Badge variant={item.kind === "action" ? "primaryGhost" : "muted"} size="sm">{item.kind === "action" ? t(($) => $.automation.import.action) : t(($) => $.automation.import.snippet)}</Badge>
             {item.kind === "action" && item.keys ? <KbdShortcut keys={item.keys} size="sm" className="gap-0.5" /> : null}
+            {item.kind === "snippet" ? <ImportedKeys keys={item.keys} /> : null}
           </span>
         )}
       </span>

@@ -86,6 +86,7 @@
       "@oleafly/search-query": ["./packages/search-query/src/index.ts"],
       "@oleafly/actions": ["./packages/actions/src/index.ts"],
       "@oleafly/snippets": ["./packages/snippets/src/index.ts"],
+      "@oleafly/snippets/keys": ["./packages/snippets/src/keys.ts"],
       "@oleafly/templates": ["./packages/templates/src/index.ts"],
       "@oleafly/preview": ["./packages/preview/src/index.ts"],
       "@oleafly/preview/controller": ["./packages/preview/src/controller.ts"],

@@ -2090,9 +2090,11 @@
     "reset": "Сбросить"
   },
   "snippets": {
+    "title": "Фрагменты",
     "mySnippets": "Мои фрагменты",
     "thisProject": "Этот проект",
     "saveAsSnippet": "Сохранить как фрагмент…",
+    "wrapWith": "Обернуть",
     "autoNote": "Триггер {{trigger}} развёрнут. Отмена или Backspace вернёт его.",
     "fastMathTip": "При включённом Fast math // в формулах вставляет дробь.",
     "turnOnFastMath": "Включить Fast math",
@@ -2105,6 +2107,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Любой"
     },
@@ -2123,6 +2127,7 @@
       "count": "{{shown}} из {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Введите {{trigger}}, чтобы вставить это, не открывая палитру.",
+      "learnKeys": "Нажмите {{keys}}, чтобы вставить это, не открывая палитру.",
       "noMatches": "Нет подходящих фрагментов."
     },
     "save": {
@@ -2132,6 +2137,7 @@
       "trigger": "Триггер",
       "triggerPlaceholder": "rtab",
       "expands": "Развёртывание",
+      "shortcut": "Сочетание клавиш",
       "found": "определено по выделению",
       "fields": "Сделать полями",
       "fieldsFound_one": "найдено {{count}} поле",
