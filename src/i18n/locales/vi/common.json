@@ -131,6 +131,8 @@
     "hotkeys": "Đang khởi tạo Phím tắt…",
     "renameSymbol": "Đang khởi tạo Đổi tên ký hiệu…",
     "renameFile": "Đang khởi tạo Đổi tên tệp…",
+    "buildRecipes": "Đang khởi tạo Công thức build…",
+    "replaceInProject": "Đang khởi tạo Tìm và thay thế…",
     "addCitation": "Đang khởi tạo Thêm trích dẫn…",
     "zotero": "Đang khởi tạo Zotero…",
     "tableImport": "Đang khởi tạo trình nhập bảng…",

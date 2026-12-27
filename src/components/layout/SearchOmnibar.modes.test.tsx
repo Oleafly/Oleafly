@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   noteSearch: vi.fn(async (_query: string, _limit?: number, _options?: unknown) => [] as unknown[]),
   openNotes: vi.fn(async () => {}),
   gotoLine: vi.fn(),
-  getEditorView: vi.fn((): unknown => ({})),
+  getEditorView: vi.fn((): unknown => ({ state: { selection: { ranges: [{ empty: true }] } } })),
   toggleTheme: vi.fn(),
   openProject: vi.fn(async () => {}),
   openFile: vi.fn(async () => {}),
@@ -529,7 +529,7 @@ describe("SearchOmnibar snippets", () => {
       load: mocks.snippetLoad,
     });
     useFilesStore.setState({ activePath: "main.tex" });
-    mocks.getEditorView.mockImplementation(() => ({}));
+    mocks.getEditorView.mockImplementation(() => ({ state: { selection: { ranges: [{ empty: true }] } } }));
   });
 
   afterEach(() => {

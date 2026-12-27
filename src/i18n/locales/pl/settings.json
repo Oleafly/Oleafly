@@ -961,6 +961,18 @@
         "description": "Znak +, - lub / wpisany zaraz po indeksie dolnym lub górnym zostaje w nim, więc e^x+y zmienia się w e^{x+y}. Spacja przed operatorem kończy indeks, jak w e^x +y.",
         "label": "Operatory w indeksach"
       },
+      "mathTabOut": {
+        "description": "Tab we wzorach przeskakuje za najbliższy nawias zamykający, a potem poza wzór.",
+        "label": "Wychodzenie z nawiasów i wzorów klawiszem Tab"
+      },
+      "mathCells": {
+        "description": "Gdy Fast math jest włączony, Tab przechodzi do następnej komórki macierzy lub wyrównanego wzoru, a Enter zaczyna nowy wiersz. W pustej komórce lub pustym wierszu te klawisze wychodzą z macierzy lub wzoru, tak samo jak Shift+Enter.",
+        "label": "Tab i Enter w macierzach"
+      },
+      "growBrackets": {
+        "description": "Gdy Fast math jest włączony, nawiasy wokół ułamka, sumy lub macierzy zmieniają się w \\left i \\right.",
+        "label": "Powiększaj nawiasy wokół wysokich wzorów"
+      },
       "autocomplete": {
         "description": "Pokazuj uzupełnienia kodu podczas pisania. Ctrl+Space nadal je otwiera, gdy ta opcja jest wyłączona.",
         "label": "Autouzupełnianie"
@@ -1135,6 +1147,29 @@
           "labels": "Tekst"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Porządkuje pliki LaTeX i BibTeX po naciśnięciu ⌘S lub Ctrl+S. Autozapis ich nie zmienia.",
+          "label": "Formatuj przy zapisie"
+        },
+        "align": {
+          "description": "Wyrównuje znaki & w tabelach i wzorach podczas formatowania pliku.",
+          "label": "Wyrównuj kolumny"
+        },
+        "indent": {
+          "description": "Liczba spacji na poziom wcięcia w sformatowanym kodzie LaTeX.",
+          "label": "Wcięcie formatera"
+        },
+        "wrap": {
+          "description": "Podczas formatowania pliku dzieli wiersze dłuższe niż szerokość wiersza.",
+          "label": "Dziel długie wiersze"
+        },
+        "lineWidth": {
+          "description": "Najdłuższy wiersz, którego formater nie dzieli.",
+          "label": "Szerokość wiersza formatera"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1215,6 +1250,10 @@
       "hoverPreview": {
         "description": "Pokazuj ostatnio skompilowaną stronę po najechaniu na projekt w bibliotece.",
         "label": "Podgląd PDF po najechaniu"
+      },
+      "scrollSync": {
+        "description": "Gdy przewijasz edytor, PDF pokazuje to samo miejsce, i odwrotnie.",
+        "label": "Przewijaj edytor i PDF razem"
       },
       "review": {
         "label": "Przegląd PDF",
@@ -2984,6 +3023,7 @@
         "typstOutdentItem": "Przenieś element listy o poziom wyżej",
         "typstMathPair": "Automatycznie zamykaj wzór $, a spacja zmienia go we wzór wyeksponowany",
         "typstWrapSelection": "Otocz zaznaczenie pogrubieniem, wyróżnieniem, tekstem surowym lub wzorem",
+        "formatLatexDocument": "Formatuj dokument LaTeX",
         "formatTypstDocument": "Formatuj dokument Typst",
         "cut": "Wytnij",
         "copy": "Kopiuj",
@@ -3095,7 +3135,19 @@
         "leftDelimiter": "Lewy ogranicznik",
         "rightDelimiter": "Prawy ogranicznik",
         "listItem": "Element listy",
-        "lineBreak": "Podział wiersza"
+        "lineBreak": "Podział wiersza",
+        "moveSectionUp": "Przenieś sekcję w górę",
+        "moveSectionDown": "Przenieś sekcję w dół",
+        "promoteSection": "Podnieś poziom sekcji",
+        "demoteSection": "Obniż poziom sekcji",
+        "replaceInProject": "Znajdź i zamień w projekcie",
+        "highlightText": "Wyróżnienie",
+        "strikeText": "Przekreślenie",
+        "insertPageBreak": "Wstaw łamanie strony",
+        "toggleEquationNumber": "Włącz lub wyłącz numer wzoru",
+        "toggleBookmark": "Dodaj lub usuń zakładkę",
+        "nextBookmark": "Następna zakładka",
+        "previousBookmark": "Poprzednia zakładka"
       },
       "unbound": "Nieustawione",
       "cleared": "{{action}}: teraz bez skrótu",
@@ -3467,10 +3519,12 @@
       "packs": {
         "fastMathLatex": "Rozwija się podczas pisania we wzorach: ułamki, indeksy dolne i potęgi, litery greckie, operatory i macierze. Wyzwalacze odpowiadają konfiguracji, której używał Gilles Castel.",
         "fastMathTypst": "Te same wyzwalacze, napisane dla Typst. Pomija to, co Typst robi już sam, na przykład a/b dla ułamka.",
-        "paperStructure": "Rysunki, podrysunki, tabele booktabs, wzory, twierdzenia, dowody i algorytmy."
+        "paperStructure": "Rysunki, podrysunki, tabele booktabs, wzory, twierdzenia, dowody i algorytmy.",
+        "wrapText": "Otacza zaznaczony tekst: wyróżnienie, kolor, cudzysłów, przypisy, klamry i inne, a także ramki i komórki kodu dla Quarto i Calepin."
       },
       "useOn": "Używaj pakietu {{name}}",
       "importIntro": "Wybierz plik fragmentów VS Code (.json lub .code-snippets). Stanie się osobną kolekcją, którą możesz wyłączyć lub zmienić.",
+      "importKeys": "Działa też keybindings.json z VS Code, razem ze skrótami.",
       "dropHere": "Upuść tutaj plik fragmentów",
       "dropHint": "lub kliknij, aby go wybrać",
       "fileLabel": "Plik fragmentów",
@@ -3527,9 +3581,15 @@
         "math": "Wzory: wewnątrz wzorów w wierszu lub wyeksponowanych.",
         "code": "Kod: wewnątrz kodu Typst lub bloków kodu Markdown."
       },
+      "inEnvironments": "Tylko w tych środowiskach",
+      "notInEnvironments": "Nigdy w tych środowiskach",
+      "environmentsHelp": "Oddziel nazwy przecinkami. Zostaw oba pola puste, aby używać fragmentu wszędzie.",
       "firesOnly": "Działa tylko",
       "wholeWord": "jako całe słowo",
       "lineStart": "na początku wiersza",
+      "overSelection": "na zaznaczonym tekście",
+      "shortcut": "Skrót",
+      "shortcutHelp": "Wstawia go w edytorze i otacza zaznaczony tekst. Naciśnij ponownie, aby to cofnąć.",
       "collection": "Kolekcja",
       "keptSeparately": "Twoje zmiany są przechowywane osobno, więc aktualizacje kolekcji {{collection}} nadal będą do Ciebie docierać.",
       "body": "Wstawiany tekst",
@@ -3568,6 +3628,7 @@
       "tryIt": {
         "title": "Wypróbuj",
         "howAuto": "Wpisz {{trigger}}, a fragment się rozwinie.",
+        "howKeys": "Naciśnij {{keys}}, z zaznaczonym tekstem lub bez.",
         "howTab": "Wpisz {{trigger}}, a potem naciśnij Tab.",
         "howList": "Wpisz {{trigger}}, naciśnij Ctrl+Space i wybierz fragment z listy.",
         "noTrigger": "Ten fragment nie ma wyzwalacza. Wstaw go z palety poleceń za pomocą /snippets.",

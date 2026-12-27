@@ -87,6 +87,13 @@
     "gridSource": "Код LaTeX",
     "gridSourceEmpty": "Виберіть зображення, щоб побачити код LaTeX для сітки"
   },
+  "formImages": {
+    "chosen": "{{current}} із {{max}}",
+    "chooseTitle": "Вибрати зображення",
+    "addTitle": "Додати зображення",
+    "description": "Виберіть зображення з проєкту або імпортуйте з диска.",
+    "use": "Використати зображення"
+  },
   "tableToolbar": {
     "label": "Інструменти таблиці",
     "insertRowAbove": "Вставити рядок вище",
@@ -212,9 +219,67 @@
     "latexPackages": "Пакети LaTeX",
     "preview": "Попередній перегляд"
   },
+  "selectionPreview": {
+    "action": "Попередній перегляд цього коду",
+    "command": "Попередній перегляд виділеного коду",
+    "title": "Попередній перегляд",
+    "compiling": "Компілюється з преамбулою цього проєкту",
+    "again": "Оновити попередній перегляд",
+    "close": "Закрити попередній перегляд",
+    "firstPage": "Це перша сторінка.",
+    "line": "Рядок {{line}}: {{message}}",
+    "failed": "Цей код не вдалося скомпілювати окремо."
+  },
+  "synonyms": {
+    "title": "Синоніми",
+    "looking": "Пошук синонімів",
+    "failed": "Oleafly не вдалося знайти синоніми",
+    "none": "Немає синонімів для слова «{{word}}»",
+    "noThesaurus": "Для цієї мови немає тезауруса: {{language}}",
+    "addFile": "Додати файл тезауруса",
+    "fileKind": "Словник або тезаурус LibreOffice",
+    "added": "Тезаурус додано: {{languages}}.",
+    "addFailed": "Oleafly не вдалося додати цей тезаурус."
+  },
+  "tableTools": {
+    "title": "Таблиця",
+    "command": "Таблиця: {{action}}",
+    "nothingToPaste": "У буфері обміну немає тексту для вставлення.",
+    "actions": {
+      "rowAbove": "Додати рядок вище",
+      "rowBelow": "Додати рядок нижче",
+      "moveRowUp": "Перемістити рядок угору",
+      "moveRowDown": "Перемістити рядок униз",
+      "deleteRow": "Видалити рядок",
+      "columnLeft": "Додати колонку ліворуч",
+      "columnRight": "Додати колонку праворуч",
+      "moveColumnLeft": "Перемістити колонку ліворуч",
+      "moveColumnRight": "Перемістити колонку праворуч",
+      "deleteColumn": "Видалити колонку",
+      "cutColumn": "Вирізати колонку",
+      "copyColumn": "Копіювати колонку",
+      "pasteColumn": "Вставити колонку",
+      "alignLeft": "Вирівняти колонку ліворуч",
+      "alignCenter": "Вирівняти колонку по центру",
+      "alignRight": "Вирівняти колонку праворуч",
+      "alignCells": "Вирівняти комірки в коді",
+      "bordersBooktabs": "Стиль: booktabs",
+      "bordersAll": "Стиль: усі лінії",
+      "bordersNone": "Стиль: без ліній",
+      "clearCells": "Очистити комірки"
+    },
+    "problems": {
+      "none": "Спершу поставте курсор у таблицю.",
+      "unreadable": "Oleafly не може розібрати цю таблицю. Перевірте, чи в кожному рядку стільки ж комірок, скільки колонок у таблиці.",
+      "merged": "У цій колонці є об’єднані комірки. Спершу розділіть їх.",
+      "edge": "Далі нікуди: це вже край таблиці."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Дії рушія документа недоступні",
     "askAi": "Запитати ШІ…",
+    "addEquationNumber": "Пронумерувати цю формулу",
+    "removeEquationNumber": "Прибрати номер формули",
     "noIndexedSymbol": "У цьому місці немає проіндексованого символу.",
     "noRenamableSymbol": "У цьому місці немає символу, який можна перейменувати.",
     "formatDocument": "Форматувати документ",
@@ -879,6 +944,7 @@
     },
     "snippets": {
       "inserted": "Вставлено: {{name}}",
+      "removed": "Прибрано: {{name}}",
       "field": {
         "position": "{{current}} з {{total}}",
         "next": "Далі",
@@ -982,6 +1048,8 @@
         "zeta": "дзета",
         "bmatrix": "Матриця у квадратних дужках",
         "pmatrix": "Матриця в круглих дужках",
+        "identityMatrix": "Одинична матриця заданого розміру, як-от iden3",
+        "sizedMatrix": "Матриця заданого розміру, як-от mat34",
         "cases": "Випадки",
         "text": "Текст",
         "sqrt": "Квадратний корінь",
@@ -1002,14 +1070,29 @@
         "integral": "Інтеграл",
         "partial": "Частинна похідна",
         "equiv": "Еквівалентно",
-        "degree": "Знак градуса"
+        "degree": "Знак градуса",
+        "highlight": "Виділення кольором",
+        "color": "Колір тексту",
+        "strike": "Закреслений",
+        "smallCaps": "Капітель",
+        "quotes": "Лапки",
+        "footnote": "Виноска",
+        "blockQuote": "Цитата блоком",
+        "centered": "По центру",
+        "frame": "Рамка",
+        "boldSymbol": "Напівжирний символ",
+        "underbrace": "Дужка знизу",
+        "overbrace": "Дужка зверху",
+        "callout": "Виноска",
+        "codeCell": "Комірка коду"
       },
       "packs": {
         "latexAt": "Скорочення @ для LaTeX",
         "latexSlash": "Меню скісної риски для LaTeX",
         "markdownSlash": "Меню скісної риски для Markdown",
         "typstSlash": "Меню скісної риски для Typst",
-        "paperStructure": "Структура статті"
+        "paperStructure": "Структура статті",
+        "wrapText": "Обгорнути текст"
       }
     },
     "latex": {
@@ -1406,6 +1489,19 @@
           "off": "Вимк.",
           "open": "Редагувати «{{label}}»",
           "chip": "{{label}}: {{summary}}",
+          "chooseImage": "Вибрати зображення",
+          "replaceImage": "Замінити",
+          "addImages": "Додати зображення",
+          "removeImage": "Вилучити {{name}}",
+          "moveImage": "{{name}}. Перетягніть або натискайте клавіші зі стрілками вліво та вправо, щоб перемістити.",
+          "noPreview": "Немає перегляду",
+          "caption": "Підпис",
+          "captionFor": "Підпис до {{name}}",
+          "imageCount": "{{current}} із {{max}}",
+          "fewestImages": "Мінімум зображень: {{min}}",
+          "mostImages": "Максимум зображень: {{max}}",
+          "altText": "Альтернативний текст",
+          "altTextFor": "Альтернативний текст для {{name}}",
           "invalid": "Typst не може прочитати цей текст. Одиночний символ * або _ починає форматування. Закрийте його або напишіть \\ перед ним.",
           "readOnly": "Цей документ зараз не можна редагувати.",
           "stale": "Код змінився до збереження. Спробуйте ще раз.",
@@ -1499,7 +1595,8 @@
   "languageService": {
     "openOnTypstUniverse": "Відкрити в Typst Universe",
     "formatUnavailable": "Форматувальник Typst ще не готовий. Спробуйте ще раз за мить.",
-    "formatFailed": "Не вдалося відформатувати цей файл."
+    "formatFailed": "Не вдалося відформатувати цей файл.",
+    "formatNotHere": "Oleafly форматує файли LaTeX, BibTeX і Typst. Файли цього типу він форматувати не вміє."
   },
   "changedOnDisk": {
     "message": "Файл {{file}} змінився на диску, поки у вас були незбережені зміни.",
@@ -1879,11 +1976,14 @@
       "noFields": "Формі потрібне хоча б одне поле.",
       "fieldNotTable": "Для кожного поля потрібна таблиця, а не {{found}}.",
       "duplicateArg": "Інше поле цієї форми вже задає {{arg}}.",
-      "unknownKind": "«{{kind}}» не є видом поля. Використовуйте text, content, choice, number, scale або toggle.",
+      "unknownKind": "«{{kind}}» не є видом поля. Використовуйте text, content, image, choice, number, scale або toggle.",
       "defaultNotOption": "Значення default «{{value}}» не входить до списку варіантів.",
       "maxBelowMin": "max {{max}} менше за min {{min}}.",
       "maxEqualsMin": "max і min обидва дорівнюють {{value}}. Для шкали max має бути більшим за min.",
       "stepNotPositive": "Значення step має бути більшим за 0.",
+      "notWholeNumber": "{{key}} має бути цілим числом не менше 0.",
+      "maxItemsBelowMinItems": "max-items {{max}} менше за min-items {{min}}.",
+      "itemsNeedMultiple": "{{key}} діє лише з multiple = true.",
       "optionsNotList": "Для options потрібен список, а не {{found}}.",
       "noOptions": "Полю виду choice потрібен хоча б один варіант.",
       "optionNotStringOrTable": "Для кожного варіанта потрібен рядок або таблиця { value, label }, а не {{found}}.",

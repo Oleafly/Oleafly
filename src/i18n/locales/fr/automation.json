@@ -308,7 +308,9 @@
     "remove": "Supprimer le raccourci",
     "needsModifier": "Utilisez une touche de fonction, ou maintenez Ctrl, Cmd ou Alt et Shift avec une autre touche.",
     "reserved": "Le système ou l'éditeur a besoin de ces touches.",
-    "usedByAction": "{{name}} utilise aussi ces touches. Vos propres actions passent en premier, puis la plus haute dans la liste."
+    "usedByAction": "{{name}} utilise aussi ces touches. Vos propres actions passent en premier, puis la plus haute dans la liste.",
+    "usedBySnippet": "{{name}} utilise aussi ce raccourci. Celui qui convient au texte du curseur s'exécute, et les vôtres passent en premier.",
+    "replaces": "Dans l'éditeur, cela remplace {{action}}."
   },
   "editor": {
     "name": "Nom",
@@ -435,6 +437,7 @@
     "snippet": "Extrait",
     "missing": "Non installé",
     "cannot": "Les scripts écrits pour un autre éditeur ne peuvent pas être convertis",
+    "keysTaken": "{{keys}} est pris par {{action}}",
     "note": "Les commandes deviennent des actions et les balises des extraits. Vous voyez chaque commande avant sa première exécution.",
     "confirm_one": "Importer {{count}} élément",
     "confirm_many": "Importer {{count}} éléments",

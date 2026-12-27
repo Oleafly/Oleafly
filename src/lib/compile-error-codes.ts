@@ -31,6 +31,7 @@ function shellEscapeParams() {
 type Explain = (params: Readonly<Record<string, string>>) => string;
 
 export const BUILD_FILE_DAMAGED_CODE = "tex.build_file_damaged";
+export const RECIPE_NEEDS_PERMISSION = "tex.recipe_needs_permission";
 export const FOLLOW_ON_CODE = "tex.explain.follow_on";
 
 function glyphParams(params: Readonly<Record<string, string>>) {
@@ -86,6 +87,12 @@ const EXPLANATIONS: Readonly<Record<string, Explain>> = {
     i18n.t(($) => $.errors.markdown.image_unsupported, { path: params.path ?? "" }),
   "markdown.image_conversion_failed": (params) =>
     i18n.t(($) => $.errors.markdown.image_conversion_failed, { path: params.path ?? "" }),
+  "tex.recipe_step_failed": (params) =>
+    i18n.t(($) => $.errors.tex.recipe_step_failed, {
+      program: params.program ?? "",
+      exitCode: params.exitCode ?? "",
+    }),
+  "tex.recipe_no_pdf": () => i18n.t(($) => $.errors.tex.recipe_no_pdf),
   "tex.shell_escape_denied_minted": () =>
     i18n.t(($) => $.errors.tex.shell_escape_denied_minted, shellEscapeParams()),
   "tex.shell_escape_denied_pythontex": () =>
@@ -106,6 +113,10 @@ const EXPLANATIONS: Readonly<Record<string, Explain>> = {
       package: params.package ?? params.module ?? "",
     }),
   "notebook.r_missing": () => i18n.t(($) => $.errors.notebook.r_missing),
+  "notebook.weave_failed": () => i18n.t(($) => $.errors.notebook.weave_failed),
+  "notebook.weave_error_printed": () => i18n.t(($) => $.errors.notebook.weave_error_printed),
+  "notebook.weave_r_missing": () => i18n.t(($) => $.errors.notebook.weave_r_missing),
+  "notebook.weave_julia_missing": () => i18n.t(($) => $.errors.notebook.weave_julia_missing),
   "notebook.python_missing": () => i18n.t(($) => $.errors.notebook.python_missing),
   "notebook.jupyter_missing": (params) =>
     params.command

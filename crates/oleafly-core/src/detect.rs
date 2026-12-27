@@ -19,7 +19,9 @@ use parse::{
     resolve_project_path, typst_has_bibliography, typst_library_like, typst_references,
     typst_template_entrypoint, typst_title,
 };
-pub use parse::{tex_magic_comments, tex_program_magic, typst_uses_calepin, TexMagicComments};
+pub use parse::{
+    bib_program_magic, tex_magic_comments, tex_program_magic, typst_uses_calepin, TexMagicComments,
+};
 use serde::Serialize;
 use std::cmp::Ordering;
 use std::collections::{BTreeSet, HashMap, VecDeque};
@@ -55,7 +57,9 @@ const SOURCE_SUFFIXES: [&str; 8] = [
 ];
 const LATEX_SUFFIXES: [&str; 3] = [".tex", ".ltx", ".latex"];
 const GRAPHIC_SUFFIXES: [&str; 6] = [".pdf", ".png", ".jpg", ".jpeg", ".eps", ".svg"];
-const ROOT_MAINS: [&str; 4] = ["main.tex", "main.typ", "main.qmd", "main.md"];
+const ROOT_MAINS: [&str; 6] = [
+    "main.rnw", "main.jnw", "main.tex", "main.typ", "main.qmd", "main.md",
+];
 const REPOSITORY_NOTES: [&str; 10] = [
     "readme",
     "changelog",
@@ -85,7 +89,7 @@ impl SourceFamily {
             .and_then(OsStr::to_str)?
             .to_ascii_lowercase();
         match extension.as_str() {
-            "tex" | "ltx" | "latex" => Some(Self::Latex),
+            "tex" | "ltx" | "latex" | "rnw" | "jnw" => Some(Self::Latex),
             "typ" => Some(Self::Typst),
             "md" | "markdown" => Some(Self::Markdown),
             "qmd" | "rmd" => Some(Self::Quarto),
@@ -874,6 +878,14 @@ impl Scan {
         })
     }
 
+    fn made_from_code(&self, source: &Source) -> bool {
+        source.path.strip_suffix(".tex").is_some_and(|stem| {
+            [".rnw", ".jnw"]
+                .iter()
+                .any(|suffix| self.lookup(&format!("{stem}{suffix}")).is_some())
+        })
+    }
+
     fn resolve(&self, from: &str, raw: &str) -> Option<usize> {
         let trimmed = raw.trim();
         if let Some(rooted) = trimmed.strip_prefix('/') {
@@ -1033,7 +1045,11 @@ impl Graph {
             })
             .collect();
         let component = components(&edges);
-        let mut included = vec![false; edges.len()];
+        let mut included: Vec<bool> = scan
+            .sources
+            .iter()
+            .map(|source| scan.made_from_code(source))
+            .collect();
         let mut referenced = vec![false; edges.len()];
         for (from, targets) in edges.iter().enumerate() {
             for &to in targets {

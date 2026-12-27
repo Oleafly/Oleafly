@@ -15,8 +15,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SearchField } from "@/components/ui/search-field";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSpacerRow } from "@/components/ui/table";
+import { Tooltip } from "@/components/ui/tooltip";
 import { ROW_WINDOW_ITEM, useRowWindow } from "@/hooks/use-row-window";
-import { expandLabel, languageLabel, placeLabel, snippetName } from "@/features/snippets/records";
+import { expandLabel, languageLabel, placeLabel, shownLanguages, snippetName } from "@/features/snippets/records";
+import { keyText } from "@/lib/keyboard";
 
 export type SnippetStatus = "modified" | "off" | null;
 
@@ -35,6 +37,8 @@ export interface SnippetFilters {
 const ANY = "any";
 const UNMEASURED_ROWS = 16;
 const COLUMNS = 5;
+/** "LaTeX" and "Typst" fit beside each other in their column. */
+const LANGUAGE_LETTERS = 10;
 
 function FilterMenu<Value extends string>({
   label,
@@ -80,13 +84,18 @@ function FilterMenu<Value extends string>({
 }
 
 function Languages({ record }: Readonly<{ record: SnippetRecord }>) {
-  const languages = record.languages === "any" ? (["any"] as const) : record.languages;
+  const languages = shownLanguages(record);
+  const labels = languages.map(languageLabel);
+  const fits = labels.length < 2 || labels.join("").length <= LANGUAGE_LETTERS;
+  const tags = languages.slice(0, fits ? undefined : 1).map((language) => <LanguageTag key={language} language={language} label={languageLabel(language)} />);
+  if (fits) return <span className="flex gap-1 overflow-hidden">{tags}</span>;
   return (
-    <span className="flex gap-1 overflow-hidden">
-      {languages.map((language) => (
-        <LanguageTag key={language} language={language} label={languageLabel(language)} />
-      ))}
-    </span>
+    <Tooltip label={labels.join(", ")} className="max-w-full">
+      <span className="flex items-center gap-1 overflow-hidden">
+        {tags}
+        <span className="text-xs text-muted-foreground">+{labels.length - 1}</span>
+      </span>
+    </Tooltip>
   );
 }
 
@@ -113,13 +122,20 @@ const SnippetTableRow = memo(function SnippetTableRow({
       data-testid="snippet-row"
       className={status === "off" || inactive ? "[&>td]:opacity-60" : undefined}
     >
-      <TableCell className="max-w-0 font-mono">
+      <TableCell className="max-w-0">
         <button
           type="button"
-          className="-mx-1 block max-w-full truncate rounded-sm px-1 text-left hover:bg-primary/10 focus-visible:bg-focus focus-visible:text-focus-foreground"
+          className="-mx-1 flex max-w-full items-baseline gap-2 rounded-sm px-1 text-left hover:bg-primary/10 focus-visible:bg-focus focus-visible:text-focus-foreground"
           onClick={() => onEdit(record)}
         >
-          {record.trigger ?? t(($) => $.settings.snippets.library.noTrigger)}
+          {record.trigger !== null || !record.keys ? (
+            <span className="truncate font-mono">{record.trigger ?? t(($) => $.settings.snippets.library.noTrigger)}</span>
+          ) : null}
+          {record.keys ? (
+            <Tooltip label={keyText(record.keys)} className="max-w-full">
+              <span className="truncate">{keyText(record.keys)}</span>
+            </Tooltip>
+          ) : null}
         </button>
       </TableCell>
       <TableCell className="max-w-0">
@@ -217,7 +233,12 @@ export function SnippetTable({
           {t(($) => $.settings.snippets.library.newSnippet)}
         </Button>
       </div>
-      <Table aria-rowcount={Math.max(rows.length, 1) + 1} className="table-fixed" containerClassName="h-[28rem] rounded-md border bg-card">
+      <Table
+        aria-rowcount={Math.max(rows.length, 1) + 1}
+        className={rows.length === 0 ? "h-full table-fixed" : "table-fixed"}
+        // As tall as the collections beside it. The basis keeps the rows themselves from stretching it.
+        containerClassName="min-h-[28rem] grow basis-0 rounded-md border bg-card"
+      >
         <TableHeader>
           <TableRow aria-rowindex={1}>
             <TableHead className="w-[20%]">{t(($) => $.settings.snippets.library.columns.trigger)}</TableHead>
@@ -243,7 +264,7 @@ export function SnippetTable({
           {shown.paddingBottom > 0 ? <TableSpacerRow height={shown.paddingBottom} span={COLUMNS} /> : null}
           {rows.length === 0 ? (
             <TableRow aria-rowindex={2} className="border-0 hover:bg-transparent">
-              <TableCell colSpan={COLUMNS} className="h-[25rem] text-center align-middle text-muted-foreground">
+              <TableCell colSpan={COLUMNS} className="text-center align-middle text-muted-foreground">
                 <EmptyArt name="snippets" className="mx-auto mb-3 max-w-[11rem]" />
                 {t(($) => $.settings.snippets.library.noMatches)}
               </TableCell>

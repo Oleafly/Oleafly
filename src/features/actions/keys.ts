@@ -1,5 +1,5 @@
 import type { ActionRecord } from "@oleafly/actions";
-import { appModalCoordinator } from "@/components/ui/use-modal-accessibility";
+import { isDialogOpen } from "@/components/ui/use-modal-accessibility";
 import { logError } from "@/lib/log";
 import { projectCovered } from "@/lib/project-covered";
 import { terminalOwnsKey } from "@/lib/terminal-shortcut-guard";
@@ -36,8 +36,6 @@ export function actionForKey(event: KeyboardEvent): ActionRecord | null {
   return usable.find((record) => record.source === "mine") ?? usable[0] ?? null;
 }
 
-const dialogOpen = () => appModalCoordinator.size() > 0 || document.querySelector('[aria-modal="true"]') !== null;
-
 const withRunner = (work: (runner: typeof import("./runner")) => unknown) =>
   void import("./runner").then(work).catch((error: unknown) => void logError("run an action from its keys", error));
 
@@ -50,14 +48,14 @@ function onKeyDown(event: KeyboardEvent): void {
     event.stopPropagation();
   };
   if (matchesShortcut(event, openActions)) {
-    if (dialogOpen() && !useActionsMenu.getState().open) return;
+    if (isDialogOpen() && !useActionsMenu.getState().open) return;
     take();
     if (!event.repeat) toggleActionsMenu();
     return;
   }
   const again = matchesShortcut(event, runLastAction);
   const record = again ? null : actionForKey(event);
-  if ((!again && !record) || dialogOpen()) return;
+  if ((!again && !record) || isDialogOpen()) return;
   take();
   if (event.repeat) return;
   if (record) withRunner((runner) => runner.runAction(record));

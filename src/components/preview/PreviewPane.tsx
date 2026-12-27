@@ -87,6 +87,12 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
     }
   }, [activeTourId, tab]);
 
+  const scrollSync = useSettingsStore((state) => state.scrollSync);
+  const setScrollSync = useSettingsStore((state) => state.setScrollSync);
+  const scrollSyncFits = useFilesStore(
+    (state) => state.engineLoaded && state.engine.capabilities.supports_synctex,
+  );
+
   const releaseForward = useRef<(() => void) | null>(null);
   const onForwardHold = useCallback(
     (hold: ((jump: PreviewForwardJump) => void) | null) => {
@@ -108,6 +114,7 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
       toolbarStart={!zen && togglePane === "pdf" ? <SidebarCollapseToggle /> : null}
       toolbarEnd={zen ? <ZenCompileButton placement="toolbar" /> : null}
       toolbarProps={{ ...paneBar, className: PANE_BAR_CLASS }}
+      scrollSync={scrollSyncFits ? { enabled: scrollSync, setEnabled: setScrollSync } : null}
       rootProps={{
         "data-testid": "preview-pane",
         "data-tour": "project-preview",

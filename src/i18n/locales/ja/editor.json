@@ -87,6 +87,13 @@
     "gridSource": "LaTeX ソース",
     "gridSourceEmpty": "画像を選ぶと、グリッドの LaTeX ソースが表示されます"
   },
+  "formImages": {
+    "chosen": "{{current}}/{{max}}",
+    "chooseTitle": "画像を選択",
+    "addTitle": "画像を追加",
+    "description": "プロジェクトの画像から選ぶか、ディスクから読み込みます。",
+    "use": "画像を使用"
+  },
   "tableToolbar": {
     "label": "表のツール",
     "insertRowAbove": "上に行を挿入",
@@ -212,9 +219,67 @@
     "latexPackages": "LaTeX パッケージ",
     "preview": "プレビュー"
   },
+  "selectionPreview": {
+    "action": "このコードをプレビュー",
+    "command": "選択したコードをプレビュー",
+    "title": "プレビュー",
+    "compiling": "このプロジェクトのプリアンブルでコンパイル中",
+    "again": "もう一度プレビュー",
+    "close": "プレビューを閉じる",
+    "firstPage": "最初のページを表示しています。",
+    "line": "{{line}} 行目: {{message}}",
+    "failed": "このコードは単独ではコンパイルできませんでした。"
+  },
+  "synonyms": {
+    "title": "類義語",
+    "looking": "類義語を検索中",
+    "failed": "Oleafly は類義語を検索できませんでした",
+    "none": "「{{word}}」の類義語はありません",
+    "noThesaurus": "{{language}} の類義語辞典がありません",
+    "addFile": "類義語辞典のファイルを追加",
+    "fileKind": "LibreOffice の辞書または類義語辞典",
+    "added": "{{languages}} の類義語辞典を追加しました。",
+    "addFailed": "Oleafly はこの類義語辞典を追加できませんでした。"
+  },
+  "tableTools": {
+    "title": "表",
+    "command": "表: {{action}}",
+    "nothingToPaste": "クリップボードに貼り付けられるテキストがありません。",
+    "actions": {
+      "rowAbove": "上に行を挿入",
+      "rowBelow": "下に行を挿入",
+      "moveRowUp": "行を上へ移動",
+      "moveRowDown": "行を下へ移動",
+      "deleteRow": "行を削除",
+      "columnLeft": "左に列を挿入",
+      "columnRight": "右に列を挿入",
+      "moveColumnLeft": "列を左へ移動",
+      "moveColumnRight": "列を右へ移動",
+      "deleteColumn": "列を削除",
+      "cutColumn": "列をカット",
+      "copyColumn": "列をコピー",
+      "pasteColumn": "列をペースト",
+      "alignLeft": "列を左揃え",
+      "alignCenter": "列を中央揃え",
+      "alignRight": "列を右揃え",
+      "alignCells": "ソース上でセルの位置を揃える",
+      "bordersBooktabs": "スタイル: booktabs",
+      "bordersAll": "スタイル: すべての罫線",
+      "bordersNone": "スタイル: 罫線なし",
+      "clearCells": "セルの内容を消去"
+    },
+    "problems": {
+      "none": "先に表の中にカーソルを置いてください。",
+      "unreadable": "Oleafly はこの表を読み取れません。どの行も、セルの数が列の数と同じになっているか確認してください。",
+      "merged": "この列には結合されたセルがあります。先に分割してください。",
+      "edge": "すでに表の端にあります。"
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "ドキュメントエンジンの操作を利用できません",
     "askAi": "AI に聞く…",
+    "addEquationNumber": "この数式に番号を付ける",
+    "removeEquationNumber": "数式番号を外す",
     "noIndexedSymbol": "この位置に索引済みのシンボルはありません。",
     "noRenamableSymbol": "この位置に名前を変更できるシンボルはありません。",
     "formatDocument": "文書を整形",
@@ -834,6 +899,7 @@
     },
     "snippets": {
       "inserted": "{{name}} を挿入しました",
+      "removed": "{{name}} を取り除きました",
       "field": {
         "position": "{{current}} / {{total}}",
         "next": "次へ",
@@ -937,6 +1003,8 @@
         "zeta": "ゼータ",
         "bmatrix": "角括弧の行列",
         "pmatrix": "丸括弧の行列",
+        "identityMatrix": "大きさを指定した単位行列（iden3 など）",
+        "sizedMatrix": "大きさを指定した行列（mat34 など）",
         "cases": "場合分け",
         "text": "テキスト",
         "sqrt": "平方根",
@@ -957,14 +1025,29 @@
         "integral": "積分",
         "partial": "偏微分",
         "equiv": "同値",
-        "degree": "度記号"
+        "degree": "度記号",
+        "highlight": "ハイライト",
+        "color": "文字の色",
+        "strike": "取り消し線",
+        "smallCaps": "スモールキャップ",
+        "quotes": "引用符",
+        "footnote": "脚注",
+        "blockQuote": "引用ブロック",
+        "centered": "中央揃え",
+        "frame": "枠",
+        "boldSymbol": "太字の記号",
+        "underbrace": "下波括弧",
+        "overbrace": "上波括弧",
+        "callout": "コールアウト",
+        "codeCell": "コードセル"
       },
       "packs": {
         "latexAt": "LaTeX の @ ショートカット",
         "latexSlash": "LaTeX のスラッシュメニュー",
         "markdownSlash": "Markdown のスラッシュメニュー",
         "typstSlash": "Typst のスラッシュメニュー",
-        "paperStructure": "論文の構成"
+        "paperStructure": "論文の構成",
+        "wrapText": "テキストを囲む"
       }
     },
     "latex": {
@@ -1355,6 +1438,19 @@
           "off": "オフ",
           "open": "{{label}} を編集",
           "chip": "{{label}}: {{summary}}",
+          "chooseImage": "画像を選択",
+          "replaceImage": "置き換え",
+          "addImages": "画像を追加",
+          "removeImage": "{{name}} を削除",
+          "moveImage": "{{name}}。ドラッグするか左右の矢印キーで移動できます。",
+          "noPreview": "プレビューなし",
+          "caption": "キャプション",
+          "captionFor": "{{name}} のキャプション",
+          "imageCount": "{{current}}/{{max}}",
+          "fewestImages": "画像の最小数: {{min}}",
+          "mostImages": "画像の最大数: {{max}}",
+          "altText": "代替テキスト",
+          "altTextFor": "{{name}} の代替テキスト",
           "invalid": "Typst はこのテキストを読み取れません。単独の * または _ は書式の開始とみなされます。閉じるか、その前に \\ を入力してください。",
           "readOnly": "現在、この文書は編集できません。",
           "stale": "保存する前にソースが変更されました。もう一度お試しください。",
@@ -1448,7 +1544,8 @@
   "languageService": {
     "openOnTypstUniverse": "Typst Universe で開く",
     "formatUnavailable": "Typst のフォーマッターはまだ準備できていません。少し待ってから、もう一度お試しください。",
-    "formatFailed": "このファイルを整形できませんでした。"
+    "formatFailed": "このファイルを整形できませんでした。",
+    "formatNotHere": "Oleafly が整形できるのは LaTeX、BibTeX、Typst のファイルです。この種類のファイルは整形できません。"
   },
   "changedOnDisk": {
     "message": "未保存の編集がある間に {{file}} がディスク上で変更されました。",
@@ -1807,11 +1904,14 @@
       "noFields": "フォームには、フィールドが少なくとも 1 つ必要です。",
       "fieldNotTable": "各フィールドは {{found}} ではなく、テーブルである必要があります。",
       "duplicateArg": "このフォームの別のフィールドが、すでに {{arg}} に対応付けられています。",
-      "unknownKind": "「{{kind}}」はフィールドの種類ではありません。text、content、choice、number、scale、toggle のいずれかを指定してください。",
+      "unknownKind": "「{{kind}}」はフィールドの種類ではありません。text、content、image、choice、number、scale、toggle のいずれかを指定してください。",
       "defaultNotOption": "default「{{value}}」は、選択肢のいずれでもありません。",
       "maxBelowMin": "max {{max}} が min {{min}} より小さくなっています。",
       "maxEqualsMin": "max と min はどちらも {{value}} です。scale では max を min より大きくしてください。",
       "stepNotPositive": "step は 0 より大きい値である必要があります。",
+      "notWholeNumber": "{{key}} は 0 以上の整数にしてください。",
+      "maxItemsBelowMinItems": "max-items {{max}} が min-items {{min}} より小さくなっています。",
+      "itemsNeedMultiple": "{{key}} は multiple = true のときだけ使えます。",
       "optionsNotList": "options は {{found}} ではなく、リストである必要があります。",
       "noOptions": "choice フィールドには、選択肢が少なくとも 1 つ必要です。",
       "optionNotStringOrTable": "各選択肢は {{found}} ではなく、文字列または { value, label } のテーブルである必要があります。",

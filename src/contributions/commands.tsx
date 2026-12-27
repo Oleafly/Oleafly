@@ -1,12 +1,16 @@
 import {
   AlignLeft,
+  ArrowDown,
   ArrowDownToLine,
   ArrowLeftRight,
   ArrowLeftToLine,
   ArrowRightToLine,
+  ArrowUp,
   ArrowUpToLine,
   Asterisk,
   Bold,
+  Bookmark,
+  BookmarkX,
   BookPlus,
   CaseLower,
   CaseSensitive,
@@ -18,15 +22,20 @@ import {
   Divide,
   Download,
   Eraser,
+  ExternalLink,
   Focus,
   FileDiff,
   FileJson,
   AppWindow,
   FolderOpen,
   FolderPlus,
+  Hammer,
   Hash,
+  Highlighter,
   History,
   Image as ImageIcon,
+  IndentDecrease,
+  IndentIncrease,
   Italic,
   Keyboard,
   LibraryBig,
@@ -38,6 +47,7 @@ import {
   Monitor,
   NotebookPen,
   Moon,
+  MoveVertical,
   Package,
   PanelTopClose,
   Pencil,
@@ -46,16 +56,20 @@ import {
   Plus,
   Quote,
   RefreshCw,
+  Replace,
   RotateCcw,
   Rows3,
   Save,
+  ScanEye,
   ScanSearch,
   SearchCode,
+  SeparatorHorizontal,
   Settings,
   Sigma,
   SlidersHorizontal,
   Sparkles,
   Square,
+  Table2,
   SquareArrowOutUpRight,
   SquareTerminal,
   Strikethrough,
@@ -74,6 +88,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { ClockCheck } from "@/components/icons/ClockCheck";
+import { FileIcon } from "@/components/files/fileIcon";
 import { pressedKey } from "@oleafly/editor/pressed-key";
 import { registerCommand, type AppContext } from "@oleafly/registry";
 import type { Editor, TiptapEditorHTMLElement } from "@tiptap/core";
@@ -86,6 +101,12 @@ import { activeFileReadOnly } from "@/lib/read-only-files";
 import { linkLanguageFor } from "@/lib/file-links";
 import { i18n } from "@/i18n";
 import { useSettingsStore } from "@/store/settings";
+import { hasBookmarks, removeAllBookmarks } from "@/lib/bookmarks";
+import { canPreviewSelection, previewSelection } from "@/features/selection-preview";
+import { sectionActionsAvailable } from "@/lib/section-moves";
+import { cursorInTable, runTableAction, TABLE_ACTION_GROUPS } from "@/lib/table-tools";
+import { useReplaceInProject } from "@/store/replace-in-project";
+import { useBuildRecipesStore } from "@/store/build-recipes";
 import { useCompileStore } from "@/store/compile";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 import { useCitationStore } from "@/store/citation";
@@ -99,6 +120,8 @@ import {
   closeEnvironmentAtCursor,
   deleteLineCommand,
   duplicateSelection,
+  EDITOR_COMMANDS,
+  type EditorCommandId,
   lowercaseSelection,
   surroundSelectionWithEnvironment,
   titleCaseSelection,
@@ -107,7 +130,7 @@ import {
 import { handoffToAssistant, revealAssistant } from "@/features/assistant-handoff";
 import { toggleFastMath } from "@/features/snippets/fast-math";
 import { canSaveSelection, openSaveSnippet } from "@/features/snippets/save-dialog";
-import { forwardFromCursor } from "@/features/synctex";
+import { forwardFromCursor, openPdfAtCursor } from "@/features/synctex";
 import { exportCurrentPdf } from "@/features/export";
 import { useFilesStore } from "@/store/files";
 import {
@@ -166,6 +189,7 @@ import {
 } from "@/features/open-tool";
 import { openFolderInNewWindow, openFolderWithPicker, openNewWindow } from "@/features/open-folder";
 import { logError } from "@/lib/log";
+import { notifyError } from "@/lib/toast";
 import { openTypstPackages } from "@/components/typst-packages/open";
 import { openLatexPackages } from "@/components/packages/open";
 import { useChapterImportStore } from "@/store/chapter-import";
@@ -191,8 +215,8 @@ import { SAVED_LAYOUT_LIMIT, useSavedLayoutsStore } from "@/store/saved-layouts"
 import { zoomApp } from "@/lib/app-zoom";
 import { LAYOUT_PRESET_ICONS, SavedLayoutIcon } from "@/components/icons/LayoutPresetIcons";
 import {
-  formatWithLanguageService,
-  languageServiceFormattingAvailable,
+  formatSource,
+  formattingAvailable,
   type FormatScope,
 } from "@/components/editor/cm/language-service-format";
 
@@ -275,8 +299,23 @@ export const runEngineFormatting = (action: EngineFormattingAction) => {
 
 const toggleTheme = () => window.dispatchEvent(new CustomEvent("oleafly:toggle-theme"));
 const openNewProject = () => useSettingsStore.getState().setNewProjectOpen(true);
+const BLANK_PROJECTS = [
+  { format: "LaTeX", template: "blank", file: "main.tex" },
+  { format: "Typst", template: "blank-typst", file: "main.typ" },
+  { format: "Markdown", template: "blank-markdown", file: "main.md" },
+  { format: "Quarto", template: "blank-quarto", file: "main.qmd" },
+  { format: "Calepin", template: "blank-calepin", file: "main.typ" },
+] as const;
+const createBlankProject = (template: string) =>
+  useFilesStore
+    .getState()
+    .createFromTemplate(i18n.t(($) => $.library.newProject.untitled), template)
+    .catch((error: unknown) =>
+      notifyError("create blank project", error, i18n.t(($) => $.library.newProject.createFailed)),
+    );
 const ENGLISH_KEYWORDS = {
   createProject: "new project create template gallery",
+  newBlankProject: "new blank empty project document create scratch",
   theme: "theme dark light appearance mode",
   generateFigure: "figure diagram draw tikz cetz fletcher typst plot chart illustration",
   diagramComposer: "diagram figure tikz composer draw canvas",
@@ -292,6 +331,12 @@ const ENGLISH_KEYWORDS = {
   zoteroUpdate: "zotero update refresh bib entries bibliography changed",
   zoteroSync: "zotero sync refresh library reload",
   closeEnvironment: "close end environment begin latex",
+  previewSelection: "preview selection quick compile snippet equation table figure tikz",
+  scrollSync: "scroll sync together follow continuous pdf editor",
+  sections: "section heading chapter move reorder promote demote level outline structure",
+  tableTools: "table tabular row column cell align border booktabs",
+  openPdfElsewhere: "external pdf viewer sumatrapdf skim okular zathura open",
+  buildRecipes: "recipe build latexmkrc arguments arara make draft steps toolchain",
   surroundEnvironment: "surround wrap environment begin end latex",
   appearance: "theme appearance mode",
   saveSettingsToFolder: "save project settings folder project.json share main document engine",
@@ -299,7 +344,7 @@ const ENGLISH_KEYWORDS = {
   newWindow: "new window another second project side by side",
   openFolderNewWindow: "open folder new window another second project side by side",
   insertFileLink: "link file path note reference href markdown typst latex",
-  formatDocument: "format tidy indent typstyle typst",
+  formatDocument: "format tidy indent typstyle typst tex-fmt latexindent latex",
   formatSelection: "format selection tidy indent typstyle typst",
   typstPackages: "typst universe packages import library browse vendor",
   latexPackages: "latex ctan packages usepackage preamble install tlmgr browse",
@@ -345,7 +390,7 @@ const UNDER_ASSISTANT = { kind: "pane", pane: "assistant", side: "bottom" } as c
 const runLanguageServiceFormat = (scope: FormatScope) => {
   const view = getEditorView();
   if (!view) return;
-  void formatWithLanguageService(view, scope);
+  void formatSource(view, scope);
   view.focus();
 };
 
@@ -364,6 +409,36 @@ const EDITOR_COMMAND_PALETTE = [
   { id: "duplicate", run: duplicateSelection, icon: CopyPlus, order: 494 },
   { id: "deleteLine", run: deleteLineCommand, icon: Eraser, order: 495 },
 ] as const;
+
+const SECTION_COMMANDS = [
+  { id: "moveSectionUp", icon: ArrowUp, order: 495.1 },
+  { id: "moveSectionDown", icon: ArrowDown, order: 495.2 },
+  { id: "promoteSection", icon: IndentDecrease, order: 495.3 },
+  { id: "demoteSection", icon: IndentIncrease, order: 495.4 },
+] as const;
+
+const MARK_COMMANDS = [
+  { id: "highlightText", icon: Highlighter, order: 495.5, languages: ["typst", "latex", "markdown"] },
+  { id: "strikeText", icon: Strikethrough, order: 495.51, languages: ["typst", "latex", "markdown"] },
+  { id: "insertPageBreak", icon: SeparatorHorizontal, order: 495.52, languages: ["typst", "latex"] },
+  { id: "toggleEquationNumber", icon: Hash, order: 495.53, languages: ["latex"] },
+] as const;
+
+const BOOKMARK_COMMANDS = [
+  { id: "toggleBookmark", icon: Bookmark, order: 495.6 },
+  { id: "nextBookmark", icon: ArrowDown, order: 495.61 },
+  { id: "previousBookmark", icon: ArrowUp, order: 495.62 },
+] as const;
+
+const EDITOR_COMMAND_WORDS: Readonly<Record<string, string>> = {
+  highlightText: "highlight mark marker background",
+  strikeText: "strikethrough strike cross out",
+  insertPageBreak: "page break new page pagebreak newpage clearpage",
+  toggleEquationNumber: "equation number unnumbered display math brackets align star",
+  toggleBookmark: "bookmark line mark ribbon",
+  nextBookmark: "bookmark next jump",
+  previousBookmark: "bookmark previous jump",
+};
 
 const APPEARANCE_LABEL = {
   system: () => i18n.t(($) => $.shell.commands.appearance.useSystem),
@@ -748,10 +823,24 @@ export function registerPaletteCommands() {
     id: "palette.new-project",
     group: () => i18n.t(($) => $.shell.commandGroups.project),
     label: () => i18n.t(($) => $.shell.commands.newProject.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.createProject.keywords)} ${ENGLISH_KEYWORDS.createProject}`,
     icon: () => <FolderPlus className="size-4" />,
     keys: () => shortcutKey("newProject"),
     order: 100,
     run: openNewProject,
+  });
+  BLANK_PROJECTS.forEach(({ format, template, file }, index) => {
+    palette({
+      id: `palette.new-${template}`,
+      group: () => i18n.t(($) => $.shell.commandGroups.project),
+      label: () => i18n.t(($) => $.shell.commands.newBlankProject.label, { format }),
+      keywords: () =>
+        `${i18n.t(($) => $.shell.commands.newBlankProject.keywords)} ${ENGLISH_KEYWORDS.newBlankProject}`,
+      icon: () => <FileIcon name={file} />,
+      order: 101 + index,
+      run: () => void createBlankProject(template),
+    });
   });
   registerCommand({
     id: "palette.open-folder",
@@ -864,6 +953,19 @@ export function registerPaletteCommands() {
     run: () => void useCompileStore.getState().recompile(),
   });
   palette({
+    id: "palette.build-recipes",
+    group: () => i18n.t(($) => $.shell.commandGroups.compile),
+    label: () => i18n.t(($) => $.shell.commands.buildRecipes.label),
+    keywords: () => `${i18n.t(($) => $.shell.commands.buildRecipes.keywords)} ${ENGLISH_KEYWORDS.buildRecipes}`,
+    icon: () => <Hammer className="size-4" />,
+    order: 212,
+    when: (ctx) => !!ctx.projectId && engineLoaded() && engine().source_format === "latex",
+    run: () => {
+      const { projectId } = useFilesStore.getState();
+      if (projectId) useBuildRecipesStore.getState().open(projectId);
+    },
+  });
+  palette({
     id: "palette.autocompile",
     group: () => i18n.t(($) => $.shell.commandGroups.compile),
     label: () =>
@@ -889,6 +991,43 @@ export function registerPaletteCommands() {
     order: 220,
     when: supportsSyncTeX,
     run: () => void forwardFromCursor(),
+  });
+  sourceEditing({
+    id: "palette.preview-selection",
+    group: () => i18n.t(($) => $.shell.commandGroups.compile),
+    label: () => i18n.t(($) => $.editor.selectionPreview.command),
+    keywords: () => ENGLISH_KEYWORDS.previewSelection,
+    icon: () => <ScanEye className="size-4" />,
+    order: 221,
+    when: canPreviewSelection,
+    run: () => void previewSelection(),
+  });
+  palette({
+    id: "palette.toggle-scroll-sync",
+    group: () => i18n.t(($) => $.shell.commandGroups.compile),
+    label: () =>
+      useSettingsStore.getState().scrollSync
+        ? i18n.t(($) => $.shell.commands.scrollSync.disable)
+        : i18n.t(($) => $.shell.commands.scrollSync.enable),
+    keywords: () => ENGLISH_KEYWORDS.scrollSync,
+    icon: () => <MoveVertical className="size-4" />,
+    order: 223,
+    when: supportsSyncTeX,
+    run: () => {
+      const settings = useSettingsStore.getState();
+      settings.setScrollSync(!settings.scrollSync);
+    },
+  });
+  palette({
+    id: "palette.open-pdf-elsewhere",
+    group: () => i18n.t(($) => $.shell.commandGroups.compile),
+    label: () => i18n.t(($) => $.shell.commands.openPdfElsewhere.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.openPdfElsewhere.keywords)} ${ENGLISH_KEYWORDS.openPdfElsewhere}`,
+    icon: () => <ExternalLink className="size-4" />,
+    order: 222,
+    when: (ctx) => !!ctx.projectId && engineLoaded() && engine().capabilities.produces_pdf,
+    run: () => void openPdfAtCursor(),
   });
   palette({
     id: "palette.export-pdf",
@@ -1245,7 +1384,7 @@ export function registerPaletteCommands() {
     icon: () => <AlignLeft className="size-4" />,
     keys: () => untakenBuiltInKey("formatTypstDocument"),
     order: 488,
-    when: languageServiceFormattingAvailable,
+    when: formattingAvailable,
     run: () => runLanguageServiceFormat("document"),
   });
   sourceEditing({
@@ -1256,9 +1395,85 @@ export function registerPaletteCommands() {
       `${i18n.t(($) => $.shell.commands.formatSelection.keywords)} ${ENGLISH_KEYWORDS.formatSelection}`,
     icon: () => <AlignLeft className="size-4" />,
     order: 489,
-    when: languageServiceFormattingAvailable,
+    when: formattingAvailable,
     run: () => runLanguageServiceFormat("selection"),
   });
+  TABLE_ACTION_GROUPS.flat().forEach((action, index) => {
+    sourceEditing({
+      id: `palette.table-${action}`,
+      group: () => i18n.t(($) => $.shell.commandGroups.editor),
+      label: () =>
+        i18n.t(($) => $.editor.tableTools.command, { action: i18n.t(($) => $.editor.tableTools.actions[action]) }),
+      keywords: () => ENGLISH_KEYWORDS.tableTools,
+      icon: () => <Table2 className="size-4" />,
+      order: 492 + index / 100,
+      when: () => activeIsLatexSource() && cursorInTable(),
+      run: () => void runTableAction(action),
+    });
+  });
+  const editorKeyCommand = (
+    entry: { readonly id: EditorCommandId; readonly icon: typeof ArrowUp; readonly order: number },
+    when?: () => boolean,
+  ) =>
+    sourceEditing({
+      id: `palette.editor-${entry.id}`,
+      group: () => i18n.t(($) => $.shell.commandGroups.editor),
+      label: () => i18n.t(($) => $.settings.shortcuts.editorKeys.labels[entry.id]),
+      keywords: () => EDITOR_COMMAND_WORDS[entry.id] ?? "",
+      icon: () => <entry.icon className="size-4" />,
+      keys: () => useEditorKeymapStore.getState().keys[entry.id],
+      order: entry.order,
+      ...(when ? { when } : {}),
+      run: () => {
+        const view = getEditorView();
+        if (!view) return;
+        EDITOR_COMMANDS[entry.id](view);
+        view.focus();
+      },
+    });
+  for (const entry of MARK_COMMANDS) {
+    editorKeyCommand(entry, () => (entry.languages as readonly string[]).includes(activeSourceLanguage() ?? ""));
+  }
+  for (const entry of BOOKMARK_COMMANDS) editorKeyCommand(entry);
+  palette({
+    id: "palette.replace-in-project",
+    group: () => i18n.t(($) => $.shell.commandGroups.editor),
+    label: () => i18n.t(($) => $.shell.replaceInProject.title),
+    keywords: () => "find replace search all files project substitute regex",
+    icon: () => <Replace className="size-4" />,
+    keys: () => useEditorKeymapStore.getState().keys.replaceInProject,
+    order: 485,
+    when: (ctx) => !!ctx.projectId,
+    run: () => useReplaceInProject.getState().open(),
+  });
+  sourceEditing({
+    id: "palette.remove-bookmarks",
+    group: () => i18n.t(($) => $.shell.commandGroups.editor),
+    label: () => i18n.t(($) => $.shell.commands.removeBookmarks.label),
+    keywords: () => "bookmark remove clear all",
+    icon: () => <BookmarkX className="size-4" />,
+    order: 495.63,
+    when: hasBookmarks,
+    run: removeAllBookmarks,
+  });
+  for (const entry of SECTION_COMMANDS) {
+    sourceEditing({
+      id: `palette.section-${entry.id}`,
+      group: () => i18n.t(($) => $.shell.commandGroups.editor),
+      label: () => i18n.t(($) => $.settings.shortcuts.editorKeys.labels[entry.id]),
+      keywords: () => ENGLISH_KEYWORDS.sections,
+      icon: () => <entry.icon className="size-4" />,
+      keys: () => useEditorKeymapStore.getState().keys[entry.id],
+      order: entry.order,
+      when: sectionActionsAvailable,
+      run: () => {
+        const view = getEditorView();
+        if (!view) return;
+        EDITOR_COMMANDS[entry.id](view);
+        view.focus();
+      },
+    });
+  }
   for (const entry of EDITOR_COMMAND_PALETTE) {
     sourceEditing({
       id: `palette.editor-${entry.id}`,

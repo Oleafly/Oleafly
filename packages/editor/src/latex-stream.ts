@@ -1,5 +1,7 @@
 import type { StreamParser, StringStream } from "@codemirror/language";
+import { r } from "@codemirror/legacy-modes/mode/r";
 import { stex } from "@codemirror/legacy-modes/mode/stex";
+import { inlineCodeEnd, isCodeChunkEnd, isCodeChunkHeader } from "@oleafly/latex";
 import { tags as t } from "@lezer/highlight";
 import { syntaxTags } from "./syntax-colors";
 
@@ -87,8 +89,10 @@ interface LatexStreamState {
   argument: string;
   math: boolean;
   mathEnvironment: string | null;
+  chunk: { code: unknown } | null;
 }
 
+const code = r as StreamParser<unknown>;
 const inner = stex as StreamParser<unknown>;
 
 function closeArgument(state: LatexStreamState): void {
@@ -138,6 +142,27 @@ function plainToken(text: string, style: string | null, inMath: boolean): string
   return style;
 }
 
+function copyCode(state: unknown): unknown {
+  if (code.copyState) return code.copyState(state);
+  return state && typeof state === "object" ? { ...state } : state;
+}
+
+function chunkToken(stream: StringStream, state: LatexStreamState): string | null | undefined {
+  if (!state.chunk) {
+    if (!isCodeChunkHeader(stream.string)) return undefined;
+    state.chunk = { code: code.startState?.(stream.indentUnit) };
+    stream.skipToEnd();
+    return "meta";
+  }
+  if (stream.sol() && isCodeChunkEnd(stream.string)) {
+    state.chunk = null;
+    stream.skipToEnd();
+    return "meta";
+  }
+  if (stream.eatSpace()) return null;
+  return code.token(stream, state.chunk.code);
+}
+
 export const latexStreamParser: StreamParser<LatexStreamState> = {
   name: "stex",
   startState: (indentUnit) => ({
@@ -148,15 +173,32 @@ export const latexStreamParser: StreamParser<LatexStreamState> = {
     argument: "",
     math: false,
     mathEnvironment: null,
+    chunk: null,
   }),
-  copyState: (state) => ({ ...state, inner: inner.copyState?.(state.inner) ?? state.inner }),
+  copyState: (state) => ({
+    ...state,
+    inner: inner.copyState?.(state.inner) ?? state.inner,
+    chunk: state.chunk && { code: copyCode(state.chunk.code) },
+  }),
   blankLine: (state, indentUnit) => {
+    if (state.chunk) return;
     inner.blankLine?.(state.inner, indentUnit);
     state.math = false;
     state.role = null;
     state.depth = 0;
   },
   token(stream: StringStream, state: LatexStreamState): string | null {
+    if (state.chunk || stream.sol()) {
+      const chunkStyle = chunkToken(stream, state);
+      if (chunkStyle !== undefined) return chunkStyle;
+    }
+    if (stream.match("\\Sexpr{", false)) {
+      const end = inlineCodeEnd(stream.string, stream.pos + 6);
+      if (end !== null) {
+        stream.pos = end;
+        return "meta";
+      }
+    }
     const style = inner.token(stream, state.inner);
     const text = stream.current();
     if (style === "comment") return style;

@@ -951,6 +951,18 @@
         "description": "Un +, - ou / tapé juste après un indice ou un exposant y reste : e^x+y devient e^{x+y}. Tapez une espace avant l'opérateur pour le terminer, comme dans e^x +y.",
         "label": "Garder les opérateurs dans les indices et exposants"
       },
+      "mathTabOut": {
+        "description": "Dans les maths, Tab saute après la prochaine parenthèse fermante, puis hors des maths.",
+        "label": "Sortir des parenthèses et des maths avec Tab"
+      },
+      "mathCells": {
+        "description": "Une fois Fast math activé, Tab passe à la cellule suivante d'une matrice ou d'une équation alignée, et Enter commence une nouvelle ligne. Une cellule ou une ligne vide en fait sortir, tout comme Shift+Enter.",
+        "label": "Tab et Enter dans les matrices"
+      },
+      "growBrackets": {
+        "description": "Une fois Fast math activé, les parenthèses autour d'une fraction, d'une somme ou d'une matrice deviennent \\left et \\right.",
+        "label": "Agrandir les parenthèses autour des maths hautes"
+      },
       "autocomplete": {
         "description": "Afficher les complétions de code au fil de la frappe. Ctrl+Space les ouvre toujours quand l'option est désactivée.",
         "label": "Autocomplétion"
@@ -1125,6 +1137,29 @@
           "labels": "Texte"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Mettre en forme les fichiers LaTeX et BibTeX quand vous appuyez sur ⌘S ou Ctrl+S. L'enregistrement automatique ne les modifie pas.",
+          "label": "Formater à l'enregistrement"
+        },
+        "align": {
+          "description": "Aligner les signes & dans les tableaux et les équations quand un fichier est formaté.",
+          "label": "Aligner les colonnes"
+        },
+        "indent": {
+          "description": "Espaces par niveau d'indentation dans le LaTeX formaté.",
+          "label": "Indentation du formateur"
+        },
+        "wrap": {
+          "description": "Couper les lignes qui dépassent la largeur de ligne quand un fichier est formaté.",
+          "label": "Couper les longues lignes"
+        },
+        "lineWidth": {
+          "description": "Longueur maximale d'une ligne que le formateur laisse entière.",
+          "label": "Largeur de ligne du formateur"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1205,6 +1240,10 @@
       "hoverPreview": {
         "description": "Afficher la dernière page compilée au survol d'un projet dans la bibliothèque.",
         "label": "Aperçu du PDF au survol"
+      },
+      "scrollSync": {
+        "description": "Quand vous faites défiler l'éditeur, le PDF affiche le même endroit, et inversement.",
+        "label": "Faire défiler l'éditeur et le PDF ensemble"
       },
       "review": {
         "label": "Relecture du PDF",
@@ -2960,6 +2999,7 @@
         "typstOutdentItem": "Remonter l'élément de liste d'un niveau",
         "typstMathPair": "Fermer automatiquement les maths $, Space les passe en maths hors ligne",
         "typstWrapSelection": "Mettre la sélection en gras, emphase, code brut ou maths",
+        "formatLatexDocument": "Formater le document LaTeX",
         "formatTypstDocument": "Formater le document Typst",
         "cut": "Couper",
         "copy": "Copier",
@@ -3071,7 +3111,19 @@
         "leftDelimiter": "Délimiteur gauche",
         "rightDelimiter": "Délimiteur droit",
         "listItem": "Élément de liste",
-        "lineBreak": "Saut de ligne"
+        "lineBreak": "Saut de ligne",
+        "moveSectionUp": "Déplacer la section vers le haut",
+        "moveSectionDown": "Déplacer la section vers le bas",
+        "promoteSection": "Relever le niveau de la section",
+        "demoteSection": "Abaisser le niveau de la section",
+        "replaceInProject": "Rechercher et remplacer dans le projet",
+        "highlightText": "Surlignage",
+        "strikeText": "Barré",
+        "insertPageBreak": "Insérer un saut de page",
+        "toggleEquationNumber": "Activer ou désactiver le numéro de l'équation",
+        "toggleBookmark": "Ajouter ou retirer un signet",
+        "nextBookmark": "Signet suivant",
+        "previousBookmark": "Signet précédent"
       },
       "unbound": "Non défini",
       "cleared": "{{action}} : désormais sans raccourci",
@@ -3434,10 +3486,12 @@
       "packs": {
         "fastMathLatex": "Se développe pendant la saisie dans les maths : fractions, indices et puissances, lettres grecques, opérateurs et matrices. Les déclencheurs reprennent la configuration de Gilles Castel.",
         "fastMathTypst": "Les mêmes déclencheurs, écrits pour Typst. Le pack laisse de côté ce que Typst fait déjà, comme a/b pour une fraction.",
-        "paperStructure": "Figures, sous-figures, tableaux booktabs, équations, théorèmes, démonstrations et algorithmes."
+        "paperStructure": "Figures, sous-figures, tableaux booktabs, équations, théorèmes, démonstrations et algorithmes.",
+        "wrapText": "Entoure le texte sélectionné : surlignage, couleur, guillemets, notes de bas de page, accolades et plus, avec des encadrés et des cellules de code pour Quarto et Calepin."
       },
       "useOn": "Utiliser {{name}}",
       "importIntro": "Choisissez un fichier d'extraits VS Code (.json ou .code-snippets). Il devient une collection à part entière, que vous pouvez désactiver ou modifier.",
+      "importKeys": "Un keybindings.json de VS Code convient aussi et apporte ses raccourcis.",
       "dropHere": "Déposez un fichier d'extraits ici",
       "dropHint": "ou cliquez pour en choisir un",
       "fileLabel": "Fichier d'extraits",
@@ -3492,9 +3546,15 @@
         "math": "Maths : dans les maths en ligne ou hors ligne.",
         "code": "Code : dans du code Typst ou dans des blocs de code Markdown."
       },
+      "inEnvironments": "Uniquement dans ces environnements",
+      "notInEnvironments": "Jamais dans ces environnements",
+      "environmentsHelp": "Séparez les noms par des virgules. Laissez les deux champs vides pour utiliser l'extrait partout.",
       "firesOnly": "Se déclenche uniquement",
       "wholeWord": "sur un mot entier",
       "lineStart": "en début de ligne",
+      "overSelection": "sur du texte sélectionné",
+      "shortcut": "Raccourci",
+      "shortcutHelp": "L'insère dans l'éditeur et entoure le texte sélectionné. Appuyez de nouveau pour le retirer.",
       "collection": "Collection",
       "keptSeparately": "Vos modifications sont conservées à part, vous recevez donc toujours les mises à jour de la collection {{collection}}.",
       "body": "Texte inséré",
@@ -3533,6 +3593,7 @@
       "tryIt": {
         "title": "Essayer",
         "howAuto": "Tapez {{trigger}} et il se développe.",
+        "howKeys": "Appuyez sur {{keys}}, avec ou sans texte sélectionné.",
         "howTab": "Tapez {{trigger}}, puis appuyez sur Tab.",
         "howList": "Tapez {{trigger}}, appuyez sur Ctrl+Space et choisissez-le dans la liste.",
         "noTrigger": "Cet extrait n'a pas de déclencheur. Insérez-le depuis la palette de commandes avec /snippets.",

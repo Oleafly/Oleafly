@@ -87,6 +87,13 @@
     "gridSource": "Zdroj v LaTeXu",
     "gridSourceEmpty": "Vyberte obrázky a zobrazí se LaTeX pro mřížku"
   },
+  "formImages": {
+    "chosen": "{{current}} z {{max}}",
+    "chooseTitle": "Vybrat obrázek",
+    "addTitle": "Přidat obrázky",
+    "description": "Vyberte z obrázků projektu nebo importujte z disku.",
+    "use": "Použít obrázek"
+  },
   "tableToolbar": {
     "label": "Nástroje tabulky",
     "insertRowAbove": "Vložit řádek nad",
@@ -212,9 +219,67 @@
     "latexPackages": "Balíčky LaTeX",
     "preview": "Náhled"
   },
+  "selectionPreview": {
+    "action": "Zobrazit náhled tohoto kódu",
+    "command": "Zobrazit náhled vybraného kódu",
+    "title": "Náhled",
+    "compiling": "Kompiluje se s preambulí tohoto projektu",
+    "again": "Obnovit náhled",
+    "close": "Zavřít náhled",
+    "firstPage": "Toto je první stránka.",
+    "line": "Řádek {{line}}: {{message}}",
+    "failed": "Tento kód se samostatně nepodařilo zkompilovat."
+  },
+  "synonyms": {
+    "title": "Synonyma",
+    "looking": "Hledají se synonyma",
+    "failed": "Oleafly nedokázal vyhledat synonyma",
+    "none": "Žádná synonyma pro „{{word}}“",
+    "noThesaurus": "Chybí tezaurus pro jazyk: {{language}}",
+    "addFile": "Přidat soubor s tezaurem",
+    "fileKind": "Slovník nebo tezaurus LibreOffice",
+    "added": "Přidán tezaurus pro: {{languages}}.",
+    "addFailed": "Oleafly nedokázal tento tezaurus přidat."
+  },
+  "tableTools": {
+    "title": "Tabulka",
+    "command": "Tabulka: {{action}}",
+    "nothingToPaste": "Ve schránce není žádný text k vložení.",
+    "actions": {
+      "rowAbove": "Přidat řádek nad",
+      "rowBelow": "Přidat řádek pod",
+      "moveRowUp": "Přesunout řádek nahoru",
+      "moveRowDown": "Přesunout řádek dolů",
+      "deleteRow": "Smazat řádek",
+      "columnLeft": "Přidat sloupec vlevo",
+      "columnRight": "Přidat sloupec vpravo",
+      "moveColumnLeft": "Přesunout sloupec doleva",
+      "moveColumnRight": "Přesunout sloupec doprava",
+      "deleteColumn": "Smazat sloupec",
+      "cutColumn": "Vyjmout sloupec",
+      "copyColumn": "Kopírovat sloupec",
+      "pasteColumn": "Vložit sloupec ze schránky",
+      "alignLeft": "Zarovnat sloupec vlevo",
+      "alignCenter": "Zarovnat sloupec na střed",
+      "alignRight": "Zarovnat sloupec vpravo",
+      "alignCells": "Srovnat buňky v kódu",
+      "bordersBooktabs": "Styl: booktabs",
+      "bordersAll": "Styl: všechny linky",
+      "bordersNone": "Styl: bez linek",
+      "clearCells": "Vymazat obsah buněk"
+    },
+    "problems": {
+      "none": "Nejprve umístěte kurzor do tabulky.",
+      "unreadable": "Oleafly tuto tabulku nedokáže přečíst. Zkontrolujte, že má každý řádek tolik buněk, kolik je sloupců.",
+      "merged": "V tomto sloupci jsou sloučené buňky. Nejprve je rozdělte.",
+      "edge": "Dál už to nejde, tady je okraj tabulky."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Akce dokumentového enginu nejsou k dispozici",
     "askAi": "Zeptat se AI…",
+    "addEquationNumber": "Očíslovat tuto rovnici",
+    "removeEquationNumber": "Odebrat číslo rovnice",
     "noIndexedSymbol": "Na tomto místě není žádný indexovaný symbol.",
     "noRenamableSymbol": "Na tomto místě není žádný přejmenovatelný symbol.",
     "formatDocument": "Formátovat dokument",
@@ -879,6 +944,7 @@
     },
     "snippets": {
       "inserted": "Vloženo: {{name}}",
+      "removed": "Odebráno: {{name}}",
       "field": {
         "position": "{{current}} z {{total}}",
         "next": "Další",
@@ -982,6 +1048,8 @@
         "zeta": "zéta",
         "bmatrix": "Matice v hranatých závorkách",
         "pmatrix": "Matice v kulatých závorkách",
+        "identityMatrix": "Jednotková matice zadané velikosti, například iden3",
+        "sizedMatrix": "Matice zadané velikosti, například mat34",
         "cases": "Případy",
         "text": "Text",
         "sqrt": "Druhá odmocnina",
@@ -1002,14 +1070,29 @@
         "integral": "Integrál",
         "partial": "Parciální derivace",
         "equiv": "Ekvivalence",
-        "degree": "Znak stupně"
+        "degree": "Znak stupně",
+        "highlight": "Zvýraznění",
+        "color": "Barva textu",
+        "strike": "Přeškrtnuté",
+        "smallCaps": "Kapitálky",
+        "quotes": "Uvozovky",
+        "footnote": "Poznámka pod čarou",
+        "blockQuote": "Blokový citát",
+        "centered": "Na střed",
+        "frame": "Rámeček",
+        "boldSymbol": "Tučný symbol",
+        "underbrace": "Svorka dole",
+        "overbrace": "Svorka nahoře",
+        "callout": "Zvýrazněný rámeček",
+        "codeCell": "Buňka kódu"
       },
       "packs": {
         "latexAt": "Zkratky @ pro LaTeX",
         "latexSlash": "Nabídka lomítka pro LaTeX",
         "markdownSlash": "Nabídka lomítka pro Markdown",
         "typstSlash": "Nabídka lomítka pro Typst",
-        "paperStructure": "Struktura článku"
+        "paperStructure": "Struktura článku",
+        "wrapText": "Obalit text"
       }
     },
     "latex": {
@@ -1406,6 +1489,19 @@
           "off": "Vypnuto",
           "open": "Upravit „{{label}}“",
           "chip": "{{label}}: {{summary}}",
+          "chooseImage": "Vybrat obrázek",
+          "replaceImage": "Nahradit",
+          "addImages": "Přidat obrázky",
+          "removeImage": "Odebrat {{name}}",
+          "moveImage": "{{name}}. Přesunete ho přetažením nebo šipkami doleva a doprava.",
+          "noPreview": "Bez náhledu",
+          "caption": "Popisek",
+          "captionFor": "Popisek pro {{name}}",
+          "imageCount": "{{current}} z {{max}}",
+          "fewestImages": "Nejmenší počet obrázků: {{min}}",
+          "mostImages": "Největší počet obrázků: {{max}}",
+          "altText": "Alternativní text",
+          "altTextFor": "Alternativní text pro {{name}}",
           "invalid": "Typst tomuto textu nerozumí. Samotný znak * nebo _ zahajuje formátování. Uzavřete ho, nebo napište \\ před něj.",
           "readOnly": "Tento dokument nelze momentálně upravit.",
           "stale": "Zdroj se před uložením změnil. Zkuste to znovu.",
@@ -1499,7 +1595,8 @@
   "languageService": {
     "openOnTypstUniverse": "Otevřít na Typst Universe",
     "formatUnavailable": "Formátovač Typst ještě není připraven. Zkuste to za chvíli znovu.",
-    "formatFailed": "Tento soubor se nepodařilo naformátovat."
+    "formatFailed": "Tento soubor se nepodařilo naformátovat.",
+    "formatNotHere": "Oleafly formátuje soubory LaTeX, BibTeX a Typst. Tento druh souboru naformátovat neumí."
   },
   "changedOnDisk": {
     "message": "Soubor {{file}} se na disku změnil, zatímco jste měli neuložené úpravy.",
@@ -1879,11 +1976,14 @@
       "noFields": "Formulář potřebuje alespoň jedno pole.",
       "fieldNotTable": "Pro každé pole je potřeba tabulka, ne {{found}}.",
       "duplicateArg": "Jiné pole tohoto formuláře už nastavuje {{arg}}.",
-      "unknownKind": "„{{kind}}“ není druh pole. Použijte text, content, choice, number, scale nebo toggle.",
+      "unknownKind": "„{{kind}}“ není druh pole. Použijte text, content, image, choice, number, scale nebo toggle.",
       "defaultNotOption": "Hodnota default „{{value}}“ není na seznamu možností.",
       "maxBelowMin": "max {{max}} je menší než min {{min}}.",
       "maxEqualsMin": "max i min mají obě hodnotu {{value}}. Stupnice potřebuje max větší než min.",
       "stepNotPositive": "Hodnota step musí být větší než 0.",
+      "notWholeNumber": "{{key}} musí být celé číslo, 0 nebo víc.",
+      "maxItemsBelowMinItems": "max-items {{max}} je menší než min-items {{min}}.",
+      "itemsNeedMultiple": "{{key}} platí jen s multiple = true.",
       "optionsNotList": "Pro options je potřeba seznam, ne {{found}}.",
       "noOptions": "Pole druhu choice potřebuje alespoň jednu možnost.",
       "optionNotStringOrTable": "Pro každou možnost je potřeba řetězec nebo tabulka { value, label }, ne {{found}}.",

@@ -131,6 +131,8 @@
     "hotkeys": "키보드 단축키를 초기화하는 중…",
     "renameSymbol": "심볼 이름 바꾸기를 초기화하는 중…",
     "renameFile": "파일 이름 바꾸기를 초기화하는 중…",
+    "buildRecipes": "빌드 레시피를 초기화하는 중…",
+    "replaceInProject": "찾기 및 바꾸기를 초기화하는 중…",
     "addCitation": "인용 추가를 초기화하는 중…",
     "zotero": "Zotero를 초기화하는 중…",
     "tableImport": "표 가져오기를 초기화하는 중…",

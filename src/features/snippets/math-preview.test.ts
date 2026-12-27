@@ -20,6 +20,9 @@ vi.mock("@oleafly/editor/math-render-loader", () => ({
   loadMathRender: mocks.load,
 }));
 
+import { NO_MATH_PRELUDE } from "@oleafly/editor/math-macros";
+import { useFilesStore } from "@/store/files";
+import { useIndexStore } from "@/store/project-index";
 import { renderSnippetMath } from "./math-preview";
 
 beforeEach(() => {
@@ -38,7 +41,16 @@ describe("renderSnippetMath", () => {
     mocks.loaded = mocks.render;
     const element = renderSnippetMath("\\frac{a}{b}", "latex");
     expect(element?.innerHTML).toBe('<span class="katex">\\frac{a}{b}</span>');
-    expect(mocks.render.renderMathSource).toHaveBeenCalledWith("\\frac{a}{b}", true);
+    expect(mocks.render.renderMathSource).toHaveBeenCalledWith("\\frac{a}{b}", true, NO_MATH_PRELUDE);
+  });
+
+  it("passes the open document's macros along", () => {
+    useFilesStore.setState({ projectId: "snippets", activePath: "main.tex", mainDoc: "main.tex" } as never);
+    useIndexStore.setState({ texts: { "main.tex": String.raw`\newcommand{\E}{x}` } } as never);
+    mocks.loaded = mocks.render;
+    renderSnippetMath(String.raw`\E`, "latex");
+    const prelude = expect.objectContaining({ macros: [expect.objectContaining({ name: "E" })] });
+    expect(mocks.render.renderMathSource).toHaveBeenCalledWith(String.raw`\E`, true, prelude);
   });
 
   it("loads the renderer first, then paints Typst math", async () => {

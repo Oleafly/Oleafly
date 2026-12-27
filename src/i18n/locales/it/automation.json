@@ -308,7 +308,9 @@
     "remove": "Rimuovi la scorciatoia",
     "needsModifier": "Usa un tasto funzione, oppure tieni premuto Ctrl, Cmd o Alt e Shift con un altro tasto.",
     "reserved": "Il sistema o l'editor hanno bisogno di questi tasti.",
-    "usedByAction": "Anche {{name}} usa questi tasti. Vengono prima le tue azioni, poi quella più in alto nell'elenco."
+    "usedByAction": "Anche {{name}} usa questi tasti. Vengono prima le tue azioni, poi quella più in alto nell'elenco.",
+    "usedBySnippet": "Anche {{name}} usa questa scorciatoia. Viene eseguito quello adatto al testo sul cursore, e i tuoi vengono prima.",
+    "replaces": "Nell'editor prende il posto di {{action}}."
   },
   "editor": {
     "name": "Nome",
@@ -435,6 +437,7 @@
     "snippet": "Frammento",
     "missing": "Non installato",
     "cannot": "Gli script scritti per un altro editor non si possono convertire",
+    "keysTaken": "{{keys}} è usato da {{action}}",
     "note": "I comandi diventano azioni e i tag diventano frammenti. Vedi ogni comando prima della sua prima esecuzione.",
     "confirm_one": "Importa {{count}} elemento",
     "confirm_many": "Importa {{count}} elementi",

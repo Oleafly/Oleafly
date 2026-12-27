@@ -87,6 +87,13 @@
     "gridSource": "LaTeX-broncode",
     "gridSourceEmpty": "Selecteer afbeeldingen om de LaTeX-broncode van het raster te zien"
   },
+  "formImages": {
+    "chosen": "{{current}} van {{max}}",
+    "chooseTitle": "Afbeelding kiezen",
+    "addTitle": "Afbeeldingen toevoegen",
+    "description": "Kies uit de afbeeldingen in het project of importeer van schijf.",
+    "use": "Afbeelding gebruiken"
+  },
   "tableToolbar": {
     "label": "Tabelgereedschap",
     "insertRowAbove": "Rij erboven invoegen",
@@ -212,9 +219,67 @@
     "latexPackages": "LaTeX-pakketten",
     "preview": "Voorbeeld"
   },
+  "selectionPreview": {
+    "action": "Voorbeeld van deze code tonen",
+    "command": "Voorbeeld van de geselecteerde code tonen",
+    "title": "Voorbeeld",
+    "compiling": "Compileren met de preambule van dit project",
+    "again": "Voorbeeld opnieuw maken",
+    "close": "Voorbeeld sluiten",
+    "firstPage": "Dit is de eerste pagina.",
+    "line": "Regel {{line}}: {{message}}",
+    "failed": "Deze code kon niet op zichzelf worden gecompileerd."
+  },
+  "synonyms": {
+    "title": "Synoniemen",
+    "looking": "Synoniemen opzoeken",
+    "failed": "Oleafly kon geen synoniemen opzoeken",
+    "none": "Geen synoniemen voor \"{{word}}\"",
+    "noThesaurus": "Geen thesaurus voor {{language}}",
+    "addFile": "Thesaurusbestand toevoegen",
+    "fileKind": "Woordenboek of thesaurus van LibreOffice",
+    "added": "Thesaurus toegevoegd voor {{languages}}.",
+    "addFailed": "Oleafly kon deze thesaurus niet toevoegen."
+  },
+  "tableTools": {
+    "title": "Tabel",
+    "command": "Tabel: {{action}}",
+    "nothingToPaste": "Het klembord bevat geen tekst om te plakken.",
+    "actions": {
+      "rowAbove": "Rij erboven toevoegen",
+      "rowBelow": "Rij eronder toevoegen",
+      "moveRowUp": "Rij omhoog verplaatsen",
+      "moveRowDown": "Rij omlaag verplaatsen",
+      "deleteRow": "Rij verwijderen",
+      "columnLeft": "Kolom links toevoegen",
+      "columnRight": "Kolom rechts toevoegen",
+      "moveColumnLeft": "Kolom naar links verplaatsen",
+      "moveColumnRight": "Kolom naar rechts verplaatsen",
+      "deleteColumn": "Kolom verwijderen",
+      "cutColumn": "Kolom knippen",
+      "copyColumn": "Kolom kopiëren",
+      "pasteColumn": "Kolom plakken",
+      "alignLeft": "Kolom links uitlijnen",
+      "alignCenter": "Kolom centreren",
+      "alignRight": "Kolom rechts uitlijnen",
+      "alignCells": "Cellen in de broncode onder elkaar zetten",
+      "bordersBooktabs": "Stijl: booktabs",
+      "bordersAll": "Stijl: alle randen",
+      "bordersNone": "Stijl: geen randen",
+      "clearCells": "Cellen leegmaken"
+    },
+    "problems": {
+      "none": "Zet de cursor eerst in een tabel.",
+      "unreadable": "Oleafly kan deze tabel niet lezen. Controleer of elke rij evenveel cellen heeft als er kolommen zijn.",
+      "merged": "Deze kolom heeft samengevoegde cellen. Splits die eerst.",
+      "edge": "De rand van de tabel is al bereikt."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Acties van de document-engine niet beschikbaar",
     "askAi": "AI vragen…",
+    "addEquationNumber": "Deze vergelijking nummeren",
+    "removeEquationNumber": "Vergelijkingsnummer verwijderen",
     "noIndexedSymbol": "Op deze plek staat geen geïndexeerd symbool.",
     "noRenamableSymbol": "Op deze plek staat geen symbool dat hernoemd kan worden.",
     "formatDocument": "Document opmaken",
@@ -849,6 +914,7 @@
     },
     "snippets": {
       "inserted": "{{name}} ingevoegd",
+      "removed": "{{name}} verwijderd",
       "field": {
         "position": "{{current}} van {{total}}",
         "next": "Volgende",
@@ -952,6 +1018,8 @@
         "zeta": "zèta",
         "bmatrix": "Matrix tussen blokhaken",
         "pmatrix": "Matrix tussen ronde haakjes",
+        "identityMatrix": "Eenheidsmatrix van een bepaalde grootte, zoals iden3",
+        "sizedMatrix": "Matrix van een bepaalde grootte, zoals mat34",
         "cases": "Gevallen",
         "text": "Tekst",
         "sqrt": "Vierkantswortel",
@@ -972,14 +1040,29 @@
         "integral": "Integraal",
         "partial": "Partiële afgeleide",
         "equiv": "Equivalent",
-        "degree": "Gradenteken"
+        "degree": "Gradenteken",
+        "highlight": "Markeren",
+        "color": "Tekstkleur",
+        "strike": "Doorhalen",
+        "smallCaps": "Kleinkapitalen",
+        "quotes": "Aanhalingstekens",
+        "footnote": "Voetnoot",
+        "blockQuote": "Blokcitaat",
+        "centered": "Gecentreerd",
+        "frame": "Rand",
+        "boldSymbol": "Vet symbool",
+        "underbrace": "Accolade onder",
+        "overbrace": "Accolade boven",
+        "callout": "Kader",
+        "codeCell": "Codecel"
       },
       "packs": {
         "latexAt": "LaTeX @-snelkoppelingen",
         "latexSlash": "LaTeX-slash-menu",
         "markdownSlash": "Markdown-slash-menu",
         "typstSlash": "Typst-slash-menu",
-        "paperStructure": "Opbouw van een artikel"
+        "paperStructure": "Opbouw van een artikel",
+        "wrapText": "Tekst omsluiten"
       }
     },
     "latex": {
@@ -1372,6 +1455,19 @@
           "off": "Uit",
           "open": "{{label}} bewerken",
           "chip": "{{label}}: {{summary}}",
+          "chooseImage": "Afbeelding kiezen",
+          "replaceImage": "Vervangen",
+          "addImages": "Afbeeldingen toevoegen",
+          "removeImage": "{{name}} verwijderen",
+          "moveImage": "{{name}}. Sleep de afbeelding of druk op de pijltoetsen links en rechts om die te verplaatsen.",
+          "noPreview": "Geen voorbeeld",
+          "caption": "Bijschrift",
+          "captionFor": "Bijschrift voor {{name}}",
+          "imageCount": "{{current}} van {{max}}",
+          "fewestImages": "Minimumaantal afbeeldingen: {{min}}",
+          "mostImages": "Maximumaantal afbeeldingen: {{max}}",
+          "altText": "Alternatieve tekst",
+          "altTextFor": "Alternatieve tekst voor {{name}}",
           "invalid": "Typst kan deze tekst niet lezen. Een losse * of _ begint opmaak. Sluit het af, of typ \\ ervoor.",
           "readOnly": "Dit document kan op dit moment niet worden bewerkt.",
           "stale": "De broncode is veranderd voordat dit werd opgeslagen. Probeer het opnieuw.",
@@ -1465,7 +1561,8 @@
   "languageService": {
     "openOnTypstUniverse": "Openen in Typst Universe",
     "formatUnavailable": "De Typst-opmaker is nog niet klaar. Probeer het zo opnieuw.",
-    "formatFailed": "Kon dit bestand niet opmaken."
+    "formatFailed": "Kon dit bestand niet opmaken.",
+    "formatNotHere": "Oleafly kan LaTeX-, BibTeX- en Typst-bestanden opmaken, maar dit soort bestand niet."
   },
   "changedOnDisk": {
     "message": "{{file}} is op schijf gewijzigd terwijl je niet-opgeslagen wijzigingen had.",
@@ -1831,11 +1928,14 @@
       "noFields": "Een formulier heeft minstens één veld nodig.",
       "fieldNotTable": "Elk veld moet een tabel zijn, niet {{found}}.",
       "duplicateArg": "Een ander veld van dit formulier is al gekoppeld aan {{arg}}.",
-      "unknownKind": "\"{{kind}}\" is geen veldtype. Gebruik text, content, choice, number, scale of toggle.",
+      "unknownKind": "\"{{kind}}\" is geen veldtype. Gebruik text, content, image, choice, number, scale of toggle.",
       "defaultNotOption": "default \"{{value}}\" is geen van de opties.",
       "maxBelowMin": "max {{max}} is kleiner dan min {{min}}.",
       "maxEqualsMin": "max en min zijn allebei {{value}}. Een schaal heeft een max nodig die groter is dan min.",
       "stepNotPositive": "step moet groter zijn dan 0.",
+      "notWholeNumber": "{{key}} moet een geheel getal zijn, 0 of meer.",
+      "maxItemsBelowMinItems": "max-items {{max}} is kleiner dan min-items {{min}}.",
+      "itemsNeedMultiple": "{{key}} geldt alleen met multiple = true.",
       "optionsNotList": "options moet een lijst zijn, niet {{found}}.",
       "noOptions": "Een veld van het type choice heeft minstens één optie nodig.",
       "optionNotStringOrTable": "Elke optie moet een tekenreeks of een tabel { value, label } zijn, niet {{found}}.",

@@ -143,6 +143,18 @@
     "reload": "Oleafly opnieuw laden"
   },
   "structure": {
+    "goTo": "Naar de sectie",
+    "moveUp": "Sectie omhoog verplaatsen",
+    "moveDown": "Sectie omlaag verplaatsen",
+    "promote": "Sectieniveau verhogen",
+    "demote": "Sectieniveau verlagen",
+    "sectionProblems": {
+      "none": "Er is hier geen sectie.",
+      "edge": "Er is geen sectie van hetzelfde niveau om mee te wisselen.",
+      "highest": "Deze sectie staat al op het hoogste niveau.",
+      "deepest": "Deze sectie of een sectie erin staat al op het laagste niveau.",
+      "changed": "Het bestand is gewijzigd. Probeer het opnieuw als het overzicht is bijgewerkt."
+    },
     "ariaLabel": "Documentstructuur",
     "collapseAll": "Alle structuuritems inklappen",
     "empty": "De projectkaart bevat geen ondersteunde bestanden.",
@@ -201,6 +213,7 @@
     "customColor": "Eigen kleur",
     "dropRefused_one": "Deze bestandsnaam bevat een stuurteken, dus de terminal typt die niet.",
     "dropRefused_other": "{{count}} bestandsnamen bevatten stuurtekens, dus de terminal typt die niet.",
+    "dropWithoutPath": "Dit is niet als bestand op je computer opgeslagen, dus de terminal heeft geen pad om te typen. Sla het eerst op en sleep het daarna hierheen.",
     "errors": {
       "input": "De shell kon geen invoer aannemen",
       "resize": "De terminal kon niet van formaat veranderen",

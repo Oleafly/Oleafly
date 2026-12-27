@@ -482,6 +482,7 @@ function ServerEditor({
               {t(($) => $.settings.mcp.servers.editor.argsLabel)}
             </label>
             <Textarea
+              {...LITERAL_INPUT}
               id="mcp-server-args"
               className="min-h-24 font-mono text-xs"
               placeholder={
@@ -579,7 +580,7 @@ function ServerEditor({
               <Textarea
                 id="mcp-server-json"
                 className="min-h-64 font-mono text-xs"
-                spellCheck={false}
+                {...LITERAL_INPUT}
                 value={jsonText}
                 onChange={(event) => {
                   setJsonText(event.target.value);

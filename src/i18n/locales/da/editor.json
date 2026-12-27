@@ -87,6 +87,13 @@
     "gridSource": "LaTeX-kilde",
     "gridSourceEmpty": "Vælg billeder for at se LaTeX-kilden til gitteret"
   },
+  "formImages": {
+    "chosen": "{{current}} af {{max}}",
+    "chooseTitle": "Vælg billede",
+    "addTitle": "Tilføj billeder",
+    "description": "Vælg blandt billederne i projektet, eller importer fra disken.",
+    "use": "Brug billede"
+  },
   "tableToolbar": {
     "label": "Tabelværktøjer",
     "insertRowAbove": "Indsæt en række over",
@@ -212,9 +219,67 @@
     "latexPackages": "LaTeX-pakker",
     "preview": "Forhåndsvisning"
   },
+  "selectionPreview": {
+    "action": "Forhåndsvis denne kode",
+    "command": "Forhåndsvis den markerede kode",
+    "title": "Forhåndsvisning",
+    "compiling": "Kompilerer med projektets præambel",
+    "again": "Forhåndsvis igen",
+    "close": "Luk forhåndsvisningen",
+    "firstPage": "Dette er den første side.",
+    "line": "Linje {{line}}: {{message}}",
+    "failed": "Koden kunne ikke kompileres for sig selv."
+  },
+  "synonyms": {
+    "title": "Synonymer",
+    "looking": "Slår synonymer op",
+    "failed": "Oleafly kunne ikke slå synonymer op",
+    "none": "Ingen synonymer til »{{word}}«",
+    "noThesaurus": "Ingen synonymordbog til {{language}}",
+    "addFile": "Tilføj en fil med en synonymordbog",
+    "fileKind": "Ordbog eller synonymordbog fra LibreOffice",
+    "added": "Tilføjede en synonymordbog til {{languages}}.",
+    "addFailed": "Oleafly kunne ikke tilføje denne synonymordbog."
+  },
+  "tableTools": {
+    "title": "Tabel",
+    "command": "Tabel: {{action}}",
+    "nothingToPaste": "Udklipsholderen har ingen tekst, der kan sættes ind.",
+    "actions": {
+      "rowAbove": "Tilføj en række over",
+      "rowBelow": "Tilføj en række under",
+      "moveRowUp": "Flyt rækken op",
+      "moveRowDown": "Flyt rækken ned",
+      "deleteRow": "Slet rækken",
+      "columnLeft": "Tilføj en kolonne til venstre",
+      "columnRight": "Tilføj en kolonne til højre",
+      "moveColumnLeft": "Flyt kolonnen til venstre",
+      "moveColumnRight": "Flyt kolonnen til højre",
+      "deleteColumn": "Slet kolonnen",
+      "cutColumn": "Klip kolonnen",
+      "copyColumn": "Kopier kolonnen",
+      "pasteColumn": "Sæt kolonnen ind",
+      "alignLeft": "Juster kolonnen til venstre",
+      "alignCenter": "Centrer kolonnen",
+      "alignRight": "Juster kolonnen til højre",
+      "alignCells": "Stil cellerne under hinanden i kildekoden",
+      "bordersBooktabs": "Stil: booktabs",
+      "bordersAll": "Stil: alle streger",
+      "bordersNone": "Stil: ingen streger",
+      "clearCells": "Ryd cellerne"
+    },
+    "problems": {
+      "none": "Sæt først markøren i en tabel.",
+      "unreadable": "Oleafly kan ikke læse denne tabel. Kontrollér, at hver række har lige så mange celler, som der er kolonner.",
+      "merged": "Kolonnen har flettede celler. Opdel dem først.",
+      "edge": "Tabellens kant er allerede nået."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Handlinger fra dokumentmotoren er ikke tilgængelige",
     "askAi": "Spørg AI…",
+    "addEquationNumber": "Nummerer denne ligning",
+    "removeEquationNumber": "Fjern ligningens nummer",
     "noIndexedSymbol": "Der er intet indekseret symbol her.",
     "noRenamableSymbol": "Der er intet symbol her, der kan omdøbes.",
     "formatDocument": "Formater dokumentet",
@@ -849,6 +914,7 @@
     },
     "snippets": {
       "inserted": "{{name}} er indsat",
+      "removed": "{{name}} er fjernet",
       "field": {
         "position": "{{current}} af {{total}}",
         "next": "Næste",
@@ -952,6 +1018,8 @@
         "zeta": "zeta",
         "bmatrix": "Matrix i kantede parenteser",
         "pmatrix": "Matrix i runde parenteser",
+        "identityMatrix": "Enhedsmatrix i en bestemt størrelse, fx iden3",
+        "sizedMatrix": "Matrix i en bestemt størrelse, fx mat34",
         "cases": "Tilfælde",
         "text": "Tekst",
         "sqrt": "Kvadratrod",
@@ -972,14 +1040,29 @@
         "integral": "Integral",
         "partial": "Partiel afledt",
         "equiv": "Ækvivalent",
-        "degree": "Gradtegn"
+        "degree": "Gradtegn",
+        "highlight": "Fremhævning",
+        "color": "Tekstfarve",
+        "strike": "Gennemstreget",
+        "smallCaps": "Kapitæler",
+        "quotes": "Anførselstegn",
+        "footnote": "Fodnote",
+        "blockQuote": "Blokcitat",
+        "centered": "Centreret",
+        "frame": "Ramme",
+        "boldSymbol": "Fedt symbol",
+        "underbrace": "Klamme under",
+        "overbrace": "Klamme over",
+        "callout": "Infoboks",
+        "codeCell": "Kodecelle"
       },
       "packs": {
         "latexAt": "LaTeX @-genveje",
         "latexSlash": "LaTeX-skråstregsmenu",
         "markdownSlash": "Markdown-skråstregsmenu",
         "typstSlash": "Typst-skråstregsmenu",
-        "paperStructure": "Artiklens opbygning"
+        "paperStructure": "Artiklens opbygning",
+        "wrapText": "Omslut tekst"
       }
     },
     "latex": {
@@ -1372,6 +1455,19 @@
           "off": "Fra",
           "open": "Rediger {{label}}",
           "chip": "{{label}}: {{summary}}",
+          "chooseImage": "Vælg billede",
+          "replaceImage": "Erstat",
+          "addImages": "Tilføj billeder",
+          "removeImage": "Fjern {{name}}",
+          "moveImage": "{{name}}. Træk det, eller tryk på venstre og højre piletast for at flytte det.",
+          "noPreview": "Ingen forhåndsvisning",
+          "caption": "Figurtekst",
+          "captionFor": "Figurtekst til {{name}}",
+          "imageCount": "{{current}} af {{max}}",
+          "fewestImages": "Mindste antal billeder: {{min}}",
+          "mostImages": "Højeste antal billeder: {{max}}",
+          "altText": "Alternativ tekst",
+          "altTextFor": "Alternativ tekst til {{name}}",
           "invalid": "Typst kan ikke læse denne tekst. Et enkelt * eller _ starter formatering. Luk det, eller skriv \\ foran det.",
           "readOnly": "Dette dokument kan ikke redigeres lige nu.",
           "stale": "Kilden blev ændret, før dette blev gemt. Prøv igen.",
@@ -1465,7 +1561,8 @@
   "languageService": {
     "openOnTypstUniverse": "Åbn på Typst Universe",
     "formatUnavailable": "Typst-formateringen er ikke klar endnu. Prøv igen om et øjeblik.",
-    "formatFailed": "Filen kunne ikke formateres."
+    "formatFailed": "Filen kunne ikke formateres.",
+    "formatNotHere": "Oleafly formaterer LaTeX-, BibTeX- og Typst-filer. Den kan ikke formatere denne slags fil."
   },
   "changedOnDisk": {
     "message": "{{file}} blev ændret på disken, mens du havde ændringer, der ikke var gemt.",
@@ -1831,11 +1928,14 @@
       "noFields": "En formular skal have mindst ét felt.",
       "fieldNotTable": "Hvert felt skal være en tabel, ikke {{found}}.",
       "duplicateArg": "Et andet felt i denne formular er allerede knyttet til {{arg}}.",
-      "unknownKind": "\"{{kind}}\" er ikke en felttype. Brug text, content, choice, number, scale eller toggle.",
+      "unknownKind": "\"{{kind}}\" er ikke en felttype. Brug text, content, image, choice, number, scale eller toggle.",
       "defaultNotOption": "default \"{{value}}\" er ikke en af valgmulighederne.",
       "maxBelowMin": "max {{max}} er mindre end min {{min}}.",
       "maxEqualsMin": "max og min er begge {{value}}. En skala skal have max større end min.",
       "stepNotPositive": "step skal være større end 0.",
+      "notWholeNumber": "{{key}} skal være et helt tal, 0 eller mere.",
+      "maxItemsBelowMinItems": "max-items {{max}} er mindre end min-items {{min}}.",
+      "itemsNeedMultiple": "{{key}} gælder kun med multiple = true.",
       "optionsNotList": "options skal være en liste, ikke {{found}}.",
       "noOptions": "Et felt af typen choice skal have mindst én valgmulighed.",
       "optionNotStringOrTable": "Hver valgmulighed skal være en streng eller en tabel { value, label }, ikke {{found}}.",

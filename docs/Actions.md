@@ -166,7 +166,10 @@ the file.
 
 - Commands become actions. `%`, `@`, `?am.tex` and `txs:///compile` turn into
   the matching values and steps.
-- Tags and macros become snippets, with their fields and triggers.
+- Tags and macros become snippets, with their fields, triggers and shortcuts.
+  They wrap the selected text as they did before. Texmaker's tags get
+  Shift+F1 to Shift+F10. A shortcut that Oleafly uses itself, such as Shift+F9,
+  is left out, and the import says so.
 - Shortcuts come along when no other action and nothing in Oleafly uses them.
 - Scripts written for TeXstudio's own editor can't be converted.
 

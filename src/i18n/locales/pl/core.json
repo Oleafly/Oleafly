@@ -442,7 +442,6 @@
     "updatedToday": "Zaktualizowano dzisiaj",
     "updatedYesterday": "Zaktualizowano wczoraj",
     "autosaveFailed": "Nie udało się zapisać zmian. Nadal są w edytorze.",
-    "openFileEncoding": "Nie można otworzyć pliku „{{path}}”, ponieważ nie jest to plik tekstowy UTF-8. Jeśli to tekst, zapisz go w UTF-8 i otwórz ponownie.",
     "openFileFailed": "Nie można otworzyć pliku „{{path}}”. Szczegóły znajdziesz w dzienniku aplikacji.",
     "changedOnDiskElsewhere": "Plik {{path}} zmienił się na dysku, więc Oleafly go nie zapisał. Otwórz go, aby wybrać, którą wersję zachować."
   },
@@ -524,6 +523,8 @@
     "couldNotStart": "Nie udało się uruchomić korekty offline.",
     "disposed": "Korekta offline została zamknięta.",
     "invalidResponse": "Korekta offline zwróciła nieprawidłową odpowiedź.",
+    "languageToolFailed": "LanguageTool nie dokończył sprawdzania gramatyki.",
+    "languageToolUnsupported": "LanguageTool nie obsługuje tego języka.",
     "outOfRangeDiagnostic": "Korekta offline zwróciła diagnostykę spoza zakresu.",
     "postFailed": "Nie udało się przesłać dokumentu do korekty offline.",
     "restarted": "Korekta offline została uruchomiona ponownie.",

@@ -1,4 +1,3 @@
-import type { ActionRecord } from "@oleafly/actions";
 import { type FocusEvent, type KeyboardEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, TriangleAlert } from "lucide-react";
@@ -12,6 +11,8 @@ import { useDismiss } from "@/components/ui/use-dismiss";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
 import { actionWithKeys } from "@/features/actions/key-bindings";
 import { saveAction } from "@/features/actions/store";
+import { clearSnippetKeys, snippetsWithKeys } from "@/features/snippets/key-bindings";
+import { snippetName } from "@/features/snippets/records";
 import { i18n } from "@/i18n";
 import { describeError } from "@/lib/app-error";
 import { type BuiltInKeyCategory, isHistoryKey } from "@/lib/built-in-keys";
@@ -24,6 +25,7 @@ import {
   keyOfAction,
   type KeysInUse,
   resetActionKey,
+  worksInEditor,
 } from "@/lib/keymap-conflicts";
 import {
   NATIVE_MENU_SHORTCUTS,
@@ -53,10 +55,15 @@ interface Pressed {
   readonly binding: ShortcutBinding | null;
 }
 
+interface KeyHolder {
+  readonly name: string;
+  readonly release: () => Promise<void>;
+}
+
 interface Obstacle {
   readonly message: string;
   readonly taken?: readonly KeyAction[];
-  readonly userAction?: ActionRecord;
+  readonly holders?: readonly KeyHolder[];
 }
 
 const COMPILES: ReadonlySet<ShortcutId> = new Set(["recompile", "compileOnly"]);
@@ -107,6 +114,15 @@ function onlyInNotes(action: KeyAction): boolean {
   return action.kind === "app" && SHORTCUT_DEFINITIONS.find(({ id }) => id === action.id)?.scope === "notes";
 }
 
+function holdersOf(action: KeyAction, binding: ShortcutBinding): KeyHolder[] {
+  const userAction = onlyInNotes(action) ? undefined : actionWithKeys(binding);
+  const snippets = action.kind === "editor" || worksInEditor(action.id) ? snippetsWithKeys(binding) : [];
+  return [
+    ...(userAction ? [{ name: userAction.name, release: () => saveAction({ ...userAction, keys: "" }) }] : []),
+    ...snippets.map((snippet) => ({ name: snippetName(snippet), release: () => clearSnippetKeys(snippet) })),
+  ];
+}
+
 function obstacleFor(action: KeyAction, pressed: Pressed, inUse: KeysInUse): Obstacle | null {
   const reserved = pressed.binding && reservedShortcutAction(pressed.binding);
   if (reserved) {
@@ -123,8 +139,8 @@ function obstacleFor(action: KeyAction, pressed: Pressed, inUse: KeysInUse): Obs
   }
   const others = actionsUsingKey(pressed.key, action, inUse);
   if (others.length > 0) return { message: takenMessage(keyActionLabel(others[0])), taken: others };
-  const userAction = pressed.binding && !onlyInNotes(action) ? actionWithKeys(pressed.binding) : undefined;
-  if (userAction) return { message: takenMessage(userAction.name), taken: [], userAction };
+  const holders = pressed.binding ? holdersOf(action, pressed.binding) : [];
+  if (holders.length > 0) return { message: takenMessage(holders[0].name), taken: [], holders };
   return action.kind === "app" ? appBuiltInObstacle(action.id, pressed) : editorBuiltInObstacle(action.id, pressed.key);
 }
 
@@ -218,14 +234,14 @@ export function KeyActionRow({
     then();
   };
 
-  const record = ({ key, binding }: Pressed, { taken = [], userAction }: Partial<Obstacle> = {}) => {
+  const record = ({ key, binding }: Pressed, { taken = [], holders = [] }: Partial<Obstacle> = {}) => {
     for (const other of taken) assignKey(other, "");
-    if (userAction) saveAction({ ...userAction, keys: "" }).catch((error: unknown) => toast.error(describeError(error)));
+    for (const { release } of holders) release().catch((error: unknown) => toast.error(describeError(error)));
     if (action.kind === "app" && binding) useShortcutStore.getState().setBinding(action.id, binding);
     else assignKey(action, key);
     stopRecording();
     const recorded = t(($) => $.settings.shortcuts.application.recorded, { action: label, shortcut: keyText(key) });
-    const names = [...taken.map(keyActionLabel), ...(userAction ? [userAction.name] : [])];
+    const names = [...taken.map(keyActionLabel), ...holders.map(({ name }) => name)];
     const lost = names.map((name) => t(($) => $.settings.shortcuts.editorKeys.cleared, { action: name }));
     announce([recorded, ...lost].join(". "));
   };

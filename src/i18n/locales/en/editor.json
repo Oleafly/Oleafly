@@ -87,6 +87,13 @@
     "gridSource": "LaTeX source",
     "gridSourceEmpty": "Pick images to see the LaTeX for the grid"
   },
+  "formImages": {
+    "chosen": "{{current}} of {{max}}",
+    "chooseTitle": "Choose image",
+    "addTitle": "Add images",
+    "description": "Choose from the project's images or import from disk.",
+    "use": "Use image"
+  },
   "tableToolbar": {
     "label": "Table tools",
     "insertRowAbove": "Insert row above",
@@ -212,9 +219,67 @@
     "latexPackages": "LaTeX packages",
     "preview": "Preview"
   },
+  "selectionPreview": {
+    "action": "Preview this code",
+    "command": "Preview the selected code",
+    "title": "Preview",
+    "compiling": "Compiling with this project's preamble",
+    "again": "Preview again",
+    "close": "Close the preview",
+    "firstPage": "This is the first page.",
+    "line": "Line {{line}}: {{message}}",
+    "failed": "This code did not compile on its own."
+  },
+  "synonyms": {
+    "title": "Synonyms",
+    "looking": "Looking up synonyms",
+    "failed": "Oleafly couldn't look up synonyms",
+    "none": "No synonyms for \"{{word}}\"",
+    "noThesaurus": "No thesaurus for {{language}}",
+    "addFile": "Add a thesaurus file",
+    "fileKind": "LibreOffice dictionary or thesaurus",
+    "added": "Added a thesaurus for {{languages}}.",
+    "addFailed": "Oleafly couldn't add this thesaurus."
+  },
+  "tableTools": {
+    "title": "Table",
+    "command": "Table: {{action}}",
+    "nothingToPaste": "The clipboard has no text to paste.",
+    "actions": {
+      "rowAbove": "Add row above",
+      "rowBelow": "Add row below",
+      "moveRowUp": "Move row up",
+      "moveRowDown": "Move row down",
+      "deleteRow": "Delete row",
+      "columnLeft": "Add column to the left",
+      "columnRight": "Add column to the right",
+      "moveColumnLeft": "Move column left",
+      "moveColumnRight": "Move column right",
+      "deleteColumn": "Delete column",
+      "cutColumn": "Cut column",
+      "copyColumn": "Copy column",
+      "pasteColumn": "Paste column",
+      "alignLeft": "Align column left",
+      "alignCenter": "Center column",
+      "alignRight": "Align column right",
+      "alignCells": "Line up the cells",
+      "bordersBooktabs": "Style: booktabs",
+      "bordersAll": "Style: all borders",
+      "bordersNone": "Style: no borders",
+      "clearCells": "Clear cells"
+    },
+    "problems": {
+      "none": "Put the cursor in a table first.",
+      "unreadable": "Oleafly can't read this table. Check that every row has as many cells as there are columns.",
+      "merged": "This column has merged cells. Split them first.",
+      "edge": "It's already at the edge of the table."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Document engine actions unavailable",
     "askAi": "Ask AI…",
+    "addEquationNumber": "Number this equation",
+    "removeEquationNumber": "Remove the equation number",
     "noIndexedSymbol": "No indexed symbol at this location.",
     "noRenamableSymbol": "No renamable symbol at this location.",
     "formatDocument": "Format document",
@@ -849,6 +914,7 @@
     },
     "snippets": {
       "inserted": "Inserted {{name}}",
+      "removed": "Removed {{name}}",
       "field": {
         "position": "{{current}} of {{total}}",
         "next": "Next",
@@ -952,6 +1018,8 @@
         "zeta": "zeta",
         "bmatrix": "Matrix in brackets",
         "pmatrix": "Matrix in parentheses",
+        "identityMatrix": "Identity matrix of a size, like iden3",
+        "sizedMatrix": "Matrix of a size, like mat34",
         "cases": "Cases",
         "text": "Text",
         "sqrt": "Square root",
@@ -972,14 +1040,29 @@
         "integral": "Integral",
         "partial": "Partial derivative",
         "equiv": "Equivalent",
-        "degree": "Degree sign"
+        "degree": "Degree sign",
+        "highlight": "Highlight",
+        "color": "Text color",
+        "strike": "Strikethrough",
+        "smallCaps": "Small caps",
+        "quotes": "Quotation marks",
+        "footnote": "Footnote",
+        "blockQuote": "Block quote",
+        "centered": "Centered",
+        "frame": "Frame",
+        "boldSymbol": "Bold symbol",
+        "underbrace": "Underbrace",
+        "overbrace": "Overbrace",
+        "callout": "Callout",
+        "codeCell": "Code cell"
       },
       "packs": {
         "latexAt": "LaTeX @ shortcuts",
         "latexSlash": "LaTeX slash menu",
         "markdownSlash": "Markdown slash menu",
         "typstSlash": "Typst slash menu",
-        "paperStructure": "Paper structure"
+        "paperStructure": "Paper structure",
+        "wrapText": "Wrap text"
       }
     },
     "latex": {
@@ -1372,6 +1455,19 @@
           "off": "Off",
           "open": "Edit {{label}}",
           "chip": "{{label}}: {{summary}}",
+          "chooseImage": "Choose image",
+          "replaceImage": "Replace",
+          "addImages": "Add images",
+          "removeImage": "Remove {{name}}",
+          "moveImage": "{{name}}. Drag it or press the left and right arrow keys to move it.",
+          "noPreview": "No preview",
+          "caption": "Caption",
+          "captionFor": "Caption for {{name}}",
+          "imageCount": "{{current}} of {{max}}",
+          "fewestImages": "Fewest images: {{min}}",
+          "mostImages": "Most images: {{max}}",
+          "altText": "Alt text",
+          "altTextFor": "Alt text for {{name}}",
           "invalid": "Typst can't read this text. A single * or _ starts formatting. Close it, or type \\ in front of it.",
           "readOnly": "This document can't be edited right now.",
           "stale": "The source changed before this was saved. Try again.",
@@ -1465,7 +1561,8 @@
   "languageService": {
     "openOnTypstUniverse": "Open on Typst Universe",
     "formatUnavailable": "The Typst formatter isn't ready yet. Try again in a moment.",
-    "formatFailed": "Couldn't format this file."
+    "formatFailed": "Couldn't format this file.",
+    "formatNotHere": "Oleafly formats LaTeX, BibTeX and Typst files. It can't format this kind of file."
   },
   "changedOnDisk": {
     "message": "{{file}} changed on disk while you had unsaved edits.",
@@ -1831,11 +1928,14 @@
       "noFields": "A form needs at least one field.",
       "fieldNotTable": "Each field must be a table, not {{found}}.",
       "duplicateArg": "Another field of this form already binds {{arg}}.",
-      "unknownKind": "\"{{kind}}\" is not a field kind. Use text, content, choice, number, scale or toggle.",
+      "unknownKind": "\"{{kind}}\" is not a field kind. Use text, content, image, choice, number, scale or toggle.",
       "defaultNotOption": "default \"{{value}}\" is not one of the options.",
       "maxBelowMin": "max {{max}} is smaller than min {{min}}.",
       "maxEqualsMin": "max and min are both {{value}}. A scale needs max above min.",
       "stepNotPositive": "step must be greater than 0.",
+      "notWholeNumber": "{{key}} must be a whole number, 0 or more.",
+      "maxItemsBelowMinItems": "max-items {{max}} is smaller than min-items {{min}}.",
+      "itemsNeedMultiple": "{{key}} only applies with multiple = true.",
       "optionsNotList": "options must be a list, not {{found}}.",
       "noOptions": "A choice field needs at least one option.",
       "optionNotStringOrTable": "Each option must be a string or a { value, label } table, not {{found}}.",

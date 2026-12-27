@@ -25,7 +25,7 @@ export function linkLanguageFor(path: string | null | undefined): LinkLanguage |
   if (!path) return null;
   if (/\.(?:md|markdown|qmd|rmd)$/iu.test(path)) return "markdown";
   if (/\.typ$/iu.test(path)) return "typst";
-  if (/\.(?:tex|latex|ltx)$/iu.test(path)) return "latex";
+  if (/\.(?:tex|latex|ltx|rnw|jnw)$/iu.test(path)) return "latex";
   return null;
 }
 

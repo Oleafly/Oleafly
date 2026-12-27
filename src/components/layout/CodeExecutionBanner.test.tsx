@@ -65,7 +65,45 @@ afterEach(() => {
   useFolderAccessStore.getState().reset(null);
 });
 
+function openWithCode(engine: DocumentEngineDescriptor) {
+  project(engine, [coded("notebook.code_skipped")]);
+  const source = "\\documentclass{article}\n\\begin{document}\n<<>>=\n1\n@\n\\end{document}\n";
+  useFilesStore.setState({
+    mainDoc: "paper.tex",
+    activePath: "report.Rnw",
+    openTabs: ["report.Rnw"],
+    tree: [
+      { path: "paper.tex", is_dir: false },
+      { path: "report.Rnw", is_dir: false },
+    ],
+    files: { "report.Rnw": { content: source, dirty: false } },
+  } as never);
+  useCompileStore.setState({ lastAttemptIdentity: { mainDocument: "report.Rnw" } } as never);
+  render(<CodeExecutionBanner />);
+}
+
 describe("CodeExecutionBanner", () => {
+  it("allows the R code of a document that is not the main one when the project uses system TeX", async () => {
+    openWithCode({ ...LATEX_ENGINE, id: "latexmk" } as DocumentEngineDescriptor);
+    await userEvent.click(screen.getByRole("button", { name: copy.allow }));
+    expect(setShellEscape).toHaveBeenCalledWith(true);
+    expect(chooseMainDocument).not.toHaveBeenCalled();
+  });
+
+  it("offers to make that document the main one with Tectonic", async () => {
+    openWithCode(LATEX_ENGINE);
+    expect(screen.getByTestId("code-execution-banner")).toHaveTextContent("report.Rnw");
+    await userEvent.click(screen.getByRole("button", { name: enShell.openedFolder.picker.use }));
+    expect(chooseMainDocument).toHaveBeenCalledWith("report.Rnw", { compile: true });
+  });
+
+  it("allows code straight away when the R document is the main one", async () => {
+    project({ ...LATEX_ENGINE, runs_code: true }, [coded("notebook.code_skipped")]);
+    render(<CodeExecutionBanner />);
+    await userEvent.click(screen.getByRole("button", { name: copy.allow }));
+    expect(setShellEscape).toHaveBeenCalledWith(true);
+  });
+
   it("offers to make a notebook open in a LaTeX project the main document when it needs code", async () => {
     project(LATEX_ENGINE, [coded("notebook.code_needed", "error")]);
     useFilesStore.setState({

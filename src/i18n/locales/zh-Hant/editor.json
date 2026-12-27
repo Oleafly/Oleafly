@@ -87,6 +87,13 @@
     "gridSource": "LaTeX 原始碼",
     "gridSourceEmpty": "選擇圖片後即可查看網格的 LaTeX 原始碼"
   },
+  "formImages": {
+    "chosen": "{{current}}/{{max}}",
+    "chooseTitle": "選擇影像",
+    "addTitle": "加入影像",
+    "description": "從專案影像中選擇，或從磁碟匯入。",
+    "use": "使用影像"
+  },
   "tableToolbar": {
     "label": "表格工具",
     "insertRowAbove": "在上方插入列",
@@ -212,9 +219,67 @@
     "latexPackages": "LaTeX 套件",
     "preview": "預覽"
   },
+  "selectionPreview": {
+    "action": "預覽這段程式碼",
+    "command": "預覽選取的程式碼",
+    "title": "預覽",
+    "compiling": "正在使用此專案的序言區編譯",
+    "again": "重新預覽",
+    "close": "關閉預覽",
+    "firstPage": "這裡顯示的是第一頁。",
+    "line": "第 {{line}} 行：{{message}}",
+    "failed": "這段程式碼無法單獨編譯。"
+  },
+  "synonyms": {
+    "title": "同義詞",
+    "looking": "正在查詢同義詞",
+    "failed": "Oleafly 無法查詢同義詞",
+    "none": "「{{word}}」沒有同義詞",
+    "noThesaurus": "沒有 {{language}} 的同義詞字典",
+    "addFile": "加入同義詞字典檔",
+    "fileKind": "LibreOffice 字典或同義詞字典",
+    "added": "已加入 {{languages}} 的同義詞字典。",
+    "addFailed": "Oleafly 無法加入這個同義詞字典。"
+  },
+  "tableTools": {
+    "title": "表格",
+    "command": "表格：{{action}}",
+    "nothingToPaste": "剪貼簿中沒有可貼上的文字。",
+    "actions": {
+      "rowAbove": "在上方插入列",
+      "rowBelow": "在下方插入列",
+      "moveRowUp": "將列上移",
+      "moveRowDown": "將列下移",
+      "deleteRow": "刪除列",
+      "columnLeft": "在左側插入欄",
+      "columnRight": "在右側插入欄",
+      "moveColumnLeft": "將欄左移",
+      "moveColumnRight": "將欄右移",
+      "deleteColumn": "刪除欄",
+      "cutColumn": "剪下欄",
+      "copyColumn": "複製欄",
+      "pasteColumn": "貼上欄",
+      "alignLeft": "欄靠左對齊",
+      "alignCenter": "欄置中對齊",
+      "alignRight": "欄靠右對齊",
+      "alignCells": "在原始碼中對齊儲存格",
+      "bordersBooktabs": "樣式：booktabs",
+      "bordersAll": "樣式：全部框線",
+      "bordersNone": "樣式：無框線",
+      "clearCells": "清空儲存格"
+    },
+    "problems": {
+      "none": "請先將游標放在表格中。",
+      "unreadable": "Oleafly 無法讀取這個表格。請檢查每一列的儲存格數是否與欄數相同。",
+      "merged": "這一欄有合併的儲存格。請先分割它們。",
+      "edge": "已經在表格邊緣了。"
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "文件引擎操作無法使用",
     "askAi": "詢問 AI…",
+    "addEquationNumber": "為這個方程式編號",
+    "removeEquationNumber": "移除方程式編號",
     "noIndexedSymbol": "此位置沒有已建立索引的符號。",
     "noRenamableSymbol": "此位置沒有可重新命名的符號。",
     "formatDocument": "格式化文件",
@@ -834,6 +899,7 @@
     },
     "snippets": {
       "inserted": "已插入 {{name}}",
+      "removed": "已移除 {{name}}",
       "field": {
         "position": "{{current}} / {{total}}",
         "next": "下一項",
@@ -937,6 +1003,8 @@
         "zeta": "澤塔",
         "bmatrix": "方括號矩陣",
         "pmatrix": "圓括號矩陣",
+        "identityMatrix": "指定大小的單位矩陣，例如 iden3",
+        "sizedMatrix": "指定大小的矩陣，例如 mat34",
         "cases": "分段函數",
         "text": "文字",
         "sqrt": "平方根",
@@ -957,14 +1025,29 @@
         "integral": "積分",
         "partial": "偏導數",
         "equiv": "等價",
-        "degree": "度數符號"
+        "degree": "度數符號",
+        "highlight": "醒目提示",
+        "color": "文字顏色",
+        "strike": "刪除線",
+        "smallCaps": "小型大寫",
+        "quotes": "引號",
+        "footnote": "註腳",
+        "blockQuote": "引述區塊",
+        "centered": "置中",
+        "frame": "外框",
+        "boldSymbol": "粗體符號",
+        "underbrace": "下大括號",
+        "overbrace": "上大括號",
+        "callout": "標註",
+        "codeCell": "程式碼儲存格"
       },
       "packs": {
         "latexAt": "LaTeX @ 捷徑",
         "latexSlash": "LaTeX 斜線選單",
         "markdownSlash": "Markdown 斜線選單",
         "typstSlash": "Typst 斜線選單",
-        "paperStructure": "論文結構"
+        "paperStructure": "論文結構",
+        "wrapText": "包覆文字"
       }
     },
     "latex": {
@@ -1355,6 +1438,19 @@
           "off": "關閉",
           "open": "編輯 {{label}}",
           "chip": "{{label}}：{{summary}}",
+          "chooseImage": "選擇影像",
+          "replaceImage": "取代",
+          "addImages": "加入影像",
+          "removeImage": "移除 {{name}}",
+          "moveImage": "{{name}}。拖曳或按左右方向鍵即可移動。",
+          "noPreview": "無預覽",
+          "caption": "圖說",
+          "captionFor": "{{name}} 的圖說",
+          "imageCount": "{{current}}/{{max}}",
+          "fewestImages": "影像數量下限：{{min}}",
+          "mostImages": "影像數量上限：{{max}}",
+          "altText": "替代文字",
+          "altTextFor": "{{name}} 的替代文字",
           "invalid": "Typst 無法讀取這段文字。單獨的 * 或 _ 會被當作格式的開頭。請將其閉合，或在它前面加上 \\ 字元。",
           "readOnly": "這份文件目前無法編輯。",
           "stale": "儲存之前，原始碼已經變更。請再試一次。",
@@ -1448,7 +1544,8 @@
   "languageService": {
     "openOnTypstUniverse": "在 Typst Universe 開啟",
     "formatUnavailable": "Typst 格式化工具尚未就緒。請稍後再試。",
-    "formatFailed": "無法格式化這個檔案。"
+    "formatFailed": "無法格式化這個檔案。",
+    "formatNotHere": "Oleafly 可以格式化 LaTeX、BibTeX 與 Typst 檔案，但無法格式化這類檔案。"
   },
   "changedOnDisk": {
     "message": "{{file}} 已在磁碟上變更，而你還有尚未儲存的編輯。",
@@ -1807,11 +1904,14 @@
       "noFields": "表單至少需要一個欄位。",
       "fieldNotTable": "每個欄位都必須是表格，而不是 {{found}}。",
       "duplicateArg": "這個表單的另一個欄位已經綁定到 {{arg}}。",
-      "unknownKind": "「{{kind}}」不是欄位類型。請使用 text、content、choice、number、scale 或 toggle。",
+      "unknownKind": "「{{kind}}」不是欄位類型。請使用 text、content、image、choice、number、scale 或 toggle。",
       "defaultNotOption": "default「{{value}}」不在可選項目之內。",
       "maxBelowMin": "max {{max}} 小於 min {{min}}。",
       "maxEqualsMin": "max 和 min 都是 {{value}}。scale 欄位需要 max 大於 min。",
       "stepNotPositive": "step 必須大於 0。",
+      "notWholeNumber": "{{key}} 必須是 0 或更大的整數。",
+      "maxItemsBelowMinItems": "max-items {{max}} 小於 min-items {{min}}。",
+      "itemsNeedMultiple": "{{key}} 僅在 multiple = true 時有效。",
       "optionsNotList": "options 必須是清單，而不是 {{found}}。",
       "noOptions": "choice 欄位至少需要一個可選項目。",
       "optionNotStringOrTable": "每個可選項目都必須是字串，或是 { value, label } 形式的表格，而不是 {{found}}。",

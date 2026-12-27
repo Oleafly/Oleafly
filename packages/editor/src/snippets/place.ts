@@ -188,6 +188,17 @@ function typstPlace(state: EditorState, pos: number): ResolvedPlace | null {
   }
 }
 
+const EMPTY_PAIR_SCAN = 64;
+
+/** Markdown has no math between `$` and `$` until something is written there, but the next thing typed will be math. */
+function emptyMathPair(state: EditorState, pos: number): ResolvedPlace | null {
+  const before = state.sliceDoc(Math.max(0, pos - EMPTY_PAIR_SCAN), pos);
+  const after = state.sliceDoc(pos, Math.min(state.doc.length, pos + EMPTY_PAIR_SCAN));
+  if (/(?:^|[^\\$])\$$/u.test(before) && /^\$(?!\$)/u.test(after)) return "inline-math";
+  const opener = before.trimEnd();
+  return /(?:^|[^\\$])\$\$$/u.test(opener) && after.trimStart().startsWith("$$") ? "display-math" : null;
+}
+
 function markdownPlace(state: EditorState, pos: number): ResolvedPlace {
   for (let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, -1); node; node = node.parent) {
     if (MARKDOWN_CODE_NODES.has(node.name)) return "code";
@@ -195,7 +206,7 @@ function markdownPlace(state: EditorState, pos: number): ResolvedPlace {
       return state.sliceDoc(node.from, node.from + 2) === "$$" ? "display-math" : "inline-math";
     }
   }
-  return "text";
+  return emptyMathPair(state, pos) ?? "text";
 }
 
 function resolvePlace(state: EditorState, pos: number, language: SnippetLanguage): ResolvedPlace | null {

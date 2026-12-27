@@ -1,3 +1,5 @@
+import { base } from "w3c-keyname";
+
 export interface PressedKeyEvent {
   readonly key: string;
   readonly code?: string;
@@ -33,6 +35,10 @@ function symbolOnLetterKey(event: PressedKeyEvent): string | null {
 export function nonLatinLayoutKey(event: PressedKeyEvent): string | null {
   if (event.key === "Unidentified" || OTHER_SCRIPT.test(event.key)) return physicalKey(event);
   return symbolOnLetterKey(event);
+}
+
+export function typesWithoutShift(event: PressedKeyEvent, character: string): boolean {
+  return base[event.keyCode ?? 0] === character;
 }
 
 /** The key to compare with a shortcut's letter, on any keyboard layout. */

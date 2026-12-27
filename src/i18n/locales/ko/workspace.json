@@ -140,6 +140,18 @@
     "reload": "Oleafly 다시 불러오기"
   },
   "structure": {
+    "goTo": "절로 이동",
+    "moveUp": "절 위로 이동",
+    "moveDown": "절 아래로 이동",
+    "promote": "절 단계 올리기",
+    "demote": "절 단계 내리기",
+    "sectionProblems": {
+      "none": "여기에는 절이 없습니다.",
+      "edge": "자리를 바꿀 같은 단계의 절이 없습니다.",
+      "highest": "이 절은 이미 가장 높은 단계입니다.",
+      "deepest": "이 절이나 그 안의 절이 이미 가장 낮은 단계입니다.",
+      "changed": "파일이 바뀌었습니다. 개요가 업데이트되면 다시 시도하세요."
+    },
     "ariaLabel": "문서 구조",
     "collapseAll": "모든 구조 항목 접기",
     "empty": "프로젝트 지도에 지원되는 파일이 없습니다.",
@@ -196,6 +208,7 @@
     "color": "색상",
     "customColor": "사용자 지정 색상",
     "dropRefused_other": "파일 이름 {{count}}개에 제어 문자가 있어 터미널에 입력하지 않습니다.",
+    "dropWithoutPath": "컴퓨터에 파일로 저장되어 있지 않아 터미널에 입력할 경로가 없습니다. 먼저 저장한 다음 여기에 끌어다 놓으세요.",
     "errors": {
       "input": "shell이 입력을 받지 못했습니다",
       "resize": "터미널 크기를 조절하지 못했습니다",

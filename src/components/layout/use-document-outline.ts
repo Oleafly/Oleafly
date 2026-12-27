@@ -111,7 +111,7 @@ function displayTitle(
   headingsByLabel: ReadonlyMap<string, string>,
   typstTitles: boolean,
 ): string {
-  if (/\.(?:latex|ltx|tex)$/iu.test(item.file)) {
+  if (/\.(?:latex|ltx|rnw|jnw|tex)$/iu.test(item.file)) {
     return renderLatexOutlineTitle(item.title, latexMacros, headingsByLabel);
   }
   if (typstTitles && TYPST_FILE.test(item.file)) {

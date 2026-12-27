@@ -16,7 +16,7 @@ export async function citationBibliographyChoices(): Promise<string[]> {
   const mainDoc = profile === "latex" ? resolveEffectiveMainDoc().mainDoc : files.mainDoc;
   const main = files.files[mainDoc]?.content ?? (await readFileContent(id, mainDoc, true).catch(() => ""));
   if (useFilesStore.getState().projectId !== id) return [];
-  const sourcePattern = profile === "typst" ? /\.typ$/i : /\.(?:tex|ltx)$/i;
+  const sourcePattern = profile === "typst" ? /\.typ$/i : /\.(?:tex|ltx|rnw|jnw)$/i;
   const others = Object.entries(files.files)
     .filter(([path]) => path !== mainDoc && sourcePattern.test(path))
     .map(([path, file]) => ({ file: path, content: file.content }));

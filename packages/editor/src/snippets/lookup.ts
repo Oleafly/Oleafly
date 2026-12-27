@@ -1,11 +1,14 @@
 import type { EditorState } from "@codemirror/state";
 import {
+  environmentsAllow,
   type LanguageIndex,
+  limitsEnvironments,
   type MatchContext,
   placeAllows,
   type SnippetLanguage,
   type SnippetRecord,
 } from "@oleafly/snippets";
+import { openEnvironmentsBefore } from "../latex-environments";
 import { snippetPlaceAt } from "./place";
 import { type SnippetPort, snippetPort } from "./port";
 
@@ -36,6 +39,7 @@ export function snippetLookup(state: EditorState, pos: number, typed = ""): Snip
       language,
       lineBefore: `${cut ? CUT_LINE : ""}${state.sliceDoc(start, pos)}${typed}`,
       typstVersion: port.typstVersion(),
+      dialect: port.dialect?.() ?? null,
     },
     offset: cut ? start - 1 : start,
   };
@@ -43,5 +47,17 @@ export function snippetLookup(state: EditorState, pos: number, typed = ""): Snip
 
 export function fitsAt(state: EditorState, record: SnippetRecord, at: number, language: SnippetLanguage): boolean {
   const place = snippetPlaceAt(state, at, language);
-  return place !== null && placeAllows(record, place);
+  return place !== null && placeAllows(record, place) && environmentFits(state, record, at);
+}
+
+const openCache = new WeakMap<EditorState, { at: number; names: readonly string[] }>();
+
+export function environmentFits(state: EditorState, record: SnippetRecord, at: number): boolean {
+  if (!limitsEnvironments(record)) return true;
+  let open = openCache.get(state);
+  if (open?.at !== at) {
+    open = { at, names: openEnvironmentsBefore(state, at) };
+    openCache.set(state, open);
+  }
+  return environmentsAllow(record, open.names);
 }

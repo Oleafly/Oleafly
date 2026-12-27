@@ -1,3 +1,4 @@
+import { formulaProblem, formulaUsesSelection } from "./formula";
 import { HELPERS, validRegexTransform } from "./helpers";
 import {
   type BodyError,
@@ -52,6 +53,7 @@ export const KNOWN_VARIABLES: ReadonlySet<string> = new Set([
 const SELECTION_NAMES: ReadonlySet<string> = new Set(["TM_SELECTED_TEXT", "VISUAL"]);
 
 const MESSAGES: Readonly<Record<BodyErrorCode, string>> = {
+  "bad-formula": "This formula has a mistake",
   unclosed: "A field opened here is never closed",
   "bad-field": "This is not a field. Write $1, ${1:text} or a variable such as ${SELECTION}",
   "unknown-helper": "Unknown helper. Use slug, lower, upper, title or initials",
@@ -76,6 +78,7 @@ class Invalid {
   constructor(
     readonly offset: number,
     readonly code: BodyErrorCode,
+    readonly detail?: string,
   ) {}
 }
 
@@ -117,8 +120,8 @@ class BodyParser {
     return nodes;
   }
 
-  private error(offset: number, code: BodyErrorCode): void {
-    this.errors.push({ offset, code, message: MESSAGES[code] });
+  private error(offset: number, code: BodyErrorCode, detail?: string): void {
+    this.errors.push({ offset, code, message: detail ? `${MESSAGES[code]}: ${detail}` : MESSAGES[code] });
   }
 
   private sticky(pattern: RegExp): string | null {
@@ -183,7 +186,7 @@ class BodyParser {
     } catch (error) {
       if (error instanceof Fatal) throw new Fatal(start, error.code);
       if (!(error instanceof Invalid)) throw error;
-      this.error(start, error.code);
+      this.error(start, error.code, error.detail);
       this.pos = start;
       return null;
     } finally {
@@ -233,11 +236,36 @@ class BodyParser {
     if (this.depth > MAX_DEPTH) throw new Fatal(start, "bad-field");
     this.pos += 2;
     if (this.pos >= this.source.length) throw new Fatal(start);
+    if (this.source[this.pos] === "=") return this.formula(start);
     const digits = this.sticky(DIGITS);
     if (digits !== null) return this.numbered(Number(digits), start);
     const name = this.sticky(NAME);
     if (name !== null) return this.variable(normaliseName(name), start);
     throw new Invalid(start, "bad-field");
+  }
+
+  private formula(start: number): BodyNode {
+    const source = this.source;
+    const from = this.pos + 1;
+    let quote = "";
+    let depth = 0;
+    for (let at = from; at < source.length; at += 1) {
+      const char = source[at];
+      if (quote) {
+        if (char === "\\") at += 1;
+        else if (char === quote) quote = "";
+      } else if (char === '"' || char === "'") quote = char;
+      else if (char === "{") depth += 1;
+      else if (char === "}" && depth > 0) depth -= 1;
+      else if (char === "}") {
+        this.pos = at + 1;
+        const text = source.slice(from, at);
+        const problem = formulaProblem(text);
+        if (problem) throw new Invalid(start, "bad-formula", problem);
+        return { kind: "formula", source: text };
+      }
+    }
+    throw new Fatal(start);
   }
 
   private numbered(index: number, start: number): BodyNode {
@@ -437,7 +465,7 @@ class BodyParser {
   }
 }
 
-function highestIndex(nodes: readonly BodyNode[]): number {
+export function highestIndex(nodes: readonly BodyNode[]): number {
   let highest = 0;
   for (const node of nodes) {
     if ("index" in node) highest = Math.max(highest, node.index);
@@ -539,6 +567,8 @@ function nodeText(node: BodyNode, next: BodyNode | undefined, mode: EscapeMode):
       if (node.regex) return `\${${node.name}${transformText(node.regex)}}`;
       if (node.fallback.length > 0) return `\${${node.name}:${serializeNodes(node.fallback, "placeholder")}}`;
       return `\${${node.name}}`;
+    case "formula":
+      return `\${=${node.source}}`;
     case "capture":
       return `[[${node.group - 1}]]`;
   }
@@ -556,6 +586,6 @@ export function bodyUses(nodes: readonly BodyNode[], variable: string): boolean 
   return nodes.some((node) => {
     if (node.kind === "variable") return node.name === variable || bodyUses(node.fallback, variable);
     if (node.kind === "field") return bodyUses(node.placeholder, variable);
-    return false;
+    return node.kind === "formula" && variable === "SELECTION" && formulaUsesSelection(node.source);
   });
 }

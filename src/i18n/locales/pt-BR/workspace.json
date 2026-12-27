@@ -146,6 +146,18 @@
     "reload": "Recarregar o Oleafly"
   },
   "structure": {
+    "goTo": "Ir para a seção",
+    "moveUp": "Mover a seção para cima",
+    "moveDown": "Mover a seção para baixo",
+    "promote": "Elevar o nível da seção",
+    "demote": "Rebaixar o nível da seção",
+    "sectionProblems": {
+      "none": "Não há nenhuma seção aqui.",
+      "edge": "Não há outra seção do mesmo nível com que trocar de lugar.",
+      "highest": "Esta seção já está no nível mais alto.",
+      "deepest": "Esta seção, ou uma dentro dela, já está no nível mais baixo.",
+      "changed": "O arquivo mudou. Tente de novo quando o sumário tiver sido atualizado."
+    },
     "ariaLabel": "Estrutura do documento",
     "collapseAll": "Recolher todos os itens da estrutura",
     "empty": "Nenhum arquivo compatível está presente no mapa do projeto.",
@@ -206,6 +218,7 @@
     "dropRefused_one": "O nome deste arquivo tem um caractere de controle, então o terminal não o digita.",
     "dropRefused_many": "{{count}} nomes de arquivo têm caracteres de controle, então o terminal não os digita.",
     "dropRefused_other": "{{count}} nomes de arquivo têm caracteres de controle, então o terminal não os digita.",
+    "dropWithoutPath": "Isto não está salvo como arquivo no seu computador, então o terminal não tem um caminho para digitar. Salve primeiro e depois solte aqui.",
     "errors": {
       "input": "O shell não conseguiu aceitar entrada",
       "resize": "Não foi possível redimensionar o terminal",

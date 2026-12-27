@@ -143,6 +143,18 @@
     "reload": "Läs in Oleafly på nytt"
   },
   "structure": {
+    "goTo": "Gå till avsnittet",
+    "moveUp": "Flytta avsnittet uppåt",
+    "moveDown": "Flytta avsnittet nedåt",
+    "promote": "Höj avsnittets nivå",
+    "demote": "Sänk avsnittets nivå",
+    "sectionProblems": {
+      "none": "Det finns inget avsnitt här.",
+      "edge": "Det finns inget avsnitt på samma nivå att byta plats med.",
+      "highest": "Det här avsnittet är redan på den högsta nivån.",
+      "deepest": "Det här avsnittet eller ett avsnitt i det är redan på den lägsta nivån.",
+      "changed": "Filen har ändrats. Försök igen när dispositionen har uppdaterats."
+    },
     "ariaLabel": "Dokumentets struktur",
     "collapseAll": "Fäll ihop alla strukturposter",
     "empty": "Det finns inga filer som stöds i projektkartan.",
@@ -201,6 +213,7 @@
     "customColor": "Anpassad färg",
     "dropRefused_one": "Filens namn innehåller ett styrtecken, så terminalen skriver inte in det.",
     "dropRefused_other": "{{count}} filnamn innehåller styrtecken, så terminalen skriver inte in dem.",
+    "dropWithoutPath": "Det här är inte sparat som en fil på datorn, så terminalen har ingen sökväg att skriva in. Spara det först och dra det sedan hit.",
     "errors": {
       "input": "Det gick inte att skicka indata till shell-sessionen",
       "resize": "Terminalen kunde inte ändra storlek",

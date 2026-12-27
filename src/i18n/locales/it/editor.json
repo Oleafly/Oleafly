@@ -87,6 +87,13 @@
     "gridSource": "Sorgente LaTeX",
     "gridSourceEmpty": "Seleziona le immagini per vedere il sorgente LaTeX della griglia"
   },
+  "formImages": {
+    "chosen": "{{current}} di {{max}}",
+    "chooseTitle": "Scegli immagine",
+    "addTitle": "Aggiungi immagini",
+    "description": "Scegli tra le immagini del progetto o importa dal disco.",
+    "use": "Usa immagine"
+  },
   "tableToolbar": {
     "label": "Strumenti tabella",
     "insertRowAbove": "Inserisci una riga sopra",
@@ -212,9 +219,67 @@
     "latexPackages": "Pacchetti LaTeX",
     "preview": "Anteprima"
   },
+  "selectionPreview": {
+    "action": "Mostra l'anteprima di questo codice",
+    "command": "Mostra l'anteprima del codice selezionato",
+    "title": "Anteprima",
+    "compiling": "Compilazione con il preambolo di questo progetto",
+    "again": "Aggiorna l'anteprima",
+    "close": "Chiudi l'anteprima",
+    "firstPage": "Questa è la prima pagina.",
+    "line": "Riga {{line}}: {{message}}",
+    "failed": "Non è stato possibile compilare questo codice da solo."
+  },
+  "synonyms": {
+    "title": "Sinonimi",
+    "looking": "Ricerca dei sinonimi",
+    "failed": "Oleafly non è riuscito a cercare i sinonimi",
+    "none": "Nessun sinonimo per “{{word}}”",
+    "noThesaurus": "Nessun dizionario dei sinonimi in {{language}}",
+    "addFile": "Aggiungi un dizionario dei sinonimi",
+    "fileKind": "Dizionario LibreOffice (ortografia o sinonimi)",
+    "added": "Dizionario dei sinonimi aggiunto per {{languages}}.",
+    "addFailed": "Oleafly non è riuscito ad aggiungere questo dizionario dei sinonimi."
+  },
+  "tableTools": {
+    "title": "Tabella",
+    "command": "Tabella: {{action}}",
+    "nothingToPaste": "Negli appunti non c'è testo da incollare.",
+    "actions": {
+      "rowAbove": "Aggiungi una riga sopra",
+      "rowBelow": "Aggiungi una riga sotto",
+      "moveRowUp": "Sposta la riga in alto",
+      "moveRowDown": "Sposta la riga in basso",
+      "deleteRow": "Elimina la riga",
+      "columnLeft": "Aggiungi una colonna a sinistra",
+      "columnRight": "Aggiungi una colonna a destra",
+      "moveColumnLeft": "Sposta la colonna a sinistra",
+      "moveColumnRight": "Sposta la colonna a destra",
+      "deleteColumn": "Elimina la colonna",
+      "cutColumn": "Taglia la colonna",
+      "copyColumn": "Copia la colonna",
+      "pasteColumn": "Incolla la colonna",
+      "alignLeft": "Allinea la colonna a sinistra",
+      "alignCenter": "Allinea la colonna al centro",
+      "alignRight": "Allinea la colonna a destra",
+      "alignCells": "Allinea le celle nel sorgente",
+      "bordersBooktabs": "Stile: booktabs",
+      "bordersAll": "Stile: tutti i bordi",
+      "bordersNone": "Stile: nessun bordo",
+      "clearCells": "Svuota le celle"
+    },
+    "problems": {
+      "none": "Metti prima il cursore in una tabella.",
+      "unreadable": "Oleafly non riesce a leggere questa tabella. Controlla che ogni riga abbia tante celle quante sono le colonne.",
+      "merged": "Questa colonna contiene celle unite. Dividile prima.",
+      "edge": "È già al bordo della tabella."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Azioni del motore del documento non disponibili",
     "askAi": "Chiedi all'AI…",
+    "addEquationNumber": "Numera questa equazione",
+    "removeEquationNumber": "Rimuovi il numero dell'equazione",
     "noIndexedSymbol": "Nessun simbolo indicizzato in questa posizione.",
     "noRenamableSymbol": "Nessun simbolo rinominabile in questa posizione.",
     "formatDocument": "Formatta il documento",
@@ -864,6 +929,7 @@
     },
     "snippets": {
       "inserted": "Frammento {{name}} inserito",
+      "removed": "Frammento {{name}} rimosso",
       "field": {
         "position": "{{current}} di {{total}}",
         "next": "Avanti",
@@ -967,6 +1033,8 @@
         "zeta": "zeta",
         "bmatrix": "Matrice tra parentesi quadre",
         "pmatrix": "Matrice tra parentesi tonde",
+        "identityMatrix": "Matrice identità di una data dimensione, come iden3",
+        "sizedMatrix": "Matrice di una data dimensione, come mat34",
         "cases": "Casi",
         "text": "Testo",
         "sqrt": "Radice quadrata",
@@ -987,14 +1055,29 @@
         "integral": "Integrale",
         "partial": "Derivata parziale",
         "equiv": "Equivalente",
-        "degree": "Simbolo del grado"
+        "degree": "Simbolo del grado",
+        "highlight": "Evidenziato",
+        "color": "Colore del testo",
+        "strike": "Barrato",
+        "smallCaps": "Maiuscoletto",
+        "quotes": "Virgolette",
+        "footnote": "Nota a piè di pagina",
+        "blockQuote": "Citazione a blocco",
+        "centered": "Centrato",
+        "frame": "Cornice",
+        "boldSymbol": "Simbolo in grassetto",
+        "underbrace": "Graffa sotto",
+        "overbrace": "Graffa sopra",
+        "callout": "Riquadro",
+        "codeCell": "Cella di codice"
       },
       "packs": {
         "latexAt": "Scorciatoie @ di LaTeX",
         "latexSlash": "Menu slash di LaTeX",
         "markdownSlash": "Menu slash di Markdown",
         "typstSlash": "Menu slash di Typst",
-        "paperStructure": "Struttura dell'articolo"
+        "paperStructure": "Struttura dell'articolo",
+        "wrapText": "Racchiudi testo"
       }
     },
     "latex": {
@@ -1389,6 +1472,19 @@
           "off": "Inattivo",
           "open": "Modifica {{label}}",
           "chip": "{{label}}: {{summary}}",
+          "chooseImage": "Scegli immagine",
+          "replaceImage": "Sostituisci",
+          "addImages": "Aggiungi immagini",
+          "removeImage": "Rimuovi {{name}}",
+          "moveImage": "{{name}}. Trascinala o premi le frecce sinistra e destra per spostarla.",
+          "noPreview": "Nessuna anteprima",
+          "caption": "Didascalia",
+          "captionFor": "Didascalia di {{name}}",
+          "imageCount": "{{current}} di {{max}}",
+          "fewestImages": "Numero minimo di immagini: {{min}}",
+          "mostImages": "Numero massimo di immagini: {{max}}",
+          "altText": "Testo alternativo",
+          "altTextFor": "Testo alternativo per {{name}}",
           "invalid": "Typst non riesce a leggere questo testo. Un * o un _ singolo avvia una formattazione. Chiudilo, oppure digita \\ davanti.",
           "readOnly": "Questo documento non può essere modificato al momento.",
           "stale": "Il sorgente è cambiato prima del salvataggio. Riprova.",
@@ -1482,7 +1578,8 @@
   "languageService": {
     "openOnTypstUniverse": "Apri su Typst Universe",
     "formatUnavailable": "Il formattatore di Typst non è ancora pronto. Riprova tra un momento.",
-    "formatFailed": "Impossibile formattare questo file."
+    "formatFailed": "Impossibile formattare questo file.",
+    "formatNotHere": "Oleafly formatta i file LaTeX, BibTeX e Typst. Non può formattare questo tipo di file."
   },
   "changedOnDisk": {
     "message": "{{file}} è cambiato sul disco mentre avevi modifiche non salvate.",
@@ -1855,11 +1952,14 @@
       "noFields": "Un form richiede almeno un campo.",
       "fieldNotTable": "Ogni campo deve essere una tabella, non {{found}}.",
       "duplicateArg": "Un altro campo di questo form usa già {{arg}}.",
-      "unknownKind": "“{{kind}}” non è un tipo di campo. Usa text, content, choice, number, scale o toggle.",
+      "unknownKind": "“{{kind}}” non è un tipo di campo. Usa text, content, image, choice, number, scale o toggle.",
       "defaultNotOption": "default “{{value}}” non è tra le opzioni.",
       "maxBelowMin": "max {{max}} è minore di min {{min}}.",
       "maxEqualsMin": "max e min valgono entrambi {{value}}. Una scala richiede un max maggiore di min.",
       "stepNotPositive": "step deve essere maggiore di 0.",
+      "notWholeNumber": "{{key}} deve essere un numero intero, 0 o più.",
+      "maxItemsBelowMinItems": "max-items {{max}} è minore di min-items {{min}}.",
+      "itemsNeedMultiple": "{{key}} vale solo con multiple = true.",
       "optionsNotList": "options deve essere un elenco, non {{found}}.",
       "noOptions": "Un campo choice richiede almeno un'opzione.",
       "optionNotStringOrTable": "Ogni opzione deve essere una stringa o una tabella { value, label }, non {{found}}.",

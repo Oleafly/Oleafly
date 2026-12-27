@@ -131,6 +131,21 @@
       "keywords": "閉じる 終了 環境 begin latex",
       "label": "LaTeX の環境を閉じる"
     },
+    "removeBookmarks": {
+      "label": "すべてのブックマークを削除"
+    },
+    "scrollSync": {
+      "enable": "エディタと PDF を同期してスクロール",
+      "disable": "エディタと PDF の同期スクロールを停止"
+    },
+    "openPdfElsewhere": {
+      "keywords": "外部 pdf ビューア 開く",
+      "label": "PDF を別のビューアで開く"
+    },
+    "buildRecipes": {
+      "keywords": "レシピ ビルド latexmkrc 引数 下書き 手順",
+      "label": "ビルドレシピを編集"
+    },
     "formatDocument": {
       "keywords": "整形 フォーマット インデント typstyle typst",
       "label": "文書を整形"
@@ -185,7 +200,11 @@
       "label": "箇条書き"
     },
     "newProject": {
-      "label": "新規プロジェクト…"
+      "label": "新規プロジェクト"
+    },
+    "newBlankProject": {
+      "keywords": "新規 白紙 空 プロジェクト 文書 作成",
+      "label": "新規の白紙 {{format}} プロジェクト"
     },
     "newTerminal": {
       "keywords": "ターミナル shell コンソール 新規",
@@ -578,6 +597,38 @@
       "reproducible": "再現可能なビルド",
       "saveFailed": "ビルドの設定を保存できませんでした。"
     },
+    "recipes": {
+      "title": "ビルドレシピ（このプロジェクト）",
+      "help": "レシピは、このプロジェクトのビルド方法を変えます。文書の前に TeX コードを実行したり、プロジェクトの latexmkrc を使ったり、独自の手順を実行したりできます。",
+      "standard": "標準ビルド",
+      "create": "ビルドレシピを作成",
+      "edit": "ビルドレシピを編集",
+      "saveFailed": "ビルドレシピを保存できませんでした。",
+      "dialogTitle": "ビルドレシピ",
+      "dialogDescription": "レシピごとに、このプロジェクトを別の方法でビルドできます。使うレシピはコンパイルメニューで選びます。",
+      "add": "レシピを追加",
+      "remove": "レシピを削除",
+      "defaultName": "レシピ {{number}}",
+      "empty": "レシピはまだありません。追加すると、下書き版をビルドしたり、プロジェクトの latexmkrc を使ったり、独自の手順を実行したりできます。",
+      "name": "名前",
+      "how": "ビルド方法",
+      "compiler": "選んだコンパイラ",
+      "ownSteps": "独自の手順",
+      "runFirst": "最初に実行する TeX コード",
+      "runFirstHelp": "文書の前に実行されます。1 つのファイルから下書き版と最終版を作れます。",
+      "latexmkrc": "プロジェクトの latexmkrc を使う",
+      "latexmkrcHelp": "Oleafly 自身の設定の後に、プロジェクトの latexmkrc または .latexmkrc を読み込みます。",
+      "arguments": "latexmk の追加の引数",
+      "steps": "手順",
+      "stepsHelp": "1 行に 1 つずつコマンドを書くと、順番に実行されます。%DOC_EXT% はメイン文書、%DOCFILE% は .tex を除いたその名前、%OUTDIR% はビルドフォルダです。行の先頭に - を付けると、失敗しても続行します。",
+      "pdf": "PDF",
+      "pdfHelp": "PDF が %OUTDIR% またはメイン文書と同じ場所に出力される場合は、空欄のままにしてください。",
+      "needsSystemTex": "latexmkrc、追加の引数、独自の手順には、システム TeX のコンパイラが必要です。コンパイルメニューで選んでください。",
+      "allow": "外部コマンドを許可",
+      "allowHelp": "このレシピはこのコンピュータでプログラムを実行します。プロジェクトを開くほかの人は、許可するかどうかを自分で決めます。",
+      "save": "保存",
+      "saveAndUse": "保存してビルド"
+    },
     "typstVariant": {
       "title": "バリアント（このプロジェクト）",
       "help": "バリアントは、下書き用や最終版用のビルドなど、独自の値を sys.inputs に渡します。選んだバリアントはこのコンピュータに保存されます。バリアントの追加や編集は「文書の設定」で行えます。",
@@ -747,8 +798,47 @@
     "titleImportScan": "このプロジェクトには組み込みエンジン以上の機能が必要です",
     "titleTexMissing": "このコンパイラには動作する TeX ディストリビューションが必要です"
   },
+  "replaceInProject": {
+    "title": "プロジェクト内の検索と置換",
+    "close": "検索と置換を閉じる",
+    "find": "検索",
+    "replace": "置換後の文字列",
+    "matchCase": "大文字と小文字を区別",
+    "wholeWord": "単語単位で一致",
+    "regex": "正規表現",
+    "files": "次のファイルのみ",
+    "filesPlaceholder": "次のファイルのみ（*.tex や chapters/ など）",
+    "start": "探す文字列を入力してください。置換するまで何も変更されません。",
+    "none": "一致するものはありません。",
+    "more_other": "ほか {{count}} 件の一致",
+    "limited": "最初の {{count}} 件だけを表示し、置換します。",
+    "submit": "すべて置換",
+    "fileCount_other": "{{count}} 件のファイル",
+    "submitCount_other": "{{files}}で {{count}} か所を置換",
+    "done_other": "{{files}}で {{count}} か所を置換しました。",
+    "undo": "元に戻す",
+    "failed": "次のファイルを変更できませんでした: {{files}}。"
+  },
+  "pdfViewer": {
+    "label": "ほかの PDF ビューア",
+    "description": "コンパイルした PDF を別のプログラムで開き、編集中の行を表示します。コンパイルするたびに、そのプログラムの PDF も更新されます。",
+    "none": "なし",
+    "system": "既定の PDF アプリ",
+    "systemHelp": "既定のアプリは PDF を開きますが、該当する行へは移動しません。",
+    "custom": "カスタムコマンド",
+    "command": "コマンド",
+    "commandHelp": "%PDF% は PDF、%TEX% は開いているファイル、%LINE% と %COLUMN% はそのファイル内の位置です。",
+    "notInstalled": "Oleafly はこのコンピュータで {{viewer}} を見つけられません。",
+    "goToPdf": "「PDF へ移動」で使う",
+    "goToPdfHelp": "「PDF へ移動」で、プレビューの代わりにこのビューアを開きます。",
+    "back": "ビューアから Oleafly に戻る",
+    "backHelp": "このコマンドを、ビューアの設定にある逆方向検索またはカスタムエディタの欄に貼り付けてください。",
+    "another": "別のビューア",
+    "failed": "別のビューアで PDF を開けませんでした。"
+  },
   "shellCommands": {
     "allow": "外部コマンドを許可",
+    "recipeBanner": "このプロジェクトのビルドレシピは、このコンピュータでプログラムを実行します。プロジェクト内のすべてのファイルを信頼できる場合にのみ許可してください。",
     "banner": "このドキュメントはコンパイル時に外部コマンドを実行しますが、このプロジェクトではブロックされています。プロジェクト内のすべてのファイルを信頼できる場合にのみ許可してください。"
   },
   "codeExecution": {
@@ -1183,7 +1273,26 @@
       "harper": {
         "description": "LaTeX、Typst、Markdown のソース編集とビジュアル編集の両方で、英語の文法と文体をチェックし、ワンクリックで修正できます。",
         "label": "文法と文体（Harper）",
-        "englishOnly": "文法チェックは英語でのみ機能します。スペル辞書が {{name}} の間は一時停止しています。"
+        "englishOnly": "文法チェックは英語でのみ機能します。スペル辞書が {{name}} の間は一時停止しています。この言語をチェックするには、LanguageTool をオンにしてください。"
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "LanguageTool のサーバーを使って、30 以上の言語の文法をチェックします。英語は、設定を変えない限り Harper がチェックします。",
+        "where": "サーバー",
+        "local": "このコンピュータ",
+        "public": "languagetool.org",
+        "custom": "別のアドレス",
+        "localHelp": "テキストはこのコンピュータの外に出ません。先に LanguageTool のサーバーを起動してください。アドレスは {{address}} です。",
+        "publicHelp": "開いているファイルのテキストが languagetool.org に送信されます。無料サービスでは 1 分あたりのチェック量に上限があるため、長い文書には時間がかかります。",
+        "customHelp": "開いているファイルのテキストがこのアドレスに送信されます。",
+        "address": "サーバーのアドレス",
+        "save": "保存",
+        "test": "接続をテスト",
+        "testing": "テスト中",
+        "works": "接続しました。{{language}} をチェックできます。",
+        "worksWithout": "接続しましたが、{{language}} はチェックできません。",
+        "english": "英語にも使う",
+        "englishDescription": "Harper の代わりに LanguageTool で英語をチェックします。"
       },
       "offline": {
         "description": "--only-cached でコンパイルし、ネットワーク経由でパッケージを取得しません。",
@@ -1728,6 +1837,36 @@
     "error": "エラー",
     "warning": "警告"
   },
+  "legacyFiles": {
+    "title": "{{path}} は古い文字エンコーディングを使っています",
+    "description": "Oleafly は UTF-8 を使います。文字が正しく表示されていることを確認してから変換してください。元のファイルは残ります。",
+    "reading": "プロジェクトのファイルを読み込み中",
+    "encoding": "エンコーディング",
+    "more_other": "ほか {{count}} 件",
+    "doesNotFit": "このエンコーディングはファイルに合っていません。別のものを選んでください。",
+    "notText": "テキストファイルではないようです。",
+    "convert": "変換して開く",
+    "converted_other": "{{count}} 件のファイルを UTF-8 に変換しました",
+    "names": {
+      "western": "西ヨーロッパ言語（Latin 1、Windows）",
+      "westernEuro": "西ヨーロッパ言語、€ を含む（Latin 9）",
+      "mac": "西ヨーロッパ言語（旧 Mac）",
+      "centralWindows": "中央ヨーロッパ言語（Windows）",
+      "central": "中央ヨーロッパ言語（Latin 2）",
+      "cyrillic": "キリル文字（Windows）",
+      "cyrillicKoi": "キリル文字（KOI8-R）",
+      "greek": "ギリシャ語",
+      "turkish": "トルコ語",
+      "hebrew": "ヘブライ語",
+      "arabic": "アラビア語",
+      "japanese": "日本語（Shift JIS）",
+      "japaneseEuc": "日本語（EUC）",
+      "chineseSimplified": "簡体字中国語（GB）",
+      "chineseTraditional": "繁体字中国語（Big5）",
+      "korean": "韓国語",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "ファイル名を変更",
     "titleFolder": "フォルダ名を変更",
@@ -1832,8 +1971,11 @@
     "reset": "リセット"
   },
   "snippets": {
+    "title": "スニペット",
     "mySnippets": "マイスニペット",
+    "thisProject": "このプロジェクト",
     "saveAsSnippet": "スニペットとして保存…",
+    "wrapWith": "囲む",
     "autoNote": "{{trigger}} を展開しました。元に戻すか Backspace を押すと戻せます。",
     "fastMathTip": "Fast math をオンにすると、数式内で // と入力して分数を書けます。",
     "turnOnFastMath": "Fast math をオンにする",
@@ -1846,6 +1988,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "すべて"
     },
@@ -1864,6 +2008,7 @@
       "count": "{{shown}} / {{total}} 件",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "パレットを開かなくても、{{trigger}} と入力すれば挿入できます。",
+      "learnKeys": "パレットを開かなくても、{{keys}} を押せば挿入できます。",
       "noMatches": "一致するスニペットはありません。"
     },
     "save": {
@@ -1873,6 +2018,7 @@
       "trigger": "トリガー",
       "triggerPlaceholder": "rtab",
       "expands": "展開方法",
+      "shortcut": "ショートカット",
       "found": "選択範囲から検出",
       "fields": "これらをフィールドにする",
       "fieldsFound_other": "{{count}} 件検出",

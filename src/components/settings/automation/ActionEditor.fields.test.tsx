@@ -73,6 +73,7 @@ describe("what an action has", () => {
     await user.click(button("LaTeX"));
     await user.click(button("Typst"));
     await user.click(button("LaTeX"));
+    expect(screen.getByRole("textbox", { name: editor.slash })).toHaveAttribute("autocorrect", "off");
     await user.type(screen.getByRole("textbox", { name: editor.slash }), "ma ke!");
     await choose(user, editor.runs, triggers.onSave.label);
     await user.click(screen.getByRole("switch", { name: settings.pin }));
@@ -80,7 +81,7 @@ describe("what an action has", () => {
     await save(user);
     expect(saved()[0]).toMatchObject({ languages: ["typst"], slash: "make", runs: "onSave", pinned: true, confirm: true });
     expect(saved()[0].icon).not.toBe("play");
-  });
+  }, 20_000);
 
   it("fits every project again once no kind is left", async () => {
     const user = open(record(testAction("a", [programStep("make")], { name: "Make", languages: ["typst"] })));

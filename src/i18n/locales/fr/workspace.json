@@ -146,6 +146,18 @@
     "reload": "Recharger Oleafly"
   },
   "structure": {
+    "goTo": "Aller à la section",
+    "moveUp": "Déplacer la section vers le haut",
+    "moveDown": "Déplacer la section vers le bas",
+    "promote": "Relever le niveau de la section",
+    "demote": "Abaisser le niveau de la section",
+    "sectionProblems": {
+      "none": "Il n'y a pas de section ici.",
+      "edge": "Il n'y a pas de section du même niveau avec laquelle l'échanger.",
+      "highest": "Cette section est déjà au niveau le plus haut.",
+      "deepest": "Cette section, ou une section qu'elle contient, est déjà au niveau le plus bas.",
+      "changed": "Le fichier a changé. Réessayez quand le plan sera à jour."
+    },
     "ariaLabel": "Structure du document",
     "collapseAll": "Réduire tous les éléments de structure",
     "empty": "Aucun fichier pris en charge n'est présent dans la carte du projet.",
@@ -206,6 +218,7 @@
     "dropRefused_one": "Le nom de ce fichier contient un caractère de contrôle, le terminal ne le saisira donc pas.",
     "dropRefused_many": "{{count}} noms de fichiers contiennent des caractères de contrôle, le terminal ne les saisira donc pas.",
     "dropRefused_other": "{{count}} noms de fichiers contiennent des caractères de contrôle, le terminal ne les saisira donc pas.",
+    "dropWithoutPath": "Cet élément n'est pas enregistré comme fichier sur votre ordinateur, le terminal n'a donc aucun chemin à saisir. Enregistrez-le d'abord, puis déposez-le ici.",
     "errors": {
       "input": "Le shell n'a pas pu recevoir la saisie",
       "resize": "Le terminal n'a pas pu être redimensionné",

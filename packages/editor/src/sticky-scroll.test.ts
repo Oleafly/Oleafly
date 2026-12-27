@@ -8,6 +8,7 @@ import { vscodeSearch } from "./search-panel";
 import { syntaxTree } from "@codemirror/language";
 import { stickyScroll } from "./sticky-scroll";
 import { typstStickySource } from "./sticky-structure";
+import { latexTreeSupport } from "./latex-tree";
 import { loadTypstParser, typstLanguage } from "./typst";
 import { englishEditorMessage } from "./test-messages";
 import { EDITOR_LINE_HEIGHT_CSS } from "./theme";
@@ -174,6 +175,16 @@ describe("stickyScroll", () => {
     expect(mounted.scrollDOM.scrollTop).toBe(42);
   });
 
+  it("clears parent sticky rows above a nested row when jumping to it", async () => {
+    const mounted = mount(3);
+    await new Promise(requestAnimationFrame);
+    vi.spyOn(mounted, "lineBlockAt").mockReturnValue({ top: 120 } as ReturnType<EditorView["lineBlockAt"]>);
+    const row = mounted.dom.querySelectorAll<HTMLElement>(".cm-stickyRow")[1];
+    Object.defineProperty(row, "offsetTop", { configurable: true, value: 26 });
+    row.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    expect(mounted.scrollDOM.scrollTop).toBe(94);
+  });
+
   it("tells scrolling how much of the editor the pinned rows cover", async () => {
     const mounted = mount(3);
     await new Promise(requestAnimationFrame);
@@ -311,5 +322,48 @@ describe("stickyScroll", () => {
     mounted.dispatch({ changes: { from: mounted.state.doc.length, insert: "\nmore" } });
     await new Promise(requestAnimationFrame);
     expect(gutterReads()).toBe(settled + 1);
+  });
+
+  it("does not throw when a large document shrinks before the deferred rescan runs", async () => {
+    const lines = Array.from({ length: 5_200 }, (_, i) => (i === 5_100 ? "\\section{Tail}" : "text"));
+    const mounted = mount(5_150, [], lines.join("\n"));
+    await new Promise(requestAnimationFrame);
+    expect(mounted.dom.querySelectorAll(".cm-stickyRow")).toHaveLength(1);
+
+    const cutFrom = mounted.state.doc.line(5_050).from;
+    vi.spyOn(mounted, "lineBlockAtHeight").mockReturnValue({
+      from: mounted.state.doc.line(5_040).from,
+    } as ReturnType<EditorView["lineBlockAtHeight"]>);
+    mounted.dispatch({ changes: { from: cutFrom, to: mounted.state.doc.length } });
+    await new Promise(requestAnimationFrame);
+
+    expect(mounted.dom.querySelectorAll(".cm-stickyRow")).toHaveLength(0);
+  });
+
+  it("pins only the active section and equation in a LaTeX editor with inline matrices and verbatim text", async () => {
+    const doc = [
+      "\\section{Platform Motion Estimation and Prediction}",
+      "\\subsection{Extended Kalman Filter}",
+      "\\subsubsection{Process Noise}",
+      "The covariance is $Q = \\begin{bmatrix} q_1 & 0 \\\\ 0 & q_2 \\end{bmatrix}$.",
+      "Use \\verb|\\begin{align}| in display math.",
+      "\\section{Controller Design}",
+      "\\subsection{Proportional-Derivative Control}",
+      "The gain is $K = \\begin{bmatrix} k_p & k_d \\end{bmatrix}$ for tuning.",
+      "\\section{Monte Carlo Evaluation}",
+      "\\begin{equation}",
+      "  e = x - x_{\\text{ref}}",
+      "\\end{equation}",
+    ].join("\n");
+    const mounted = mount(11, [latexTreeSupport()], doc);
+    await new Promise(requestAnimationFrame);
+
+    const rows = [...mounted.dom.querySelectorAll(".cm-stickyRow")];
+    expect(rows.map((row) => row.querySelector(".cm-stickyLineNo")?.textContent)).toEqual([
+      "9",
+      "10",
+    ]);
+    expect(rows[0].textContent).toContain("\\section{Monte Carlo Evaluation}");
+    expect(rows[1].textContent).toContain("\\begin{equation}");
   });
 });

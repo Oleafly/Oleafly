@@ -56,6 +56,8 @@ import {
   PDF_DARK_MODES,
   TERMINAL_COLOR_THEMES,
   TERMINAL_FONTS,
+  LATEX_FORMATTER_INDENT_RANGE,
+  LATEX_FORMATTER_LINE_WIDTH_RANGE,
   TYPST_FORMATTER_INDENT_RANGE,
   TYPST_FORMATTER_LINE_WIDTH_RANGE,
   appIconSource,
@@ -954,6 +956,7 @@ function EditorAppearanceTab() {
         checked={editorScriptOperators}
         onChange={setEditorScriptOperators}
       />
+      <MathTypingSettings />
       <SettingsToggleRow
         label={t(($) => $.settings.appearance.editor.autoCloseEnvironments.label)}
         description={t(($) => $.settings.appearance.editor.autoCloseEnvironments.description)}
@@ -1023,8 +1026,122 @@ function EditorAppearanceTab() {
           </Select>
         }
       />
+      <LatexFormatterSettings />
       <TypstEditorSettings />
     </div>
+  );
+}
+
+function MathTypingSettings() {
+  const { t } = useTranslation(["settings"]);
+  const tabOut = useSettingsStore((state) => state.editorMathTabOut);
+  const setTabOut = useSettingsStore((state) => state.setEditorMathTabOut);
+  const cells = useSettingsStore((state) => state.editorMathCells);
+  const setCells = useSettingsStore((state) => state.setEditorMathCells);
+  const grow = useSettingsStore((state) => state.editorGrowBrackets);
+  const setGrow = useSettingsStore((state) => state.setEditorGrowBrackets);
+  return (
+    <>
+      <SettingsToggleRow
+        label={t(($) => $.settings.appearance.editor.mathTabOut.label)}
+        description={t(($) => $.settings.appearance.editor.mathTabOut.description)}
+        checked={tabOut}
+        onChange={setTabOut}
+      />
+      <SettingsToggleRow
+        label={t(($) => $.settings.appearance.editor.mathCells.label)}
+        description={t(($) => $.settings.appearance.editor.mathCells.description)}
+        checked={cells}
+        onChange={setCells}
+      />
+      <SettingsToggleRow
+        label={t(($) => $.settings.appearance.editor.growBrackets.label)}
+        description={t(($) => $.settings.appearance.editor.growBrackets.description)}
+        checked={grow}
+        onChange={setGrow}
+      />
+    </>
+  );
+}
+
+function LatexFormatterSettings() {
+  const { t } = useTranslation(["common", "settings"]);
+  const formatOnSave = useSettingsStore((state) => state.latexFormatOnSave);
+  const setFormatOnSave = useSettingsStore((state) => state.setLatexFormatOnSave);
+  const align = useSettingsStore((state) => state.latexFormatterAlign);
+  const setAlign = useSettingsStore((state) => state.setLatexFormatterAlign);
+  const indent = useSettingsStore((state) => state.latexFormatterIndent);
+  const setIndent = useSettingsStore((state) => state.setLatexFormatterIndent);
+  const wrap = useSettingsStore((state) => state.latexFormatterWrap);
+  const setWrap = useSettingsStore((state) => state.setLatexFormatterWrap);
+  const lineWidth = useSettingsStore((state) => state.latexFormatterLineWidth);
+  const setLineWidth = useSettingsStore((state) => state.setLatexFormatterLineWidth);
+
+  return (
+    <section className="space-y-3 pt-3" aria-labelledby="settings-editor-latex-heading">
+      <SectionHeading id="settings-editor-latex-heading">
+        {t(($) => $.settings.appearance.editor.latex.title)}
+      </SectionHeading>
+      <SettingsToggleRow
+        testId="settings-row-latex-format-on-save"
+        label={t(($) => $.settings.appearance.editor.latex.formatOnSave.label)}
+        description={t(($) => $.settings.appearance.editor.latex.formatOnSave.description)}
+        checked={formatOnSave}
+        onChange={setFormatOnSave}
+      />
+      <SettingsToggleRow
+        testId="settings-row-latex-align"
+        label={t(($) => $.settings.appearance.editor.latex.align.label)}
+        description={t(($) => $.settings.appearance.editor.latex.align.description)}
+        checked={align}
+        onChange={setAlign}
+      />
+      <SettingsRow
+        testId="settings-row-latex-indent"
+        label={t(($) => $.settings.appearance.editor.latex.indent.label)}
+        description={t(($) => $.settings.appearance.editor.latex.indent.description)}
+        control={
+          <TickSlider
+            label={t(($) => $.settings.appearance.editor.latex.indent.label)}
+            testId="settings-latex-indent"
+            min={LATEX_FORMATTER_INDENT_RANGE.min}
+            max={LATEX_FORMATTER_INDENT_RANGE.max}
+            step={LATEX_FORMATTER_INDENT_RANGE.step}
+            labelEvery={1}
+            value={indent}
+            onValueChange={setIndent}
+            format={String}
+          />
+        }
+      />
+      <SettingsToggleRow
+        testId="settings-row-latex-wrap"
+        label={t(($) => $.settings.appearance.editor.latex.wrap.label)}
+        description={t(($) => $.settings.appearance.editor.latex.wrap.description)}
+        checked={wrap}
+        onChange={setWrap}
+      />
+      {wrap ? (
+        <SettingsRow
+          testId="settings-row-latex-line-width"
+          label={t(($) => $.settings.appearance.editor.latex.lineWidth.label)}
+          description={t(($) => $.settings.appearance.editor.latex.lineWidth.description)}
+          control={
+            <TickSlider
+              label={t(($) => $.settings.appearance.editor.latex.lineWidth.label)}
+              testId="settings-latex-line-width"
+              min={LATEX_FORMATTER_LINE_WIDTH_RANGE.min}
+              max={LATEX_FORMATTER_LINE_WIDTH_RANGE.max}
+              step={LATEX_FORMATTER_LINE_WIDTH_RANGE.step}
+              labelEvery={40}
+              value={lineWidth}
+              onValueChange={setLineWidth}
+              format={String}
+            />
+          }
+        />
+      ) : null}
+    </section>
   );
 }
 
@@ -1437,6 +1554,8 @@ function PdfPreviewTab() {
   const setHtmlDarkMode = useSettingsStore((state) => state.setHtmlDarkMode);
   const pdfReview = useSettingsStore((state) => state.pdfReview);
   const setPdfReview = useSettingsStore((state) => state.setPdfReview);
+  const scrollSync = useSettingsStore((state) => state.scrollSync);
+  const setScrollSync = useSettingsStore((state) => state.setScrollSync);
   const pdfBookSpreads = useSettingsStore((state) => state.pdfBookSpreads);
   const setPdfBookSpreads = useSettingsStore((state) => state.setPdfBookSpreads);
   return (
@@ -1469,6 +1588,12 @@ function PdfPreviewTab() {
         description={t(($) => $.settings.appearance.preview.hoverPreview.description)}
         checked={hoverPreview}
         onChange={setHoverPreview}
+      />
+      <SettingsToggleRow
+        label={t(($) => $.settings.appearance.preview.scrollSync.label)}
+        description={t(($) => $.settings.appearance.preview.scrollSync.description)}
+        checked={scrollSync}
+        onChange={setScrollSync}
       />
       <SettingsToggleRow
         testId="settings-pdf-review"

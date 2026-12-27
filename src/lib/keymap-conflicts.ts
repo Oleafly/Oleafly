@@ -49,12 +49,15 @@ function sharesOnPurpose(app: ShortcutId, editor: EditorKeyId): boolean {
   return app === "shortcutReference" && editor === "toggleComment";
 }
 
+export function worksInEditor(id: ShortcutId): boolean {
+  const scope = SCOPES.get(id);
+  return scope === undefined || scope === "tabs";
+}
 export function actionsMeet(left: KeyAction, right: KeyAction): boolean {
   if (left.kind === "app" && right.kind === "app") return shortcutScopesOverlap(SCOPES.get(left.id), SCOPES.get(right.id));
   if (left.kind === "editor" && right.kind === "editor") return true;
   const [app, editor] = left.kind === "app" ? [left, right] : [right, left];
-  const scope = SCOPES.get(app.id as ShortcutId);
-  return (scope === undefined || scope === "tabs") && !sharesOnPurpose(app.id as ShortcutId, editor.id as EditorKeyId);
+  return worksInEditor(app.id as ShortcutId) && !sharesOnPurpose(app.id as ShortcutId, editor.id as EditorKeyId);
 }
 
 function actionsByKey({ bindings, keys, inEffect }: KeysInUse): Map<string, KeyAction[]> {

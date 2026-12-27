@@ -1,4 +1,3 @@
-import { trimTrailingSeparators } from "./path-utils";
 import type { TerminalPlatform } from "./terminal-keys";
 
 export type TerminalShellKind = "posix" | "fish" | "powershell" | "cmd";
@@ -54,21 +53,9 @@ export function terminalPathArg(kind: TerminalShellKind, platform: TerminalPlatf
   return quoteShellArg(kind, windowsShell ? path.replaceAll("/", "\\") : path);
 }
 
-/**
- * A project path as an absolute path for the shell, from the project
- * folder's path on this computer: `C:/…` for Git Bash (terminalPathArg turns
- * it into backslashes for cmd and PowerShell) and `/mnt/c/…` under WSL.
- * Null when WSL can't name the folder (a network share).
- */
-export function absoluteTerminalPath(
-  root: string,
-  path: string,
-  platform: TerminalPlatform,
-  wsl: boolean,
-): string | null {
-  const joined = `${trimTrailingSeparators(root)}/${path}`;
-  if (platform !== "windows") return joined;
-  const forward = joined.replaceAll("\\", "/");
+export function shellFilePath(path: string, platform: TerminalPlatform, wsl: boolean): string | null {
+  if (platform !== "windows") return path;
+  const forward = path.replaceAll("\\", "/");
   if (!wsl) return forward;
   const drive = /^([A-Za-z]):\//.exec(forward);
   return drive ? `/mnt/${drive[1].toLowerCase()}/${forward.slice(3)}` : null;

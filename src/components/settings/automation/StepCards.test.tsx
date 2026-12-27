@@ -132,6 +132,7 @@ describe("the step cards", () => {
     const user = show(programStep("sort"));
     await choose(user, editor.reads, inputs.selection);
     await choose(user, editor.output, outputs.file);
+    expect(screen.getByRole("textbox", { name: editor.fileName })).toHaveAttribute("autocorrect", "off");
     await user.type(screen.getByRole("textbox", { name: editor.fileName }), "out.txt");
     expect(steps).toMatchObject([{ input: "selection", output: "file", outputFile: "out.txt" }]);
   });

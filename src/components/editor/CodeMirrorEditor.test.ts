@@ -26,10 +26,10 @@ vi.mock("@oleafly/latex-intelligence", async (importOriginal) => ({
 }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@/lib/toast", () => ({ toast: mocks.toast, notifyError: mocks.notifyError }));
-const formatting = vi.hoisted(() => ({ saveTypstDocument: vi.fn(async () => {}) }));
+const formatting = vi.hoisted(() => ({ saveFormattedDocument: vi.fn(async () => {}) }));
 vi.mock("./cm/language-service-format", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./cm/language-service-format")>()),
-  saveTypstDocument: formatting.saveTypstDocument,
+  saveFormattedDocument: formatting.saveFormattedDocument,
 }));
 
 import { EditorView } from "@codemirror/view";
@@ -129,7 +129,20 @@ describe("saveActiveFromKeymap with Typst format on save", () => {
 
     saveActiveFromKeymap();
 
-    expect(formatting.saveTypstDocument).toHaveBeenCalledWith(view);
+    expect(formatting.saveFormattedDocument).toHaveBeenCalledWith(view);
+    expect(saveActive).not.toHaveBeenCalled();
+  });
+
+  it("formats a LaTeX file too when that is on", () => {
+    const saveActive = vi.fn().mockResolvedValue(undefined);
+    useFilesStore.setState({ projectId: "p1", activePath: "main.tex", saveActive } as never);
+    useSettingsStore.getState().setLatexFormatOnSave(true);
+    try {
+      saveActiveFromKeymap();
+    } finally {
+      useSettingsStore.getState().setLatexFormatOnSave(false);
+    }
+    expect(formatting.saveFormattedDocument).toHaveBeenCalledWith(view);
     expect(saveActive).not.toHaveBeenCalled();
   });
 
@@ -142,7 +155,7 @@ describe("saveActiveFromKeymap with Typst format on save", () => {
     saveActiveFromKeymap();
     await settle();
 
-    expect(formatting.saveTypstDocument).not.toHaveBeenCalled();
+    expect(formatting.saveFormattedDocument).not.toHaveBeenCalled();
     expect(saveActive).toHaveBeenCalledTimes(2);
   });
 });

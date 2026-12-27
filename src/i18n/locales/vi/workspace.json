@@ -140,6 +140,18 @@
     "reload": "Tải lại Oleafly"
   },
   "structure": {
+    "goTo": "Đi tới mục",
+    "moveUp": "Di chuyển mục lên",
+    "moveDown": "Di chuyển mục xuống",
+    "promote": "Tăng cấp của mục",
+    "demote": "Giảm cấp của mục",
+    "sectionProblems": {
+      "none": "Không có mục nào ở đây.",
+      "edge": "Không có mục nào cùng cấp để đổi chỗ.",
+      "highest": "Mục này đã ở cấp cao nhất.",
+      "deepest": "Mục này hoặc một mục bên trong nó đã ở cấp thấp nhất.",
+      "changed": "Tệp đã thay đổi. Hãy thử lại khi dàn ý được cập nhật."
+    },
     "ariaLabel": "Cấu trúc tài liệu",
     "collapseAll": "Thu gọn tất cả mục cấu trúc",
     "empty": "Không có tệp được hỗ trợ trong bản đồ dự án.",
@@ -196,6 +208,7 @@
     "color": "Màu",
     "customColor": "Màu tuỳ chỉnh",
     "dropRefused_other": "{{count}} tên tệp có ký tự điều khiển, nên terminal sẽ không gõ chúng.",
+    "dropWithoutPath": "Mục này chưa được lưu thành tệp trên máy tính, nên terminal không có đường dẫn để gõ. Hãy lưu trước, rồi thả vào đây.",
     "errors": {
       "input": "shell không thể nhận đầu vào",
       "resize": "Terminal không thể đổi kích thước",

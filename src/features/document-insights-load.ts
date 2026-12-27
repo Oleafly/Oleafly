@@ -17,7 +17,7 @@ export type LoadedInsights =
   | { engine: "markdown"; insights: DocumentInsightsBase };
 
 const TYPST_FILE = /\.typ$/iu;
-const LATEX_FILE = /\.(?:tex|ltx|latex|sty|cls|bib)$/iu;
+const LATEX_FILE = /\.(?:tex|ltx|latex|rnw|jnw|sty|cls|bib)$/iu;
 const MARKDOWN_FILE = /\.(?:md|markdown|qmd|rmd|bib|json|ya?ml)$/iu;
 const MAX_EXTRA_READS = 200;
 

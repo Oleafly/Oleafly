@@ -132,6 +132,21 @@
       "keywords": "stäng avsluta miljö begin latex",
       "label": "Stäng LaTeX-miljön"
     },
+    "removeBookmarks": {
+      "label": "Ta bort alla bokmärken"
+    },
+    "scrollSync": {
+      "enable": "Rulla redigeraren och PDF:en tillsammans",
+      "disable": "Sluta rulla redigeraren och PDF:en tillsammans"
+    },
+    "openPdfElsewhere": {
+      "keywords": "extern pdf visare öppna program",
+      "label": "Öppna PDF:en i en annan visare"
+    },
+    "buildRecipes": {
+      "keywords": "recept byggrecept bygga latexmkrc argument utkast steg",
+      "label": "Redigera byggrecept"
+    },
     "formatDocument": {
       "keywords": "formatera snygga till indrag typstyle typst format",
       "label": "Formatera dokumentet"
@@ -186,7 +201,11 @@
       "label": "Punktlista"
     },
     "newProject": {
-      "label": "Nytt projekt…"
+      "label": "Nytt projekt"
+    },
+    "newBlankProject": {
+      "keywords": "nytt tomt projekt dokument skapa",
+      "label": "Nytt tomt {{format}}-projekt"
     },
     "newTerminal": {
       "keywords": "terminal shell konsol ny",
@@ -579,6 +598,38 @@
       "reproducible": "Reproducerbart bygge",
       "saveFailed": "Det gick inte att spara bygginställningen."
     },
+    "recipes": {
+      "title": "Byggrecept (det här projektet)",
+      "help": "Ett recept ändrar hur projektet byggs. Det kan köra TeX-kod före dokumentet, använda projektets latexmkrc eller köra dina egna steg.",
+      "standard": "Standardbygge",
+      "create": "Skapa ett byggrecept",
+      "edit": "Redigera byggrecept",
+      "saveFailed": "Det gick inte att spara byggrecepten.",
+      "dialogTitle": "Byggrecept",
+      "dialogDescription": "Varje recept är ett annat sätt att bygga projektet. Välj ett i kompileringsmenyn.",
+      "add": "Lägg till recept",
+      "remove": "Ta bort receptet",
+      "defaultName": "Recept {{number}}",
+      "empty": "Inga recept än. Lägg till ett för att bygga ett utkast, använda projektets latexmkrc eller köra dina egna steg.",
+      "name": "Namn",
+      "how": "Bygg med",
+      "compiler": "Kompilatorn du har valt",
+      "ownSteps": "Mina egna steg",
+      "runFirst": "TeX-kod som körs först",
+      "runFirstHelp": "Körs före dokumentet, så att samma fil kan ge både ett utkast och en slutlig version.",
+      "latexmkrc": "Använd projektets latexmkrc",
+      "latexmkrcHelp": "Läser latexmkrc eller .latexmkrc från projektet efter Oleaflys egna inställningar.",
+      "arguments": "Extra argument till latexmk",
+      "steps": "Steg",
+      "stepsHelp": "Ett kommando på varje rad, som körs i ordning. %DOC_EXT% är huvuddokumentet, %DOCFILE% är dess namn utan .tex och %OUTDIR% är byggmappen. Börja en rad med - för att fortsätta även om den misslyckas.",
+      "pdf": "PDF",
+      "pdfHelp": "Lämna tomt om PDF:en hamnar i %OUTDIR% eller bredvid huvuddokumentet.",
+      "needsSystemTex": "latexmkrc, extra argument och egna steg kräver en kompilator från systemets TeX. Välj en i kompileringsmenyn.",
+      "allow": "Tillåt externa kommandon",
+      "allowHelp": "Det här receptet kör program på den här datorn. Andra som öppnar projektet bestämmer själva.",
+      "save": "Spara",
+      "saveAndUse": "Spara och bygg"
+    },
     "typstVariant": {
       "title": "Variant (det här projektet)",
       "help": "En variant skickar egna värden till sys.inputs, till exempel för ett utkast eller en tryckfärdig version. Den valda varianten stannar på den här datorn. Lägg till eller redigera varianter under Dokumentinställningar.",
@@ -749,8 +800,51 @@
     "titleImportScan": "Det här projektet kräver mer än den inbyggda motorn",
     "titleTexMissing": "Den här kompilatorn behöver en fungerande TeX-distribution"
   },
+  "replaceInProject": {
+    "title": "Sök och ersätt i projektet",
+    "close": "Stäng Sök och ersätt",
+    "find": "Sök",
+    "replace": "Ersätt med",
+    "matchCase": "Skilj på gemener och versaler",
+    "wholeWord": "Hela ord",
+    "regex": "Reguljärt uttryck",
+    "files": "Bara i de här filerna",
+    "filesPlaceholder": "Bara i de här filerna, till exempel *.tex eller chapters/",
+    "start": "Skriv det du vill söka efter. Ingenting ändras förrän du ersätter.",
+    "none": "Inga träffar.",
+    "more_one": "{{count}} träff till",
+    "more_other": "{{count}} träffar till",
+    "limited": "Bara de första {{count}} träffarna visas och ersätts.",
+    "submit": "Ersätt alla",
+    "fileCount_one": "{{count}} fil",
+    "fileCount_other": "{{count}} filer",
+    "submitCount_one": "Ersätt {{count}} träff i {{files}}",
+    "submitCount_other": "Ersätt {{count}} träffar i {{files}}",
+    "done_one": "Ersatte {{count}} träff i {{files}}.",
+    "done_other": "Ersatte {{count}} träffar i {{files}}.",
+    "undo": "Ångra",
+    "failed": "De här filerna kunde inte ändras: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Annan PDF-visare",
+    "description": "Öppna den kompilerade PDF:en i ett annat program, vid raden du redigerar. PDF:en uppdateras där efter varje kompilering.",
+    "none": "Ingen",
+    "system": "Standardappen för PDF",
+    "systemHelp": "Standardappen öppnar PDF:en utan att gå till raden.",
+    "custom": "Eget kommando",
+    "command": "Kommando",
+    "commandHelp": "%PDF% är PDF:en, %TEX% är den öppna filen, och %LINE% och %COLUMN% är platsen i den.",
+    "notInstalled": "Oleafly hittar inte {{viewer}} på den här datorn.",
+    "goToPdf": "Använd den för Gå till PDF",
+    "goToPdfHelp": "Gå till PDF öppnar den här visaren i stället för förhandsvisningen.",
+    "back": "Gå tillbaka till Oleafly från visaren",
+    "backHelp": "Klistra in det här kommandot i visarens inställningar för omvänd sökning eller egen redigerare.",
+    "another": "en annan visare",
+    "failed": "Det gick inte att öppna PDF:en i den andra visaren."
+  },
   "shellCommands": {
     "allow": "Tillåt externa kommandon",
+    "recipeBanner": "Byggreceptet för det här projektet kör program på den här datorn. Tillåt dem bara om du litar på alla filer i projektet.",
     "banner": "Det här dokumentet kör externa kommandon när det kompileras, och det här projektet blockerar dem. Tillåt dem bara om du litar på alla filer i projektet."
   },
   "codeExecution": {
@@ -1197,7 +1291,26 @@
       "harper": {
         "description": "Kontrollera engelsk grammatik och stil i LaTeX, Typst och Markdown, i både källkods- och visuell redigering, med åtgärder i ett klick.",
         "label": "Grammatik och stil (Harper)",
-        "englishOnly": "Grammatikkontroll fungerar bara för engelska. Den är pausad så länge stavningsordlistan är {{name}}."
+        "englishOnly": "Grammatikkontroll fungerar bara för engelska. Den är pausad så länge stavningsordlistan är {{name}}. Slå på LanguageTool för att kontrollera det språket."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "Kontrollera grammatiken på mer än 30 språk med en LanguageTool-server. Harper sköter fortfarande engelskan om du inte väljer något annat.",
+        "where": "Server",
+        "local": "På den här datorn",
+        "public": "languagetool.org",
+        "custom": "En annan adress",
+        "localHelp": "Din text stannar på den här datorn. Starta LanguageTools server först. Den svarar på {{address}}.",
+        "publicHelp": "Texten i den öppna filen skickas till languagetool.org. Den kostnadsfria tjänsten begränsar hur mycket den kontrollerar per minut, så ett långt dokument tar en stund.",
+        "customHelp": "Texten i den öppna filen skickas till den här adressen.",
+        "address": "Serveradress",
+        "save": "Spara",
+        "test": "Testa anslutningen",
+        "testing": "Testar",
+        "works": "Ansluten. Servern kontrollerar {{language}}.",
+        "worksWithout": "Ansluten, men servern kan inte kontrollera {{language}}.",
+        "english": "Använd det även för engelska",
+        "englishDescription": "Kontrollera engelska med LanguageTool i stället för Harper."
       },
       "offline": {
         "description": "Kompilera med --only-cached och hämta aldrig paket över nätverket.",
@@ -1760,6 +1873,38 @@
     "error": "Fel",
     "warning": "Varning"
   },
+  "legacyFiles": {
+    "title": "{{path}} använder en äldre teckenkodning",
+    "description": "Oleafly arbetar med UTF-8. Kontrollera att bokstäverna ser rätt ut och konvertera sedan. Originalfilerna sparas.",
+    "reading": "Läser projektets filer",
+    "encoding": "Teckenkodning",
+    "more_one": "och {{count}} till",
+    "more_other": "och {{count}} till",
+    "doesNotFit": "Den här teckenkodningen passar inte filen. Välj en annan.",
+    "notText": "Det här ser inte ut att vara en textfil.",
+    "convert": "Konvertera och öppna",
+    "converted_one": "Konverterade {{count}} fil till UTF-8",
+    "converted_other": "Konverterade {{count}} filer till UTF-8",
+    "names": {
+      "western": "Västeuropeisk (Latin 1, Windows)",
+      "westernEuro": "Västeuropeisk med € (Latin 9)",
+      "mac": "Västeuropeisk (äldre Mac)",
+      "centralWindows": "Centraleuropeisk (Windows)",
+      "central": "Centraleuropeisk (Latin 2)",
+      "cyrillic": "Kyrillisk (Windows)",
+      "cyrillicKoi": "Kyrillisk (KOI8-R)",
+      "greek": "Grekisk",
+      "turkish": "Turkisk",
+      "hebrew": "Hebreisk",
+      "arabic": "Arabisk",
+      "japanese": "Japansk (Shift JIS)",
+      "japaneseEuc": "Japansk (EUC)",
+      "chineseSimplified": "Kinesisk, förenklad (GB)",
+      "chineseTraditional": "Kinesisk, traditionell (Big5)",
+      "korean": "Koreansk",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Byt namn på fil",
     "titleFolder": "Byt namn på mapp",
@@ -1867,8 +2012,11 @@
     "reset": "Återställ"
   },
   "snippets": {
+    "title": "Kodsnuttar",
     "mySnippets": "Mina kodsnuttar",
+    "thisProject": "Det här projektet",
     "saveAsSnippet": "Spara som kodsnutt…",
+    "wrapWith": "Omslut med",
     "autoNote": "{{trigger}} ersattes. Ångra eller Backspace ger tillbaka den.",
     "fastMathTip": "Med Fast math påslaget skriver // ett bråk i matematik.",
     "turnOnFastMath": "Slå på Fast math",
@@ -1881,6 +2029,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Alla"
     },
@@ -1899,6 +2049,7 @@
       "count": "{{shown}} av {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Skriv {{trigger}} för att få den här utan att öppna paletten.",
+      "learnKeys": "Tryck på {{keys}} för att få den här utan att öppna paletten.",
       "noMatches": "Inga kodsnuttar matchar."
     },
     "save": {
@@ -1908,6 +2059,7 @@
       "trigger": "Utlösare",
       "triggerPlaceholder": "rtab",
       "expands": "Aktivering",
+      "shortcut": "Kortkommando",
       "found": "hittat i din markering",
       "fields": "Gör dessa till fält",
       "fieldsFound_one": "{{count}} hittades",

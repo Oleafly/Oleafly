@@ -4,6 +4,7 @@ import {
   type LatexDefinitions,
   type LatexWrapperSection,
 } from "./latex-definitions";
+import { maskCodeChunks } from "./code-chunks";
 import { decodeLatexAccents, isBackslashEscaped } from "./tex-text";
 
 const SIMPLE_TEXT_COMMAND_NAMES: ReadonlySet<string> = new Set([
@@ -104,7 +105,8 @@ function unwrapPlainGroups(text: string): string {
   );
 }
 
-function maskComments(text: string): string {
+function maskComments(source: string): string {
+  const text = maskCodeChunks(source);
   return text
     .split("\n")
     .map((line) => {
@@ -162,7 +164,7 @@ function collectDefinitions(text: string, macros: Map<string, string>): void {
   }
 }
 
-const LATEX_MACRO_SOURCE = /\.(?:cls|latex|ltx|sty|tex)$/iu;
+const LATEX_MACRO_SOURCE = /\.(?:cls|jnw|latex|ltx|rnw|sty|tex)$/iu;
 
 function collectFileMacros(source: string, macros: Map<string, string>): void {
   const text = maskComments(source);
@@ -209,7 +211,7 @@ export function createLatexOutlineMacroCollector(): (
   };
 }
 
-export const LATEX_DOCUMENT_SOURCE = /\.(?:latex|ltx|tex)$/iu;
+export const LATEX_DOCUMENT_SOURCE = /\.(?:jnw|latex|ltx|rnw|tex)$/iu;
 
 type FileDefinitions = Readonly<{ source: string; masked: string; definitions: LatexDefinitions }>;
 type FileWrapperSections = Readonly<{ source: string; key: string; sections: readonly LatexWrapperSection[] }>;

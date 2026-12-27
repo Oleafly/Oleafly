@@ -11,14 +11,20 @@ import {
 } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import {
+  type Affixes,
   type BodyNode,
+  bodyForSelection,
+  bodyHasFields,
   bodyUses,
+  bodyWithoutSelection,
+  findWrapping,
   parseCodeMirrorTemplate,
   type RenderEnv,
   type Rendered,
   renderBody,
   type SnippetLanguage,
   type SnippetRecord,
+  wrapAffixes,
 } from "@oleafly/snippets";
 import { editorMessageOr } from "../message-keys";
 import { editorMessage } from "../messages";
@@ -34,8 +40,12 @@ import {
   snippetSessionFor,
   snippetSessionInstall,
 } from "./session";
+import { startTypingInVim } from "./vim";
 
-export type SnippetTriggerKind = "list" | "tab" | "auto" | "hint" | "palette";
+export type SnippetTriggerKind = "list" | "tab" | "auto" | "hint" | "palette" | "key";
+
+/** Chosen for the text that is selected right now, not typed over it. */
+const CHOSEN: ReadonlySet<SnippetTriggerKind> = new Set(["palette", "key"]);
 
 interface SnippetInsertOptions {
   captures?: readonly string[];
@@ -51,6 +61,9 @@ interface InsertPlan extends Pick<SnippetInsertOptions, "completion" | "rangeEff
   captures: readonly string[];
   clipboard: string;
   userEvent: string | null;
+  /** The selection is wrapped where it is and stays selected. */
+  chosen: boolean;
+  affixes: readonly Affixes[] | null;
 }
 
 const INDENT_PROBE = 256;
@@ -96,8 +109,16 @@ interface Trigger {
   cursor: number;
 }
 
+/** Spaces and line breaks at the ends of a selection stay outside: `**word** `, never `**word **`. */
+function withoutEdges(state: EditorState, range: SelectionRange): { from: number; to: number } {
+  const text = state.sliceDoc(range.from, range.to);
+  if (text.trim() === "") return { from: range.from, to: range.to };
+  return { from: range.to - text.trimStart().length, to: range.from + text.trimEnd().length };
+}
+
 function selectionText(state: EditorState, range: SelectionRange, trigger: Trigger, plan: InsertPlan): string {
   if (!plan.wraps) return "";
+  if (plan.chosen) return state.sliceDoc(trigger.from, trigger.to);
   if (!range.empty) return state.sliceDoc(range.from, range.to);
   return overtypedText(state, trigger.from, trigger.to) ?? "";
 }
@@ -151,24 +172,37 @@ function announced(plan: InsertPlan): StateEffect<unknown>[] {
   return plan.name ? [EditorView.announce.of(editorMessage("snippets.inserted", { name: plan.name }))] : [];
 }
 
-function restSelection(rendered: Rendered, from: number): EditorSelection {
+function restRange(rendered: Rendered, plan: InsertPlan, from: number): SelectionRange {
+  const { selected } = rendered;
+  if (plan.chosen && selected && !rendered.fields.some((field) => field.index === 0)) {
+    return EditorSelection.range(from + selected.from, from + selected.to);
+  }
+  return EditorSelection.cursor(from + rendered.exit);
+}
+
+function restSelection(rendered: Rendered, plan: InsertPlan, from: number): EditorSelection {
   const exitField = rendered.fields.find((field) => field.index === 0);
-  if (!exitField) return EditorSelection.single(from + rendered.exit);
+  if (!exitField) return EditorSelection.create([restRange(rendered, plan, from)]);
   return EditorSelection.create(
     exitField.ranges.map((range) => EditorSelection.range(from + range.from, from + range.to)),
   );
 }
 
+/** A place for the selection that nothing fills becomes a field, so the cursor doesn't end up behind it. */
+function render(nodes: BodyNode[], env: RenderEnv): Rendered {
+  return renderBody(env.selection === "" ? bodyWithoutSelection(nodes) : nodes, env);
+}
+
 function insertAtMain(view: EditorView, plan: InsertPlan, from: number, to: number): void {
   const state = view.state;
   const port = snippetPort(state);
-  const rendered = renderBody(plan.nodes, renderEnv(state, state.selection.main, { from, to, cursor: 0 }, plan, port));
+  const rendered = render(plan.nodes, renderEnv(state, state.selection.main, { from, to, cursor: 0 }, plan, port));
   const session = needsSnippetSession(rendered) ? snippetSessionFor(plan.recordId, rendered, from) : null;
   const end = from + rendered.text.length;
   const flash = snippetFlashEffect(from, end);
   view.dispatch({
     changes: { from, to, insert: rendered.text },
-    selection: session ? firstFieldSelection(session) : restSelection(rendered, from),
+    selection: session ? firstFieldSelection(session) : restSelection(rendered, plan, from),
     effects: [
       clearOvertyped.of(null),
       ...clearedCodeMirrorSnippet(state),
@@ -191,6 +225,13 @@ interface Piece {
   rendered: Rendered;
 }
 
+/** Of several selections, those that have the wrapping stay as they are while the others get it. */
+function alreadyWrapped(state: EditorState, plan: InsertPlan, from: number, to: number): Rendered | null {
+  if (from === to || !wrappingAt(state, plan.affixes, from, to)) return null;
+  const text = state.sliceDoc(from, to);
+  return { text, fields: [], mirrors: [], exit: text.length, selected: { from: 0, to: text.length } };
+}
+
 function cursorPieces(state: EditorState, plan: InsertPlan, from: number, to: number): Piece[] {
   const port = snippetPort(state);
   const main = state.selection.main;
@@ -201,11 +242,13 @@ function cursorPieces(state: EditorState, plan: InsertPlan, from: number, to: nu
   state.selection.ranges.forEach((range, cursor) => {
     let start = range === main ? from : range.from + fromOffset;
     let end = range === main ? to : range.from + toOffset;
-    if (range !== main && (start < 0 || end > state.doc.length || state.sliceDoc(start, end) !== replaced)) {
+    if (plan.chosen) ({ from: start, to: end } = withoutEdges(state, range));
+    else if (range !== main && (start < 0 || end > state.doc.length || state.sliceDoc(start, end) !== replaced)) {
       start = range.from;
       end = range.to;
     }
-    pieces.push({ start, end, rendered: renderBody(plan.nodes, renderEnv(state, range, { from: start, to: end, cursor }, plan, port)) });
+    const env = renderEnv(state, range, { from: start, to: end, cursor }, plan, port);
+    pieces.push({ start, end, rendered: alreadyWrapped(state, plan, start, end) ?? render(plan.nodes, env) });
   });
   return pieces;
 }
@@ -235,13 +278,13 @@ function insertAtEachCursor(view: EditorView, plan: InsertPlan, from: number, to
   const session = pieces.length > 0 && needsSnippetSession(pieces[0].rendered) ? sessionAcrossCursors(plan.recordId, pieces) : null;
   let shift = 0;
   const exits = pieces.map((piece) => {
-    const exit = piece.start + shift + piece.rendered.exit;
+    const rest = restRange(piece.rendered, plan, piece.start + shift);
     shift += piece.rendered.text.length - (piece.end - piece.start);
-    return EditorSelection.cursor(exit);
+    return rest;
   });
   view.dispatch({
     changes,
-    selection: session ? firstFieldSelection(session) : EditorSelection.create(exits),
+    selection: session ? firstFieldSelection(session) : EditorSelection.create(exits, state.selection.mainIndex),
     effects: [
       clearOvertyped.of(null),
       ...clearedCodeMirrorSnippet(state),
@@ -253,6 +296,63 @@ function insertAtEachCursor(view: EditorView, plan: InsertPlan, from: number, to
     scrollIntoView: true,
   });
   if (session && fieldOffersList(session.fields[0])) startCompletion(view);
+}
+
+/** Enough of the text before a wrapping to tell `**` from `*` and `\\` from a command. */
+const MARKS_BEFORE = 16;
+
+interface Removal {
+  from: number;
+  to: number;
+  before: number;
+  after: number;
+}
+
+function wrappingAt(state: EditorState, affixes: readonly Affixes[] | null, from: number, to: number): Removal | null {
+  if (!affixes) return null;
+  const longest = Math.max(...affixes.map(({ before, after }) => Math.max(before.length, after.length))) + MARKS_BEFORE;
+  const found = findWrapping(
+    state.sliceDoc(from, to),
+    state.sliceDoc(Math.max(0, from - longest), from),
+    state.sliceDoc(to, Math.min(state.doc.length, to + longest)),
+    affixes,
+  );
+  if (!found) return null;
+  const { before, after } = found.affixes;
+  const sizes = { before: before.length, after: after.length };
+  return found.outside ? { from: from - before.length, to: to + after.length, ...sizes } : { from, to, ...sizes };
+}
+
+/** Using a snippet on text it already wraps takes the wrapping off, as Bold does in a word processor. */
+function unwrap(view: EditorView, plan: InsertPlan): boolean {
+  const state = view.state;
+  const removals: Removal[] = [];
+  for (const range of state.selection.ranges) {
+    const { from, to } = withoutEdges(state, range);
+    const removal = wrappingAt(state, plan.affixes, from, to);
+    if (!removal || removals.some((other) => removal.from < other.to)) return false;
+    removals.push(removal);
+  }
+  let shift = 0;
+  const kept = removals.map(({ from, to, before, after }) => {
+    const start = from - shift;
+    shift += before + after;
+    return EditorSelection.range(start, start + (to - after) - (from + before));
+  });
+  view.dispatch({
+    changes: removals.flatMap(({ from, to, before, after }) => [
+      { from, to: from + before },
+      { from: to - after, to },
+    ]),
+    selection: EditorSelection.create(kept, state.selection.mainIndex),
+    effects: [
+      clearOvertyped.of(null),
+      ...(plan.name ? [EditorView.announce.of(editorMessage("snippets.removed", { name: plan.name }))] : []),
+    ],
+    annotations: annotationsFor(plan),
+    scrollIntoView: true,
+  });
+  return true;
 }
 
 function runPlan(view: EditorView, plan: InsertPlan, from: number, to: number): void {
@@ -281,21 +381,31 @@ export function insertSnippet(
   const state = view.state;
   if (state.readOnly) return false;
   const port = snippetPort(state);
-  const nodes = snippetBody(record, port?.language() ?? null);
-  if (!nodes) return false;
+  const body = snippetBody(record, port?.language() ?? null);
+  if (!body) return false;
+  const main = state.selection.main;
+  const chosen = CHOSEN.has(kind) && from === main.from && to === main.to;
+  const selected = chosen && state.selection.ranges.some((range) => !range.empty);
+  const filled = selected ? bodyForSelection(body) : null;
+  const nodes = filled ?? body;
   const plan: InsertPlan = {
     nodes,
     recordId: record.id,
     name: snippetName(record),
-    wraps: record.wraps,
+    wraps: record.wraps || filled !== null,
+    chosen: selected ? filled !== null : chosen,
+    affixes: chosen ? wrapAffixes(bodyForSelection(body) ?? body) : null,
     captures: options.captures ?? [],
     clipboard: "",
     userEvent: kind === "auto" ? "input.type" : "input.complete",
     completion: options.completion,
     rangeEffect: options.rangeEffect,
   };
-  if (port && bodyUses(nodes, "CLIPBOARD")) withClipboard(view, port, plan, from, to);
-  else runPlan(view, plan, from, to);
+  if (plan.affixes && unwrap(view, plan)) return true;
+  if (chosen && (!selected || bodyHasFields(nodes))) startTypingInVim(view);
+  const at = plan.chosen ? withoutEdges(view.state, view.state.selection.main) : { from, to };
+  if (port && bodyUses(nodes, "CLIPBOARD")) withClipboard(view, port, plan, at.from, at.to);
+  else runPlan(view, plan, at.from, at.to);
   port?.recordUse(record.id);
   return true;
 }
@@ -315,6 +425,8 @@ function insertNodes(
       recordId: "",
       name: null,
       wraps: false,
+      chosen: false,
+      affixes: null,
       captures: [],
       clipboard: "",
       userEvent: completion ? "input.complete" : null,

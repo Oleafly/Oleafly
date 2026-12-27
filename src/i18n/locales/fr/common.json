@@ -133,6 +133,8 @@
     "hotkeys": "Initialisation des raccourcis clavier…",
     "renameSymbol": "Initialisation du renommage de symbole…",
     "renameFile": "Initialisation du renommage de fichier…",
+    "buildRecipes": "Initialisation des recettes de compilation…",
+    "replaceInProject": "Initialisation de Rechercher et remplacer…",
     "addCitation": "Initialisation de l'ajout de citation…",
     "zotero": "Initialisation de Zotero…",
     "tableImport": "Initialisation de l'import de tableau…",

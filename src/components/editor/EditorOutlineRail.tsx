@@ -12,7 +12,7 @@ import { useIndexStore } from "@/store/project-index";
 
 export const OUTLINE_RAIL_MIN_EDITOR_WIDTH = 420;
 
-const OUTLINE_DOCUMENT = /\.(?:tex|latex|ltx|typ|md|markdown|qmd|rmd)$/iu;
+const OUTLINE_DOCUMENT = /\.(?:tex|latex|ltx|rnw|jnw|typ|md|markdown|qmd|rmd)$/iu;
 
 export function isOutlineDocument(path: string | null | undefined): boolean {
   return !!path && OUTLINE_DOCUMENT.test(path);

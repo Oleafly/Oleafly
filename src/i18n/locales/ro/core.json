@@ -430,7 +430,6 @@
     "updatedToday": "Actualizat astăzi",
     "updatedYesterday": "Actualizat ieri",
     "autosaveFailed": "Modificările nu au putut fi salvate. Sunt încă în editor.",
-    "openFileEncoding": "„{{path}}” nu poate fi deschis deoarece nu este un fișier text UTF-8. Dacă este text, salvează-l în UTF-8, apoi deschide-l din nou.",
     "openFileFailed": "„{{path}}” nu a putut fi deschis. Vezi jurnalul aplicației pentru detalii.",
     "changedOnDiskElsewhere": "{{path}} s-a schimbat pe disc, așa că Oleafly nu l-a salvat. Deschide-l ca să alegi ce versiune păstrezi."
   },
@@ -507,6 +506,8 @@
     "couldNotStart": "Corectura offline nu a putut porni.",
     "disposed": "Corectura offline a fost oprită.",
     "invalidResponse": "Corectura offline a returnat un răspuns nevalid.",
+    "languageToolFailed": "LanguageTool nu a terminat verificarea gramaticală.",
+    "languageToolUnsupported": "LanguageTool nu poate verifica această limbă.",
     "outOfRangeDiagnostic": "Corectura offline a returnat un diagnostic în afara intervalului.",
     "postFailed": "Documentul nu a putut fi trimis către corectura offline.",
     "restarted": "Corectura offline a repornit.",

@@ -59,6 +59,7 @@ import {
   explainCodedCompileErrors,
   TEX_SETUP_CODES,
   texSetupReason,
+  RECIPE_NEEDS_PERMISSION,
 } from "@/lib/compile-error-codes";
 import { compileHooks, compileHooksActive } from "@/lib/compile-hooks";
 import {
@@ -98,7 +99,7 @@ import {
 import { resolveCompileTarget } from "@/lib/tex-root";
 import { readStoredFlag, storeFlag } from "@/lib/stored-flag";
 import { documentFamily, mainDocumentMissing } from "@/lib/main-document";
-import { compiledHtmlOutput, isNotebookEngine, notebookOutput } from "@/lib/notebook-engines";
+import { compiledHtmlOutput, notebookOutput, runsDocumentCode } from "@/lib/notebook-engines";
 import type { NotebookTool } from "@/lib/notebook-commands";
 import { runtimeNeedFor, type RuntimeNeed } from "@/lib/runtime-needs";
 import { runningCompileOrigin, setRunningCompileOrigin } from "@/store/compile-origin";
@@ -1188,7 +1189,7 @@ const BUILD_READ_EXTENSIONS: Readonly<Record<"latex" | "typst" | "markdown", Rea
   // latexmkrc stands for both latexmkrc and .latexmkrc, see fileExtension.
   // lua is for \directlua and luacode, ist for makeindex styles.
   latex: new Set([
-    ...["tex", "ltx", "sty", "cls", "bst", "bbx", "cbx", "lbx", "def", "cfg", "clo", "fd", "bib"],
+    ...["tex", "ltx", "rnw", "jnw", "r", "jl", "rds", "rdata", "xlsx", "sty", "cls", "bst", "bbx", "cbx", "lbx", "def", "cfg", "clo", "fd", "bib"],
     ...["tikz", "pgf", "csv", "dat", "txt", "pdf", "latexmkrc", "lua", "ist", ...IMAGE_EXTENSIONS],
   ]),
   // csl is a citation style that #bibliography(style: ...) loads.
@@ -1553,15 +1554,13 @@ async function systemTexPrerequisiteGate(ctx: CompileGateContext): Promise<boole
 }
 
 const TYPST_SOURCE_PATH = /\.typ$/i;
+const LATEX_SOURCE_PATH = /\.(?:tex|ltx|latex|sty|cls|bib)$/i;
 
 function formatsBeforeCompileSave(ctx: CompileGateContext): boolean {
   const path = useFilesStore.getState().activePath;
-  return Boolean(
-    ctx.origin === "explicit" &&
-      path &&
-      TYPST_SOURCE_PATH.test(path) &&
-      useSettingsStore.getState().typstFormatOnSave,
-  );
+  if (ctx.origin !== "explicit" || !path) return false;
+  const { latexFormatOnSave, typstFormatOnSave } = useSettingsStore.getState();
+  return (LATEX_SOURCE_PATH.test(path) && latexFormatOnSave) || (TYPST_SOURCE_PATH.test(path) && typstFormatOnSave);
 }
 
 async function formatActiveFileBeforeCompileSave(): Promise<void> {
@@ -2323,7 +2322,7 @@ function maybeOfferCompilerSwitch(ctx: CompileApplyContext, errors: readonly Com
 }
 
 const MAIN_DOCUMENT_MISSING = "compile.main_missing";
-const CODES_SHOWN_AS_CARDS: ReadonlySet<string> = new Set([NOTEBOOK_CODE_NEEDED, MAIN_DOCUMENT_MISSING]);
+const CODES_SHOWN_AS_CARDS: ReadonlySet<string> = new Set([NOTEBOOK_CODE_NEEDED, RECIPE_NEEDS_PERMISSION, MAIN_DOCUMENT_MISSING]);
 
 function cardErrors(
   code: string | undefined,
@@ -2664,7 +2663,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       return undefined;
     }
     setRunningCompileOrigin(origin);
-    runningRunsNotebook = isNotebookEngine(engine) || documentFamily(mainDoc) === "quarto";
+    runningRunsNotebook = runsDocumentCode(engine) || documentFamily(mainDoc) === "quarto";
     runningSnapshotAt = captureStartedAt;
     runningIsRestart = nextIsRestart;
     nextIsRestart = false;

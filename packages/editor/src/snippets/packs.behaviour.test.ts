@@ -248,3 +248,27 @@ describe("Typst's own math names typed by hand", () => {
     },
   );
 });
+
+describe("snippets limited to environments", () => {
+  const limited = parseSnippetFile(
+    JSON.stringify({
+      only: { prefix: "oo", body: "IN", expand: "auto", languages: ["latex"], inEnvironments: ["align"] },
+      never: { prefix: "nn", body: "OUT", expand: "auto", languages: ["latex"], notInEnvironments: ["tikzpicture"] },
+    }),
+    "limited",
+    "user",
+  );
+  const library = buildLibrary({ files: [limited], disabledCollections: new Set(), overrides: [], disabledRegex: new Set() });
+  const typed = (doc: string, text: string) => {
+    const view = snippetEditor(doc, { port: fakePort({ library: () => library, language: () => "latex" }), extensions: [latexLanguage(), snippetAutoExpand()] });
+    type(view, text);
+    return view.state.doc.toString();
+  };
+
+  it("expands only where the snippet may be used", () => {
+    expect(typed("\\begin{align*}\n|\n\\end{align*}", "oo")).toContain("IN");
+    expect(typed("\\begin{gather}\n|\n\\end{gather}", "oo")).not.toContain("IN");
+    expect(typed("\\begin{gather}\n|\n\\end{gather}", "nn")).toContain("OUT");
+    expect(typed("\\begin{tikzpicture}\n\\begin{scope}\n|\n\\end{scope}\n\\end{tikzpicture}", "nn")).not.toContain("OUT");
+  });
+});

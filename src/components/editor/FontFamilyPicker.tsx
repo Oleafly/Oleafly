@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { ROW_WINDOW_ITEM, useRowWindow } from "@/hooks/use-row-window";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { fontFamilyName, matchingFamilies, sourceKinds } from "@/lib/font-families";
@@ -218,8 +218,8 @@ export function FontFamilyCombobox({
           aria-invalid={invalid || undefined}
           disabled={disabled}
           data-modal-escape-inner={showList ? "" : undefined}
+          {...LITERAL_INPUT}
           autoComplete="off"
-          spellCheck={false}
           value={value}
           placeholder={placeholder}
           style={PICKER_FONT}

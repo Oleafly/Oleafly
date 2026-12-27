@@ -2,6 +2,7 @@ import { maskClosedLatexRegions } from "@oleafly/editor/latex-analysis";
 import {
   insideLatexDefinition,
   latexHeadingTitleBrace,
+  maskCodeChunks,
   matchingBrace,
   scanLatexDefinitions,
 } from "@oleafly/latex";
@@ -36,7 +37,7 @@ type SymSink = {
 };
 
 export function maskComments(text: string): string {
-  return text
+  return maskCodeChunks(text)
     .split("\n")
     .map((line) => {
       for (let i = 0; i < line.length; i++) {

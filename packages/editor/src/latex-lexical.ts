@@ -1,8 +1,10 @@
 import { StateField, type EditorState, type Text } from "@codemirror/state";
+import { inlineCodeEnd, isCodeChunkEnd, isCodeChunkHeader } from "@oleafly/latex";
 
 export type LatexIgnoredKind =
   | "comment"
   | "verbatim-environment"
+  | "code-chunk"
   | "inline-verbatim";
 
 export interface LatexIgnoredRange {
@@ -45,6 +47,7 @@ function skipInlineWhitespace(text: string, start: number): number {
 interface LexLimits {
   truncated: boolean;
   closedOnly?: boolean;
+  startsLine?: boolean;
 }
 
 export function latexBalancedGroupEnd(
@@ -267,6 +270,31 @@ function opaqueEnvironmentRange(
   return { range, to };
 }
 
+function codeChunkRange(
+  text: string,
+  base: number,
+  cursor: number,
+  limits: LexLimits,
+): { range: LatexIgnoredRange; to: number } | null {
+  if (text[cursor + 1] !== "<") return null;
+  const lineStart = text.lastIndexOf("\n", cursor) + 1;
+  if (lineStart === 0 && limits.startsLine === false) return null;
+  const headerEnd = lineEnd(text, cursor);
+  if (!isCodeChunkHeader(text.slice(lineStart, headerEnd))) return null;
+  let to = headerEnd;
+  let complete = false;
+  while (to < text.length && !complete) {
+    const next = lineEnd(text, to + 1);
+    complete = isCodeChunkEnd(text.slice(to + 1, next));
+    to = next;
+  }
+  if (!complete && limits.closedOnly) return null;
+  return {
+    range: { from: base + cursor, to: base + to, kind: "code-chunk", complete, openingLength: headerEnd - cursor },
+    to,
+  };
+}
+
 function lexIgnoredStep(
   text: string,
   base: number,
@@ -274,6 +302,10 @@ function lexIgnoredStep(
   limits: LexLimits,
 ): { range: LatexIgnoredRange | null; cursor: number } {
   const character = text[cursor];
+  if (character === "<") {
+    const chunk = codeChunkRange(text, base, cursor, limits);
+    return chunk ? { range: chunk.range, cursor: chunk.to } : { range: null, cursor: cursor + 1 };
+  }
   if (character === "%") {
     const to = lineEnd(text, cursor + 1);
     return {
@@ -303,6 +335,12 @@ function lexIgnoredStep(
 
   let commandEnd = cursor + 1;
   while (commandCharacter(text[commandEnd])) commandEnd += 1;
+  if (text[commandEnd] === "{" && text.slice(cursor + 1, commandEnd) === "Sexpr") {
+    const to = inlineCodeEnd(text, commandEnd);
+    if (to !== null) {
+      return { range: { from: base + cursor, to: base + to, kind: "inline-verbatim", complete: true }, cursor: to };
+    }
+  }
   if (text.slice(cursor + 1, commandEnd) === "begin") {
     const opaque = opaqueEnvironmentRange(
       text,
@@ -331,7 +369,7 @@ function lexIgnoredRanges(
   closedOnly = false,
 ): LexPass {
   const ranges: LatexIgnoredRange[] = [];
-  const limits: LexLimits = { truncated: false, closedOnly };
+  const limits: LexLimits = { truncated: false, closedOnly, startsLine: baseStartsLine };
   let cursor = 0;
 
   while (cursor < text.length) {
@@ -348,7 +386,7 @@ function lexIgnoredRanges(
 
 export function maskLatexIgnoredRegions(
   text: string,
-  ranges = latexIgnoredRanges(text),
+  ranges: readonly LatexIgnoredRange[] = latexIgnoredRanges(text),
 ): string {
   if (ranges.length === 0) return text;
   const characters = text.split("");
@@ -360,14 +398,35 @@ export function maskLatexIgnoredRegions(
   return characters.join("");
 }
 
+export function closedLatexIgnoredRanges(
+  doc: Text | string,
+  ignored?: readonly LatexIgnoredRange[],
+): readonly LatexIgnoredRange[] {
+  const read =
+    typeof doc === "string"
+      ? (from: number, to: number) => doc.slice(from, to)
+      : (from: number, to: number) => doc.sliceString(from, to);
+  const ranges =
+    ignored ?? latexIgnoredRanges(typeof doc === "string" ? doc : doc.toString());
+  if (ranges.some((range) => leavesBlockOpen(range, read))) {
+    return lexIgnoredRanges(
+      typeof doc === "string" ? doc : doc.toString(),
+      0,
+      true,
+      null,
+      true,
+    ).ranges;
+  }
+  return ranges;
+}
+
 export function maskClosedLatexRegions(
   text: string,
   ignored = latexIgnoredRanges(text),
   masked?: string,
 ): string {
-  if (ignored.some((range) => leavesBlockOpen(range, (from, to) => text.slice(from, to)))) {
-    return maskLatexIgnoredRegions(text, lexIgnoredRanges(text, 0, true, null, true).ranges);
-  }
+  const closed = closedLatexIgnoredRanges(text, ignored);
+  if (closed !== ignored) return maskLatexIgnoredRegions(text, closed);
   return masked ?? maskLatexIgnoredRegions(text, ignored);
 }
 

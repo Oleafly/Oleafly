@@ -18,6 +18,13 @@ describe("runPreflight", () => {
     expect(r.findings).toHaveLength(0);
   });
 
+  it("leaves the R code of a document out of the checks", () => {
+    const chunk = "<<a>>=\ncat('\\\\includegraphics{p.png}')\n@\n";
+    const found = (source: string) => runPreflight({ source }).findings.some((finding) => finding.id === "figure-alt");
+    expect(found(`\\documentclass{article}\n${chunk}`)).toBe(false);
+    expect(found(`\\documentclass{article}\n${chunk}\\includegraphics{q.png}`)).toBe(true);
+  });
+
   it("drops the scores when the source has ATS + a11y problems", () => {
     const src = "\\documentclass[twocolumn]{article}\\includegraphics{p.png}";
     const r = runPreflight({ source: src });

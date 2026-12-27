@@ -610,6 +610,7 @@ pub fn restrict_compile_meta(
     meta.engine = crate::project::engine_for_untrusted_project(&meta.main_doc)?;
     meta.tex_flavor = None;
     meta.allow_shell_escape = false;
+    crate::latex_build::drop_programs(&mut meta);
     Ok(meta)
 }
 

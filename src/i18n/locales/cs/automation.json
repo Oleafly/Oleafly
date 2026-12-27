@@ -310,7 +310,9 @@
     "remove": "Odebrat zkratku",
     "needsModifier": "Použijte funkční klávesu, nebo držte Ctrl, Cmd nebo Alt a Shift spolu s jinou klávesou.",
     "reserved": "Tyto klávesy potřebuje systém nebo editor.",
-    "usedByAction": "Tyto klávesy používá i {{name}}. Přednost mají vaše akce, potom ta, která je v seznamu výš."
+    "usedByAction": "Tyto klávesy používá i {{name}}. Přednost mají vaše akce, potom ta, která je v seznamu výš.",
+    "usedBySnippet": "Tuto zkratku používá i {{name}}. Spustí se ten, který odpovídá textu u kurzoru, a vaše mají přednost.",
+    "replaces": "V editoru to nahradí akci {{action}}."
   },
   "editor": {
     "name": "Název",
@@ -440,6 +442,7 @@
     "snippet": "Úryvek",
     "missing": "Není nainstalováno",
     "cannot": "Skripty napsané pro jiný editor nelze převést",
+    "keysTaken": "{{keys}} už používá {{action}}",
     "note": "Z příkazů se stanou akce a ze značek úryvky. Každý příkaz uvidíte před prvním spuštěním.",
     "confirm_one": "Importovat {{count}} položku",
     "confirm_few": "Importovat {{count}} položky",

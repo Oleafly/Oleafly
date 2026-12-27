@@ -132,6 +132,21 @@
       "keywords": "lukk avslutt miljø begin latex close end environment",
       "label": "Lukk LaTeX-miljøet"
     },
+    "removeBookmarks": {
+      "label": "Fjern alle bokmerker"
+    },
+    "scrollSync": {
+      "enable": "Rull editoren og PDF-en sammen",
+      "disable": "Slutt å rulle editoren og PDF-en sammen"
+    },
+    "openPdfElsewhere": {
+      "keywords": "ekstern pdf viser åpne program external viewer open",
+      "label": "Åpne PDF-en i en annen viser"
+    },
+    "buildRecipes": {
+      "keywords": "oppskrift byggeoppskrift bygg latexmkrc argumenter utkast trinn recipe build arguments draft steps",
+      "label": "Rediger byggeoppskrifter"
+    },
     "formatDocument": {
       "keywords": "formater rydd innrykk typstyle typst format tidy indent",
       "label": "Formater dokumentet"
@@ -186,7 +201,11 @@
       "label": "Punktliste"
     },
     "newProject": {
-      "label": "Nytt prosjekt…"
+      "label": "Nytt prosjekt"
+    },
+    "newBlankProject": {
+      "keywords": "nytt tomt prosjekt dokument opprett",
+      "label": "Nytt tomt {{format}}-prosjekt"
     },
     "newTerminal": {
       "keywords": "terminal shell konsoll ny console new",
@@ -579,6 +598,38 @@
       "reproducible": "Reproduserbar bygging",
       "saveFailed": "Kunne ikke lagre byggeinnstillingen."
     },
+    "recipes": {
+      "title": "Byggeoppskrift (dette prosjektet)",
+      "help": "En oppskrift endrer hvordan prosjektet bygges. Den kan kjøre TeX-kode før dokumentet, bruke prosjektets latexmkrc eller kjøre dine egne trinn.",
+      "standard": "Vanlig bygging",
+      "create": "Opprett en byggeoppskrift",
+      "edit": "Rediger byggeoppskrifter",
+      "saveFailed": "Kunne ikke lagre byggeoppskriftene.",
+      "dialogTitle": "Byggeoppskrifter",
+      "dialogDescription": "Hver oppskrift er en annen måte å bygge prosjektet på. Velg en i kompileringsmenyen.",
+      "add": "Legg til oppskrift",
+      "remove": "Fjern oppskriften",
+      "defaultName": "Oppskrift {{number}}",
+      "empty": "Ingen oppskrifter ennå. Legg til en for å bygge et utkast, bruke prosjektets latexmkrc eller kjøre dine egne trinn.",
+      "name": "Navn",
+      "how": "Bygg med",
+      "compiler": "Kompilatoren du har valgt",
+      "ownSteps": "Mine egne trinn",
+      "runFirst": "TeX-kode som kjøres først",
+      "runFirstHelp": "Kjøres før dokumentet, så den samme filen kan gi både et utkast og en endelig versjon.",
+      "latexmkrc": "Bruk prosjektets latexmkrc",
+      "latexmkrcHelp": "Leser latexmkrc eller .latexmkrc fra prosjektet etter Oleaflys egne innstillinger.",
+      "arguments": "Ekstra argumenter til latexmk",
+      "steps": "Trinn",
+      "stepsHelp": "Én kommando på hver linje, kjørt i rekkefølge. %DOC_EXT% er hoveddokumentet, %DOCFILE% er navnet på det uten .tex, og %OUTDIR% er byggemappen. Start en linje med - for å fortsette selv om den mislykkes.",
+      "pdf": "PDF",
+      "pdfHelp": "La feltet stå tomt når PDF-en havner i %OUTDIR% eller ved siden av hoveddokumentet.",
+      "needsSystemTex": "latexmkrc, ekstra argumenter og egne trinn trenger en kompilator fra system-TeX. Velg en i kompileringsmenyen.",
+      "allow": "Tillat eksterne kommandoer",
+      "allowHelp": "Denne oppskriften kjører programmer på denne datamaskinen. Andre som åpner prosjektet, bestemmer selv.",
+      "save": "Lagre",
+      "saveAndUse": "Lagre og bygg"
+    },
     "typstVariant": {
       "title": "Variant (dette prosjektet)",
       "help": "En variant sender sine egne verdier til sys.inputs, for eksempel for et utkast eller en trykklar versjon. Varianten du velger, blir værende på denne datamaskinen. Legg til eller rediger varianter i Dokumentinnstillinger.",
@@ -749,8 +800,51 @@
     "titleImportScan": "Dette prosjektet trenger mer enn den innebygde motoren",
     "titleTexMissing": "Denne kompilatoren trenger en fungerende TeX-distribusjon"
   },
+  "replaceInProject": {
+    "title": "Finn og erstatt i prosjektet",
+    "close": "Lukk Finn og erstatt",
+    "find": "Finn",
+    "replace": "Erstatt med",
+    "matchCase": "Skill mellom store og små bokstaver",
+    "wholeWord": "Hele ord",
+    "regex": "Regulært uttrykk",
+    "files": "Bare i disse filene",
+    "filesPlaceholder": "Bare i disse filene, for eksempel *.tex eller chapters/",
+    "start": "Skriv det du vil finne. Ingenting endres før du erstatter.",
+    "none": "Ingen treff.",
+    "more_one": "{{count}} treff til",
+    "more_other": "{{count}} treff til",
+    "limited": "Bare de første {{count}} treffene vises og erstattes.",
+    "submit": "Erstatt alle",
+    "fileCount_one": "{{count}} fil",
+    "fileCount_other": "{{count}} filer",
+    "submitCount_one": "Erstatt {{count}} treff i {{files}}",
+    "submitCount_other": "Erstatt {{count}} treff i {{files}}",
+    "done_one": "Erstattet {{count}} treff i {{files}}.",
+    "done_other": "Erstattet {{count}} treff i {{files}}.",
+    "undo": "Angre",
+    "failed": "Disse filene kunne ikke endres: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Annen PDF-viser",
+    "description": "Åpne den kompilerte PDF-en i et annet program, på linjen du redigerer. PDF-en oppdateres der etter hver kompilering.",
+    "none": "Ingen",
+    "system": "Standardappen for PDF",
+    "systemHelp": "Standardappen åpner PDF-en uten å gå til linjen.",
+    "custom": "Egendefinert kommando",
+    "command": "Kommando",
+    "commandHelp": "%PDF% er PDF-en, %TEX% er den åpne filen, og %LINE% og %COLUMN% er stedet i den.",
+    "notInstalled": "Oleafly finner ikke {{viewer}} på denne datamaskinen.",
+    "goToPdf": "Bruk den for Gå til PDF-en",
+    "goToPdfHelp": "Gå til PDF-en åpner denne viseren i stedet for forhåndsvisningen.",
+    "back": "Gå tilbake til Oleafly fra viseren",
+    "backHelp": "Lim inn denne kommandoen i viserens innstillinger for omvendt søk eller egendefinert editor.",
+    "another": "en annen viser",
+    "failed": "Kunne ikke åpne PDF-en i den andre viseren."
+  },
   "shellCommands": {
     "allow": "Tillat eksterne kommandoer",
+    "recipeBanner": "Byggeoppskriften for dette prosjektet kjører programmer på denne datamaskinen. Tillat dem bare hvis du stoler på alle filene i prosjektet.",
     "banner": "Dette dokumentet kjører eksterne kommandoer under kompileringen, og dette prosjektet blokkerer dem. Tillat dem bare hvis du stoler på alle filene i prosjektet."
   },
   "codeExecution": {
@@ -1197,7 +1291,26 @@
       "harper": {
         "description": "Sjekk engelsk grammatikk og stil i LaTeX, Typst og Markdown, både i Kilde og Visuell, med rettelser på ett klikk.",
         "label": "Grammatikk og stil (Harper)",
-        "englishOnly": "Grammatikkontroll fungerer bare for engelsk. Den er satt på pause så lenge staveordboken er {{name}}."
+        "englishOnly": "Grammatikkontroll fungerer bare for engelsk. Den er satt på pause så lenge stavekontrollordlisten er {{name}}. Slå på LanguageTool for å sjekke det språket."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "Sjekk grammatikken på mer enn 30 språk med en LanguageTool-server. Harper tar seg fortsatt av engelsk hvis du ikke velger noe annet.",
+        "where": "Server",
+        "local": "På denne datamaskinen",
+        "public": "languagetool.org",
+        "custom": "En annen adresse",
+        "localHelp": "Teksten din blir værende på denne datamaskinen. Start serveren til LanguageTool først. Den svarer på {{address}}.",
+        "publicHelp": "Teksten i den åpne filen sendes til languagetool.org. Gratistjenesten begrenser hvor mye den sjekker per minutt, så et langt dokument tar en stund.",
+        "customHelp": "Teksten i den åpne filen sendes til denne adressen.",
+        "address": "Serveradresse",
+        "save": "Lagre",
+        "test": "Test tilkoblingen",
+        "testing": "Tester",
+        "works": "Tilkoblet. Serveren sjekker {{language}}.",
+        "worksWithout": "Tilkoblet, men serveren kan ikke sjekke {{language}}.",
+        "english": "Bruk det for engelsk også",
+        "englishDescription": "Sjekk engelsk med LanguageTool i stedet for Harper."
       },
       "offline": {
         "description": "Kompiler med --only-cached, og hent aldri pakker over nettet.",
@@ -1760,6 +1873,38 @@
     "error": "Feil",
     "warning": "Advarsel"
   },
+  "legacyFiles": {
+    "title": "{{path}} bruker en eldre tegnkoding",
+    "description": "Oleafly arbeider med UTF-8. Sjekk at bokstavene ser riktige ut, og konverter så filene. Originalfilene beholdes.",
+    "reading": "Leser filene i prosjektet",
+    "encoding": "Tegnkoding",
+    "more_one": "og {{count}} til",
+    "more_other": "og {{count}} til",
+    "doesNotFit": "Denne tegnkodingen passer ikke til filen. Velg en annen.",
+    "notText": "Dette ser ikke ut som en tekstfil.",
+    "convert": "Konverter og åpne",
+    "converted_one": "Konverterte {{count}} fil til UTF-8",
+    "converted_other": "Konverterte {{count}} filer til UTF-8",
+    "names": {
+      "western": "Vesteuropeisk (Latin 1, Windows)",
+      "westernEuro": "Vesteuropeisk med € (Latin 9)",
+      "mac": "Vesteuropeisk (eldre Mac)",
+      "centralWindows": "Sentraleuropeisk (Windows)",
+      "central": "Sentraleuropeisk (Latin 2)",
+      "cyrillic": "Kyrillisk (Windows)",
+      "cyrillicKoi": "Kyrillisk (KOI8-R)",
+      "greek": "Gresk",
+      "turkish": "Tyrkisk",
+      "hebrew": "Hebraisk",
+      "arabic": "Arabisk",
+      "japanese": "Japansk (Shift JIS)",
+      "japaneseEuc": "Japansk (EUC)",
+      "chineseSimplified": "Kinesisk, forenklet (GB)",
+      "chineseTraditional": "Kinesisk, tradisjonell (Big5)",
+      "korean": "Koreansk",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Gi filen nytt navn",
     "titleFolder": "Gi mappen nytt navn",
@@ -1867,8 +2012,11 @@
     "reset": "Tilbakestill"
   },
   "snippets": {
+    "title": "Kodebiter",
     "mySnippets": "Mine kodebiter",
+    "thisProject": "Dette prosjektet",
     "saveAsSnippet": "Lagre som kodebit…",
+    "wrapWith": "Omslutt med",
     "autoNote": "{{trigger}} ble erstattet. Angre eller Backspace gir deg den tilbake.",
     "fastMathTip": "Med Fast math slått på skriver // en brøk i matematikk.",
     "turnOnFastMath": "Slå på Fast math",
@@ -1881,6 +2029,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Alle"
     },
@@ -1899,6 +2049,7 @@
       "count": "{{shown}} av {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Skriv {{trigger}} for å få denne uten å åpne paletten.",
+      "learnKeys": "Trykk {{keys}} for å få denne uten å åpne paletten.",
       "noMatches": "Ingen kodebiter passer."
     },
     "save": {
@@ -1908,6 +2059,7 @@
       "trigger": "Utløser",
       "triggerPlaceholder": "rtab",
       "expands": "Aktivering",
+      "shortcut": "Hurtigtast",
       "found": "funnet i det du har merket",
       "fields": "Gjør disse om til felt",
       "fieldsFound_one": "{{count}} funnet",

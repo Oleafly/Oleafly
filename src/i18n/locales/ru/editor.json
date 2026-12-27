@@ -87,6 +87,13 @@
     "gridSource": "Исходник LaTeX",
     "gridSourceEmpty": "Выберите изображения, чтобы увидеть исходник LaTeX для сетки"
   },
+  "formImages": {
+    "chosen": "{{current}} из {{max}}",
+    "chooseTitle": "Выбрать изображение",
+    "addTitle": "Добавить изображения",
+    "description": "Выберите изображение из проекта или импортируйте с диска.",
+    "use": "Использовать изображение"
+  },
   "tableToolbar": {
     "label": "Инструменты таблицы",
     "insertRowAbove": "Вставить строку выше",
@@ -212,9 +219,67 @@
     "latexPackages": "Пакеты LaTeX",
     "preview": "Предпросмотр"
   },
+  "selectionPreview": {
+    "action": "Предпросмотр этого кода",
+    "command": "Предпросмотр выделенного кода",
+    "title": "Предпросмотр",
+    "compiling": "Компилируется с преамбулой этого проекта",
+    "again": "Обновить предпросмотр",
+    "close": "Закрыть предпросмотр",
+    "firstPage": "Это первая страница.",
+    "line": "Строка {{line}}: {{message}}",
+    "failed": "Этот код не удалось скомпилировать отдельно."
+  },
+  "synonyms": {
+    "title": "Синонимы",
+    "looking": "Ищем синонимы",
+    "failed": "Oleafly не удалось найти синонимы",
+    "none": "Нет синонимов для слова «{{word}}»",
+    "noThesaurus": "Для этого языка нет тезауруса: {{language}}",
+    "addFile": "Добавить файл тезауруса",
+    "fileKind": "Словарь или тезаурус LibreOffice",
+    "added": "Тезаурус добавлен: {{languages}}.",
+    "addFailed": "Oleafly не удалось добавить этот тезаурус."
+  },
+  "tableTools": {
+    "title": "Таблица",
+    "command": "Таблица: {{action}}",
+    "nothingToPaste": "В буфере обмена нет текста для вставки.",
+    "actions": {
+      "rowAbove": "Добавить строку выше",
+      "rowBelow": "Добавить строку ниже",
+      "moveRowUp": "Переместить строку вверх",
+      "moveRowDown": "Переместить строку вниз",
+      "deleteRow": "Удалить строку",
+      "columnLeft": "Добавить колонку слева",
+      "columnRight": "Добавить колонку справа",
+      "moveColumnLeft": "Переместить колонку влево",
+      "moveColumnRight": "Переместить колонку вправо",
+      "deleteColumn": "Удалить колонку",
+      "cutColumn": "Вырезать колонку",
+      "copyColumn": "Копировать колонку",
+      "pasteColumn": "Вставить колонку",
+      "alignLeft": "Выровнять колонку по левому краю",
+      "alignCenter": "Выровнять колонку по центру",
+      "alignRight": "Выровнять колонку по правому краю",
+      "alignCells": "Выровнять ячейки в исходнике",
+      "bordersBooktabs": "Стиль: booktabs",
+      "bordersAll": "Стиль: все границы",
+      "bordersNone": "Стиль: без границ",
+      "clearCells": "Очистить ячейки"
+    },
+    "problems": {
+      "none": "Сначала поставьте курсор в таблицу.",
+      "unreadable": "Oleafly не может разобрать эту таблицу. Проверьте, что в каждой строке столько же ячеек, сколько колонок в таблице.",
+      "merged": "В этой колонке есть объединённые ячейки. Сначала разделите их.",
+      "edge": "Дальше некуда: это уже край таблицы."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Действия движка документа недоступны",
     "askAi": "Спросить ИИ…",
+    "addEquationNumber": "Пронумеровать эту формулу",
+    "removeEquationNumber": "Убрать номер формулы",
     "noIndexedSymbol": "В этом месте нет проиндексированного символа.",
     "noRenamableSymbol": "В этом месте нет символа, который можно переименовать.",
     "formatDocument": "Форматировать документ",
@@ -879,6 +944,7 @@
     },
     "snippets": {
       "inserted": "Вставлено: {{name}}",
+      "removed": "Убрано: {{name}}",
       "field": {
         "position": "{{current}} из {{total}}",
         "next": "Далее",
@@ -982,6 +1048,8 @@
         "zeta": "дзета",
         "bmatrix": "Матрица в квадратных скобках",
         "pmatrix": "Матрица в круглых скобках",
+        "identityMatrix": "Единичная матрица заданного размера, например iden3",
+        "sizedMatrix": "Матрица заданного размера, например mat34",
         "cases": "Случаи",
         "text": "Текст",
         "sqrt": "Квадратный корень",
@@ -1002,14 +1070,29 @@
         "integral": "Интеграл",
         "partial": "Частная производная",
         "equiv": "Эквивалентно",
-        "degree": "Знак градуса"
+        "degree": "Знак градуса",
+        "highlight": "Выделение цветом",
+        "color": "Цвет текста",
+        "strike": "Зачёркнутый",
+        "smallCaps": "Капитель",
+        "quotes": "Кавычки",
+        "footnote": "Сноска",
+        "blockQuote": "Цитата блоком",
+        "centered": "По центру",
+        "frame": "Рамка",
+        "boldSymbol": "Полужирный символ",
+        "underbrace": "Скобка снизу",
+        "overbrace": "Скобка сверху",
+        "callout": "Выноска",
+        "codeCell": "Ячейка кода"
       },
       "packs": {
         "latexAt": "Сокращения @ для LaTeX",
         "latexSlash": "Меню косой черты для LaTeX",
         "markdownSlash": "Меню косой черты для Markdown",
         "typstSlash": "Меню косой черты для Typst",
-        "paperStructure": "Структура статьи"
+        "paperStructure": "Структура статьи",
+        "wrapText": "Обернуть текст"
       }
     },
     "latex": {
@@ -1406,6 +1489,19 @@
           "off": "Выкл.",
           "open": "Изменить «{{label}}»",
           "chip": "{{label}}: {{summary}}",
+          "chooseImage": "Выбрать изображение",
+          "replaceImage": "Заменить",
+          "addImages": "Добавить изображения",
+          "removeImage": "Удалить {{name}}",
+          "moveImage": "{{name}}. Перетащите или нажимайте клавиши со стрелками влево и вправо, чтобы переместить.",
+          "noPreview": "Без предпросмотра",
+          "caption": "Подпись",
+          "captionFor": "Подпись к {{name}}",
+          "imageCount": "{{current}} из {{max}}",
+          "fewestImages": "Минимум изображений: {{min}}",
+          "mostImages": "Максимум изображений: {{max}}",
+          "altText": "Альтернативный текст",
+          "altTextFor": "Альтернативный текст для {{name}}",
           "invalid": "Typst не может прочитать этот текст. Одиночный символ * или _ начинает форматирование. Закройте его или напишите \\ перед ним.",
           "readOnly": "Этот документ сейчас нельзя изменить.",
           "stale": "Исходник изменился до сохранения. Попробуйте ещё раз.",
@@ -1499,7 +1595,8 @@
   "languageService": {
     "openOnTypstUniverse": "Открыть в Typst Universe",
     "formatUnavailable": "Форматировщик Typst ещё не готов. Попробуйте ещё раз через мгновение.",
-    "formatFailed": "Не удалось отформатировать этот файл."
+    "formatFailed": "Не удалось отформатировать этот файл.",
+    "formatNotHere": "Oleafly форматирует файлы LaTeX, BibTeX и Typst. Файлы этого типа он форматировать не умеет."
   },
   "changedOnDisk": {
     "message": "Файл {{file}} изменился на диске, пока у вас были несохранённые правки.",
@@ -1879,11 +1976,14 @@
       "noFields": "Форме нужно хотя бы одно поле.",
       "fieldNotTable": "Для каждого поля нужна таблица, а не {{found}}.",
       "duplicateArg": "Другое поле этой формы уже задаёт {{arg}}.",
-      "unknownKind": "«{{kind}}» не является видом поля. Используйте text, content, choice, number, scale или toggle.",
+      "unknownKind": "«{{kind}}» не является видом поля. Используйте text, content, image, choice, number, scale или toggle.",
       "defaultNotOption": "Значение default «{{value}}» не входит в список вариантов.",
       "maxBelowMin": "max {{max}} меньше, чем min {{min}}.",
       "maxEqualsMin": "max и min оба равны {{value}}. Для шкалы max должно быть больше min.",
       "stepNotPositive": "Значение step должно быть больше 0.",
+      "notWholeNumber": "{{key}} должно быть целым числом не меньше 0.",
+      "maxItemsBelowMinItems": "max-items {{max}} меньше, чем min-items {{min}}.",
+      "itemsNeedMultiple": "{{key}} действует только при multiple = true.",
       "optionsNotList": "Для options нужен список, а не {{found}}.",
       "noOptions": "Полю вида choice нужен хотя бы один вариант.",
       "optionNotStringOrTable": "Для каждого варианта нужна строка или таблица { value, label }, а не {{found}}.",

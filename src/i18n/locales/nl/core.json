@@ -418,7 +418,6 @@
     "updatedToday": "Vandaag bijgewerkt",
     "updatedYesterday": "Gisteren bijgewerkt",
     "autosaveFailed": "Kon je wijzigingen niet opslaan. Ze staan nog in de editor.",
-    "openFileEncoding": "\"{{path}}\" kan niet worden geopend omdat het geen UTF-8-tekstbestand is. Als het tekst is, sla het dan op als UTF-8 en open het opnieuw.",
     "openFileFailed": "Kan \"{{path}}\" niet openen. Zie het app-logboek voor details.",
     "changedOnDiskElsewhere": "{{path}} is op schijf gewijzigd, dus Oleafly heeft het niet opgeslagen. Open het om te kiezen welke versie je wilt houden."
   },
@@ -490,6 +489,8 @@
     "couldNotStart": "Offline proeflezen kon niet starten.",
     "disposed": "Offline proeflezen is afgesloten.",
     "invalidResponse": "Offline proeflezen gaf een ongeldig antwoord terug.",
+    "languageToolFailed": "LanguageTool heeft de grammaticacontrole niet afgerond.",
+    "languageToolUnsupported": "LanguageTool kan deze taal niet controleren.",
     "outOfRangeDiagnostic": "Offline proeflezen gaf een diagnose buiten het bereik terug.",
     "postFailed": "Het document kon niet naar offline proeflezen worden gestuurd.",
     "restarted": "Offline proeflezen is herstart.",

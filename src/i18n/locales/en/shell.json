@@ -132,6 +132,21 @@
       "keywords": "close end environment begin latex",
       "label": "Close LaTeX environment"
     },
+    "removeBookmarks": {
+      "label": "Remove all bookmarks"
+    },
+    "scrollSync": {
+      "enable": "Scroll the editor and the PDF together",
+      "disable": "Stop scrolling the editor and the PDF together"
+    },
+    "openPdfElsewhere": {
+      "keywords": "external pdf viewer open",
+      "label": "Open the PDF in another viewer"
+    },
+    "buildRecipes": {
+      "keywords": "recipe build latexmkrc arguments draft steps",
+      "label": "Edit build recipes"
+    },
     "formatDocument": {
       "keywords": "format tidy indent typstyle typst",
       "label": "Format document"
@@ -186,7 +201,11 @@
       "label": "Bulleted list"
     },
     "newProject": {
-      "label": "New project…"
+      "label": "New project"
+    },
+    "newBlankProject": {
+      "keywords": "new blank empty project document create scratch",
+      "label": "New blank {{format}} project"
     },
     "newTerminal": {
       "keywords": "terminal shell console new",
@@ -579,6 +598,38 @@
       "reproducible": "Reproducible build",
       "saveFailed": "Could not save the build setting."
     },
+    "recipes": {
+      "title": "Build recipe (this project)",
+      "help": "A recipe changes how this project is built. It can run TeX code before the document, use the project's latexmkrc, or run your own steps.",
+      "standard": "Standard build",
+      "create": "Create a build recipe",
+      "edit": "Edit build recipes",
+      "saveFailed": "Could not save the build recipes.",
+      "dialogTitle": "Build recipes",
+      "dialogDescription": "Each recipe is another way to build this project. Pick one in the compile menu.",
+      "add": "Add recipe",
+      "remove": "Remove recipe",
+      "defaultName": "Recipe {{number}}",
+      "empty": "No recipes yet. Add one to build a draft version, use the project's latexmkrc, or run your own steps.",
+      "name": "Name",
+      "how": "Build with",
+      "compiler": "The compiler you chose",
+      "ownSteps": "My own steps",
+      "runFirst": "TeX code to run first",
+      "runFirstHelp": "Runs before the document, so one file can make a draft and a final version.",
+      "latexmkrc": "Use the project's latexmkrc",
+      "latexmkrcHelp": "Reads latexmkrc or .latexmkrc from the project after Oleafly's own settings.",
+      "arguments": "Extra latexmk arguments",
+      "steps": "Steps",
+      "stepsHelp": "One command on each line, run in order. %DOC_EXT% is the main document, %DOCFILE% is its name without .tex, and %OUTDIR% is the build folder. Start a line with - to carry on when it fails.",
+      "pdf": "PDF",
+      "pdfHelp": "Leave empty when the PDF goes to %OUTDIR% or beside the main document.",
+      "needsSystemTex": "The latexmkrc, extra arguments and your own steps need a System TeX compiler. Choose one in the compile menu.",
+      "allow": "Allow external commands",
+      "allowHelp": "This recipe runs programs on this computer. Other people who open the project decide for themselves.",
+      "save": "Save",
+      "saveAndUse": "Save and build"
+    },
     "typstVariant": {
       "title": "Variant (this project)",
       "help": "A variant passes its own values to sys.inputs, such as a draft or a camera-ready build. The variant you pick stays on this computer. Add or edit variants in Document settings.",
@@ -749,8 +800,51 @@
     "titleImportScan": "This project needs more than the built-in engine",
     "titleTexMissing": "This compiler needs a working TeX distribution"
   },
+  "replaceInProject": {
+    "title": "Find and replace in the project",
+    "close": "Close find and replace",
+    "find": "Find",
+    "replace": "Replace with",
+    "matchCase": "Match case",
+    "wholeWord": "Whole word",
+    "regex": "Regular expression",
+    "files": "Only in these files",
+    "filesPlaceholder": "Only in these files, like *.tex or chapters/",
+    "start": "Type what to look for. Nothing changes until you replace.",
+    "none": "No matches.",
+    "more_one": "{{count}} more match",
+    "more_other": "{{count}} more matches",
+    "limited": "Only the first {{count}} matches are shown and replaced.",
+    "submit": "Replace all",
+    "fileCount_one": "{{count}} file",
+    "fileCount_other": "{{count}} files",
+    "submitCount_one": "Replace {{count}} match in {{files}}",
+    "submitCount_other": "Replace {{count}} matches in {{files}}",
+    "done_one": "Replaced {{count}} match in {{files}}.",
+    "done_other": "Replaced {{count}} matches in {{files}}.",
+    "undo": "Undo",
+    "failed": "These files could not be changed: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Other PDF viewer",
+    "description": "Open the compiled PDF in another program, at the line you are editing. The PDF updates there after each compile.",
+    "none": "None",
+    "system": "The default PDF app",
+    "systemHelp": "The default app opens the PDF without going to the line.",
+    "custom": "Custom command",
+    "command": "Command",
+    "commandHelp": "%PDF% is the PDF, %TEX% is the open file, and %LINE% and %COLUMN% are the place in it.",
+    "notInstalled": "Oleafly can't find {{viewer}} on this computer.",
+    "goToPdf": "Use it for Go to PDF",
+    "goToPdfHelp": "Go to PDF opens this viewer instead of the preview.",
+    "back": "Go back to Oleafly from the viewer",
+    "backHelp": "Paste this command into the viewer's settings for inverse search or a custom editor.",
+    "another": "another viewer",
+    "failed": "Could not open the PDF in the other viewer."
+  },
   "shellCommands": {
     "allow": "Allow external commands",
+    "recipeBanner": "The build recipe for this project runs programs on this computer. Allow them only if you trust every file in the project.",
     "banner": "This document runs external commands while it compiles, and this project blocks them. Allow them only if you trust every file in the project."
   },
   "codeExecution": {
@@ -1197,7 +1291,26 @@
       "harper": {
         "description": "Check English grammar and style in LaTeX, Typst and Markdown, in both Source and Visual editing, with one-click fixes.",
         "label": "Grammar & style (Harper)",
-        "englishOnly": "Grammar checking only works for English. It is paused while the spelling dictionary is {{name}}."
+        "englishOnly": "Grammar checking only works for English. It is paused while the spelling dictionary is {{name}}. Turn on LanguageTool to check it."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "Check grammar in more than 30 languages with a LanguageTool server. English stays with Harper unless you choose otherwise.",
+        "where": "Server",
+        "local": "On this computer",
+        "public": "languagetool.org",
+        "custom": "Another address",
+        "localHelp": "Your text stays on this computer. Start LanguageTool's server first. It answers at {{address}}.",
+        "publicHelp": "The text of the open file is sent to languagetool.org. The free service limits how much it checks per minute, so a long document takes a while.",
+        "customHelp": "The text of the open file is sent to this address.",
+        "address": "Server address",
+        "save": "Save",
+        "test": "Test connection",
+        "testing": "Testing",
+        "works": "Connected. It checks {{language}}.",
+        "worksWithout": "Connected, but it can't check {{language}}.",
+        "english": "Use it for English too",
+        "englishDescription": "Check English with LanguageTool instead of Harper."
       },
       "offline": {
         "description": "Compile with --only-cached and never fetch packages over the network.",
@@ -1760,6 +1873,38 @@
     "error": "Error",
     "warning": "Warning"
   },
+  "legacyFiles": {
+    "title": "{{path}} uses an older text encoding",
+    "description": "Oleafly works with UTF-8. Check that the letters look right, then convert. The original files are kept.",
+    "reading": "Reading the project's files",
+    "encoding": "Encoding",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more",
+    "doesNotFit": "This encoding doesn't fit the file. Choose another one.",
+    "notText": "This doesn't look like a text file.",
+    "convert": "Convert and open",
+    "converted_one": "Converted {{count}} file to UTF-8",
+    "converted_other": "Converted {{count}} files to UTF-8",
+    "names": {
+      "western": "Western (Latin 1, Windows)",
+      "westernEuro": "Western with € (Latin 9)",
+      "mac": "Western (old Mac)",
+      "centralWindows": "Central European (Windows)",
+      "central": "Central European (Latin 2)",
+      "cyrillic": "Cyrillic (Windows)",
+      "cyrillicKoi": "Cyrillic (KOI8-R)",
+      "greek": "Greek",
+      "turkish": "Turkish",
+      "hebrew": "Hebrew",
+      "arabic": "Arabic",
+      "japanese": "Japanese (Shift JIS)",
+      "japaneseEuc": "Japanese (EUC)",
+      "chineseSimplified": "Chinese, simplified (GB)",
+      "chineseTraditional": "Chinese, traditional (Big5)",
+      "korean": "Korean",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Rename file",
     "titleFolder": "Rename folder",
@@ -1867,8 +2012,11 @@
     "reset": "Reset"
   },
   "snippets": {
+    "title": "Snippets",
     "mySnippets": "My snippets",
+    "thisProject": "This project",
     "saveAsSnippet": "Save as snippet…",
+    "wrapWith": "Wrap with",
     "autoNote": "Expanded {{trigger}}. Undo or Backspace gives it back.",
     "fastMathTip": "With Fast math on, // writes a fraction in math.",
     "turnOnFastMath": "Turn on Fast math",
@@ -1881,6 +2029,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Any"
     },
@@ -1899,6 +2049,7 @@
       "count": "{{shown}} of {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Type {{trigger}} to get this without opening the palette.",
+      "learnKeys": "Press {{keys}} to get this without opening the palette.",
       "noMatches": "No snippets match."
     },
     "save": {
@@ -1908,6 +2059,7 @@
       "trigger": "Trigger",
       "triggerPlaceholder": "rtab",
       "expands": "Expands",
+      "shortcut": "Shortcut",
       "found": "detected from your selection",
       "fields": "Make these into fields",
       "fieldsFound_one": "{{count}} found",

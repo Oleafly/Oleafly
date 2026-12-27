@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compareKeys, layerRank } from "./library";
+import { layerRank } from "./applies";
+import { compareKeys } from "./library";
 import { library, snippetFile } from "./tests/fixtures";
 
 const builtinAt = snippetFile("builtin-latex-at", "builtin", {

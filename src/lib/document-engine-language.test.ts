@@ -72,7 +72,7 @@ describe("completionSyntaxForPath", () => {
   });
 
   it("falls back to the engine source format, then to generic", () => {
-    expect(completionSyntaxForPath("report.rnw", "latex")).toBe("latex");
+    expect(completionSyntaxForPath("report.texw", "latex")).toBe("latex");
     expect(completionSyntaxForPath("notes.txt", "unknown")).toBe("generic");
     expect(completionSyntaxForPath(null, "unknown")).toBe("generic");
   });
@@ -92,9 +92,9 @@ describe("formattingProfileForPath", () => {
   });
 
   it("falls back to the engine for its own extra source extensions", () => {
-    const custom = engineWithProfile("latex", ["tex", "rnw"]);
-    expect(formattingProfileForPath(custom, true, "report.rnw")).toBe("latex");
-    expect(formattingProfileForPath(custom, false, "report.rnw")).toBe("none");
+    const custom = engineWithProfile("latex", ["tex", "texw"]);
+    expect(formattingProfileForPath(custom, true, "report.texw")).toBe("latex");
+    expect(formattingProfileForPath(custom, false, "report.texw")).toBe("none");
     expect(formattingProfileForPath(LATEX_ENGINE, true, "refs.bib")).toBe("none");
     expect(formattingProfileForPath(LATEX_ENGINE, true, null)).toBe("none");
   });

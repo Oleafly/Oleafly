@@ -365,6 +365,10 @@ function rfEdgeToModel(e: Edge): DiagEdge {
   };
 }
 
+// One list for every render. React Flow listens again when it changes, and a key
+// released meanwhile stays "held", which loses the next Delete.
+const DELETE_KEYS = ["Backspace", "Delete"];
+
 type CanvasProps = {
   model: DiagramModel;
   onChange: (m: DiagramModel) => void;
@@ -962,7 +966,7 @@ function CanvasInner({
             snapGrid={[10, 10]}
             connectionRadius={28}
             fitView
-            deleteKeyCode={readOnly ? null : ["Backspace", "Delete"]}
+            deleteKeyCode={readOnly ? null : DELETE_KEYS}
             proOptions={{ hideAttribution: true }}
             defaultEdgeOptions={{ reconnectable: !readOnly }}
           >

@@ -132,6 +132,8 @@
     "hotkeys": "Klavye kısayolları hazırlanıyor…",
     "renameSymbol": "Sembolü yeniden adlandırma hazırlanıyor…",
     "renameFile": "Dosyayı yeniden adlandırma hazırlanıyor…",
+    "buildRecipes": "Derleme tarifleri hazırlanıyor…",
+    "replaceInProject": "Bul ve değiştir hazırlanıyor…",
     "addCitation": "Atıf ekleme hazırlanıyor…",
     "zotero": "Zotero hazırlanıyor…",
     "tableImport": "Tablo içe aktarma hazırlanıyor…",

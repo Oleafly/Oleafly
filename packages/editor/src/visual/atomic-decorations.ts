@@ -26,6 +26,7 @@ import {
   theoremDeclaration,
   unstarredEnvironmentName,
 } from "../latex-tree";
+import { type MathMacros, mathMacrosIn } from "../math-macros";
 import { editorMessage } from "../messages";
 import { visualPortsFacet, visualPreambleEnd } from "./facets";
 import { selectDecoratedArgument } from "./select-argument";
@@ -81,6 +82,7 @@ export interface VisualAtomicState {
   theorems: ReadonlyMap<string, TheoremInfo>;
   probes: readonly SelectionProbe[];
   tree: Tree;
+  macros: MathMacros;
   mousedown: boolean;
 }
 
@@ -263,10 +265,12 @@ class AtomicDecorationBuilder {
   private readonly lists: ListFrame[] = [];
   private documentSeen = false;
   private readonly ports: VisualPorts | null;
+  private readonly macros: MathMacros;
   private readonly handlers: ReadonlyMap<string, NodeHandler>;
 
   constructor(private readonly state: EditorState) {
     this.ports = state.facet(visualPortsFacet);
+    this.macros = mathMacrosIn(state);
     this.handlers = new Map<string, NodeHandler>([
       ["VerbCommand", stopping((node) => this.enterVerb(node))],
       ["Cite", stopping((node) => this.enterCite(node))],
@@ -492,7 +496,7 @@ class AtomicDecorationBuilder {
     if (theorem && this.shouldDecorate(range)) {
       const title = node.node.getChild("OptionalArgument")?.getChild("ShortOptionalArg") ?? null;
       const titleText = title ? nodeText(this.state, title) : "";
-      this.push(replaceBlock(range, new BeginTheoremWidget(name, theorem.label, title, titleText)));
+      this.push(replaceBlock(range, new BeginTheoremWidget(name, theorem.label, title, titleText, this.macros.prelude(titleText).key)));
     }
     return undefined;
   }
@@ -513,7 +517,8 @@ class AtomicDecorationBuilder {
       frame.subtitle = { node: subtitleArgument, content: nodeText(this.state, subtitleBody) };
     }
     const range = this.blockRange({ from: node.from, to });
-    if (this.shouldDecorate(range)) this.push(replaceBlock(range, new FrameWidget(frame)));
+    const mathKey = this.macros.prelude(`${frame.title.content} ${frame.subtitle?.content ?? ""}`).key;
+    if (this.shouldDecorate(range)) this.push(replaceBlock(range, new FrameWidget(frame, mathKey)));
   }
 
   private enterEnd(node: SyntaxNodeRef): undefined {
@@ -558,8 +563,9 @@ class AtomicDecorationBuilder {
     const math = mathSourceOf(this.state, node, container);
     if (!math) return;
     const range = math.display ? this.blockRange(container) : container;
+    const widget = new MathWidget(math.source, math.display, this.macros.prelude(math.source));
     this.push(
-      Decoration.replace({ widget: new MathWidget(math.source, math.display), block: math.display }).range(
+      Decoration.replace({ widget, block: math.display }).range(
         range.from,
         range.to,
       ),
@@ -775,7 +781,11 @@ class AtomicDecorationBuilder {
     const line = doc.lineAt(node.from);
     const from = Math.max(extendBackwardsOverEmptyLines(doc, line), this.preamble.to);
     const to = doc.lineAt(node.to).to;
-    if (this.shouldDecorate({ from, to })) this.push(replaceBlock({ from, to }, new MakeTitleWidget(this.preamble)));
+    const { title, authors } = this.preamble;
+    const mathKey = this.macros.prelude([title, ...authors].map((entry) => entry?.content ?? "").join(" ")).key;
+    if (this.shouldDecorate({ from, to })) {
+      this.push(replaceBlock({ from, to }, new MakeTitleWidget(this.preamble, mathKey)));
+    }
     return false;
   }
 
@@ -949,7 +959,7 @@ function selectionKeepsDecorations(value: VisualAtomicState, tr: Transaction, tr
 export const visualAtomicField = StateField.define<VisualAtomicState>({
   create(state) {
     const tree = syntaxTree(state);
-    return { ...buildAtomicDecorations(state, tree), tree, mousedown: false };
+    return { ...buildAtomicDecorations(state, tree), tree, macros: mathMacrosIn(state), mousedown: false };
   },
   update(value, tr) {
     let mousedown = value.mousedown;
@@ -957,17 +967,18 @@ export const visualAtomicField = StateField.define<VisualAtomicState>({
       if (effect.is(mouseDownEffect)) mousedown = effect.value;
     }
     const tree = syntaxTree(tr.state);
+    const macros = mathMacrosIn(tr.state);
     const stillParsing = tree.length < tr.state.doc.length && tree.type === value.tree.type;
-    if (!stillParsing && !mousedown && !value.mousedown) {
+    if (!stillParsing && !mousedown && !value.mousedown && macros === value.macros) {
       const edited = plainTextEdit(value, tr, tree);
       if (edited) return edited;
     }
     const rebuild =
       !stillParsing &&
       !mousedown &&
-      (tree !== value.tree || tr.selection !== undefined || hasMouseDownEffect(tr)) &&
-      !selectionKeepsDecorations(value, tr, tree);
-    if (rebuild) return { ...buildAtomicDecorations(tr.state, tree), tree, mousedown };
+      (tree !== value.tree || tr.selection !== undefined || hasMouseDownEffect(tr) || macros !== value.macros) &&
+      !(macros === value.macros && selectionKeepsDecorations(value, tr, tree));
+    if (rebuild) return { ...buildAtomicDecorations(tr.state, tree), tree, macros, mousedown };
     const decorations = tr.docChanged ? value.decorations.map(tr.changes) : value.decorations;
     if (decorations === value.decorations && mousedown === value.mousedown) return value;
     return { ...value, decorations, mousedown };

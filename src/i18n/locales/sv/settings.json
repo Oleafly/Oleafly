@@ -941,6 +941,18 @@
         "description": "Ett +, - eller / som skrivs direkt efter ett nedsänkt eller upphöjt index stannar i det, så e^x+y blir e^{x+y}. Skriv ett mellanslag före operatorn för att avsluta det, som i e^x +y.",
         "label": "Behåll operatorer i index och exponenter"
       },
+      "mathTabOut": {
+        "description": "Tab i matematik hoppar förbi nästa avslutande parentes och sedan ut ur matematiken.",
+        "label": "Lämna parenteser och matematik med Tab"
+      },
+      "mathCells": {
+        "description": "Med Fast math påslaget går Tab till nästa cell i en matris eller en justerad ekvation, och Enter börjar en ny rad. Från en tom cell eller rad går de ut ur matrisen eller ekvationen, och det gör även Shift+Enter.",
+        "label": "Tab och Enter i matriser"
+      },
+      "growBrackets": {
+        "description": "Med Fast math påslaget blir parenteser runt ett bråk, en summa eller en matris till \\left och \\right.",
+        "label": "Låt parenteser växa runt hög matematik"
+      },
       "autocomplete": {
         "description": "Visa kodkompletteringar medan du skriver. Ctrl+Space öppnar dem ändå när det här är av.",
         "label": "Automatisk komplettering"
@@ -1115,6 +1127,29 @@
           "labels": "Text"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "Snyggar till LaTeX- och BibTeX-filer när du trycker på ⌘S eller Ctrl+S. Automatisk sparning lämnar dem orörda.",
+          "label": "Formatera vid sparande"
+        },
+        "align": {
+          "description": "Rada upp &-tecknen i tabeller och ekvationer när en fil formateras.",
+          "label": "Rada upp kolumner"
+        },
+        "indent": {
+          "description": "Mellanslag per indragsnivå i formaterad LaTeX.",
+          "label": "Indrag för formateraren"
+        },
+        "wrap": {
+          "description": "Dela rader som är längre än radbredden när en fil formateras.",
+          "label": "Dela långa rader"
+        },
+        "lineWidth": {
+          "description": "Den längsta raden som formateraren lämnar odelad.",
+          "label": "Radbredd för formateraren"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1195,6 +1230,10 @@
       "hoverPreview": {
         "description": "Visa den senast kompilerade sidan när du håller muspekaren över ett projekt i biblioteket.",
         "label": "Förhandsvisa PDF vid hovring"
+      },
+      "scrollSync": {
+        "description": "När du rullar i redigeraren visar PDF:en samma ställe, och tvärtom.",
+        "label": "Rulla redigeraren och PDF:en tillsammans"
       },
       "review": {
         "label": "PDF-granskning",
@@ -2936,6 +2975,7 @@
         "typstOutdentItem": "Flytta listpunkten en nivå upp",
         "typstMathPair": "Stäng $-matematik automatiskt, blanksteg gör det till matematik på egen rad",
         "typstWrapSelection": "Omge markeringen med fet, betonad, rå text eller matematik",
+        "formatLatexDocument": "Formatera LaTeX-dokumentet",
         "formatTypstDocument": "Formatera Typst-dokumentet",
         "cut": "Klipp ut",
         "copy": "Kopiera",
@@ -3047,7 +3087,19 @@
         "leftDelimiter": "Vänster avgränsare",
         "rightDelimiter": "Höger avgränsare",
         "listItem": "Listpunkt",
-        "lineBreak": "Radbrytning"
+        "lineBreak": "Radbrytning",
+        "moveSectionUp": "Flytta avsnittet uppåt",
+        "moveSectionDown": "Flytta avsnittet nedåt",
+        "promoteSection": "Höj avsnittets nivå",
+        "demoteSection": "Sänk avsnittets nivå",
+        "replaceInProject": "Sök och ersätt i projektet",
+        "highlightText": "Färgmarkera",
+        "strikeText": "Genomstruken",
+        "insertPageBreak": "Infoga sidbrytning",
+        "toggleEquationNumber": "Slå på eller stäng av ekvationsnumret",
+        "toggleBookmark": "Lägg till eller ta bort ett bokmärke",
+        "nextBookmark": "Nästa bokmärke",
+        "previousBookmark": "Föregående bokmärke"
       },
       "unbound": "Inte angiven",
       "cleared": "{{action}}: nu utan tangentbindning",
@@ -3401,10 +3453,12 @@
       "packs": {
         "fastMathLatex": "Infogar medan du skriver matematik: bråk, index och potenser, grekiska bokstäver, operatorer och matriser. Utlösarna följer upplägget från Gilles Castel.",
         "fastMathTypst": "Samma utlösare, skrivna för Typst. Det som Typst redan gör själv, som a/b för ett bråk, är utelämnat.",
-        "paperStructure": "Figurer, delfigurer, booktabs-tabeller, ekvationer, satser, bevis och algoritmer."
+        "paperStructure": "Figurer, delfigurer, booktabs-tabeller, ekvationer, satser, bevis och algoritmer.",
+        "wrapText": "Omsluter markerad text: markering, färg, citattecken, fotnoter, klamrar och mer, plus faktarutor och kodceller för Quarto och Calepin."
       },
       "useOn": "Använd {{name}}",
       "importIntro": "Välj en fil med kodsnuttar från VS Code (.json eller .code-snippets). Den blir en egen samling, som du kan stänga av eller ändra.",
+      "importKeys": "En keybindings.json från VS Code fungerar också och tar med sina kortkommandon.",
       "dropHere": "Släpp en fil med kodsnuttar här",
       "dropHint": "eller klicka för att välja en",
       "fileLabel": "Fil med kodsnuttar",
@@ -3457,9 +3511,15 @@
         "math": "Matematik: i matematik i löptext eller på egen rad.",
         "code": "Kod: i Typst-kod eller kodblock i Markdown."
       },
+      "inEnvironments": "Bara i de här miljöerna",
+      "notInEnvironments": "Aldrig i de här miljöerna",
+      "environmentsHelp": "Skilj namnen åt med kommatecken. Lämna båda tomma för att använda kodsnutten överallt.",
       "firesOnly": "Aktiveras bara",
       "wholeWord": "som ett helt ord",
       "lineStart": "i början av en rad",
+      "overSelection": "över markerad text",
+      "shortcut": "Kortkommando",
+      "shortcutHelp": "Infogar den i redigeraren och omsluter markerad text. Tryck igen för att ta bort omslutningen.",
       "collection": "Samling",
       "keptSeparately": "Dina ändringar sparas separat, så uppdateringar av {{collection}} når dig ändå.",
       "body": "Text som infogas",
@@ -3498,6 +3558,7 @@
       "tryIt": {
         "title": "Prova",
         "howAuto": "Skriv {{trigger}} så infogas den.",
+        "howKeys": "Tryck på {{keys}}, med eller utan markerad text.",
         "howTab": "Skriv {{trigger}} och tryck sedan på Tab.",
         "howList": "Skriv {{trigger}}, tryck på Ctrl+Space och välj den i listan.",
         "noTrigger": "Den här kodsnutten har ingen utlösare. Infoga den från kommandopaletten med /snippets.",

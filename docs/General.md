@@ -102,9 +102,10 @@ the terminal button while the dock is closed. Hover a terminal's name to see
 the title its program set.
 
 Right click a folder in the file tree, or the empty space below the files, and
-choose Open in terminal to start a terminal in that folder. Drag files from the
-file tree onto a terminal to type their paths, quoted for the shell. On Linux
-this also works with files dragged from the file manager.
+choose Open in terminal to start a terminal in that folder. Drag files or
+folders onto a terminal to type their paths, quoted for the shell. They can come
+from the file tree or from Finder, File Explorer or your file manager. An agent
+running in the terminal, such as Claude Code, can then open what you dropped.
 
 Closing a terminal that is still running a program asks first, and so do
 closing or switching the project and quitting Oleafly while one runs. Don't ask

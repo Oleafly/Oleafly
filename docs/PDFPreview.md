@@ -71,6 +71,22 @@ the jump is ready, Oleafly waits up to 10 seconds for that compile and jumps on
 the new PDF. The pane and the detached window behave the same. When nothing is
 compiling, a jump on an out-of-date PDF still works.
 
+**Scroll the editor and the PDF together** in the toolbar, or in Settings >
+Appearance > PDF Preview, keeps both sides at the same place while you scroll
+either one. It lines up the text a third of the way down the pane. It works for
+LaTeX and Typst, and rests while a compile is running.
+
+### Another PDF viewer
+
+Settings > General > System > Other PDF viewer opens the compiled PDF in
+SumatraPDF, Skim, Okular, Zathura, the default PDF app, or any command you type,
+at the line you are editing. **Use it for Go to PDF** makes Go to PDF open that
+viewer. Oleafly gives the viewer its own copy of the PDF with SyncTeX paths that any
+viewer can read, in `viewer` in the build folder, and refreshes it after every
+compile. To jump back, paste the command shown there into the viewer's settings for
+inverse search. It calls `--goto`, described in
+[os-integration.md](os-integration.md#arguments-and-second-launches).
+
 Typst sync does not use SyncTeX data. It goes through the Tinymist language
 server and needs Typst 0.13 or newer (Tinymist 0.13.30 or newer). With an older
 Typst, the engine reports sync as unavailable, the same as Markdown, and the

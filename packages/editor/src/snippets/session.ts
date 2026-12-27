@@ -433,6 +433,11 @@ export function nextSnippetField(view: EditorView): boolean {
   return top ? moveToField(view, top, top.active + 1) : false;
 }
 
+export function onLastSnippetField(state: EditorState): boolean {
+  const top = innermostSnippetSession(state);
+  return top !== null && !top.fields.slice(top.active + 1).some((field) => field.index !== 0);
+}
+
 export function previousSnippetField(view: EditorView): boolean {
   const top = innermostSnippetSession(view.state);
   return top && top.active > 0 ? moveToField(view, top, top.active - 1) : false;

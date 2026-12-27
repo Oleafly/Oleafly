@@ -3,6 +3,8 @@ import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useSta
 import { Command } from "cmdk";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft } from "lucide-react";
+import { pressedKey } from "@oleafly/editor/pressed-key";
+import { getEditorView } from "@/components/editor/cm/controller";
 import { LeafLogo } from "@/components/layout/LeafLogo";
 import {
   type AppContext,
@@ -143,6 +145,13 @@ function useProjectEntries(open: boolean, projectId: string | null) {
   return { source: shown, pages };
 }
 
+/** Off macOS, Ctrl+K opens the palette and is also the key that Emacs mode cuts to the end of the line with. */
+function emacsKillsLine(event: KeyboardEvent): boolean {
+  if (pressedKey(event) !== "k" || !event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return false;
+  if (useSettingsStore.getState().editorKeymap !== "emacs") return false;
+  return getEditorView()?.contentDOM.contains(document.activeElement) ?? false;
+}
+
 function usePaletteShortcuts({
   open,
   page,
@@ -162,6 +171,7 @@ function usePaletteShortcuts({
     const onKey = (event: KeyboardEvent) => {
       if (useTourStore.getState().activeTourId || recordingShortcut()) return;
       if (matchesShortcut(event, useShortcutStore.getState().bindings.commandPalette)) {
+        if (!open && emacsKillsLine(event)) return;
         event.preventDefault();
         event.stopPropagation();
         if (open) setActionsOpen(!actionsOpen);

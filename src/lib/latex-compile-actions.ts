@@ -1,5 +1,7 @@
+import type { LatexBuild } from "@oleafly/backend-port";
 import { i18n } from "@/i18n";
 import { decodeAppError, describeError, SHELL_ESCAPE_DECLINED } from "@/lib/app-error";
+import { setLatexBuild, setLatexRecipe } from "@/lib/latex-build";
 import { logError } from "@/lib/log";
 import { toast } from "@/lib/toast";
 import { recompileWithPreview } from "@/lib/compile-preview";
@@ -10,6 +12,30 @@ import { engineSwitchToastKey, useFilesStore } from "@/store/files";
 
 export function shellEscapeDeclined(error: unknown): boolean {
   return decodeAppError(error)?.code === SHELL_ESCAPE_DECLINED;
+}
+
+export async function chooseLatexRecipe(name: string | null): Promise<void> {
+  const projectId = useFilesStore.getState().projectId;
+  if (!projectId) return;
+  try {
+    await setLatexRecipe(projectId, name);
+    await useFilesStore.getState().refreshEngine();
+  } catch (error) {
+    void logError("choose the build recipe", error);
+    toast.errorUnique(
+      engineSwitchToastKey(projectId),
+      decodeAppError(error) ? describeError(error) : i18n.t(($) => $.shell.compile.recipes.saveFailed),
+    );
+    return;
+  }
+  void recompileWithPreview();
+}
+
+export async function saveLatexBuild(projectId: string, build: LatexBuild, recompile: boolean): Promise<void> {
+  await setLatexBuild(projectId, build);
+  if (useFilesStore.getState().projectId !== projectId) return;
+  await useFilesStore.getState().refreshEngine();
+  if (recompile) void recompileWithPreview();
 }
 
 export async function offerTexSetupAfterSwitch(): Promise<void> {

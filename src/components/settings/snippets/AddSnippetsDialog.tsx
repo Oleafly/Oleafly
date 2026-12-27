@@ -23,6 +23,7 @@ const PACK_DESCRIPTIONS: Readonly<Record<string, () => string>> = {
   "fast-math-latex": () => i18n.t(($) => $.settings.snippets.addDialog.packs.fastMathLatex),
   "fast-math-typst": () => i18n.t(($) => $.settings.snippets.addDialog.packs.fastMathTypst),
   "paper-structure": () => i18n.t(($) => $.settings.snippets.addDialog.packs.paperStructure),
+  "wrap-text": () => i18n.t(($) => $.settings.snippets.addDialog.packs.wrapText),
 };
 
 function PackCard({ file, enabled, onError }: Readonly<{ file: ParsedSnippetFile; enabled: boolean; onError: (message: string | null) => void }>) {
@@ -145,7 +146,9 @@ export function AddSnippetsDialog({ open, onOpenChange }: Readonly<{ open: boole
               {packError ? <InlineAlert>{packError}</InlineAlert> : null}
             </TabsContent>
             <TabsContent forceMount value="import" className="flex flex-col gap-3 data-[state=inactive]:invisible">
-              <p className="text-sm text-muted-foreground">{t(($) => $.settings.snippets.addDialog.importIntro)}</p>
+              <p className="text-sm text-muted-foreground">
+                {t(($) => $.settings.snippets.addDialog.importIntro)} {t(($) => $.settings.snippets.addDialog.importKeys)}
+              </p>
               <FileDropZone
                 accept=".json,.code-snippets,application/json"
                 icon={<Upload />}

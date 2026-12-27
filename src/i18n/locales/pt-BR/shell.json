@@ -133,6 +133,21 @@
       "keywords": "fechar encerrar ambiente begin latex",
       "label": "Fechar o ambiente LaTeX"
     },
+    "removeBookmarks": {
+      "label": "Remover todos os marcadores"
+    },
+    "scrollSync": {
+      "enable": "Rolar o editor e o PDF juntos",
+      "disable": "Parar de rolar o editor e o PDF juntos"
+    },
+    "openPdfElsewhere": {
+      "keywords": "externo pdf visualizador abrir",
+      "label": "Abrir o PDF em outro visualizador"
+    },
+    "buildRecipes": {
+      "keywords": "receita compilação build latexmkrc argumentos rascunho etapas",
+      "label": "Editar receitas de compilação"
+    },
     "formatDocument": {
       "keywords": "formatar arrumar recuo typstyle typst",
       "label": "Formatar documento"
@@ -187,7 +202,11 @@
       "label": "Lista com marcadores"
     },
     "newProject": {
-      "label": "Novo projeto…"
+      "label": "Novo projeto"
+    },
+    "newBlankProject": {
+      "keywords": "novo projeto em branco vazio documento criar",
+      "label": "Novo projeto {{format}} em branco"
     },
     "newTerminal": {
       "keywords": "terminal shell console novo",
@@ -580,6 +599,38 @@
       "reproducible": "Compilação reproduzível",
       "saveFailed": "Não foi possível salvar a configuração de compilação."
     },
+    "recipes": {
+      "title": "Receita de compilação (deste projeto)",
+      "help": "Uma receita muda a forma como este projeto é compilado. Ela pode executar código TeX antes do documento, usar o latexmkrc do projeto ou executar as suas próprias etapas.",
+      "standard": "Compilação padrão",
+      "create": "Criar uma receita de compilação",
+      "edit": "Editar receitas de compilação",
+      "saveFailed": "Não foi possível salvar as receitas de compilação.",
+      "dialogTitle": "Receitas de compilação",
+      "dialogDescription": "Cada receita é outra forma de compilar este projeto. Escolha uma no menu de compilação.",
+      "add": "Adicionar receita",
+      "remove": "Remover receita",
+      "defaultName": "Receita {{number}}",
+      "empty": "Ainda não há receitas. Adicione uma para gerar uma versão de rascunho, usar o latexmkrc do projeto ou executar as suas próprias etapas.",
+      "name": "Nome",
+      "how": "Compilar com",
+      "compiler": "O compilador que você escolheu",
+      "ownSteps": "Minhas próprias etapas",
+      "runFirst": "Código TeX a executar primeiro",
+      "runFirstHelp": "É executado antes do documento, para que um só arquivo possa gerar um rascunho e uma versão final.",
+      "latexmkrc": "Usar o latexmkrc do projeto",
+      "latexmkrcHelp": "Lê o latexmkrc ou .latexmkrc do projeto depois das configurações do próprio Oleafly.",
+      "arguments": "Argumentos extras do latexmk",
+      "steps": "Etapas",
+      "stepsHelp": "Um comando por linha, executados em ordem. %DOC_EXT% é o documento principal, %DOCFILE% é o nome dele sem .tex, e %OUTDIR% é a pasta de compilação. Comece uma linha com - para continuar mesmo se ela falhar.",
+      "pdf": "PDF",
+      "pdfHelp": "Deixe vazio quando o PDF vai para %OUTDIR% ou para junto do documento principal.",
+      "needsSystemTex": "O latexmkrc, os argumentos extras e as suas próprias etapas precisam de um compilador do TeX do sistema. Escolha um no menu de compilação.",
+      "allow": "Permitir comandos externos",
+      "allowHelp": "Esta receita executa programas neste computador. As outras pessoas que abrem o projeto decidem por conta própria.",
+      "save": "Salvar",
+      "saveAndUse": "Salvar e compilar"
+    },
     "typstVariant": {
       "title": "Variante (deste projeto)",
       "help": "Uma variante passa os próprios valores para sys.inputs, como uma versão de rascunho ou a final. A variante escolhida fica neste computador. Adicione ou edite variantes em Configurações do documento.",
@@ -751,8 +802,55 @@
     "titleImportScan": "Este projeto precisa de mais do que o motor embutido",
     "titleTexMissing": "Este compilador precisa de uma distribuição TeX que funcione"
   },
+  "replaceInProject": {
+    "title": "Localizar e substituir no projeto",
+    "close": "Fechar Localizar e substituir",
+    "find": "Localizar",
+    "replace": "Substituir por",
+    "matchCase": "Diferenciar maiúsculas de minúsculas",
+    "wholeWord": "Palavra inteira",
+    "regex": "Expressão regular",
+    "files": "Só nestes arquivos",
+    "filesPlaceholder": "Só nestes arquivos, como *.tex ou chapters/",
+    "start": "Digite o que quer localizar. Nada muda até você substituir.",
+    "none": "Nenhuma ocorrência.",
+    "more_one": "Mais {{count}} ocorrência",
+    "more_many": "Mais {{count}} de ocorrências",
+    "more_other": "Mais {{count}} ocorrências",
+    "limited": "Só as primeiras {{count}} ocorrências são exibidas e substituídas.",
+    "submit": "Substituir todas",
+    "fileCount_one": "{{count}} arquivo",
+    "fileCount_many": "{{count}} de arquivos",
+    "fileCount_other": "{{count}} arquivos",
+    "submitCount_one": "Substituir {{count}} ocorrência em {{files}}",
+    "submitCount_many": "Substituir {{count}} de ocorrências em {{files}}",
+    "submitCount_other": "Substituir {{count}} ocorrências em {{files}}",
+    "done_one": "{{count}} ocorrência substituída em {{files}}.",
+    "done_many": "{{count}} de ocorrências substituídas em {{files}}.",
+    "done_other": "{{count}} ocorrências substituídas em {{files}}.",
+    "undo": "Desfazer",
+    "failed": "Não foi possível alterar estes arquivos: {{files}}."
+  },
+  "pdfViewer": {
+    "label": "Outro visualizador de PDF",
+    "description": "Abre o PDF compilado em outro programa, na linha que você está editando. O PDF é atualizado lá depois de cada compilação.",
+    "none": "Nenhum",
+    "system": "O aplicativo de PDF padrão",
+    "systemHelp": "O aplicativo padrão abre o PDF sem ir para a linha.",
+    "custom": "Comando personalizado",
+    "command": "Comando",
+    "commandHelp": "%PDF% é o PDF, %TEX% é o arquivo aberto, e %LINE% e %COLUMN% indicam o ponto dentro dele.",
+    "notInstalled": "O Oleafly não encontra {{viewer}} neste computador.",
+    "goToPdf": "Usar em Ir para o PDF",
+    "goToPdfHelp": "Ir para o PDF abre este visualizador em vez da prévia.",
+    "back": "Voltar do visualizador para o Oleafly",
+    "backHelp": "Cole este comando nas configurações do visualizador, na opção de busca inversa ou de editor personalizado.",
+    "another": "outro visualizador",
+    "failed": "Não foi possível abrir o PDF no outro visualizador."
+  },
   "shellCommands": {
     "allow": "Permitir comandos externos",
+    "recipeBanner": "A receita de compilação deste projeto executa programas neste computador. Permita-os apenas se você confiar em todos os arquivos do projeto.",
     "banner": "Este documento executa comandos externos durante a compilação, e este projeto os bloqueia. Permita-os apenas se você confiar em todos os arquivos do projeto."
   },
   "codeExecution": {
@@ -1211,7 +1309,26 @@
       "harper": {
         "description": "Verifica gramática e estilo do inglês em LaTeX, Typst e Markdown, nos modos Código e Visual, com correções em um clique.",
         "label": "Gramática e estilo (Harper)",
-        "englishOnly": "A verificação gramatical só funciona em inglês. Ela fica pausada enquanto o dicionário ortográfico for {{name}}."
+        "englishOnly": "A verificação gramatical só funciona em inglês. Ela fica pausada enquanto o dicionário ortográfico for {{name}}. Ative o LanguageTool para verificar esse idioma."
+      },
+      "languageTool": {
+        "label": "LanguageTool",
+        "description": "Verifica a gramática em mais de 30 idiomas com um servidor do LanguageTool. O inglês continua com o Harper, a menos que você escolha o contrário.",
+        "where": "Servidor",
+        "local": "Neste computador",
+        "public": "languagetool.org",
+        "custom": "Outro endereço",
+        "localHelp": "Seu texto fica neste computador. Inicie antes o servidor do LanguageTool. Ele responde em {{address}}.",
+        "publicHelp": "O texto do arquivo aberto é enviado para languagetool.org. O serviço gratuito limita quanto verifica por minuto, então um documento longo demora um pouco.",
+        "customHelp": "O texto do arquivo aberto é enviado para este endereço.",
+        "address": "Endereço do servidor",
+        "save": "Salvar",
+        "test": "Testar conexão",
+        "testing": "Testando",
+        "works": "Conectado. O servidor verifica {{language}}.",
+        "worksWithout": "Conectado, mas o servidor não consegue verificar {{language}}.",
+        "english": "Usar também para inglês",
+        "englishDescription": "Verifica o inglês com o LanguageTool em vez do Harper."
       },
       "offline": {
         "description": "Compila com --only-cached e nunca busca pacotes pela rede.",
@@ -1792,6 +1909,40 @@
     "error": "Erro",
     "warning": "Aviso"
   },
+  "legacyFiles": {
+    "title": "{{path}} usa uma codificação de texto mais antiga",
+    "description": "O Oleafly trabalha com UTF-8. Confira se as letras aparecem certas e depois converta. Os arquivos originais são mantidos.",
+    "reading": "Lendo os arquivos do projeto",
+    "encoding": "Codificação",
+    "more_one": "e mais {{count}}",
+    "more_many": "e mais {{count}}",
+    "more_other": "e mais {{count}}",
+    "doesNotFit": "Esta codificação não serve para o arquivo. Escolha outra.",
+    "notText": "Este arquivo não parece ser de texto.",
+    "convert": "Converter e abrir",
+    "converted_one": "{{count}} arquivo convertido para UTF-8",
+    "converted_many": "{{count}} de arquivos convertidos para UTF-8",
+    "converted_other": "{{count}} arquivos convertidos para UTF-8",
+    "names": {
+      "western": "Ocidental (Latin 1, Windows)",
+      "westernEuro": "Ocidental com € (Latin 9)",
+      "mac": "Ocidental (Mac antigo)",
+      "centralWindows": "Centro-europeu (Windows)",
+      "central": "Centro-europeu (Latin 2)",
+      "cyrillic": "Cirílico (Windows)",
+      "cyrillicKoi": "Cirílico (KOI8-R)",
+      "greek": "Grego",
+      "turkish": "Turco",
+      "hebrew": "Hebraico",
+      "arabic": "Árabe",
+      "japanese": "Japonês (Shift JIS)",
+      "japaneseEuc": "Japonês (EUC)",
+      "chineseSimplified": "Chinês simplificado (GB)",
+      "chineseTraditional": "Chinês tradicional (Big5)",
+      "korean": "Coreano",
+      "utf16": "UTF-16"
+    }
+  },
   "fileRenameDialog": {
     "title": "Renomear arquivo",
     "titleFolder": "Renomear pasta",
@@ -1902,8 +2053,11 @@
     "reset": "Redefinir"
   },
   "snippets": {
+    "title": "Trechos",
     "mySnippets": "Meus trechos",
+    "thisProject": "Este projeto",
     "saveAsSnippet": "Salvar como trecho…",
+    "wrapWith": "Envolver com",
     "autoNote": "{{trigger}} expandido. Desfazer ou Backspace devolve o gatilho.",
     "fastMathTip": "Com Fast math ativado, // escreve uma fração em modo matemático.",
     "turnOnFastMath": "Ativar Fast math",
@@ -1916,6 +2070,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Qualquer"
     },
@@ -1934,6 +2090,7 @@
       "count": "{{shown}} de {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Digite {{trigger}} para obter isto sem abrir a paleta.",
+      "learnKeys": "Pressione {{keys}} para obter isto sem abrir a paleta.",
       "noMatches": "Nenhum trecho corresponde."
     },
     "save": {
@@ -1943,6 +2100,7 @@
       "trigger": "Gatilho",
       "triggerPlaceholder": "rtab",
       "expands": "Expansão",
+      "shortcut": "Atalho",
       "found": "detectados na sua seleção",
       "fields": "Transformar em campos",
       "fieldsFound_one": "{{count}} encontrado",

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn(),
@@ -16,7 +16,7 @@ vi.mock("@/lib/utils", async (importOriginal) => ({
   },
 }));
 
-import { isNativeFileDrop, takeNativeDrop } from "./native-drop";
+import { isNativeFileDrop, takeDropPaths, takeNativeDrop } from "./native-drop";
 
 const drag = (types: string[]) => ({ types }) as unknown as DataTransfer;
 
@@ -64,5 +64,54 @@ describe("takeNativeDrop", () => {
 
     expect(await takeNativeDrop()).toEqual([]);
     expect(mocks.logError).toHaveBeenCalledWith("read dropped paths", expect.any(Error));
+  });
+});
+
+describe("takeDropPaths", () => {
+  const file = new File(["x"], "plot.png");
+  const drop = (files: File[]) => ({ types: ["Files"], files }) as unknown as DataTransfer;
+
+  afterEach(() => {
+    Reflect.deleteProperty(window, "chrome");
+  });
+
+  it("asks for the paths of the drop that just landed", async () => {
+    mocks.invoke.mockResolvedValue(["/Users/a/plot.png"]);
+
+    expect(await takeDropPaths(drop([file]))).toEqual(["/Users/a/plot.png"]);
+    expect(mocks.invoke).toHaveBeenCalledWith("take_dropped_paths");
+  });
+
+  it("hands the files to WebView2 before it asks, during the drop event", async () => {
+    const calls: string[] = [];
+    const post = vi.fn(() => void calls.push("post"));
+    Object.assign(window, { chrome: { webview: { postMessageWithAdditionalObjects: post } } });
+    mocks.invoke.mockImplementation(async () => {
+      calls.push("take");
+      return ["C:\\plot.png"];
+    });
+
+    const taken = takeDropPaths(drop([file]));
+    expect(calls[0]).toBe("post");
+    expect(await taken).toEqual(["C:\\plot.png"]);
+    expect(calls).toEqual(["post", "take"]);
+    expect(post).toHaveBeenCalledWith({ droppedFiles: 1 }, [file]);
+  });
+
+  it("returns nothing and logs when WebView2 can't take the files", async () => {
+    const failure = new Error("unsupported object");
+    Object.assign(window, {
+      chrome: {
+        webview: {
+          postMessageWithAdditionalObjects: () => {
+            throw failure;
+          },
+        },
+      },
+    });
+
+    expect(await takeDropPaths(drop([file]))).toEqual([]);
+    expect(mocks.logError).toHaveBeenCalledWith("read dropped paths", failure);
+    expect(mocks.invoke).not.toHaveBeenCalled();
   });
 });

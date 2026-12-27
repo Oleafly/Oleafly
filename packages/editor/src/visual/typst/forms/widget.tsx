@@ -8,9 +8,27 @@ import type { TextRange } from "../../../typst-arguments";
 import { anchorsOf, releaseAnchor } from "./anchors";
 import { type CommitResult, commitFieldEdit } from "./commit";
 import { FormFields, type HistoryCommand, historyCommand, shortSummary } from "./FormFields";
+import type { FormImagePort } from "./ImageControls";
+import { visualPortsFacet } from "../../facets";
+import type { VisualPorts } from "../../types";
 import type { TypstFormDefinition } from "../../../typst-forms";
 import { renderWidget, unmountWidget, WidgetErrorBoundary } from "../../react-widget";
 import type { FieldEdit, FormCallModel } from "./model";
+
+const imagePorts = new WeakMap<VisualPorts, FormImagePort>();
+
+function imagePortOf(view: EditorView): FormImagePort | null {
+  const ports = view.state.facet(visualPortsFacet);
+  if (!ports) return null;
+  const known = imagePorts.get(ports);
+  if (known) return known;
+  const port: FormImagePort = {
+    resolve: (path) => ports.resolveImage(path),
+    pick: ports.pickImages ? (options) => ports.pickImages?.(options) ?? Promise.resolve([]) : undefined,
+  };
+  imagePorts.set(ports, port);
+  return port;
+}
 
 export interface FormHost {
   readonly view: EditorView;
@@ -219,6 +237,7 @@ export const FormBody: FC<{ readonly host: FormHost }> = ({ host }) => (
       model={host.model}
       drafts={host.drafts}
       readOnly={host.readOnly}
+      images={imagePortOf(host.view)}
       onCommit={host.commit}
       onReveal={host.reveal}
       onHistory={host.history}
@@ -232,7 +251,9 @@ export class TypstFormCardWidget extends TypstFormWidget {
   protected readonly group = true;
 
   get estimatedHeight(): number {
-    return 50 + this.call.definition.fields.length * 44;
+    const { fields } = this.call.definition;
+    const pictures = fields.filter(({ kind }) => kind.type === "image").length;
+    return 50 + fields.length * 44 + pictures * 110;
   }
 
   protected content(host: FormHost): ReactNode {

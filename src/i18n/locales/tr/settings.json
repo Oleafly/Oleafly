@@ -941,6 +941,18 @@
         "description": "Alt veya üst simgenin hemen ardından yazılan +, - veya / simgenin içinde kalır. Böylece e^x+y, e^{x+y} olur. Simgeyi bitirmek için operatörden önce boşluk bırakın, örneğin e^x +y.",
         "label": "Operatörleri alt ve üst simgede tut"
       },
+      "mathTabOut": {
+        "description": "Tab, matematikte bir sonraki kapanış parantezinin ötesine, ardından matematiğin dışına geçer.",
+        "label": "Tab ile parantezlerden ve matematikten çık"
+      },
+      "mathCells": {
+        "description": "Fast math açıkken Tab bir matrisin veya hizalanmış denklemin sonraki hücresine geçer, Enter yeni bir satır başlatır. Boş bir hücrede veya satırda bu tuşlar dışarı çıkar, Shift+Enter da öyle.",
+        "label": "Matrislerde Tab ve Enter"
+      },
+      "growBrackets": {
+        "description": "Fast math açıkken bir kesrin, toplamın veya matrisin çevresindeki parantezler \\left ve \\right olur.",
+        "label": "Yüksek ifadelerin çevresindeki parantezleri büyüt"
+      },
       "autocomplete": {
         "description": "Siz yazdıkça kod tamamlamalarını gösterir. Bu kapalıyken de Ctrl+Space onları açar.",
         "label": "Otomatik tamamlama"
@@ -1115,6 +1127,29 @@
           "labels": "Metin"
         }
       },
+      "latex": {
+        "title": "LaTeX",
+        "formatOnSave": {
+          "description": "⌘S veya Ctrl+S tuşlarına bastığınızda LaTeX ve BibTeX dosyalarını düzenler. Otomatik kaydetme onlara dokunmaz.",
+          "label": "Kaydederken biçimlendir"
+        },
+        "align": {
+          "description": "Bir dosya biçimlendirilirken tablolardaki ve denklemlerdeki & işaretlerini hizalar.",
+          "label": "Sütunları hizala"
+        },
+        "indent": {
+          "description": "Biçimlendirilmiş LaTeX'te her girinti düzeyi için boşluk sayısı.",
+          "label": "Biçimlendirici girintisi"
+        },
+        "wrap": {
+          "description": "Bir dosya biçimlendirilirken satır genişliğinden uzun satırları böler.",
+          "label": "Uzun satırları böl"
+        },
+        "lineWidth": {
+          "description": "Biçimlendiricinin bölmeden bıraktığı en uzun satır.",
+          "label": "Biçimlendirici satır genişliği"
+        }
+      },
       "typst": {
         "title": "Typst",
         "formatOnSave": {
@@ -1195,6 +1230,10 @@
       "hoverPreview": {
         "description": "Kitaplıkta bir projenin üzerine geldiğinizde en son derlenen sayfayı gösterir.",
         "label": "Üzerine gelince PDF'i önizle"
+      },
+      "scrollSync": {
+        "description": "Düzenleyiciyi kaydırdığınızda PDF aynı yeri gösterir, PDF'i kaydırdığınızda da düzenleyici.",
+        "label": "Düzenleyiciyi ve PDF'i birlikte kaydır"
       },
       "review": {
         "label": "PDF incelemesi",
@@ -2936,6 +2975,7 @@
         "typstOutdentItem": "Liste öğesini bir düzey dışarı al",
         "typstMathPair": "$ matematiğini otomatik kapat, Space onu blok denkleme çevirir",
         "typstWrapSelection": "Seçimi kalın, vurgu, kod veya matematikle sar",
+        "formatLatexDocument": "LaTeX belgesini biçimlendir",
         "formatTypstDocument": "Typst belgesini biçimlendir",
         "cut": "Kes",
         "copy": "Kopyala",
@@ -3047,7 +3087,19 @@
         "leftDelimiter": "Sol ayraç",
         "rightDelimiter": "Sağ ayraç",
         "listItem": "Liste öğesi",
-        "lineBreak": "Satır sonu"
+        "lineBreak": "Satır sonu",
+        "moveSectionUp": "Bölümü yukarı taşı",
+        "moveSectionDown": "Bölümü aşağı taşı",
+        "promoteSection": "Bölüm düzeyini yükselt",
+        "demoteSection": "Bölüm düzeyini düşür",
+        "replaceInProject": "Projede bul ve değiştir",
+        "highlightText": "Vurgu",
+        "strikeText": "Üstü çizili",
+        "insertPageBreak": "Sayfa sonu ekle",
+        "toggleEquationNumber": "Denklem numarasını aç/kapat",
+        "toggleBookmark": "Yer imi ekle/kaldır",
+        "nextBookmark": "Sonraki yer imi",
+        "previousBookmark": "Önceki yer imi"
       },
       "unbound": "Atanmadı",
       "cleared": "{{action}} eyleminin artık tuşu yok",
@@ -3401,10 +3453,12 @@
       "packs": {
         "fastMathLatex": "Matematikte siz yazarken genişler: kesirler, alt simgeler ve üsler, Yunan harfleri, operatörler ve matrisler. Tetikleyiciler Gilles Castel'in düzenini izler.",
         "fastMathTypst": "Aynı tetikleyicilerin Typst için yazılmış hâli. Typst'in zaten yaptıklarını, örneğin kesir için a/b yazımını dışarıda bırakır.",
-        "paperStructure": "Şekiller, alt şekiller, booktabs tabloları, denklemler, teoremler, ispatlar ve algoritmalar."
+        "paperStructure": "Şekiller, alt şekiller, booktabs tabloları, denklemler, teoremler, ispatlar ve algoritmalar.",
+        "wrapText": "Seçili metni sarar: vurgu, renk, tırnak, dipnot, küme parantezi ve daha fazlası, ayrıca Quarto ve Calepin için bilgi kutuları ve kod hücreleri."
       },
       "useOn": "{{name}} paketini kullan",
       "importIntro": "Bir VS Code parçacık dosyası seçin (.json veya .code-snippets). Dosya, kapatabileceğiniz veya değiştirebileceğiniz ayrı bir koleksiyon olur.",
+      "importKeys": "VS Code'un keybindings.json dosyası da olur ve kısayollarını getirir.",
       "dropHere": "Parçacık dosyasını buraya bırakın",
       "dropHint": "ya da seçmek için tıklayın",
       "fileLabel": "Parçacık dosyası",
@@ -3457,9 +3511,15 @@
         "math": "Matematik: satır içi veya blok matematiğin içinde.",
         "code": "Kod: Typst kodunun veya Markdown kod bloklarının içinde."
       },
+      "inEnvironments": "Yalnızca bu ortamların içinde",
+      "notInEnvironments": "Bu ortamların içinde asla",
+      "environmentsHelp": "Adları virgülle ayırın. Parçacığı her yerde kullanmak için ikisini de boş bırakın.",
       "firesOnly": "Yalnızca şu durumda tetiklenir",
       "wholeWord": "tam sözcük olarak",
       "lineStart": "satır başında",
+      "overSelection": "seçili metnin üzerine",
+      "shortcut": "Kısayol",
+      "shortcutHelp": "Onu düzenleyiciye ekler ve seçili metni sarar. Sarmayı kaldırmak için yeniden basın.",
       "collection": "Koleksiyon",
       "keptSeparately": "Değişiklikleriniz ayrı tutulur, böylece {{collection}} koleksiyonunun güncellemeleri size ulaşmaya devam eder.",
       "body": "Eklenecek metin",
@@ -3498,6 +3558,7 @@
       "tryIt": {
         "title": "Deneyin",
         "howAuto": "{{trigger}} yazın, parçacık hemen genişler.",
+        "howKeys": "Metin seçili olsun olmasın {{keys}} tuşlarına basın.",
         "howTab": "{{trigger}} yazın, sonra Tab tuşuna basın.",
         "howList": "{{trigger}} yazın, Ctrl+Space tuşlarına basın ve listeden seçin.",
         "noTrigger": "Bu parçacığın tetikleyicisi yok. Komut paletinden /snippets ile ekleyin.",

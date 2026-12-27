@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { type DragEvent, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { lazy } from "@/lib/preloadable";
 import type { SearchAddon } from "@xterm/addon-search";
@@ -18,6 +18,7 @@ import { readClipboardText } from "@/lib/clipboard";
 import { useAppTheme } from "@/lib/theme";
 import { prefersReducedMotion, useReducedMotion } from "@/lib/reduced-motion";
 import { createTerminalResizer } from "@/lib/terminal-resize";
+import { takeDropPaths } from "@/lib/native-drop";
 import { ownSelectAll } from "@/lib/select-all";
 import { createAckBatcher } from "@/lib/terminal-flow";
 import {
@@ -45,6 +46,7 @@ import {
 import { toast } from "@/lib/toast";
 import { registerTerminalSession } from "@/lib/terminal-sessions";
 import { isAllowListedTerminalShortcut } from "@/lib/terminal-shortcut-guard";
+import { treeDragPath } from "@/lib/tree-drag";
 import { useSettingsStore, withTerminalGlyphFallbacks, type TerminalShellId } from "@/store/settings";
 import type { TypedInput } from "@/store/terminals";
 import { createTerminalLinkActions } from "./terminal-link-actions";
@@ -56,7 +58,7 @@ import {
 import { TerminalLinkTooltip, type TerminalLinkTip } from "./TerminalLinkTooltip";
 import { attachTerminalKeys } from "./terminal-input";
 import { copyTerminalText } from "./terminal-clipboard";
-import { canDropOnTerminal, readTerminalDrop, refusedDropPaths, terminalDropText } from "./terminal-drop";
+import { canDropOnTerminal, refusedDropPaths, terminalDropText, type TerminalDrop } from "./terminal-drop";
 import { TERMINAL_SCROLLBAR_WIDTH, markScrollable, withQuietScrollbar } from "./terminal-scrollbar";
 import type { TerminalSearch } from "./TerminalFindBar";
 import { terminalPaneId } from "./terminal-groups";
@@ -1051,8 +1053,37 @@ export function TerminalPane({
   if (visible) paneClass = cn("h-full min-h-0 min-w-0 flex-1 p-1", slotClassName);
   else if (parked) paneClass = "absolute left-full top-0 invisible pointer-events-none p-1";
 
-  const dropTargetActive = (transfer: DataTransfer | null) =>
-    sessionLiveRef.current && canDropOnTerminal(transfer, platformRef.current);
+  const typeDrop = (drop: TerminalDrop) => {
+    const terminal = terminalRef.current;
+    if (!terminal || !sessionLiveRef.current) return;
+    const refused = refusedDropPaths(drop).length;
+    if (refused > 0) toast.error(i18n.t(($) => $.workspace.terminal.dropRefused, { count: refused }));
+    const text = terminalDropText(drop, {
+      shell: shellKindRef.current,
+      platform: platformRef.current,
+      wsl: shellIdRef.current === "wsl",
+      startFolder: cwdRef.current ?? "",
+      root: rootRef.current,
+    });
+    if (text) pasteText(text);
+    terminal.focus();
+  };
+  const dropFiles = async (transfer: DataTransfer) => {
+    const sessionId = sessionIdRef.current;
+    const paths = await takeDropPaths(transfer);
+    if (sessionIdRef.current !== sessionId) return;
+    if (paths.length > 0) typeDrop({ kind: "absolute", paths });
+    else toast.error(i18n.t(($) => $.workspace.terminal.dropWithoutPath));
+  };
+  const claimDrag = (event: DragEvent<HTMLElement>): boolean => {
+    if (!sessionLiveRef.current || !canDropOnTerminal(event.dataTransfer)) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    return true;
+  };
+  const showDropCursor = (event: DragEvent<HTMLElement>) => {
+    if (claimDrag(event)) event.dataTransfer.dropEffect = "copy";
+  };
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a terminal pane holds no form fields, so a named group fits it better than a fieldset
@@ -1077,27 +1108,13 @@ export function TerminalPane({
         if (target?.closest?.("[data-terminal-find]")) return;
         terminalRef.current?.focus();
       }}
-      onDragOverCapture={(event) => {
-        if (!dropTargetActive(event.dataTransfer)) return;
-        event.preventDefault();
-        event.stopPropagation();
-        event.dataTransfer.dropEffect = "copy";
-      }}
+      onDragEnterCapture={showDropCursor}
+      onDragOverCapture={showDropCursor}
       onDropCapture={(event) => {
-        if (!dropTargetActive(event.dataTransfer)) return;
-        event.preventDefault();
-        event.stopPropagation();
-        const drop = readTerminalDrop(event.dataTransfer, platformRef.current);
-        const terminal = terminalRef.current;
-        if (!drop || !terminal) return;
-        const refused = refusedDropPaths(drop).length;
-        if (refused > 0) {
-          toast.error(i18n.t(($) => $.workspace.terminal.dropRefused, { count: refused }));
-        }
-        const root = rootRef.current ? { path: rootRef.current, wsl: shellIdRef.current === "wsl" } : undefined;
-        const text = terminalDropText(drop, shellKindRef.current, platformRef.current, cwdRef.current ?? "", root);
-        if (text) pasteText(text);
-        terminal.focus();
+        if (!claimDrag(event)) return;
+        const tree = treeDragPath(event.dataTransfer);
+        if (tree) typeDrop({ kind: "tree", paths: [tree] });
+        else void dropFiles(event.dataTransfer);
       }}
       style={{
         backgroundColor: paneBackground,

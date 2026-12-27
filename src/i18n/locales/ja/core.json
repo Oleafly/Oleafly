@@ -406,7 +406,6 @@
     "updatedToday": "今日更新",
     "updatedYesterday": "昨日更新",
     "autosaveFailed": "変更を保存できませんでした。変更はエディターに残っています。",
-    "openFileEncoding": "「{{path}}」は UTF-8 のテキストファイルではないため開けません。テキストの場合は UTF-8 で保存してから、もう一度開いてください。",
     "openFileFailed": "「{{path}}」を開けませんでした。詳細はアプリのログを確認してください。",
     "changedOnDiskElsewhere": "{{path}} がディスク上で変更されたため、Oleafly は保存しませんでした。ファイルを開いて、残す版を選んでください。"
   },
@@ -473,6 +472,8 @@
     "couldNotStart": "オフライン校正を開始できませんでした。",
     "disposed": "オフライン校正は破棄されました。",
     "invalidResponse": "オフライン校正が不正な応答を返しました。",
+    "languageToolFailed": "LanguageTool が文法チェックを完了できませんでした。",
+    "languageToolUnsupported": "LanguageTool はこの言語をチェックできません。",
     "outOfRangeDiagnostic": "オフライン校正が範囲外の診断を返しました。",
     "postFailed": "文書をオフライン校正に送れませんでした。",
     "restarted": "オフライン校正を再起動しました。",

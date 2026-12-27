@@ -83,6 +83,7 @@
     "invert": "Inverti i colori dell'anteprima PDF",
     "readerView": "Vista lettura",
     "rotate": "Ruota in senso orario",
+    "scrollSync": "Scorri l'editor e il PDF insieme",
     "openWindow": "Apri il PDF in una nuova finestra",
     "keepAbove": "Mantieni sopra la finestra principale",
     "hideToolbar": "Nascondi la barra degli strumenti",

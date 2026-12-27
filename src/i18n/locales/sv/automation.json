@@ -306,7 +306,9 @@
     "remove": "Ta bort kortkommandot",
     "needsModifier": "Använd en funktionstangent, eller håll Ctrl, Cmd eller Alt och Shift med en annan tangent.",
     "reserved": "Systemet eller redigeraren behöver de tangenterna.",
-    "usedByAction": "{{name}} använder också de här tangenterna. Dina egna åtgärder går först, sedan den som står högre i listan."
+    "usedByAction": "{{name}} använder också de här tangenterna. Dina egna åtgärder går först, sedan den som står högre i listan.",
+    "usedBySnippet": "{{name}} använder också det här kortkommandot. Den som passar texten vid markören körs, och dina egna går först.",
+    "replaces": "I redigeraren ersätter detta {{action}}."
   },
   "editor": {
     "name": "Namn",
@@ -430,6 +432,7 @@
     "snippet": "Kodsnutt",
     "missing": "Inte installerad",
     "cannot": "Skript skrivna för en annan redigerare kan inte konverteras",
+    "keysTaken": "{{keys}} används av {{action}}",
     "note": "Kommandon blir åtgärder och taggar blir kodsnuttar. Du ser varje kommando före dess första körning.",
     "confirm_one": "Importera {{count}} objekt",
     "confirm_other": "Importera {{count}} objekt",

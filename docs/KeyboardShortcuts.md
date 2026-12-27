@@ -74,6 +74,9 @@ Some of these keys had another job, and some can't work everywhere:
 - Focus next part and Focus previous part move from F6 to Ctrl-Alt-Right and
   Ctrl-Alt-Left, TeXstudio's Focus Viewer and Focus Editor. Linux uses Ctrl-F6
   and Ctrl-Shift-F6, because GNOME and XFCE switch workspaces with those arrows.
+- Next and previous bookmark have no key in either, because F7 goes to the PDF.
+  Raise and lower section level have none, because those arrows move the focus.
+  Ctrl-F7 still adds or removes a bookmark.
 - Texmaker's Ctrl-M is the key that lets Tab move focus out of the editor, which
   becomes Alt-M. Escape and then Tab still leaves the editor.
 - On macOS, Option with a letter types a character, so display math and `\frac`
@@ -83,7 +86,10 @@ Some of these keys had another job, and some can't work everywhere:
   one replaces the selection, so superscript is Ctrl-Alt-U there.
 - Bibliography, index and glossary runs have no key, because Oleafly runs them
   when the document needs them. TeXstudio's two-step keys (Ctrl-Shift-P and then
-  a letter) and the user tags and macros of both editors have no counterpart.
+  a letter) have no counterpart.
+- The user tags and macros of both editors aren't part of a profile. Import them
+  in Settings > Automation, and they keep the shortcuts that are free. See
+  [Actions](Actions.md).
 
 ### Your own profiles
 
@@ -105,8 +111,9 @@ file you choose.
 ### Keys that clash
 
 Recording a key that another action uses says which one, and Use it here moves
-the key and leaves the other action without one. Enter does the same, and
-Escape keeps things as they were. A few keys can't be taken: the ones the system
+the key and leaves the other action without one. That goes for the keys of your
+own actions and snippets too. Enter does the same, and Escape keeps things as
+they were. A few keys can't be taken: the ones the system
 reserves, Undo and Redo, and for an application shortcut the fixed editor keys.
 
 An older setup or a file edited by hand can still bring two actions on one key.
@@ -204,6 +211,13 @@ Ctrl-Shift-Alt-C instead.
 The reference list is generated from `SHORTCUT_DEFINITIONS` in
 `src/store/shortcuts.ts`; it is the source of truth for labels and defaults.
 
+## Snippet and action shortcuts
+
+A snippet or an action can have a shortcut of its own, set in Settings >
+Automation. The shortcut reference lists them. A snippet's shortcut works while
+the cursor is in the document and can replace a fixed key of the editor. See
+[Snippets](Editor.md#snippets) and [Actions](Actions.md).
+
 ## Editor keys
 
 These live in the editor's own keymap rather than the shortcut store, so they
@@ -235,6 +249,7 @@ wins.
 | Let Tab move focus out of the editor | Ctrl-Shift-M | Ctrl-M |
 | Suggest completions | Ctrl-Space, Option-Escape | Ctrl-Space |
 | Save the file | Command-S | Ctrl-S |
+| Close the tab (not while a dialog is open, in a terminal, or in Vim or Emacs mode with Ctrl) | Command-W | Ctrl-W |
 | Add a cursor | Option-click | Alt-click |
 | Column selection | Shift-Option-drag | Shift-Alt-drag |
 
@@ -258,6 +273,9 @@ LaTeX sources add these:
 | Command-Option-E or Ctrl-Alt-E | Surrounds the selection with an environment (same) |
 | Enter on an `\item` line | Starts the next item at the same level |
 | Enter at the end of a `\begin{...}` line | Writes the matching `\end` below |
+| Tab in math | Jumps past the closing bracket, then out of the math |
+| Tab, Enter and Shift-Enter in a matrix | Next cell, new row and leave, with Fast math on |
+| Shift-Alt-F on Windows and Linux | Formats the file |
 | Shift-Enter | Plain newline, no item marker |
 | Backspace behind an `\item` marker | Blanks the marker, then deletes it |
 | Backspace inside an empty math pair | Removes both delimiters |
@@ -275,7 +293,10 @@ Emacs binds `C-s` and `C-r` to the search panel, pushing the mark first so
 `C-x C-x` comes back, `C-x C-s` to save, `C-a` and `C-e` to the start and end
 of the visual line, and `C-k` to kill to the visual line end. A mode sees a
 key before every other editor binding, so while Vim or Emacs is on it wins
-any chord it claims.
+any chord it claims. On Windows and Linux `C-k` is also the command palette's
+shortcut, so in Emacs mode Ctrl-K opens the palette only while the source
+editor doesn't have the focus. Settings > Keyboard Shortcuts can give the
+palette another key.
 
 ## Remappable editor keys
 
@@ -299,6 +320,14 @@ shortcuts and these together. The keys below are the Oleafly profile's.
 | Select next occurrence | Command-D | Ctrl-D |
 | Indent | unbound | unbound |
 | Outdent | unbound | unbound |
+| Move section up, down | unbound | unbound |
+| Raise, lower section level | unbound | Ctrl-Alt-Left, Ctrl-Alt-Right (Windows) |
+| Find and replace in the project | Command-Shift-H | Ctrl-Shift-H |
+| Add or remove a bookmark | Command-F7 | Ctrl-F7 |
+| Next, previous bookmark | F7, Shift-F7 | F7, Shift-F7 |
+| Highlight, strikethrough | unbound | unbound |
+| Insert page break | unbound | unbound |
+| Switch the equation number on or off | unbound | unbound |
 | Comment out lines, Uncomment lines | unbound | unbound |
 | Delete to the end of the line | unbound | unbound |
 

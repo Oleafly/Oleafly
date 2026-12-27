@@ -87,6 +87,13 @@
     "gridSource": "LaTeX kaynağı",
     "gridSourceEmpty": "Izgaranın LaTeX kaynağını görmek için görselleri seçin"
   },
+  "formImages": {
+    "chosen": "{{current}}/{{max}}",
+    "chooseTitle": "Görsel seç",
+    "addTitle": "Görsel ekle",
+    "description": "Proje görsellerinden seçin veya diskten içe aktarın.",
+    "use": "Görseli kullan"
+  },
   "tableToolbar": {
     "label": "Tablo araçları",
     "insertRowAbove": "Üste satır ekle",
@@ -212,9 +219,67 @@
     "latexPackages": "LaTeX paketleri",
     "preview": "Önizleme"
   },
+  "selectionPreview": {
+    "action": "Bu kodu önizle",
+    "command": "Seçili kodu önizle",
+    "title": "Önizleme",
+    "compiling": "Bu projenin ön bölümüyle derleniyor",
+    "again": "Yeniden önizle",
+    "close": "Önizlemeyi kapat",
+    "firstPage": "Bu ilk sayfadır.",
+    "line": "Satır {{line}}: {{message}}",
+    "failed": "Bu kod tek başına derlenemedi."
+  },
+  "synonyms": {
+    "title": "Eş anlamlılar",
+    "looking": "Eş anlamlılar aranıyor",
+    "failed": "Oleafly eş anlamlıları arayamadı",
+    "none": "\"{{word}}\" için eş anlamlı bulunamadı",
+    "noThesaurus": "{{language}} için eş anlamlılar sözlüğü yok",
+    "addFile": "Eş anlamlılar dosyası ekle",
+    "fileKind": "LibreOffice sözlüğü veya eş anlamlılar sözlüğü",
+    "added": "{{languages}} için eş anlamlılar sözlüğü eklendi.",
+    "addFailed": "Oleafly bu eş anlamlılar sözlüğünü ekleyemedi."
+  },
+  "tableTools": {
+    "title": "Tablo",
+    "command": "Tablo: {{action}}",
+    "nothingToPaste": "Panoda yapıştırılacak metin yok.",
+    "actions": {
+      "rowAbove": "Üste satır ekle",
+      "rowBelow": "Alta satır ekle",
+      "moveRowUp": "Satırı yukarı taşı",
+      "moveRowDown": "Satırı aşağı taşı",
+      "deleteRow": "Satırı sil",
+      "columnLeft": "Sola sütun ekle",
+      "columnRight": "Sağa sütun ekle",
+      "moveColumnLeft": "Sütunu sola taşı",
+      "moveColumnRight": "Sütunu sağa taşı",
+      "deleteColumn": "Sütunu sil",
+      "cutColumn": "Sütunu kes",
+      "copyColumn": "Sütunu kopyala",
+      "pasteColumn": "Sütunu yapıştır",
+      "alignLeft": "Sütunu sola hizala",
+      "alignCenter": "Sütunu ortala",
+      "alignRight": "Sütunu sağa hizala",
+      "alignCells": "Kaynakta hücreleri hizala",
+      "bordersBooktabs": "Stil: booktabs",
+      "bordersAll": "Stil: tüm kenarlıklar",
+      "bordersNone": "Stil: kenarlık yok",
+      "clearCells": "Hücreleri temizle"
+    },
+    "problems": {
+      "none": "Önce imleci bir tablonun içine getirin.",
+      "unreadable": "Oleafly bu tabloyu okuyamıyor. Her satırda sütun sayısı kadar hücre olduğunu kontrol edin.",
+      "merged": "Bu sütunda birleştirilmiş hücreler var. Önce onları bölün.",
+      "edge": "Zaten tablonun kenarında."
+    }
+  },
   "contextMenu": {
     "engineUnavailable": "Belge motoru eylemleri kullanılamıyor",
     "askAi": "Yapay zekaya sor…",
+    "addEquationNumber": "Bu denklemi numaralandır",
+    "removeEquationNumber": "Denklem numarasını kaldır",
     "noIndexedSymbol": "Bu konumda dizinlenmiş sembol yok.",
     "noRenamableSymbol": "Bu konumda yeniden adlandırılabilir sembol yok.",
     "formatDocument": "Belgeyi biçimlendir",
@@ -849,6 +914,7 @@
     },
     "snippets": {
       "inserted": "Eklendi: {{name}}",
+      "removed": "Kaldırıldı: {{name}}",
       "field": {
         "position": "{{current}}/{{total}}",
         "next": "Sonraki",
@@ -952,6 +1018,8 @@
         "zeta": "zeta",
         "bmatrix": "Köşeli parantezli matris",
         "pmatrix": "Parantezli matris",
+        "identityMatrix": "İstenen boyutta birim matris, örneğin iden3",
+        "sizedMatrix": "İstenen boyutta matris, örneğin mat34",
         "cases": "Durumlar",
         "text": "Metin",
         "sqrt": "Karekök",
@@ -972,14 +1040,29 @@
         "integral": "İntegral",
         "partial": "Kısmi türev",
         "equiv": "Denk",
-        "degree": "Derece işareti"
+        "degree": "Derece işareti",
+        "highlight": "Vurgu",
+        "color": "Metin rengi",
+        "strike": "Üstü çizili",
+        "smallCaps": "Küçük büyük harf",
+        "quotes": "Tırnak işaretleri",
+        "footnote": "Dipnot",
+        "blockQuote": "Alıntı bloğu",
+        "centered": "Ortalanmış",
+        "frame": "Çerçeve",
+        "boldSymbol": "Kalın simge",
+        "underbrace": "Alt küme parantezi",
+        "overbrace": "Üst küme parantezi",
+        "callout": "Bilgi kutusu",
+        "codeCell": "Kod hücresi"
       },
       "packs": {
         "latexAt": "LaTeX @ kısayolları",
         "latexSlash": "LaTeX eğik çizgi menüsü",
         "markdownSlash": "Markdown eğik çizgi menüsü",
         "typstSlash": "Typst eğik çizgi menüsü",
-        "paperStructure": "Makale yapısı"
+        "paperStructure": "Makale yapısı",
+        "wrapText": "Metni sar"
       }
     },
     "latex": {
@@ -1372,6 +1455,19 @@
           "off": "Kapalı",
           "open": "{{label}} öğesini düzenle",
           "chip": "{{label}}: {{summary}}",
+          "chooseImage": "Görsel seç",
+          "replaceImage": "Değiştir",
+          "addImages": "Görsel ekle",
+          "removeImage": "{{name}} görselini kaldır",
+          "moveImage": "{{name}}. Taşımak için sürükleyin veya sol ve sağ ok tuşlarına basın.",
+          "noPreview": "Önizleme yok",
+          "caption": "Başlık",
+          "captionFor": "{{name}} başlığı",
+          "imageCount": "{{current}}/{{max}}",
+          "fewestImages": "En az görsel sayısı: {{min}}",
+          "mostImages": "En fazla görsel sayısı: {{max}}",
+          "altText": "Alternatif metin",
+          "altTextFor": "{{name}} için alternatif metin",
           "invalid": "Typst bu metni okuyamıyor. Tek başına bir * veya _ biçimlendirme başlatır. Kapatın veya önüne \\ yazın.",
           "readOnly": "Bu belge şu anda düzenlenemiyor.",
           "stale": "Kaydedilmeden önce kaynak değişti. Yeniden deneyin.",
@@ -1465,7 +1561,8 @@
   "languageService": {
     "openOnTypstUniverse": "Typst Universe'te aç",
     "formatUnavailable": "Typst biçimlendiricisi henüz hazır değil. Birazdan yeniden deneyin.",
-    "formatFailed": "Bu dosya biçimlendirilemedi."
+    "formatFailed": "Bu dosya biçimlendirilemedi.",
+    "formatNotHere": "Oleafly LaTeX, BibTeX ve Typst dosyalarını biçimlendirir. Bu tür bir dosyayı biçimlendiremez."
   },
   "changedOnDisk": {
     "message": "Kaydedilmemiş düzenlemeleriniz varken {{file}} diskte değişti.",
@@ -1831,11 +1928,14 @@
       "noFields": "Bir form için en az bir alan gerekir.",
       "fieldNotTable": "Her alan bir tablo olmalı, {{found}} değil.",
       "duplicateArg": "Bu formun başka bir alanı zaten şuna bağlı: {{arg}}.",
-      "unknownKind": "\"{{kind}}\" bir alan türü değil. text, content, choice, number, scale veya toggle kullanın.",
+      "unknownKind": "\"{{kind}}\" bir alan türü değil. text, content, image, choice, number, scale veya toggle kullanın.",
       "defaultNotOption": "default \"{{value}}\" seçeneklerden biri değil.",
       "maxBelowMin": "max {{max}}, min {{min}} değerinden küçük.",
       "maxEqualsMin": "max ve min'in ikisi de {{value}}. Bir ölçekte max, min değerinden büyük olmalı.",
       "stepNotPositive": "step 0'dan büyük olmalı.",
+      "notWholeNumber": "{{key}} 0 veya daha büyük bir tam sayı olmalı.",
+      "maxItemsBelowMinItems": "max-items {{max}}, min-items {{min}} değerinden küçük.",
+      "itemsNeedMultiple": "{{key}} yalnızca multiple = true ile geçerlidir.",
       "optionsNotList": "options bir liste olmalı, {{found}} değil.",
       "noOptions": "Bir seçim alanı için en az bir seçenek gerekir.",
       "optionNotStringOrTable": "Her seçenek bir dize ya da { value, label } biçiminde bir tablo olmalı, {{found}} değil.",

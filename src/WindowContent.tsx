@@ -14,12 +14,16 @@ import { loadNamespace } from "@/i18n";
 import { useTypstMigrationStore } from "@/store/typst-migration";
 import { useRenameStore } from "@/store/rename";
 import { useFileRenameStore } from "@/store/file-rename";
+import { useBuildRecipesStore } from "@/store/build-recipes";
+import { useReplaceInProject } from "@/store/replace-in-project";
+import { useLegacyFilesStore } from "@/store/legacy-files";
 import { useCitationStore } from "@/store/citation";
 import { useZoteroDialogStore } from "@/store/zotero-dialogs";
 import { useTableImportStore } from "@/store/table-import";
 import { useChapterImportStore } from "@/store/chapter-import";
 import { useStyleRuleDialogStore } from "@/store/style-rule-dialog";
 import { useFigureDialogStore } from "@/store/figure-dialog";
+import { useFormImagePickerStore } from "@/store/form-image-picker";
 import { useSaveSnippetDialog } from "@/features/snippets/save-dialog";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 import { OpeningIndicator } from "@/components/ui/opening-indicator";
@@ -61,6 +65,27 @@ const FileRenameDialog = mountOnFirstOpen(
   () => useFileRenameStore((state) => state.target !== null),
   () => useFileRenameStore.getState().close(),
   { loading: <OpeningIndicator surface="renameFile" /> },
+);
+const LegacyFilesDialog = mountOnFirstOpen(
+  lazy(() =>
+    import("@/components/files/LegacyFilesDialog").then((module) => ({ default: module.LegacyFilesDialog })), { warm: true }),
+  () => useLegacyFilesStore((state) => state.request !== null),
+  () => useLegacyFilesStore.getState().close(),
+  { loading: <OpeningIndicator surface="renameFile" /> },
+);
+const BuildRecipesDialog = mountOnFirstOpen(
+  lazy(() =>
+    import("@/components/layout/BuildRecipesDialog").then((module) => ({ default: module.BuildRecipesDialog })), { warm: true }),
+  () => useBuildRecipesStore((state) => state.projectId !== null),
+  () => useBuildRecipesStore.getState().close(),
+  { loading: <OpeningIndicator surface="buildRecipes" /> },
+);
+const ReplaceInProjectDialog = mountOnFirstOpen(
+  lazy(() =>
+    import("@/components/layout/ReplaceInProjectDialog").then((module) => ({ default: module.ReplaceInProjectDialog })), { warm: true }),
+  () => useReplaceInProject((state) => state.request !== null),
+  () => useReplaceInProject.getState().close(),
+  { loading: <OpeningIndicator surface="replaceInProject" /> },
 );
 const FileReferencesDialog = lazy(() =>
   import("@/components/files/FileReferencesDialog").then((module) => ({ default: module.FileReferencesDialog })), { warm: true });
@@ -119,9 +144,16 @@ const FigureDialog = mountOnFirstOpen(
   () => useFigureDialogStore.getState().setOpen(false),
   { loading: <OpeningIndicator surface="figure" /> },
 );
+const FormImageDialog = mountOnFirstOpen(
+  lazy(() =>
+    import("@/components/editor/FormImageDialog").then((module) => ({ default: module.FormImageDialog }))),
+  () => useFormImagePickerStore((state) => state.request !== null),
+  () => useFormImagePickerStore.getState().finish([]),
+  { loading: <OpeningIndicator surface="figure" /> },
+);
 const SaveSnippetDialog = mountOnFirstOpen(
   lazy(() =>
-    import("@/features/snippets/SaveSnippetDialog").then((module) => ({ default: module.SaveSnippetDialog }))),
+    Promise.all([import("@/features/snippets/SaveSnippetDialog"), loadNamespace("automation")]).then(([module]) => ({ default: module.SaveSnippetDialog }))),
   () => useSaveSnippetDialog((state) => state.selection !== null),
   () => useSaveSnippetDialog.getState().close(),
   { loading: <OpeningIndicator surface="saveSnippet" /> },
@@ -253,6 +285,9 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
       </Contained>
       <RenameDialog />
       <FileRenameDialog />
+      <LegacyFilesDialog />
+      <BuildRecipesDialog />
+      <ReplaceInProjectDialog />
       <Contained>
         <Suspense fallback={null}>
           <FileReferencesDialog />
@@ -264,6 +299,7 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
       <ChapterImportDialog />
       <StyleRuleDialog />
       <FigureDialog />
+      <FormImageDialog />
       <SaveSnippetDialog />
       <TypstMigrationHost />
       <TypstDocumentPanels />
