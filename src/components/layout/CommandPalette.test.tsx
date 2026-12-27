@@ -2,7 +2,9 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EditorView } from "@codemirror/view";
 import { registerCommand, registry } from "@oleafly/registry";
+import { setEditorView } from "@/components/editor/cm/controller";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
@@ -108,6 +110,33 @@ describe("CommandPalette", () => {
     await waitFor(() =>
       expect(useSettingsStore.getState().paletteOpen).toBe(false),
     );
+  });
+
+  it("leaves Ctrl+K to Emacs in the source editor and still opens from elsewhere", () => {
+    const parent = document.body.appendChild(document.createElement("div"));
+    const view = new EditorView({ parent });
+    setEditorView(view);
+    const field = parent.appendChild(document.createElement("input"));
+    const { bindings } = useShortcutStore.getState();
+    useShortcutStore.setState({ bindings: { ...bindings, commandPalette: { key: "k", ctrl: true } } });
+    const press = (editorKeymap: "default" | "emacs", focused: HTMLElement) => {
+      act(() => {
+        useSettingsStore.setState({ paletteOpen: false, editorKeymap });
+        focused.focus();
+      });
+      const event = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true });
+      act(() => void window.dispatchEvent(event));
+      return [useSettingsStore.getState().paletteOpen, event.defaultPrevented];
+    };
+    renderPalette();
+    expect(press("emacs", view.contentDOM)).toEqual([false, false]);
+    expect(press("emacs", field)).toEqual([true, true]);
+    expect(press("default", view.contentDOM)).toEqual([true, true]);
+    act(() => useSettingsStore.setState({ paletteOpen: false, editorKeymap: "default" }));
+    useShortcutStore.setState({ bindings });
+    setEditorView(null);
+    view.destroy();
+    parent.remove();
   });
 
   it("opens on the palette shortcut, shows the actions on a second press, and stays shut during a tour", async () => {
