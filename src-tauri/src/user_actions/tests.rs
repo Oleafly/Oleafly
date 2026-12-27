@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use super::import::{sources, Homes};
+use super::import::{filter_vscode_settings, read_import_file};
 use super::*;
 use crate::trust::testing::LinkedFixture;
 
@@ -295,7 +295,6 @@ fn a_powershell_script_may_start_with_its_parameters() {
     assert_eq!(bench.stdout(request).trim(), "数学|数学|");
 }
 
-/// A cloned project must not decide what `import json` means.
 #[test]
 fn a_python_script_does_not_load_modules_from_the_project() {
     let bench = Bench::new();
@@ -491,31 +490,56 @@ fn a_file_stamp_follows_the_content_and_stays_in_the_project() {
 }
 
 #[test]
-fn other_editors_settings_are_read_from_their_own_places() {
+fn vscode_settings_import_keeps_only_latex_workshop_keys() {
     let dir = tempfile::tempdir().unwrap();
-    let write = |path: &str, text: &str| {
-        let path = dir.path().join(path);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, text).unwrap();
-    };
-    write("texstudio/texstudio.ini", "[texmaker]");
-    write("texstudio/macro/Macro_10.txsMacro", "ten");
-    write("texstudio/macro/Macro_2.txsMacro", "two");
-    write("texstudio/macro/readme.txt", "no");
-    write("Code/User/settings.json", "{}");
-    let homes = Homes {
-        qt: Some(dir.path().to_path_buf()),
-        vscode: Some(dir.path().to_path_buf()),
-    };
-    let found = sources(&homes);
-    let names: Vec<_> = found.iter().map(|source| source.id).collect();
-    assert_eq!(names, ["texstudio", "vscode"]);
-    assert_eq!(found[0].macros, ["two", "ten"]);
-    assert!(sources(&Homes {
-        qt: None,
-        vscode: None
-    })
-    .is_empty());
+    let settings = dir.path().join("settings.json");
+    std::fs::write(
+        &settings,
+        r#"{
+            // user comment
+            "http.proxy": "http://secret:token@proxy.internal:8080",
+            "anthropic.apiKey": "sk-ant-secret",
+            /* block comment */
+            "latex-workshop.latex.tools": [{"name": "gls", "command": "makeglossaries", "args": ["%DOCFILE%"]}],
+            "latex-workshop.latex.recipes": [{"name": "Glossary", "tools": ["gls"]}],
+            "editor.fontSize": 14,
+        }"#,
+    )
+    .unwrap();
+    let picked = read_import_file(&settings).unwrap();
+    assert_eq!(picked.kind, "vscode");
+    assert_eq!(picked.name, "settings.json");
+    let parsed: serde_json::Value = serde_json::from_str(&picked.text).unwrap();
+    let obj = parsed.as_object().unwrap();
+    assert_eq!(obj.len(), 2);
+    assert!(obj.contains_key("latex-workshop.latex.tools"));
+    assert!(obj.contains_key("latex-workshop.latex.recipes"));
+    assert!(!picked.text.contains("secret"));
+    assert!(!picked.text.contains("sk-ant"));
+    assert!(!picked.text.contains("fontSize"));
+
+    let actions = dir.path().join("team.json");
+    std::fs::write(
+        &actions,
+        r#"{"actions":[{"id":"a","name":"A","steps":[]}]}"#,
+    )
+    .unwrap();
+    let picked_actions = read_import_file(&actions).unwrap();
+    assert_eq!(picked_actions.kind, "actions");
+
+    let ini = dir.path().join("texstudio.ini");
+    std::fs::write(&ini, "[texmaker]\n").unwrap();
+    assert_eq!(read_import_file(&ini).unwrap().kind, "ini");
+
+    let mac = dir.path().join("Macro_1.txsMacro");
+    std::fs::write(&mac, "{}").unwrap();
+    assert_eq!(read_import_file(&mac).unwrap().kind, "txsMacro");
+
+    let large = dir.path().join("huge.json");
+    std::fs::write(&large, vec![b' '; 4 * 1024 * 1024 + 1]).unwrap();
+    assert!(read_import_file(&large).unwrap_err().contains("4 MB"));
+
+    assert!(filter_vscode_settings("[]").is_err());
 }
 
 #[test]
@@ -533,7 +557,6 @@ fn a_pdf_open_in_a_viewer_does_not_block_the_next_compile() {
     #[cfg(windows)]
     {
         use std::os::windows::fs::OpenOptionsExt;
-        // A viewer that lets others read but not write.
         let viewer = std::fs::OpenOptions::new()
             .read(true)
             .share_mode(1)

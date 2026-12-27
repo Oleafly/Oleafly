@@ -9,7 +9,6 @@ import type { EditorSpot } from "./context";
 
 export type Placement = "placed" | "changed" | "nowhere";
 
-/** The place of `text` in the document now, or null when it isn't sure to be the same text. */
 function whereNow(document: string, spot: EditorSpot): { from: number; to: number } | null {
   if (document.slice(spot.from, spot.to) === spot.text) return { from: spot.from, to: spot.to };
   const first = document.indexOf(spot.text);
@@ -17,10 +16,6 @@ function whereNow(document: string, spot: EditorSpot): { from: number; to: numbe
   return { from: first, to: first + spot.text.length };
 }
 
-/**
- * Puts a program's output in the document. Text typed while the program ran
- * is never written over: then the caller shows the output instead.
- */
 export function putText(text: string, spot: EditorSpot | null, how: "replace" | "insert"): Placement {
   if (!spot || useFilesStore.getState().activePath !== spot.path) return "nowhere";
   if (isWysiwygActive()) {
@@ -34,7 +29,6 @@ export function putText(text: string, spot: EditorSpot | null, how: "replace" | 
   }
   const view = getEditorView();
   if (!view || view.state.readOnly || spot.visual) return "nowhere";
-  // Whatever is selected by now stays. The text goes in behind it.
   const end = view.state.selection.main.to;
   const range = how === "insert" ? { from: end, to: end } : spot.text ? whereNow(view.state.doc.toString(), spot) : null;
   if (!range) return "changed";
@@ -60,6 +54,6 @@ export async function runSnippetStep(id: string): Promise<string | null> {
 
 export async function runAssistantStep(prompt: string): Promise<string | null> {
   if (!(await ensureAiProviderOrOpenSettings())) return i18n.t(($) => $.automation.run.noAssistant);
-  handoffToAssistant(prompt, { autoSend: true });
+  handoffToAssistant(prompt, { autoSend: false });
   return null;
 }

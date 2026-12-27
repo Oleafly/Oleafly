@@ -389,7 +389,6 @@ fn unregistrable_accelerator<'a>(accelerators: &[&'a str]) -> Option<&'a str> {
     })
 }
 
-/// An empty accelerator is a shortcut somebody left without a key.
 fn shown_accelerator(accelerator: &str) -> Option<&str> {
     (!accelerator.is_empty()).then_some(accelerator)
 }

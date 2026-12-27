@@ -118,7 +118,6 @@ describe("action store", () => {
     const broken = good.replace('"actions": [', '"actions": [,');
     put("my-actions.json", broken);
     await store.loadActions();
-    // The actions that worked stay usable while the typo is fixed.
     expect(store.ids()).toEqual(["a"]);
     await expect(store.saveAction(testAction("b", []))).rejects.toThrow("my-actions.json");
     expect(disk.get("my-actions.json")?.text).toBe(broken);

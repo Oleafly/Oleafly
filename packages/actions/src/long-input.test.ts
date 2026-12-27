@@ -5,8 +5,6 @@ import { fromRecipe, toRecipe } from "./recipe";
 import { templateTokens } from "./template";
 import { programStep } from "./types";
 
-// When a pattern tried a long run again from every place in it, 40,000 took one to five seconds and this many would take
-// minutes. Read once, each takes a few milliseconds, so the limit leaves room for a slow machine that measures coverage.
 const MANY = 200_000;
 const LIMIT_MS = 4000;
 const tabs = "\t".repeat(MANY);

@@ -8,7 +8,6 @@ export interface TemplateValues {
 
 export type CommandLineProblem = "empty" | "unclosed-quote" | "unknown-variable" | "no-files" | "too-long";
 
-/** More than any system starts a program with. A project's file must not be able to fill the memory. */
 const MAX_ARGUMENTS = 4096;
 const MAX_CHARACTERS = 1_000_000;
 
@@ -18,11 +17,6 @@ export type CommandLine =
 
 type Piece = string | TemplateToken;
 
-/**
- * Splits a command into arguments before any value goes in. A file name with
- * spaces, quotes or `$( )` stays one argument, so a value can never add
- * arguments or run anything. No shell is involved.
- */
 function wordsOf(command: string): Piece[][] | null {
   const tokens = templateTokens(command);
   const words: Piece[][] = [];
@@ -111,7 +105,6 @@ export function commandLine(command: string, values: TemplateValues): CommandLin
   return argv.length > 0 && argv[0] !== "" ? { ok: true, argv } : { ok: false, problem: "empty", detail: "" };
 }
 
-/** Fills in a template that is text, not a command: a prompt, a file name, a path. */
 export function fillTemplate(template: string, values: TemplateValues): string {
   let text = "";
   let at = 0;
@@ -129,15 +122,12 @@ export function fillTemplate(template: string, values: TemplateValues): string {
 
 const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/gu;
 
-/** Shows characters that could make a command read as something else. */
 export const plainlyShown = (text: string): string => text.replace(HIDDEN, (char) => `\\u{${(char.codePointAt(0) ?? 0).toString(16)}}`);
 
-/** How a command reads when shown to a person. Only for display, never to run. */
 export function showArgv(argv: readonly string[]): string {
   return plainlyShown(argv.map((argument) => (argument === "" || /[\s"']/u.test(argument) ? `"${argument.replaceAll('"', '\\"')}"` : argument)).join(" "));
 }
 
-/** The program a command starts, or null when a variable names it. */
 export function programNamed(command: string): string | null {
   const first = wordsOf(command)?.[0];
   if (!first || first.some((piece) => typeof piece !== "string")) return null;
@@ -152,10 +142,6 @@ const INLINE_CODE: readonly (readonly [RegExp, RegExp])[] = [
   [/^(?:node|deno|bun|perl|ruby|r|rscript|osascript|julia|lua|php)[\d.]*$/u, /^(?:-[a-zA-Z]*[eEpr]|--eval|--print|eval)$/u],
 ];
 
-/**
- * True when a value picks the program, or lands inside code that an
- * interpreter reads from its arguments, as in `sh -c "wc ${OPEN_FILE}"`.
- */
 export function valueAsCode(command: string): boolean {
   const words = wordsOf(command) ?? [];
   const [first, ...rest] = words;
@@ -176,7 +162,6 @@ export type ShellNeed = { kind: "script" } | { kind: "steps"; commands: string[]
 
 const QUOTED = /"[^"]*"|'[^']*'/gu;
 
-/** Shell syntax people paste. Programs start without a shell, so it needs another shape. */
 export function shellNeed(command: string): ShellNeed | null {
   const masked = maskTokens(command).replace(QUOTED, (quoted) => "x".repeat(quoted.length));
   if (/\$\(|`|\|\||\s\|\s|\s>>\s|\s2>|\s<\s/u.test(masked)) return { kind: "script" };

@@ -56,7 +56,6 @@ function readState(text: string | null | undefined): ActionState | null {
   }
 }
 
-/** Anything unreadable counts as not agreed to, so the user is asked again. */
 function readApprovals(text: string | null | undefined): Record<string, string> {
   if (typeof text !== "string") return {};
   try {
@@ -75,7 +74,6 @@ function parsed(name: string, text: string, modifiedMs: number): ActionFile {
   return { name, text, modifiedMs, actions, problems, broken: problems.length > 0 };
 }
 
-/** It is there and may hold anything, so nothing may write over it. */
 const unreadable = (name: string, modifiedMs: number): ActionFile => ({ name, text: null, modifiedMs, actions: [], problems: [{ code: "json" }], broken: true });
 
 function readEntry(entry: ActionFileEntry): ActionFile {
@@ -86,7 +84,6 @@ function readEntry(entry: ActionFileEntry): ActionFile {
     return { name: entry.name, text: entry.text, modifiedMs: entry.modifiedMs, actions: [], problems: [], broken: false };
   }
   const file = parsed(entry.name, entry.text, entry.modifiedMs);
-  // While someone fixes a typo in the file, the actions that worked stay.
   return file.problems.some(breaksFile) && known ? { ...file, actions: known.actions } : file;
 }
 
@@ -137,7 +134,6 @@ function watch(): void {
   if (watching) return;
   watching = true;
   window.addEventListener("focus", reload);
-  // Starter actions have their names in the language of the app.
   onLocaleApplied(() => publish({}));
   useFilesStore.subscribe((state, previous) => {
     if (state.projectId !== previous.projectId) {
@@ -153,7 +149,6 @@ function watch(): void {
 let loading: Promise<void> | null = null;
 let again = false;
 
-/** One read at a time. A request during a read starts one more after it. */
 export function load(): Promise<void> {
   if (loading) {
     again = true;
@@ -176,7 +171,6 @@ function reload(): void {
   load().catch((error: unknown) => void logError("read actions", error));
 }
 
-/** Changes run one after another, each on what is on disk by then. */
 function queued<T>(change: () => Promise<T>): Promise<T> {
   const run = writing.then(async () => {
     await load();
@@ -215,7 +209,6 @@ async function writeProject(change: (actions: readonly Action[]) => Action[]): P
   await load();
 }
 
-/** The same order on every computer, whatever its language, so the file only changes where something did. */
 const inOrder = (ids: readonly string[]): string[] => [...ids].sort((left, right) => left.localeCompare(right, "en"));
 
 async function writeState(change: (state: ActionState) => ActionState): Promise<void> {
@@ -224,7 +217,6 @@ async function writeState(change: (state: ActionState) => ActionState): Promise<
   await write(STATE_FILE, `${JSON.stringify(sorted, null, 2)}\n`);
 }
 
-/** Actions with the same id in two projects are two approvals. */
 export function approvalKey(id: string): string {
   return id.startsWith(PROJECT_GROUP) ? `${PROJECT_GROUP}${useFilesStore.getState().projectId ?? ""}:${id.slice(PROJECT_GROUP.length)}` : id;
 }
@@ -237,10 +229,6 @@ async function writeApproval(id: string, agreed: string): Promise<void> {
 
 const find = (id: string) => store().byId.get(id);
 
-/**
- * Agrees to an action someone just wrote. The editor shows only the names of
- * the actions it runs, so those count only when they were agreed to before.
- */
 async function approveWritten(id: string): Promise<void> {
   const record = find(id);
   if (!record) return;
@@ -252,7 +240,6 @@ async function approveWritten(id: string): Promise<void> {
   if (!unseen) await writeApproval(id, fingerprint(steps, currentSystem()));
 }
 
-/** An action that moves to another file must not take the place of one that has its id there. */
 function freeId(id: string, taken: (id: string) => boolean): string {
   if (!taken(id)) return id;
   for (let number = 2; ; number += 1) {
@@ -267,7 +254,6 @@ export function approveAction(id: string, agreed: string): Promise<void> {
   return queued(() => writeApproval(id, agreed));
 }
 
-/** Actions that reuse this one still ask again when its commands change. */
 export function saveAction(action: Action, { target = "mine", seen = false }: SaveOptions): Promise<void> {
   return queued(async () => {
     const fromProject = action.id.startsWith(PROJECT_GROUP);
@@ -276,7 +262,6 @@ export function saveAction(action: Action, { target = "mine", seen = false }: Sa
     if (target === "project") {
       const id = fromProject ? clean.id : freeId(clean.id, (other) => find(PROJECT_GROUP + other) !== undefined);
       await writeProject((actions) => upsert(actions, { ...clean, id, keys: "", slash: "", pinned: false, runs: "manual", group: "" }));
-      // One that your other actions run stays here for them too.
       if (!fromProject && find(clean.id)?.source === "mine" && !reusedElsewhere(clean.id)) await writeOwn(homeOf(clean.id), (actions) => actions.filter((entry) => entry.id !== clean.id));
       if (seen) await approveWritten(PROJECT_GROUP + id);
       return;
@@ -288,7 +273,6 @@ export function saveAction(action: Action, { target = "mine", seen = false }: Sa
   });
 }
 
-/** For imports. These ask before their first run. */
 export function saveActions(actions: readonly Action[]): Promise<void> {
   return queued(() => writeOwn(store().files.find((file) => file.name === MY_FILE), (list) => actions.reduce((next, action) => upsert(next, action), [...list])));
 }
@@ -307,7 +291,6 @@ export function deleteAction(id: string): Promise<void> {
   });
 }
 
-/** Brings a pack action back to how it came. */
 export function restoreAction(id: string): Promise<void> {
   return queued(async () => {
     const home = homeOf(id);
@@ -329,7 +312,6 @@ export function setAskAlways(askAlways: boolean): Promise<void> {
   return queued(() => writeState((state) => ({ ...state, askAlways })));
 }
 
-/** Files from a settings export. The approvals file never comes from outside. */
 export function importActionSettingsFiles(files: readonly ActionFileText[]): Promise<void> {
   return queued(async () => {
     for (const file of files) {

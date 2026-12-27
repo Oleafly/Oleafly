@@ -16,7 +16,6 @@ import {
 const app = (id: ShortcutId): KeyAction => ({ kind: "app", id });
 const editor = (id: EditorKeyId): KeyAction => ({ kind: "editor", id });
 
-/** VS Code's own commands and LaTeX Workshop's, by the Oleafly action that does the same. */
 const ACTIONS: ReadonlyMap<string, KeyAction> = new Map([
   ["workbench.action.showCommands", app("commandPalette")],
   ["workbench.action.findInFiles", app("searchDocuments")],
@@ -106,7 +105,6 @@ export interface SkippedRule extends Rule {
 
 export interface ImportedKey {
   readonly action: KeyAction;
-  /** "" is an action whose key was taken away. */
   readonly key: string;
 }
 
@@ -135,7 +133,6 @@ function withoutLastComma(json: string): string {
   return trimmed.endsWith(",") ? trimmed.slice(0, -1) : json;
 }
 
-/** JSON as VS Code writes it: with comments, and a comma after the last item. */
 export function parseJsonWithComments(text: string): unknown {
   let json = "";
   let index = 0;
@@ -196,7 +193,6 @@ const SHIFTED: Readonly<Record<string, string>> = {
 };
 
 function keyName(raw: string): string | null {
-  // "[KeyK]" names the key by its place on the keyboard.
   const code = /^\[(.+)\]$/u.exec(raw)?.[1];
   const name = (code ?? raw).toLowerCase().replace(/^(?:key|digit|arrow)(?=.)/u, "");
   if (name.length === 1) return name;
@@ -204,7 +200,6 @@ function keyName(raw: string): string | null {
   return NAMED_KEYS[name] ?? null;
 }
 
-/** "ctrl+shift+m" as the app writes it, or null for a key it has no name for. */
 export function chordFromVscode(raw: string): string | null {
   const parts = raw.trim().split(/\+(?!$)/u);
   const key = keyName(parts.pop() ?? "");
@@ -222,7 +217,6 @@ export function chordFromVscode(raw: string): string | null {
   return [...["Mod", "Ctrl", "Alt", "Shift"].filter((modifier) => modifiers.has(modifier)), key].join("-");
 }
 
-// An app shortcut is compared with the character typed, so Shift with "/" is "?".
 function appKey(chord: string): string {
   const key = chord.slice(chord.lastIndexOf("-", chord.length - 2) + 1);
   const shifted = /(?:^|-)Shift-/u.test(chord) ? SHIFTED[key] : undefined;
@@ -241,8 +235,6 @@ function originalKeyOf(action: KeyAction): string {
 
 const idOf = ({ kind, id }: KeyAction) => `${kind}:${id}`;
 
-// "-command" takes VS Code's own key away, which only matters here when
-// Oleafly uses the same one.
 function removeKey(keys: Map<string, ImportedKey>, { key: raw, command }: Rule): void {
   const action = ACTIONS.get(command.slice(1));
   const chord = chordFromVscode(raw);
@@ -257,7 +249,6 @@ function addKey(keys: Map<string, ImportedKey>, { key: raw, command }: Rule): Sk
   const chord = chordFromVscode(raw);
   const key = chord && usableKey(action, chord);
   if (!key) return "unusableKey";
-  // A later rule wins in VS Code, both for the same command and for the same key.
   for (const [id, other] of keys) {
     if (other.key && canonicalChord(other.key) === canonicalChord(key) && actionsMeet(other.action, action)) keys.delete(id);
   }
@@ -266,11 +257,6 @@ function addKey(keys: Map<string, ImportedKey>, { key: raw, command }: Rule): Sk
   return null;
 }
 
-/**
- * Turns the rules someone added in VS Code into changes on top of Oleafly's own
- * keys, which already follow VS Code. An action that had an imported key before
- * gives it up, as it would in VS Code.
- */
 export function readVscodeKeybindings(rules: readonly unknown[]): VscodeImport {
   const keys = new Map<string, ImportedKey>();
   const skipped: SkippedRule[] = [];

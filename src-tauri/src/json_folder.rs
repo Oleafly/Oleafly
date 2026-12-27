@@ -1,6 +1,3 @@
-//! A folder of small JSON files in Oleafly's data folder that people may edit
-//! by hand, such as their snippets and actions.
-
 use oleafly_core::portable::{fold, is_windows_reserved_component};
 use serde::Serialize;
 use std::path::Path;
@@ -18,7 +15,6 @@ pub struct JsonFileEntry {
     pub modified_ms: u64,
 }
 
-/// What the files are called in messages, and the names Oleafly keeps for itself.
 #[derive(Clone, Copy)]
 pub(crate) struct JsonFolder {
     pub what: &'static str,

@@ -10,7 +10,6 @@ import { keyText } from "@/lib/keyboard";
 import { actionId, actionsMeet, assignKey, type KeyAction, type KeyConflict, sameAction } from "@/lib/keymap-conflicts";
 import { cn } from "@/lib/utils";
 
-/** Two actions waiting for one key, which an older setup or a file can bring along. */
 export function KeyConflictNotice({ conflicts }: Readonly<{ conflicts: readonly KeyConflict[] }>) {
   const { t } = useTranslation(["common", "settings"]);
   if (conflicts.length === 0) return null;

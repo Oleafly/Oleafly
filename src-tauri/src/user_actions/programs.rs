@@ -1,5 +1,3 @@
-//! Finds the program a step names and builds the environment it starts in.
-
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
@@ -12,8 +10,6 @@ use crate::terminal::shell::{git_bash_path, SystemProbe};
 
 const MAX_NAMES: usize = 200;
 
-/// Where a program is looked up, best first: the user's own PATH, then the TeX
-/// distributions Oleafly knows, then the tools Oleafly ships.
 pub(super) fn search_dirs() -> Vec<PathBuf> {
     let mut dirs = program_locator::search_dirs();
     dirs.extend(crate::tex_distro::tex_bin_dirs());
@@ -36,8 +32,6 @@ fn not_found(name: &str, reason: RejectReason) -> AppError {
     AppError::new(code).param("program", name)
 }
 
-/// Looks a program up the way a terminal would. A relative path starts at the
-/// project folder, whatever folder the step runs in.
 pub(super) fn locate(name: &str, project: &Path, dirs: &[PathBuf]) -> Result<Located, AppError> {
     if is_path(name) {
         let home = crate::paths::home_dir().ok();
@@ -143,7 +137,6 @@ pub(super) fn interpreter(
         })
 }
 
-/// The script as it is saved for its interpreter.
 pub(super) fn script_file_text(language: ScriptLanguage, code: &str) -> String {
     let code = code.replace("\r\n", "\n");
     if language != ScriptLanguage::Powershell {
@@ -202,7 +195,6 @@ fn skip_comments(code: &str, from: usize) -> usize {
     }
 }
 
-/// The place after the bracket that closes the first one from `from` on.
 fn closing(code: &str, from: usize) -> Option<usize> {
     let mut depth = 0_usize;
     let mut quote = None;
@@ -238,7 +230,6 @@ fn closing(code: &str, from: usize) -> Option<usize> {
 fn joined(first: &Path, name: &str) -> OsString {
     let mut value = first.as_os_str().to_owned();
     value.push(if cfg!(windows) { ";" } else { ":" });
-    // An empty last entry means TeX's own search path.
     value.push(std::env::var_os(name).unwrap_or_default());
     value
 }
@@ -261,8 +252,6 @@ pub(super) fn environment(
         env.push(("LC_CTYPE", locale.into()));
     }
     if in_build_folder {
-        // Index and bibliography tools run beside the .aux file and still
-        // need the project's .bib, .bst and .ist files.
         for name in ["TEXINPUTS", "BIBINPUTS", "BSTINPUTS", "INDEXSTYLE"] {
             env.push((name, joined(project, name)));
         }

@@ -5,7 +5,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useKnownPrograms } from "@/features/actions/current-values";
-import type { ImportSourceFile } from "@/features/actions/ipc";
+import type { PickedImportFile } from "@/features/actions/ipc";
 import { useAutomationSettings } from "@/features/actions/open-settings";
 import { useActionStore } from "@/features/actions/store";
 import { testAction } from "@/features/actions/test-helpers";
@@ -16,27 +16,25 @@ import { useFilesStore } from "@/store/files";
 import { useToastStore } from "@/store/toast";
 import { ImportActionsDialog } from "./ImportActionsDialog";
 
-const mocks = vi.hoisted(() => ({ sources: vi.fn(async (): Promise<unknown[]> => []), save: vi.fn(async (_actions: unknown[]) => undefined) }));
+const mocks = vi.hoisted(() => ({ pick: vi.fn(async (): Promise<PickedImportFile | null> => null), save: vi.fn(async (_actions: unknown[]) => undefined) }));
 vi.mock("@/features/actions/store", async (original) => ({ ...(await original<typeof import("@/features/actions/store")>()), saveActions: mocks.save }));
 vi.mock("@/features/actions/ipc", () => ({
-  actionImportSources: mocks.sources,
+  pickActionImportFile: mocks.pick,
   actionFolders: async () => ({ project: "C:/thesis", build: ".oleafly/build", buildName: "_oleafly_entry" }),
   locatePrograms: async (_id: string, names: string[]) => names.map((name) => ({ name, path: name === "bibtex8" ? "C:/tex/bibtex8.exe" : null })),
 }));
 
 const TEXMAKER = ["[texmaker]", "User\\Tool1=bibtex8 --wolfgang %", "User\\ToolName1=BibTeX8", "User\\Tool2=asy %.asy", "User\\ToolName2=Asymptote", "User\\Menu1=price", 'User\\Tag1="\\\\price{@}"', "User\\Menu2=price", 'User\\Tag2="\\\\Price{@}"'].join("\n");
 const TEXSTUDIO = ["[texmaker]", 'Tools\\Commands\\user0="makeglossaries ?m)"', "Tools\\User%20Order=user0", "Tools\\Display%20Names=Glossary"].join("\n");
-const source = (id: ImportSourceFile["id"], text: string, macros: string[] = []): ImportSourceFile => ({ id, path: `/home/me/${id}.ini`, text, macros });
 const snippets = vi.fn(async (_name: string, _text: string) => ({ records: [{}, {}] }));
 const saved = () => mocks.save.mock.calls.at(-1)?.[0] as Action[];
 const toasts = () => useToastStore.getState().toasts.map(({ message }) => message);
 const isOpen = () => useAutomationSettings.getState().importing;
 
-async function open(...sources: ImportSourceFile[]) {
-  mocks.sources.mockResolvedValueOnce(sources);
+async function open() {
   render(<ImportActionsDialog />);
   act(() => useAutomationSettings.setState({ importing: true }));
-  await waitFor(() => expect(screen.queryByText(english.import.looking)).not.toBeInTheDocument());
+  await screen.findByTestId("action-import");
   return userEvent.setup({ applyAccept: false });
 }
 const drop = async (user: ReturnType<typeof userEvent.setup>, name: string, text: string) => user.upload(screen.getByTestId("action-import-file"), new File([text], name));
@@ -53,9 +51,12 @@ beforeEach(() => {
 });
 
 describe("importing from another editor", () => {
-  it("shows each command beside what it becomes and brings over what is chosen", async () => {
-    const user = await open(source("texmaker", TEXMAKER), source("texstudio", TEXSTUDIO));
-    expect(screen.getByRole("button", { name: /^Texmaker/u })).toHaveAttribute("aria-pressed", "true");
+  it("does not scan editor config folders on open and imports what the user picks", async () => {
+    const user = await open();
+    expect(mocks.pick).not.toHaveBeenCalled();
+    mocks.pick.mockResolvedValueOnce({ kind: "ini", name: "texmaker.ini", text: TEXMAKER });
+    await user.click(screen.getByTestId("action-import-pick"));
+    expect(await screen.findByRole("button", { name: /^Texmaker/u })).toHaveAttribute("aria-pressed", "true");
     const row = (name: string) => screen.getAllByText(name)[0].closest("label") as HTMLElement;
     expect(row("BibTeX8")).toHaveTextContent("bibtex8 --wolfgang ${BUILD_NAME}");
     expect(await within(row("Asymptote")).findByText(english.import.missing)).toBeInTheDocument();
@@ -64,13 +65,16 @@ describe("importing from another editor", () => {
     await user.click(screen.getByRole("button", { name: "Import 3 items" }));
     await waitFor(() => expect(isOpen()).toBe(false));
     expect(saved()).toMatchObject([{ name: "BibTeX8", group: "From Texmaker", languages: ["latex"], keys: "Alt-Shift-F1", runs: "manual" }]);
-    // Two tags can have one name, and a snippet file can't.
     expect(Object.keys(JSON.parse(snippets.mock.calls[0][1]))).toEqual(["price", "price 2"]);
     expect(toasts()).toEqual(["Imported 1 action and 2 snippets"]);
   });
 
-  it("switches between editors and takes an item back in", async () => {
-    const user = await open(source("texmaker", TEXMAKER), source("texstudio", TEXSTUDIO));
+  it("switches between picked files and takes an item back in", async () => {
+    const user = await open();
+    mocks.pick.mockResolvedValueOnce({ kind: "ini", name: "texmaker.ini", text: TEXMAKER });
+    await user.click(screen.getByTestId("action-import-pick"));
+    mocks.pick.mockResolvedValueOnce({ kind: "ini", name: "texstudio.ini", text: TEXSTUDIO });
+    await user.click(screen.getByTestId("action-import-pick"));
     await user.click(screen.getByRole("button", { name: /^TeXstudio/u }));
     const box = screen.getByRole("checkbox", { name: /Glossary/u });
     await user.click(box);
@@ -81,24 +85,36 @@ describe("importing from another editor", () => {
     expect(snippets).not.toHaveBeenCalled();
   });
 
-  it("reads LaTeX Workshop's recipes from settings with comments", async () => {
-    await open({ ...source("vscode", '{ // mine\n "latex-workshop.latex.tools": [{ "name": "gls", "command": "makeglossaries", "args": ["%DOCFILE%"] }], "latex-workshop.latex.recipes": [{ "name": "With glossary", "tools": ["gls"] }], }') });
-    expect(screen.getByText("With glossary")).toBeInTheDocument();
+  it("reads filtered LaTeX Workshop recipes from a picked VS Code settings.json", async () => {
+    const user = await open();
+    mocks.pick.mockResolvedValueOnce({
+      kind: "vscode",
+      name: "settings.json",
+      text: JSON.stringify({
+        "latex-workshop.latex.tools": [{ name: "gls", command: "makeglossaries", args: ["%DOCFILE%"] }],
+        "latex-workshop.latex.recipes": [{ name: "With glossary", tools: ["gls"] }],
+      }),
+    });
+    await user.click(screen.getByTestId("action-import-pick"));
+    expect(await screen.findByText("With glossary")).toBeInTheDocument();
   });
 
-  it("says when there is nothing, and when looking for it failed", async () => {
-    await open(source("texmaker", "[texmaker]\n"));
-    expect(screen.getByText(english.import.noneFound)).toBeInTheDocument();
-    act(() => useAutomationSettings.setState({ importing: false }));
-    mocks.sources.mockRejectedValueOnce(new Error("no access"));
-    act(() => useAutomationSettings.setState({ importing: true }));
-    expect(await screen.findByText("no access")).toBeInTheDocument();
+  it("reports when a picked file has nothing or cannot be read", async () => {
+    const user = await open();
+    mocks.pick.mockResolvedValueOnce({ kind: "vscode", name: "settings.json", text: "{}" });
+    await user.click(screen.getByTestId("action-import-pick"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Oleafly found nothing to import in settings.json.");
+    mocks.pick.mockRejectedValueOnce(new Error("no access"));
+    await user.click(screen.getByTestId("action-import-pick"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("no access");
   });
 
   it("stays open with the reason when saving fails", async () => {
-    const user = await open(source("texstudio", TEXSTUDIO));
+    const user = await open();
+    mocks.pick.mockResolvedValueOnce({ kind: "ini", name: "texstudio.ini", text: TEXSTUDIO });
+    await user.click(screen.getByTestId("action-import-pick"));
     mocks.save.mockRejectedValueOnce(new Error("disk full"));
-    await user.click(screen.getByRole("button", { name: "Import 1 item" }));
+    await user.click(await screen.findByRole("button", { name: "Import 1 item" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("disk full");
     expect(isOpen()).toBe(true);
   });

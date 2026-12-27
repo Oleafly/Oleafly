@@ -61,7 +61,7 @@ to bottom, and the run stops at the first error.
 | Oleafly command | Recompiles, saves, shows the PDF and so on |
 | Snippet | Inserts a snippet with its fields |
 | Another action | Runs the steps of that action here, with the questions it asks |
-| Ask the assistant | Sends a prompt |
+| Ask the assistant | Prefills the assistant composer with a prompt (you send it yourself) |
 
 Each program and script step has these options:
 
@@ -157,10 +157,12 @@ minutes.
 
 ## Import from another editor
 
-Choose Import from another editor in Settings > Automation > Actions. Oleafly
-looks for your settings from Texmaker, TeXstudio and VS Code with LaTeX
-Workshop, and shows each command beside what it becomes. You can also drop in a
-`texstudio.ini`, a `texmaker.ini`, a `.txsMacro` file or an Oleafly action file.
+Choose Import from another editor in Settings > Automation > Actions, then pick
+a file or drop one in. Oleafly reads `texstudio.ini`, `texmaker.ini`,
+`.txsMacro` files, Oleafly action files and VS Code `settings.json`, and shows
+each command beside what it becomes. When you pick a VS Code `settings.json`,
+Oleafly reads only the `latex-workshop.latex.*` entries and ignores the rest of
+the file.
 
 - Commands become actions. `%`, `@`, `?am.tex` and `txs:///compile` turn into
   the matching values and steps.
@@ -197,7 +199,9 @@ those you didn't write yourself.
   called `x; rm -rf ~.tex` is one argument and can't add a command, and a file
   called `--option.tex` arrives as `./--option.tex`.
 - When a value picks the program or lands inside code, as in
-  `sh -c "wc ${OPEN_FILE}"`, Oleafly asks before every run.
+  `sh -c "wc ${OPEN_FILE}"`, or when an assistant prompt includes a document
+  value such as `${SELECTION}` or `${OPEN_FILE}`, Oleafly asks before every
+  run. Assistant steps only fill in the composer and never send on their own.
 - Set Ask before running to Every time if you want to see each run first, or
   turn on Confirm every time for one action.
 - What you agreed to stays on this computer. It isn't part of a settings export.

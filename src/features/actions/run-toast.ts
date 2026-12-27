@@ -8,7 +8,6 @@ import { durationText } from "./run-text";
 
 const MAX_DETAIL = 200;
 
-/** The toasts of runs that still go on, by run. */
 const going = new Map<string, number>();
 
 const outputIsOpen = () => {
@@ -16,7 +15,6 @@ const outputIsOpen = () => {
   return terminalOpen && dockView === "output";
 };
 
-/** One place for each action, so running it again replaces what the last run said. */
 const placeOf = (run: ActionRun) => `action-run:${run.actionId}`;
 
 function progressText({ action: { name }, steps }: ActionRun): string {
@@ -25,7 +23,6 @@ function progressText({ action: { name }, steps }: ActionRun): string {
   return i18n.t(($) => $.automation.run.runningStep, { name, step, total: steps.length });
 }
 
-/** Programs say what went wrong at the end. A reason of our own says more than that. */
 function reasonOf(run: ActionRun): string {
   const step = run.steps.filter(({ state }) => state === "failed").at(-1);
   if (!step) return "";
@@ -44,7 +41,6 @@ function resultText(run: ActionRun): string {
   return `${failed} ${reasonOf(run)}`.trim();
 }
 
-/** Oleafly's own commands, a window with the result and the terminal show for themselves that they worked. */
 const worksUnseen = (steps: readonly Step[]) => steps.some((step) => isCommandStep(step) && step.output !== "popup" && step.output !== "terminal");
 
 export function openRunOutput(id: string): void {

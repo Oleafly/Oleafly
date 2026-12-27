@@ -2,21 +2,18 @@ import type { CommandContribution } from "@oleafly/registry";
 import { defaultFilter } from "cmdk";
 import type { ReactNode } from "react";
 
-/** Lists that stay live while they are open: they follow their store. */
 export type PalettePageId = "actions" | "snippets" | "runs" | "files";
 
 export interface PaletteAction {
   id: string;
   label: string;
   run: () => void;
-  /** Leads away from the palette, which closes first. */
   closes?: boolean;
 }
 
 export interface PaletteEntry {
   command: Pick<CommandContribution, "id" | "run" | "choices" | "page">;
   label: string;
-  /** Lowercase text a search looks through. */
   search: string;
   group: string;
   keys?: string;
@@ -24,13 +21,11 @@ export interface PaletteEntry {
   icon: ReactNode;
   alias?: string;
   primary?: "open" | "insert" | "run";
-  /** Commands of the app have a shortcut to change. The rest bring actions of their own. */
   kind: "command" | "document" | "action" | "snippet" | "run" | "file" | "once";
   actions?: () => readonly PaletteAction[];
   preview?: () => ReactNode;
 }
 
-/** Long lists show their best matches only. The rest is one more word away. */
 export const SEARCH_LIMIT = 6;
 export const PAGE_LIMIT = 100;
 export const MATCH_LIMIT = 50;
@@ -47,20 +42,14 @@ export function scored<T>(items: readonly T[], query: string, text: (item: T) =>
     .sort((left, right) => right.score - left.score);
 }
 
-/** A command is found by its keywords too, but its own name counts as much as the names in the other lists. */
 export function scoredCommands(commands: readonly PaletteEntry[], query: string): Scored<PaletteEntry>[] {
   return commands
     .map((item) => ({ item, score: Math.max(defaultFilter(item.label, query), defaultFilter(item.search, query)) }))
     .filter(({ score }) => score > 0);
 }
 
-/** Above a loose match of scattered letters, below any real match in a name. */
 const OUTSIDE_NAME = 0.15;
 
-/**
- * For lists with thousands of entries: keeps those that hold every word, and
- * ranks them by their name. A match in a command or a path comes after those.
- */
 export function scoredByWords(entries: readonly PaletteEntry[], query: string, limit: number): Scored<PaletteEntry>[] {
   const words = query.toLowerCase().split(/\s+/u).filter(Boolean);
   return entries
@@ -70,7 +59,6 @@ export function scoredByWords(entries: readonly PaletteEntry[], query: string, l
     .slice(0, limit);
 }
 
-/** The first rows of the sections, for a list that has to show at once. */
 export function firstRows<T extends readonly [string, string, readonly PaletteEntry[]]>(sections: readonly T[], limit: number): [string, string, readonly PaletteEntry[]][] {
   let left = limit;
   return sections.flatMap(([heading, prefix, entries]) => {

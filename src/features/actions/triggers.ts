@@ -13,7 +13,6 @@ function triggered(trigger: ActionTrigger): ActionRecord[] {
   return records.filter((record) => record.runs === trigger && record.source !== "project" && !state.offGroups.includes(groupKey(record)) && fitsLanguage(record, language));
 }
 
-/** Runs them one after another. A failure shows itself and doesn't hold up the next one. */
 async function runAll(trigger: ActionTrigger): Promise<void> {
   const records = triggered(trigger);
   if (records.length === 0) return;
@@ -25,7 +24,6 @@ async function runAll(trigger: ActionTrigger): Promise<void> {
 
 const inBackground = (trigger: ActionTrigger) => void runAll(trigger).catch((error: unknown) => void logError("run automatic actions", error));
 
-/** Starts everything that can set off an action in an open project. Returns how to end it. */
 export function watchTriggers(projectId: string): () => void {
   let closed = false;
   compileHooks.before = () => (triggered("beforeCompile").length > 0 ? runAll("beforeCompile") : null);

@@ -28,16 +28,13 @@ export const APP_COMMANDS = [
 ] as const;
 export type AppCommandId = (typeof APP_COMMANDS)[number];
 
-/** The "only if this file changed" of a step that runs another action. It holds for all steps of that action. */
 export interface StepGuard {
   id: number;
   onlyIf: string;
 }
 
 interface StepBase {
-  /** Runs only when this file changed since the step last ran. */
   onlyIf?: string;
-  /** Set for a run, when steps of other actions take their place in the list. Never in a file. */
   under?: readonly StepGuard[];
 }
 
@@ -52,9 +49,7 @@ interface CommandStepBase extends StepBase {
 export interface ProgramStep extends CommandStepBase {
   kind: "program";
   command: string;
-  /** Commands that replace `command` on one system. */
   other?: Partial<Record<ActionSystem, string>>;
-  /** Starts the program and goes on without waiting for it. */
   detached: boolean;
 }
 
@@ -97,7 +92,6 @@ export interface Action {
   group: string;
   languages: ActionLanguage[] | "any";
   steps: Step[];
-  /** What each question asks, by its number. */
   labels: Record<string, string>;
   keys: string;
   slash: string;
@@ -108,7 +102,6 @@ export interface Action {
 
 export interface ActionRecord extends Action {
   source: ActionSource;
-  /** A pack action the user changed. */
   changed: boolean;
 }
 
@@ -121,7 +114,6 @@ export type ActionProblemCode =
 
 export interface ActionProblem {
   code: ActionProblemCode;
-  /** The action's name or position, when the problem belongs to one. */
   action?: string;
 }
 

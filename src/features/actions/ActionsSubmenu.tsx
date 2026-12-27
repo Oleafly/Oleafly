@@ -9,7 +9,6 @@ import { groupRecords, usableActions } from "./library-view";
 import { openActionSettings } from "./open-settings";
 import { useActionStore } from "./store";
 
-/** Actions in the editor's own menu, where the selection is already made. */
 export function ActionsSubmenu() {
   const { t } = useTranslation(["shell"]);
   const language = useProjectLanguage();
@@ -29,7 +28,6 @@ export function ActionsSubmenu() {
                 key={record.id}
                 keys={record.keys || undefined}
                 onClick={() =>
-                  // The menu gives the editor its focus back first.
                   setTimeout(() => void import("./runner").then((runner) => runner.runAction(record)).catch((error: unknown) => void logError("run an action from the editor menu", error)))
                 }
               >

@@ -11,7 +11,6 @@ export function builtInLabel(id: BuiltInKeyId): string {
 
 const BUILT_IN_BY_ACTION = new Map(EDITOR_KEY_DEFINITIONS.map(({ id, builtIn }) => [id, builtIn]));
 
-// Actions the editor's toolbar and menus already have a name for.
 const SHARED_LABELS: Partial<Record<EditorKeyId, () => string>> = {
   underline: () => i18n.t(($) => $.editor.toolbar.underline),
   subscript: () => i18n.t(($) => $.editor.toolbar.subscript),
