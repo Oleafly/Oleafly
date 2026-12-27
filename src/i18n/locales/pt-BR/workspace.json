@@ -206,6 +206,7 @@
     "dropRefused_one": "O nome deste arquivo tem um caractere de controle, então o terminal não o digita.",
     "dropRefused_many": "{{count}} nomes de arquivo têm caracteres de controle, então o terminal não os digita.",
     "dropRefused_other": "{{count}} nomes de arquivo têm caracteres de controle, então o terminal não os digita.",
+    "dropWithoutPath": "Isto não está salvo como arquivo no seu computador, então o terminal não tem um caminho para digitar. Salve primeiro e depois solte aqui.",
     "errors": {
       "input": "O shell não conseguiu aceitar entrada",
       "resize": "Não foi possível redimensionar o terminal",

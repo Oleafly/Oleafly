@@ -201,6 +201,7 @@
     "customColor": "Custom color",
     "dropRefused_one": "This file's name has a control character, so the terminal won't type it.",
     "dropRefused_other": "{{count}} file names have control characters, so the terminal won't type them.",
+    "dropWithoutPath": "This isn't saved as a file on your computer, so the terminal has no path to type. Save it first, then drop it here.",
     "errors": {
       "input": "The shell could not accept input",
       "resize": "The terminal could not resize",

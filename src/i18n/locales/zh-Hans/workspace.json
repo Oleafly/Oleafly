@@ -196,6 +196,7 @@
     "color": "颜色",
     "customColor": "自定义颜色",
     "dropRefused_other": "{{count}} 个文件名包含控制字符，因此不会在终端中输入。",
+    "dropWithoutPath": "此内容尚未作为文件保存在电脑上，因此没有路径可以输入到终端。请先保存，然后拖放到这里。",
     "errors": {
       "input": "shell 无法接受输入。",
       "resize": "终端无法调整大小。",

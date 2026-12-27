@@ -201,6 +201,7 @@
     "customColor": "Özel renk",
     "dropRefused_one": "Bu dosyanın adında bir denetim karakteri var, bu yüzden terminal onu yazmaz.",
     "dropRefused_other": "{{count}} dosyanın adında denetim karakterleri var, bu yüzden terminal bunları yazmaz.",
+    "dropWithoutPath": "Bu öğe bilgisayarınızda dosya olarak kayıtlı değil, bu yüzden terminalin yazabileceği bir yol yok. Önce kaydedin, sonra buraya bırakın.",
     "errors": {
       "input": "Proje shell'i girdiyi kabul edemedi",
       "resize": "Terminal yeniden boyutlandırılamadı",

@@ -196,6 +196,7 @@
     "color": "Màu",
     "customColor": "Màu tuỳ chỉnh",
     "dropRefused_other": "{{count}} tên tệp có ký tự điều khiển, nên terminal sẽ không gõ chúng.",
+    "dropWithoutPath": "Mục này chưa được lưu thành tệp trên máy tính, nên terminal không có đường dẫn để gõ. Hãy lưu trước, rồi thả vào đây.",
     "errors": {
       "input": "shell không thể nhận đầu vào",
       "resize": "Terminal không thể đổi kích thước",

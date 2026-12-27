@@ -206,6 +206,7 @@
     "dropRefused_one": "Le nom de ce fichier contient un caractère de contrôle, le terminal ne le saisira donc pas.",
     "dropRefused_many": "{{count}} noms de fichiers contiennent des caractères de contrôle, le terminal ne les saisira donc pas.",
     "dropRefused_other": "{{count}} noms de fichiers contiennent des caractères de contrôle, le terminal ne les saisira donc pas.",
+    "dropWithoutPath": "Cet élément n'est pas enregistré comme fichier sur votre ordinateur, le terminal n'a donc aucun chemin à saisir. Enregistrez-le d'abord, puis déposez-le ici.",
     "errors": {
       "input": "Le shell n'a pas pu recevoir la saisie",
       "resize": "Le terminal n'a pas pu être redimensionné",

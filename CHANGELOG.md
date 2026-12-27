@@ -59,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Structure panel no longer writes "error" beside figures and other files that were found, such as a PDF or a `.tikz` drawing.
 - On Linux, the PDF preview no longer draws the rest of a page tiny after some figures. With WebKitGTK 2.52, everything after an image could end up shrunk into the figure's corner while the link boxes stayed where they belong.
 - On Linux, a highlight in the PDF preview no longer covers the text it marks. Comments, annotations and AI findings could show up as solid blocks of color, and with dark PDF pages on, whole pages could lose their text the same way.
+- Files and folders dragged from Finder, File Explorer or a Linux file manager can be dropped on the terminal, which types their paths. Claude Code and other agents running there can then open the document or screenshot you dropped. Until now the terminal only took files from the file tree. (#697)
 
 ## [0.5.0] - 2026-12-20
 

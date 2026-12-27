@@ -653,6 +653,7 @@ pub fn run() {
     #[cfg(target_os = "macos")]
     {
         builder = builder
+            .plugin(native_drop::plugin())
             .plugin(webview_frame::plugin())
             .plugin(web_process::plugin())
             .on_web_content_process_terminate(web_process::on_web_content_process_terminate);
@@ -660,6 +661,7 @@ pub fn run() {
     #[cfg(windows)]
     {
         builder = builder
+            .plugin(native_drop::plugin())
             .plugin(webview_focus::plugin())
             .plugin(app_icon::plugin());
     }

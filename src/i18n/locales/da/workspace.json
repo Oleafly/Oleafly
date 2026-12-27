@@ -201,6 +201,7 @@
     "customColor": "Tilpasset farve",
     "dropRefused_one": "Filens navn indeholder et kontroltegn, så terminalen skriver det ikke.",
     "dropRefused_other": "{{count}} filnavne indeholder kontroltegn, så terminalen skriver dem ikke.",
+    "dropWithoutPath": "Dette er ikke gemt som en fil på din computer, så terminalen har ingen sti at skrive. Gem det først, og træk det så herhen.",
     "errors": {
       "input": "Din shell kunne ikke tage imod input",
       "resize": "Terminalen kunne ikke skifte størrelse",

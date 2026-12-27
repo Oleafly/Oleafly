@@ -371,8 +371,9 @@ handles the rest:
   kind has its own capability file for plugin permissions, matched by label
   patterns such as `project-*`, never `*`.
 - Native open and save dialogs run in Rust (`path_grants.rs`). Exports and
-  imports outside a project accept only a path the user picked there, or on
-  Linux a path just dropped on the window.
+  imports outside a project accept only a path the user picked there, or a path
+  just dropped on the window (`native_drop.rs`). The webview learns a dropped
+  file's path once, right after the drop, and never sees other drags.
 - Connector API keys stay in Rust. The webview can save or clear one and ask
   whether one is saved, never read it back.
 - Saving a stdio MCP server with a new program, arguments or environment asks

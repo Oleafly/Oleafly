@@ -201,6 +201,7 @@
     "customColor": "Eigen kleur",
     "dropRefused_one": "Deze bestandsnaam bevat een stuurteken, dus de terminal typt die niet.",
     "dropRefused_other": "{{count}} bestandsnamen bevatten stuurtekens, dus de terminal typt die niet.",
+    "dropWithoutPath": "Dit is niet als bestand op je computer opgeslagen, dus de terminal heeft geen pad om te typen. Sla het eerst op en sleep het daarna hierheen.",
     "errors": {
       "input": "De shell kon geen invoer aannemen",
       "resize": "De terminal kon niet van formaat veranderen",
