@@ -17,6 +17,7 @@ import {
   scaleAsNumber,
   readFormCall,
 } from "./model";
+import { encodeImageField } from "./images";
 import { formScopeFor } from "./state";
 
 export type CommitResult =
@@ -60,6 +61,9 @@ function encoded(field: TypstFormField, state: FieldState, edit: Extract<FieldEd
     }
     case "toggle":
       return encodeTypstBool(next.value);
+    case "image":
+      if (kind.type !== "image" || (!kind.multiple && next.value.length > 1)) return null;
+      return encodeImageField(kind, next.value, state.status === "value" ? state.layout : null);
   }
 }
 

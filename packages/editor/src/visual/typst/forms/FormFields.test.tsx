@@ -41,6 +41,19 @@ function renderFields(doc: string, fn: string, options: { readOnly?: boolean; re
   return { onCommit, onReveal };
 }
 
+function readFormCallFields(doc: string, definition: FormCallModel["definition"]): FormCallModel["fields"] {
+  const state = typstState(doc);
+  let found: ReturnType<typeof readFormCall> = null;
+  syntaxTree(state).iterate({
+    enter(ref) {
+      const hash = ref.name === "FuncCall" ? hashBefore(ref.node) : null;
+      if (hash && !found) found = readFormCall(state.doc, hash, ref.node, definition);
+    },
+  });
+  if (!found) throw new Error("no model");
+  return (found as FormCallModel).fields;
+}
+
 function renderScale(kind: Extract<TypstFieldKind, { type: "scale" }>, source: string) {
   const model = modelOf(`#sign-off(${source})`, "sign-off");
   const definition = { ...model.definition, fields: [{ ...model.definition.fields[1], kind }] };
@@ -51,6 +64,71 @@ function renderScale(kind: Extract<TypstFieldKind, { type: "scale" }>, source: s
 }
 
 const SCALE: Extract<TypstFieldKind, { type: "scale" }> = { type: "scale", min: 1, max: 6, step: null, default: null };
+
+describe("an image list with limits", () => {
+  const photos = (count: number) => Array.from({ length: count }, (_, index) => `image("/${index}.jpg"), `).join("");
+
+  function renderPhotos(count: number, minItems: number | null) {
+    const model = modelOf(`#site-visit(photos: (${photos(count)}))`, "site-visit");
+    const index = model.definition.fields.findIndex((field) => field.label === "Photos");
+    const kind = { type: "image", multiple: true, caption: false, minItems, maxItems: 3 } as const;
+    const definition = { ...model.definition, fields: [{ ...model.definition.fields[index], kind }] };
+    const fields = [readFormCallFields(`#site-visit(photos: (${photos(count)}))`, definition)[0]];
+    const onCommit = vi.fn(async (_field: number, _edit: FieldEdit): Promise<CommitResult> => ({ ok: true }));
+    const pick = vi.fn(async () => ["/a.jpg", "/b.jpg", "/c.jpg"]);
+    const images = { resolve: async () => null, pick };
+    render(
+      <FormFields model={{ ...model, definition, fields }} readOnly={false} images={images} onCommit={onCommit} onReveal={vi.fn()} onHistory={vi.fn()} />,
+    );
+    return { onCommit, pick, add: screen.getByRole("button", { name: "Photos: Add images" }) as HTMLButtonElement };
+  }
+
+  it("asks for what there is room for, and never adds more", async () => {
+    const { onCommit, pick, add } = renderPhotos(1, null);
+    expect(screen.getByText("1 of 3")).toBeTruthy();
+    await act(async () => fireEvent.click(add));
+    expect(pick).toHaveBeenCalledExactlyOnceWith({ limit: 2 });
+    const edit = onCommit.mock.calls[0][1];
+    expect("set" in edit && edit.set.type === "image" && edit.set.value.map((image) => image.path)).toEqual(["/0.jpg", "/a.jpg", "/b.jpg"]);
+  });
+
+  it("stops adding at the most, and keeps what is already over it", () => {
+    expect(renderPhotos(3, null).add.disabled).toBe(true);
+    expect(screen.getByText("3 of 3")).toBeTruthy();
+  });
+
+  it("says when there are too many, and shows them all", () => {
+    expect(renderPhotos(4, null).add.disabled).toBe(true);
+    expect(screen.getByText("Most images: 3")).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+  });
+
+  it("forgets text typed for an image once the image is gone", () => {
+    const kind = { type: "image", multiple: true, caption: true, minItems: null, maxItems: null } as const;
+    const modelFor = (doc: string): FormCallModel => {
+      const model = modelOf(doc, "site-visit");
+      const index = model.definition.fields.findIndex((field) => field.label === "Photos");
+      const definition = { ...model.definition, fields: [{ ...model.definition.fields[index], kind }] };
+      return { ...model, definition, fields: [readFormCallFields(doc, definition)[0]] };
+    };
+    const item = (name: string) => `(image: image("/${name}"), caption: none)`;
+    const drafts = new Map<string, string>();
+    const props = { readOnly: false, drafts, onCommit: vi.fn(), onReveal: vi.fn(), onHistory: vi.fn() };
+    const { rerender } = render(<FormFields model={modelFor(`#site-visit(photos: (${item("a.jpg")}, ${item("b.jpg")}))`)} {...props} />);
+    fireEvent.change(screen.getByLabelText("Alt text for a.jpg"), { target: { value: "Front gate" } });
+    fireEvent.change(screen.getByLabelText("Caption for a.jpg"), { target: { value: "Gate" } });
+    expect(drafts.size).toBe(2);
+    rerender(<FormFields model={modelFor(`#site-visit(photos: (${item("b.jpg")},))`)} {...props} />);
+    expect(drafts.size).toBe(0);
+  });
+
+  it("says when there are too few, and still lets one be removed", async () => {
+    const { onCommit } = renderPhotos(1, 2);
+    expect(screen.getByText("Fewest images: 2")).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove 0.jpg" })));
+    expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("a scale", () => {
   it("can be set to where its thumb already is, by key or by mouse", async () => {

@@ -10,11 +10,13 @@ import {
 } from "../../../typst-arguments";
 import type { TypstFieldKind, TypstFormDefinition, TypstFormField } from "../../../typst-forms";
 import { decodeTypstBool, decodeTypstNumber, decodeTypstString } from "../../../typst-literals";
+import { type FormImage, type ImageKind, imagesLayout, nodeOfRange, readImageField } from "./images";
 
 export type FieldValue =
   | { readonly type: "text" | "content" | "choice"; readonly value: string }
   | { readonly type: "number" | "scale"; readonly value: number }
-  | { readonly type: "toggle"; readonly value: boolean };
+  | { readonly type: "toggle"; readonly value: boolean }
+  | { readonly type: "image"; readonly value: readonly FormImage[] };
 
 export type ReadOnlyReason = "expression" | "kind" | "unknownOption" | "locked";
 
@@ -147,6 +149,8 @@ function literalValue(kind: TypstFieldKind, type: string, source: string): Liter
       const bool = decodeTypstBool(source);
       return bool === null ? "kind" : { value: { type: "toggle", value: bool }, written: "literal" };
     }
+    case "image":
+      return "kind";
   }
 }
 
@@ -158,18 +162,35 @@ function literalState(field: TypstFormField, args: CallArguments, slot: { node: 
   return { status: "value", value: read.value, node: slot.node, written: read.written, layout: read.layout ?? null };
 }
 
-function fieldState(field: TypstFormField, args: CallArguments): FieldState {
+function imageState(kind: ImageKind, args: CallArguments, call: SyntaxNode, slot: { node: TextRange; type: string }): FieldState {
+  const source = sourceOf(args, slot.node);
+  const node = nodeOfRange(call, slot.node);
+  const images = node && readImageField(kind, node, (range) => sourceOf(args, range));
+  if (images) {
+    const layout = kind.multiple ? imagesLayout(source) : null;
+    return { status: "value", value: { type: "image", value: images }, node: slot.node, written: "literal", layout };
+  }
+  return { status: "readonly", source, node: slot.node, reason: LITERALS.has(slot.type) ? "kind" : "expression" };
+}
+
+function fieldState(field: TypstFormField, args: CallArguments, call: SyntaxNode): FieldState {
   const slot = argumentSlot(args, field.arg);
   if (args.spread) {
     return slot
       ? { status: "readonly", source: sourceOf(args, slot.node), node: slot.node, reason: "locked" }
       : { status: "readonly", source: "", node: args.list, reason: "locked" };
   }
-  return slot ? literalState(field, args, slot) : { status: "absent" };
+  if (!slot) return { status: "absent" };
+  return field.kind.type === "image" ? imageState(field.kind, args, call, slot) : literalState(field, args, slot);
 }
 
 function sameArg(a: ArgRef, b: ArgRef): boolean {
   return "named" in a ? "named" in b && a.named === b.named : "positional" in b && a.positional === b.positional;
+}
+
+function imageSummary(images: readonly FormImage[], multiple: boolean): string | null {
+  if (multiple) return images.length > 0 ? String(images.length) : null;
+  return images[0]?.path.replace(/^.*\//u, "") ?? null;
 }
 
 function summaryOf(definition: TypstFormDefinition, fields: readonly FieldState[]): string | null {
@@ -183,6 +204,7 @@ function summaryOf(definition: TypstFormDefinition, fields: readonly FieldState[
     return kind.options.find((option) => option.value === chosen)?.label ?? chosen;
   }
   if (state.value.type === "toggle") return editorMessage(state.value.value ? "visual.typst.forms.on" : "visual.typst.forms.off");
+  if (state.value.type === "image") return imageSummary(state.value.value, kind.type === "image" && kind.multiple);
   return String(state.value.value);
 }
 
@@ -194,6 +216,6 @@ export function readFormCall(
 ): FormCallModel | null {
   const args = readCallArguments(doc, call);
   if (!args) return null;
-  const fields = definition.fields.map((field) => fieldState(field, args));
+  const fields = definition.fields.map((field) => fieldState(field, args, call));
   return { definition, range: { from: hash.from, to: call.to }, args, fields, summary: summaryOf(definition, fields) };
 }
