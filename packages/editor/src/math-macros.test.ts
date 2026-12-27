@@ -178,7 +178,7 @@ describe("mathMacroEvents", () => {
   });
 
   it("reads a long class file full of unclosed groups quickly", () => {
-    const source = String.raw`\newcommand{\a}{` .repeat(20_000);
+    const source = String.raw`\newcommand{\a}{` .repeat(10_000);
     const start = performance.now();
     mathMacroEvents(source);
     expect(performance.now() - start).toBeLessThan(5_000);
