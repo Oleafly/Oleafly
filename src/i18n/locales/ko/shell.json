@@ -200,7 +200,11 @@
       "label": "글머리 기호 목록"
     },
     "newProject": {
-      "label": "새 프로젝트…"
+      "label": "새 프로젝트"
+    },
+    "newBlankProject": {
+      "keywords": "새 빈 프로젝트 문서 만들기",
+      "label": "새 빈 {{format}} 프로젝트"
     },
     "newTerminal": {
       "keywords": "터미널 shell 콘솔 새로",

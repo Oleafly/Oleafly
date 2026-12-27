@@ -202,7 +202,11 @@
       "label": "Listă cu buline"
     },
     "newProject": {
-      "label": "Proiect nou…"
+      "label": "Proiect nou"
+    },
+    "newBlankProject": {
+      "keywords": "proiect nou gol document creează",
+      "label": "Proiect {{format}} nou, gol"
     },
     "newTerminal": {
       "keywords": "terminal shell consolă nou",

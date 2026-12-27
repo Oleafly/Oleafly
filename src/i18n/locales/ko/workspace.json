@@ -208,6 +208,7 @@
     "color": "색상",
     "customColor": "사용자 지정 색상",
     "dropRefused_other": "파일 이름 {{count}}개에 제어 문자가 있어 터미널에 입력하지 않습니다.",
+    "dropWithoutPath": "컴퓨터에 파일로 저장되어 있지 않아 터미널에 입력할 경로가 없습니다. 먼저 저장한 다음 여기에 끌어다 놓으세요.",
     "errors": {
       "input": "shell이 입력을 받지 못했습니다",
       "resize": "터미널 크기를 조절하지 못했습니다",

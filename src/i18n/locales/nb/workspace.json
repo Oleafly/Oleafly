@@ -213,6 +213,7 @@
     "customColor": "Egendefinert farge",
     "dropRefused_one": "Filnavnet inneholder et kontrolltegn, så terminalen skriver det ikke inn.",
     "dropRefused_other": "{{count}} filnavn inneholder kontrolltegn, så terminalen skriver dem ikke inn.",
+    "dropWithoutPath": "Dette er ikke lagret som en fil på datamaskinen, så terminalen har ingen sti å skrive inn. Lagre det først, og dra det så hit.",
     "errors": {
       "input": "Kunne ikke sende inndata til shell",
       "resize": "Terminalen kunne ikke endre størrelse",

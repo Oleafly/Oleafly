@@ -200,7 +200,11 @@
       "label": "項目符號清單"
     },
     "newProject": {
-      "label": "新增專案…"
+      "label": "新增專案"
+    },
+    "newBlankProject": {
+      "keywords": "新增 空白 專案 文件 建立",
+      "label": "新增空白 {{format}} 專案"
     },
     "newTerminal": {
       "keywords": "終端機 主控台 新增 shell terminal console new",

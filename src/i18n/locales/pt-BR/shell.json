@@ -202,7 +202,11 @@
       "label": "Lista com marcadores"
     },
     "newProject": {
-      "label": "Novo projeto…"
+      "label": "Novo projeto"
+    },
+    "newBlankProject": {
+      "keywords": "novo projeto em branco vazio documento criar",
+      "label": "Novo projeto {{format}} em branco"
     },
     "newTerminal": {
       "keywords": "terminal shell console novo",

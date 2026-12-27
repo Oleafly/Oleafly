@@ -201,7 +201,11 @@
       "label": "Aufzählungsliste"
     },
     "newProject": {
-      "label": "Neues Projekt…"
+      "label": "Neues Projekt"
+    },
+    "newBlankProject": {
+      "keywords": "neues leeres Projekt Dokument anlegen",
+      "label": "Neues leeres {{format}}-Projekt"
     },
     "newTerminal": {
       "keywords": "Terminal Konsole neu terminal shell console new",

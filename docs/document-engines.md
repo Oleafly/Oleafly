@@ -75,7 +75,7 @@ it is missing.
 | Project index and citations | Yes | Yes |
 | Source and PDF sync | No | No |
 | Conversion exports | DOCX, HTML and PDF, rendered by Quarto. PDF goes through Typst unless the document declares its own PDF format. A book exports as one file | HTML, rendered by Calepin |
-| Bundled templates | Quarto article (PDF through Typst), Quarto slides (reveal.js) | Calepin report |
+| Bundled templates | Blank Quarto document and Quarto article (PDF through Typst), Quarto slides (reveal.js) | Blank Calepin document, Calepin report |
 
 A `.typ` document switches between the Typst and Calepin engines from the
 compile menu. An opened folder whose main `.typ` file imports the Calepin

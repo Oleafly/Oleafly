@@ -218,6 +218,7 @@
     "dropRefused_one": "Numele acestui fișier conține un caracter de control, așa că terminalul nu îl va scrie.",
     "dropRefused_few": "Numele a {{count}} fișiere conțin caractere de control, așa că terminalul nu le va scrie.",
     "dropRefused_other": "Numele a {{count}} de fișiere conțin caractere de control, așa că terminalul nu le va scrie.",
+    "dropWithoutPath": "Elementul nu este salvat ca fișier pe computer, așa că terminalul nu are ce cale să scrie. Salvează-l mai întâi, apoi trage-l aici.",
     "errors": {
       "input": "Terminalul nu a putut primi date de intrare de la shell",
       "resize": "Terminalul nu a putut fi redimensionat",

@@ -1571,6 +1571,60 @@ describe("TerminalPane", () => {
       shown.mockRestore();
     });
 
+    describe("files dropped from the system", () => {
+      const files = { types: ["Files"], files: [new File(["x"], "plot one.png")], getData: () => "", dropEffect: "none" };
+      const dropPaths = (paths: Promise<string[]>) =>
+        mocks.invoke.mockImplementation((command: string) => {
+          if (command === "take_dropped_paths") return paths;
+          return Promise.resolve(command === "term_open" ? OPENED : undefined);
+        });
+
+      it("types their quoted paths and takes the focus", async () => {
+        dropPaths(Promise.resolve(["/Users/ana/plot one.png", "/Users/ana/Docs"]));
+        render(<TerminalPane projectId="project-1" visible />);
+        await waitForSession();
+        const pane = screen.getByTestId("dock-terminal");
+        mocks.terminals[0].focus.mockClear();
+
+        expect(fireEvent.dragEnter(pane, { dataTransfer: files })).toBe(false);
+        expect(fireEvent.dragOver(pane, { dataTransfer: files })).toBe(false);
+        expect(fireEvent.drop(pane, { dataTransfer: files })).toBe(false);
+
+        await waitFor(() =>
+          expect(mocks.terminals[0].paste).toHaveBeenCalledWith("'/Users/ana/plot one.png' /Users/ana/Docs "),
+        );
+        expect(mocks.terminals[0].focus).toHaveBeenCalled();
+      });
+
+      it("says why nothing is typed when the drag holds no saved file", async () => {
+        const shown = vi.spyOn(toast, "error").mockImplementation(() => 0);
+        dropPaths(Promise.resolve([]));
+        render(<TerminalPane projectId="project-1" visible />);
+        await waitForSession();
+
+        fireEvent.drop(screen.getByTestId("dock-terminal"), { dataTransfer: files });
+
+        await waitFor(() => expect(shown).toHaveBeenCalledWith(enWorkspace.terminal.dropWithoutPath));
+        expect(mocks.terminals[0].paste).not.toHaveBeenCalled();
+        shown.mockRestore();
+      });
+
+      it("types nothing when the shell ends before the paths arrive", async () => {
+        let arrive: (paths: string[]) => void = () => {};
+        dropPaths(new Promise((resolve) => {
+          arrive = resolve;
+        }));
+        render(<TerminalPane projectId="project-1" visible />);
+        await waitForSession();
+
+        fireEvent.drop(screen.getByTestId("dock-terminal"), { dataTransfer: files });
+        act(() => mocks.channels[0].onmessage?.({ event: "exit", code: 1 }));
+        await act(async () => arrive(["/Users/ana/plot.png"]));
+
+        expect(mocks.terminals[0].paste).not.toHaveBeenCalled();
+      });
+    });
+
     it("pastes clipboard text without ESC so it can't end bracketed paste early", async () => {
       render(<TerminalPane projectId="project-1" visible />);
       await waitForSession();

@@ -1,15 +1,25 @@
 #[cfg(target_os = "linux")]
 mod linux_gtk;
+#[cfg(target_os = "macos")]
+mod macos_wk;
+#[cfg(windows)]
+mod windows_wv2;
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 const DROP_LIFETIME: Duration = Duration::from_secs(10);
 const READ_LIFETIME: Duration = Duration::from_secs(60);
+#[cfg(any(windows, test))]
+const HAND_OVER_WAIT: Duration = Duration::from_secs(2);
 const MAX_DROPPED_FILE_BYTES: u64 = 256 * 1024 * 1024;
 
 #[derive(Default)]
-pub struct NativeDropState(Mutex<NativeDrop>);
+pub struct NativeDropState {
+    drop: Mutex<NativeDrop>,
+    #[cfg(any(windows, test))]
+    handed_over: tokio::sync::Notify,
+}
 
 #[derive(Default)]
 struct NativeDrop {
@@ -48,6 +58,12 @@ impl NativeDrop {
         }
     }
 
+    #[cfg(any(target_os = "macos", windows, test))]
+    fn landed(&mut self, paths: Vec<String>, now: Instant) {
+        self.paths = paths;
+        self.dropped_at = Some(now);
+    }
+
     fn take(&mut self, now: Instant) -> Vec<String> {
         let fresh = self
             .dropped_at
@@ -72,10 +88,27 @@ impl NativeDrop {
 impl NativeDropState {
     fn with<T>(&self, f: impl FnOnce(&mut NativeDrop) -> T) -> T {
         let mut drop = self
-            .0
+            .drop
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         f(&mut drop)
+    }
+
+    #[cfg(any(target_os = "macos", windows, test))]
+    fn hand_over(&self, paths: Vec<String>) {
+        self.with(|drop| drop.landed(paths, Instant::now()));
+        #[cfg(any(windows, test))]
+        self.handed_over.notify_one();
+    }
+
+    #[cfg(any(windows, test))]
+    async fn wait_for_hand_over(&self) {
+        let landed = async {
+            while self.with(|drop| drop.dropped_at.is_none()) {
+                self.handed_over.notified().await;
+            }
+        };
+        let _ = tokio::time::timeout(HAND_OVER_WAIT, landed).await;
     }
 
     fn released(&self, path: &str) -> bool {
@@ -94,8 +127,12 @@ pub(crate) fn require_dropped_or_picked(
 }
 
 #[tauri::command]
-pub fn take_dropped_paths(state: tauri::State<'_, NativeDropState>) -> Vec<String> {
-    state.with(|drop| drop.take(Instant::now()))
+pub async fn take_dropped_paths(
+    state: tauri::State<'_, NativeDropState>,
+) -> Result<Vec<String>, String> {
+    #[cfg(windows)]
+    state.wait_for_hand_over().await;
+    Ok(state.with(|drop| drop.take(Instant::now())))
 }
 
 #[tauri::command]
@@ -144,6 +181,17 @@ fn read_capped(path: &std::path::Path, cap: u64) -> Result<Vec<u8>, String> {
 
 #[cfg(target_os = "linux")]
 pub(crate) use linux_gtk::plugin;
+#[cfg(target_os = "macos")]
+pub(crate) use macos_wk::plugin;
+#[cfg(windows)]
+pub(crate) use windows_wv2::plugin;
+
+#[cfg(any(target_os = "macos", windows))]
+fn log(line: String) {
+    tauri::async_runtime::spawn_blocking(move || {
+        let _ = crate::project::append_app_log(line);
+    });
+}
 
 #[cfg(target_os = "linux")]
 fn local_paths<'a>(uris: impl Iterator<Item = &'a str>) -> Vec<String> {
@@ -324,6 +372,31 @@ mod tests {
         drop.dropped(7, now);
         drop.offer(7, paths(&["/home/a/figure.png"]));
         assert_eq!(drop.take(now), paths(&["/home/a/figure.png"]));
+    }
+
+    #[test]
+    fn a_drop_without_files_takes_the_place_of_the_one_before() {
+        let state = NativeDropState::default();
+        state.hand_over(paths(&["/Users/a/figure.png"]));
+        state.hand_over(Vec::new());
+        assert!(state.with(|drop| drop.take(Instant::now())).is_empty());
+        assert!(!state.released("/Users/a/figure.png"));
+    }
+
+    #[tokio::test]
+    async fn taking_waits_for_a_drop_that_arrives_after_it_was_asked_for() {
+        let state = NativeDropState::default();
+        let early = tokio::time::timeout(Duration::from_millis(20), state.wait_for_hand_over());
+        assert!(early.await.is_err());
+
+        tokio::join!(state.wait_for_hand_over(), async {
+            tokio::task::yield_now().await;
+            state.hand_over(paths(&["C:\\figure.png"]));
+        });
+        assert_eq!(
+            state.with(|drop| drop.take(Instant::now())),
+            paths(&["C:\\figure.png"])
+        );
     }
 
     #[test]

@@ -202,7 +202,11 @@
       "label": "Lista con viñetas"
     },
     "newProject": {
-      "label": "Proyecto nuevo…"
+      "label": "Proyecto nuevo"
+    },
+    "newBlankProject": {
+      "keywords": "nuevo proyecto en blanco vacío documento crear",
+      "label": "Nuevo proyecto de {{format}} en blanco"
     },
     "newTerminal": {
       "keywords": "terminal shell consola nuevo console new",

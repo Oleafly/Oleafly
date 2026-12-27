@@ -213,6 +213,7 @@
     "customColor": "Mukautettu väri",
     "dropRefused_one": "Tämän tiedoston nimessä on ohjausmerkki, joten pääte ei kirjoita sitä.",
     "dropRefused_other": "{{count}} tiedostonimessä on ohjausmerkkejä, joten pääte ei kirjoita niitä.",
+    "dropWithoutPath": "Tätä ei ole tallennettu tiedostoksi tietokoneelle, joten päätteellä ei ole kirjoitettavaa polkua. Tallenna se ensin ja vedä se sitten tähän.",
     "errors": {
       "input": "Syötettä ei voitu välittää shell-prosessille",
       "resize": "Päätteen kokoa ei voitu muuttaa",

@@ -201,7 +201,11 @@
       "label": "Opsommingslijst"
     },
     "newProject": {
-      "label": "Nieuw project…"
+      "label": "Nieuw project"
+    },
+    "newBlankProject": {
+      "keywords": "nieuw leeg project document maken",
+      "label": "Nieuw leeg {{format}}-project"
     },
     "newTerminal": {
       "keywords": "terminal shell console nieuw",

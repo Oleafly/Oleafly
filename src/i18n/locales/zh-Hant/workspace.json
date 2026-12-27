@@ -208,6 +208,7 @@
     "color": "顏色",
     "customColor": "自訂顏色",
     "dropRefused_other": "{{count}} 個檔名包含控制字元，因此不會在終端機中輸入。",
+    "dropWithoutPath": "此內容尚未以檔案形式儲存在電腦上，因此沒有路徑可以輸入到終端機。請先儲存，然後拖放到這裡。",
     "errors": {
       "input": "shell 無法接受輸入",
       "resize": "終端機無法調整大小",

@@ -223,6 +223,7 @@
     "dropRefused_few": "Nazwy {{count}} plików zawierają znaki sterujące, więc terminal ich nie wpisze.",
     "dropRefused_many": "Nazwy {{count}} plików zawierają znaki sterujące, więc terminal ich nie wpisze.",
     "dropRefused_other": "Nazwy {{count}} pliku zawierają znaki sterujące, więc terminal ich nie wpisze.",
+    "dropWithoutPath": "To nie jest zapisane jako plik na komputerze, więc terminal nie ma ścieżki do wpisania. Najpierw to zapisz, a potem upuść tutaj.",
     "errors": {
       "input": "Powłoka shell nie przyjęła danych wejściowych",
       "resize": "Nie udało się zmienić rozmiaru terminala",

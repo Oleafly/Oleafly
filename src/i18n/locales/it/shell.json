@@ -202,7 +202,11 @@
       "label": "Elenco puntato"
     },
     "newProject": {
-      "label": "Nuovo progetto…"
+      "label": "Nuovo progetto"
+    },
+    "newBlankProject": {
+      "keywords": "nuovo progetto vuoto documento crea",
+      "label": "Nuovo progetto {{format}} vuoto"
     },
     "newTerminal": {
       "keywords": "terminale nuovo terminal shell console new",

@@ -1,0 +1,14 @@
+{
+  "id": "blank-calepin",
+  "name": "Blank Calepin document",
+  "category": "Blank",
+  "description": "A minimal Typst document for code chunks that Calepin runs.",
+  "main_doc": "main.typ",
+  "engine": "calepin",
+  "layout": "single-column",
+  "pages": "single",
+  "default_color": "#0f766e",
+  "license": { "spdx": "MIT", "author": "Oleafly", "url": "https://github.com/Oleafly/Oleafly" },
+  "requires": { "packages": [], "fonts": [], "engine": "calepin" },
+  "order": 4
+}

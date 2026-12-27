@@ -201,7 +201,11 @@
       "label": "Punktliste"
     },
     "newProject": {
-      "label": "Nytt prosjekt…"
+      "label": "Nytt prosjekt"
+    },
+    "newBlankProject": {
+      "keywords": "nytt tomt prosjekt dokument opprett",
+      "label": "Nytt tomt {{format}}-prosjekt"
     },
     "newTerminal": {
       "keywords": "terminal shell konsoll ny console new",

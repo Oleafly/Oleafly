@@ -203,7 +203,11 @@
       "label": "Lista wypunktowana"
     },
     "newProject": {
-      "label": "Nowy projekt…"
+      "label": "Nowy projekt"
+    },
+    "newBlankProject": {
+      "keywords": "nowy pusty projekt dokument utwórz",
+      "label": "Nowy pusty projekt {{format}}"
     },
     "newTerminal": {
       "keywords": "terminal shell konsola nowy",

@@ -223,6 +223,7 @@
     "dropRefused_few": "Názvy {{count}} souborů obsahují řídicí znaky, proto je terminál nezadá.",
     "dropRefused_many": "Názvy {{count}} souboru obsahují řídicí znaky, proto je terminál nezadá.",
     "dropRefused_other": "Názvy {{count}} souborů obsahují řídicí znaky, proto je terminál nezadá.",
+    "dropWithoutPath": "Tohle na počítači není uložené jako soubor, proto terminál nemá cestu, kterou by zadal. Nejdřív to uložte a pak to přetáhněte sem.",
     "errors": {
       "input": "Prostředí shell nepřijalo vstup",
       "resize": "Velikost terminálu se nepodařilo změnit",
