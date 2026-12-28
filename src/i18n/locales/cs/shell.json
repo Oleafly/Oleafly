@@ -961,7 +961,9 @@
   "home": {
     "ariaLabel": "Domů",
     "label": "Domů",
-    "tooltip": "Zpět do knihovny projektů"
+    "tooltip": "Zpět do knihovny projektů",
+    "back": "Zpět na „{{name}}“",
+    "goHome": "Na domovskou obrazovku"
   },
   "importDestination": {
     "scansGoTo": "Skeny se odesílají do {{provider}}"

@@ -1281,6 +1281,7 @@
     "sectionName": "外觀",
     "tabs": {
       "app": "應用程式",
+      "folders": "資料夾",
       "editor": "編輯器",
       "visual": "視覺化模式",
       "files": "專案",
@@ -1526,6 +1527,24 @@
         "second": "這個段落接在一個空行之後。段落縮排會讓它的首行向內縮排。",
         "subheading": "方法",
         "third": "更改設定後，這段文字也會隨之變化。"
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "資料夾形狀",
+        "description": "選擇前緣的形狀。",
+        "curved": "曲線",
+        "flat": "直線"
+      },
+      "contents": {
+        "label": "其中的專案",
+        "description": "選擇最近使用的五個專案如何排列。",
+        "stacked": "堆疊",
+        "bookshelf": "書架"
+      },
+      "projectNames": {
+        "label": "一律在資料夾上顯示專案名稱",
+        "description": "關閉時，指向資料夾才會顯示名稱。"
       }
     }
   },

@@ -4,7 +4,13 @@ export function useInitialFocus<T extends HTMLElement>(active = true): RefObject
   const ref = useRef<T>(null);
 
   useEffect(() => {
-    if (active) ref.current?.focus({ preventScroll: true });
+    const element = ref.current;
+    if (!active || !element) return;
+    const focus = () => element.focus({ preventScroll: true });
+    focus();
+    if (document.activeElement === element) return;
+    const retry = window.setTimeout(focus);
+    return () => window.clearTimeout(retry);
   }, [active]);
 
   return ref;

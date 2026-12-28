@@ -1291,6 +1291,7 @@
     "sectionName": "Appearance",
     "tabs": {
       "app": "App",
+      "folders": "Folders",
       "editor": "Editor",
       "visual": "Visual mode",
       "files": "Project",
@@ -1537,6 +1538,24 @@
         "second": "This paragraph comes after a blank line. A paragraph indent moves its first line in.",
         "subheading": "Method",
         "third": "Change a setting and this text changes with it."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Folder shape",
+        "description": "Choose the shape of the front edge.",
+        "curved": "Curved",
+        "flat": "Flat"
+      },
+      "contents": {
+        "label": "Projects inside",
+        "description": "Choose how the five projects you used last are arranged.",
+        "stacked": "Stacked",
+        "bookshelf": "Bookshelf"
+      },
+      "projectNames": {
+        "label": "Always show project names on folders",
+        "description": "When this is off, the names appear while you point at a folder."
       }
     }
   },

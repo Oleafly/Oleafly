@@ -206,6 +206,121 @@
       "failed_other": "Kan {{count}} projecten niet verwijderen."
     }
   },
+  "organize": {
+    "firstWorkspace": "Standaardwerkruimte",
+    "folder": "Map",
+    "folderName": "Naam van de map",
+    "newFolder": "Nieuwe map",
+    "newFolderNumbered": "Nieuwe map {{number}}",
+    "openFolder": "Map {{name}} openen",
+    "folderActions": "Acties voor map {{name}}",
+    "expand": "Inhoud van {{name}} tonen",
+    "collapse": "Inhoud van {{name}} verbergen",
+    "nothingInside": "Geen projecten",
+    "folderCount_one": "{{count}} map",
+    "folderCount_other": "{{count}} mappen",
+    "projectCount_one": "{{count}} project",
+    "projectCount_other": "{{count}} projecten",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "In {{place}}",
+    "path": "Pad van de map",
+    "back": "Terug naar {{name}}",
+    "menu": {
+      "openFolder": "Map openen",
+      "newProjectInside": "Nieuw project hierin",
+      "newFolderInside": "Nieuwe map hierin",
+      "rename": "Naam wijzigen",
+      "color": "Kleur van de map",
+      "moveTo": "Verplaatsen naar",
+      "moveOut": "Uit de map halen",
+      "exportFolder": "Map exporteren als zip",
+      "remove": "Map weghalen",
+      "newFolderWith_one": "Nieuwe map met {{count}} item",
+      "newFolderWith_other": "Nieuwe map met {{count}} items"
+    },
+    "workspace": {
+      "current": "Werkruimte: {{name}}",
+      "menu": "Werkruimten",
+      "name": "Naam van de werkruimte",
+      "create": "Nieuwe werkruimte",
+      "rename": "Naam werkruimte wijzigen",
+      "export": "Werkruimte exporteren als zip",
+      "toFolder": "Map van maken"
+    },
+    "move": {
+      "itemPlaceholder": "“{{name}}” verplaatsen naar",
+      "itemsPlaceholder_one": "{{count}} item verplaatsen naar",
+      "itemsPlaceholder_other": "{{count}} items verplaatsen naar",
+      "here": "Staat hier al",
+      "create": "Nieuwe map “{{name}}”",
+      "noMatches": "Geen map of werkruimte heeft die naam",
+      "hint": "Verplaatsen naar {{name}}",
+      "choose": "Kies een werkruimte",
+      "selected": "Selectie verplaatsen naar"
+    },
+    "done": {
+      "movedItem": "“{{name}}” is verplaatst naar “{{place}}”",
+      "movedItems_one": "{{count}} item is verplaatst naar “{{place}}”",
+      "movedItems_other": "{{count}} items zijn verplaatst naar “{{place}}”",
+      "removedFolder": "“{{name}}” is weggehaald",
+      "removedFolderKept": "“{{name}}” is weggehaald. Alles wat erin zat, staat nu een niveau hoger.",
+      "workspaceIsFolder": "“{{name}}” is nu een map in “{{place}}”",
+      "removedWorkspace": "“{{name}}” is weggehaald",
+      "undo": "Ongedaan maken"
+    },
+    "empty": {
+      "folderTitle": "Deze map is leeg",
+      "folderDescription": "Sleep projecten hierheen of maak er een met de knop Nieuw project.",
+      "workspaceTitle": "“{{name}}” is leeg",
+      "workspaceDescription": "Maak een project of verplaats er een hierheen uit een andere werkruimte."
+    },
+    "export": {
+      "title": "“{{name}}” exporteren",
+      "description": "Oleafly zet alle projecten en mappen in één zip. Je kunt die importeren in Oleafly op Windows, macOS of Linux.",
+      "progress": "{{done}} van {{total}} projecten",
+      "done_one": "{{count}} project geëxporteerd",
+      "done_other": "{{count}} projecten geëxporteerd",
+      "doneSkipped": "{{exported}} van {{total}} projecten geëxporteerd. De rest kon niet worden gelezen.",
+      "failed": "Kon “{{name}}” niet exporteren. Bekijk het app-logboek voor details.",
+      "counting": "Projecten toevoegen aan de zip"
+    },
+    "locked": {
+      "newer": "Een nieuwere versie van Oleafly heeft deze bibliotheek ingedeeld. Werk Oleafly bij om de indeling te wijzigen.",
+      "unreadable": "Oleafly kon je mappen niet lezen en wijzigt ze daarom niet. Bekijk het app-logboek voor details."
+    },
+    "recovery": {
+      "restored": "Oleafly heeft je mappen teruggezet vanuit de back-up. Je projecten zijn veilig.",
+      "lost": "Oleafly kon je mappen niet lezen en had er geen back-up van. Je projecten zijn veilig."
+    },
+    "saveFailed": "Kon je mappen niet opslaan. De laatste wijziging is ongedaan gemaakt.",
+    "sample": {
+      "folder": "Proefschrift",
+      "introduction": "Inleiding",
+      "methods": "Methoden",
+      "results": "Resultaten",
+      "slides": "Presentatie",
+      "poster": "Poster"
+    },
+    "command": {
+      "group": "Werkruimten en mappen",
+      "folders": "Mappen",
+      "keywords": "werkruimte map ordenen groep verzameling",
+      "goToWorkspace": "Naar werkruimte gaan",
+      "goToFolder": "Naar map gaan",
+      "goUp": "Eén map omhoog",
+      "renameFolder": "Naam van map wijzigen",
+      "moveFolder": "Map verplaatsen naar",
+      "moveProject": "Een project naar een map verplaatsen",
+      "workspaceToFolder": "Van de werkruimte een map maken",
+      "import": "Een project of werkruimte importeren",
+      "undo": "Laatste mapwijziging ongedaan maken",
+      "asList": "Projecten als lijst tonen",
+      "asGrid": "Projecten als raster tonen",
+      "look": "Uiterlijk van mappen wijzigen"
+    }
+  },
   "newProject": {
     "untitled": "Naamloos",
     "createFailed": "Kon het project niet aanmaken."
@@ -241,6 +356,12 @@
     "arxivDescription": "Oleafly downloadt de LaTeX-broncode van het artikel en pakt die uit als project.",
     "archiveTitle": "Projecten in dit archief",
     "archiveDescription": "Dit archief bevat meer dan één project. Elk project dat aangevinkt blijft, wordt als een eigen project geïmporteerd.",
+    "arranged": {
+      "workspace": "Deze projecten komen in een werkruimte met de naam “{{name}}”, in de mappen waar ze vandaan komen.",
+      "folder": "Deze projecten komen in een map met de naam “{{name}}”."
+    },
+    "renamedFiles_one": "{{count}} bestand heeft een nieuwe naam, omdat deze computer de oude niet kan gebruiken.",
+    "renamedFiles_other": "{{count}} bestanden hebben nieuwe namen, omdat deze computer de oude niet kan gebruiken.",
     "arxivInputLabel": "arXiv-id of link naar het artikel",
     "arxivPlaceholder": "arXiv-id of https://arxiv.org/abs/…",
     "arxivHint": "De bronbestanden moeten op arXiv beschikbaar zijn. Is het artikel alleen als PDF beschikbaar, gebruik dan de PDF-importtool.",
@@ -274,8 +395,8 @@
     "openRepositoryOnHost": "{{name}} openen op {{host}}",
     "sources": {
       "project": {
-        "title": "Bestaand project",
-        "description": "Een .zip-archief van een projectmap."
+        "title": "Project of werkruimte",
+        "description": "Een .zip van een project, of een werkruimte die uit Oleafly is geëxporteerd."
       },
       "word": {
         "title": "Word-document",
@@ -314,7 +435,7 @@
     "menu": {
       "local": "Lokaal",
       "cloud": "Cloud",
-      "project": "Bestaand project (.zip)",
+      "project": "Project of werkruimte (.zip)",
       "word": "Word-document",
       "markdown": "Markdown-document",
       "clone": "Klonen via adres…",

@@ -943,7 +943,9 @@
   "home": {
     "ariaLabel": "홈",
     "label": "홈",
-    "tooltip": "프로젝트 라이브러리로 돌아갑니다"
+    "tooltip": "프로젝트 라이브러리로 돌아갑니다",
+    "back": "“{{name}}”(으)로 돌아가기",
+    "goHome": "홈으로 이동"
   },
   "importDestination": {
     "scansGoTo": "스캔본은 {{provider}}(으)로 전송됩니다"

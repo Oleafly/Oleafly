@@ -8,6 +8,8 @@ state without changing the source format.
 
 - Project library with engine, document kind, modification, bookmark, and
   preview metadata.
+- Workspaces and nested folders that group projects on the home screen without
+  moving their files.
 - Create LaTeX, Typst, and Markdown projects from editable templates.
 - Nested source tree with create, rename, duplicate, delete, and main-document
   selection operations.

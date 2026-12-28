@@ -9,12 +9,17 @@ import { useShortcutKey } from "@/store/shortcuts";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { Spinner } from "@/components/ui/spinner";
 
-export function OpenFolderButton({ className }: Readonly<{ className?: string }>) {
+export const TOOLBAR_BUTTON = cn(
+  CHROME_GLASS,
+  "size-10 rounded-2xl p-0 text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground dark:focus-visible:bg-focus",
+);
+
+export function OpenFolderButton() {
   const { t } = useTranslation(["library"]);
   const opening = useOpenFolderFlowStore((state) => state.opening);
   const keys = useShortcutKey("openFolder");
   return (
-    <Tooltip label={t(($) => $.library.home.openFolder)} keys={keys} className={className}>
+    <Tooltip label={t(($) => $.library.home.openFolder)} keys={keys}>
       <Button
         data-testid="open-folder-button"
         variant="ghost"
@@ -22,10 +27,7 @@ export function OpenFolderButton({ className }: Readonly<{ className?: string }>
         disabled={opening}
         aria-label={t(($) => $.library.home.openFolder)}
         aria-keyshortcuts={ariaKeyShortcuts(keys)}
-        className={cn(
-          CHROME_GLASS,
-          "size-10 rounded-2xl p-0 text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground dark:focus-visible:bg-focus",
-        )}
+        className={TOOLBAR_BUTTON}
         onClick={() => void openFolderWithPicker()}
       >
         {opening ? (

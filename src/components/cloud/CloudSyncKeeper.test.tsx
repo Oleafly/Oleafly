@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
     cloudDetails: vi.fn(async () => ({ space: null, remote: [], error: null })),
     cloudSyncNow: vi.fn(),
     cloudSettingsSync: vi.fn(),
+    cloudLayoutSync: vi.fn(),
     cloudSettingsApplied: vi.fn(async () => undefined),
     cloudSettingsKeepLocal: vi.fn(async () => undefined),
     cloudSettingsDefer: vi.fn(async () => undefined),
@@ -39,8 +40,10 @@ vi.mock("@tauri-apps/plugin-shell", () => ({ open: vi.fn(async () => undefined) 
 import { nextCheckDelay, waitRetryDelay } from "@/components/cloud/cloud-schedule";
 import { CloudSyncHost } from "@/components/cloud/CloudSyncHost";
 import { loadNamespace } from "@/i18n";
+import { EMPTY_LAYOUT, renameWorkspace } from "@/lib/library-layout";
 import { useCloudStore } from "@/store/cloud";
 import { useFilesStore } from "@/store/files";
+import { useLibraryLayoutStore } from "@/store/library-layout";
 import { useSettingsStore } from "@/store/settings";
 import { useTourStore } from "@/store/tours";
 import CloudSyncKeeper from "./CloudSyncKeeper";
@@ -122,6 +125,8 @@ beforeEach(() => {
   mocks.cloud.cloudState.mockResolvedValue(cloudState());
   mocks.cloud.cloudSyncNow.mockResolvedValue({ projects: [], lastSyncedMs: 1, error: null });
   mocks.cloud.cloudSettingsSync.mockResolvedValue({ outcome: "current" });
+  mocks.cloud.cloudLayoutSync.mockResolvedValue(undefined);
+  useLibraryLayoutStore.setState({ layout: EMPTY_LAYOUT });
   mocks.cloud.cloudWaitForChanges.mockImplementation(() => new Promise(() => undefined));
 });
 
@@ -303,6 +308,43 @@ describe("CloudSyncKeeper", () => {
     await advance(1);
     expect(mocks.cloud.cloudSettingsSync).toHaveBeenCalledTimes(1);
     expect(mocks.cloud.cloudSyncNow).not.toHaveBeenCalled();
+  });
+
+  it("sends folders a second after the last change, without a full round", async () => {
+    await mountKeeper();
+    const rename = (name: string) =>
+      act(() => useLibraryLayoutStore.setState(({ layout }) => ({ layout: renameWorkspace("main", name)(layout) })));
+    rename("PhD");
+    await advance(900);
+    rename("Doctorate");
+    await advance(999);
+    expect(mocks.cloud.cloudLayoutSync).not.toHaveBeenCalled();
+    await advance(1);
+    expect(mocks.cloud.cloudLayoutSync.mock.calls).toEqual([[false]]);
+    expect(mocks.cloud.cloudSyncNow).not.toHaveBeenCalled();
+  });
+
+  it("looks for folder changes as soon as another computer changes something", async () => {
+    const answer = changeInDropbox();
+    await mountKeeper();
+    mocks.cloud.cloudLayoutSync.mockRejectedValueOnce(new Error("offline"));
+    answer(true);
+    await advance(0);
+    expect(mocks.cloud.cloudLayoutSync.mock.calls).toEqual([[true]]);
+    await advance(5_000);
+    expect(mocks.cloud.cloudSyncNow).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves folders on this computer while sync is off or only runs on request", async () => {
+    useCloudStore.setState({ autoSync: false });
+    await mountKeeper();
+    act(() => useLibraryLayoutStore.setState({ layout: { ...EMPTY_LAYOUT } }));
+    await advance(5_000);
+    expect(mocks.cloud.cloudLayoutSync).not.toHaveBeenCalled();
+    mocks.cloud.cloudState.mockResolvedValue(cloudState({ enabled: false }));
+    await act(() => useCloudStore.getState().refresh());
+    await useCloudStore.getState().syncLayout(true);
+    expect(mocks.cloud.cloudLayoutSync).not.toHaveBeenCalled();
   });
 
   it("ignores settings changes made while cloud settings are being applied", async () => {

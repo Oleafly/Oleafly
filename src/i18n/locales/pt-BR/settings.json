@@ -1301,6 +1301,7 @@
     "sectionName": "Aparência",
     "tabs": {
       "app": "Aplicativo",
+      "folders": "Pastas",
       "editor": "Editor",
       "visual": "Modo Visual",
       "files": "Projeto",
@@ -1548,6 +1549,24 @@
         "second": "Este parágrafo vem depois de uma linha em branco. Um recuo de parágrafo move a primeira linha para dentro.",
         "subheading": "Método",
         "third": "Mude uma configuração e este texto muda junto."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Forma da pasta",
+        "description": "Escolha a forma da borda da frente.",
+        "curved": "Curva",
+        "flat": "Reta"
+      },
+      "contents": {
+        "label": "Projetos dentro",
+        "description": "Escolha como dispor os cinco últimos projetos que você usou.",
+        "stacked": "Empilhados",
+        "bookshelf": "Estante"
+      },
+      "projectNames": {
+        "label": "Sempre mostrar os nomes dos projetos nas pastas",
+        "description": "Quando está desativado, os nomes aparecem ao passar o ponteiro sobre uma pasta."
       }
     }
   },

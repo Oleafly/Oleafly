@@ -1291,6 +1291,7 @@
     "sectionName": "Darstellung",
     "tabs": {
       "app": "App",
+      "folders": "Ordner",
       "editor": "Editor",
       "visual": "Visueller Modus",
       "files": "Projekt",
@@ -1537,6 +1538,24 @@
         "second": "Dieser Absatz folgt auf eine Leerzeile. Ein Absatzeinzug rückt seine erste Zeile ein.",
         "subheading": "Methode",
         "third": "Ändern Sie eine Einstellung, und dieser Text ändert sich mit."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Ordnerform",
+        "description": "Wählen Sie die Form der Vorderkante.",
+        "curved": "Geschwungen",
+        "flat": "Gerade"
+      },
+      "contents": {
+        "label": "Projekte im Ordner",
+        "description": "Wählen Sie, wie die fünf zuletzt verwendeten Projekte angeordnet werden.",
+        "stacked": "Gestapelt",
+        "bookshelf": "Bücherregal"
+      },
+      "projectNames": {
+        "label": "Projektnamen auf Ordnern immer anzeigen",
+        "description": "Ist dies aus, erscheinen die Namen, solange der Mauszeiger auf einem Ordner steht."
       }
     }
   },

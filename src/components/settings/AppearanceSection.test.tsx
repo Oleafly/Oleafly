@@ -246,15 +246,15 @@ describe("Appearance settings tabs", () => {
     expect(tabList).not.toHaveClass("max-w-xs");
 
     const appTab = screen.getByRole("tab", { name: appearance.tabs.app });
-    const editorTab = screen.getByRole("tab", { name: appearance.tabs.editor });
+    const nextTab = screen.getByRole("tab", { name: appearance.tabs.folders });
     const tabs = () => [...tabList.querySelectorAll('[role="tab"]')];
     const restore = layOutStrip(tabList, tabs, { itemWidth: 150, viewWidth: 200 });
     try {
       appTab.focus();
       fireEvent.keyDown(appTab, { key: "ArrowRight" });
 
-      await waitFor(() => expect(editorTab).toHaveAttribute("aria-selected", "true"));
-      expect(tabList.scrollLeft).toBe((tabs().indexOf(editorTab) + 1) * 150 - 200);
+      await waitFor(() => expect(nextTab).toHaveAttribute("aria-selected", "true"));
+      expect(tabList.scrollLeft).toBe((tabs().indexOf(nextTab) + 1) * 150 - 200);
     } finally {
       restore();
     }

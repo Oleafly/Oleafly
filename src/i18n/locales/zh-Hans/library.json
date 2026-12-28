@@ -201,6 +201,114 @@
       "failed_other": "有 {{count}} 个项目无法删除。"
     }
   },
+  "organize": {
+    "firstWorkspace": "默认工作区",
+    "folder": "文件夹",
+    "folderName": "文件夹名称",
+    "newFolder": "新建文件夹",
+    "newFolderNumbered": "新建文件夹 {{number}}",
+    "openFolder": "打开文件夹 {{name}}",
+    "folderActions": "文件夹 {{name}} 的操作",
+    "expand": "显示 {{name}} 中的内容",
+    "collapse": "隐藏 {{name}} 中的内容",
+    "nothingInside": "没有项目",
+    "folderCount_other": "{{count}} 个文件夹",
+    "projectCount_other": "{{count}} 个项目",
+    "itemCount_other": "{{count}} 项",
+    "both": "{{folders}}，{{projects}}",
+    "foundIn": "位于 {{place}}",
+    "path": "文件夹路径",
+    "back": "返回 {{name}}",
+    "menu": {
+      "openFolder": "打开文件夹",
+      "newProjectInside": "在其中新建项目",
+      "newFolderInside": "在其中新建文件夹",
+      "rename": "重命名",
+      "color": "文件夹颜色",
+      "moveTo": "移动到",
+      "moveOut": "移出文件夹",
+      "exportFolder": "将文件夹导出为 zip",
+      "remove": "移除文件夹",
+      "newFolderWith_other": "用 {{count}} 项新建文件夹"
+    },
+    "workspace": {
+      "current": "工作区：{{name}}",
+      "menu": "工作区列表",
+      "name": "工作区名称",
+      "create": "新建工作区",
+      "rename": "重命名工作区",
+      "export": "将工作区导出为 zip",
+      "toFolder": "变为文件夹"
+    },
+    "move": {
+      "itemPlaceholder": "将“{{name}}”移动到",
+      "itemsPlaceholder_other": "将 {{count}} 项移动到",
+      "here": "已在此处",
+      "create": "新建文件夹“{{name}}”",
+      "noMatches": "没有使用该名称的文件夹或工作区",
+      "hint": "移动到 {{name}}",
+      "choose": "选择工作区",
+      "selected": "将所选项移动到"
+    },
+    "done": {
+      "movedItem": "已将“{{name}}”移动到“{{place}}”",
+      "movedItems_other": "已将 {{count}} 项移动到“{{place}}”",
+      "removedFolder": "已移除“{{name}}”",
+      "removedFolderKept": "已移除“{{name}}”。其中的内容已上移一层。",
+      "workspaceIsFolder": "“{{name}}”现在是“{{place}}”中的文件夹",
+      "removedWorkspace": "已移除“{{name}}”",
+      "undo": "撤销"
+    },
+    "empty": {
+      "folderTitle": "此文件夹为空",
+      "folderDescription": "将项目拖到这里，或用“新建项目”按钮创建一个。",
+      "workspaceTitle": "“{{name}}”为空",
+      "workspaceDescription": "创建一个项目，或从其他工作区移动一个到这里。"
+    },
+    "export": {
+      "title": "导出“{{name}}”",
+      "description": "Oleafly 会将所有项目和文件夹放进一个 zip。你可以在 Windows、macOS 或 Linux 上的 Oleafly 中导入它。",
+      "progress": "{{done}}/{{total}} 个项目",
+      "done_other": "已导出 {{count}} 个项目",
+      "doneSkipped": "已导出 {{total}} 个项目中的 {{exported}} 个。其余项目无法读取。",
+      "failed": "无法导出“{{name}}”。详情请查看应用日志。",
+      "counting": "正在将项目添加到 zip"
+    },
+    "locked": {
+      "newer": "此库由更新版本的 Oleafly 整理。请更新 Oleafly 后再更改。",
+      "unreadable": "Oleafly 无法读取你的文件夹，因此不会更改它们。详情请查看应用日志。"
+    },
+    "recovery": {
+      "restored": "Oleafly 已从备份恢复你的文件夹。你的项目完好无损。",
+      "lost": "Oleafly 无法读取你的文件夹，也没有备份。你的项目完好无损。"
+    },
+    "saveFailed": "无法保存你的文件夹。已撤销上一次更改。",
+    "sample": {
+      "folder": "学位论文",
+      "introduction": "引言",
+      "methods": "方法",
+      "results": "结果",
+      "slides": "答辩幻灯片",
+      "poster": "海报"
+    },
+    "command": {
+      "group": "工作区和文件夹",
+      "folders": "文件夹",
+      "keywords": "工作区 文件夹 整理 分组 收藏",
+      "goToWorkspace": "转到工作区",
+      "goToFolder": "转到文件夹",
+      "goUp": "转到上一层文件夹",
+      "renameFolder": "重命名文件夹",
+      "moveFolder": "将文件夹移动到",
+      "moveProject": "将项目移动到文件夹",
+      "workspaceToFolder": "将工作区变为文件夹",
+      "import": "导入项目或工作区",
+      "undo": "撤销上一次文件夹更改",
+      "asList": "以列表显示项目",
+      "asGrid": "以网格显示项目",
+      "look": "更改文件夹外观"
+    }
+  },
   "newProject": {
     "untitled": "未命名",
     "createFailed": "无法创建项目。"
@@ -236,6 +344,11 @@
     "arxivDescription": "Oleafly 会下载论文的 LaTeX 源码，并解压为一个项目。",
     "archiveTitle": "此压缩包中的项目",
     "archiveDescription": "此压缩包包含多个项目。保持勾选的每个项目都会作为单独的项目导入。",
+    "arranged": {
+      "workspace": "这些项目会按原来的文件夹放入名为“{{name}}”的工作区。",
+      "folder": "这些项目会放入名为“{{name}}”的文件夹。"
+    },
+    "renamedFiles_other": "{{count}} 个文件换了新名称，因为这台电脑无法使用原来的名称。",
     "arxivInputLabel": "arXiv 编号或论文链接",
     "arxivPlaceholder": "arXiv 编号或 https://arxiv.org/abs/…",
     "arxivHint": "arXiv 必须提供论文源码。如果论文只有 PDF，请使用 PDF 导入工具。",
@@ -269,8 +382,8 @@
     "openRepositoryOnHost": "在 {{host}} 上打开 {{name}}",
     "sources": {
       "project": {
-        "title": "现有项目",
-        "description": "项目文件夹的 .zip 压缩包。"
+        "title": "项目或工作区",
+        "description": "项目的 .zip，或从 Oleafly 导出的工作区。"
       },
       "word": {
         "title": "Word 文档",
@@ -309,7 +422,7 @@
     "menu": {
       "local": "本地",
       "cloud": "云端",
-      "project": "现有项目（.zip）",
+      "project": "项目或工作区 (.zip)",
       "word": "Word 文档",
       "markdown": "Markdown 文档",
       "clone": "通过地址克隆…",

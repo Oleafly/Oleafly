@@ -125,7 +125,7 @@ describe("library multi-select", () => {
     fireEvent.click(openButton("Lecture notes"), MODIFIER);
     expect(selectedIds()).toEqual(["notes"]);
     const row = document.querySelector('[data-library-item="notes"]');
-    expect(row).toHaveClass("bg-primary/10");
+    expect(row).toHaveClass("before:bg-primary/10");
     expect(row?.querySelector('[data-slot="check-badge"]')).not.toBeNull();
   });
 

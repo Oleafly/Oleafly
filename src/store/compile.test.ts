@@ -462,7 +462,7 @@ describe("compile output lifecycle", () => {
     expect(isCompileCheckpointCurrent(checkpoint)).toBe(true);
   });
 
-  it("does not restore freshness across a project filesystem invalidation", async () => {
+  it("restores freshness across a project filesystem invalidation only when a recompile finds nothing to build", async () => {
     const bytes = new Uint8Array([1, 2, 3]);
     mocks.compileProject.mockResolvedValue({
       ok: true,
@@ -484,6 +484,11 @@ describe("compile output lifecycle", () => {
     useProjectAnalysisStore.getState().setProjectRevision(1);
 
     expect(isCompileCheckpointCurrent(checkpoint)).toBe(false);
+
+    mocks.readCompiledPdf.mockClear();
+    await useCompileStore.getState().recompile();
+    expect(mocks.readCompiledPdf).not.toHaveBeenCalled();
+    expect(isCompileCheckpointCurrent(useCompileStore.getState().lastCompileCheckpoint)).toBe(true);
   });
 
   it("releases intent when the engine is unloaded so a loaded retry can compile", async () => {
@@ -1552,6 +1557,40 @@ describe("restore from the on-disk compile fingerprint", () => {
     expect(state.lastCompileCheckpoint?.outputId).toBe(fingerprintCompileOutput(pdfBytes));
     expect(state.log).toBe("Output written on main.pdf (2 pages).");
     expect(mocks.compileProject).not.toHaveBeenCalled();
+  });
+
+  it("keeps the restored PDF current and linked to its sources once the other files are read", async () => {
+    mocks.files.tree = [...mocks.files.tree, { path: "notes.tex", is_dir: false }];
+    const notes = "% scratch notes\n";
+    mocks.readProjectSources.mockImplementation(async (_projectId: string, paths: readonly string[]) => ({
+      texts: Object.fromEntries(paths.map((path) => [path, path === "notes.tex" ? notes : mocks.index.texts[path]])),
+      unreadable: new Set<string>(),
+    }));
+    mocks.validateCompileFingerprint.mockResolvedValue(validRecord());
+    mocks.readCompiledPdf.mockResolvedValue(pdfBuffer());
+
+    await useCompileStore.getState().restoreFromDisk("project", "main.tex");
+    mocks.index.texts["notes.tex"] = notes;
+    useProjectAnalysisStore.getState().setProjectRevision(1);
+
+    const { compiledSources, lastCompileCheckpoint } = useCompileStore.getState();
+    expect(Object.keys(compiledSources?.texts ?? {})).toEqual(["main.tex", "notes.tex"]);
+    expect(isCompileCheckpointCurrent(lastCompileCheckpoint)).toBe(true);
+
+    mocks.index.texts["notes.tex"] = `${notes}edited`;
+    expect(isCompileCheckpointCurrent(lastCompileCheckpoint)).toBe(false);
+  });
+
+  it("reads the sources before it checks that they built the PDF", async () => {
+    mocks.validateCompileFingerprint.mockResolvedValue(validRecord());
+    mocks.readCompiledPdf.mockResolvedValue(pdfBuffer());
+
+    await useCompileStore.getState().restoreFromDisk("project", "main.tex");
+
+    expect(mocks.readProjectSources).toHaveBeenCalledOnce();
+    expect(mocks.readProjectSources.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.validateCompileFingerprint.mock.invocationCallOrder[0],
+    );
   });
 
   it("stays idle and reads no PDF when the fingerprint is invalid", async () => {

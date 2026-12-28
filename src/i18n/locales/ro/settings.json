@@ -1301,6 +1301,7 @@
     "sectionName": "Aspect",
     "tabs": {
       "app": "Aplicație",
+      "folders": "Foldere",
       "editor": "Editor",
       "visual": "Modul Vizual",
       "files": "Proiect",
@@ -1548,6 +1549,24 @@
         "second": "Acest paragraf vine după o linie goală. O indentare a paragrafului mută primul rând spre interior.",
         "subheading": "Metodă",
         "third": "Schimbă o setare și acest text se schimbă odată cu ea."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Forma folderului",
+        "description": "Alege forma marginii din față.",
+        "curved": "Curbată",
+        "flat": "Dreaptă"
+      },
+      "contents": {
+        "label": "Proiectele din interior",
+        "description": "Alege cum sunt așezate ultimele cinci proiecte folosite.",
+        "stacked": "Stivuite",
+        "bookshelf": "Raft de cărți"
+      },
+      "projectNames": {
+        "label": "Arată mereu numele proiectelor pe foldere",
+        "description": "Când este dezactivat, numele apar cât timp indici un folder."
       }
     }
   },

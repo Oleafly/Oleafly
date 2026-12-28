@@ -76,7 +76,9 @@ mod latex_live;
 mod latex_package_index;
 mod leftover_processes;
 mod legacy_files;
+mod library_archive;
 mod library_db;
+mod library_layout;
 mod linked_copy;
 mod linked_registry;
 mod linked_removal;
@@ -129,6 +131,7 @@ mod project_rebind;
 mod project_recents;
 mod project_sources;
 mod project_windows;
+mod project_zip;
 mod protocol;
 mod quick_capture;
 mod quit_gate;
@@ -428,6 +431,10 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         let handle = app.handle().clone();
         cloud::progress::install_sink(Box::new(move |progress| {
             let _ = handle.emit(cloud::progress::EVENT, progress);
+        }));
+        let handle = app.handle().clone();
+        library_layout::install_sink(Box::new(move |revision| {
+            let _ = handle.emit(library_layout::CHANGED_EVENT, revision);
         }));
     }
     program_locator::start_background_probe();
@@ -1024,6 +1031,7 @@ pub fn run() {
             cloud::commands::cloud_settings_defer,
             cloud::commands::cloud_wait_for_changes,
             cloud::commands::cloud_settings_keep_local,
+            cloud::commands::cloud_layout_sync,
             collab::commands::collab_servers_list,
             collab::commands::collab_server_probe,
             collab::commands::collab_server_sign_in,
@@ -1345,7 +1353,8 @@ pub fn run() {
             project::set_default_latex_engine,
             project::project_tex_status,
             project::import_overleaf_project,
-            project::list_archive_projects,
+            library_archive::list_archive_projects,
+            library_archive::import_archive_projects,
             overleaf::overleaf_status,
             overleaf::overleaf_use_account,
             overleaf::overleaf_sign_ins,
@@ -1379,6 +1388,9 @@ pub fn run() {
             project::project_manifest_home,
             project::save_project_settings_to_folder,
             project::list_projects,
+            library_archive::export_library_zip,
+            library_layout::library_layout_load,
+            library_layout::library_layout_save,
             project_availability::probe_project_availability,
             linked_removal::remove_linked_project,
             linked_copy::copy_linked_into_library,

@@ -1,5 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import type { CollabUnsentProject } from "@oleafly/backend-port";
+import { projectCreated } from "@/lib/project-created";
 
 export const DEFAULT_OVERLEAF_SERVER = "https://www.overleaf.com";
 
@@ -164,27 +165,31 @@ export async function overleafImportProjects(
   const channel = new Channel<OverleafImportEvent>();
   channel.onmessage = onEvent;
   try {
-    return await invoke<OverleafImportOutcome[]>("overleaf_import_projects", {
+    const outcomes = await invoke<OverleafImportOutcome[]>("overleaf_import_projects", {
       server: serverArg(server),
       account: accountArg(account),
       ids: [...ids],
       onEvent: channel,
     });
+    for (const { projectId } of outcomes) if (projectId) projectCreated(projectId);
+    return outcomes;
   } finally {
     channel.onmessage = () => {};
   }
 }
 
-export function overleafOpenLive(
+export async function overleafOpenLive(
   server: string | null | undefined,
   remoteId: string,
   account?: string | null,
 ): Promise<OverleafOpenedLive> {
-  return invoke<OverleafOpenedLive>("overleaf_open_live", {
+  const opened = await invoke<OverleafOpenedLive>("overleaf_open_live", {
     server: serverArg(server),
     account: accountArg(account),
     remoteId,
   });
+  if (!opened.reused) projectCreated(opened.projectId);
+  return opened;
 }
 
 export function overleafCreateFromLocal(

@@ -1,3 +1,4 @@
+use super::layout::SharedLayout;
 use oleafly_core::ids::ProjectId;
 use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
@@ -202,6 +203,8 @@ pub(crate) struct EngineState {
     #[serde(default)]
     pub(crate) settings: SettingsState,
     #[serde(default)]
+    pub(crate) layout: SharedLayout,
+    #[serde(default)]
     pub(crate) cursor: Option<String>,
     #[serde(default)]
     pub(crate) last_synced_ms: u64,
@@ -224,6 +227,7 @@ impl EngineState {
         self.account = Some(account_id.to_string());
         self.cursor = None;
         self.settings = SettingsState::default();
+        self.layout = SharedLayout::default();
         self.quota_full = false;
         self.last_error = None;
         self.last_synced_ms = 0;

@@ -1301,6 +1301,7 @@
     "sectionName": "Aspetto",
     "tabs": {
       "app": "App",
+      "folders": "Cartelle",
       "editor": "Editor",
       "visual": "Modalità Visuale",
       "files": "Progetto",
@@ -1548,6 +1549,24 @@
         "second": "Questo paragrafo viene dopo una riga vuota. Il rientro del paragrafo sposta verso l'interno la sua prima riga.",
         "subheading": "Metodo",
         "third": "Cambia un'impostazione e questo testo cambia con essa."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Forma della cartella",
+        "description": "Scegli la forma del bordo anteriore.",
+        "curved": "Curva",
+        "flat": "Dritta"
+      },
+      "contents": {
+        "label": "Progetti all'interno",
+        "description": "Scegli come disporre gli ultimi cinque progetti usati.",
+        "stacked": "Impilati",
+        "bookshelf": "Scaffale"
+      },
+      "projectNames": {
+        "label": "Mostra sempre i nomi dei progetti sulle cartelle",
+        "description": "Se è disattivato, i nomi compaiono quando passi il puntatore su una cartella."
       }
     }
   },

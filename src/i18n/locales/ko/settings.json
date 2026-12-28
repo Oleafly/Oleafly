@@ -1281,6 +1281,7 @@
     "sectionName": "모양",
     "tabs": {
       "app": "앱",
+      "folders": "폴더",
       "editor": "편집기",
       "visual": "비주얼 모드",
       "files": "프로젝트",
@@ -1526,6 +1527,24 @@
         "second": "이 문단은 빈 줄 다음에 옵니다. 문단 들여쓰기를 켜면 첫 줄이 안쪽으로 들어갑니다.",
         "subheading": "방법",
         "third": "설정을 바꾸면 이 텍스트도 함께 바뀝니다."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "폴더 모양",
+        "description": "앞쪽 가장자리의 모양을 선택합니다.",
+        "curved": "곡선",
+        "flat": "직선"
+      },
+      "contents": {
+        "label": "안의 프로젝트",
+        "description": "최근에 사용한 프로젝트 5개를 어떻게 놓을지 선택합니다.",
+        "stacked": "겹쳐 쌓기",
+        "bookshelf": "책장"
+      },
+      "projectNames": {
+        "label": "폴더에 프로젝트 이름 항상 표시",
+        "description": "끄면 폴더를 가리키는 동안에만 이름이 나타납니다."
       }
     }
   },

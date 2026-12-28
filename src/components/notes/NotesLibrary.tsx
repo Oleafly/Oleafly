@@ -11,6 +11,7 @@ import { EmptyState, LoadingState } from "@/components/ui/empty";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { ColorDot } from "@/components/ui/color-swatch";
 import { KbdShortcut } from "@/components/ui/kbd";
+import { CONTEXT_MENU_KIT, DROPDOWN_MENU_KIT, type MenuKit } from "@/components/ui/menu-kit";
 import { MenuRow } from "@/components/ui/menu-row";
 import { QuerySearch } from "@/components/ui/query-search";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -23,12 +24,9 @@ import { useFullscreen } from "@/lib/use-fullscreen";
 import { cn, isMac } from "@/lib/utils";
 import { isSelectionModifier } from "@/store/library-selection";
 import {
-  CONTEXT_MENU_KIT,
   ConflictMark,
   SuggestionsMark,
-  DROPDOWN_MENU_KIT,
   hasNoteMenu,
-  type MenuKit,
   type NoteActions,
   NoteMenuItems,
   NoteRenameInput,

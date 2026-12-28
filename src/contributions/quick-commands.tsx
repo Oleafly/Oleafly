@@ -1,5 +1,6 @@
 import {
   ALargeSmall,
+  ArrowLeft,
   BotMessageSquare,
   Columns2,
   Globe,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import { LOCALE_INFO, SUPPORTED_LOCALES } from "@oleafly/i18n-contract";
 import { type AppContext, type CommandChoice, registerCommand } from "@oleafly/registry";
+import { goBack, goHome, wayBack } from "@/features/project-trail";
 import { i18n } from "@/i18n";
 import { zoomApp } from "@/lib/app-zoom";
 import { KEYMAP_PRESET_IDS } from "@/lib/keymap-presets";
@@ -351,6 +353,15 @@ export function registerQuickCommands() {
     icon: () => <Library className="size-4" />,
     when: inProject,
     order: 702,
-    run: () => void useFilesStore.getState().closeProject(),
+    run: () => void goHome(),
+  });
+  palette({
+    id: "palette.go-back",
+    group: goTo,
+    label: () => i18n.t(($) => $.shell.home.back, { name: wayBack()?.name ?? "" }),
+    icon: () => <ArrowLeft className="size-4" />,
+    when: (ctx) => inProject(ctx) && wayBack() !== null,
+    order: 703,
+    run: () => void goBack(),
   });
 }

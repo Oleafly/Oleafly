@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ForgeAccount, ForgeRepo, ForgeRepoPage } from "@/lib/tauri";
+import type { ArchiveContents, ForgeAccount, ForgeRepo, ForgeRepoPage } from "@/lib/tauri";
 
 const forgeListRepos = vi.fn(async (_base: string, _page: number, _query: string | null) => page([]));
 const importForgeRepository = vi.fn(async () => {});
@@ -10,7 +10,7 @@ const importSelectedFile = vi.fn(async () => true);
 const pickOpenPath = vi.fn(async () => null as unknown);
 const openExternal = vi.fn(async () => {});
 const notifyError = vi.fn();
-const listArchiveProjects = vi.fn(async (_path: string) => [] as { folder: string; name: string }[]);
+const listArchiveProjects = vi.fn(async (_path: string): Promise<ArchiveContents> => ({ projects: [], arrangement: null }));
 
 const forgeState = vi.hoisted(() => ({
   status: "ready" as "idle" | "loading" | "ready" | "error",
@@ -186,10 +186,13 @@ describe("ProjectImportMenu local imports", () => {
 
   it("offers the projects of an archive that holds several instead of importing it whole", async () => {
     pickOpenPath.mockResolvedValue("/tmp/track.zip");
-    listArchiveProjects.mockResolvedValueOnce([
-      { folder: "one", name: "First paper" },
-      { folder: "two", name: "Second paper" },
-    ]);
+    listArchiveProjects.mockResolvedValueOnce({
+      projects: [
+        { path: "one", name: "First paper", folder: null },
+        { path: "two", name: "Second paper", folder: null },
+      ],
+      arrangement: null,
+    });
     renderMenu();
     openMenu();
     fireEvent.click(screen.getByText(enLibrary.import.menu.project));

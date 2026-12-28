@@ -1291,6 +1291,7 @@
     "sectionName": "Utseende",
     "tabs": {
       "app": "App",
+      "folders": "Mapper",
       "editor": "Editor",
       "visual": "Visuell modus",
       "files": "Prosjekt",
@@ -1537,6 +1538,24 @@
         "second": "Dette avsnittet kommer etter en tom linje. Et avsnittsinnrykk flytter første linje inn.",
         "subheading": "Metode",
         "third": "Endre en innstilling, så endres denne teksten sammen med den."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Form på mappen",
+        "description": "Velg formen på forkanten.",
+        "curved": "Buet",
+        "flat": "Rett"
+      },
+      "contents": {
+        "label": "Prosjekter i mappen",
+        "description": "Velg hvordan de fem sist brukte prosjektene vises.",
+        "stacked": "Stablet",
+        "bookshelf": "Bokhylle"
+      },
+      "projectNames": {
+        "label": "Vis alltid prosjektnavn på mapper",
+        "description": "Når dette er av, vises navnene mens du peker på en mappe."
       }
     }
   },

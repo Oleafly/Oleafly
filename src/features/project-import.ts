@@ -6,7 +6,7 @@ import {
   importArxivEprint,
   importDocument,
   listArchiveProjects,
-  type ArchiveProject,
+  type ArchiveContents,
   type ForgeRepo,
   type ImportTarget,
 } from "@/lib/tauri";
@@ -99,15 +99,14 @@ export function importTargetsForKind(
     });
 }
 
-export interface ProjectArchive {
+export interface ProjectArchive extends ArchiveContents {
   path: string;
-  projects: ArchiveProject[];
 }
 
 export async function projectsInArchive(path: string): Promise<ProjectArchive | null> {
   if (importFileKind(path) !== "project") return null;
-  const projects = await listArchiveProjects(path);
-  return projects.length > 1 ? { path, projects } : null;
+  const contents = await listArchiveProjects(path);
+  return contents.arrangement || contents.projects.length > 1 ? { path, ...contents } : null;
 }
 
 export async function importSelectedFile(

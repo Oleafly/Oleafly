@@ -99,6 +99,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { InfoHint } from "@/components/ui/info-hint";
 import { CustomNumberInput } from "@/components/settings/CustomNumberInput";
+import { FolderAppearanceTab } from "@/components/settings/FolderAppearance";
 import { FontSizeControl } from "@/components/settings/FontSizeControl";
 import { LoadingState } from "@/components/ui/empty";
 import { SettingsOptionCards } from "@/components/settings/SettingsOptionCards";
@@ -116,6 +117,7 @@ const NotesAppearanceTab = lazy(
 
 const APPEARANCE_TABS = [
   { id: "app", label: () => i18n.t(($) => $.settings.appearance.tabs.app) },
+  { id: "folders", label: () => i18n.t(($) => $.settings.appearance.tabs.folders) },
   { id: "editor", label: () => i18n.t(($) => $.settings.appearance.tabs.editor) },
   { id: "visual", label: () => i18n.t(($) => $.settings.appearance.tabs.visual) },
   { id: "terminal", label: () => i18n.t(($) => $.settings.appearance.tabs.terminal) },
@@ -1896,6 +1898,9 @@ export function AppearanceSection() {
         </TabsList>
         <TabsContent value="app">
           <AppAppearanceTab />
+        </TabsContent>
+        <TabsContent value="folders">
+          <FolderAppearanceTab />
         </TabsContent>
         <TabsContent value="editor">
           <EditorAppearanceTab />

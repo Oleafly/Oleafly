@@ -6,6 +6,7 @@ use super::commands::{backup_failed, backup_target, BackupTarget};
 use super::engine::{now_ms, RoundError};
 use super::store::CloudStore;
 use crate::app_error::AppError;
+use crate::library_layout::{self, joined, narrowed, Layout};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -295,6 +296,10 @@ pub async fn cloud_backup_run(scheduled: bool) -> Result<BackupRunView, String> 
     }
     RUNNING.store(true, Ordering::Release);
     let started = now_ms();
+    let layout = blocking(crate::library_layout::snapshot)
+        .await?
+        .map(|library| library.layout)
+        .filter(|layout| !layout.is_plain());
     let run = Run {
         device: &target.device,
         device_name: &target.device_name,
@@ -304,6 +309,7 @@ pub async fn cloud_backup_run(scheduled: bool) -> Result<BackupRunView, String> 
         scheduled,
         now_ms: started,
         leftovers: &local.leftovers,
+        layout: layout.as_ref(),
     };
     let result = backup::back_up(&target.store, &run, &found)
         .await
@@ -421,6 +427,35 @@ async fn restore_item<S: CloudStore>(
     })
 }
 
+fn put_back_places(
+    saved: &Layout,
+    restored: &[(String, String)],
+    everything: bool,
+    here: &BTreeSet<String>,
+) -> Result<(), String> {
+    let mut projects = BTreeMap::new();
+    if everything {
+        projects.extend(
+            saved
+                .projects
+                .iter()
+                .filter(|(id, _)| here.contains(*id))
+                .map(|(id, place)| (id.clone(), place.clone())),
+        );
+    }
+    projects.extend(
+        restored
+            .iter()
+            .map(|(from, to)| (to.clone(), saved.place_of(from))),
+    );
+    let saved = Layout {
+        projects,
+        ..saved.clone()
+    };
+    let saved = if everything { saved } else { narrowed(&saved) };
+    library_layout::update(|layout| Ok(joined(layout, &saved, []))).map(|_| ())
+}
+
 #[tauri::command]
 pub async fn cloud_backup_restore(
     device: String,
@@ -459,6 +494,31 @@ pub async fn cloud_backup_restore(
         }
     }
     let _ = tokio::fs::remove_dir_all(&dirs.staging).await;
+    if let Some(layout) = set.layout() {
+        let projects: Vec<(String, String)> = done
+            .restored
+            .iter()
+            .filter(|one| {
+                set.items
+                    .iter()
+                    .any(|item| item.id == one.from && item.kind == ItemKind::Project)
+            })
+            .map(|one| (one.from.clone(), one.to.clone()))
+            .collect();
+        let here = if device == target.device {
+            library.folders
+        } else {
+            BTreeSet::new()
+        };
+        let everything = items.is_none();
+        let placed =
+            blocking(move || put_back_places(&layout, &projects, everything, &here)).await?;
+        if let Err(error) = placed {
+            let _ = crate::project::append_app_log(format!(
+                "could not put restored projects back in their folders: {error}"
+            ));
+        }
+    }
     Ok(done)
 }
 
@@ -501,6 +561,7 @@ mod tests {
             scheduled: false,
             now_ms: 1_000,
             leftovers: &leftovers,
+            layout: None,
         };
         let outcome = block_on(backup::back_up(store, &run, &[source])).unwrap();
         block_on(backup::read_set(store, &cache, "dev-b", &outcome.id))

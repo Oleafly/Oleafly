@@ -1281,6 +1281,7 @@
     "sectionName": "外观",
     "tabs": {
       "app": "应用",
+      "folders": "文件夹",
       "editor": "编辑器",
       "visual": "可视化模式",
       "files": "项目",
@@ -1526,6 +1527,24 @@
         "second": "这个段落接在一个空行之后。段落缩进会让它的首行向内缩进。",
         "subheading": "方法",
         "third": "更改设置后，这段文字也会随之变化。"
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "文件夹形状",
+        "description": "选择前沿的形状。",
+        "curved": "曲线",
+        "flat": "直线"
+      },
+      "contents": {
+        "label": "其中的项目",
+        "description": "选择最近使用的五个项目如何排列。",
+        "stacked": "堆叠",
+        "bookshelf": "书架"
+      },
+      "projectNames": {
+        "label": "始终在文件夹上显示项目名称",
+        "description": "关闭后，指向文件夹时才会显示名称。"
       }
     }
   },

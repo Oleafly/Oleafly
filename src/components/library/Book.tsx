@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { i18n } from "@/i18n";
 import { Bookmark, BookmarkCheck, GitFork } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -27,24 +28,30 @@ export function randomBookColor(): string {
   return BOOK_COLOR_OPTIONS[Math.floor(randomFraction() * BOOK_COLOR_OPTIONS.length)].hex;
 }
 
-export function useBookColorLabels(): Record<string, string> {
-  const { t } = useTranslation(["library"]);
-  return useMemo(() => ({
-    Blue: t(($) => $.library.colors.blue),
-    Cream: t(($) => $.library.colors.cream),
-    Peach: t(($) => $.library.colors.peach),
-    Rose: t(($) => $.library.colors.rose),
-    Pink: t(($) => $.library.colors.pink),
-    Lilac: t(($) => $.library.colors.lilac),
-    Sky: t(($) => $.library.colors.sky),
-    Aqua: t(($) => $.library.colors.aqua),
-    Cyan: t(($) => $.library.colors.cyan),
-    Mint: t(($) => $.library.colors.mint),
-    Spring: t(($) => $.library.colors.spring),
-  }), [t]);
+export function bookColorLabels(): Record<string, string> {
+  return {
+    Blue: i18n.t(($) => $.library.colors.blue),
+    Cream: i18n.t(($) => $.library.colors.cream),
+    Peach: i18n.t(($) => $.library.colors.peach),
+    Rose: i18n.t(($) => $.library.colors.rose),
+    Pink: i18n.t(($) => $.library.colors.pink),
+    Lilac: i18n.t(($) => $.library.colors.lilac),
+    Sky: i18n.t(($) => $.library.colors.sky),
+    Aqua: i18n.t(($) => $.library.colors.aqua),
+    Cyan: i18n.t(($) => $.library.colors.cyan),
+    Mint: i18n.t(($) => $.library.colors.mint),
+    Spring: i18n.t(($) => $.library.colors.spring),
+  };
 }
 
-function shade(hex: string, amt: number) {
+export function useBookColorLabels(): Record<string, string> {
+  const { t } = useTranslation(["library"]);
+  const labels = useRef<{ t: unknown; names: Record<string, string> } | null>(null);
+  if (labels.current?.t !== t) labels.current = { t, names: bookColorLabels() };
+  return labels.current.names;
+}
+
+export function shade(hex: string, amt: number) {
   const n = Number.parseInt(hex.slice(1), 16);
   let r = (n >> 16) & 255;
   let g = (n >> 8) & 255;
@@ -55,12 +62,42 @@ function shade(hex: string, amt: number) {
   return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
 }
 
-function isLight(hex: string) {
+export function brightness(hex: string): number {
   const n = Number.parseInt(hex.slice(1), 16);
   const r = (n >> 16) & 255;
   const g = (n >> 8) & 255;
   const b = n & 255;
-  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.72;
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+export function inkOn(hex: string): string {
+  return brightness(hex) > 0.72 ? "#1f2937" : "#ffffff";
+}
+
+export function TileCaption({ line, note, menu }: Readonly<{ line?: ReactNode; note?: ReactNode; menu?: ReactNode }>) {
+  return (
+    <div
+      data-testid="project-card-caption"
+      className={cn(
+        "relative mt-2.5 px-0.5",
+        menu && "group-hover:pr-7 has-[:focus-visible]:pr-7 has-[[data-state=open]]:pr-7",
+      )}
+    >
+      <div className="min-w-0">
+        {line ? <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">{line}</div> : null}
+        {note ? (
+          <div
+            data-testid="project-card-date"
+            title={typeof note === "string" ? note : undefined}
+            className="mt-0.5 truncate text-xs text-muted-foreground"
+          >
+            {note}
+          </div>
+        ) : null}
+      </div>
+      {menu ? <div className="absolute bottom-0 right-0.5">{menu}</div> : null}
+    </div>
+  );
 }
 
 export function Book({
@@ -112,7 +149,7 @@ export function Book({
 }>) {
   const { t } = useTranslation(["library"]);
   const coverColor = color ?? DEFAULT_BOOK_COLOR;
-  const ink = textColor ?? (isLight(coverColor) ? "#1f2937" : "#ffffff");
+  const ink = textColor ?? inkOn(coverColor);
   const dark = shade(coverColor, -42);
   const [slideReady, setSlideReady] = useState(false);
 
@@ -247,48 +284,31 @@ export function Book({
           )}
         </div>
       )}
-      <div
-        data-testid="project-card-caption"
-        className={cn(
-          "relative mt-2.5 px-0.5",
-          menu && "group-hover:pr-7 has-[:focus-visible]:pr-7 has-[[data-state=open]]:pr-7",
-        )}
-      >
-        <div className="min-w-0">
-        {engine && (
-          <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <span data-testid="project-card-engine" className="truncate">{engine}</span>
-            {forkedFrom ? (
-              <>
-                <span aria-hidden>•</span>
-                <Tooltip
-                  label={t(($) => $.library.projects.forkedFrom, { name: forkedFrom })}
-                  side="top"
-                >
-                  <span
-                    role="img"
-                    aria-label={t(($) => $.library.projects.forkedFrom, { name: forkedFrom })}
-                    className="inline-flex"
-                  >
-                    <GitFork aria-hidden className="size-3" />
-                  </span>
-                </Tooltip>
-              </>
-            ) : null}
-          </div>
-        )}
-        {date && (
-          <div
-            data-testid="project-card-date"
-            title={typeof date === "string" ? date : undefined}
-            className="mt-0.5 truncate text-xs text-muted-foreground"
-          >
-            {date}
-          </div>
-        )}
-        </div>
-        {menu ? <div className="absolute bottom-0 right-0.5">{menu}</div> : null}
-      </div>
+      <TileCaption
+        line={
+          engine ? (
+            <>
+              <span data-testid="project-card-engine" className="truncate">{engine}</span>
+              {forkedFrom ? (
+                <>
+                  <span aria-hidden>•</span>
+                  <Tooltip label={t(($) => $.library.projects.forkedFrom, { name: forkedFrom })} side="top">
+                    <span
+                      role="img"
+                      aria-label={t(($) => $.library.projects.forkedFrom, { name: forkedFrom })}
+                      className="inline-flex"
+                    >
+                      <GitFork aria-hidden className="size-3" />
+                    </span>
+                  </Tooltip>
+                </>
+              ) : null}
+            </>
+          ) : null
+        }
+        note={date}
+        menu={menu}
+      />
     </div>
   );
 }

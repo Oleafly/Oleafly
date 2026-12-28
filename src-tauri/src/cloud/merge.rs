@@ -1,5 +1,6 @@
 use oleafly_core::content::ContentHash;
 use serde_json::{Map, Value};
+use std::collections::HashMap;
 
 pub(crate) const PROJECT_META: &str = "project.json";
 pub(crate) const DEVICE_META_FIELDS: [&str; 7] = [
@@ -51,6 +52,14 @@ fn item_id(item: &Value) -> Option<&str> {
     item.get("id").and_then(Value::as_str)
 }
 
+fn by_id(items: &[Value]) -> HashMap<&str, &Value> {
+    items
+        .iter()
+        .rev()
+        .filter_map(|item| Some((item_id(item)?, item)))
+        .collect()
+}
+
 fn merge_by_id(base: Option<&[Value]>, local: &[Value], remote: &[Value]) -> Option<Value> {
     let all_have_ids = |items: &[Value]| items.iter().all(|item| item_id(item).is_some());
     if local.is_empty() && remote.is_empty()
@@ -60,9 +69,9 @@ fn merge_by_id(base: Option<&[Value]>, local: &[Value], remote: &[Value]) -> Opt
     {
         return None;
     }
-    let find =
-        |items: &'_ [Value], id: &str| items.iter().find(|item| item_id(item) == Some(id)).cloned();
-    let before = |id: &str| base.and_then(|base| find(base, id));
+    let theirs = by_id(remote);
+    let earlier = base.map(by_id).unwrap_or_default();
+    let before = |id: &str| earlier.get(id).copied();
     let mut merged = Vec::new();
     let mut seen = std::collections::BTreeSet::new();
     for item in local {
@@ -70,9 +79,9 @@ fn merge_by_id(base: Option<&[Value]>, local: &[Value], remote: &[Value]) -> Opt
         if !seen.insert(id.to_string()) {
             continue;
         }
-        match (find(remote, id), before(id)) {
-            (Some(theirs), before) => merged.push(merge3(before.as_ref(), item, &theirs)),
-            (None, Some(before)) if before == *item => {}
+        match (theirs.get(id).copied(), before(id)) {
+            (Some(theirs), before) => merged.push(merge3(before, item, theirs)),
+            (None, Some(before)) if before == item => {}
             (None, _) => merged.push(item.clone()),
         }
     }
@@ -82,7 +91,7 @@ fn merge_by_id(base: Option<&[Value]>, local: &[Value], remote: &[Value]) -> Opt
             continue;
         }
         match before(id) {
-            Some(before) if before == *item => {}
+            Some(before) if before == item => {}
             _ => merged.push(item.clone()),
         }
     }

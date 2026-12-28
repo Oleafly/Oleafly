@@ -949,7 +949,9 @@
   "home": {
     "ariaLabel": "Ana ekran",
     "label": "Ana ekran",
-    "tooltip": "Proje kitaplığına geri dön"
+    "tooltip": "Proje kitaplığına geri dön",
+    "back": "Geri dön: “{{name}}”",
+    "goHome": "Ana sayfaya git"
   },
   "importDestination": {
     "scansGoTo": "Taramalar {{provider}} hizmetine gider"

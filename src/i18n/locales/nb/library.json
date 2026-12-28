@@ -206,6 +206,121 @@
       "failed_other": "Kunne ikke slette {{count}} prosjekter."
     }
   },
+  "organize": {
+    "firstWorkspace": "Standardarbeidsområde",
+    "folder": "Mappe",
+    "folderName": "Navn på mappen",
+    "newFolder": "Ny mappe",
+    "newFolderNumbered": "Ny mappe {{number}}",
+    "openFolder": "Åpne mappen {{name}}",
+    "folderActions": "Handlinger for mappen {{name}}",
+    "expand": "Vis innholdet i {{name}}",
+    "collapse": "Skjul innholdet i {{name}}",
+    "nothingInside": "Ingen prosjekter",
+    "folderCount_one": "{{count}} mappe",
+    "folderCount_other": "{{count}} mapper",
+    "projectCount_one": "{{count}} prosjekt",
+    "projectCount_other": "{{count}} prosjekter",
+    "itemCount_one": "{{count}} element",
+    "itemCount_other": "{{count}} elementer",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "I {{place}}",
+    "path": "Bane til mappen",
+    "back": "Tilbake til {{name}}",
+    "menu": {
+      "openFolder": "Åpne mappe",
+      "newProjectInside": "Nytt prosjekt her",
+      "newFolderInside": "Ny mappe her",
+      "rename": "Gi nytt navn",
+      "color": "Farge på mappen",
+      "moveTo": "Flytt til",
+      "moveOut": "Flytt ut av mappen",
+      "exportFolder": "Eksporter mappe som zip",
+      "remove": "Fjern mappe",
+      "newFolderWith_one": "Ny mappe med {{count}} element",
+      "newFolderWith_other": "Ny mappe med {{count}} elementer"
+    },
+    "workspace": {
+      "current": "Arbeidsområde: {{name}}",
+      "menu": "Arbeidsområder",
+      "name": "Navn på arbeidsområdet",
+      "create": "Nytt arbeidsområde",
+      "rename": "Gi arbeidsområdet nytt navn",
+      "export": "Eksporter arbeidsområde som zip",
+      "toFolder": "Gjør om til en mappe"
+    },
+    "move": {
+      "itemPlaceholder": "Flytt «{{name}}» til",
+      "itemsPlaceholder_one": "Flytt {{count}} element til",
+      "itemsPlaceholder_other": "Flytt {{count}} elementer til",
+      "here": "Allerede her",
+      "create": "Ny mappe «{{name}}»",
+      "noMatches": "Ingen mappe eller arbeidsområde har det navnet",
+      "hint": "Flytt til {{name}}",
+      "choose": "Velg et arbeidsområde",
+      "selected": "Flytt det valgte til"
+    },
+    "done": {
+      "movedItem": "«{{name}}» er flyttet til «{{place}}»",
+      "movedItems_one": "{{count}} element er flyttet til «{{place}}»",
+      "movedItems_other": "{{count}} elementer er flyttet til «{{place}}»",
+      "removedFolder": "«{{name}}» er fjernet",
+      "removedFolderKept": "«{{name}}» er fjernet. Alt som lå der, er flyttet ett nivå opp.",
+      "workspaceIsFolder": "«{{name}}» er nå en mappe i «{{place}}»",
+      "removedWorkspace": "«{{name}}» er fjernet",
+      "undo": "Angre"
+    },
+    "empty": {
+      "folderTitle": "Mappen er tom",
+      "folderDescription": "Dra prosjekter hit, eller opprett et med knappen Nytt prosjekt.",
+      "workspaceTitle": "«{{name}}» er tomt",
+      "workspaceDescription": "Opprett et prosjekt, eller flytt et hit fra et annet arbeidsområde."
+    },
+    "export": {
+      "title": "Eksporter «{{name}}»",
+      "description": "Oleafly samler alle prosjekter og mapper i én zip-fil. Du kan importere den i Oleafly på Windows, macOS og Linux.",
+      "progress": "{{done}} av {{total}} prosjekter",
+      "done_one": "{{count}} prosjekt eksportert",
+      "done_other": "{{count}} prosjekter eksportert",
+      "doneSkipped": "{{exported}} av {{total}} prosjekter eksportert. Resten kunne ikke leses.",
+      "failed": "Kunne ikke eksportere «{{name}}». Se apploggen for detaljer.",
+      "counting": "Legger prosjekter i zip-filen"
+    },
+    "locked": {
+      "newer": "En nyere versjon av Oleafly har ordnet dette biblioteket. Oppdater Oleafly for å endre det.",
+      "unreadable": "Oleafly kunne ikke lese mappene dine og endrer dem derfor ikke. Se apploggen for detaljer."
+    },
+    "recovery": {
+      "restored": "Oleafly gjenopprettet mappene dine fra sikkerhetskopien. Prosjektene dine er trygge.",
+      "lost": "Oleafly kunne ikke lese mappene dine og hadde ingen sikkerhetskopi av dem. Prosjektene dine er trygge."
+    },
+    "saveFailed": "Kunne ikke lagre mappene dine. Den siste endringen ble angret.",
+    "sample": {
+      "folder": "Avhandling",
+      "introduction": "Innledning",
+      "methods": "Metoder",
+      "results": "Resultater",
+      "slides": "Lysbilder til disputas",
+      "poster": "Plakat"
+    },
+    "command": {
+      "group": "Arbeidsområder og mapper",
+      "folders": "Mapper",
+      "keywords": "arbeidsområde mappe organiser gruppe samling",
+      "goToWorkspace": "Gå til arbeidsområde",
+      "goToFolder": "Gå til mappe",
+      "goUp": "Gå én mappe opp",
+      "renameFolder": "Gi mappen nytt navn",
+      "moveFolder": "Flytt mappen til",
+      "moveProject": "Flytt et prosjekt til en mappe",
+      "workspaceToFolder": "Gjør arbeidsområdet om til en mappe",
+      "import": "Importer et prosjekt eller arbeidsområde",
+      "undo": "Angre siste mappeendring",
+      "asList": "Vis prosjekter som liste",
+      "asGrid": "Vis prosjekter som rutenett",
+      "look": "Endre utseendet på mapper"
+    }
+  },
   "newProject": {
     "untitled": "Uten navn",
     "createFailed": "Kunne ikke opprette prosjektet."
@@ -241,6 +356,12 @@
     "arxivDescription": "Oleafly laster ned LaTeX-kildekoden til artikkelen og pakker den ut som et prosjekt.",
     "archiveTitle": "Prosjekter i dette arkivet",
     "archiveDescription": "Dette arkivet inneholder mer enn ett prosjekt. Hvert prosjekt du lar være avkrysset, importeres som et eget prosjekt.",
+    "arranged": {
+      "workspace": "Prosjektene kommer i et arbeidsområde som heter «{{name}}», i mappene de kom fra.",
+      "folder": "Prosjektene kommer i en mappe som heter «{{name}}»."
+    },
+    "renamedFiles_one": "{{count}} fil har fått et nytt navn, fordi denne datamaskinen ikke kan bruke det gamle.",
+    "renamedFiles_other": "{{count}} filer har fått nye navn, fordi denne datamaskinen ikke kan bruke de gamle.",
     "arxivInputLabel": "arXiv-id eller lenke til artikkelen",
     "arxivPlaceholder": "arXiv-id eller https://arxiv.org/abs/…",
     "arxivHint": "Kildefilene må være tilgjengelige på arXiv. Er artikkelen bare tilgjengelig som PDF, bruker du PDF-importverktøyet.",
@@ -274,8 +395,8 @@
     "openRepositoryOnHost": "Åpne {{name}} på {{host}}",
     "sources": {
       "project": {
-        "title": "Eksisterende prosjekt",
-        "description": "Et .zip-arkiv av en prosjektmappe."
+        "title": "Prosjekt eller arbeidsområde",
+        "description": "En .zip med et prosjekt eller et arbeidsområde eksportert fra Oleafly."
       },
       "word": {
         "title": "Word-dokument",
@@ -314,7 +435,7 @@
     "menu": {
       "local": "Lokalt",
       "cloud": "Sky",
-      "project": "Eksisterende prosjekt (.zip)",
+      "project": "Prosjekt eller arbeidsområde (.zip)",
       "word": "Word-dokument",
       "markdown": "Markdown-dokument",
       "clone": "Klon fra adresse…",
