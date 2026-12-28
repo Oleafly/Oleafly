@@ -12,6 +12,7 @@ import {
   type CreateAdHocProjectRequest,
 } from "@/lib/tauri";
 import { ensurePandoc } from "@/features/pandoc";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import {
   CONVERTED_MAIN_FILE,
   commentStart,
@@ -1209,6 +1210,8 @@ export async function runLatexToTypstMigration(
     .filter((include) => !split.lost.includes(include.id))
     .filter((include, index, all) => all.findIndex((other) => other.target === include.target) === index)
     .map((include) => ({ source: include.source, target: include.target }));
+  countUse("doc.migrate.typst");
+  trackEvent("doc.migrate", "doc", { ok: compile?.ok ?? false, props: { target: "typst" } });
   return {
     projectId,
     projectName: request.name,

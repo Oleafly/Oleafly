@@ -418,6 +418,15 @@ importers:
       ts-md5:
         specifier: 2.0.1
         version: 2.0.1
+      typst-renderer-0.13:
+        specifier: npm:@myriaddreamin/typst-ts-renderer@0.6.1-rc4
+        version: '@myriaddreamin/typst-ts-renderer@0.6.1-rc4'
+      typst-renderer-0.14:
+        specifier: npm:@myriaddreamin/typst-ts-renderer@0.7.0-rc1
+        version: '@myriaddreamin/typst-ts-renderer@0.7.0-rc1'
+      typst-renderer-0.15:
+        specifier: npm:@myriaddreamin/typst-ts-renderer@0.8.0-rc3
+        version: '@myriaddreamin/typst-ts-renderer@0.8.0-rc3'
       xlsx:
         specifier: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
         version: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
@@ -1635,6 +1644,15 @@ packages:
 
   '@mermaid-js/parser@1.2.0':
     resolution: {integrity: sha512-oYPyv8A4As1yH5Bx+04iQEQxXuIQDe0GKCNSRgao6z8AM9jixXIfP0vsppRLvGf+nKIOb9/LdpWA4YuJiVvESA==}
+
+  '@myriaddreamin/typst-ts-renderer@0.6.1-rc4':
+    resolution: {integrity: sha512-YelKI+SQNDxGR82eB3CJg4QLDx0BNYYBtUDD57pAOmmS0OliwYL77RjhuEAH4hZwm13+5pUVbX+Xic8q6BZrqQ==}
+
+  '@myriaddreamin/typst-ts-renderer@0.7.0-rc1':
+    resolution: {integrity: sha512-Dd0xP0THKiUwYVTX+2FW4gzBl4i3BNWLAO/ZAReSCkbaPiFb6py5heSvXX0vtH8sXsFQOB3qhxz68sEcq9oRKg==}
+
+  '@myriaddreamin/typst-ts-renderer@0.8.0-rc3':
+    resolution: {integrity: sha512-z4e5AXSnZcY00jyK3Jp/OLO1i3bbkJmEzC946KsFnIsd7PEjjttLOIrv4n+AEClQcd7trkU6d+RprioiTIsI6A==}
 
   '@napi-rs/canvas-android-arm64@1.0.9':
     resolution: {integrity: sha512-4LGXk2/0HVzE29K8SzML5WubgCp++B1FH3qgl35XmSZE+lLdr6P9VRQEnZ0MCLZMTSuJP41yyhtoiVNEuvrTIA==}
@@ -3320,6 +3338,7 @@ packages:
 
   '@terrastruct/d2@0.1.33':
     resolution: {integrity: sha512-eK5hyfGIJFolC7sUsiKvWdY9xGFctTe3d+PSijo09IYDso8psztC+A4SammizXtlwYZpnnW0AtDjfBYauceSeA==}
+    deprecated: '@terrastruct/d2 has moved to @d2lang/d2. Please migrate to @d2lang/d2.'
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -6288,6 +6307,7 @@ packages:
 
   tw-animate-css@1.4.0:
     resolution: {integrity: sha512-7bziOlRqH0hJx80h/3mbicLW7o8qLsH5+RaLR2t+OHM3D0JlWGODQKQ4cxbK7WlvmUxpcj6Kgu6EKqjrGFe3QQ==}
+    deprecated: Versions prior to 1.5.0 are no longer maintained. Please update to version 1.5.0+
 
   type-fest@4.41.0:
     resolution: {integrity: sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==}
@@ -7664,6 +7684,12 @@ snapshots:
   '@mermaid-js/parser@1.2.0':
     dependencies:
       '@chevrotain/types': 11.1.2
+
+  '@myriaddreamin/typst-ts-renderer@0.6.1-rc4': {}
+
+  '@myriaddreamin/typst-ts-renderer@0.7.0-rc1': {}
+
+  '@myriaddreamin/typst-ts-renderer@0.8.0-rc3': {}
 
   '@napi-rs/canvas-android-arm64@1.0.9':
     optional: true

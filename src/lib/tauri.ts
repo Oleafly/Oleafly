@@ -200,8 +200,19 @@ export interface BrowserCookieImportSummary {
 
 export const reloadViews = () => invoke<void>("reload_views");
 
+export interface RendererUsageEvent {
+  e: string;
+  cat: string;
+  ok?: boolean;
+  durMs?: number;
+  props?: Record<string, string | number | boolean>;
+}
+
 export const appUsageRecord = (counts: Record<string, number>, activeS: number) =>
   invoke<void>("app_usage_record", { counts, activeS });
+
+export const appUsageEvents = (events: RendererUsageEvent[]) =>
+  invoke<void>("app_usage_events", { events });
 
 export const appUsageCatalog = (keys: string[]) => invoke<void>("app_usage_catalog", { keys });
 

@@ -72,8 +72,8 @@ function renderView(engine: DocumentEngineDescriptor, over: Partial<CompileContr
       setEngine={vi.fn(async () => {})}
       recompile={vi.fn()}
       stopCompile={vi.fn(async () => {})}
-      autoCompile={false}
-      setAutoCompile={vi.fn()}
+      timing="manual"
+      setTiming={vi.fn()}
       compileMode="normal"
       setCompileMode={vi.fn()}
       checkSyntaxBeforeCompile
@@ -103,25 +103,25 @@ beforeEach(() => {
 
 describe("auto compile drives the Typst watcher", () => {
   it("has no separate live preview group", async () => {
-    renderView(typstEngine(), { autoCompile: true, livePreview: { ...off, enabled: true, status: "on" } });
+    renderView(typstEngine(), { timing: "auto", livePreview: { ...off, enabled: true, status: "on" } });
     await openOptions();
     expect(screen.queryByTestId("typst-live-preview")).not.toBeInTheDocument();
     expect(screen.queryByText("Live preview")).not.toBeInTheDocument();
     expect(screen.queryByText("Update the PDF as I type")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("menuitemradio", { name: auto.on })).toHaveLength(1);
+    expect(screen.getAllByRole("menuitemradio", { name: /^Auto \[Typst 0\.13\.1\]/ })).toHaveLength(1);
   });
 
   it("turns auto compile on for a Typst project", async () => {
-    const setAutoCompile = vi.fn();
-    renderView(typstEngine(), { livePreview: off, setAutoCompile });
+    const setTiming = vi.fn();
+    renderView(typstEngine(), { livePreview: off, setTiming });
     const user = await openOptions();
-    await user.click(screen.getByRole("menuitemradio", { name: auto.on }));
-    expect(setAutoCompile).toHaveBeenCalledWith(true);
+    await user.click(screen.getByRole("menuitemradio", { name: /^Auto \[Typst 0\.13\.1\]/ }));
+    expect(setTiming).toHaveBeenCalledWith("auto");
   });
 
   it("explains a watcher that gave up under Auto compile", async () => {
     renderView(typstEngine(), {
-      autoCompile: true,
+      timing: "auto",
       livePreview: { ...off, enabled: true, status: "failed", message: "Typst crashed" },
     });
     await openOptions();
@@ -138,7 +138,7 @@ describe("auto compile drives the Typst watcher", () => {
   it("stops a running watch cycle from the menu", async () => {
     const stopCompile = vi.fn(async () => {});
     renderView(typstEngine(), {
-      autoCompile: true,
+      timing: "auto",
       stopCompile,
       livePreview: { ...off, enabled: true, status: "compiling" },
     });
@@ -150,9 +150,60 @@ describe("auto compile drives the Typst watcher", () => {
   });
 
   it("keeps Stop compilation off while the watcher waits for an edit", async () => {
-    renderView(typstEngine(), { autoCompile: true, livePreview: { ...off, enabled: true, status: "on" } });
+    renderView(typstEngine(), { timing: "auto", livePreview: { ...off, enabled: true, status: "on" } });
     await openOptions();
     expect(screen.getByRole("menuitem", { name: enShell.compile.stop })).toHaveAttribute("data-disabled");
+  });
+});
+
+describe("when to compile", () => {
+  const timing = enShell.compile.timing;
+  const live = { name: "Tinymist", obstacle: null, download: null };
+
+  it("says what each choice uses and when it runs", async () => {
+    renderView(typstEngine(), { live, timing: "live" });
+    await openOptions();
+    expect(screen.getAllByTestId(/^compile-timing-/).map((choice) => choice.textContent)).toEqual([
+      `Manual [Typst 0.13.1]${timing.manualDetail}`,
+      `Auto [Typst 0.13.1]${timing.autoDetail}`,
+      `Live [Tinymist]${timing.liveDetail}`,
+    ]);
+    expect(screen.getByTestId("compile-timing-live")).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("names the compiler that was picked", async () => {
+    const named = async (engine: DocumentEngineDescriptor) => {
+      const { unmount } = renderView(engine);
+      await openOptions();
+      const text = screen.getByTestId("compile-timing-manual").textContent;
+      unmount();
+      return text;
+    };
+    expect(await named(LATEX_ENGINE)).toContain("[Tectonic]");
+    expect(await named({ ...LATEX_ENGINE, id: "latexmk", tex_flavor: "lualatex" })).toContain("[LuaLaTeX]");
+    expect(await named({ ...LATEX_ENGINE, id: "latexmk", tex_flavor: undefined })).toContain(`[${timing.systemTex}]`);
+  });
+
+  it("hides Live until it is turned on in Settings", async () => {
+    renderView(typstEngine(), { timing: "live", live: null });
+    await openOptions();
+    expect(screen.queryByTestId("compile-timing-live")).toBeNull();
+    expect(screen.getByTestId("compile-timing-auto")).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("says why a project can't use Live, and that it compiles as in Auto", async () => {
+    renderView(LATEX_ENGINE, { timing: "live", live: { name: null, obstacle: "compiler", download: null } });
+    await openOptions();
+    const choice = screen.getByTestId("compile-timing-live");
+    expect(choice).toHaveTextContent(timing.blocked.compiler);
+    expect(choice).toHaveAttribute("data-disabled");
+    expect(screen.getByTestId("compile-timing-auto")).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("says what Live downloads first", async () => {
+    renderView(LATEX_ENGINE, { live: { name: "TeXyoN", obstacle: null, download: 33_000_000 } });
+    await openOptions();
+    expect(screen.getByTestId("compile-timing-live")).toHaveTextContent(/Downloads 3\d.* first/);
   });
 });
 
@@ -216,7 +267,7 @@ describe("live preview wiring in the main window", () => {
   it("starts the watcher when Auto compile is turned on", async () => {
     render(<CompileControls />);
     const user = await openOptions();
-    await user.click(screen.getByRole("menuitemradio", { name: auto.on }));
+    await user.click(screen.getByRole("menuitemradio", { name: /^Auto \[Typst 0\.13\.1\]/ }));
     expect(useCompileStore.getState().autoCompile).toBe(true);
     expect(useCompileStore.getState().livePreview).toMatchObject({ projectId: "p1", enabled: true });
     expect(localStorage.getItem("oleafly:compile:typst-live:p1")).toBeNull();

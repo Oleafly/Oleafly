@@ -2433,7 +2433,7 @@ fn typst_commands_carry_the_project_settings_the_version_supports() {
     let environment = environment(&current);
     assert_eq!(environment["TYPST_PACKAGE_PATH"], "/data/typst/packages");
     assert_eq!(environment["SOURCE_DATE_EPOCH"], "7");
-    assert_eq!(environment["HTTPS_PROXY"], "http://127.0.0.1:9");
+    assert_eq!(environment["HTTPS_PROXY"], "http://127.0.0.1:0");
 
     tools.use_typst_version(ToolchainVersion::parse("0.11.1"));
     let old_arguments = arguments(&command(&tools));

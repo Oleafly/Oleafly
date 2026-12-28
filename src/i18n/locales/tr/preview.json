@@ -308,6 +308,34 @@
   },
   "modes": {
     "label": "Önizleme modu",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Canlı",
+    "pdfHint": "Paylaştığınız derlenmiş PDF. Bu sekmede yazmaya ara verdiğinizde güncellenir.",
+    "liveHint": "Siz yazarken {{engine}} tarafından çizilen taslak sayfalar. PDF'i Yeniden derle oluşturur."
+  },
+  "live": {
+    "label": "Canlı sayfalar",
+    "page": "Canlı sayfa {{page}}",
+    "rest": "Belgenin geri kalanı diziliyor",
+    "empty": "Belgede henüz sayfa yok",
+    "failedTitle": "Canlı sayfalar durdu",
+    "failedDetail": "Yeniden deneyin veya PDF sekmesini kullanın.",
+    "updating": "Sayfalar güncelleniyor",
+    "steps": {
+      "engine": "Canlı motor başlatılıyor",
+      "engineStarting": "{{engine}} başlatılıyor",
+      "engineMayDownload": "{{engine}} başlatılıyor. İlk seferde indirilmesi gerekebilir.",
+      "downloading": "{{engine}} indiriliyor, %{{percent}}",
+      "installing": "{{engine}} yükleniyor",
+      "engineReady": "{{engine}} çalışıyor",
+      "files": "Dosyalarınız okunuyor",
+      "filesDetail": "Kaydedilmemiş değişiklikler dahil",
+      "pages": "İlk sayfalar diziliyor",
+      "pagesDetail": "Eksik paketler ilk seferde indirilir",
+      "drawing": "Sayfalar çiziliyor",
+      "drawingDetail": "Bulunduğunuz sayfa hazırlanıyor"
+    },
+    "emptyOutline": "Bu belgenin anahattı yok.",
+    "unreadable": "Bu belgenin metni canlı sayfalarda okunamıyor. Bu yüzden arama ve anahat çalışmıyor."
   }
 }

@@ -1,4 +1,5 @@
 import { ensurePandoc } from "@/features/pandoc";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import {
   forgeImportRepo,
   gitCloneProject,
@@ -119,6 +120,8 @@ export async function importSelectedFile(
   const files = useFilesStore.getState();
   if (kind === "project") {
     await files.importProject(path);
+    countUse("doc.import.archive");
+    trackEvent("doc.import", "doc", { ok: true, props: { source: "archive" } });
     return true;
   }
 
@@ -128,6 +131,8 @@ export async function importSelectedFile(
   }
   if (!(await ensurePandoc({ notify: true }))) return false;
   const projectId = await importDocument(path, selectedTarget);
+  countUse(`doc.import.${kind}`);
+  trackEvent("doc.import", "doc", { ok: true, props: { source: kind, target: selectedTarget } });
   await files.refreshProjects();
   await files.openProject(projectId);
   showConversionNotice(projectId, selectedTarget);
@@ -162,6 +167,8 @@ export function normalizeArxivImportId(input: string): string {
 export async function importArxivPaper(arxivId: string): Promise<boolean> {
   const id = normalizeArxivImportId(arxivId);
   const projectId = await importArxivEprint(id);
+  countUse("doc.import.arxiv");
+  trackEvent("doc.import", "doc", { ok: true, props: { source: "arxiv" } });
   const files = useFilesStore.getState();
   await files.refreshProjects();
   await files.openProject(projectId);
@@ -179,8 +186,12 @@ export async function importForgeRepository(
   repository: Pick<ForgeRepo, "fullName">,
 ): Promise<void> {
   await openImported(await forgeImportRepo(base, repository.fullName));
+  countUse("doc.import.forge");
+  trackEvent("doc.import", "doc", { ok: true, props: { source: "forge" } });
 }
 
 export async function cloneRepository(url: string): Promise<void> {
   await openImported(await gitCloneProject(url.trim()));
+  countUse("doc.import.git");
+  trackEvent("doc.import", "doc", { ok: true, props: { source: "git" } });
 }

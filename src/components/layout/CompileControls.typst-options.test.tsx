@@ -53,8 +53,8 @@ function renderView(engine: DocumentEngineDescriptor, over: Partial<CompileContr
       setEngine={vi.fn(async () => {})}
       recompile={vi.fn()}
       stopCompile={vi.fn(async () => {})}
-      autoCompile={false}
-      setAutoCompile={vi.fn()}
+      timing="manual"
+      setTiming={vi.fn()}
       compileMode="normal"
       setCompileMode={vi.fn()}
       checkSyntaxBeforeCompile
@@ -92,7 +92,7 @@ describe("Typst fonts and builds in the compile menu", () => {
   });
 
   it("offers every Typst choice as a radio, never a check mark", async () => {
-    renderView(typstEngine(options({ variants: ["draft"] })), { autoCompile: true });
+    renderView(typstEngine(options({ variants: ["draft"] })), { timing: "auto" });
     await openOptions();
     const menu = screen.getByRole("menu");
     expect(within(menu).queryAllByRole("menuitemcheckbox")).toHaveLength(0);
@@ -106,7 +106,7 @@ describe("Typst fonts and builds in the compile menu", () => {
     await openOptions();
     const text = screen.getByRole("menu").textContent ?? "";
     const order = [
-      enShell.compile.autoCompile.title,
+      enShell.compile.timing.title,
       enShell.compile.typstVersion.title,
       fonts.title,
       build.title,

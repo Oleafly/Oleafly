@@ -517,6 +517,10 @@
     "keymapProfile": {
       "label": "Byt tangentbordsprofil",
       "keywords": "tangentbord kortkommandon tangenter profil"
+    },
+    "livePages": {
+      "enable": "Slå på livesidor",
+      "disable": "Stäng av livesidor"
     }
   },
   "community": {
@@ -527,11 +531,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Av",
-      "on": "På",
-      "title": "Kompilera automatiskt",
-      "help": "Kompilerar några sekunder efter att du slutat skriva och sparar den öppna filen först. Efter Stoppa väntar den på din nästa ändring. Ett projekt som kör kod kompileras vid öppning bara när detta är på.",
-      "typstHelp": "Typst körs hela tiden och uppdaterar PDF-filen en stund efter att du slutat skriva. Den öppna filen sparas automatiskt medan detta är på.",
       "typstStarting": "Startar Typst",
       "typstRestarting": "Typst startar om",
       "typstFailed": "Typst stoppades efter upprepade fel. Redigera filen för att starta den igen."
@@ -662,7 +661,28 @@
       "main": "Alltid huvuddokumentet",
       "change": "Byt huvuddokument…"
     },
-    "filling": "Projektet laddas fortfarande ner från Overleaf. Du kan kompilera när alla filer är här."
+    "filling": "Projektet laddas fortfarande ner från Overleaf. Du kan kompilera när alla filer är här.",
+    "timing": {
+      "title": "När det ska kompileras",
+      "manual": "Manuellt",
+      "manualDetail": "När du trycker på Kompilera om",
+      "auto": "Automatiskt",
+      "autoDetail": "När du gör en paus i skrivandet",
+      "live": "Live",
+      "liveDetail": "Medan du skriver",
+      "liveDownload": "Medan du skriver. Hämtar först {{size}}.",
+      "systemTex": "systemets TeX",
+      "help": "Automatiskt kompilerar några sekunder efter att du slutat skriva och sparar den öppna filen först. Efter Stoppa väntar det på din nästa ändring. Ett projekt som kör kod kompileras vid öppning bara med Automatiskt.",
+      "typstHelp": "Automatiskt håller Typst igång och uppdaterar PDF-filen en stund efter att du slutat skriva. Den öppna filen sparas av sig själv.",
+      "liveHelp": "Live visar utkastsidor på en egen flik, ritade av {{live}}. {{compiler}} skapar fortfarande PDF-filen. Ett projekt som inte kan använda Live kompileras som med Automatiskt.",
+      "blocked": {
+        "compiler": "Fungerar bara med kompilatorn Tectonic",
+        "document": "Fungerar bara i LaTeX- och Typst-dokument",
+        "computer": "TeXyoN finns inte för den här datorn",
+        "typstVersion": "Kräver Typst 0.13 eller senare",
+        "window": "Inte medan PDF-filen är i ett eget fönster"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Välj ett datum"
@@ -1259,6 +1279,14 @@
         "description": "Kompilerar pdfLaTeX- och XeLaTeX-projekt som använder latexmk med PhiTeX, en TeX-motor som du installerar själv. LuaLaTeX-projekt stannar på latexmk, liksom alla projekt om PhiTeX inte är installerat. Av som standard medan det fortfarande är i beta.",
         "notFound": "Oleafly hittar inte PhiTeX på den här datorn, så latexmk-projekt kompileras fortfarande med latexmk.",
         "saveFailed": "Reglaget för PhiTeX kunde inte sparas. Försök igen."
+      },
+      "livePages": {
+        "label": "Livesidor",
+        "description": "Lägger till Live bland valen under Kompilera om. Sidorna ändras då medan du skriver, på en flik bredvid PDF-filen, i LaTeX- och Typst-projekt. Avstängt som standard under betaperioden.",
+        "download": "LaTeX-sidor ritas av TeXyoN, en separat motor ({{size}}) som hämtas första gången du väljer Live.",
+        "installed": "TeXyoN {{version}} är installerat ({{license}}).",
+        "remove": "Ta bort TeXyoN",
+        "unsupported": "TeXyoN finns inte för den här datorn, så Live fungerar bara i Typst-projekt."
       },
       "researchTasks": {
         "description": "En agent arbetar på egen hand i en kopia av projektet och lämnar sina ändringar åt dig att granska. Mycket instabilt: körningar kan hänga sig, misslyckas eller lämna ändringar att ordna upp för hand, och de använder din leverantörs kvot hela tiden. Lägger till avsnittet Forskning i Inställningar. Avstängning stoppar alla pågående uppgifter. Av som standard. Slå på det på egen risk.",

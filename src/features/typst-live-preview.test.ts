@@ -179,6 +179,13 @@ describe("Typst live preview", () => {
     expect(mocks.saveAll).not.toHaveBeenCalled();
   });
 
+  it("saves text that was typed before the watcher started, so the PDF has it", async () => {
+    edit("= Typed on the live pages");
+    await syncLivePreview();
+    await vi.advanceTimersByTimeAsync(LIVE_SAVE_DEBOUNCE_MS);
+    expect(mocks.saveActive).toHaveBeenCalledTimes(1);
+  });
+
   it("does not save while live preview is off", async () => {
     mocks.wanted.value = false;
     await syncLivePreview();
@@ -507,6 +514,19 @@ describe("Typst live preview", () => {
     expect(mocks.saveActive).toHaveBeenCalledTimes(saves);
     await vi.advanceTimersByTimeAsync(1);
     expect(mocks.saveActive).toHaveBeenCalledTimes(saves + 1);
+  });
+
+  it("goes back to the short pause when autosave was first to save", async () => {
+    await syncLivePreview();
+    await landAfter(60_000);
+    expect(liveSaveDelay()).toBe(LIVE_SAVE_MAX_DELAY_MS);
+    const land = heldApply();
+    emit("typst-watch:status", { projectId: "project", mainDocument: "main.typ", sessionId: 7, state: "compiling", message: null });
+    emit("typst-watch:result", watchResult(2));
+    await vi.advanceTimersByTimeAsync(20);
+    land();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(liveSaveDelay()).toBe(LIVE_SAVE_DEBOUNCE_MS);
   });
 
   it("never waits longer than the ceiling, goes back to the short pause when updates are quick again, and forgets on stop", async () => {

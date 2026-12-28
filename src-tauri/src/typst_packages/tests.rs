@@ -114,7 +114,7 @@ fn the_environment_names_both_directories_for_every_version() {
 }
 
 #[test]
-fn offline_compiles_send_every_proxy_to_a_closed_local_port() {
+fn offline_compiles_send_every_proxy_to_an_address_that_fails_at_once() {
     let environment = offline_environment();
     for name in [
         "HTTPS_PROXY",
@@ -125,7 +125,7 @@ fn offline_compiles_send_every_proxy_to_a_closed_local_port() {
         "all_proxy",
     ] {
         assert!(
-            environment.contains(&(name, "http://127.0.0.1:9")),
+            environment.contains(&(name, "http://127.0.0.1:0")),
             "{name} is not redirected"
         );
     }
@@ -564,7 +564,7 @@ fn the_index_downloads_over_http_and_refuses_oversized_bodies() {
     server.join().unwrap();
 }
 
-fn bundled_typst() -> Option<PathBuf> {
+pub(super) fn bundled_typst() -> Option<PathBuf> {
     let triple = crate::biber_toolchain::host_triple_guess()?;
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("binaries")

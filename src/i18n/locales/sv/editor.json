@@ -2105,6 +2105,7 @@
     "info_other": "{{count}} informationsmeddelanden",
     "zeroProblems": "0 problem",
     "showLog": "Visa kompileringsloggen",
+    "goToError": "Gå till det första felet",
     "words_one": "<n>{{words}}</n> ord",
     "words_other": "<n>{{words}}</n> ord",
     "showProjectInfo": "Visa projektinfo",

@@ -96,7 +96,6 @@
     "installJapanese": "Instalar suporte a japonês (cerca de 450 MB)",
     "useCompiler": "Usar {{compiler}}",
     "installPackages_one": "Localizar e instalar {{name}}",
-    "installPackages_many": "Localizar e instalar {{count}} arquivos",
     "installPackages_other": "Localizar e instalar {{count}} arquivos",
     "downloadTypst": "Baixar Typst {{version}}",
     "useTypst": "Usar Typst {{version}}",
@@ -110,7 +109,8 @@
     "saveHtml": "Salvar o HTML no projeto",
     "downloadPageAsPdf": "Baixar a página exibida como PDF",
     "copyPath": "Copiar o caminho do resultado",
-    "invertPage": "Inverter as cores da página da web"
+    "invertPage": "Inverter as cores da página da web",
+    "installPackages_many": "Localizar e instalar {{count}} arquivos"
   },
   "html": {
     "building": "Gerando a página da web",
@@ -309,6 +309,34 @@
   },
   "modes": {
     "label": "Modo de pré-visualização",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Ao vivo",
+    "pdfHint": "O PDF compilado, o que você compartilha. Ele é atualizado quando você faz uma pausa na digitação nesta aba.",
+    "liveHint": "Páginas provisórias, desenhadas pelo {{engine}} enquanto você digita. Compilar de novo cria o PDF."
+  },
+  "live": {
+    "label": "Páginas ao vivo",
+    "page": "Página ao vivo {{page}}",
+    "rest": "Compondo o restante do documento",
+    "empty": "O documento ainda não tem páginas",
+    "failedTitle": "As páginas ao vivo pararam",
+    "failedDetail": "Tente de novo ou use a aba PDF.",
+    "updating": "Atualizando as páginas",
+    "steps": {
+      "engine": "Iniciando o motor ao vivo",
+      "engineStarting": "Iniciando o {{engine}}",
+      "engineMayDownload": "Iniciando o {{engine}}. Na primeira vez, pode ser preciso baixá-lo.",
+      "downloading": "Baixando o {{engine}}, {{percent}}%",
+      "installing": "Instalando o {{engine}}",
+      "engineReady": "O {{engine}} está em execução",
+      "files": "Lendo seus arquivos",
+      "filesDetail": "Incluindo as alterações não salvas",
+      "pages": "Compondo as primeiras páginas",
+      "pagesDetail": "Os pacotes que faltam são baixados na primeira vez",
+      "drawing": "Desenhando as páginas",
+      "drawingDetail": "Preparando a página em que você estava"
+    },
+    "emptyOutline": "Este documento não tem sumário.",
+    "unreadable": "O texto deste documento não pode ser lido nas páginas ao vivo, por isso a busca e o sumário não funcionam."
   }
 }

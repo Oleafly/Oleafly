@@ -18,7 +18,7 @@ export type StartupStageStatus =
   | "error";
 
 export interface DocumentStartupStage {
-  id: "language-service" | "analysis" | "compile" | "render";
+  id: string;
   label: string;
   detail: string;
   status: StartupStageStatus;

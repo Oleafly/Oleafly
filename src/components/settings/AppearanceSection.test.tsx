@@ -183,6 +183,24 @@ describe("Appearance settings tabs", () => {
     expect(useSettingsStore.getState().pdfReview).toBe(true);
   });
 
+  it("chooses the tab projects open on, once live pages are turned on", async () => {
+    const user = userEvent.setup();
+    render(<AppearanceSection />);
+    await user.click(screen.getByRole("tab", { name: appearance.tabs.pdf }));
+    const { label, tabs } = appearance.preview.opensOn;
+    expect(screen.queryByRole("combobox", { name: label })).toBeNull();
+    act(() => useSettingsStore.setState({ livePages: true }));
+    const opensOn = screen.getByRole("combobox", { name: label });
+    expect(opensOn).toHaveTextContent(tabs.pdf);
+    await user.click(opensOn);
+    await user.click(screen.getByRole("option", { name: tabs.live }));
+    expect(opensOn).toHaveTextContent(tabs.live);
+    expect(useSettingsStore.getState().previewOpensOn).toBe("live");
+    act(() => useSettingsStore.getState().resetAppearancePreferences());
+    expect(useSettingsStore.getState().previewOpensOn).toBe("pdf");
+    act(() => useSettingsStore.setState({ livePages: false }));
+  });
+
   it("sets dark mode for web pages in its own section of the PDF preview tab", async () => {
     useSettingsStore.getState().setHtmlDarkMode("follow");
     const user = userEvent.setup();

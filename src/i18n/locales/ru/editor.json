@@ -2173,6 +2173,7 @@
     "info_other": "{{count}} информационного сообщения",
     "zeroProblems": "0 проблем",
     "showLog": "Показать журнал компиляции",
+    "goToError": "Перейти к первой ошибке",
     "words_one": "<n>{{words}}</n> слово",
     "words_few": "<n>{{words}}</n> слова",
     "words_many": "<n>{{words}}</n> слов",

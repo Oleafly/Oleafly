@@ -132,8 +132,8 @@
         "label": "Ferma un agente silenzioso dopo",
         "description": "Quando un agente non invia nulla per questo tempo, Oleafly lo ferma. Puoi ricollegarti.",
         "minutes_one": "{{count}} minuto",
-        "minutes_many": "{{count}} minuti",
-        "minutes_other": "{{count}} minuti"
+        "minutes_other": "{{count}} minuti",
+        "minutes_many": "{{count}} minuti"
       },
       "protocolLabel": "Protocollo",
       "remembered": {
@@ -195,10 +195,10 @@
         "title": "Nel selettore dei modelli",
         "description": "Gli agenti nascosti conservano conversazioni e impostazioni. Spariscono solo dal selettore dei modelli.",
         "installed_one": "{{count}} installato",
-        "installed_many": "{{count}} installati",
         "installed_other": "{{count}} installati",
         "show": "Mostra nel selettore dei modelli",
-        "reorder": "Sposta {{agent}}"
+        "reorder": "Sposta {{agent}}",
+        "installed_many": "{{count}} installati"
       },
       "performance": {
         "title": "Prestazioni",
@@ -215,11 +215,11 @@
         },
         "status": {
           "available_one": "{{count}} aggiornamento disponibile",
-          "available_many": "{{count}} aggiornamenti disponibili",
           "available_other": "{{count}} aggiornamenti disponibili",
           "upToDate": "Tutti gli agenti sono aggiornati",
           "notChecked": "Non ancora controllato",
-          "checking": "Ricerca di aggiornamenti"
+          "checking": "Ricerca di aggiornamenti",
+          "available_many": "{{count}} aggiornamenti disponibili"
         },
         "checkNow": "Controlla ora",
         "checkedJustNow": "Controllato proprio ora",
@@ -351,9 +351,9 @@
         "deleteTitle": "Elimina istruzione salvata",
         "deleteDescription": "Vuoi eliminare \"{{name}}\"? L'operazione non può essere annullata.",
         "uses_one": "{{count}} utilizzo",
-        "uses_many": "{{count}} utilizzi",
         "uses_other": "{{count}} utilizzi",
-        "limit": "Puoi salvare fino a {{max}} istruzioni. Eliminane una per aggiungerne un'altra."
+        "limit": "Puoi salvare fino a {{max}} istruzioni. Eliminane una per aggiungerne un'altra.",
+        "uses_many": "{{count}} utilizzi"
       }
     },
     "limits": {
@@ -415,11 +415,11 @@
         "removeOrphanAriaLabel": "Rimuovi dai preferiti il modello {{provider}} {{model}}"
       },
       "enabledAndFavoriteCount_one": "{{enabled}} di {{total}} abilitati, {{count}} preferito",
-      "enabledAndFavoriteCount_many": "{{enabled}} di {{total}} abilitati, {{count}} preferiti",
       "enabledAndFavoriteCount_other": "{{enabled}} di {{total}} abilitati, {{count}} preferiti",
       "filterLabel": "Filtra i modelli",
       "noMatch": "Nessun modello corrisponde a questo filtro.",
-      "showInPickers": "Mostra {{model}} nei selettori dei modelli"
+      "showInPickers": "Mostra {{model}} nei selettori dei modelli",
+      "enabledAndFavoriteCount_many": "{{enabled}} di {{total}} abilitati, {{count}} preferiti"
     },
     "personas": {
       "addStarter": "Aggiungi la persona",
@@ -508,10 +508,10 @@
         "notDetected": "Non rilevato",
         "recheck": "Ricontrolla",
         "runningModels_one": "In esecuzione · {{count}} modello",
-        "runningModels_many": "In esecuzione · {{count}} modelli",
         "runningModels_other": "In esecuzione · {{count}} modelli",
         "setupSteps": "1. Installalo da <download>ollama.com <icon></icon></download> · 2. Si avvia da solo (oppure esegui <serve>ollama serve</serve>) · 3. Scarica un modello, ad esempio <pull>ollama pull llama3.2</pull> · 4. Ricontrolla.",
-        "start": "Avvia Ollama"
+        "start": "Avvia Ollama",
+        "runningModels_many": "In esecuzione · {{count}} modelli"
       },
       "removeAriaLabel": "Rimuovi {{provider}}",
       "removeDialog": {
@@ -623,7 +623,6 @@
       },
       "empty": "Nessuna skill trovata. Aggiungi una cartella oppure creane una.",
       "fileCount_one": "{{count}} file",
-      "fileCount_many": "{{count}} file",
       "fileCount_other": "{{count}} file",
       "groups": {
         "shelf": "Scaffale tematico",
@@ -678,9 +677,9 @@
         "summary": {
           "checking": "Controllo delle cartelle degli agenti",
           "linked_one": "{{linked}} agente collegato su {{count}}",
-          "linked_many": "{{linked}} agenti collegati su {{count}}",
           "linked_other": "{{linked}} agenti collegati su {{count}}",
-          "none": "Non è stata trovata nessun'altra cartella di agenti"
+          "none": "Non è stata trovata nessun'altra cartella di agenti",
+          "linked_many": "{{linked}} agenti collegati su {{count}}"
         },
         "title": "Condividi le skill con gli altri agenti su questo computer"
       },
@@ -712,7 +711,8 @@
       "replaceAction": "Usa la versione Oleafly",
       "replaceTitle": "Sostituire la tua copia di {{name}}?",
       "replaceBody": "La tua copia viene spostata in una cartella di backup. Non viene eliminato nulla.",
-      "replaced": "La tua copia si trova in {{path}}."
+      "replaced": "La tua copia si trova in {{path}}.",
+      "fileCount_many": "{{count}} file"
     },
     "tools": {
       "tabLabel": "Strumenti",
@@ -881,10 +881,8 @@
       "importTheme": "Importa un tema",
       "imported": "Tema importato e applicato.",
       "importedSkippedMore_one": "Tema importato e applicato. Saltato {{count}} token che Oleafly non usa: {{tokens}}, e altri.",
-      "importedSkippedMore_many": "Tema importato e applicato. Saltati {{count}} token che Oleafly non usa: {{tokens}}, e altri.",
       "importedSkippedMore_other": "Tema importato e applicato. Saltati {{count}} token che Oleafly non usa: {{tokens}}, e altri.",
       "importedSkipped_one": "Tema importato e applicato. Saltato {{count}} token che Oleafly non usa: {{tokens}}.",
-      "importedSkipped_many": "Tema importato e applicato. Saltati {{count}} token che Oleafly non usa: {{tokens}}.",
       "importedSkipped_other": "Tema importato e applicato. Saltati {{count}} token che Oleafly non usa: {{tokens}}.",
       "lightRestored": "Token del tema chiaro ripristinati.",
       "modeDark": "Modalità scura",
@@ -928,7 +926,9 @@
         "sidebarForeground": "Testo della barra laterale",
         "pdfDarkPage": "Pagina del PDF scuro",
         "pdfDarkText": "Testo del PDF scuro"
-      }
+      },
+      "importedSkippedMore_many": "Tema importato e applicato. Saltati {{count}} token che Oleafly non usa: {{tokens}}, e altri.",
+      "importedSkipped_many": "Tema importato e applicato. Saltati {{count}} token che Oleafly non usa: {{tokens}}."
     },
     "editor": {
       "autoCloseBrackets": {
@@ -1288,6 +1288,14 @@
           "label": "Modalità scura delle pagine web",
           "description": "Per i documenti Quarto che generano una pagina web. Con Segui il tema dell'app, la pagina diventa scura quando l'app è scura, e le immagini mantengono i loro colori. Il pulsante per invertire i colori nella barra dell'anteprima imposta questa opzione su Attivata o Disattivata."
         }
+      },
+      "opensOn": {
+        "label": "Apri i progetti su",
+        "description": "La scheda con cui si apre un progetto quando può mostrare pagine dal vivo.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Dal vivo"
+        }
       }
     },
     "sectionName": "Aspetto",
@@ -1365,8 +1373,8 @@
         "description": "Quante righe conserva ogni terminale. Più righe usano più memoria.",
         "label": "Cronologia di scorrimento",
         "lines_one": "{{value}} riga",
-        "lines_many": "{{value}} righe",
-        "lines_other": "{{value}} righe"
+        "lines_other": "{{value}} righe",
+        "lines_many": "{{value}} righe"
       },
       "openWith": {
         "ariaLabel": "Terminale per aprire cartelle e comandi",
@@ -1717,7 +1725,6 @@
       "browse": "Sfoglia",
       "back": "Torna ai pacchetti",
       "count_one": "{{count}} modello",
-      "count_many": "{{count}} modelli",
       "count_other": "{{count}} modelli",
       "installedCount": "{{installed}} di {{total}} installati",
       "downloadPack": "Scarica pacchetto",
@@ -1756,7 +1763,8 @@
         "getTemplate": "Ottieni questo modello",
         "useTemplate": "Usa questo modello",
         "getAndCreate": "Ottieni e crea il progetto"
-      }
+      },
+      "count_many": "{{count}} modelli"
     },
     "sources": {
       "save": "Salva",
@@ -1875,7 +1883,6 @@
       "refreshInstalled": "Aggiorna i pacchetti installati",
       "resultsCapped": "{{total}} risultati da TeX Live. Usa una ricerca più specifica per restringere l'elenco.",
       "results_one": "{{count}} risultato da TeX Live.",
-      "results_many": "{{count}} risultati da TeX Live.",
       "results_other": "{{count}} risultati da TeX Live.",
       "search": "Cerca in TeX Live",
       "searching": "Ricerca…",
@@ -1884,7 +1891,8 @@
         "both": "in entrambi gli alberi",
         "system": "nell'albero di sistema",
         "user": "nel tuo albero personale"
-      }
+      },
+      "results_many": "{{count}} risultati da TeX Live."
     },
     "sectionName": "Motori",
     "tagging": {
@@ -1946,12 +1954,12 @@
       },
       "languageServer": {
         "unused_one": "{{count}} download del server di linguaggio non è usato da nessuna versione di Typst installata.",
-        "unused_many": "{{count}} download del server di linguaggio non sono usati da nessuna versione di Typst installata.",
         "unused_other": "{{count}} download del server di linguaggio non sono usati da nessuna versione di Typst installata.",
         "remove": "Rimuovi i download del server di linguaggio non usati",
         "removed_one": "{{count}} download del server di linguaggio rimosso.",
-        "removed_many": "{{count}} download del server di linguaggio rimossi.",
-        "removed_other": "{{count}} download del server di linguaggio rimossi."
+        "removed_other": "{{count}} download del server di linguaggio rimossi.",
+        "unused_many": "{{count}} download del server di linguaggio non sono usati da nessuna versione di Typst installata.",
+        "removed_many": "{{count}} download del server di linguaggio rimossi."
       },
       "error": {
         "load": "Impossibile leggere le versioni di Typst.",
@@ -2157,26 +2165,26 @@
         "local": "Letto da Zotero su questo computer",
         "web": "Letto da zotero.org",
         "library_one": "{{name}}: {{formatted}} elemento",
-        "library_many": "{{name}}: {{formatted}} elementi",
-        "library_other": "{{name}}: {{formatted}} elementi"
+        "library_other": "{{name}}: {{formatted}} elementi",
+        "library_many": "{{name}}: {{formatted}} elementi"
       },
       "library": {
         "heading": "Librerie in cui cercare",
         "myLibrary": "Biblioteca personale",
         "toggle": "Cerca in {{name}}",
         "items_one": "{{formatted}} elemento",
-        "items_many": "{{formatted}} elementi",
-        "items_other": "{{formatted}} elementi"
+        "items_other": "{{formatted}} elementi",
+        "items_many": "{{formatted}} elementi"
       },
       "sync": {
         "never": "Nessuna sincronizzazione finora.",
         "syncing": "Sincronizzazione della tua libreria Zotero…",
         "progress": "Sincronizzazione di {{done}} elementi su {{total}}…",
         "status_one": "{{formatted}} elemento pronto da citare, sincronizzato {{time}}.",
-        "status_many": "{{formatted}} elementi pronti da citare, sincronizzati {{time}}.",
         "status_other": "{{formatted}} elementi pronti da citare, sincronizzati {{time}}.",
         "fromCache": "Zotero è chiuso, quindi la ricerca con @ usa la copia dell'ultima sincronizzazione.",
-        "rateLimited": "zotero.org ha chiesto a Oleafly di attendere. Oleafly riproverà dopo le {{time}}."
+        "rateLimited": "zotero.org ha chiesto a Oleafly di attendere. Oleafly riproverà dopo le {{time}}.",
+        "status_many": "{{formatted}} elementi pronti da citare, sincronizzati {{time}}."
       },
       "account": {
         "heading": "Account zotero.org",
@@ -2417,8 +2425,8 @@
         "remote": "Server remoto: {{origin}}.",
         "remoteUnknown": "Server remoto.",
         "stdio_one": "Comando locale: {{command}}. {{count}} argomento.",
-        "stdio_many": "Comando locale: {{command}}. {{count}} argomenti.",
-        "stdio_other": "Comando locale: {{command}}. {{count}} argomenti."
+        "stdio_other": "Comando locale: {{command}}. {{count}} argomenti.",
+        "stdio_many": "Comando locale: {{command}}. {{count}} argomenti."
       },
       "title": "Importa server MCP"
     },
@@ -2498,11 +2506,11 @@
         "noTools": "Nessuno strumento riportato.",
         "removeLabel": "Rimuovi {{name}}",
         "toolCount_one": "{{count}} strumento",
-        "toolCount_many": "{{count}} strumenti",
         "toolCount_other": "{{count}} strumenti",
         "toolsLabel": "Strumenti di {{name}}",
         "validate": "Verifica",
-        "validateLabel": "Verifica {{name}}"
+        "validateLabel": "Verifica {{name}}",
+        "toolCount_many": "{{count}} strumenti"
       },
       "description": "Collega l'assistente AI a comandi locali o a endpoint MCP remoti. Oleafly controlla ogni server abilitato all'apertura di questa pagina, ogni minuto e su richiesta. Mostra anche gli strumenti forniti da ciascun server.",
       "editor": {
@@ -2551,14 +2559,14 @@
       "live": {
         "checking": "Controllo di {{name}}.",
         "connected_one": "{{name}} collegato. {{count}} strumento disponibile.",
-        "connected_many": "{{name}} collegato. {{count}} strumenti disponibili.",
         "connected_other": "{{name}} collegato. {{count}} strumenti disponibili.",
         "disabled": "{{name}} è disabilitato.",
         "disabledLastCheckFailed": "{{name}} è disabilitato. L'ultimo controllo non è riuscito.",
         "disabledLastCheckFound_one": "{{name}} è disabilitato. L'ultimo controllo ha trovato {{count}} strumento.",
-        "disabledLastCheckFound_many": "{{name}} è disabilitato. L'ultimo controllo ha trovato {{count}} strumenti.",
         "disabledLastCheckFound_other": "{{name}} è disabilitato. L'ultimo controllo ha trovato {{count}} strumenti.",
-        "failed": "La verifica di {{name}} non è riuscita."
+        "failed": "La verifica di {{name}} non è riuscita.",
+        "connected_many": "{{name}} collegato. {{count}} strumenti disponibili.",
+        "disabledLastCheckFound_many": "{{name}} è disabilitato. L'ultimo controllo ha trovato {{count}} strumenti."
       },
       "loading": "Caricamento dei server...",
       "remove": {
@@ -2597,12 +2605,12 @@
     "dismissed": {
       "countTitle": "{{dismissed}} ignorate, sulle {{limit}} che il progetto può ricordare",
       "hidden_one": "{{count}} segnalazione grammaticale è nascosta in questo progetto perché hai scelto Ignora in questo progetto. Mostrandole di nuovo tornano sottolineate.",
-      "hidden_many": "{{count}} segnalazioni grammaticali sono nascoste in questo progetto perché hai scelto Ignora in questo progetto. Mostrandole di nuovo tornano sottolineate.",
       "hidden_other": "{{count}} segnalazioni grammaticali sono nascoste in questo progetto perché hai scelto Ignora in questo progetto. Mostrandole di nuovo tornano sottolineate.",
       "none": "Non c'è niente di ignorato. Quando scegli Ignora in questo progetto su una segnalazione grammaticale, compare qui.",
       "showAgain": "Mostrale di nuovo",
       "title": "Segnalazioni ignorate",
-      "titleInProject": "Segnalazioni ignorate in {{project}}"
+      "titleInProject": "Segnalazioni ignorate in {{project}}",
+      "hidden_many": "{{count}} segnalazioni grammaticali sono nascoste in questo progetto perché hai scelto Ignora in questo progetto. Mostrandole di nuovo tornano sottolineate."
     },
     "global": {
       "emptyDescription": "Le parole che aggiungi qui vengono saltate dal correttore in tutti i progetti",
@@ -2649,8 +2657,8 @@
       "empty": "Apri un progetto per aggiungere termini specifici del progetto",
       "emptyDescription": "Le parole aggiunte per questo progetto vengono saltate dal correttore solo qui",
       "terms_one": "{{used}} / {{limit}} termine",
-      "terms_many": "{{used}} / {{limit}} termini",
-      "terms_other": "{{used}} / {{limit}} termini"
+      "terms_other": "{{used}} / {{limit}} termini",
+      "terms_many": "{{used}} / {{limit}} termini"
     },
     "reset": {
       "confirmationDescription": "Questo rimuove definitivamente ogni parola ignorata, globale e di progetto, e riattiva tutte le regole grammaticali che avevi disattivato. Il profilo accademico tiene comunque disattivate le proprie regole. La revisione segnalerà di nuovo quelle parole.",
@@ -3185,7 +3193,6 @@
       "name": "Nome del profilo",
       "nameTaken": "Esiste già un profilo chiamato {{name}}.",
       "limit_one": "Puoi conservare {{count}} profilo. Prima eliminane uno.",
-      "limit_many": "Puoi conservare {{count}} di profili. Prima eliminane uno.",
       "limit_other": "Puoi conservare {{count}} profili. Prima eliminane uno.",
       "using": "Ora è in uso il profilo {{name}}",
       "undoConfirm": "Riportare tutte le scorciatoie a quelle di {{name}}?",
@@ -3193,12 +3200,13 @@
       "fileKind": "Profilo di tastiera",
       "imported": "Ora è in uso {{name}}.",
       "importedSome_one": "Ora è in uso {{name}}. {{count}} scorciatoia è stata tralasciata.",
-      "importedSome_many": "Ora è in uso {{name}}. {{count}} di scorciatoie sono state tralasciate.",
       "importedSome_other": "Ora è in uso {{name}}. {{count}} scorciatoie sono state tralasciate.",
       "exported": "{{file}} salvato.",
       "exportFailed": "Impossibile salvare il profilo.",
       "unreadable": "{{file}} non è un profilo di tastiera né un file di scorciatoie di VS Code.",
-      "readFailed": "Impossibile leggere il file."
+      "readFailed": "Impossibile leggere il file.",
+      "limit_many": "Puoi conservare {{count}} di profili. Prima eliminane uno.",
+      "importedSome_many": "Ora è in uso {{name}}. {{count}} di scorciatoie sono state tralasciate."
     },
     "vscode": {
       "title": "Importa da VS Code",
@@ -3206,7 +3214,6 @@
       "source": "Importa da",
       "nothing": "Nessuna di queste scorciatoie riguarda qualcosa che Oleafly sa fare.",
       "skipped_one": "{{count}} scorciatoia non può essere importata",
-      "skipped_many": "{{count}} di scorciatoie non possono essere importate",
       "skipped_other": "{{count}} scorciatoie non possono essere importate",
       "reasons": {
         "unknownCommand": "Oleafly non ha questa azione",
@@ -3218,7 +3225,8 @@
       "missingTitle": "VS Code non è su questo computer",
       "missing": "In alternativa puoi scegliere un file keybindings.json da un altro computer.",
       "chooseFile": "Scegli un file",
-      "submit": "Importa"
+      "submit": "Importa",
+      "skipped_many": "{{count}} di scorciatoie non possono essere importate"
     }
   },
   "systemIntegration": {
@@ -3321,16 +3329,16 @@
         "stopped": "Non in esecuzione",
         "notResponding": "Non risponde",
         "tasks_one": "Al lavoro su {{count}} attività",
-        "tasks_many": "Al lavoro su {{count}} attività",
-        "tasks_other": "Al lavoro su {{count}} attività"
+        "tasks_other": "Al lavoro su {{count}} attività",
+        "tasks_many": "Al lavoro su {{count}} attività"
       },
       "stop": "Ferma il processo",
       "stopHint": "Le sue attività tornano in Oleafly e continuano a essere eseguite qui.",
       "stopConfirm": {
         "title": "Fermare il processo in background?",
         "description_one": "{{count}} attività torna in Oleafly e continua a essere eseguita qui.",
-        "description_many": "{{count}} attività tornano in Oleafly e continuano a essere eseguite qui.",
-        "description_other": "{{count}} attività tornano in Oleafly e continuano a essere eseguite qui."
+        "description_other": "{{count}} attività tornano in Oleafly e continuano a essere eseguite qui.",
+        "description_many": "{{count}} attività tornano in Oleafly e continuano a essere eseguite qui."
       },
       "stopFailed": "Il processo non si è fermato. Riprova.",
       "openLog": "Mostra il log",
@@ -3396,11 +3404,11 @@
         "error": "Cancellare gli errori?"
       },
       "description_one": "Questa azione elimina {{count}} voce e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
-      "description_many": "Questa azione elimina tutte le {{count}} voci e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
       "description_other": "Questa azione elimina tutte le {{count}} voci e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
       "levelDescription_one": "Questa azione elimina {{count}} voce di questo livello. Tutto il resto resta.",
-      "levelDescription_many": "Questa azione elimina tutte le {{count}} voci di questo livello. Tutto il resto resta.",
-      "levelDescription_other": "Questa azione elimina tutte le {{count}} voci di questo livello. Tutto il resto resta."
+      "levelDescription_other": "Questa azione elimina tutte le {{count}} voci di questo livello. Tutto il resto resta.",
+      "description_many": "Questa azione elimina tutte le {{count}} voci e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
+      "levelDescription_many": "Questa azione elimina tutte le {{count}} voci di questo livello. Tutto il resto resta."
     },
     "toast": {
       "exported": "Log salvati in {{name}}.",
@@ -3466,19 +3474,18 @@
     },
     "problems": {
       "summary_one": "{{count}} problema",
-      "summary_many": "{{count}} problemi",
       "summary_other": "{{count}} problemi",
       "where": "nel file {{file}}, riga {{line}}: {{message}}",
       "slowRegex": "Il controllo dell'attivatore del frammento {{name}} ha richiesto troppo tempo, quindi il frammento è stato disattivato.",
       "show": "Mostra",
-      "hide": "Nascondi"
+      "hide": "Nascondi",
+      "summary_many": "{{count}} problemi"
     },
     "addDialog": {
       "title": "Aggiungi frammenti",
       "packsTab": "Pacchetti",
       "importTab": "Importa un file",
       "count_one": "{{count}} frammento",
-      "count_many": "{{count}} frammenti",
       "count_other": "{{count}} frammenti",
       "source": "Fonte: {{source}}",
       "licence": "Licenza {{licence}}",
@@ -3496,12 +3503,13 @@
       "dropHint": "oppure fai clic per sceglierne uno",
       "fileLabel": "File di frammenti",
       "imported_one": "{{count}} frammento importato nella raccolta {{collection}}.",
-      "imported_many": "{{count}} frammenti importati nella raccolta {{collection}}.",
       "imported_other": "{{count}} frammenti importati nella raccolta {{collection}}.",
       "nothing": "Nessun frammento trovato nel file {{file}}.",
       "leftOut_one": "{{count}} voce è stata esclusa:",
-      "leftOut_many": "{{count}} voci sono state escluse:",
-      "leftOut_other": "{{count}} voci sono state escluse:"
+      "leftOut_other": "{{count}} voci sono state escluse:",
+      "count_many": "{{count}} frammenti",
+      "imported_many": "{{count}} frammenti importati nella raccolta {{collection}}.",
+      "leftOut_many": "{{count}} voci sono state escluse:"
     },
     "editor": {
       "newTitle": "Nuovo frammento",

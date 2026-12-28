@@ -1,6 +1,7 @@
 import { insertAtCursor } from "@/components/editor/cm/controller";
 import { toolsImageReady } from "@/features/tools-ai/tools-choice";
 import { describeError } from "@/lib/app-error";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import { logError } from "@/lib/log";
 import { getConfigCached } from "@/lib/config-cache";
 import { toast } from "@/lib/toast";
@@ -122,6 +123,9 @@ async function transcribeImage(file: File, target: TranscriptionTarget): Promise
     });
     const snippet = text.trim();
     if (!snippet) throw new Error(i18n.t(($) => $.ai.conversation.noOutput));
+    const kind = target.kind.toLowerCase();
+    countUse(`ai.ocr.${kind}`);
+    trackEvent("ai.ocr", "ai", { ok: true, props: { target: kind } });
     if (editorTarget() === editor) {
       insertAtCursor(snippet);
       if (run !== latestRun) return;

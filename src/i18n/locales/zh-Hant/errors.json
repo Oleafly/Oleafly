@@ -745,6 +745,16 @@
     "too_large": "這個專案太大，無法擁有專屬的工作區。聊天工作區最多可容納 {{files}} 個檔案，總共 {{gigabytes}} GB。",
     "missing": "這個聊天的工作區已不存在，可能已被捨棄。"
   },
+  "live_pages": {
+    "stopped": "即時頁面已停止。請重試，或使用 PDF 分頁。",
+    "timed_out": "即時頁面花費的時間過長。文件中的某個命令可能永遠不會結束。請修正它，或使用 PDF 分頁。",
+    "not_started": "Oleafly 無法啟動即時頁面。",
+    "failed": "即時頁面無法顯示此文件。",
+    "not_installed": "尚未安裝 TeXyoN。請在「重新編譯」下選擇「即時」來下載。",
+    "engine": "即時頁面僅適用於使用內建 LaTeX 引擎的專案。",
+    "typst_version": "即時頁面需要 Typst 0.13 或更新版本。",
+    "typst_error": "Typst 在文件中發現錯誤。編譯後可在日誌中查看。"
+  },
   "actions": {
     "program_not_found": "Oleafly 在這台電腦上找不到 {{program}}。",
     "powershell_script": "{{program}} 是 PowerShell 指令碼。請用指令碼步驟執行它，或用 powershell -File 啟動。",

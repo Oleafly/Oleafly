@@ -882,10 +882,19 @@ pub async fn collab_comment_create(
     members: Vec<OnlineMember>,
 ) -> Result<ByBackend<CommentThread, OnlineThread>, CollabCommandError> {
     if let Some(live) = live_now(&project_id) {
-        return live
+        let out = live
             .comment(&path, from, to, rev, &body, &members)
             .await
-            .map(ByBackend::Online);
+            .map(ByBackend::Online)?;
+        crate::app_usage::feature_event(
+            "collab.comment",
+            "collab.comment",
+            "collab",
+            Some(true),
+            None,
+            &[],
+        );
+        return Ok(out);
     }
     let members = server_members(members)?;
     let thread = write_comment(state.inner(), &project_id, |live, who| {
@@ -893,6 +902,14 @@ pub async fn collab_comment_create(
     })
     .map_err(command_error)?;
     tell_local(&app, &project_id, &thread.file_id);
+    crate::app_usage::feature_event(
+        "collab.comment",
+        "collab.comment",
+        "collab",
+        Some(true),
+        None,
+        &[],
+    );
     Ok(ByBackend::Server(thread))
 }
 
@@ -907,10 +924,19 @@ pub async fn collab_comment_reply(
     members: Vec<OnlineMember>,
 ) -> Result<ByBackend<CommentMessage, OnlineMessage>, CollabCommandError> {
     if let Some(live) = live_now(&project_id) {
-        return live
+        let out = live
             .reply(&file_id, &thread_id, &body, &members)
             .await
-            .map(ByBackend::Online);
+            .map(ByBackend::Online)?;
+        crate::app_usage::feature_event(
+            "collab.comment",
+            "collab.comment",
+            "collab",
+            Some(true),
+            None,
+            &[],
+        );
+        return Ok(out);
     }
     let (thread, members) = (self::thread_id(&thread_id)?, server_members(members)?);
     let message = write_comment(state.inner(), &project_id, |live, who| {
@@ -918,6 +944,14 @@ pub async fn collab_comment_reply(
     })
     .map_err(command_error)?;
     tell_local(&app, &project_id, &file_id);
+    crate::app_usage::feature_event(
+        "collab.comment",
+        "collab.comment",
+        "collab",
+        Some(true),
+        None,
+        &[],
+    );
     Ok(ByBackend::Server(message))
 }
 

@@ -517,6 +517,10 @@
     "keymapProfile": {
       "label": "Vaihda näppäimistöprofiilia",
       "keywords": "näppäimistö pikanäppäimet näppäimet profiili"
+    },
+    "livePages": {
+      "enable": "Ota live-sivut käyttöön",
+      "disable": "Poista live-sivut käytöstä"
     }
   },
   "community": {
@@ -527,11 +531,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Pois",
-      "on": "Päällä",
-      "title": "Automaattikäännös",
-      "help": "Kääntää muutaman sekunnin kuluttua siitä, kun lopetat kirjoittamisen, ja tallentaa avoimen tiedoston ensin. Pysäytyksen jälkeen se odottaa seuraavaa muokkaustasi. Koodia suorittava projekti käännetään avattaessa vain, kun tämä on päällä.",
-      "typstHelp": "Typst on käynnissä koko ajan ja päivittää PDF-tiedoston hetki sen jälkeen, kun lopetat kirjoittamisen. Avoin tiedosto tallentuu itsestään, kun tämä on päällä.",
       "typstStarting": "Käynnistetään Typst",
       "typstRestarting": "Typst käynnistyy uudelleen",
       "typstFailed": "Typst pysähtyi toistuvien virheiden jälkeen. Käynnistä se uudelleen muokkaamalla tiedostoa."
@@ -662,7 +661,28 @@
       "main": "Aina päädokumentti",
       "change": "Vaihda päädokumentti…"
     },
-    "filling": "Projektia ladataan vielä Overleaf-palvelusta. Voit kääntää sen, kun kaikki tiedostot ovat täällä."
+    "filling": "Projektia ladataan vielä Overleaf-palvelusta. Voit kääntää sen, kun kaikki tiedostot ovat täällä.",
+    "timing": {
+      "title": "Milloin käännetään",
+      "manual": "Manuaalinen",
+      "manualDetail": "Kun painat Käännä uudelleen",
+      "auto": "Automaattinen",
+      "autoDetail": "Kun pidät tauon kirjoittamisessa",
+      "live": "Live",
+      "liveDetail": "Kirjoittaessasi",
+      "liveDownload": "Kirjoittaessasi. Lataa ensin {{size}}.",
+      "systemTex": "järjestelmän TeX",
+      "help": "Automaattinen kääntää muutaman sekunnin kuluttua siitä, kun lopetat kirjoittamisen, ja tallentaa avoimen tiedoston ensin. Pysäytyksen jälkeen se odottaa seuraavaa muokkaustasi. Koodia suorittava projekti käännetään avattaessa vain, kun valittuna on Automaattinen.",
+      "typstHelp": "Automaattinen pitää Typstin käynnissä ja päivittää PDF-tiedoston hetki sen jälkeen, kun lopetat kirjoittamisen. Avoin tiedosto tallentuu itsestään.",
+      "liveHelp": "Live näyttää luonnossivut omalla välilehdellään, ja ne piirtää {{live}}. PDF-tiedoston luo edelleen {{compiler}}. Projekti, joka ei voi käyttää Liveä, käännetään kuten Automaattisessa.",
+      "blocked": {
+        "compiler": "Toimii vain Tectonic-kääntäjällä",
+        "document": "Toimii vain LaTeX- ja Typst-asiakirjoissa",
+        "computer": "TeXyoN ei ole saatavilla tälle tietokoneelle",
+        "typstVersion": "Vaatii Typst 0.13:n tai uudemman",
+        "window": "Ei silloin, kun PDF on omassa ikkunassaan"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Valitse päivämäärä"
@@ -1259,6 +1279,14 @@
         "description": "Kääntää latexmk:ta käyttävät pdfLaTeX- ja XeLaTeX-projektit PhiTeXillä, joka on itse asennettava TeX-moottori. LuaLaTeX-projektit jäävät latexmk:hon, kuten kaikki projektit, jos PhiTeXiä ei ole asennettu. Oletuksena pois, koska tämä on vielä beta-vaiheessa.",
         "notFound": "Oleafly ei löydä PhiTeXiä tältä tietokoneelta, joten latexmk-projektit käännetään edelleen latexmk:lla.",
         "saveFailed": "PhiTeX-kytkintä ei voitu tallentaa. Yritä uudelleen."
+      },
+      "livePages": {
+        "label": "Live-sivut",
+        "description": "Lisää Live-vaihtoehdon Käännä uudelleen -valintoihin. Sivut muuttuvat silloin kirjoittaessasi PDF:n viereisellä välilehdellä LaTeX- ja Typst-projekteissa. Oletuksena pois päältä beetavaiheen ajan.",
+        "download": "LaTeX-sivut piirtää TeXyoN, erillinen moottori ({{size}}), joka ladataan, kun valitset Liven ensimmäisen kerran.",
+        "installed": "TeXyoN {{version}} on asennettu ({{license}}).",
+        "remove": "Poista TeXyoN",
+        "unsupported": "TeXyoN ei ole saatavilla tälle tietokoneelle, joten Live toimii vain Typst-projekteissa."
       },
       "researchTasks": {
         "description": "Agentti työskentelee itsenäisesti projektin kopiossa ja jättää muutokset sinun tarkistettavaksesi. Erittäin epävakaa: ajot voivat jumittua, epäonnistua tai jättää muutoksia, jotka pitää selvittää käsin, ja ne kuluttavat tekoälypalvelusi kiintiötä koko ajan. Lisää asetuksiin Tutkimus-osion. Kun kytket sen pois, kaikki käynnissä olevat tehtävät pysähtyvät. Oletuksena pois. Ota käyttöön omalla vastuullasi.",

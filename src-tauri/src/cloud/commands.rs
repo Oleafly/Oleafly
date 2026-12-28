@@ -822,6 +822,14 @@ pub async fn cloud_connect_credentials(
         Ok(())
     })?;
     state::update(|state| state.adopt_account(&account.account_id))?;
+    crate::app_usage::feature_event(
+        "sync.connect",
+        "sync.connect",
+        "sync",
+        Some(true),
+        None,
+        &[],
+    );
     Ok(ConnectDone {
         email: account.email,
     })
@@ -883,6 +891,14 @@ pub async fn cloud_connect_begin(
                 shutdown,
             },
         );
+    crate::app_usage::feature_event(
+        "sync.connect",
+        "sync.connect",
+        "sync",
+        Some(true),
+        None,
+        &[],
+    );
     Ok(ConnectBegin {
         flow_id,
         auth_url,
@@ -1839,6 +1855,9 @@ pub async fn cloud_sync_now(dirty: Option<Vec<DirtyFile>>) -> Result<SyncReport,
                 .retain(|local_id, _| bound.contains_key(local_id));
         }
     })?;
+    if sweep.error.is_none() {
+        crate::app_usage::feature("sync.run");
+    }
     Ok(SyncReport {
         projects: sweep.reports,
         last_synced_ms: if sweep.error.is_none() { finished } else { 0 },

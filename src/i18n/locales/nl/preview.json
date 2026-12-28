@@ -308,6 +308,34 @@
   },
   "modes": {
     "label": "Voorbeeldmodus",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Live",
+    "pdfHint": "De gecompileerde PDF, die je deelt. Hij wordt bijgewerkt als je op dit tabblad even stopt met typen.",
+    "liveHint": "Conceptpagina's, getekend door {{engine}} terwijl je typt. Opnieuw compileren maakt de PDF."
+  },
+  "live": {
+    "label": "Live pagina's",
+    "page": "Live pagina {{page}}",
+    "rest": "De rest van het document wordt gezet",
+    "empty": "Het document heeft nog geen pagina's",
+    "failedTitle": "De live pagina's zijn gestopt",
+    "failedDetail": "Probeer het opnieuw of gebruik het tabblad PDF.",
+    "updating": "De pagina's worden bijgewerkt",
+    "steps": {
+      "engine": "De live-engine wordt gestart",
+      "engineStarting": "{{engine}} wordt gestart",
+      "engineMayDownload": "{{engine}} wordt gestart. De eerste keer moet het misschien worden gedownload.",
+      "downloading": "{{engine}} wordt gedownload, {{percent}}%",
+      "installing": "{{engine}} wordt geïnstalleerd",
+      "engineReady": "{{engine}} is actief",
+      "files": "Je bestanden worden gelezen",
+      "filesDetail": "Ook niet-opgeslagen wijzigingen",
+      "pages": "De eerste pagina's worden gezet",
+      "pagesDetail": "Ontbrekende pakketten worden de eerste keer gedownload",
+      "drawing": "De pagina's worden getekend",
+      "drawingDetail": "De pagina waar je was, wordt voorbereid"
+    },
+    "emptyOutline": "Dit document heeft geen inhoudsopgave.",
+    "unreadable": "De tekst van dit document kan niet worden gelezen op de live pagina's. Zoeken en de inhoudsopgave werken daarom niet."
   }
 }

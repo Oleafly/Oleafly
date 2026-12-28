@@ -1,4 +1,5 @@
 import { appendAppLog } from "@/lib/tauri";
+import { trackEvent } from "@/lib/app-usage";
 
 export type BootStage =
   | "entry-evaluated"
@@ -73,6 +74,15 @@ function reportBootMeasures(): void {
       totalMs: Math.round(performance.now()),
     },
   };
+  trackEvent("app.boot", "perf", {
+    ok: true,
+    durMs: payload.boot.totalMs,
+    props: {
+      html_ms: payload.boot.htmlToEntryMs,
+      mount_ms: payload.boot.entryToMountMs,
+      projects_ms: payload.boot.mountToProjectsMs,
+    },
+  });
   if (import.meta.env.DEV) {
     void appendAppLog(`boot-telemetry ${JSON.stringify(payload.boot)}`).catch(
       () => {},

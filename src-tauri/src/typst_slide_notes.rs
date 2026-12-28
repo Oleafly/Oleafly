@@ -357,14 +357,14 @@ mod tests {
         assert_eq!(notes.notes, json!([{"page": 1, "value": "Hi"}]));
         let args = recorded("args");
         assert!(args.contains("--input\nanonymous=true\n"), "{args}");
-        assert_eq!(recorded("proxy"), "http://127.0.0.1:9");
+        assert_eq!(recorded("proxy"), crate::typst_packages::OFFLINE_PROXY);
 
         notes_for_project(&project_typst(None), false)
             .unwrap()
             .unwrap();
         let args = recorded("args");
         assert!(args.contains("--input\nanonymous=false\n"), "{args}");
-        assert_ne!(recorded("proxy"), "http://127.0.0.1:9");
+        assert_ne!(recorded("proxy"), crate::typst_packages::OFFLINE_PROXY);
 
         std::fs::remove_file(project.path().join("main.typ")).unwrap();
         assert_eq!(notes_for_project(&project_typst(None), false), Ok(None));

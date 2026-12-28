@@ -11,6 +11,7 @@ rust-version = "1.87"
 testing = []
 
 [dependencies]
+flate2 = { version = "1.0", default-features = false, features = ["rust_backend"] }
 hmac = "0.12"
 hpke = { version = "0.15", default-features = false, features = ["alloc", "chacha", "getrandom", "x25519"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }

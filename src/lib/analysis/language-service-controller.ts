@@ -71,6 +71,7 @@ import {
 } from "@/store/project-analysis";
 import { isMarkdownPath } from "@/lib/wysiwyg-mode";
 import { useIndexStore } from "@/store/project-index";
+import { useSettingsStore } from "@/store/settings";
 
 export type LanguageServiceEngineId =
   | "latex"
@@ -667,7 +668,9 @@ function defaultCreateClient(
   projectId: string,
 ): LifecycleLanguageServiceClient {
   return new LanguageServiceClient({
-    transport: createTauriLanguageServiceTransport(),
+    transport: createTauriLanguageServiceTransport({
+      offline: () => useSettingsStore.getState().offline,
+    }),
     kind,
     projectId,
     changeQuietWindowMs: CHANGE_QUIET_WINDOW_MS,

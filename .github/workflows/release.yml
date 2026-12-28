@@ -427,6 +427,7 @@ jobs:
           # Usage reporting endpoint and its public key; empty reports nothing.
           OLEAFLY_USAGE_URL: ${{ secrets.OLEAFLY_USAGE_URL }}
           OLEAFLY_USAGE_KEY: ${{ secrets.OLEAFLY_USAGE_KEY }}
+          OLEAFLY_USAGE_SALT: ${{ secrets.OLEAFLY_USAGE_SALT }}
         with:
           tagName: ${{ github.event.inputs.tag || github.ref_name }}
           releaseName: "Oleafly ${{ github.event.inputs.tag || github.ref_name }}"

@@ -102,7 +102,7 @@ describe("CompileControls options menu", () => {
     render(<CompileControls />);
     await openOptions();
     for (const label of [
-      copy.autoCompile.title,
+      copy.timing.title,
       copy.mode.title,
       copy.syntax.title,
       copy.compiler.title,
@@ -115,7 +115,7 @@ describe("CompileControls options menu", () => {
   it("turns auto compile on", async () => {
     render(<CompileControls />);
     const user = await openOptions();
-    await user.click(screen.getByRole("menuitemradio", { name: copy.autoCompile.on }));
+    await user.click(screen.getByRole("menuitemradio", { name: /^Auto \[Tectonic\]/ }));
     await waitFor(() => expect(useCompileStore.getState().autoCompile).toBe(true));
   });
 
@@ -246,7 +246,7 @@ describe("CompileControls options menu", () => {
     } as unknown as ReturnType<typeof useFilesStore.getState>);
     render(<CompileControls />);
     await openOptions();
-    expect(screen.getByText(copy.autoCompile.title)).toBeInTheDocument();
+    expect(screen.getByText(copy.timing.title)).toBeInTheDocument();
     expect(screen.queryByText(copy.mode.title)).not.toBeInTheDocument();
     expect(screen.queryByText(copy.syntax.title)).not.toBeInTheDocument();
     expect(screen.queryByText(copy.errors.title)).not.toBeInTheDocument();

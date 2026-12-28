@@ -82,8 +82,12 @@ const limits = {
   // +8 KB for the listener that gives snippets their own shortcuts, and its
   // strings. Main measures 5,232,236 bytes, already over the old limit, and
   // 5,238,213 with them.
-  largestJavaScript: 5_258_000,
-  entryJavaScript: 5_258_000,
+  // +18 KB for live pages: the Manual, Auto and Live choices, where Live works,
+  // its settings and command, and 3 KB of English strings. The engines, the
+  // Typst renderers and the pages load on first use. A Windows build measures
+  // 5,266,201 bytes.
+  largestJavaScript: 5_276_000,
+  entryJavaScript: 5_276_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
@@ -260,7 +264,11 @@ const limits = {
   // +25 KB, on top of 29,405,000, for snippets with their own shortcuts and the
   // menu that wraps selected text. The snippet engine still loads with its first
   // use.
-  totalJavaScript: 29_448_000,
+  // +250 KB, on top of 29,430,000, for the live LaTeX and Typst pages. Three
+  // Typst renderers, one for each Tinymist version, take 149 KB of it, and one
+  // of them loads when a Typst project shows live pages. A Windows build
+  // measures 29,661,066 bytes with them.
+  totalJavaScript: 29_698_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -274,12 +282,13 @@ const limits = {
   // forms take it to 1,145,738.
   // The 260 strings of the features above add 25 KB.
   // The names of the Wrap text snippets and what a snippet's shortcut can say
-  // add 1,548.
-  largestLocaleChunk: 1_174_000,
+  // add 1,548. The live pages take it to 1,178,606.
+  largestLocaleChunk: 1_182_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
-  // 399,167 bytes, and 400,861 with them. Actions take it to 402,907.
-  largestCss: 404_000,
+  // 399,167 bytes, and 400,861 with them. Actions take it to 402,907, and the
+  // live pages to 404,367.
+  largestCss: 405_000,
   artifactRuntime: 2_790_000,
   harperWasm: 19_000_000,
   // The real worker and the independently loaded recovery module are each

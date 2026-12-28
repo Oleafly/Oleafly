@@ -11,6 +11,9 @@ use tokio::net::TcpStream;
 const MAX_HEAD_BYTES: u64 = 16 * 1024;
 pub(super) const MAX_KEPT_MESSAGE: u64 = 64 * 1024;
 const MAX_CONTROL_PAYLOAD: u64 = 125;
+/// A listening port on this computer answers at once. One that isn't listening
+/// yet can swallow the attempt instead of refusing it.
+const TCP_CONNECT: Duration = Duration::from_millis(300);
 const OP_CONTINUATION: u8 = 0x0;
 const OP_TEXT: u8 = 0x1;
 const OP_BINARY: u8 = 0x2;
@@ -30,6 +33,7 @@ pub(super) struct WsReader {
     message: Vec<u8>,
     in_message: bool,
     discarding: bool,
+    max_message: u64,
 }
 
 pub(super) struct WsWriter {
@@ -107,7 +111,9 @@ fn verify_head(lines: &[String], key: &str) -> std::io::Result<()> {
 }
 
 async fn connect_inner(address: SocketAddr) -> std::io::Result<(WsReader, WsWriter)> {
-    let stream = TcpStream::connect(address).await?;
+    let stream = tokio::time::timeout(TCP_CONNECT, TcpStream::connect(address))
+        .await
+        .map_err(|_| Error::new(ErrorKind::TimedOut, "the preview server is not listening"))??;
     stream.set_nodelay(true)?;
     let (read, mut write) = stream.into_split();
     let mut nonce = [0u8; 16];
@@ -126,6 +132,7 @@ async fn connect_inner(address: SocketAddr) -> std::io::Result<(WsReader, WsWrit
             message: Vec::new(),
             in_message: false,
             discarding: false,
+            max_message: MAX_KEPT_MESSAGE,
         },
         WsWriter { inner: write },
     ))
@@ -152,6 +159,11 @@ fn unmask(payload: &mut [u8], mask: [u8; 4]) {
 }
 
 impl WsReader {
+    /// Longer messages are read and dropped.
+    pub(super) fn keep_messages_up_to(&mut self, bytes: u64) {
+        self.max_message = bytes;
+    }
+
     async fn read_payload(
         &mut self,
         length: u64,
@@ -241,7 +253,7 @@ impl WsReader {
                         self.message.clear();
                     }
                     let kept = self.message.len() as u64;
-                    if self.discarding || kept.saturating_add(length) > MAX_KEPT_MESSAGE {
+                    if self.discarding || kept.saturating_add(length) > self.max_message {
                         self.discarding = true;
                         self.message.clear();
                         self.skip_payload(length).await?;

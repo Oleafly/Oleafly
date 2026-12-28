@@ -251,9 +251,9 @@
     "warning_image_missing": "Kuvaa {{name}} ei löytynyt, joten se puuttuu viennistä.",
     "warning_image_unconverted": "Kuvaa {{name}} ei voitu muuntaa, joten se ei välttämättä näy tässä muodossa.",
     "warning_math_unconverted": "Tämä kaava jäi TeX-muotoon: {{formula}}",
-    "warning_one": "{{text}}",
     "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Joillakin viittauksilla ei ole vielä numeroa. Käännä dokumentti ja vie sitten uudelleen."
+    "warning_references_unnumbered": "Joillakin viittauksilla ei ole vielä numeroa. Käännä dokumentti ja vie sitten uudelleen.",
+    "warning_one": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc ei voinut muuntaa tätä dokumenttia.",
@@ -748,6 +748,16 @@
     "no_commits": "Tämän projektin Git-repositoriossa ei ole vielä committeja. Tee tiedostoistasi commit kerran ja yritä uudelleen, tai valitse Oma kopio.",
     "too_large": "Tämä projekti on liian suuri omaksi työtilakseen. Keskustelun työtilaan mahtuu enintään {{files}} tiedostoa ja {{gigabytes}} Gt.",
     "missing": "Tämän keskustelun työtila on poistunut. Se on ehkä hylätty."
+  },
+  "live_pages": {
+    "stopped": "Live-sivut pysähtyivät. Yritä uudelleen tai käytä PDF-välilehteä.",
+    "timed_out": "Live-sivuilla kesti liian kauan. Jokin asiakirjan komento ei ehkä pääty koskaan. Korjaa se tai käytä PDF-välilehteä.",
+    "not_started": "Oleafly ei voinut käynnistää live-sivuja.",
+    "failed": "Live-sivut eivät voineet näyttää tätä asiakirjaa.",
+    "not_installed": "TeXyoN ei ole asennettu. Lataa se valitsemalla Live Käännä uudelleen -valinnoista.",
+    "engine": "Live-sivut toimivat vain projekteissa, jotka käyttävät sisäänrakennettua LaTeX-moottoria.",
+    "typst_version": "Live-sivut vaativat Typst 0.13:n tai uudemman.",
+    "typst_error": "Typst löysi asiakirjasta virheen. Lokit näyttävät sen kääntämisen jälkeen."
   },
   "actions": {
     "program_not_found": "Oleafly ei löydä ohjelmaa {{program}} tältä tietokoneelta.",

@@ -96,7 +96,6 @@
     "installJapanese": "Installa il supporto per il giapponese (circa 450 MB)",
     "useCompiler": "Usa {{compiler}}",
     "installPackages_one": "Trova e installa {{name}}",
-    "installPackages_many": "Trova e installa {{count}} file",
     "installPackages_other": "Trova e installa {{count}} file",
     "downloadTypst": "Scarica Typst {{version}}",
     "useTypst": "Usa Typst {{version}}",
@@ -110,7 +109,8 @@
     "saveHtml": "Salva l'HTML nel progetto",
     "downloadPageAsPdf": "Scarica la pagina visualizzata come PDF",
     "copyPath": "Copia il percorso dell'output",
-    "invertPage": "Inverti i colori della pagina web"
+    "invertPage": "Inverti i colori della pagina web",
+    "installPackages_many": "Trova e installa {{count}} file"
   },
   "html": {
     "building": "Generazione della pagina web",
@@ -309,6 +309,34 @@
   },
   "modes": {
     "label": "Modalità anteprima",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Dal vivo",
+    "pdfHint": "Il PDF compilato, quello che condividi. Si aggiorna quando fai una pausa nella scrittura su questa scheda.",
+    "liveHint": "Pagine provvisorie, disegnate da {{engine}} mentre scrivi. Ricompila crea il PDF."
+  },
+  "live": {
+    "label": "Pagine dal vivo",
+    "page": "Pagina dal vivo {{page}}",
+    "rest": "Composizione del resto del documento",
+    "empty": "Il documento non ha ancora pagine",
+    "failedTitle": "Le pagine dal vivo si sono interrotte",
+    "failedDetail": "Riprova o usa la scheda PDF.",
+    "updating": "Aggiornamento delle pagine",
+    "steps": {
+      "engine": "Avvio del motore dal vivo",
+      "engineStarting": "Avvio di {{engine}}",
+      "engineMayDownload": "Avvio di {{engine}}. La prima volta potrebbe doversi scaricare.",
+      "downloading": "Download di {{engine}}, {{percent}}%",
+      "installing": "Installazione di {{engine}}",
+      "engineReady": "{{engine}} è attivo",
+      "files": "Lettura dei tuoi file",
+      "filesDetail": "Comprese le modifiche non salvate",
+      "pages": "Composizione delle prime pagine",
+      "pagesDetail": "I pacchetti mancanti si scaricano la prima volta",
+      "drawing": "Disegno delle pagine",
+      "drawingDetail": "Preparazione della pagina in cui eri"
+    },
+    "emptyOutline": "Questo documento non ha una struttura.",
+    "unreadable": "Il testo di questo documento non si può leggere nelle pagine dal vivo, quindi la ricerca e la struttura non funzionano."
   }
 }

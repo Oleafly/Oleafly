@@ -72,6 +72,8 @@ vi.mock("@/components/editor/cm/controller", () => ({
   linesFromAnchor: mocks.linesFromAnchor,
   selectWordAt: mocks.selectWordAt,
 }));
+const livePlaceOf = vi.hoisted(() => vi.fn());
+vi.mock("@/features/live-pages/controller", () => ({ livePlaceOf }));
 vi.mock("@/features/typst-sync", () => ({
   typstForward: mocks.typstForward,
   typstInverseHeld: (target: unknown) => mocks.typstInverse(target),
@@ -111,6 +113,7 @@ vi.mock("@/store/compile", () => ({
 import { useSettingsStore } from "@/store/settings";
 import { usePreviewDetachedStore } from "@/store/preview-detached";
 import { FORWARD_HOLD_MS, holdForwardJumps } from "@/lib/preview-forward";
+import { onLiveJump } from "@/features/live-pages/jump";
 import {
   canUseSyncTexForCheckpoint,
   forwardFromCursor,
@@ -174,6 +177,38 @@ beforeEach(() => {
     },
   };
   mocks.getCurrentLine.mockReturnValue(1);
+});
+
+describe("forwardFromCursor while the live pages are on screen", () => {
+  const place = { page: 2, x: 1, y: 2, width: 3, height: 4 };
+  let shown: ReturnType<typeof vi.fn>;
+  let hide: () => void;
+  beforeEach(() => {
+    shown = vi.fn();
+    hide = onLiveJump(shown as never);
+    livePlaceOf.mockReset().mockResolvedValue(place);
+    mocks.getCurrentLine.mockReturnValue(7);
+    mocks.state.activePath = "chapters/a.tex";
+  });
+  afterEach(() => hide());
+
+  it("asks the live engine for the line at the cursor and shows it there", async () => {
+    await forwardFromCursor();
+    expect(livePlaceOf).toHaveBeenCalledExactlyOnceWith("chapters/a.tex", 7, null);
+    expect(shown).toHaveBeenCalledExactlyOnceWith(place);
+  });
+
+  it("stays put when the line is on no page, the engine fails, or no file is open", async () => {
+    livePlaceOf.mockResolvedValueOnce(null);
+    await forwardFromCursor();
+    livePlaceOf.mockRejectedValueOnce(new Error("gone"));
+    await forwardFromCursor();
+    mocks.state.activePath = null;
+    await forwardFromCursor();
+    expect(livePlaceOf).toHaveBeenCalledTimes(2);
+    expect(mocks.logError).toHaveBeenCalledExactlyOnceWith("jump to the live pages", expect.any(Error));
+    expect(shown).not.toHaveBeenCalled();
+  });
 });
 
 describe("inverseFromClick (multi-file, 0.1.1 fix)", () => {

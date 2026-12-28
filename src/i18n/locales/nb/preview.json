@@ -308,6 +308,34 @@
   },
   "modes": {
     "label": "Forhåndsvisningsmodus",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Direkte",
+    "pdfHint": "Den kompilerte PDF-en, som du deler. Den oppdateres når du tar en pause i skrivingen på denne fanen.",
+    "liveHint": "Kladdesider, tegnet av {{engine}} mens du skriver. Kompiler på nytt lager PDF-en."
+  },
+  "live": {
+    "label": "Direktesider",
+    "page": "Direkteside {{page}}",
+    "rest": "Resten av dokumentet settes",
+    "empty": "Dokumentet har ingen sider ennå",
+    "failedTitle": "Direktesidene stoppet",
+    "failedDetail": "Prøv igjen, eller bruk fanen PDF.",
+    "updating": "Sidene oppdateres",
+    "steps": {
+      "engine": "Direktemotoren starter",
+      "engineStarting": "{{engine}} starter",
+      "engineMayDownload": "{{engine}} starter. Første gang må det kanskje lastes ned.",
+      "downloading": "{{engine}} lastes ned, {{percent}} %",
+      "installing": "{{engine}} installeres",
+      "engineReady": "{{engine}} kjører",
+      "files": "Filene dine leses",
+      "filesDetail": "Også endringer som ikke er lagret",
+      "pages": "De første sidene settes",
+      "pagesDetail": "Manglende pakker lastes ned første gang",
+      "drawing": "Sidene tegnes",
+      "drawingDetail": "Siden du var på, gjøres klar"
+    },
+    "emptyOutline": "Dokumentet har ingen disposisjon.",
+    "unreadable": "Teksten i dokumentet kan ikke leses på direktesidene, så søk og disposisjon virker ikke."
   }
 }

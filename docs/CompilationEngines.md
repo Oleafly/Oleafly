@@ -123,6 +123,128 @@ and [Calepin](#calepin) for documents that run R, Python or Julia code.
   loads a package that only XeTeX runs, such as xeCJK. A failed download is
   reported on its own, never as a missing package.
 
+### Live pages
+
+Live pages are a second, optional way to show a document while it is being
+written. They never replace the PDF: Recompile, export, sync and sharing use the
+project's compiler. **When to compile** in the Recompile menu has three choices.
+Manual compiles on request and Auto after a pause in typing. Live adds a tab of
+draft pages that follow every key. On the PDF tab, Live compiles as Auto does.
+`src/features/live-pages/availability.ts` decides where Live works, and the menu
+says why when it doesn't.
+
+`src/features/live-pages/controller.ts` starts and stops the engine of the open
+document and holds what is on screen. Each engine is a `LiveSession`
+(`session.ts`): it takes changed files and answers with pages, places in the
+source, and the words on the pages.
+
+#### LaTeX
+
+Works in projects that use Tectonic.
+
+- **Engine:** [TeXyoN](https://github.com/texyon-org/texyon), a fork of Tectonic
+  that keeps running, saves checkpoints as it typesets, and starts again from
+  the last one before an edit. It is a separate program under AGPL-3.0-or-later,
+  downloaded the first time someone picks Live in a LaTeX project. The version, checksums and
+  targets are in `src-tauri/resources/latex-live.json`. There is no build for
+  Intel Macs or Linux on ARM.
+- **Packages:** the download brings common packages. TeXyoN gets others from its
+  own server, `bundles.texyon.org`, and keeps them in its own cache. In offline
+  mode it uses only what is cached. Its packages are from TeX Live 2026, while
+  Tectonic's bundle is from 2022, so a page can break a line differently.
+- **What is typeset when:** `src/features/live-pages/latex/loop.ts` decides. An edit
+  typesets the pages in view at once. The pages after them follow in a pause of
+  200 ms, or up to 1.5 s when the document takes long. A pass from the top, which settles section numbers, references
+  and the contents, runs when an edit touched one of those, after a pause five
+  times as long as the last pass took. A pass is never interrupted, because the
+  engine would lose its checkpoints. It waits while the reader scrolls, because
+  a page can't be drawn during a pass.
+- **Words:** the engine draws pictures of pages. For selecting, searching and the
+  outline, it exports the pages as a PDF, and pdf.js reads that. This takes about
+  0.6 s for a hundred pages and 2 s for a thousand, and nothing else runs
+  meanwhile. So it happens only in a pause, after every page is typeset, and only
+  when the pointer is over the pages or the search or outline is open. A page
+  that changes loses its words until the next pause. TeXyoN can show some figures
+  that it can't write to a PDF, mostly EPS. Such a document has no words on its
+  live pages, and search and the outline say so.
+- **Scrolling:** a page takes some tens of milliseconds to draw and to bring to
+  the window. Pages that fly by are drawn at half their size, and again at full
+  size 150 ms after the scrolling rests.
+- **First pages:** TeXyoN answers its first run only after the last page, which
+  takes several seconds for a thousand pages. The entry file therefore reads a
+  small supplied file, `_oleafly_rest.tex`, right after page 4. On the first run
+  it ends the document there, and the pages are shown. Its next version is
+  empty, so the engine goes on from that checkpoint. A reader who was past those
+  pages gets the whole document in one run.
+- **Entry file:** the same generated entry as the Tectonic build, with a few
+  lines in front. `\include` of a chapter whose folder doesn't exist only warns,
+  because TeXyoN gives up on the document when it can't open the chapter's
+  `.aux` file. `\tracingonline=1` is there for TikZ: TeXyoN evaluates TikZ's
+  maths itself, with other last digits than TikZ, and a picture that fills its
+  page could spill onto a second one. That setting makes it leave the maths to
+  TikZ.
+- **Bibliography:** TeXyoN doesn't run BibTeX or Biber. The live pages read
+  every `.bbl` file the last PDF build left. A biblatex one is changed from
+  format 3.2 to the 3.3 that TeXyoN's newer biblatex reads. When a citation is
+  undefined, Oleafly builds the PDF once in the background and typesets again.
+- **Shell commands** never run, so `minted` needs the PDF tab.
+- **R and Julia documents** (`.Rnw`, `.jnw`) need the PDF tab too, because their
+  code runs before LaTeX does.
+- **Lifetime:** an engine ends a minute after the Live tab leaves the screen, or
+  after ten minutes without an edit. At most three run at a time.
+- **Code:** `crates/oleafly-latex-live` speaks TeXyoN's session protocol,
+  `src-tauri/src/latex_live.rs` holds the sessions, and
+  `src/features/live-pages/latex/` drives them. To run a folder of projects
+  through the live pages and Tectonic and compare them, use
+  `cargo run --release -p oleafly-latex-live --example check_templates`.
+
+#### Typst
+
+Works from Typst 0.13 on, the versions whose Tinymist can also tell places on a
+page.
+
+- **Engine:** `tinymist preview`, the program that also answers clicks in the
+  PDF, in a process of its own (`src-tauri/src/typst_sync/live.rs`). It gets the
+  project's fonts, inputs and package folders from the same command line as the
+  PDF build. The editor's text goes to it as `updateMemoryFiles`, saved or not,
+  one message at a time: while it typesets, newer text waits and replaces what
+  waited before.
+- **Drawing:** Tinymist sends the document as data, first whole and then only
+  what changed. The window draws it on a canvas with typst.ts's renderer, a
+  WebAssembly module. That data has no version of its own and has changed with
+  every release, so there is one renderer per Typst version, pinned to the one
+  that Tinymist was built with (`src/features/live-pages/typst/renderer.ts`).
+  When a Tinymist version in `typst-toolchain.json` changes, check
+  `tools/typst-preview-frontend/package.json` in its repository and update the
+  matching `typst-renderer-*` package.
+- **What the canvas can't draw:** the renderer leaves out the outlines of
+  letters, which `text(stroke: ..)` draws and which many documents use for a
+  bold their font doesn't have. It paints tilings black, and gradients too in
+  the renderers for Typst 0.13 and 0.14. It blurs SVG figures and doesn't
+  stretch an image that has `fit: "stretch"`. The renderer's SVG output has all
+  of them right, so `page-svg.ts` takes the outlines from it and draws them over
+  the canvas. A page with one of the others is drawn from the SVG as one
+  picture. When that picture can't be read, the page stays as the canvas has it.
+- **Changed pages:** drawing a page answers with a key for how it looks. A page
+  with the same key is left alone. A new picture is drawn on a second canvas and
+  swapped in, so the page never goes blank.
+- **Words and links** come from the renderer with each page, read once typing has
+  rested for 200 ms.
+- **Packages:** Oleafly fetches the missing ones before it starts the live
+  Tinymist, which never downloads any itself (see Packages in
+  [typst-toolchain.md](typst-toolchain.md)). When an edit imports a new package,
+  the editor or the PDF build fetches it, and the live Tinymist starts again to
+  see it.
+- **Errors:** Tinymist only says that there is one. The text comes from the
+  editor's language service. When that has nothing to say, a package may still be
+  on its way, so the engine starts again, up to twice. After that, or when the
+  editor couldn't fetch a package, Oleafly builds the PDF once in the
+  background. If that works, the pages follow, and if not, the error shows. The
+  engine also starts again when it has no page 3 s after a PDF build, because it
+  can hang on a package that was being unpacked.
+- **Speed:** drawing takes a few milliseconds. The rest is Typst's own layout,
+  which depends on the document more than on the edit.
+
 ## latexmk (system TeX compatibility)
 
 Projects that need tools Tectonic does not orchestrate, including `minted`

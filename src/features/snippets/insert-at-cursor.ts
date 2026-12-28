@@ -12,6 +12,7 @@ import {
 import { getEditorView } from "@/components/editor/cm/controller";
 import { getWysiwygEditor, getWysiwygInsertions, isWysiwygActive } from "@/components/editor/wysiwyg/controller";
 import { readClipboardText } from "@/lib/clipboard";
+import { countUse } from "@/lib/app-usage";
 import { logError } from "@/lib/log";
 import { useFilesStore } from "@/store/files";
 import { snippetLanguageForPath } from "./language";
@@ -39,6 +40,7 @@ function insertInVisualEditor(record: SnippetRecord, clipboard: string): boolean
   const exit = { from: rendered.exit, to: rendered.exit };
   insertions.insertMarkdown(editor.view, rendered.text, field?.ranges[0] ?? (rendered.fields.length > 0 ? exit : (rendered.selected ?? exit)));
   useSnippetStore.getState().recordUse(record.id);
+  countUse("editor.snippet.insert");
   return true;
 }
 
@@ -64,6 +66,7 @@ export function insertSnippetAtCursor(recordId: string, kind: Extract<SnippetTri
   if (!view) return false;
   const { from, to } = view.state.selection.main;
   if (!insertSnippet(view, record, from, to, kind)) return false;
+  countUse("editor.snippet.insert");
   view.focus();
   return true;
 }

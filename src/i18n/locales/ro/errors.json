@@ -81,10 +81,10 @@
   },
   "markdown": {
     "missing_glyphs_one": "Un caracter, {{sample}}, lipsește din PDF, deoarece fonturile folosite nu îl au. Setează mainfont sau CJKmainfont în antetul YAML la un font care îl are sau înlocuiește-l cu o imagine.",
-    "missing_glyphs_few": "{{count}} caractere, cum ar fi {{sample}}, lipsesc din PDF, deoarece fonturile folosite nu le au. Setează mainfont sau CJKmainfont în antetul YAML la un font care le are sau înlocuiește-le cu imagini.",
     "missing_glyphs_other": "{{count}} de caractere, cum ar fi {{sample}}, lipsesc din PDF, deoarece fonturile folosite nu le au. Setează mainfont sau CJKmainfont în antetul YAML la un font care le are sau înlocuiește-le cu imagini.",
     "image_unsupported": "Imaginea {{path}} nu poate fi inclusă în PDF. Salvează-o ca PNG, JPG, PDF, SVG, GIF, WebP sau BMP, apoi compilează din nou.",
-    "image_conversion_failed": "Oleafly nu a putut converti imaginea {{path}} pentru PDF. Verifică dacă fișierul se deschide sau salvează-l ca PNG ori PDF, apoi compilează din nou."
+    "image_conversion_failed": "Oleafly nu a putut converti imaginea {{path}} pentru PDF. Verifică dacă fișierul se deschide sau salvează-l ca PNG ori PDF, apoi compilează din nou.",
+    "missing_glyphs_few": "{{count}} caractere, cum ar fi {{sample}}, lipsesc din PDF, deoarece fonturile folosite nu le au. Setează mainfont sau CJKmainfont în antetul YAML la un font care le are sau înlocuiește-le cu imagini."
   },
   "tex": {
     "no_host_binary": "TinyTeX nu are un binar {{name}} compatibil cu acest sistem.",
@@ -252,10 +252,10 @@
     "warning_image_missing": "Nu s-a găsit imaginea {{name}}, așa că lipsește din export.",
     "warning_image_unconverted": "Imaginea {{name}} nu a putut fi convertită, așa că este posibil să nu apară în acest format.",
     "warning_math_unconverted": "Această formulă matematică a rămas în TeX: {{formula}}",
-    "warning_one": "{{text}}",
-    "warning_few": "{{text}}",
     "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Unele referințe nu au încă număr. Compilează documentul, apoi exportă din nou."
+    "warning_references_unnumbered": "Unele referințe nu au încă număr. Compilează documentul, apoi exportă din nou.",
+    "warning_one": "{{text}}",
+    "warning_few": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc nu a putut converti acest document.",
@@ -612,10 +612,8 @@
     "not_project_input": "Quarto nu consideră acest fișier parte a proiectului din acest folder. Omite fișierele și folderele ale căror nume încep cu _ și fișierele lăsate în afara project: render. Redenumește fișierul sau adaugă-l la project: render în _quarto.yml, apoi compilează din nou.",
     "would_overwrite": "Compilarea ar înlocui {{file}}, deoarece Quarto își scrie fișierul de lucru sub acest nume. Redenumește sau mută {{file}}, apoi compilează din nou.",
     "missing_glyphs_one": "Un caracter, {{sample}}, lipsește din PDF, deoarece fontul nu are o glifă pentru el. Setează mainfont în antetul YAML la un font care îl are.",
-    "missing_glyphs_few": "{{count}} caractere, cum ar fi {{sample}}, lipsesc din PDF, deoarece fontul nu are glife pentru ele. Setează mainfont în antetul YAML la un font care le are.",
     "missing_glyphs_other": "{{count}} de caractere, cum ar fi {{sample}}, lipsesc din PDF, deoarece fontul nu are glife pentru ele. Setează mainfont în antetul YAML la un font care le are.",
     "missing_glyphs_cjk_one": "Un caracter, {{sample}}, lipsește din PDF, deoarece fontul nu are o glifă pentru el. Adaugă CJKmainfont: {{font}} și pdf-engine: tectonic în antetul YAML, permite rularea codului în acest proiect, apoi compilează din nou.",
-    "missing_glyphs_cjk_few": "{{count}} caractere, cum ar fi {{sample}}, lipsesc din PDF, deoarece fontul nu are glife pentru ele. Adaugă CJKmainfont: {{font}} și pdf-engine: tectonic în antetul YAML, permite rularea codului în acest proiect, apoi compilează din nou.",
     "missing_glyphs_cjk_other": "{{count}} de caractere, cum ar fi {{sample}}, lipsesc din PDF, deoarece fontul nu are glife pentru ele. Adaugă CJKmainfont: {{font}} și pdf-engine: tectonic în antetul YAML, permite rularea codului în acest proiect, apoi compilează din nou.",
     "calepin_needs_typst": "Calepin are nevoie de Typst 0.15 sau mai nou. Oleafly îi transmite lui Calepin propriul Typst, așa că actualizează Oleafly sau instalează un Typst mai nou.",
     "calepin_chunk_skipped": "Limbajul acestui fragment nu este instalat sau Calepin nu l-a putut găsi. Instalează R, Python sau kernelul Jupyter numit de fragment, apoi compilează din nou.",
@@ -630,7 +628,9 @@
     "download_failed": "Oleafly nu a putut descărca {{tool}}. Verifică conexiunea, apoi încearcă din nou.",
     "install_failed": "Oleafly nu a putut instala {{tool}}.",
     "remove_failed": "Oleafly nu a putut elimina {{tool}}.",
-    "timed_out": "Notebookul a rulat mai mult de {{minutes}} minute, așa că Oleafly l-a oprit. Jurnalul arată celula la care a ajuns. Scurtează sau pune în cache acea celulă, apoi compilează din nou."
+    "timed_out": "Notebookul a rulat mai mult de {{minutes}} minute, așa că Oleafly l-a oprit. Jurnalul arată celula la care a ajuns. Scurtează sau pune în cache acea celulă, apoi compilează din nou.",
+    "missing_glyphs_few": "{{count}} caractere, cum ar fi {{sample}}, lipsesc din PDF, deoarece fontul nu are glife pentru ele. Setează mainfont în antetul YAML la un font care le are.",
+    "missing_glyphs_cjk_few": "{{count}} caractere, cum ar fi {{sample}}, lipsesc din PDF, deoarece fontul nu are glife pentru ele. Adaugă CJKmainfont: {{font}} și pdf-engine: tectonic în antetul YAML, permite rularea codului în acest proiect, apoi compilează din nou."
   },
   "attachments": {
     "too_large": "Acest fișier depășește {{max}} MB. Atașează un fișier mai mic.",
@@ -752,6 +752,16 @@
     "no_commits": "Depozitul Git al acestui proiect nu are încă nicio comitere. Comite-ți fișierele o dată și încearcă din nou sau alege Copie proprie.",
     "too_large": "Acest proiect este prea mare pentru un spațiu de lucru propriu. Spațiul de lucru al unei conversații poate avea cel mult {{files}} fișiere și {{gigabytes}} GB.",
     "missing": "Spațiul de lucru al acestei conversații nu mai există. Poate a fost eliminat."
+  },
+  "live_pages": {
+    "stopped": "Paginile în direct s-au oprit. Încearcă din nou sau folosește fila PDF.",
+    "timed_out": "Paginile în direct au durat prea mult. Poate că o comandă din document nu se termină niciodată. Corecteaz-o sau folosește fila PDF.",
+    "not_started": "Oleafly nu a putut porni paginile în direct.",
+    "failed": "Paginile în direct nu au putut afișa acest document.",
+    "not_installed": "TeXyoN nu este instalat. Alege În direct sub Recompilează pentru a-l descărca.",
+    "engine": "Paginile în direct funcționează doar în proiectele care folosesc motorul LaTeX integrat.",
+    "typst_version": "Paginile în direct necesită Typst 0.13 sau mai nou.",
+    "typst_error": "Typst a găsit o eroare în document. Jurnalele o arată după ce compilezi."
   },
   "actions": {
     "program_not_found": "Oleafly nu găsește {{program}} pe acest calculator.",

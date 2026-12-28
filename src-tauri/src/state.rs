@@ -105,6 +105,24 @@ impl CompileCancel {
         state.active_scopes > 0 && state.requested && !state.publication_cutoff_crossed
     }
 
+    /// Runs `work`, and gives up on it when the user stops the compile.
+    pub async fn unless_requested<T>(
+        &self,
+        work: impl std::future::Future<Output = T>,
+    ) -> Option<T> {
+        const LOOK_EVERY: std::time::Duration = std::time::Duration::from_millis(100);
+        tokio::pin!(work);
+        loop {
+            if self.is_requested() {
+                return None;
+            }
+            tokio::select! {
+                done = &mut work => return Some(done),
+                _ = tokio::time::sleep(LOOK_EVERY) => {}
+            }
+        }
+    }
+
     pub fn detach(&self) -> bool {
         let mut state = self.state();
         if state.active_scopes == 0 {
