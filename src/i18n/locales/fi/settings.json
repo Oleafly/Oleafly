@@ -1278,6 +1278,14 @@
           "label": "Verkkosivun tumma tila",
           "description": "Quarto-dokumenteille, joista syntyy verkkosivu. Kun valintana on Seuraa sovelluksen teemaa, sivu tummuu, kun sovellus on tumma, ja kuvat säilyttävät värinsä. Esikatselun työkalupalkin värien kääntöpainike vaihtaa tämän asentoon Päällä tai Pois."
         }
+      },
+      "opensOn": {
+        "label": "Avaa projektit välilehdelle",
+        "description": "Välilehti, jolta projekti alkaa, kun se voi näyttää live-sivuja.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Live"
+        }
       }
     },
     "sectionName": "Ulkoasu",

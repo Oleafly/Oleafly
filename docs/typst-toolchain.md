@@ -355,8 +355,32 @@ The app passes them with `--package-path` and `--package-cache-path` when the
 version accepts those flags (0.12 and later, see the capabilities table). It
 always sets `TYPST_PACKAGE_PATH` and `TYPST_PACKAGE_CACHE_PATH` too, and
 Tinymist gets the same variables. In offline mode the proxy variables point at
-an address that never answers, so Typst cannot download anything and packages
-must already be cached or vendored.
+`http://127.0.0.1:0`, an address that fails at once, so Typst cannot download
+anything and packages must already be cached or vendored. Any other closed port
+won't do: on Windows a connection to one can hang for 30 seconds.
+
+Tinymist unpacks a package right where every program looks for it, and Typst
+before 0.14 does too. A build that opens the package meanwhile finds half of
+it, and stopping the download leaves that half there for good. So the app
+fetches packages itself (`src-tauri/src/typst_packages/install.rs`):
+
+- Before a PDF build, the live pages or the editor's Tinymist starts, it
+  follows the imports from the main document through the project's files and
+  the packages, and downloads the ones that are missing. Each is unpacked
+  beside the cache folder and moved there in one step, and programs that start
+  together share one download. Typst still downloads a package whose name the
+  document puts together itself, and it reports a package that doesn't exist.
+- When a build fails with an error that a damaged package explains, such as a
+  missing file in the cache, the app compares that package with a fresh
+  download, finishes the files that are missing or cut off and builds once more.
+  Files that someone changed stay as they are. It checks each package once until
+  the app closes, so a mistake in the document isn't held up again. `typst watch`
+  builds again by itself once a file it missed is there. For other errors the app
+  restarts it.
+- The Tinymist behind the live pages and the clicks in the PDF never downloads.
+  The editor's Tinymist still can, because it also gets the package list for
+  completions that way. It remembers a failed download until it restarts, so the
+  app restarts it when the document builds and the editor still shows that error.
 
 Vendoring copies a project's packages into the project folder, so it no
 longer depends on the shared cache. "Vendor packages into project" in the Typst packages dialog works
@@ -419,7 +443,7 @@ are kept even where the folder's skip list would leave them out.
 
 ### Auto compile
 
-Auto compile is one setting for every project. In a Typst project it keeps
+Auto, under When to compile, is one setting for every project. In a Typst project it keeps
 `typst watch` running instead of compiling on a timer. The open file saves
 150 ms after you stop typing, Typst compiles, and the preview reloads at the
 same scroll position. LaTeX and Markdown projects still compile a few seconds
@@ -485,7 +509,7 @@ is not a Git repository. `SOURCE_DATE_EPOCH` gets the same value. Like the app,
 it reads the commit time only when the project folder itself holds `.git`.
 
 `--offline` works for Typst the way offline mode works in the app. The proxy
-variables point at an address that never answers, so a download fails at once.
+variables point at `http://127.0.0.1:0`, so a download fails at once.
 Packages already in the cache or in `typst-packages/` still resolve.
 
 The CLI never passes a flag that the Typst version lacks (see the capabilities

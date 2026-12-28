@@ -343,6 +343,14 @@ pub async fn overleaf_live_start(
         .await
         .map_err(CollabCommandError::from)?;
     crate::collab::live::commands::settle_started(app, project_id).await;
+    crate::app_usage::feature_event(
+        "collab.remote_live.start",
+        "collab.live",
+        "collab",
+        Some(true),
+        None,
+        &[("kind", oleafly_usage::Prop::Str("remote".to_string()))],
+    );
     Ok(info)
 }
 

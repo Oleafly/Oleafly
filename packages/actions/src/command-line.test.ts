@@ -64,7 +64,6 @@ describe("commandLine", () => {
     commandLine(`tool ${"a".repeat(60_000)} ${"${".repeat(2000)}`, values());
     matchingFiles("**/**/**/**/**/x*y*z*.tex", Array.from({ length: 2000 }, (_, index) => `${"d/".repeat(20)}${index}.tex`));
     matchingFiles(`${"*a".repeat(99)}b`, Array.from({ length: 100 }, () => "a".repeat(200)));
-    // CI measures coverage as it runs, which takes several times as long.
     expect(performance.now() - started).toBeLessThan(4000);
   });
 

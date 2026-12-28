@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { describeError } from "@/lib/app-error";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import { logError } from "@/lib/log";
 import { useFilesStore } from "@/store/files";
 
@@ -51,6 +52,8 @@ async function review(projectId: string, run: AbortController) {
     });
     const { added, dropped, files, total } = await ai.reviewWithAi(projectId, run.signal, show);
     if (!live()) return;
+    countUse("ai.pdf_review");
+    trackEvent("ai.pdf_review", "ai", { ok: true, props: { added, files } });
     finished += 1;
     useAiReviewRun.setState({ status: null, done: { seq: finished, added, dropped, files, total, model: status.model } });
   } catch (error) {

@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 
-/** Asks for one name. Pass `nested` when it opens over another dialog, such as Settings. */
 export function NameDialog({
   open,
   titleId,

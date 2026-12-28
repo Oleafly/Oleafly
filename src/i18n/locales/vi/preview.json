@@ -307,6 +307,34 @@
   },
   "modes": {
     "label": "Chế độ xem trước",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Trực tiếp",
+    "pdfHint": "Tệp PDF đã biên dịch mà bạn chia sẻ. Tệp cập nhật khi bạn tạm ngừng gõ ở thẻ này.",
+    "liveHint": "Các trang nháp do {{engine}} vẽ trong khi bạn gõ. Biên dịch lại sẽ tạo tệp PDF."
+  },
+  "live": {
+    "label": "Trang trực tiếp",
+    "page": "Trang trực tiếp {{page}}",
+    "rest": "Đang dàn trang phần còn lại của tài liệu",
+    "empty": "Tài liệu chưa có trang nào",
+    "failedTitle": "Các trang trực tiếp đã dừng",
+    "failedDetail": "Hãy thử lại hoặc dùng thẻ PDF.",
+    "updating": "Đang cập nhật các trang",
+    "steps": {
+      "engine": "Đang khởi động bộ máy trực tiếp",
+      "engineStarting": "Đang khởi động {{engine}}",
+      "engineMayDownload": "Đang khởi động {{engine}}. Lần đầu có thể phải tải xuống.",
+      "downloading": "Đang tải {{engine}}, {{percent}}%",
+      "installing": "Đang cài đặt {{engine}}",
+      "engineReady": "{{engine}} đang chạy",
+      "files": "Đang đọc các tệp của bạn",
+      "filesDetail": "Gồm cả thay đổi chưa lưu",
+      "pages": "Đang dàn những trang đầu tiên",
+      "pagesDetail": "Các gói còn thiếu được tải xuống trong lần đầu",
+      "drawing": "Đang vẽ các trang",
+      "drawingDetail": "Đang chuẩn bị trang bạn vừa xem"
+    },
+    "emptyOutline": "Tài liệu này không có dàn ý.",
+    "unreadable": "Không đọc được chữ của tài liệu này trên các trang trực tiếp, nên tìm kiếm và dàn ý không dùng được."
   }
 }

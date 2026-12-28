@@ -12,9 +12,7 @@ import { TERMINAL_LIMIT, type TerminalTab, terminalLimitMessage, useTerminalsSto
 
 export interface TerminalLaunch {
   title: string;
-  /** Relative to the project. */
   cwd?: string;
-  /** `cwd` is the project's build folder, which can be a full path outside the project. The backend checks that it is. */
   inBuildFolder?: boolean;
   command?: string;
   args?: string[];

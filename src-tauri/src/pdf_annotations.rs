@@ -852,7 +852,16 @@ pub async fn pdf_annotations_add(
     let written = tauri::async_runtime::spawn_blocking(move || add(&project_id, annotations))
         .await
         .map_err(|error| format!("PDF annotations task failed: {error}"))?;
-    announce(&app, &id, written)
+    let added = announce(&app, &id, written)?;
+    crate::app_usage::feature_event(
+        "doc.pdf.annotate",
+        "doc.pdf_annotate",
+        "doc",
+        Some(true),
+        None,
+        &[],
+    );
+    Ok(added)
 }
 
 #[tauri::command]

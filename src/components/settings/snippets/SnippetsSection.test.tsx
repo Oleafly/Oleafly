@@ -101,7 +101,7 @@ afterEach(() => {
   useSnippetStore.setState(initial, true);
 });
 
-describe("Settings › Snippets", () => {
+describe("Settings › Automation › Snippets", () => {
   it("shows a shortcut as the trigger, and languages that don't fit as a number", () => {
     const file = parseSnippetFile(
       JSON.stringify({
@@ -121,7 +121,6 @@ describe("Settings › Snippets", () => {
       ["none", "Neither", "Calepin"],
     ]);
   });
-
   it("binds the four switches to the settings store and offers a reset once one changes", async () => {
     render(<SnippetsSection />);
     const auto = screen.getByRole("switch", { name: copy.switches.auto.label });

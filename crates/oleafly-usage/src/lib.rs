@@ -1,5 +1,12 @@
 use std::path::{Path, PathBuf};
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Prop {
+    Str(String),
+    Int(i64),
+    Bool(bool),
+}
+
 pub struct Config {
     pub data_dir: PathBuf,
     pub app_version: String,
@@ -20,7 +27,19 @@ impl Usage {
 
     pub fn catalog(&self, _keys: &[String]) {}
 
+    pub fn event(
+        &self,
+        _name: &str,
+        _category: &str,
+        _ok: Option<bool>,
+        _dur_ms: Option<u64>,
+        _props: &[(&str, Prop)],
+    ) {
+    }
+
     pub fn error(&self, _source: &str, _message: &str) {}
+
+    pub fn error_with_props(&self, _source: &str, _message: &str, _props: &[(&str, Prop)]) {}
 
     pub fn shutdown(&self) {}
 
@@ -47,7 +66,15 @@ mod tests {
         usage.count("cmd.a", 1);
         usage.active(1);
         usage.catalog(&["cmd.a".into()]);
+        usage.event(
+            "app.boot",
+            "perf",
+            Some(true),
+            Some(100),
+            &[("k", Prop::Int(1))],
+        );
         usage.error("ui", "boom");
+        usage.error_with_props("app", "boom", &[("engine", Prop::Str("typst".into()))]);
         usage.shutdown();
         usage.clone().run().await;
         mark_in_app_update(data.path());

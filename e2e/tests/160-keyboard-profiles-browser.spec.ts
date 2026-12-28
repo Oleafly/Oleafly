@@ -7,7 +7,7 @@ const settings = JSON.parse(readFileSync(join(process.cwd(), "src/i18n/locales/e
 const S = settings.shortcuts;
 
 interface Keys {
-  fixture: { editors: unknown[]; picked: { name: string; text: string } | null };
+  fixture: { picked: { name: string; text: string } | null };
   text: () => string;
   selected: () => string | null;
   restore: () => void;
@@ -36,7 +36,6 @@ async function choose(page: Page, name: string) {
   await page.getByTestId("keymap-profile-trigger").click();
   await page.getByRole("menuitemradio", { name, exact: true }).click();
   await expect(page.getByTestId("keymap-profile-trigger")).toHaveText(name);
-  // The menu gives focus back once it is gone.
   await expect(page.getByRole("menu")).toHaveCount(0);
 }
 
@@ -48,7 +47,6 @@ async function menu(page: Page, item: string) {
 const body = (page: Page) =>
   page.evaluate(() => window.__keys.text().split("\\begin{document}\n").at(-1)?.split("\\end{document}")[0] ?? "");
 
-/** Presses one key with `needle` selected, in a fresh document. */
 async function press(page: Page, key: string, needle: string, caret = false) {
   await page.evaluate(([text, end]) => {
     window.__keys.restore();
@@ -57,7 +55,6 @@ async function press(page: Page, key: string, needle: string, caret = false) {
   await page.keyboard.press(key);
 }
 
-/** The editor may still be busy when the key arrives, and answers a moment later. */
 async function expectWrites(page: Page, key: string, needle: string, expected: string | RegExp) {
   await press(page, key, needle);
   const result = expect.poll(() => body(page), { message: key });
@@ -67,7 +64,6 @@ async function expectWrites(page: Page, key: string, needle: string, expected: s
 
 const wrapped = (text: string) => BODY.replace("beta", text);
 
-/** The keys TeXstudio and Texmaker share, and what both write with "beta" selected. */
 const SHARED: readonly (readonly [string, string])[] = [
   ["Shift+M", wrapped("$beta$")],
   ["Shift+D", wrapped("_{beta}")],
@@ -308,40 +304,30 @@ test.describe("keyboard profiles", () => {
     await expect(page.getByTestId("keymap-profile-trigger")).toHaveText("Texmaker 2");
   });
 
-  test("turns VS Code's keybindings into a profile after showing them", async ({ page }) => {
+  test("turns a picked VS Code keybindings file into a profile after showing them", async ({ page }) => {
     await open(page, "platform=Win32");
     await page.evaluate(() => {
-      window.__keys.fixture.editors = [
-        {
-          name: "VS Code",
-          files: [
-            {
-              profile: null,
-              text: `// Place your key bindings in this file
-              [
-                { "key": "ctrl+alt+b", "command": "latex-workshop.build", "when": "editorLangId == 'latex'" },
-                { "key": "ctrl+shift+m", "command": "latex-workshop.shortcut.texttt" },
-                { "key": "ctrl+b", "command": "editor.action.deleteLines" },
-                { "key": "ctrl+k ctrl+c", "command": "editor.action.addCommentLine" },
-                { "key": "ctrl+shift+g", "command": "workbench.view.scm" },
-              ]`,
-            },
-            { profile: "LaTeX", text: '[{ "key": "f5", "command": "latex-workshop.build" }]' },
-          ],
-        },
-        { name: "Cursor", files: [] },
-      ];
+      window.__keys.fixture.picked = {
+        name: "VS Code.json",
+        text: `// Place your key bindings in this file
+        [
+          { "key": "ctrl+alt+b", "command": "latex-workshop.build", "when": "editorLangId == 'latex'" },
+          { "key": "ctrl+shift+m", "command": "latex-workshop.shortcut.texttt" },
+          { "key": "ctrl+b", "command": "editor.action.deleteLines" },
+          { "key": "ctrl+k ctrl+c", "command": "editor.action.addCommentLine" },
+          { "key": "ctrl+shift+g", "command": "workbench.view.scm" },
+        ]`,
+      };
     });
     await menu(page, S.profiles.importVscode);
     const dialog = page.getByTestId("vscode-import");
+    await expect(dialog.getByTestId("vscode-import-submit")).toBeDisabled();
+    await dialog.getByRole("button", { name: S.vscode.chooseFile }).click();
     await expect(dialog.getByRole("listitem")).toHaveCount(3);
     await expect(dialog).toContainText("Delete line");
     await dialog.getByRole("button", { name: /2 shortcuts can't be imported/ }).click();
     await expect(dialog).toContainText(S.vscode.reasons.keySequence);
     await expect(dialog).toContainText(S.vscode.reasons.unknownCommand);
-    await dialog.getByTestId("vscode-import-source").click();
-    await expect(page.getByRole("option")).toHaveText(["VS Code", "VS Code · LaTeX"]);
-    await page.getByRole("option", { name: "VS Code", exact: true }).click();
     await dialog.getByTestId("vscode-import-submit").click();
     await expect(dialog).toHaveCount(0);
 
@@ -353,17 +339,18 @@ test.describe("keyboard profiles", () => {
     await expectWrites(page, "Control+B", "beta", "gamma\n");
   });
 
-  test("says so when VS Code has nothing to bring over", async ({ page }) => {
+  test("says so when a picked VS Code file has nothing to bring over", async ({ page }) => {
     await open(page, "platform=Win32");
     await menu(page, S.profiles.importVscode);
-    await expect(page.getByTestId("vscode-import")).toContainText(S.vscode.missingTitle);
+    const dialog = page.getByTestId("vscode-import");
+    await expect(dialog).toContainText(S.vscode.missing);
     await expect(page.locator('[data-empty-art="shortcuts"] rect').first()).toBeVisible();
-    await expect(page.getByTestId("vscode-import-submit")).toBeDisabled();
-    await page.keyboard.press("Escape");
+    await expect(dialog.getByTestId("vscode-import-submit")).toBeDisabled();
     await page.evaluate(() => {
-      window.__keys.fixture.editors = [{ name: "VS Code", files: [{ profile: null, text: "[]" }] }];
+      window.__keys.fixture.picked = { name: "keybindings.json", text: "[]" };
     });
-    await menu(page, S.profiles.importVscode);
-    await expect(page.getByTestId("vscode-import")).toContainText("No changed shortcuts in VS Code");
+    await dialog.getByRole("button", { name: S.vscode.chooseFile }).click();
+    await expect(dialog).toContainText(S.vscode.nothing);
+    await expect(dialog.getByTestId("vscode-import-submit")).toBeDisabled();
   });
 });

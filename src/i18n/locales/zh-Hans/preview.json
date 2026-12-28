@@ -307,6 +307,34 @@
   },
   "modes": {
     "label": "预览模式",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "实时",
+    "pdfHint": "编译好的 PDF，用于分享。在此标签页中，停止输入片刻后会更新。",
+    "liveHint": "输入时由 {{engine}} 绘制的草稿页面。点击“重新编译”生成 PDF。"
+  },
+  "live": {
+    "label": "实时页面",
+    "page": "实时页面第 {{page}} 页",
+    "rest": "正在排版文档的其余部分",
+    "empty": "文档还没有页面",
+    "failedTitle": "实时页面已停止",
+    "failedDetail": "请重试，或使用 PDF 标签页。",
+    "updating": "正在更新页面",
+    "steps": {
+      "engine": "正在启动实时引擎",
+      "engineStarting": "正在启动 {{engine}}",
+      "engineMayDownload": "正在启动 {{engine}}。首次使用可能需要下载。",
+      "downloading": "正在下载 {{engine}}，{{percent}}%",
+      "installing": "正在安装 {{engine}}",
+      "engineReady": "{{engine}} 正在运行",
+      "files": "正在读取你的文件",
+      "filesDetail": "包括未保存的更改",
+      "pages": "正在排版前几页",
+      "pagesDetail": "缺少的宏包会在首次使用时下载",
+      "drawing": "正在绘制页面",
+      "drawingDetail": "正在准备你之前所在的页面"
+    },
+    "emptyOutline": "这篇文档没有大纲。",
+    "unreadable": "无法在实时页面上读取这篇文档的文字，因此无法使用搜索和大纲。"
   }
 }

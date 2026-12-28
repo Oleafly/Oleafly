@@ -1278,6 +1278,14 @@
           "label": "Dunkelmodus für Webseiten",
           "description": "Für Quarto-Dokumente, die eine Webseite erstellen. Mit „An App-Design anpassen“ wird die Seite dunkel, wenn die App dunkel ist, und Bilder behalten ihre Farben. Die Schaltfläche zum Umkehren der Farben in der Werkzeugleiste der Vorschau stellt dies auf Ein oder Aus."
         }
+      },
+      "opensOn": {
+        "label": "Projekte öffnen mit",
+        "description": "Der Tab, mit dem ein Projekt startet, wenn es Live-Seiten zeigen kann.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Live"
+        }
       }
     },
     "sectionName": "Darstellung",

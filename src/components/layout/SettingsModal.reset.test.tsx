@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   setPreference: vi.fn(),
 }));
 
-vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => false }));
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => false, invoke: vi.fn(async () => null) }));
 vi.mock("@tauri-apps/plugin-shell", () => ({ open: vi.fn() }));
 vi.mock("@/lib/tauri", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tauri")>()),
@@ -158,6 +158,7 @@ describe("Settings section resets", () => {
   it("resets only Experimentation preferences after confirmation", async () => {
     const settings = useSettingsStore.getState();
     settings.setLatexTools(true);
+    settings.setLivePages(true);
     settings.setAiCompletion(true);
     settings.setAiCompletionModel("openai", "gpt-fast");
     useVisualModeStore.getState().loadProject("visual-project");
@@ -196,6 +197,7 @@ describe("Settings section resets", () => {
     expect(reset).not.toHaveAccessibleDescription();
     expect(useSettingsStore.getState()).toMatchObject({
       latexTools: false,
+      livePages: false,
       aiCompletion: false,
       aiCompletionProvider: "",
       aiCompletionModel: "",

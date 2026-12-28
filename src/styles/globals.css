@@ -1590,9 +1590,6 @@ svg.animate-spin {
   max-height: none !important;
 }
 
-/* A resize handle is easier to grab than its thin line because it reaches over the pane after it.
-   The pane before it has its scrollbar there, so the handle must not cover that side. The handle's
-   width or height includes this reach, and the negative margin takes it out of the layout. */
 .resize-reach-col {
   margin-right: -0.5rem;
   border-right: 0.5rem solid transparent;

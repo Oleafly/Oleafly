@@ -510,7 +510,7 @@ describe("detached preview zoom and settings", () => {
       await user.click(await screen.findByRole("menuitemradio", { name }));
     };
 
-    await choose(enShell.compile.autoCompile.on);
+    await choose(/^Auto \[Tectonic\]/);
     expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "auto-compile", value: true });
     await choose(/^Fast/);
     expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "compile-mode", value: "fast" });

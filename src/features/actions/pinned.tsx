@@ -20,7 +20,6 @@ function toggle(id: string, runId: string | undefined): void {
     .catch((error: unknown) => void logError("run a pinned action", error));
 }
 
-/** Pinned actions as buttons that fold into the toolbar's menu like the others. */
 export function usePinnedActions(): ToolbarControl[] {
   const { t } = useTranslation(["shell"]);
   const records = useActionStore((state) => state.records);
@@ -46,7 +45,6 @@ export function usePinnedActions(): ToolbarControl[] {
                 data-testid="pinned-action"
                 aria-label={label}
                 aria-keyshortcuts={ariaKeyShortcuts(keys || undefined)}
-                // The selection the action works on stays in the editor.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => toggle(id, running)}
                 className="flex size-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"

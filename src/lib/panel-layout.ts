@@ -24,7 +24,6 @@ const KEYBOARD_JUMP = 100;
 const SIZE_TOLERANCE = 0.01;
 const LAYOUT_TOTAL_TOLERANCE = 0.1;
 const COARSE_HIT_MARGIN_PX = 15;
-// Every handle is wider than this. With 0, a handle without a size would take presses meant for a popover over it.
 const FINE_HIT_MINIMUM_PX = 1;
 const BASE_FONT_SIZE_PX = 16;
 

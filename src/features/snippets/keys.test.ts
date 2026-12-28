@@ -22,7 +22,9 @@ import { testAction } from "@/features/actions/test-helpers";
 import { useFilesStore } from "@/store/files";
 import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { useShortcutStore } from "@/store/shortcuts";
-import { keysKeptBy, keysTakenFrom, rivalForKeys, snippetKeysToImport } from "./key-bindings";
+import { keysKeptBy, keysTakenFrom, snippetKeysToImport } from "./key-bindings";
+import { draftScope, newDraft } from "./draft";
+import { rivalForKeys } from "./rival-keys";
 import { useSnippetStore } from "./store";
 
 const ENTRIES = {
@@ -151,6 +153,15 @@ describe("keys that are taken", () => {
     const record = (id: string) => library.byId(id) ?? expect.fail(id);
     expect(rivalForKeys(record("mathHl"), { key: "F1", shift: true })?.id).toBe("hl");
     expect(rivalForKeys(record("callout"), { key: "F1", shift: true })).toBeUndefined();
+  });
+
+  it("finds no rival for a draft limited to another environment", () => {
+    setLibrary({ aligned: { body: "x", keys: "Shift-F1", languages: ["latex"], inEnvironments: ["align"] } });
+    const rival = (limits: object) => rivalForKeys(draftScope({ ...newDraft("latex"), ...limits }), { key: "F1", shift: true })?.id;
+    expect(rival({})).toBe("aligned");
+    expect(rival({ inEnvironments: "align*, gather" })).toBe("aligned");
+    expect(rival({ inEnvironments: "gather, multline" })).toBeUndefined();
+    expect(rival({ notInEnvironments: "align" })).toBeUndefined();
   });
 
   it("imports only shortcuts that are free", () => {

@@ -9,7 +9,6 @@ export type SettingsRowProps = Readonly<
     details?: ReactNode;
     icon?: ReactNode;
     control?: ReactNode;
-    /** A line across the bottom of the card, for a question about what the control just did. */
     footer?: ReactNode;
     testId?: string;
   }

@@ -122,8 +122,8 @@ describe("shared compile settings in the compile menu", () => {
         setEngine={setEngine}
         recompile={vi.fn()}
         stopCompile={vi.fn(async () => {})}
-        autoCompile={false}
-        setAutoCompile={vi.fn()}
+        timing="manual"
+        setTiming={vi.fn()}
         compileMode="normal"
         setCompileMode={vi.fn()}
         checkSyntaxBeforeCompile

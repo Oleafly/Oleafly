@@ -118,6 +118,10 @@ export function usePdfPosition(
     else timer.current ??= setTimeout(flush, SAVE_DELAY_MS);
   };
   return {
+    savedPage() {
+      later();
+      return position.current.saved.page;
+    },
     onLoad(state: PdfLoadState) {
       const box = scrollBox?.current;
       if (state.status === "loading") {

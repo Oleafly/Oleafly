@@ -68,6 +68,8 @@ impl LanguageServiceStatus {
 pub struct StartLanguageServiceRequest {
     pub kind: LanguageServiceKind,
     pub project_id: String,
+    #[serde(default)]
+    pub offline: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -616,6 +618,9 @@ pub async fn language_service_start(
     request: StartLanguageServiceRequest,
     on_event: Channel<LanguageServiceEvent>,
 ) -> Result<StartLanguageServiceResponse, LanguageServiceError> {
+    if request.kind == LanguageServiceKind::Tinymist && !request.offline {
+        crate::typst_packages::fetch_for_editor(&request.project_id).await;
+    }
     let _start_guard = state.start_gate.lock().await;
     if state.registry.shutting_down.load(Ordering::Acquire) {
         return Err(LanguageServiceError::new(

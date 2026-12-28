@@ -235,6 +235,9 @@ function onStatus(payload: StatusPayload): void {
   if (payload.projectId !== session?.projectId || payload.sessionId < session.sessionId) return;
   session.sessionId = payload.sessionId;
   if (payload.state === "compiling") {
+    // Autosave may have been first to save the file. The cycle counts just the
+    // same, or one slow cycle would keep the pace slow from then on.
+    savedAt ??= performance.now();
     const files = useFilesStore.getState();
     cycleRevision =
       activeDirty(files) && savedRevision !== null ? savedRevision : compileProjectRevision(payload.projectId);
@@ -328,6 +331,8 @@ async function runSync(): Promise<void> {
     });
     session = { projectId: want.projectId, key: want.key, sessionId: started.sessionId, alive: true, paused: false };
     if (useCompileStore.getState().livePreview.status === "starting") setStatus(want.projectId, "on");
+    // Typst reads the disk, so text typed before it ran has to get there.
+    if (activeDirty(useFilesStore.getState())) scheduleSave();
   } catch (error) {
     session = null;
     void logError("start live preview", error);

@@ -251,9 +251,9 @@
     "warning_image_missing": "Kunne ikke finde billedet {{name}}, så det mangler i eksporten.",
     "warning_image_unconverted": "Kunne ikke konvertere billedet {{name}}, så det måske ikke vises i dette format.",
     "warning_math_unconverted": "Denne matematik forblev TeX: {{formula}}",
-    "warning_one": "{{text}}",
     "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Nogle referencer har endnu ikke noget nummer. Kompiler dokumentet, og eksporter igen."
+    "warning_references_unnumbered": "Nogle referencer har endnu ikke noget nummer. Kompiler dokumentet, og eksporter igen.",
+    "warning_one": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc kunne ikke konvertere dette dokument.",
@@ -748,6 +748,16 @@
     "no_commits": "Dette projekts Git-repository har ingen commits endnu. Commit dine filer én gang, og prøv igen, eller vælg Egen kopi.",
     "too_large": "Dette projekt er for stort til sit eget arbejdsområde. Et chatarbejdsområde kan rumme op til {{files}} filer og {{gigabytes}} GB.",
     "missing": "Denne chats arbejdsområde findes ikke længere. Det er muligvis blevet kasseret."
+  },
+  "live_pages": {
+    "stopped": "De live sider stoppede. Prøv igen, eller brug fanen PDF.",
+    "timed_out": "De live sider tog for lang tid. En kommando i dokumentet bliver måske aldrig færdig. Ret den, eller brug fanen PDF.",
+    "not_started": "Oleafly kunne ikke starte de live sider.",
+    "failed": "De live sider kunne ikke vise dette dokument.",
+    "not_installed": "TeXyoN er ikke installeret. Vælg Live under Kompiler igen for at hente det.",
+    "engine": "Live sider virker kun i projekter med den indbyggede LaTeX-motor.",
+    "typst_version": "Livesider kræver Typst 0.13 eller nyere.",
+    "typst_error": "Typst fandt en fejl i dokumentet. Loggen viser den, når du har kompileret."
   },
   "actions": {
     "program_not_found": "Oleafly kan ikke finde {{program}} på denne computer.",

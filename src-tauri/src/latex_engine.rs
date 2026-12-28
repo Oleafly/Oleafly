@@ -568,7 +568,9 @@ pub async fn latex_engine_info(rescan: Option<EngineRescan>) -> EngineInfo {
 pub async fn set_phitex_enabled(enabled: bool) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || crate::config::set_phitex_enabled(enabled))
         .await
-        .map_err(|error| format!("configuration worker failed: {error}"))?
+        .map_err(|error| format!("configuration worker failed: {error}"))??;
+    crate::app_usage::setting_toggle("exp.phitex", Some("exp.phitex"), enabled);
+    Ok(())
 }
 
 fn tinytex_is_outdated(root: &Path, asset: &TinytexAsset) -> bool {

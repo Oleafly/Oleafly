@@ -27,7 +27,6 @@ import { currentSystem } from "./system";
 
 const LIST_LIMIT = 100;
 const SEGMENTS = 4;
-/** Commands that someone else wrote have to be seen, so a second Enter that was already on its way doesn't count. */
 const LOOK_FIRST_MS = 600;
 
 function Shell({ onClose, icon, title, body, testId, children }: Readonly<{ onClose: () => void; icon: ReactNode; title: string; body?: string; testId: string; children: ReactNode }>) {
@@ -49,7 +48,6 @@ function Shell({ onClose, icon, title, body, testId, children }: Readonly<{ onCl
 
 const POPUP = '[data-radix-popper-content-wrapper], [role="listbox"], [role="dialog"]:not([data-state="closed"])';
 
-/** Enter runs programs here, so a menu that closes late must not leave the keys going to the document behind. */
 function useKeptFocus() {
   const inside = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -92,7 +90,6 @@ const Detail = ({ name, value }: Readonly<{ name: string; value: string }>) => (
   </span>
 );
 
-/** Exactly what will run and where its output goes, with the answers filled in. */
 export function CommandPreview({ steps, context, questions, answers }: Readonly<{ steps: readonly Step[]; context: RunContext; questions: readonly Question[]; answers: Readonly<Record<string, string>> }>) {
   const { t } = useTranslation(["automation"]);
   return (
@@ -138,7 +135,6 @@ export function CommandPreview({ steps, context, questions, answers }: Readonly<
   );
 }
 
-/** Files, labels and references can be many, so they are searched instead of listed. */
 function ItemPicker({ id, label, kind, value, onChange, first }: Readonly<{ id: string; label: string; kind: "file" | "image" | "label" | "cite"; value: string; onChange: (value: string) => void; first: boolean }>) {
   const { t } = useTranslation(["automation"]);
   const items = useMemo(() => projectItems(kind).map((item) => item.label), [kind]);
@@ -249,7 +245,6 @@ function AskBody({ request, settle }: Readonly<{ request: AskRequest; settle: No
     setTried(true);
     if (missing.length === 0) settle({ answers, remember });
   };
-  /** Arrow keys choose an option and Space opens a list, so Enter is free to run. Ctrl+Enter runs from any field. */
   const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
     if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
     const onChoice = event.target instanceof Element && event.target.closest("[data-enter-runs]") !== null;
@@ -328,7 +323,6 @@ function TrustDialog() {
 
 const LABELLED = /^([^:]{2,60}):\s+(\S.{0,60})$/u;
 
-/** `Words in text: 512` reads better as a table. Anything less regular stays as it was printed. */
 export function resultRows(text: string): [string, string][] {
   const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
   if (lines.length < 2 || lines.length > 40) return [];

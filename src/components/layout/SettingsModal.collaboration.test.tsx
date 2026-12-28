@@ -52,12 +52,13 @@ describe("Collaboration section", () => {
     expect(screen.getByTestId("settings-section-collaboration")).toHaveAttribute("aria-current", "page");
   });
 
-  it("leaves only the LaTeX tools, PhiTeX, Notes, Overleaf live editing, AI completions and research tasks switches in Experimentation", () => {
+  it("leaves only the LaTeX tools, live LaTeX pages, PhiTeX, Notes, Overleaf live editing, AI completions and research tasks switches in Experimentation", () => {
     useSettingsStore.getState().setSettingsInitialSection("experimentation");
     render(<SettingsModal />);
     const body = within(screen.getByTestId("settings-body"));
     expect(body.getAllByRole("switch")).toEqual([
       body.getByRole("switch", { name: experimentation.latexTools.label }),
+      body.getByTestId("settings-live-pages"),
       body.getByTestId("settings-phitex"),
       body.getByTestId("settings-notes"),
       body.getByTestId("settings-overleaf-live"),

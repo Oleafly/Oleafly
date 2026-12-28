@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { type CSSProperties, useId } from "react";
 import { cn } from "@/lib/utils";
 
 export function DotPattern({
@@ -8,6 +8,7 @@ export function DotPattern({
   x = 0,
   y = 0,
   className,
+  style,
 }: Readonly<{
   width?: number;
   height?: number;
@@ -15,11 +16,13 @@ export function DotPattern({
   x?: number;
   y?: number;
   className?: string;
+  style?: CSSProperties;
 }>) {
   const id = useId().replaceAll(":", "");
   return (
     <svg
       aria-hidden="true"
+      style={style}
       className={cn("pointer-events-none absolute inset-0 h-full w-full fill-gray-400/50 dark:fill-gray-400/20", className)}
     >
       <defs>

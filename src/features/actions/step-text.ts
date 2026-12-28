@@ -31,7 +31,6 @@ export function snippetLabel(id: string): string | null {
   return record ? snippetName(record) : null;
 }
 
-/** One line that says what a step does. */
 export function stepSummary(step: Step): string {
   switch (step.kind) {
     case "program":
@@ -49,7 +48,6 @@ export function stepSummary(step: Step): string {
   }
 }
 
-/** Actions made without a group go together under one name. */
 export function groupName(record: Pick<ActionRecord, "group" | "source">): string {
   if (record.source === "project") return i18n.t(($) => $.automation.groups.project);
   const pack = packOf(record.group);

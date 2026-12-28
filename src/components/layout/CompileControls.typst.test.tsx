@@ -73,8 +73,8 @@ function renderView(engine: DocumentEngineDescriptor, over: Partial<CompileContr
       setEngine={vi.fn(async () => {})}
       recompile={vi.fn()}
       stopCompile={vi.fn(async () => {})}
-      autoCompile={false}
-      setAutoCompile={vi.fn()}
+      timing="manual"
+      setTiming={vi.fn()}
       compileMode="normal"
       setCompileMode={vi.fn()}
       checkSyntaxBeforeCompile

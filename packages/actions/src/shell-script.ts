@@ -14,7 +14,6 @@ function quoteAfter(text: string, before: Quote): Quote {
   return quote;
 }
 
-/** A value as the script reads it: from its environment, or as one of its own arguments. */
 function reference(token: TemplateToken, quote: Quote, position: number, powershell: boolean): string {
   if (token.kind === "unknown") return `\${${token.name}}`;
   if (token.kind === "files") return powershell ? `(Resolve-Path -Relative ${token.pattern})` : token.pattern;
@@ -27,10 +26,6 @@ function reference(token: TemplateToken, quote: Quote, position: number, powersh
   return quote === "'" ? `'"${value}"'` : `"${value}"`;
 }
 
-/**
- * Turns a command that needs a shell into a script. Values never become part
- * of the code: it reads them as variables, so a file name can't add a command.
- */
 export function scriptFromCommand(step: ProgramStep, language: "shell" | "powershell"): ScriptStep {
   const { command, folder, input, output, outputFile, keepGoing, onlyIf } = step;
   const asked: string[] = [];

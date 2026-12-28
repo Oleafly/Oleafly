@@ -23,7 +23,6 @@ export interface GroupAction {
   icon: LucideIcon;
   label: string;
   keys?: string;
-  /** Why it can't be used now. The button stays, and its tooltip says so. */
   refusal?: string | null;
   foldOrder?: number;
   run: () => void;
@@ -48,7 +47,6 @@ function ActionButton({ action, testId }: Readonly<{ action: GroupAction; testId
   );
 }
 
-/** An icon button of a `ToolbarGroup`, and its row in the More menu. */
 export const groupControl = (action: GroupAction, testId: string): ToolbarControl => ({
   id: action.id,
   width: GROUP_BUTTON_WIDTH,

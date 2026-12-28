@@ -13,6 +13,7 @@ import {
 } from "@/lib/tauri";
 import type { DocumentEngineDescriptor } from "@oleafly/backend-port";
 import { decodeAppError, describeError } from "@/lib/app-error";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import { formatList } from "@/lib/intl";
 import { isNotebookEngine } from "@/lib/notebook-engines";
 import { pickSavePath } from "@/lib/native-file-dialog";
@@ -150,6 +151,8 @@ export async function exportCurrentDocument(
       format === "zip"
         ? await exportProjectArchive(projectId, destination)
         : await exportConvertedDocument({ projectId, mainDoc, format, destination, engine, showStep });
+    countUse(`doc.export.${format}`);
+    trackEvent("doc.export", "doc", { ok: true, props: { format, engine: engine.id } });
     exportResultToast(extension.toUpperCase(), destination, notice, warnings);
     progress = undefined;
   } catch (error) {
@@ -265,6 +268,8 @@ export async function exportCurrentPdf(): Promise<void> {
     if (!pdfBytes) return;
     const notice = compiledOutputNotice();
     await exportPdf(projectId, dest, compiledPdfMatchesPreview() ? undefined : uint8ToBase64(pdfBytes));
+    countUse("doc.export.pdf");
+    trackEvent("doc.export", "doc", { ok: true, props: { format: "pdf" } });
     exportResultToast("PDF", dest, notice);
   } catch (e) {
     const detail = errorDetail(e);
@@ -314,6 +319,8 @@ export async function exportCurrentPagePng(scale = 3, mainDoc = resolveEffective
     const dataUrl = await renderExportedPage(pdf, 1, scale);
     assertProjectOpen(projectId);
     await exportProjectImage(projectId, dest, dataUrl.slice(dataUrl.indexOf(",") + 1));
+    countUse("doc.export.png");
+    trackEvent("doc.export", "doc", { ok: true, props: { format: "png" } });
     exportResultToast("PNG", dest);
     progress = undefined;
   } catch (e) {
@@ -356,6 +363,8 @@ export async function exportCurrentImagePng(scale = 3): Promise<void> {
     const dataUrl = await renderExportedPage(pdfBytes, usePdfViewStore.getState().page, scale);
     assertProjectOpen(projectId);
     await exportProjectImage(projectId, dest, dataUrl.slice(dataUrl.indexOf(",") + 1));
+    countUse("doc.export.png");
+    trackEvent("doc.export", "doc", { ok: true, props: { format: "png" } });
     exportResultToast("PNG", dest, notice);
   } catch (e) {
     const detail = errorDetail(e);
@@ -406,6 +415,8 @@ export async function exportCurrentTypst(request: TypstExportRequest): Promise<v
       },
       destination,
     );
+    countUse(`doc.export.typst-${extension}`);
+    trackEvent("doc.export", "doc", { ok: true, props: { format: extension, engine: "typst" } });
     exportResultToast(kind, result.files[0] ?? destination, typstContentNotice(result));
     progress = undefined;
   } catch (error) {

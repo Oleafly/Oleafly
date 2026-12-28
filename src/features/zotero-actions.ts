@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { ZoteroHit } from "@oleafly/backend-port";
 import { i18n } from "@/i18n";
 import { describeError } from "@/lib/app-error";
+import { countUse } from "@/lib/app-usage";
 import { logError } from "@/lib/log";
 import { toast } from "@/lib/toast";
 import { zoteroLibraryLookup } from "@/lib/tauri";
@@ -124,7 +125,10 @@ export async function addZoteroEntry(hit: ZoteroHit, bibliography: string): Prom
   const key = citationKeyForHit(hit);
   try {
     const result = await ensureZoteroEntries([{ hit, key }], { chooseBibliography: () => Promise.resolve(bibliography) });
-    if (!result.error) return key;
+    if (!result.error) {
+      countUse("doc.cite.zotero");
+      return key;
+    }
     toast.error(i18n.t(($) => $.references.zotero.completion.addFailed, { key, detail: result.error }));
   } catch (error) {
     void logError("add a Zotero entry", error);
@@ -140,6 +144,7 @@ export function insertZoteroCitation(
   const key = citationKeyForHit(hit);
   const cite = insert(key);
   if (!cite) return null;
+  countUse("doc.cite.zotero");
   void ensureZoteroEntries([{ hit, key }], { chooseBibliography })
     .then((result) => {
       if (result.error) toast.error(i18n.t(($) => $.references.zotero.completion.addFailed, { key, detail: result.error }));

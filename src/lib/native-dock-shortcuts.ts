@@ -152,7 +152,6 @@ export async function pauseNativeShortcuts(paused: boolean): Promise<void> {
 
 let recorders = 0;
 
-/** A settings field is waiting for keys, so the ones pressed now are for it. */
 export const recordingShortcut = (): boolean => recorders > 0;
 
 export function useNativeShortcutsPaused(active: boolean): void {

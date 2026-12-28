@@ -945,7 +945,7 @@ pub async fn term_open<R: Runtime>(
 ) -> Result<TerminalOpened, String> {
     let owner = webview_command_owner(&webview, &project_id)?;
     let ticket = terminal_open_ticket(owner);
-    open_project_terminal(
+    let opened = open_project_terminal(
         ticket,
         project_id,
         (cols, rows),
@@ -953,7 +953,16 @@ pub async fn term_open<R: Runtime>(
         options,
         Some(channel),
     )
-    .await
+    .await?;
+    crate::app_usage::feature_event(
+        "integ.terminal.open",
+        "integ.terminal",
+        "fpti",
+        Some(true),
+        None,
+        &[],
+    );
+    Ok(opened)
 }
 
 #[tauri::command]

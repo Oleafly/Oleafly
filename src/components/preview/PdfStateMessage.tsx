@@ -8,11 +8,13 @@ export function PdfStateMessage({
   title,
   detail,
   onRetry,
+  retryLabel,
 }: Readonly<{
   kind: "loading" | "error";
   title: string;
   detail: string;
   onRetry?: () => void;
+  retryLabel?: string;
 }>) {
   const { t } = useTranslation(["common", "preview"]);
   return (
@@ -36,7 +38,7 @@ export function PdfStateMessage({
       </div>
       {onRetry && (
         <Button size="sm" onClick={onRetry}>
-          {t(($) => $.preview.viewer.retry)}
+          {retryLabel ?? t(($) => $.preview.viewer.retry)}
         </Button>
       )}
     </div>

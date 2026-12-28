@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-25",
+  "name": "TeXyoN",
+  "version": "0.4.2",
+  "license": "AGPL-3.0-or-later",
+  "source": "https://github.com/texyon-org/texyon/tree/vscode-v0.4.2",
+  "allowedDownloadHosts": [
+    "mirrors.oleafly.com",
+    "github.com",
+    "release-assets.githubusercontent.com",
+    "objects.githubusercontent.com"
+  ],
+  "pack": "extension/pack",
+  "targets": {
+    "aarch64-apple-darwin": {
+      "archiveSha256": "19eff4ced1fa9123ca1ae6954760d7a4f6683bad8ee03f8631c4c552c66cda3b",
+      "archiveSize": 35886571,
+      "executable": "extension/bin/texyon",
+      "url": "https://github.com/texyon-org/texyon/releases/download/vscode-v0.4.2/texyon-darwin-arm64.vsix"
+    },
+    "x86_64-unknown-linux-gnu": {
+      "archiveSha256": "9f02d1a3d2d5dac198e779fea3d9242bde431e99151048495a7d15ae97f7251f",
+      "archiveSize": 39899499,
+      "executable": "extension/bin/texyon",
+      "url": "https://github.com/texyon-org/texyon/releases/download/vscode-v0.4.2/texyon-linux-x64.vsix"
+    },
+    "x86_64-pc-windows-msvc": {
+      "archiveSha256": "4688cc25d4d46a0bfcaab3fd999e05c8a1e3b9b5acb328e3fc4467c1eac34b8c",
+      "archiveSize": 33019291,
+      "executable": "extension/bin/texyon.exe",
+      "url": "https://github.com/texyon-org/texyon/releases/download/vscode-v0.4.2/texyon-win32-x64.vsix"
+    }
+  }
+}

@@ -15,10 +15,11 @@ export function snippetsByKeys(library: SnippetLibrary): ReadonlyMap<string, rea
 }
 
 /**
- * The snippet a shared shortcut means here. One for the place the cursor is in
- * beats one that works anywhere, a snippet for Quarto beats one for Markdown,
- * and yours beat the ones that came with the app. A single match always runs,
- * wherever the cursor is, because the shortcut was pressed on purpose.
+ * The snippet a shared shortcut means here. One limited to an environment around
+ * the cursor beats one for the place it is in, which beats one that works
+ * anywhere. A snippet for Quarto beats one for Markdown, and yours beat the ones
+ * that came with the app. A single match always runs, wherever the cursor is,
+ * because the shortcut was pressed on purpose.
  */
 export function snippetForKeys(
   records: readonly SnippetRecord[],
@@ -30,7 +31,7 @@ export function snippetForKeys(
   if (usable.length < 2) return usable[0] ?? null;
   const score = (record: SnippetRecord): number => {
     if (!fits(record)) return 0;
-    return record.place === "any" ? 1 : 2;
+    return 1 + (record.place === "any" ? 0 : 1) + (record.inEnvironments?.length ? 2 : 0);
   };
   return usable
     .map((record) => ({ record, score: score(record) }))
@@ -41,16 +42,4 @@ export function snippetForKeys(
         layerRank(b.record.layer) - layerRank(a.record.layer) ||
         b.record.priority - a.record.priority,
     )[0].record;
-}
-
-/** Whether both could be meant by one shortcut in the same document. */
-export function sharesDocuments(a: SnippetRecord, b: SnippetRecord): boolean {
-  if (a.place !== b.place && a.place !== "any" && b.place !== "any" && !bothMath(a, b)) return false;
-  const languages: readonly SnippetLanguage[] = ["latex", "typst", "markdown", "bibtex"];
-  return languages.some((language) => inLanguage(a, language) && inLanguage(b, language));
-}
-
-function bothMath(a: SnippetRecord, b: SnippetRecord): boolean {
-  const places = [a.place, b.place];
-  return places.includes("math") && places.every((place) => place.includes("math"));
 }

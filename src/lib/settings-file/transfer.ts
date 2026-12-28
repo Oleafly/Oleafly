@@ -40,7 +40,7 @@ export const SETTINGS_FILE_NAME = "oleafly-settings.json";
 const PDF_CAPTURE_KEY = "oleafly:ai_pdf_capture";
 const AI_CONFIG_CHANGED_EVENT = "oleafly:ai-config-changed";
 const BYTE_ORDER_MARK = 0xfeff;
-const COMPILE_KEYS = ["autoCompile", "compileMode", "checkSyntaxBeforeCompile", "stopOnFirstError"] as const;
+const COMPILE_KEYS = ["autoCompile", "live", "compileMode", "checkSyntaxBeforeCompile", "stopOnFirstError"] as const;
 const DICTATION_KEYS = ["model", "language", "enter"] as const;
 
 const configListeners = new Set<() => void>();
@@ -124,9 +124,9 @@ function pickConfig(config: AppConfig): ConfigPreferences {
 }
 
 function compilePreferences(): CompilePreferences {
-  const { autoCompile, compileMode, checkSyntaxBeforeCompile, stopOnFirstError } = useCompileStore.getState();
+  const { autoCompile, live, compileMode, checkSyntaxBeforeCompile, stopOnFirstError } = useCompileStore.getState();
   const { followOpenFile } = useCompileRootStore.getState();
-  return { autoCompile, compileMode, checkSyntaxBeforeCompile, stopOnFirstError, followOpenFile };
+  return { autoCompile, live, compileMode, checkSyntaxBeforeCompile, stopOnFirstError, followOpenFile };
 }
 
 export async function readConfigPreferences(): Promise<ConfigPreferences | null> {
@@ -282,6 +282,10 @@ function applyCompile(changes: Partial<CompilePreferences>): void {
   const store = useCompileStore.getState();
   if (changes.autoCompile !== undefined && changes.autoCompile !== store.autoCompile) {
     store.setAutoCompile(changes.autoCompile);
+  }
+  if (changes.live !== undefined && changes.live !== useCompileStore.getState().live) {
+    const { autoCompile, setCompileTiming } = useCompileStore.getState();
+    setCompileTiming(changes.live ? "live" : autoCompile ? "auto" : "manual");
   }
   if (changes.compileMode !== undefined && changes.compileMode !== store.compileMode) {
     store.setCompileMode(changes.compileMode);

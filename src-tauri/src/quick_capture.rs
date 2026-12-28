@@ -473,6 +473,14 @@ pub async fn quick_capture_configure<R: Runtime>(
 
 #[tauri::command]
 pub async fn quick_capture_open(app: AppHandle) {
+    crate::app_usage::feature_event(
+        "tool.quick_capture",
+        "tool.quick_capture",
+        "tool",
+        None,
+        None,
+        &[],
+    );
     toggle(&app);
 }
 

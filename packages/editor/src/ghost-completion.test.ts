@@ -553,7 +553,7 @@ describe("requested ghost completion", () => {
   function mountRequested(
     doc: string,
     request: ReturnType<typeof requester>["request"],
-    options: { enabled?: () => boolean; warm?: () => void; extensions?: Extension[] } = {},
+    options: { enabled?: () => boolean; warm?: () => void; onAccept?: () => void; extensions?: Extension[] } = {},
   ): EditorView {
     const view = new EditorView({
       state: EditorState.create({
@@ -561,7 +561,12 @@ describe("requested ghost completion", () => {
         selection: { anchor: doc.length },
         extensions: [
           ...(options.extensions ?? []),
-          requestedGhostCompletion(request, { delayMs: 50, enabled: options.enabled, warm: options.warm }),
+          requestedGhostCompletion(request, {
+            delayMs: 50,
+            enabled: options.enabled,
+            warm: options.warm,
+            onAccept: options.onAccept,
+          }),
         ],
       }),
       parent: document.body,
@@ -614,7 +619,8 @@ describe("requested ghost completion", () => {
 
   it("asks after the pause and Tab inserts the answer", async () => {
     const requests = requester();
-    const view = mountRequested("The results", requests.request);
+    const onAccept = vi.fn();
+    const view = mountRequested("The results", requests.request, { onAccept });
     type(view, " sh");
     vi.advanceTimersByTime(49);
     expect(requests.calls).toHaveLength(0);
@@ -626,9 +632,11 @@ describe("requested ghost completion", () => {
     await answer(requests.calls[0], "ow a clear trend.");
     expect(pendingGhostCompletion(view)).toBe("ow a clear trend.");
     expect(view.dom.querySelector(".cm-ghostCompletion")?.textContent).toBe("ow a clear trend.");
+    expect(onAccept).not.toHaveBeenCalled();
 
     expect(runTabOrder(view)).toBe(true);
     expect(view.state.doc.toString()).toBe("The results show a clear trend.");
+    expect(onAccept).toHaveBeenCalledTimes(1);
     view.destroy();
   });
 

@@ -1,5 +1,6 @@
 import type { Finding } from "@oleafly/preflight";
 import { i18n } from "@/i18n";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import { notifyError, toast } from "@/lib/toast";
 import { usePreflightStore } from "@/store/preflight";
 import type { WritingSettings } from "@oleafly/preflight/writing/settings";
@@ -8,6 +9,10 @@ import { applyWritingFixes, ignoreFinding, updateWritingSettings } from "./writi
 export async function fixWritingFindings(findings: readonly Finding[]): Promise<void> {
   try {
     const outcome = await applyWritingFixes(findings);
+    if (outcome.applied > 0) {
+      countUse("editor.writing_fix");
+      trackEvent("editor.writing_fix", "editor", { props: { applied: outcome.applied } });
+    }
     if (outcome.failedFiles.length > 0) toast.error(i18n.t(($) => $.preflight.panel.writing.fixFailed));
     if (outcome.applied > 1) toast.success(i18n.t(($) => $.preflight.panel.writing.fixed, { count: outcome.applied }));
     if (outcome.skipped > 0) toast.info(i18n.t(($) => $.preflight.panel.writing.skipped, { count: outcome.skipped }));

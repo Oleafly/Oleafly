@@ -1,5 +1,6 @@
 import { getEditorView, insertAtCursor, replaceRange } from "@/components/editor/cm/controller";
 import { isWysiwygActive } from "@/components/editor/wysiwyg/controller";
+import { countUse } from "@/lib/app-usage";
 import { formattingProfileForPath } from "@/lib/document-engine";
 import {
   caretCiteSite,
@@ -42,6 +43,7 @@ export function insertCitationKey(key: string): string | null {
   const text = citationText(doc, format, site, key);
   if (site.from === from && site.to === to) insertAtCursor(text);
   else replaceRange(site.from, site.to, text);
+  countUse("doc.cite.insert");
   return text.slice(site.separator.length);
 }
 
@@ -62,5 +64,6 @@ export function insertCitationKeys(keys: readonly string[], at: number): string 
   const spaced = at === 0 || /\s/u.test(doc.charAt(at - 1));
   const lead = format === "latex" ? "~" : " ";
   replaceRange(at, at, spaced ? text : lead + text);
+  countUse("doc.cite.insert");
   return text;
 }

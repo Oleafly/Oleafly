@@ -2,10 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const record = vi.fn(async (_counts: Record<string, number>, _activeS: number) => {});
+const sendEvents = vi.fn(async (_events: unknown[]) => {});
 const catalog = vi.fn(async (_keys: string[]) => {});
 
 vi.mock("@/lib/tauri", () => ({
   appUsageRecord: (counts: Record<string, number>, activeS: number) => record(counts, activeS),
+  appUsageEvents: (events: unknown[]) => sendEvents(events),
   appUsageCatalog: (keys: string[]) => catalog(keys),
 }));
 
@@ -21,6 +23,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(1_000_000);
   record.mockClear();
+  sendEvents.mockClear();
   catalog.mockClear();
   vi.spyOn(document, "hasFocus").mockReturnValue(true);
 });
@@ -55,7 +58,7 @@ describe("counting and flushing", () => {
     expect(record).not.toHaveBeenCalled();
   });
 
-  it("counts active time only while focused and recently used", async () => {
+  it("counts active time only while focused and caps sleep jumps", async () => {
     const { usage } = await load();
     usage.installAppUsage();
     vi.advanceTimersByTime(30_000);
@@ -64,10 +67,43 @@ describe("counting and flushing", () => {
     const idle = record.mock.calls.slice(-1)[0];
     expect(idle?.[1]).toBeLessThanOrEqual(30);
     record.mockClear();
-    window.dispatchEvent(new KeyboardEvent("keydown"));
+    window.dispatchEvent(new Event("blur"));
     vi.mocked(document.hasFocus).mockReturnValue(false);
+    vi.advanceTimersByTime(25_000);
+    vi.mocked(document.hasFocus).mockReturnValue(true);
+    window.dispatchEvent(new Event("focus"));
+    vi.advanceTimersByTime(5_000);
+    expect(record).toHaveBeenLastCalledWith({}, 5);
+    record.mockClear();
+    vi.setSystemTime(Date.now() + 8 * 3600 * 1000);
+    window.dispatchEvent(new KeyboardEvent("keydown"));
+    usage.flushUse();
+    expect(record.mock.calls[0]?.[1]).toBeLessThanOrEqual(30);
+  });
+
+  it("recovers focus on first input when launched hidden without a focus event", async () => {
+    vi.mocked(document.hasFocus).mockReturnValue(false);
+    const { usage } = await load();
+    usage.installAppUsage();
     vi.advanceTimersByTime(30_000);
     expect(record).not.toHaveBeenCalled();
+    vi.mocked(document.hasFocus).mockReturnValue(true);
+    window.dispatchEvent(new Event("wheel"));
+    vi.advanceTimersByTime(10_000);
+    usage.flushUse();
+    expect(record).toHaveBeenLastCalledWith({}, 10);
+  });
+
+  it("batches structured events and flushes them", async () => {
+    const { usage } = await load();
+    usage.trackEvent("app.boot", "perf", { ok: true, durMs: 412.6, props: { mount_ms: 120, empty: "  " } });
+    usage.flushUse(1_000_000);
+    expect(sendEvents).toHaveBeenCalledWith([
+      { e: "app.boot", cat: "perf", ok: true, durMs: 413, props: { mount_ms: 120 } },
+    ]);
+    sendEvents.mockClear();
+    usage.flushUse(1_000_000);
+    expect(sendEvents).not.toHaveBeenCalled();
   });
 
   it("flushes when the window is hidden or closed", async () => {
@@ -106,12 +142,13 @@ describe("failures inside counting", () => {
     });
     expect(() => usage.installAppUsage()).not.toThrow();
     expect(() => usage.countUse("cmd.a")).not.toThrow();
+    expect(() => usage.trackEvent("app.boot", "perf")).not.toThrow();
     expect(() => usage.flushUse()).not.toThrow();
   });
 });
 
 describe("installAppUsage", () => {
-  it("counts command runs and sends the catalog of commands and panels once", async () => {
+  it("counts command runs, tracks fpti events, and sends the catalog once", async () => {
     const { usage, registry } = await load();
     registry.registerCommand({ id: "exportPdf", surfaces: ["palette"], label: "Export", order: 1, run: () => {} });
     registry.registerRailTab({ id: "notes", label: "Notes", icon: () => null, section: "explore", order: 1, panel: () => null });
@@ -126,5 +163,8 @@ describe("installAppUsage", () => {
     });
     usage.flushUse();
     expect(record).toHaveBeenLastCalledWith({ "cmd.exportpdf": 1 }, 0);
+    expect(sendEvents).toHaveBeenLastCalledWith([
+      { e: "feature.cmd", cat: "fpti", props: { id: "exportpdf" } },
+    ]);
   });
 });

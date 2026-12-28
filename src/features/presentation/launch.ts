@@ -1,5 +1,6 @@
 import type { PresentMode } from "@/components/preview/PdfToolbarControls";
 import type { PresentationSource } from "@/features/presentation/navigation";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import { logError } from "@/lib/log";
 import { useSettingsStore } from "@/store/settings";
 import { useTypstVariantStore } from "@/store/typst-variant";
@@ -27,6 +28,8 @@ export async function present(request: PresentRequest): Promise<void> {
       variant: request.typst ? (useTypstVariantStore.getState().selections[request.projectId] ?? null) : null,
       offline: useSettingsStore.getState().offline,
     });
+    countUse(request.mode === "presenter" ? "doc.present.presenter" : "doc.present");
+    trackEvent("doc.present", "doc", { props: { mode: request.mode, typst: request.typst } });
   } catch (error) {
     void logError("start presentation", error);
   }

@@ -517,6 +517,10 @@
     "keymapProfile": {
       "label": "Bytt tastaturprofil",
       "keywords": "tastatur hurtigtaster taster profil"
+    },
+    "livePages": {
+      "enable": "Slå på direktesider",
+      "disable": "Slå av direktesider"
     }
   },
   "community": {
@@ -527,11 +531,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Av",
-      "on": "På",
-      "title": "Automatisk kompilering",
-      "help": "Kompilerer noen sekunder etter at du slutter å skrive, og lagrer den åpne filen først. Etter Stopp venter den på neste endring. Et prosjekt som kjører kode, kompileres bare ved åpning når dette er på.",
-      "typstHelp": "Typst kjører hele tiden og oppdaterer PDF-filen like etter at du slutter å skrive. Den åpne filen lagres automatisk mens dette er på.",
       "typstStarting": "Starter Typst",
       "typstRestarting": "Typst starter på nytt",
       "typstFailed": "Typst stoppet etter gjentatte feil. Rediger filen for å starte det igjen."
@@ -662,7 +661,28 @@
       "main": "Alltid hoveddokumentet",
       "change": "Bytt hoveddokument…"
     },
-    "filling": "Prosjektet lastes fortsatt ned fra Overleaf. Du kan kompilere når alle filene er her."
+    "filling": "Prosjektet lastes fortsatt ned fra Overleaf. Du kan kompilere når alle filene er her.",
+    "timing": {
+      "title": "Når det kompileres",
+      "manual": "Manuelt",
+      "manualDetail": "Når du trykker på Kompiler på nytt",
+      "auto": "Automatisk",
+      "autoDetail": "Når du tar en pause i skrivingen",
+      "live": "Direkte",
+      "liveDetail": "Mens du skriver",
+      "liveDownload": "Mens du skriver. Laster først ned {{size}}.",
+      "systemTex": "systemets TeX",
+      "help": "Automatisk kompilerer noen sekunder etter at du slutter å skrive, og lagrer den åpne filen først. Etter Stopp venter den på neste endring. Et prosjekt som kjører kode, kompileres ved åpning bare med Automatisk.",
+      "typstHelp": "Automatisk holder Typst i gang og oppdaterer PDF-en like etter at du slutter å skrive. Den åpne filen lagres av seg selv.",
+      "liveHelp": "Direkte viser kladdesider i en egen fane, tegnet av {{live}}. {{compiler}} lager fortsatt PDF-en. Et prosjekt som ikke kan bruke Direkte, kompileres som med Automatisk.",
+      "blocked": {
+        "compiler": "Fungerer bare med kompilatoren Tectonic",
+        "document": "Fungerer bare i LaTeX- og Typst-dokumenter",
+        "computer": "TeXyoN er ikke tilgjengelig for denne maskinen",
+        "typstVersion": "Krever Typst 0.13 eller nyere",
+        "window": "Ikke mens PDF-en er i et eget vindu"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Velg en dato"
@@ -1259,6 +1279,14 @@
         "description": "Kompilerer pdfLaTeX- og XeLaTeX-prosjekter som bruker latexmk, med PhiTeX, en TeX-motor du installerer selv. LuaLaTeX-prosjekter blir på latexmk, og det gjør alle prosjekter hvis PhiTeX ikke er installert. Av som standard mens det fortsatt er i beta.",
         "notFound": "Oleafly finner ikke PhiTeX på denne datamaskinen, så latexmk-prosjekter kompileres fortsatt med latexmk.",
         "saveFailed": "Bryteren for PhiTeX kunne ikke lagres. Prøv igjen."
+      },
+      "livePages": {
+        "label": "Direktesider",
+        "description": "Legger til Direkte i valgene under Kompiler på nytt. Sidene endrer seg da mens du skriver, i en fane ved siden av PDF-en, i LaTeX- og Typst-prosjekter. Av som standard i betaperioden.",
+        "download": "LaTeX-sider tegnes av TeXyoN, en egen motor ({{size}}) som lastes ned første gang du velger Direkte.",
+        "installed": "TeXyoN {{version}} er installert ({{license}}).",
+        "remove": "Fjern TeXyoN",
+        "unsupported": "TeXyoN er ikke tilgjengelig for denne maskinen, så Direkte fungerer bare i Typst-prosjekter."
       },
       "researchTasks": {
         "description": "En agent jobber på egen hånd i en kopi av prosjektet og lar endringene stå klare til gjennomgang. Svært ustabilt: kjøringer kan stoppe opp, mislykkes eller etterlate endringer du må rydde opp i for hånd, og de bruker leverandørens kvote hele tiden. Legger til seksjonen Forskning i Innstillinger. Hvis du slår det av, stoppes alle oppgaver som kjører. Av som standard. Aktiver det på eget ansvar.",

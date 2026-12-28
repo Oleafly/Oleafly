@@ -47,6 +47,8 @@ type ChannelFactory = <T>(
 export interface TauriLanguageServiceTransportOptions {
   invoke?: InvokeCommand;
   channelFactory?: ChannelFactory;
+  /** Whether the app must not download anything now. */
+  offline?: () => boolean;
 }
 
 type BackendStatus =
@@ -800,8 +802,10 @@ export function isTauriLanguageServiceAvailable(): boolean {
   return isTauri();
 }
 
-export function createTauriLanguageServiceTransport(): TauriLanguageServiceTransport {
-  return new TauriLanguageServiceTransport();
+export function createTauriLanguageServiceTransport(
+  options?: TauriLanguageServiceTransportOptions,
+): TauriLanguageServiceTransport {
+  return new TauriLanguageServiceTransport(options);
 }
 
 export class TauriLanguageServiceTransport
@@ -809,6 +813,7 @@ export class TauriLanguageServiceTransport
 {
   private readonly invokeCommand: InvokeCommand;
   private readonly createChannel: ChannelFactory;
+  private readonly offline: () => boolean;
   private transportStatus: LanguageServiceTransportStatus = {
     state: "stopped",
     session: null,
@@ -832,6 +837,7 @@ export class TauriLanguageServiceTransport
     this.createChannel =
       options.channelFactory ??
       ((onmessage) => new Channel(onmessage));
+    this.offline = options.offline ?? (() => false);
   }
 
   status(): LanguageServiceTransportStatus {
@@ -976,6 +982,7 @@ export class TauriLanguageServiceTransport
           request: {
             projectId: options.projectId,
             kind: options.kind,
+            ...(this.offline() && { offline: true }),
           },
           onEvent: channel,
         },

@@ -159,7 +159,9 @@ where
             }
             let mut result = finish_without_tools(result, &outcome);
             result.history = request.messages;
-            result.history.push(assistant_message(&outcome));
+            result
+                .history
+                .push(history_assistant_message(resolved, &outcome));
             return Ok(result);
         }
         append_tool_turns(
@@ -438,7 +440,7 @@ where
     } else {
         None
     };
-    let assistant = assistant_message(&outcome);
+    let assistant = history_assistant_message(resolved, &outcome);
     request.messages.push(assistant);
     let guarded = guard_tool_arguments(
         run_tool.clone(),
@@ -544,14 +546,14 @@ pub fn assistant_message(outcome: &StreamOutcome) -> Message {
     }
 }
 
+fn history_assistant_message(resolved: &Resolved, outcome: &StreamOutcome) -> Message {
+    let mut message = assistant_message(outcome);
+    drop_unsent_reasoning(resolved, std::slice::from_mut(&mut message));
+    message
+}
+
 fn drop_unsent_reasoning(resolved: &Resolved, messages: &mut [Message]) {
-    if matches!(
-        resolved.wire,
-        Wire::OpenAiChat {
-            reasoning_content: true,
-            ..
-        }
-    ) {
+    if crate::wire::replays_reasoning(resolved) {
         return;
     }
     for message in messages {
@@ -923,7 +925,9 @@ fn append_final_response(
     } else {
         None
     };
-    request.messages.push(assistant_message(outcome));
+    request
+        .messages
+        .push(history_assistant_message(resolved, outcome));
     if let Some(mut input) = responses_input {
         if outcome.response_items.is_empty() {
             request.openai_responses_input = None;
@@ -2592,6 +2596,112 @@ mod tests {
             assert_eq!(outcome.error, None);
             assert_eq!(outcome.text, "partial");
             assert_eq!(script.requests.lock().unwrap().len(), 1);
+        }
+
+        #[test]
+        fn local_custom_providers_drop_unsent_reasoning_parts() {
+            let local = Resolved {
+                provider_id: "lemonade".into(),
+                model_id: "Qwen3.5-4B-GGUF".into(),
+                credential: String::new(),
+                auth: None,
+                wire: Wire::OpenAiChat {
+                    base_url: "http://localhost:13305/v1".into(),
+                    reasoning_content: true,
+                },
+                caps: crate::caps::ModelCaps::default(),
+            };
+            let deepseek = Resolved {
+                provider_id: "deepseek".into(),
+                model_id: "deepseek-flash".into(),
+                credential: String::new(),
+                auth: None,
+                wire: Wire::OpenAiChat {
+                    base_url: "https://api.deepseek.com".into(),
+                    reasoning_content: true,
+                },
+                caps: crate::caps::ModelCaps::default(),
+            };
+            let sample = || {
+                vec![Message {
+                    role: Role::Assistant,
+                    content: vec![
+                        ContentPart::Reasoning {
+                            text: "scratchpad".into(),
+                        },
+                        ContentPart::text("answer"),
+                    ],
+                }]
+            };
+            let mut local_messages = sample();
+            drop_unsent_reasoning(&local, &mut local_messages);
+            assert_eq!(local_messages[0].content, vec![ContentPart::text("answer")]);
+
+            let mut deepseek_messages = sample();
+            drop_unsent_reasoning(&deepseek, &mut deepseek_messages);
+            assert_eq!(deepseek_messages[0].content.len(), 2);
+        }
+
+        #[tokio::test]
+        async fn lemonade_tool_run_drops_unsent_reasoning_and_sends_thinking_off() {
+            let script = serve(vec![
+                ("200 OK", "text/event-stream", reasoned_call_stream()),
+                ("200 OK", "text/event-stream", text_stream("Fixed line 29.")),
+            ]);
+            let resolved = Resolved {
+                provider_id: "lemonade".into(),
+                model_id: "Qwen3.5-4B-GGUF".into(),
+                credential: String::new(),
+                auth: None,
+                wire: Wire::OpenAiChat {
+                    base_url: format!("http://{}", script.address),
+                    reasoning_content: true,
+                },
+                caps: crate::caps::ModelCaps {
+                    reasoning: crate::caps::ReasoningCaps {
+                        flag: Some(true),
+                        toggle: true,
+                        ..crate::caps::ReasoningCaps::default()
+                    },
+                    ..crate::caps::ModelCaps::default()
+                },
+            };
+            let outcome = tokio::time::timeout(
+                Duration::from_secs(10),
+                crate::run::run_agent(
+                    &crate::build_client().unwrap(),
+                    &resolved,
+                    tool_request(crate::effort::Effort::Off),
+                    &RunConfig {
+                        max_retries: 0,
+                        ..RunConfig::default()
+                    },
+                    quiet_runner(),
+                    |_| {},
+                ),
+            )
+            .await
+            .expect("the run did not finish")
+            .unwrap();
+            assert_eq!(outcome.error, None);
+            assert_eq!(outcome.text, "Fixed line 29.");
+            let requests = script.requests.lock().unwrap();
+            assert_eq!(requests.len(), 2);
+            for request in requests.iter() {
+                assert_eq!(request["reasoning_effort"], "none");
+                assert_eq!(request["enable_thinking"], false);
+            }
+            assert_eq!(requests[0]["messages"][0], requests[1]["messages"][0]);
+            assert_eq!(requests[0]["tools"], requests[1]["tools"]);
+            assert!(requests[1]["messages"][2]
+                .get("reasoning_content")
+                .is_none());
+            assert!(outcome.history.iter().all(|message| {
+                !message
+                    .content
+                    .iter()
+                    .any(|part| matches!(part, ContentPart::Reasoning { .. }))
+            }));
         }
     }
 }

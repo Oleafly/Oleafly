@@ -2071,6 +2071,7 @@
     "info_other": "{{count}} thông báo thông tin",
     "zeroProblems": "0 vấn đề",
     "showLog": "Hiện nhật ký biên dịch",
+    "goToError": "Đến lỗi đầu tiên",
     "words_other": "<n>{{words}}</n> từ",
     "showProjectInfo": "Hiện thông tin dự án",
     "spelling": "Chính tả <n>{{issues}}</n>",

@@ -8,11 +8,9 @@ import { type ActionFolders, actionFolders, locatePrograms } from "./ipc";
 interface Known {
   projectId: string | null;
   folders: ActionFolders | null;
-  /** Where each program is, or null when it isn't on this computer. */
   programs: Readonly<Record<string, string | null>>;
 }
 
-/** What the action editor shows beside a command: today's values and whether its program exists. */
 export const useKnownPrograms = create<Known>(() => ({ projectId: null, folders: null, programs: {} }));
 
 const LONG_VALUE = 60;

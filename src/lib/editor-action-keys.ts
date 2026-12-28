@@ -13,10 +13,8 @@ const BUILT_IN_BY_ACTION: ReadonlyMap<EditorKeyId, BuiltInKeyId> = new Map(
   EDITOR_KEY_DEFINITIONS.flatMap(({ id, builtIn }) => (builtIn ? [[id, builtIn] as const] : [])),
 );
 
-/** Fixed keys that an action in the Editor tab already shows as its own. */
 export const BUILT_INS_WITH_AN_ACTION: ReadonlySet<BuiltInKeyId> = new Set(BUILT_IN_BY_ACTION.values());
 
-/** Keys the editor never sees as fixed ones: recorded for an action, or compiling. */
 export function takenEditorKeys(
   keys: Readonly<EditorKeyBindings>,
   compile: readonly ShortcutBinding[],
@@ -32,7 +30,6 @@ export function untakenBuiltInKeys(id: BuiltInKeyId, taken: ReadonlySet<string>)
   });
 }
 
-/** Every key that runs the action now, the recorded one first. */
 export function editorActionKeysIn(
   id: EditorKeyId,
   keys: Readonly<EditorKeyBindings>,
@@ -51,12 +48,10 @@ export function editorActionKeys(id: EditorKeyId): string[] {
   return editorActionKeysIn(id, useEditorKeymapStore.getState().keys, takenNow());
 }
 
-/** A fixed key to show beside its action, or "" once a recorded key took it. */
 export function untakenBuiltInKey(id: BuiltInKeyId): string {
   return untakenBuiltInKeys(id, takenNow())[0] ?? "";
 }
 
-/** Finds the key to show beside an action in a tooltip or a menu, and follows changes. */
 export function useEditorActionKey(): (id: EditorKeyId) => string {
   const keys = useEditorKeymapStore((state) => state.keys);
   const recompile = useShortcutStore((state) => state.bindings.recompile);

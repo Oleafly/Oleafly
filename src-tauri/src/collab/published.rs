@@ -39,7 +39,7 @@ pub async fn collab_publish_note(
         title,
         html,
     });
-    authed(
+    let published = authed(
         state.inner(),
         &AppHost::new(app),
         server,
@@ -49,7 +49,16 @@ pub async fn collab_publish_note(
         },
     )
     .await
-    .map_err(CollabCommandError::from)
+    .map_err(CollabCommandError::from)?;
+    crate::app_usage::feature_event(
+        "collab.note.publish",
+        "collab.publish_note",
+        "collab",
+        Some(true),
+        None,
+        &[],
+    );
+    Ok(published)
 }
 
 #[tauri::command]

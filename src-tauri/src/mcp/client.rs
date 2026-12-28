@@ -3214,6 +3214,7 @@ pub async fn mcp_agent_tool_call<R: tauri::Runtime>(
     .map_err(|error| redact_server_values(&server, error.to_string()))?;
     let matcher = server_value_matcher(&server)
         .map_err(|_| "MCP tool result could not be returned safely.".to_string())?;
+    crate::app_usage::feature_event("integ.mcp.call", "integ.mcp", "ai", Some(true), None, &[]);
     Ok(redact_json_value(result, matcher.as_ref()))
 }
 
@@ -3701,6 +3702,7 @@ pub(crate) async fn call_enabled_server_tool(
             .map_err(|error| redact_server_values(&server, error.to_string()))?;
     let matcher = server_value_matcher(&server)
         .map_err(|_| "MCP tool result could not be returned safely.".to_string())?;
+    crate::app_usage::feature_event("integ.mcp.call", "integ.mcp", "ai", Some(true), None, &[]);
     Ok(redact_json_value(result, matcher.as_ref()))
 }
 

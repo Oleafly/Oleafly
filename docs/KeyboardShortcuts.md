@@ -99,14 +99,14 @@ Mac. Import reads it back and switches to it. Entries for actions this version
 doesn't have are left out, and a message says how many. The settings file and
 cloud sync carry the profile in use and the saved ones too.
 
-From VS Code, under Import in the menu, looks for the `keybindings.json` of VS
-Code, VS Code Insiders, VSCodium, Cursor and Windsurf, including each named VS
-Code profile, and shows what it can use before it makes a profile. It knows VS
-Code's own commands and those of LaTeX Workshop. As in VS Code, a later rule
-wins, an imported key is taken from the action that had it, and a `-command`
-rule leaves the action without a key. Two-step keys and commands Oleafly doesn't
-have are listed with the reason. `when` conditions are ignored. Oleafly only
-reads these files.
+From VS Code, under Import in the menu, lets you choose a `keybindings.json`
+file and shows what Oleafly can use before making a profile. You can also choose
+a `keybindings.json` directly through From a file. It knows VS Code's own
+commands and those of LaTeX Workshop. As in VS Code, a later rule wins, an
+imported key is taken from the action that had it, and a `-command` rule leaves
+the action without a key. Two-step keys and commands Oleafly doesn't have are
+listed with the reason. `when` conditions are ignored. Oleafly only reads the
+file you choose.
 
 ### Keys that clash
 

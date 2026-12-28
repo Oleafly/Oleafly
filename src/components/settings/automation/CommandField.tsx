@@ -78,7 +78,6 @@ function decorate(state: EditorState): DecorationSet {
   return builder.finish();
 }
 
-/** Draws `${MAIN_FILE}` as a chip that reads "Main file". The text underneath stays as it is. */
 export const templateChips = StateField.define<DecorationSet>({
   create: decorate,
   update: (value, transaction) => (transaction.docChanged ? decorate(transaction.state) : value),
@@ -111,7 +110,6 @@ export interface CommandFieldProps {
   label: string;
   placeholder?: string;
   multiline?: boolean;
-  /** Scripts keep `${ }` for their own language. */
   chips?: boolean;
   language?: Extension;
   autoFocus?: boolean;
@@ -131,7 +129,6 @@ export function CommandField({ value, onChange, label, placeholder = "", multili
       doc: latest.current.value,
       extensions: [
         history(),
-        // Enter stays free for the form in a one line field.
         keymap.of([...(multiline ? [] : [{ key: "Enter", run: () => true }]), ...defaultKeymap, ...historyKeymap]),
         chips ? [autocompletion({ override: [variableCompletions], icons: false }), templateChips] : [],
         EditorView.lineWrapping,
@@ -174,7 +171,6 @@ export function CommandField({ value, onChange, label, placeholder = "", multili
 export function InsertMenu({ view, size = "sm" }: Readonly<{ view: () => EditorView | null; size?: "sm" | "compact" }>) {
   const { t } = useTranslation(["automation"]);
   const insert = (text: string) =>
-    // The menu gives the focus back first.
     setTimeout(() => {
       const target = view();
       if (!target) return;

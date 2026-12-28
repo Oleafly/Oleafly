@@ -21,7 +21,7 @@ vi.mock("@/lib/clipboard", () => ({ readClipboardText: mocks.readClipboardText }
 vi.mock("@oleafly/editor/snippets/runtime", () => ({ insertSnippet: mocks.insertSnippet, snippetFitsAt: () => true }));
 
 import { useFilesStore } from "@/store/files";
-import { insertSnippetAtCursor } from "./insert-at-cursor";
+import { fitsAtCursor, insertSnippetAtCursor } from "./insert-at-cursor";
 import { useSnippetStore } from "./store";
 
 const FILES = [
@@ -46,6 +46,16 @@ beforeEach(() => {
   mocks.editor.isEditable = true;
   useFilesStore.setState({ activePath: "main.md" });
   useSnippetStore.setState({ library: buildLibrary({ files: FILES, disabledCollections: new Set(), overrides: [], disabledRegex: new Set() }) });
+});
+
+describe("fitsAtCursor", () => {
+  it("leaves out snippets for an environment in the Visual editor, which has none", () => {
+    const mark = useSnippetStore.getState().library.byId("user.mark") ?? expect.fail("no snippet");
+    mocks.isWysiwygActive.mockReturnValue(true);
+    expect(fitsAtCursor(mark, "markdown")).toBe(true);
+    expect(fitsAtCursor({ ...mark, inEnvironments: ["align"] }, "markdown")).toBe(false);
+    expect(fitsAtCursor({ ...mark, notInEnvironments: ["align"] }, "markdown")).toBe(true);
+  });
 });
 
 describe("insertSnippetAtCursor", () => {

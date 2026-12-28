@@ -34,8 +34,6 @@
     "lookUp": "Vyhledat",
     "lookingUp": "Vyhledává se „{{query}}“…",
     "matches_one": "{{count}} shoda z Crossref. Vyberte jednu:",
-    "matches_few": "{{count}} shody z Crossref. Vyberte jednu:",
-    "matches_many": "{{count}} shody z Crossref. Vyberte jednu:",
     "matches_other": "{{count}} shod z Crossref. Vyberte jednu:",
     "noResults": "Nebyly nalezeny žádné výsledky. Zkontrolujte identifikátor nebo zkuste jiná slova z názvu.",
     "placeholder": "DOI, identifikátor arXiv, URL nebo název článku…",
@@ -54,7 +52,9 @@
     "addToBib": "Přidat do .bib",
     "addAndCite": "Přidat a citovat",
     "inFile": "V {{file}}",
-    "keyTaken": "Klíč {{key}} je již použit. Zvolte jiný klíč."
+    "keyTaken": "Klíč {{key}} je již použit. Zvolte jiný klíč.",
+    "matches_few": "{{count}} shody z Crossref. Vyberte jednu:",
+    "matches_many": "{{count}} shody z Crossref. Vyberte jednu:"
   },
   "backendProtocol": {
     "mismatch": "Toto okno a jeho backend byly sestaveny pro různé verze Oleafly, takže některé funkce nemusí fungovat. Pomůže přeinstalování aplikace."
@@ -519,6 +519,10 @@
     "keymapProfile": {
       "label": "Změnit profil klávesnice",
       "keywords": "klávesnice zkratky klávesy profil"
+    },
+    "livePages": {
+      "enable": "Zapnout živé stránky",
+      "disable": "Vypnout živé stránky"
     }
   },
   "community": {
@@ -529,11 +533,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Vypnuto",
-      "on": "Zapnuto",
-      "title": "Automatická kompilace",
-      "help": "Kompiluje pár sekund poté, co přestanete psát, a nejdřív uloží otevřený soubor. Po zastavení počká na vaši další úpravu. Projekt, který spouští kód, se při otevření kompiluje, jen když je tato volba zapnutá.",
-      "typstHelp": "Typst běží na pozadí a aktualizuje PDF chvíli poté, co přestanete psát. Když je tato volba zapnutá, otevřený soubor se ukládá sám.",
       "typstStarting": "Spouští se Typst",
       "typstRestarting": "Typst se restartuje",
       "typstFailed": "Typst se po opakovaných chybách zastavil. Úpravou souboru jej znovu spustíte."
@@ -664,7 +663,28 @@
       "main": "Vždy hlavní dokument",
       "change": "Změnit hlavní dokument…"
     },
-    "filling": "Projekt se ještě stahuje ze služby Overleaf. Zkompilovat ho můžete, až tu budou všechny soubory."
+    "filling": "Projekt se ještě stahuje ze služby Overleaf. Zkompilovat ho můžete, až tu budou všechny soubory.",
+    "timing": {
+      "title": "Kdy kompilovat",
+      "manual": "Ručně",
+      "manualDetail": "Když stisknete Kompilovat znovu",
+      "auto": "Automaticky",
+      "autoDetail": "Když přestanete na chvíli psát",
+      "live": "Živě",
+      "liveDetail": "Při psaní",
+      "liveDownload": "Při psaní. Nejdřív stáhne {{size}}.",
+      "systemTex": "systémový TeX",
+      "help": "Automaticky kompiluje pár sekund poté, co přestanete psát, a nejdřív uloží otevřený soubor. Po zastavení počká na vaši další úpravu. Projekt, který spouští kód, se při otevření kompiluje jen při volbě Automaticky.",
+      "typstHelp": "Automaticky nechá Typst běžet a aktualizuje PDF chvíli poté, co přestanete psát. Otevřený soubor se ukládá sám.",
+      "liveHelp": "Živě ukazuje pracovní stránky na vlastní kartě, kreslí je {{live}}. PDF dál vytváří {{compiler}}. Projekt, který Živě použít nemůže, se kompiluje jako při volbě Automaticky.",
+      "blocked": {
+        "compiler": "Funguje jen s kompilátorem Tectonic",
+        "document": "Funguje jen v dokumentech LaTeX a Typst",
+        "computer": "TeXyoN není pro tento počítač k dispozici",
+        "typstVersion": "Vyžaduje Typst 0.13 nebo novější",
+        "window": "Ne, dokud je PDF ve vlastním okně"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Vyberte datum"
@@ -790,9 +810,9 @@
       "switchBack": "Přepnout zpět na Tectonic",
       "title": "Zůstat u Tectonicu",
       "withFailures_one": "Bez nastavování, funguje offline. Problém výše nezmizí.",
+      "withFailures_other": "Bez nastavování, funguje offline. Problémy výše nezmizí.",
       "withFailures_few": "Bez nastavování, funguje offline. Problémy výše nezmizí.",
-      "withFailures_many": "Bez nastavování, funguje offline. Problémy výše nezmizí.",
-      "withFailures_other": "Bez nastavování, funguje offline. Problémy výše nezmizí."
+      "withFailures_many": "Bez nastavování, funguje offline. Problémy výše nezmizí."
     },
     "tinytex": {
       "description": "Nainstaluje kompaktní TeX Live bez nutnosti práv správce. Základní stažení má asi 250 MB. Šablony časopisů mohou později dotáhnout další balíčky, dohromady zhruba do 1 GB.",
@@ -1101,8 +1121,6 @@
     "files": "Průzkumník",
     "mcp": "Aktivita MCP",
     "pendingBadge_one": "{{count}} čeká",
-    "pendingBadge_few": "{{count}} čekají",
-    "pendingBadge_many": "{{count}} čeká",
     "pendingBadge_other": "{{count}} čeká",
     "preflight": "Předletové kontroly",
     "references": "Reference a citace",
@@ -1110,7 +1128,9 @@
     "search": "Hledat v projektu",
     "sourceControl": "Správa verzí",
     "notes": "Poznámky",
-    "more": "Další zobrazení"
+    "more": "Další zobrazení",
+    "pendingBadge_few": "{{count}} čekají",
+    "pendingBadge_many": "{{count}} čeká"
   },
   "remoteMenu": {
     "accountLabel": "{{login}} na {{host}}",
@@ -1126,12 +1146,8 @@
     "commit": "Potvrdit přejmenování",
     "newName": "Nový název",
     "planFiles_one": "{{count}} soubor",
-    "planFiles_few": "{{count}} soubory",
-    "planFiles_many": "{{count}} souboru",
     "planFiles_other": "{{count}} souborů",
     "planSummary_one": "{{count}} úprava · $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
-    "planSummary_few": "{{count}} úpravy · $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
-    "planSummary_many": "{{count}} úpravy · $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
     "planSummary_other": "{{count}} úprav · $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
     "symbolKinds": {
       "atuse": "reference",
@@ -1150,7 +1166,11 @@
       "section": "sekce",
       "theorem": "věta"
     },
-    "title": "Přejmenovat <symbol>{{name}}</symbol>"
+    "title": "Přejmenovat <symbol>{{name}}</symbol>",
+    "planFiles_few": "{{count}} soubory",
+    "planFiles_many": "{{count}} souboru",
+    "planSummary_few": "{{count}} úpravy · $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "planSummary_many": "{{count}} úpravy · $t(shell:renameDialog.planFiles, { \"count\": {{files}} })"
   },
   "settings": {
     "close": "Zavřít nastavení",
@@ -1159,8 +1179,6 @@
         "confirmDeleteAllAction": "Smazat všechny projekty",
         "confirmDeleteAllDescription": "Každý aktuální projekt se přesune do koše včetně svých souborů a historie Git. Projekty pak můžete obnovovat jednotlivě.",
         "confirmDeleteAllTitle_one": "Smazat {{count}} projekt?",
-        "confirmDeleteAllTitle_few": "Smazat všechny {{count}} projekty?",
-        "confirmDeleteAllTitle_many": "Smazat všech {{count}} projektů?",
         "confirmDeleteAllTitle_other": "Smazat všech {{count}} projektů?",
         "deleteAll": "Smazat všechny projekty",
         "deleteAllAction": "Smazat vše",
@@ -1168,14 +1186,16 @@
         "deleting": "Maže se…",
         "moveFailed": "Projekty se nepodařilo přesunout do koše.",
         "movePartial_one": "{{count}} projekt byl přesunut do koše. Ostatní přesunuty nebyly.",
-        "movePartial_few": "{{count}} projekty byly přesunuty do koše. Ostatní přesunuty nebyly.",
-        "movePartial_many": "{{count}} projektu bylo přesunuto do koše. Ostatní přesunuty nebyly.",
         "movePartial_other": "{{count}} projektů bylo přesunuto do koše. Ostatní přesunuty nebyly.",
         "movedCount_one": "{{count}} projekt byl přesunut do koše.",
-        "movedCount_few": "{{count}} projekty byly přesunuty do koše.",
-        "movedCount_many": "{{count}} projektu bylo přesunuto do koše.",
         "movedCount_other": "{{count}} projektů bylo přesunuto do koše.",
-        "title": "Nebezpečná zóna"
+        "title": "Nebezpečná zóna",
+        "confirmDeleteAllTitle_few": "Smazat všechny {{count}} projekty?",
+        "confirmDeleteAllTitle_many": "Smazat všech {{count}} projektů?",
+        "movePartial_few": "{{count}} projekty byly přesunuty do koše. Ostatní přesunuty nebyly.",
+        "movePartial_many": "{{count}} projektu bylo přesunuto do koše. Ostatní přesunuty nebyly.",
+        "movedCount_few": "{{count}} projekty byly přesunuty do koše.",
+        "movedCount_many": "{{count}} projektu bylo přesunuto do koše."
       },
       "gitHostingHint": "Chcete-li projekt zálohovat nebo synchronizovat mezi zařízeními, propojte ho s repozitářem Git a ve správě verzí použijte <push>Odeslat</push> / <pull>Stáhnout</pull>. <setup>Nastavit hosting Git →</setup>",
       "localFirst": "Oleafly je především místní. Všechny projekty leží na vašem disku:",
@@ -1184,19 +1204,13 @@
         "clearAll": "Vysypat koš",
         "clearFailed": "Koš se nepodařilo vysypat.",
         "clearPartial_one": "Trvale smazán {{count}} projekt. Ostatní zůstaly v koši.",
-        "clearPartial_few": "Trvale smazány {{count}} projekty. Ostatní zůstaly v koši.",
-        "clearPartial_many": "Trvale smazáno {{count}} projektu. Ostatní zůstaly v koši.",
         "clearPartial_other": "Trvale smazáno {{count}} projektů. Ostatní zůstaly v koši.",
         "clearedCount_one": "Trvale byl smazán {{count}} projekt.",
-        "clearedCount_few": "Trvale byly smazány {{count}} projekty.",
-        "clearedCount_many": "Trvale bylo smazáno {{count}} projektu.",
         "clearedCount_other": "Trvale bylo smazáno {{count}} projektů.",
         "clearing": "Vysypávání…",
         "confirmClearAction": "Vysypat koš",
         "confirmClearDescription": "Trvale se smaže každý projekt, který je právě v koši, včetně jeho souborů a historie Git. Tuto akci nelze vrátit zpět.",
         "confirmClearTitle_one": "Odstranit {{count}} projekt z koše?",
-        "confirmClearTitle_few": "Odstranit {{count}} projekty z koše?",
-        "confirmClearTitle_many": "Odstranit {{count}} projektu z koše?",
         "confirmClearTitle_other": "Odstranit {{count}} projektů z koše?",
         "confirmDeleteAction": "Trvale smazat",
         "confirmDeleteDescription": "Odebere z koše projekt, jeho soubory i jeho historii Git. Tuto akci nelze vrátit zpět.",
@@ -1212,7 +1226,13 @@
         "restored": "Projekt „{{name}}“ byl obnoven.",
         "size": "{{size}} · bez automatického úklidu",
         "subtitle": "Smazané projekty tu zůstanou, dokud je neodstraníte",
-        "title": "Koš"
+        "title": "Koš",
+        "clearPartial_few": "Trvale smazány {{count}} projekty. Ostatní zůstaly v koši.",
+        "clearPartial_many": "Trvale smazáno {{count}} projektu. Ostatní zůstaly v koši.",
+        "clearedCount_few": "Trvale byly smazány {{count}} projekty.",
+        "clearedCount_many": "Trvale bylo smazáno {{count}} projektu.",
+        "confirmClearTitle_few": "Odstranit {{count}} projekty z koše?",
+        "confirmClearTitle_many": "Odstranit {{count}} projektu z koše?"
       },
       "reveal": "Zobrazit složku projektů ve Finderu",
       "storage": {
@@ -1220,27 +1240,23 @@
         "desktopOnly": "Podrobnosti o úložišti jsou k dispozici v desktopové aplikaci.",
         "error": "Podrobnosti o úložišti se nepodařilo spočítat.",
         "linkedFolders_one": "{{size}} výstupu sestavení a nastavení pro {{count}} otevřenou složku",
-        "linkedFolders_few": "{{size}} výstupu sestavení a nastavení pro {{count}} otevřené složky",
-        "linkedFolders_many": "{{size}} výstupu sestavení a nastavení pro {{count}} otevřené složky",
         "linkedFolders_other": "{{size}} výstupu sestavení a nastavení pro {{count}} otevřených složek",
         "refresh": "Obnovit využití úložiště",
         "stats": {
           "files": "Soubory",
           "folders_one": "{{count}} složka",
-          "folders_few": "{{count}} složky",
-          "folders_many": "{{count}} složky",
           "folders_other": "{{count}} složek",
           "images": "Obrázky",
           "pdfs": "Soubory PDF",
           "projects": "Projekty",
-          "projectsAndNotes": "Projekty a poznámky"
+          "projectsAndNotes": "Projekty a poznámky",
+          "folders_few": "{{count}} složky",
+          "folders_many": "{{count}} složky"
         },
         "subtitle": "Projekty, náhledy, historie a data aplikace",
         "title": "Využití úložiště",
         "total": "{{size}} ve složce s daty Oleafly",
         "unreadable_one": "{{count}} nepřístupná položka byla vynechána.",
-        "unreadable_few": "{{count}} nepřístupné položky byly vynechány.",
-        "unreadable_many": "{{count}} nepřístupné položky bylo vynecháno.",
         "unreadable_other": "{{count}} nepřístupných položek bylo vynecháno.",
         "groups": {
           "projects": "Projekty",
@@ -1266,7 +1282,11 @@
           "recycleBin": "Koš",
           "linkedFolders": "Otevřené složky"
         },
-        "other": "Ostatní"
+        "other": "Ostatní",
+        "linkedFolders_few": "{{size}} výstupu sestavení a nastavení pro {{count}} otevřené složky",
+        "linkedFolders_many": "{{size}} výstupu sestavení a nastavení pro {{count}} otevřené složky",
+        "unreadable_few": "{{count}} nepřístupné položky byly vynechány.",
+        "unreadable_many": "{{count}} nepřístupné položky bylo vynecháno."
       },
       "tabs": {
         "cloud": "Synchronizace v cloudu",
@@ -1295,6 +1315,14 @@
         "description": "Překládá projekty pdfLaTeX a XeLaTeX, které používají latexmk, pomocí PhiTeX, enginu TeX, který si nainstalujete sami. Projekty LuaLaTeX zůstávají u latexmk a stejně tak všechny projekty, pokud PhiTeX není nainstalovaný. Ve výchozím stavu vypnuto, dokud je to v beta verzi.",
         "notFound": "Oleafly na tomto počítači nenašel PhiTeX, takže projekty latexmk se dál překládají pomocí latexmk.",
         "saveFailed": "Přepínač PhiTeX se nepodařilo uložit. Zkuste to znovu."
+      },
+      "livePages": {
+        "label": "Živé stránky",
+        "description": "Přidá k volbám pod Kompilovat znovu možnost Živě. Stránky se pak mění při psaní na kartě vedle PDF, v projektech LaTeX a Typst. V betaverzi je to ve výchozím stavu vypnuté.",
+        "download": "Stránky LaTeX kreslí TeXyoN, samostatný engine ({{size}}), který se stáhne, když poprvé zvolíte Živě.",
+        "installed": "TeXyoN {{version}} je nainstalovaný ({{license}}).",
+        "remove": "Odebrat TeXyoN",
+        "unsupported": "TeXyoN není pro tento počítač k dispozici, takže Živě funguje jen v projektech Typst."
       },
       "researchTasks": {
         "description": "Agent pracuje sám v kopii projektu a své změny nechá vám k posouzení. Velmi nestabilní: spuštění se mohou zaseknout, selhat nebo po sobě nechat změny, které budete muset vyřešit ručně, a po celou dobu spotřebovávají limit vašeho poskytovatele. Přidá do Nastavení sekci „Výzkum“. Po vypnutí se zastaví všechny běžící úlohy. Ve výchozím stavu vypnuto. Zapněte to na vlastní riziko.",
@@ -1378,8 +1406,6 @@
       "copyInfo": "Kopírovat informace",
       "forksTitle": "Forky na GitHubu",
       "forks_one": "{{count}} fork na GitHubu",
-      "forks_few": "{{count}} forky na GitHubu",
-      "forks_many": "{{count}} forku na GitHubu",
       "forks_other": "{{count}} forků na GitHubu",
       "logoAlt": "Oleafly",
       "project": "Projekt",
@@ -1395,13 +1421,15 @@
       "starRepo": "Dát hvězdu a prozkoumat na GitHubu",
       "starsTitle": "Hvězdy na GitHubu",
       "stars_one": "{{count}} hvězda na GitHubu",
-      "stars_few": "{{count}} hvězdy na GitHubu",
-      "stars_many": "{{count}} hvězdy na GitHubu",
       "stars_other": "{{count}} hvězd na GitHubu",
       "support": "Pokud vám Oleafly pomáhá v práci, <star>dejte projektu hvězdu na GitHubu</star>. To malé kliknutí pomůže dalším badatelům Oleafly najít a podpoří jeho další vývoj.",
       "supportAriaLabel": "Podpořit Oleafly",
       "tagline": "Pište, kompilujte, korigujte, spravujte citace, procházejte PDF, sledujte změny v Gitu a používejte modely AI, které si zvolíte. Vše v jednom otevřeném pracovním prostoru.",
-      "versionShort": "v{{version}}"
+      "versionShort": "v{{version}}",
+      "forks_few": "{{count}} forky na GitHubu",
+      "forks_many": "{{count}} forku na GitHubu",
+      "stars_few": "{{count}} hvězdy na GitHubu",
+      "stars_many": "{{count}} hvězdy na GitHubu"
     },
     "nav": {
       "ai": "Asistent AI",
@@ -1441,9 +1469,9 @@
       },
       "label": "Hledat v nastavení",
       "results_one": "{{count}} odpovídající sekce",
+      "results_other": "{{count}} odpovídajících sekcí",
       "results_few": "{{count}} odpovídající sekce",
-      "results_many": "{{count}} odpovídající sekce",
-      "results_other": "{{count}} odpovídajících sekcí"
+      "results_many": "{{count}} odpovídající sekce"
     },
     "sectionsNav": "Sekce nastavení",
     "title": "Nastavení",
@@ -1517,8 +1545,6 @@
     },
     "graph": "Graf",
     "commitCount_one": "{{count}} commit",
-    "commitCount_few": "{{count}} commity",
-    "commitCount_many": "{{count}} commitu",
     "commitCount_other": "{{count}} commitů",
     "initialize": "Inicializovat repozitář",
     "initialized": "Git byl inicializován na větvi {{branch}}.",
@@ -1558,8 +1584,6 @@
     "staged": "Připravené",
     "stagedChanges": "Připravené změny",
     "stagedChangeCount_one": "{{count}} připravená změna",
-    "stagedChangeCount_few": "{{count}} připravené změny",
-    "stagedChangeCount_many": "{{count}} připravené změny",
     "stagedChangeCount_other": "{{count}} připravených změn",
     "stash": "Uschovat změny",
     "stashNeedsAttention": "Vyřešte konflikty úschovy",
@@ -1582,8 +1606,6 @@
     "unstageFor": "Odebrat {{path}} z připravených",
     "unstageAll": "Odebrat vše z připravených",
     "workingChangeCount_one": "{{count}} pracovní změna",
-    "workingChangeCount_few": "{{count}} pracovní změny",
-    "workingChangeCount_many": "{{count}} pracovní změny",
     "workingChangeCount_other": "{{count}} pracovních změn",
     "useCurrent": "Použít aktuální",
     "useIncoming": "Použít příchozí",
@@ -1593,7 +1615,13 @@
     "currentBranchTag": "aktuální",
     "worktreeBranchTag": "pracovní strom",
     "noBranchMatch": "Žádné odpovídající větve",
-    "finishMergeToSwitch": "Před přepnutím větve dokončete sloučení."
+    "finishMergeToSwitch": "Před přepnutím větve dokončete sloučení.",
+    "commitCount_few": "{{count}} commity",
+    "commitCount_many": "{{count}} commitu",
+    "stagedChangeCount_few": "{{count}} připravené změny",
+    "stagedChangeCount_many": "{{count}} připravené změny",
+    "workingChangeCount_few": "{{count}} pracovní změny",
+    "workingChangeCount_many": "{{count}} pracovní změny"
   },
   "splash": {
     "initializing": "Inicializuje se Oleafly",
@@ -1824,38 +1852,22 @@
       "created": "Vytvořeno: {{name}}.",
       "compiled": "Projekt jde zkompilovat nástrojem Typst.",
       "compileFailed_one": "Zatím se nezkompiluje. Je potřeba opravit {{count}} chybu.",
-      "compileFailed_few": "Zatím se nezkompiluje. Je potřeba opravit {{count}} chyby.",
-      "compileFailed_many": "Zatím se nezkompiluje. Je potřeba opravit {{count}} chyby.",
       "compileFailed_other": "Zatím se nezkompiluje. Je potřeba opravit {{count}} chyb.",
       "compileUnavailable": "Oleafly jej nedokázal zkompilovat: {{detail}}",
       "converted": "Převedeno",
       "sources_one": "{{count}} zdrojový soubor",
-      "sources_few": "{{count}} zdrojové soubory",
-      "sources_many": "{{count}} zdrojového souboru",
       "sources_other": "{{count}} zdrojových souborů",
       "figures_one": "{{count}} obrázek",
-      "figures_few": "{{count}} obrázky",
-      "figures_many": "{{count}} obrázku",
       "figures_other": "{{count}} obrázků",
       "tables_one": "{{count}} tabulka",
-      "tables_few": "{{count}} tabulky",
-      "tables_many": "{{count}} tabulky",
       "tables_other": "{{count}} tabulek",
       "equations_one": "{{count}} samostatná rovnice",
-      "equations_few": "{{count}} samostatné rovnice",
-      "equations_many": "{{count}} samostatné rovnice",
       "equations_other": "{{count}} samostatných rovnic",
       "references_one": "{{count}} křížový odkaz",
-      "references_few": "{{count}} křížové odkazy",
-      "references_many": "{{count}} křížového odkazu",
       "references_other": "{{count}} křížových odkazů",
       "mathFixed_one": "{{count}} vzorec opravený převodníkem matematiky",
-      "mathFixed_few": "{{count}} vzorce opravené převodníkem matematiky",
-      "mathFixed_many": "{{count}} vzorce opraveného převodníkem matematiky",
       "mathFixed_other": "{{count}} vzorců opravených převodníkem matematiky",
       "copied_one": "{{count}} soubor zkopírován",
-      "copied_few": "{{count}} soubory zkopírovány",
-      "copied_many": "{{count}} souboru zkopírováno",
       "copied_other": "{{count}} souborů zkopírováno",
       "style": "Styl bibliografie {{style}}",
       "mapping": "{{source}} na {{target}}",
@@ -1865,7 +1877,23 @@
       "location": "{{file}}, řádek {{line}}",
       "noLocation": "Bez umístění v souboru",
       "openAt": "Otevřít {{file}} na řádku {{line}}",
-      "open": "Otevřít projekt Typst"
+      "open": "Otevřít projekt Typst",
+      "compileFailed_few": "Zatím se nezkompiluje. Je potřeba opravit {{count}} chyby.",
+      "compileFailed_many": "Zatím se nezkompiluje. Je potřeba opravit {{count}} chyby.",
+      "sources_few": "{{count}} zdrojové soubory",
+      "sources_many": "{{count}} zdrojového souboru",
+      "figures_few": "{{count}} obrázky",
+      "figures_many": "{{count}} obrázku",
+      "tables_few": "{{count}} tabulky",
+      "tables_many": "{{count}} tabulky",
+      "equations_few": "{{count}} samostatné rovnice",
+      "equations_many": "{{count}} samostatné rovnice",
+      "references_few": "{{count}} křížové odkazy",
+      "references_many": "{{count}} křížového odkazu",
+      "mathFixed_few": "{{count}} vzorce opravené převodníkem matematiky",
+      "mathFixed_many": "{{count}} vzorce opraveného převodníkem matematiky",
+      "copied_few": "{{count}} soubory zkopírovány",
+      "copied_many": "{{count}} souboru zkopírováno"
     },
     "notes": {
       "missingInclude": "Soubor {{detail}} nebyl nalezen, proto byl vynechán.",
@@ -1911,17 +1939,11 @@
     "built": "Sestaveno",
     "failed": "Selhalo",
     "pages_one": "{{count}} stránka",
-    "pages_few": "{{count}} stránky",
-    "pages_many": "{{count}} stránky",
     "pages_other": "{{count}} stránek",
     "pagesUnknown": "Počet stránek neznámý",
     "errors_one": "{{count}} chyba",
-    "errors_few": "{{count}} chyby",
-    "errors_many": "{{count}} chyby",
     "errors_other": "{{count}} chyb",
     "warnings_one": "{{count}} varování",
-    "warnings_few": "{{count}} varování",
-    "warnings_many": "{{count}} varování",
     "warnings_other": "{{count}} varování",
     "pageChange": "Počet stránek se změní z {{from}} na {{to}}.",
     "pageSame": "Počet stránek zůstává {{pages}}.",
@@ -1929,8 +1951,6 @@
     "removed": "Typst {{version}} už nehlásí",
     "noChanges": "Obě verze hlásí stejné chyby a varování.",
     "unchanged_one": "{{count}} zpráva je v obou verzích stejná.",
-    "unchanged_few": "{{count}} zprávy jsou v obou verzích stejné.",
-    "unchanged_many": "{{count}} zprávy je v obou verzích stejných.",
     "unchanged_other": "{{count}} zpráv je v obou verzích stejných.",
     "buildFailed": "Typst {{version}} nedokázal projekt sestavit.",
     "switch": "Přepnout na Typst {{version}}",
@@ -1943,7 +1963,15 @@
     "openSettings": "Otevřít nastavení Typst",
     "location": "{{file}}, řádek {{line}}",
     "error": "Chyba",
-    "warning": "Varování"
+    "warning": "Varování",
+    "pages_few": "{{count}} stránky",
+    "pages_many": "{{count}} stránky",
+    "errors_few": "{{count}} chyby",
+    "errors_many": "{{count}} chyby",
+    "warnings_few": "{{count}} varování",
+    "warnings_many": "{{count}} varování",
+    "unchanged_few": "{{count}} zprávy jsou v obou verzích stejné.",
+    "unchanged_many": "{{count}} zprávy je v obou verzích stejných."
   },
   "legacyFiles": {
     "title": "{{path}} používá starší kódování textu",
@@ -1997,20 +2025,18 @@
   },
   "collabSync": {
     "paused_one": "{{count}} soubor se změnil mimo Oleafly. Odeslat tuto změnu všem, nebo ji ponechat jen místně?",
-    "paused_few": "{{count}} soubory se změnily mimo Oleafly. Odeslat tyto změny všem, nebo je ponechat jen místně?",
-    "paused_many": "{{count}} souboru se změnilo mimo Oleafly. Odeslat tyto změny všem, nebo je ponechat jen místně?",
     "paused_other": "{{count}} souborů se změnilo mimo Oleafly. Odeslat tyto změny všem, nebo je ponechat jen místně?",
     "send": "Odeslat",
     "keepLocal": "Ponechat místně",
-    "unavailable": "Složka projektu není dostupná, takže synchronizace je pozastavená. Znovu se spustí, až se složka vrátí."
+    "unavailable": "Složka projektu není dostupná, takže synchronizace je pozastavená. Znovu se spustí, až se složka vrátí.",
+    "paused_few": "{{count}} soubory se změnily mimo Oleafly. Odeslat tyto změny všem, nebo je ponechat jen místně?",
+    "paused_many": "{{count}} souboru se změnilo mimo Oleafly. Odeslat tyto změny všem, nebo je ponechat jen místně?"
   },
   "overleafSync": {
     "button": "Synchronizace s Overleafem",
     "title": "Synchronizovat s Overleafem",
     "cancel": "Zrušit",
     "more_one": "a {{count}} další soubor",
-    "more_few": "a {{count}} další soubory",
-    "more_many": "a {{count}} dalšího souboru",
     "more_other": "a {{count}} dalších souborů",
     "status": {
       "notLinked": "Zatím nesynchronizováno s Overleafem.",
@@ -2021,9 +2047,9 @@
       "justNow": "před chvílí",
       "synced": "Synchronizováno {{time}}.",
       "conflicts_one": "{{count}} soubor se změnil na obou stranách. Vyberte, kterou verzi ponechat.",
+      "conflicts_other": "{{count}} souborů se změnilo na obou stranách. Vyberte, které verze ponechat.",
       "conflicts_few": "{{count}} soubory se změnily na obou stranách. Vyberte, které verze ponechat.",
-      "conflicts_many": "{{count}} souboru se změnilo na obou stranách. Vyberte, které verze ponechat.",
-      "conflicts_other": "{{count}} souborů se změnilo na obou stranách. Vyberte, které verze ponechat."
+      "conflicts_many": "{{count}} souboru se změnilo na obou stranách. Vyberte, které verze ponechat."
     },
     "actions": {
       "keepInSync": "Udržovat synchronizované s Overleafem",
@@ -2056,7 +2082,9 @@
       "allMine": "Ponechat všechny moje",
       "allTheirs": "Použít všechny z Overleafu",
       "apply": "Použít a synchronizovat"
-    }
+    },
+    "more_few": "a {{count}} další soubory",
+    "more_many": "a {{count}} dalšího souboru"
   },
   "overleafLive": {
     "title": "Živé úpravy s Overleafem",
@@ -2145,8 +2173,6 @@
       "found": "zjištěno z výběru",
       "fields": "Udělat z nich pole",
       "fieldsFound_one": "nalezeno {{count}} pole",
-      "fieldsFound_few": "nalezena {{count}} pole",
-      "fieldsFound_many": "nalezeno {{count}} pole",
       "fieldsFound_other": "nalezeno {{count}} polí",
       "noFields": "Nic tady nevypadá jako pole. Pole můžete přidat později v Nastavení.",
       "followsCaption": "přebírá popisek",
@@ -2164,7 +2190,9 @@
       "saveTo": "Uložit do",
       "submit": "Uložit úryvek",
       "saved": "Uloženo: {{name}}.",
-      "missingName": "Pojmenujte úryvek."
+      "missingName": "Pojmenujte úryvek.",
+      "fieldsFound_few": "nalezena {{count}} pole",
+      "fieldsFound_many": "nalezeno {{count}} pole"
     }
   },
   "defaultAppsOffer": {

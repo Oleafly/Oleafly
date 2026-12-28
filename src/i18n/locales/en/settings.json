@@ -1278,6 +1278,14 @@
           "label": "Web page dark mode",
           "description": "For Quarto documents that build a web page. Match app theme darkens the page when the app is dark, and pictures keep their colors. The invert button in the preview toolbar switches this to On or Off."
         }
+      },
+      "opensOn": {
+        "label": "Open projects on",
+        "description": "The tab a project starts on when it can show live pages.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Live"
+        }
       }
     },
     "sectionName": "Appearance",

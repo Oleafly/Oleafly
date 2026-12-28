@@ -805,6 +805,14 @@ pub async fn skills_install(app: AppHandle, id: String) -> Result<SkillRecord, S
         Ok(record) => {
             emit(&app, &id, "done", received, received);
             crate::skills_share::resync_now();
+            crate::app_usage::feature_event(
+                "ai.skill.install",
+                "ai.skill",
+                "ai",
+                Some(true),
+                None,
+                &[("action", oleafly_usage::Prop::Str("install".to_string()))],
+            );
             Ok(record)
         }
         Err(message) => {

@@ -8,6 +8,7 @@ import {
 import { gotoRect, pdfPageText, type PdfTextRun } from "@/components/pdf/pdfController";
 import { sameCompileOutput, type CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
 import { engineSyncsPath } from "@/lib/document-engine";
+import { countUse } from "@/lib/app-usage";
 import { logError } from "@/lib/log";
 import { FORWARD_HOLD_MS, sendPreviewForward, showForwardHere, type PreviewForwardJump } from "@/lib/preview-forward";
 import type { PdfViewerPlace } from "@/lib/pdf-viewer";
@@ -149,6 +150,7 @@ export async function forwardFromCursor(): Promise<void> {
   try {
     const jump = await settledForwardJump(Date.now() + FORWARD_HOLD_MS);
     if (!jump) return;
+    countUse("editor.synctex.forward");
     if (pdfInOwnWindow(jump.projectId)) {
       await sendPreviewForward(jump);
       return;

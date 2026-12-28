@@ -35,7 +35,6 @@ const TXS_PROGRAM: Readonly<Record<string, string>> = {
   "recompile-bibliography": "biber",
 };
 
-/** Tools that read what a compile wrote, so they run in the build folder. */
 const BUILD_TOOLS: ReadonlySet<string> = new Set([
   "bib2gls",
   "biber",
@@ -58,7 +57,6 @@ const BUILD_FILES = "aux|bcf|bbl|glo|gls|acn|acr|idx|ind|ist|log|lof|lot|nlo|nls
 const LEGACY =
   /(?:^|[\s"'=/\\])(?:%(?=[\s"'.]|$)|@(?=[\s"':]|$)|#(?=[\s"'.]|$)|!(?=[\s"'/\\]|$)|\?(?:c:|p\{\w+\}:)?[amre]{1,4}(?=[)".\s]|$)|\?\*\.\w)|txs:\/\/\//u;
 
-/** Whether a command is written for Texmaker or TeXstudio. */
 export function looksLegacy(command: string): boolean {
   return LEGACY.test(maskTokens(command));
 }
@@ -77,7 +75,6 @@ const ESCAPES: readonly (readonly [RegExp, string, string])[] = [
   [/\?\?/gu, "\uE005", "?"],
 ];
 
-/** TeXstudio's `?[selector][parts][end]`, such as `?me)`, `?c:am.tex` or `?p{pdf}:ame"`. */
 function txsFile(text: string, stem: string): string {
   return text
     .replace(/\?\*\.(\w+)/gu, "${FILES:*.$1}")
@@ -100,7 +97,6 @@ function texmakerFile(text: string, stem: string): string {
     .replace(/(^|[\s"'])!(?=[\s"'/\\]|$)/gu, `$1${v("PROJECT_FOLDER")}`);
 }
 
-/** A closing quote TeXstudio eats, as in `"?me"`, leaves the opening one behind. */
 function withoutLooseQuotes(text: string): string {
   return (text.match(/"/gu) ?? []).length % 2 === 0 ? text : text.replace(/"(?=\$\{[A-Z_]+\})/u, "");
 }
@@ -138,7 +134,6 @@ function convertOne(source: string): Step {
   return programStep(text, { folder: inBuild ? "build" : "project", output, detached });
 }
 
-/** Turns a Texmaker or TeXstudio command into steps. ` | ` separates commands there, it is not a pipe. */
 export function convertLegacy(command: string): Step[] {
   const parts = templateTokens(command).length > 0 ? [command] : command.split("|");
   return parts.filter((part) => part.trim()).map(convertOne);

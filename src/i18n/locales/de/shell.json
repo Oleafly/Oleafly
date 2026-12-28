@@ -517,6 +517,10 @@
     "keymapProfile": {
       "label": "Tastaturprofil wechseln",
       "keywords": "tastatur tastenkürzel tasten profil belegung"
+    },
+    "livePages": {
+      "enable": "Live-Seiten einschalten",
+      "disable": "Live-Seiten ausschalten"
     }
   },
   "community": {
@@ -527,11 +531,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Aus",
-      "on": "Ein",
-      "title": "Automatisch kompilieren",
-      "help": "Kompiliert wenige Sekunden nachdem Sie aufhören zu tippen und speichert vorher die geöffnete Datei. Nach Stopp wartet es auf Ihre nächste Änderung. Ein Projekt, das Code ausführt, wird beim Öffnen nur kompiliert, wenn dies eingeschaltet ist.",
-      "typstHelp": "Typst läuft weiter und aktualisiert das PDF kurz nachdem Sie aufhören zu tippen. Solange dies aktiv ist, wird die geöffnete Datei automatisch gespeichert.",
       "typstStarting": "Typst wird gestartet",
       "typstRestarting": "Typst wird neu gestartet",
       "typstFailed": "Typst wurde nach wiederholten Fehlern beendet. Bearbeiten Sie die Datei, um es neu zu starten."
@@ -662,7 +661,28 @@
       "main": "Immer das Hauptdokument",
       "change": "Hauptdokument ändern…"
     },
-    "filling": "Das Projekt wird noch von Overleaf heruntergeladen. Sie können kompilieren, sobald alle Dateien da sind."
+    "filling": "Das Projekt wird noch von Overleaf heruntergeladen. Sie können kompilieren, sobald alle Dateien da sind.",
+    "timing": {
+      "title": "Wann kompilieren",
+      "manual": "Manuell",
+      "manualDetail": "Wenn Sie „Neu kompilieren“ drücken",
+      "auto": "Automatisch",
+      "autoDetail": "Wenn Sie eine Schreibpause machen",
+      "live": "Live",
+      "liveDetail": "Während Sie tippen",
+      "liveDownload": "Während Sie tippen. Lädt zuerst {{size}} herunter.",
+      "systemTex": "System-TeX",
+      "help": "Automatisch kompiliert wenige Sekunden nachdem Sie aufhören zu tippen und speichert vorher die geöffnete Datei. Nach Stopp wartet es auf Ihre nächste Änderung. Ein Projekt, das Code ausführt, wird beim Öffnen nur mit „Automatisch“ kompiliert.",
+      "typstHelp": "Mit „Automatisch“ läuft Typst weiter und aktualisiert das PDF kurz nachdem Sie aufhören zu tippen. Die geöffnete Datei wird von selbst gespeichert.",
+      "liveHelp": "Live zeigt Entwurfsseiten in einem eigenen Tab, gezeichnet von {{live}}. Das PDF erstellt weiterhin {{compiler}}. Ein Projekt, das Live nicht nutzen kann, kompiliert wie bei „Automatisch“.",
+      "blocked": {
+        "compiler": "Funktioniert nur mit dem Compiler Tectonic",
+        "document": "Funktioniert nur in LaTeX- und Typst-Dokumenten",
+        "computer": "TeXyoN ist für diesen Computer nicht verfügbar",
+        "typstVersion": "Benötigt Typst 0.13 oder neuer",
+        "window": "Nicht, solange das PDF in einem eigenen Fenster ist"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Datum wählen"
@@ -1259,6 +1279,14 @@
         "description": "Kompiliert pdfLaTeX- und XeLaTeX-Projekte, die latexmk verwenden, mit PhiTeX, einer TeX-Engine, die Sie selbst installieren. LuaLaTeX-Projekte bleiben bei latexmk, ebenso alle Projekte, wenn PhiTeX nicht installiert ist. Standardmäßig aus, solange es noch Beta ist.",
         "notFound": "Oleafly findet PhiTeX auf diesem Computer nicht, deshalb werden latexmk-Projekte weiter mit latexmk kompiliert.",
         "saveFailed": "Die Einstellung für PhiTeX konnte nicht gespeichert werden. Versuchen Sie es erneut."
+      },
+      "livePages": {
+        "label": "Live-Seiten",
+        "description": "Fügt der Auswahl unter „Neu kompilieren“ die Option Live hinzu. Die Seiten ändern sich dann beim Tippen, in einem Tab neben dem PDF, in LaTeX- und Typst-Projekten. In der Betaphase standardmäßig ausgeschaltet.",
+        "download": "LaTeX-Seiten zeichnet TeXyoN, eine eigene Engine ({{size}}), die heruntergeladen wird, wenn Sie Live zum ersten Mal wählen.",
+        "installed": "TeXyoN {{version}} ist installiert ({{license}}).",
+        "remove": "TeXyoN entfernen",
+        "unsupported": "TeXyoN ist für diesen Computer nicht verfügbar, daher funktioniert Live nur in Typst-Projekten."
       },
       "researchTasks": {
         "description": "Ein Agent arbeitet eigenständig in einer Kopie des Projekts und hinterlässt seine Änderungen, damit Sie sie prüfen können. Sehr instabil: Läufe können hängen bleiben, fehlschlagen oder Änderungen hinterlassen, die Sie von Hand bereinigen müssen, und sie verbrauchen während der gesamten Laufzeit das Kontingent Ihres Anbieters. Fügt den Einstellungen den Bereich Forschung hinzu. Beim Ausschalten werden alle laufenden Aufgaben beendet. Standardmäßig aus. Schalten Sie es auf eigenes Risiko ein.",

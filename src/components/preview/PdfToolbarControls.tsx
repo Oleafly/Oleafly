@@ -105,6 +105,8 @@ export interface PdfToolbarControlsProps {
   onOpenInBrowser?: () => void;
   onCopyPath?: () => void;
   webPage?: boolean;
+  /** Live pages: no layouts, rotation, reader view or files of their own. */
+  live?: boolean;
   scrollSync?: PdfWindowToggle | null;
   annotations?: PdfAnnotationsToolbar | null;
   pageHidden?: boolean;
@@ -205,7 +207,7 @@ const SEGMENT_ICON = 26;
 const SEGMENTS_FRAME = 8;
 
 export function PdfToolbarControls({
-  reviewView = null, isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, shownPages, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput,  exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, pageHidden = false, keepAbove = null, scrollSync = null
+  reviewView = null, isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, shownPages, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput,  exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onPresent, onOpenInBrowser, onCopyPath, webPage = false, live = false, annotations = null, pageHidden = false, keepAbove = null, scrollSync = null
 }: Readonly<PdfToolbarControlsProps>) {
   const pdfShown = hasDocument && !webPage;
   const { t } = useTranslation(["preview", "ai", "annotations"]);
@@ -526,7 +528,7 @@ export function PdfToolbarControls({
 
   const readingTools = (): ToolbarControl[] => {
     const tools: ToolbarControl[] = [];
-    if (!pageHidden && !isImage && !webPage) {
+    if (!pageHidden && !isImage && !webPage && !live) {
       tools.push(
         iconControl("reader", Accessibility, t(($) => $.preview.actions.readerView), () => setScreenReaderMode(!screenReaderMode), {
           disabled: !hasDocument,
@@ -549,7 +551,7 @@ export function PdfToolbarControls({
       );
     }
 
-    if (!pageHidden && numPages > 1 && !isImage && !webPage) {
+    if (!pageHidden && numPages > 1 && !isImage && !webPage && !live) {
       tools.push({
         ...groupControl(
           "layout",

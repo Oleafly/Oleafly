@@ -2306,10 +2306,19 @@ pub async fn skills_create(
     input: CreateSkillInput,
 ) -> Result<SkillRecord, String> {
     let pack_root = app_pack_root(&app);
-    off_ui_thread("create the skill", move || {
+    let record = off_ui_thread("create the skill", move || {
         create(&crate::paths::oleafly_root()?, pack_root.as_deref(), input)
     })
-    .await
+    .await?;
+    crate::app_usage::feature_event(
+        "ai.skill.create",
+        "ai.skill",
+        "ai",
+        Some(true),
+        None,
+        &[("action", oleafly_usage::Prop::Str("create".to_string()))],
+    );
+    Ok(record)
 }
 
 #[tauri::command]

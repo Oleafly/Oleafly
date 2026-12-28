@@ -41,6 +41,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { HomeBackgroundPattern } from "@/components/library/HomeBackgroundPattern";
 import { HomeDock } from "@/components/library/HomeDock";
 import { LeafLogo } from "@/components/layout/LeafLogo";
 import { markBootStage } from "@/lib/boot-telemetry";
@@ -70,8 +71,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { DotPattern } from "@/components/ui/dot-pattern";
-import { GridPattern } from "@/components/ui/grid-pattern";
 import { useFavoritesStore } from "@/store/favorites";
 import { useProjectColorOf, useProjectColorsStore } from "@/store/project-colors";
 import { decodeAppError, PROJECT_NOT_FOUND } from "@/lib/app-error";
@@ -249,6 +248,7 @@ export function Library() {
   const [forkBusy, setForkBusy] = useState(false);
   const forkBusyRef = useRef(false);
   const [query, setQuery] = useState("");
+  const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useScrollTopOnChange(query);
   useOverlayScrollbar(scrollRef);
   useMarqueeSelection(scrollRef, page === "library" && projects.length > 0);
@@ -1162,21 +1162,13 @@ export function Library() {
 
   return (
     <div
+      ref={rootRef}
       data-testid="library"
       data-tour="home"
       data-projects-loaded={projectsLoaded ? "true" : "false"}
       className="relative flex h-full flex-row bg-[var(--home-background)]"
     >
-      {bgPattern === "grid" ? <GridPattern width={44} height={44} className="home-grid-fade" /> : null}
-      {bgPattern === "dots" ? (
-        <>
-          <DotPattern width={22} height={22} radius={1} className="dark:hidden" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden dark:block dark:bg-[radial-gradient(oklch(1_0_0/0.17)_1px,transparent_1px)] dark:bg-[length:22px_22px]"
-          />
-        </>
-      ) : null}
+      <HomeBackgroundPattern pattern={bgPattern} hostRef={rootRef} />
       <HomeDock />
       <div className="flex min-w-0 flex-1 flex-col">
       <header

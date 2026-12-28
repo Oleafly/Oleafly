@@ -5,6 +5,7 @@ import {
 } from "@/lib/analysis/language-service-controller";
 import { registerLanguageServiceLifecycleActions } from "@/lib/analysis/language-service-actions";
 import { resolveEffectiveMainDoc } from "@/lib/tex-root";
+import { watchFailedTypstDownloads } from "@/lib/typst-package-recovery";
 import { useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";
 import {
@@ -125,11 +126,13 @@ export function LanguageServiceKeeper({
     const unsubscribeFiles = useFilesStore.subscribe(publish);
     const unsubscribeIndex = useIndexStore.subscribe(publish);
     const unsubscribeAvailability = useProjectAvailabilityStore.subscribe(publish);
+    const unwatchDownloads = watchFailedTypstDownloads(() => keeper.retry?.());
     publish();
     return () => {
       unsubscribeFiles();
       unsubscribeIndex();
       unsubscribeAvailability();
+      unwatchDownloads();
       unregisterActions();
       // React StrictMode immediately replays mount effects in development.
       // Deferring disposal by one microtask lets that replay retain the same

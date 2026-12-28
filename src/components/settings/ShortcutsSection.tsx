@@ -52,7 +52,6 @@ function builtInIdsFor(category: BuiltInKeyCategory): BuiltInKeyId[] {
   });
 }
 
-// Only the source editor hands its fixed keys to a recorded one.
 function shownBuiltInKeys(id: BuiltInKeyId, category: BuiltInKeyCategory, taken: ReadonlySet<string>): string[] {
   return category === "editor" || category === "codeIntelligence" ? untakenBuiltInKeys(id, taken) : builtInKeys(id);
 }

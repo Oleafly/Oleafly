@@ -466,6 +466,7 @@ export interface RequestedGhostOptions {
   enabled?: () => boolean;
   warm?: () => void;
   delayMs?: number;
+  onAccept?: () => void;
 }
 
 const REQUEST_DELAY_MS = 75;
@@ -574,7 +575,9 @@ export function requestedGhostCompletion(
           if (popup === null) this.schedule(0);
         }
         if (!update.docChanged && !update.selectionSet) return;
+        const hadAiGhost = update.startState.field(ghostField, false)?.kind === "ai";
         const accepted = update.transactions.some((tr) => tr.isUserEvent("input.complete"));
+        if (accepted && hadAiGhost) options.onAccept?.();
         if (!accepted && !update.state.field(ghostField, false)) this.dropAhead();
         if (this.followTyping(update)) return;
         this.cancel();

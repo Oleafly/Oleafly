@@ -292,9 +292,18 @@ pub async fn dictation_stop() -> Result<String, DictationFailure> {
         );
         return Ok(text);
     }
+    let duration_ms = started.elapsed().as_millis() as u64;
+    crate::app_usage::feature_event(
+        "ai.dictation",
+        "ai.dictation",
+        "ai",
+        Some(true),
+        Some(duration_ms),
+        &[],
+    );
     crate::logsafe::info(
         "dictation transcribed",
-        json!({ "characters": text.chars().count(), "duration_ms": started.elapsed().as_millis() as u64 }),
+        json!({ "characters": text.chars().count(), "duration_ms": duration_ms }),
         json!({}),
     );
     Ok(text)

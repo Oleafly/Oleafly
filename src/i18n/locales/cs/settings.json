@@ -132,9 +132,9 @@
         "label": "Zastavit mlčícího agenta po",
         "description": "Když agent tak dlouho nic nepošle, Oleafly ho zastaví. Můžete se znovu připojit.",
         "minutes_one": "{{count}} minuta",
+        "minutes_other": "{{count}} minut",
         "minutes_few": "{{count}} minuty",
-        "minutes_many": "{{count}} minuty",
-        "minutes_other": "{{count}} minut"
+        "minutes_many": "{{count}} minuty"
       },
       "protocolLabel": "Protokol",
       "remembered": {
@@ -196,11 +196,11 @@
         "title": "Ve výběru modelu",
         "description": "Skrytí agenti si ponechají své konverzace i nastavení. Jen zmizí z výběru modelu.",
         "installed_one": "Nainstalováno: {{count}}",
-        "installed_few": "Nainstalováno: {{count}}",
-        "installed_many": "Nainstalováno: {{count}}",
         "installed_other": "Nainstalováno: {{count}}",
         "show": "Zobrazovat ve výběru modelu",
-        "reorder": "Přesunout agenta {{agent}}"
+        "reorder": "Přesunout agenta {{agent}}",
+        "installed_few": "Nainstalováno: {{count}}",
+        "installed_many": "Nainstalováno: {{count}}"
       },
       "performance": {
         "title": "Výkon",
@@ -217,12 +217,12 @@
         },
         "status": {
           "available_one": "K dispozici je {{count}} aktualizace",
-          "available_few": "K dispozici jsou {{count}} aktualizace",
-          "available_many": "K dispozici je {{count}} aktualizace",
           "available_other": "K dispozici je {{count}} aktualizací",
           "upToDate": "Všichni agenti jsou aktuální",
           "notChecked": "Zatím nezkontrolováno",
-          "checking": "Hledají se aktualizace"
+          "checking": "Hledají se aktualizace",
+          "available_few": "K dispozici jsou {{count}} aktualizace",
+          "available_many": "K dispozici je {{count}} aktualizace"
         },
         "checkNow": "Zkontrolovat nyní",
         "checkedJustNow": "Zkontrolováno právě teď",
@@ -354,10 +354,10 @@
         "deleteTitle": "Smazat uloženou instrukci",
         "deleteDescription": "Smazat „{{name}}“? Tuto akci nelze vrátit zpět.",
         "uses_one": "{{count}} použití",
-        "uses_few": "{{count}} použití",
-        "uses_many": "{{count}} použití",
         "uses_other": "{{count}} použití",
-        "limit": "Uložit můžete nejvýše {{max}} instrukcí. Chcete-li přidat další, jednu smažte."
+        "limit": "Uložit můžete nejvýše {{max}} instrukcí. Chcete-li přidat další, jednu smažte.",
+        "uses_few": "{{count}} použití",
+        "uses_many": "{{count}} použití"
       }
     },
     "limits": {
@@ -419,12 +419,12 @@
         "removeOrphanAriaLabel": "Odebrat model {{model}} ({{provider}}) z oblíbených"
       },
       "enabledAndFavoriteCount_one": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbený",
-      "enabledAndFavoriteCount_few": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbené",
-      "enabledAndFavoriteCount_many": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbeného",
       "enabledAndFavoriteCount_other": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbených",
       "filterLabel": "Filtrovat modely",
       "noMatch": "Tomuto filtru neodpovídají žádné modely.",
-      "showInPickers": "Zobrazovat {{model}} ve výběru modelů"
+      "showInPickers": "Zobrazovat {{model}} ve výběru modelů",
+      "enabledAndFavoriteCount_few": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbené",
+      "enabledAndFavoriteCount_many": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbeného"
     },
     "personas": {
       "addStarter": "Přidat personu",
@@ -513,11 +513,11 @@
         "notDetected": "Nenalezeno",
         "recheck": "Zkontrolovat znovu",
         "runningModels_one": "Běží · {{count}} model",
-        "runningModels_few": "Běží · {{count}} modely",
-        "runningModels_many": "Běží · {{count}} modelu",
         "runningModels_other": "Běží · {{count}} modelů",
         "setupSteps": "1. Nainstalujte z <download>ollama.com <icon></icon></download> · 2. Spustí se automaticky (nebo spusťte <serve>ollama serve</serve>) · 3. Stáhněte model, například <pull>ollama pull llama3.2</pull> · 4. Zkontrolujte znovu.",
-        "start": "Spustit Ollama"
+        "start": "Spustit Ollama",
+        "runningModels_few": "Běží · {{count}} modely",
+        "runningModels_many": "Běží · {{count}} modelu"
       },
       "removeAriaLabel": "Odebrat {{provider}}",
       "removeDialog": {
@@ -629,8 +629,6 @@
       },
       "empty": "Nebyly nalezeny žádné dovednosti. Přidejte složku nebo nějakou vytvořte.",
       "fileCount_one": "{{count}} soubor",
-      "fileCount_few": "{{count}} soubory",
-      "fileCount_many": "{{count}} souboru",
       "fileCount_other": "{{count}} souborů",
       "groups": {
         "shelf": "Oborová police",
@@ -685,10 +683,10 @@
         "summary": {
           "checking": "Kontrolují se složky agentů",
           "linked_one": "Propojeno {{linked}} z {{count}} agenta",
-          "linked_few": "Propojeno {{linked}} z {{count}} agentů",
-          "linked_many": "Propojeno {{linked}} z {{count}} agenta",
           "linked_other": "Propojeno {{linked}} z {{count}} agentů",
-          "none": "Nebyly nalezeny žádné další složky agentů"
+          "none": "Nebyly nalezeny žádné další složky agentů",
+          "linked_few": "Propojeno {{linked}} z {{count}} agentů",
+          "linked_many": "Propojeno {{linked}} z {{count}} agenta"
         },
         "title": "Sdílet dovednosti s dalšími agenty v tomto počítači"
       },
@@ -720,7 +718,9 @@
       "replaceAction": "Použít verzi Oleafly",
       "replaceTitle": "Nahradit vaši kopii {{name}}?",
       "replaceBody": "Vaše kopie se přesune do složky záloh. Nic se nesmaže.",
-      "replaced": "Vaše kopie je v {{path}}."
+      "replaced": "Vaše kopie je v {{path}}.",
+      "fileCount_few": "{{count}} soubory",
+      "fileCount_many": "{{count}} souboru"
     },
     "tools": {
       "tabLabel": "Nástroje",
@@ -889,12 +889,8 @@
       "importTheme": "Importovat motiv",
       "imported": "Motiv byl importován a použit.",
       "importedSkippedMore_one": "Motiv byl importován a použit. Přeskočen {{count}} token, který Oleafly nepoužívá: {{tokens}} a další.",
-      "importedSkippedMore_few": "Motiv byl importován a použit. Přeskočeny {{count}} tokeny, které Oleafly nepoužívá: {{tokens}} a další.",
-      "importedSkippedMore_many": "Motiv byl importován a použit. Přeskočeno {{count}} tokenu, který Oleafly nepoužívá: {{tokens}} a další.",
       "importedSkippedMore_other": "Motiv byl importován a použit. Přeskočeno {{count}} tokenů, které Oleafly nepoužívá: {{tokens}} a další.",
       "importedSkipped_one": "Motiv byl importován a použit. Přeskočen {{count}} token, který Oleafly nepoužívá: {{tokens}}.",
-      "importedSkipped_few": "Motiv byl importován a použit. Přeskočeny {{count}} tokeny, které Oleafly nepoužívá: {{tokens}}.",
-      "importedSkipped_many": "Motiv byl importován a použit. Přeskočeno {{count}} tokenu, který Oleafly nepoužívá: {{tokens}}.",
       "importedSkipped_other": "Motiv byl importován a použit. Přeskočeno {{count}} tokenů, které Oleafly nepoužívá: {{tokens}}.",
       "lightRestored": "Tokeny světlého režimu byly obnoveny.",
       "modeDark": "Tmavý režim",
@@ -938,7 +934,11 @@
         "sidebarForeground": "Text postranního panelu",
         "pdfDarkPage": "Tmavá stránka PDF",
         "pdfDarkText": "Tmavý text PDF"
-      }
+      },
+      "importedSkippedMore_few": "Motiv byl importován a použit. Přeskočeny {{count}} tokeny, které Oleafly nepoužívá: {{tokens}} a další.",
+      "importedSkippedMore_many": "Motiv byl importován a použit. Přeskočeno {{count}} tokenu, který Oleafly nepoužívá: {{tokens}} a další.",
+      "importedSkipped_few": "Motiv byl importován a použit. Přeskočeny {{count}} tokeny, které Oleafly nepoužívá: {{tokens}}.",
+      "importedSkipped_many": "Motiv byl importován a použit. Přeskočeno {{count}} tokenu, který Oleafly nepoužívá: {{tokens}}."
     },
     "editor": {
       "autoCloseBrackets": {
@@ -1298,6 +1298,14 @@
           "label": "Tmavý režim webových stránek",
           "description": "Pro dokumenty Quarto, ze kterých vzniká webová stránka. Možnost Podle motivu aplikace ztmaví stránku, když je aplikace tmavá, a obrázky si ponechají své barvy. Tlačítko pro invertování barev na panelu nástrojů náhledu tuto volbu přepne na Zapnuto nebo Vypnuto."
         }
+      },
+      "opensOn": {
+        "label": "Otevírat projekty na",
+        "description": "Karta, na které projekt začíná, když umí zobrazit živé stránky.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Živě"
+        }
       }
     },
     "sectionName": "Vzhled",
@@ -1375,9 +1383,9 @@
         "description": "Kolik řádků si každý terminál uchovává. Více řádků zabírá více paměti.",
         "label": "Historie posouvání",
         "lines_one": "{{value}} řádek",
+        "lines_other": "{{value}} řádků",
         "lines_few": "{{value}} řádky",
-        "lines_many": "{{value}} řádku",
-        "lines_other": "{{value}} řádků"
+        "lines_many": "{{value}} řádku"
       },
       "openWith": {
         "ariaLabel": "Terminál pro otevírání složek a příkazů",
@@ -1728,8 +1736,6 @@
       "browse": "Procházet",
       "back": "Zpět na balíčky",
       "count_one": "{{count}} šablona",
-      "count_few": "{{count}} šablony",
-      "count_many": "{{count}} šablony",
       "count_other": "{{count}} šablon",
       "installedCount": "Nainstalováno {{installed}} z {{total}}",
       "downloadPack": "Stáhnout balíček",
@@ -1768,7 +1774,9 @@
         "getTemplate": "Získat šablonu",
         "useTemplate": "Použít šablonu",
         "getAndCreate": "Získat a vytvořit projekt"
-      }
+      },
+      "count_few": "{{count}} šablony",
+      "count_many": "{{count}} šablony"
     },
     "sources": {
       "save": "Uložit",
@@ -1887,8 +1895,6 @@
       "refreshInstalled": "Obnovit nainstalované balíčky",
       "resultsCapped": "{{total}} výsledků z TeX Live. Zúžte seznam konkrétnějším hledáním.",
       "results_one": "{{count}} výsledek z TeX Live.",
-      "results_few": "{{count}} výsledky z TeX Live.",
-      "results_many": "{{count}} výsledku z TeX Live.",
       "results_other": "{{count}} výsledků z TeX Live.",
       "search": "Hledat v TeX Live",
       "searching": "Hledá se…",
@@ -1897,7 +1903,9 @@
         "both": "v obou stromech",
         "system": "v systémovém stromu",
         "user": "ve vašem osobním stromu"
-      }
+      },
+      "results_few": "{{count}} výsledky z TeX Live.",
+      "results_many": "{{count}} výsledku z TeX Live."
     },
     "sectionName": "Enginy",
     "tagging": {
@@ -1959,14 +1967,14 @@
       },
       "languageServer": {
         "unused_one": "{{count}} stažený jazykový server nepoužívá žádná nainstalovaná verze Typst.",
-        "unused_few": "{{count}} stažené jazykové servery nepoužívá žádná nainstalovaná verze Typst.",
-        "unused_many": "{{count}} staženého jazykového serveru nepoužívá žádná nainstalovaná verze Typst.",
         "unused_other": "{{count}} stažených jazykových serverů nepoužívá žádná nainstalovaná verze Typst.",
         "remove": "Odebrat nepoužívané stažené jazykové servery",
         "removed_one": "Odebrán {{count}} stažený jazykový server.",
+        "removed_other": "Odebráno {{count}} stažených jazykových serverů.",
+        "unused_few": "{{count}} stažené jazykové servery nepoužívá žádná nainstalovaná verze Typst.",
+        "unused_many": "{{count}} staženého jazykového serveru nepoužívá žádná nainstalovaná verze Typst.",
         "removed_few": "Odebrány {{count}} stažené jazykové servery.",
-        "removed_many": "Odebráno {{count}} staženého jazykového serveru.",
-        "removed_other": "Odebráno {{count}} stažených jazykových serverů."
+        "removed_many": "Odebráno {{count}} staženého jazykového serveru."
       },
       "error": {
         "load": "Verze Typst se nepodařilo načíst.",
@@ -2172,29 +2180,29 @@
         "local": "Načteno z aplikace Zotero v tomto počítači",
         "web": "Načteno ze zotero.org",
         "library_one": "{{name}}: {{formatted}} položka",
+        "library_other": "{{name}}: {{formatted}} položek",
         "library_few": "{{name}}: {{formatted}} položky",
-        "library_many": "{{name}}: {{formatted}} položky",
-        "library_other": "{{name}}: {{formatted}} položek"
+        "library_many": "{{name}}: {{formatted}} položky"
       },
       "library": {
         "heading": "Knihovny k prohledávání",
         "myLibrary": "Moje knihovna",
         "toggle": "Prohledávat {{name}}",
         "items_one": "{{formatted}} položka",
+        "items_other": "{{formatted}} položek",
         "items_few": "{{formatted}} položky",
-        "items_many": "{{formatted}} položky",
-        "items_other": "{{formatted}} položek"
+        "items_many": "{{formatted}} položky"
       },
       "sync": {
         "never": "Zatím nesynchronizováno.",
         "syncing": "Synchronizuje se vaše knihovna Zotero…",
         "progress": "Synchronizuje se {{done}} z {{total}} položek…",
         "status_one": "{{formatted}} položka připravená k citování, synchronizováno {{time}}.",
-        "status_few": "{{formatted}} položky připravené k citování, synchronizováno {{time}}.",
-        "status_many": "{{formatted}} položky připravené k citování, synchronizováno {{time}}.",
         "status_other": "{{formatted}} položek připravených k citování, synchronizováno {{time}}.",
         "fromCache": "Aplikace Zotero je zavřená, takže vyhledávání přes @ používá kopii z poslední synchronizace.",
-        "rateLimited": "Server zotero.org požádal Oleafly, aby počkal. Další pokus proběhne po {{time}}."
+        "rateLimited": "Server zotero.org požádal Oleafly, aby počkal. Další pokus proběhne po {{time}}.",
+        "status_few": "{{formatted}} položky připravené k citování, synchronizováno {{time}}.",
+        "status_many": "{{formatted}} položky připravené k citování, synchronizováno {{time}}."
       },
       "account": {
         "heading": "Účet zotero.org",
@@ -2435,9 +2443,9 @@
         "remote": "Vzdálený server: {{origin}}.",
         "remoteUnknown": "Vzdálený server.",
         "stdio_one": "Místní příkaz: {{command}}. {{count}} argument.",
+        "stdio_other": "Místní příkaz: {{command}}. {{count}} argumentů.",
         "stdio_few": "Místní příkaz: {{command}}. {{count}} argumenty.",
-        "stdio_many": "Místní příkaz: {{command}}. {{count}} argumentu.",
-        "stdio_other": "Místní příkaz: {{command}}. {{count}} argumentů."
+        "stdio_many": "Místní příkaz: {{command}}. {{count}} argumentu."
       },
       "title": "Import serverů MCP"
     },
@@ -2517,12 +2525,12 @@
         "noTools": "Nebyly nahlášeny žádné nástroje.",
         "removeLabel": "Odebrat {{name}}",
         "toolCount_one": "{{count}} nástroj",
-        "toolCount_few": "{{count}} nástroje",
-        "toolCount_many": "{{count}} nástroje",
         "toolCount_other": "{{count}} nástrojů",
         "toolsLabel": "Nástroje ze serveru {{name}}",
         "validate": "Ověřit",
-        "validateLabel": "Ověřit {{name}}"
+        "validateLabel": "Ověřit {{name}}",
+        "toolCount_few": "{{count}} nástroje",
+        "toolCount_many": "{{count}} nástroje"
       },
       "description": "Připojte asistenta AI k místním příkazům nebo vzdáleným koncovým bodům MCP. Oleafly kontroluje každý zapnutý server při otevření této stránky, každou minutu a na vyžádání. Zobrazuje také nástroje, které každý server nabízí.",
       "editor": {
@@ -2571,16 +2579,16 @@
       "live": {
         "checking": "Kontroluje se {{name}}.",
         "connected_one": "{{name}} je připojen. K dispozici {{count}} nástroj.",
-        "connected_few": "{{name}} je připojen. K dispozici {{count}} nástroje.",
-        "connected_many": "{{name}} je připojen. K dispozici {{count}} nástroje.",
         "connected_other": "{{name}} je připojen. K dispozici {{count}} nástrojů.",
         "disabled": "{{name}} je vypnutý.",
         "disabledLastCheckFailed": "{{name}} je vypnutý. Poslední kontrola selhala.",
         "disabledLastCheckFound_one": "{{name}} je vypnutý. Poslední kontrola našla {{count}} nástroj.",
-        "disabledLastCheckFound_few": "{{name}} je vypnutý. Poslední kontrola našla {{count}} nástroje.",
-        "disabledLastCheckFound_many": "{{name}} je vypnutý. Poslední kontrola našla {{count}} nástroje.",
         "disabledLastCheckFound_other": "{{name}} je vypnutý. Poslední kontrola našla {{count}} nástrojů.",
-        "failed": "Ověření serveru {{name}} selhalo."
+        "failed": "Ověření serveru {{name}} selhalo.",
+        "connected_few": "{{name}} je připojen. K dispozici {{count}} nástroje.",
+        "connected_many": "{{name}} je připojen. K dispozici {{count}} nástroje.",
+        "disabledLastCheckFound_few": "{{name}} je vypnutý. Poslední kontrola našla {{count}} nástroje.",
+        "disabledLastCheckFound_many": "{{name}} je vypnutý. Poslední kontrola našla {{count}} nástroje."
       },
       "loading": "Načítají se servery...",
       "remove": {
@@ -2619,13 +2627,13 @@
     "dismissed": {
       "countTitle": "Zavřeno {{dismissed}} z {{limit}}, které si projekt dokáže pamatovat",
       "hidden_one": "{{count}} gramatický nález je v tomto projektu skrytý, protože jste zvolili Ignorovat v tomto projektu. Opětovným zobrazením se znovu podtrhne.",
-      "hidden_few": "{{count}} gramatické nálezy jsou v tomto projektu skryté, protože jste zvolili Ignorovat v tomto projektu. Opětovným zobrazením se znovu podtrhnou.",
-      "hidden_many": "{{count}} gramatického nálezu je v tomto projektu skryto, protože jste zvolili Ignorovat v tomto projektu. Opětovným zobrazením se znovu podtrhne.",
       "hidden_other": "{{count}} gramatických nálezů je v tomto projektu skrytých, protože jste zvolili Ignorovat v tomto projektu. Opětovným zobrazením se znovu podtrhnou.",
       "none": "Nic není zavřené. Když u gramatického nálezu zvolíte Ignorovat v tomto projektu, objeví se tady.",
       "showAgain": "Zobrazit je znovu",
       "title": "Zavřené nálezy",
-      "titleInProject": "Zavřené nálezy v projektu {{project}}"
+      "titleInProject": "Zavřené nálezy v projektu {{project}}",
+      "hidden_few": "{{count}} gramatické nálezy jsou v tomto projektu skryté, protože jste zvolili Ignorovat v tomto projektu. Opětovným zobrazením se znovu podtrhnou.",
+      "hidden_many": "{{count}} gramatického nálezu je v tomto projektu skryto, protože jste zvolili Ignorovat v tomto projektu. Opětovným zobrazením se znovu podtrhne."
     },
     "global": {
       "emptyDescription": "Slova, která tu přidáte, korektura přeskočí ve všech projektech",
@@ -2672,9 +2680,9 @@
       "empty": "Otevřete projekt a můžete přidat termíny pro konkrétní projekt",
       "emptyDescription": "Slova přidaná pro tento projekt korektura přeskočí jen tady",
       "terms_one": "{{used}} / {{limit}} termín",
+      "terms_other": "{{used}} / {{limit}} termínů",
       "terms_few": "{{used}} / {{limit}} termíny",
-      "terms_many": "{{used}} / {{limit}} termínu",
-      "terms_other": "{{used}} / {{limit}} termínů"
+      "terms_many": "{{used}} / {{limit}} termínu"
     },
     "reset": {
       "confirmationDescription": "Trvale odstraní každé ignorované slovo, globální i projektové, a znovu zapne každé gramatické pravidlo, které jste vypnuli. Akademický profil si svá pravidla nechá vypnutá. Korektura bude tato slova zase označovat.",
@@ -3209,8 +3217,6 @@
       "name": "Název profilu",
       "nameTaken": "Profil s názvem {{name}} už existuje.",
       "limit_one": "Můžete mít {{count}} profil. Nejprve jeden smažte.",
-      "limit_few": "Můžete mít {{count}} profily. Nejprve jeden smažte.",
-      "limit_many": "Můžete mít {{count}} profilu. Nejprve jeden smažte.",
       "limit_other": "Můžete mít {{count}} profilů. Nejprve jeden smažte.",
       "using": "Nyní se používá profil {{name}}",
       "undoConfirm": "Vrátit všechny zkratky na ty z profilu {{name}}?",
@@ -3218,13 +3224,15 @@
       "fileKind": "Profil klávesnice",
       "imported": "Nyní se používá {{name}}.",
       "importedSome_one": "Nyní se používá {{name}}. {{count}} zkratka byla vynechána.",
-      "importedSome_few": "Nyní se používá {{name}}. {{count}} zkratky byly vynechány.",
-      "importedSome_many": "Nyní se používá {{name}}. {{count}} zkratky bylo vynecháno.",
       "importedSome_other": "Nyní se používá {{name}}. {{count}} zkratek bylo vynecháno.",
       "exported": "Soubor {{file}} je uložen.",
       "exportFailed": "Profil se nepodařilo uložit.",
       "unreadable": "{{file}} není profil klávesnice ani soubor zkratek z VS Code.",
-      "readFailed": "Soubor se nepodařilo přečíst."
+      "readFailed": "Soubor se nepodařilo přečíst.",
+      "limit_few": "Můžete mít {{count}} profily. Nejprve jeden smažte.",
+      "limit_many": "Můžete mít {{count}} profilu. Nejprve jeden smažte.",
+      "importedSome_few": "Nyní se používá {{name}}. {{count}} zkratky byly vynechány.",
+      "importedSome_many": "Nyní se používá {{name}}. {{count}} zkratky bylo vynecháno."
     },
     "vscode": {
       "title": "Importovat z VS Code",
@@ -3232,8 +3240,6 @@
       "source": "Importovat z",
       "nothing": "Žádná z těchto zkratek není pro něco, co Oleafly umí.",
       "skipped_one": "{{count}} zkratku nelze importovat",
-      "skipped_few": "{{count}} zkratky nelze importovat",
-      "skipped_many": "{{count}} zkratky nelze importovat",
       "skipped_other": "{{count}} zkratek nelze importovat",
       "reasons": {
         "unknownCommand": "Oleafly tuto akci nemá",
@@ -3245,7 +3251,9 @@
       "missingTitle": "VS Code na tomto počítači není",
       "missing": "Místo toho můžete vybrat soubor keybindings.json z jiného počítače.",
       "chooseFile": "Vybrat soubor",
-      "submit": "Importovat"
+      "submit": "Importovat",
+      "skipped_few": "{{count}} zkratky nelze importovat",
+      "skipped_many": "{{count}} zkratky nelze importovat"
     }
   },
   "systemIntegration": {
@@ -3348,18 +3356,18 @@
         "stopped": "Neběží",
         "notResponding": "Neodpovídá",
         "tasks_one": "Úlohy v práci: {{count}}",
+        "tasks_other": "Úlohy v práci: {{count}}",
         "tasks_few": "Úlohy v práci: {{count}}",
-        "tasks_many": "Úlohy v práci: {{count}}",
-        "tasks_other": "Úlohy v práci: {{count}}"
+        "tasks_many": "Úlohy v práci: {{count}}"
       },
       "stop": "Zastavit proces na pozadí",
       "stopHint": "Jeho úlohy se vrátí do Oleafly a poběží dál tady.",
       "stopConfirm": {
         "title": "Zastavit proces na pozadí?",
         "description_one": "Jeho {{count}} úloha se vrátí do Oleafly a poběží dál tady.",
+        "description_other": "Jeho {{count}} úloh se vrátí do Oleafly a poběží dál tady.",
         "description_few": "Jeho {{count}} úlohy se vrátí do Oleafly a poběží dál tady.",
-        "description_many": "Jeho {{count}} úlohy se vrátí do Oleafly a poběží dál tady.",
-        "description_other": "Jeho {{count}} úloh se vrátí do Oleafly a poběží dál tady."
+        "description_many": "Jeho {{count}} úlohy se vrátí do Oleafly a poběží dál tady."
       },
       "stopFailed": "Proces na pozadí se nezastavil. Zkuste to znovu.",
       "openLog": "Zobrazit protokol",
@@ -3425,13 +3433,13 @@
         "error": "Vymazat chyby?"
       },
       "description_one": "Tím se v tomto počítači smaže {{count}} záznam a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
-      "description_few": "Tím se v tomto počítači smažou {{count}} záznamy a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
-      "description_many": "Tím se v tomto počítači smaže {{count}} záznamu a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
       "description_other": "Tím se v tomto počítači smaže všech {{count}} záznamů a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
       "levelDescription_one": "Tím se smaže {{count}} záznam na této úrovni. Vše ostatní zůstane.",
+      "levelDescription_other": "Tím se smaže všech {{count}} záznamů na této úrovni. Vše ostatní zůstane.",
+      "description_few": "Tím se v tomto počítači smažou {{count}} záznamy a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
+      "description_many": "Tím se v tomto počítači smaže {{count}} záznamu a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
       "levelDescription_few": "Tím se smažou {{count}} záznamy na této úrovni. Vše ostatní zůstane.",
-      "levelDescription_many": "Tím se smaže {{count}} záznamu na této úrovni. Vše ostatní zůstane.",
-      "levelDescription_other": "Tím se smaže všech {{count}} záznamů na této úrovni. Vše ostatní zůstane."
+      "levelDescription_many": "Tím se smaže {{count}} záznamu na této úrovni. Vše ostatní zůstane."
     },
     "toast": {
       "exported": "Protokoly byly uloženy do souboru {{name}}.",
@@ -3497,21 +3505,19 @@
     },
     "problems": {
       "summary_one": "{{count}} problém",
-      "summary_few": "{{count}} problémy",
-      "summary_many": "{{count}} problému",
       "summary_other": "{{count}} problémů",
       "where": "v {{file}}, řádek {{line}}: {{message}}",
       "slowRegex": "Kontrola spouštěče úryvku „{{name}}“ trvala příliš dlouho, a proto byl úryvek vypnut.",
       "show": "Zobrazit",
-      "hide": "Skrýt"
+      "hide": "Skrýt",
+      "summary_few": "{{count}} problémy",
+      "summary_many": "{{count}} problému"
     },
     "addDialog": {
       "title": "Přidat úryvky",
       "packsTab": "Balíčky",
       "importTab": "Import souboru",
       "count_one": "{{count}} úryvek",
-      "count_few": "{{count}} úryvky",
-      "count_many": "{{count}} úryvku",
       "count_other": "{{count}} úryvků",
       "source": "Zdroj: {{source}}",
       "licence": "Licence {{licence}}",
@@ -3529,14 +3535,16 @@
       "dropHint": "nebo klikněte a vyberte ho",
       "fileLabel": "Soubor úryvků",
       "imported_one": "Do kolekce {{collection}} byl importován {{count}} úryvek.",
-      "imported_few": "Do kolekce {{collection}} byly importovány {{count}} úryvky.",
-      "imported_many": "Do kolekce {{collection}} bylo importováno {{count}} úryvku.",
       "imported_other": "Do kolekce {{collection}} bylo importováno {{count}} úryvků.",
       "nothing": "V souboru {{file}} nebyly nalezeny žádné úryvky.",
       "leftOut_one": "Byla vynechána {{count}} položka:",
+      "leftOut_other": "Bylo vynecháno {{count}} položek:",
+      "count_few": "{{count}} úryvky",
+      "count_many": "{{count}} úryvku",
+      "imported_few": "Do kolekce {{collection}} byly importovány {{count}} úryvky.",
+      "imported_many": "Do kolekce {{collection}} bylo importováno {{count}} úryvku.",
       "leftOut_few": "Byly vynechány {{count}} položky:",
-      "leftOut_many": "Bylo vynecháno {{count}} položky:",
-      "leftOut_other": "Bylo vynecháno {{count}} položek:"
+      "leftOut_many": "Bylo vynecháno {{count}} položky:"
     },
     "editor": {
       "newTitle": "Nový úryvek",

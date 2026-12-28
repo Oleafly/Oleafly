@@ -6,15 +6,12 @@ const params = new URLSearchParams(window.location.search);
 const platform = params.get("platform");
 if (platform) Object.defineProperty(navigator, "platform", { value: platform, configurable: true });
 
-type Editors = { name: string; files: { profile: string | null; text: string }[] }[];
-
 const calls: { command: string; args: unknown }[] = [];
-const fixture = { editors: [] as Editors, picked: null as { name: string; text: string } | null, savePath: "C:/keys/profile.json" };
+const fixture = { picked: null as { name: string; text: string } | null, savePath: "C:/keys/profile.json" };
 const LATEX = "\\documentclass{article}\n\\begin{document}\nalpha beta\ngamma\n\\end{document}\n";
 const file = params.get("file") ?? "main.tex";
 
 const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
-  find_vscode_keybindings: () => fixture.editors,
   pick_settings_file: () => fixture.picked,
   pick_save_path: () => fixture.savePath,
   list_projects: () => [],

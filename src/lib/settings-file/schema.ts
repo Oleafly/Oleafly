@@ -90,6 +90,7 @@ import {
   GRAMMAR_DIALECTS,
   LAYOUT_PRESETS,
   PDF_DARK_MODES,
+  PREVIEW_OPENS_ON,
   TERMINAL_COLOR_THEMES,
   TERMINAL_OPEN_WITH_IDS,
   TERMINAL_SCROLLBACK_OPTIONS,
@@ -139,6 +140,7 @@ import {
 
 export interface CompilePreferences {
   autoCompile: boolean;
+  live: boolean;
   compileMode: CompileMode;
   checkSyntaxBeforeCompile: boolean;
   stopOnFirstError: boolean;
@@ -158,8 +160,6 @@ export type ConfigPreferences = Pick<
   research_time_budget_minutes: number;
 };
 
-// The profile in use, and the ones people saved. The keys changed in the one in
-// use are `shortcuts` and `editorKeys`, each "default" while it is the profile's own.
 export interface KeymapPreferences {
   active: string;
   custom: readonly KeymapProfile[];
@@ -417,13 +417,11 @@ const words: ValueType<string[]> = {
   },
 };
 
-/** Snippets and actions name their state file the same. */
 const ACTION_STATE_FILE = SNIPPET_STATE_FILE;
 const SNIPPET_FILE_LIMIT = 200;
 const SNIPPET_FILE_BYTES = 2 * 1024 * 1024;
 const snippetFileText = text(SNIPPET_FILE_BYTES, { multiline: true });
 
-/** Says what makes a file's text unusable, or null when it can be used. */
 type FileCheck = (name: string, text: string) => string | null;
 
 const snippetFileProblem: FileCheck = (name, body) => wholeFileProblem(parseUserFile(name, body))?.message ?? null;
@@ -844,6 +842,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.terminal.confirmClose", "terminalConfirmClose", bool),
 
   pref("appearance.pdf.darkMode", "pdfDarkMode", pdfDarkModeValue),
+  pref("appearance.pdf.opensOn", "previewOpensOn", oneOf(PREVIEW_OPENS_ON)),
   pref("appearance.pdf.webPageDarkMode", "htmlDarkMode", pdfDarkModeValue),
   pref("appearance.pdf.hoverPreview", "hoverPreview", bool),
   pref("appearance.pdf.scrollSync", "scrollSync", bool),
@@ -929,6 +928,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
 
   pref("engine.defaultLatexEngine", "defaultLatexEngine", oneOf(["tectonic", "latexmk"] as const)),
   compile("engine.compile.autoCompile", "autoCompile", bool),
+  compile("engine.compile.live", "live", bool),
   compile("engine.compile.mode", "compileMode", oneOf(["normal", "fast"] as const)),
   compile("engine.compile.checkSyntaxFirst", "checkSyntaxBeforeCompile", bool),
   compile("engine.compile.stopOnFirstError", "stopOnFirstError", bool),
@@ -944,6 +944,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   ...EDITOR_KEY_DEFINITIONS.map(editorKeyField),
 
   pref("experimentation.latexTools", "latexTools", bool),
+  pref("experimentation.livePages", "livePages", bool),
   pref("experimentation.notes", "notes", bool),
   pref("experimentation.overleafLive", "overleafLive", bool),
   pref("experimentation.pdfReview", "pdfReview", bool),

@@ -1,6 +1,5 @@
 import { type Action, ACTION_LANGUAGES, type ImportedItem, importTexmaker, importTexstudio, importTexstudioMacro, importWorkshop, parseActionFile, programNamed, type Step } from "@oleafly/actions";
-import { parseJsonc } from "@oleafly/snippets";
-import { ArrowRight, Check, FileUp } from "lucide-react";
+import { ArrowRight, Check, FileUp, FolderOpen } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -9,11 +8,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FileDropZone } from "@/components/ui/file-drop-zone";
 import { KbdShortcut } from "@/components/ui/kbd";
-import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
 import { lookForProgram, refreshKnown, useKnownPrograms } from "@/features/actions/current-values";
 import { STEP_ICONS } from "@/features/actions/icons";
-import { actionImportSources } from "@/features/actions/ipc";
+import { pickActionImportFile } from "@/features/actions/ipc";
 import { bindingOf, keysToImport } from "@/features/actions/key-bindings";
 import { useAutomationSettings } from "@/features/actions/open-settings";
 import { saveActions, useActionStore } from "@/features/actions/store";
@@ -34,26 +32,15 @@ interface Source {
   items: ImportedItem[];
 }
 
-type Found = { state: "looking" } | { state: "done"; sources: Source[]; error: string | null };
-
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const NAMES = { texmaker: "Texmaker", texstudio: "TeXstudio", vscode: "LaTeX Workshop" } as const;
 
-function settingsOf(text: string): unknown {
-  const parsed = parseJsonc(text);
-  return "value" in parsed ? parsed.value : null;
-}
-
-async function findSources(): Promise<Source[]> {
-  const files = await actionImportSources();
-  return files
-    .map(({ id, path, text, macros }) => ({
-      id,
-      name: NAMES[id],
-      where: path,
-      items: id === "texmaker" ? importTexmaker(text) : id === "texstudio" ? importTexstudio(text, macros) : importWorkshop(settingsOf(text)),
-    }))
-    .filter((source) => source.items.length > 0);
+function parseJsonObject(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }
 
 const newId = (index: number) => `import-${Date.now().toString(36)}-${index.toString(36)}`;
@@ -67,7 +54,6 @@ function actionsFrom(items: readonly ImportedItem[], group: string): Action[] {
   });
 }
 
-/** One collection in VS Code's format, which the snippet library reads. */
 function snippetFileFrom(items: readonly ImportedItem[]): string | null {
   const names = new Map<string, number>();
   const taken = new Set<string>();
@@ -93,7 +79,6 @@ async function bringOver(source: Source, chosen: readonly ImportedItem[]): Promi
 
 const FIELD = /\\([\\$}])|\$\{\d+:\$\{TM_SELECTED_TEXT(?::([^}]*))?\}\}|\$\{\d+(?::([^}]*))?(?:@\w+)?\}|\$\d+/gu;
 
-/** A snippet as it goes into the document, without the escapes its file needs. */
 export function readableBody(body: string): string {
   return body.replace(FIELD, (_all, escaped?: string, selected?: string, text?: string) => escaped ?? (selected || text || "…"));
 }
@@ -126,7 +111,6 @@ function Converted({ steps }: Readonly<{ steps: readonly Step[] }>) {
   );
 }
 
-/** The shortcut a macro keeps, or why it can't. */
 function ImportedKeys({ keys }: Readonly<{ keys: string }>) {
   const { t } = useTranslation(["automation"]);
   const binding = keys ? bindingOf(keys) : null;
@@ -160,7 +144,6 @@ function ItemRow({ item, id, checked, onChange }: Readonly<{ item: ImportedItem;
   );
 }
 
-/** Both editors write a `[texmaker]` section. Only TeXstudio has these keys in it. */
 const hasUserCommands = (text: string) => text.split("\n").some((line) => /^Tools\\(?:Commands|User%20Order)/u.test(line.trimStart()));
 
 function sourceFromFile(name: string, text: string): Source | string {
@@ -172,34 +155,72 @@ function sourceFromFile(name: string, text: string): Source | string {
 }
 
 export function ImportActionsDialog() {
-  const { t } = useTranslation(["automation"]);
+  const { t } = useTranslation(["automation", "settings"]);
   const open = useAutomationSettings((state) => state.importing);
-  const [found, setFound] = useState<Found>({ state: "looking" });
+  const [sources, setSources] = useState<Source[]>([]);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   useEffect(() => {
     if (!open) return;
-    setFound({ state: "looking" });
+    setSources([]);
     setOff(new Set());
     setProblem(null);
     setChosenId(null);
-    let current = true;
     void refreshKnown();
-    findSources().then(
-      (sources) => current && setFound({ state: "done", sources, error: null }),
-      (error: unknown) => current && setFound({ state: "done", sources: [], error: describeError(error) }),
-    );
-    return () => {
-      current = false;
-    };
   }, [open]);
-  const sources = found.state === "done" ? found.sources : [];
   const source = sources.find((entry) => entry.id === chosenId) ?? sources[0];
   const keyOf = (index: number) => `${source?.id}:${index}`;
   const chosen = useMemo(() => (source ? source.items.filter((item, index) => item.kind !== "skipped" && !off.has(`${source.id}:${index}`)) : []), [off, source]);
   const close = () => useAutomationSettings.setState({ importing: false });
+
+  const addSource = (read: Source) => {
+    setSources((current) => [read, ...current.filter((entry) => entry.id !== read.id)]);
+    setChosenId(read.id);
+  };
+
+  const importActionJson = async (name: string, text: string) => {
+    const { actions } = parseActionFile(text);
+    if (actions.length === 0) {
+      setProblem(t(($) => $.automation.import.nothing, { file: name }));
+      return;
+    }
+    const known = useActionStore.getState().byId;
+    const taken = new Set<string>();
+    const languages = new Set<string>(ACTION_LANGUAGES);
+    const ids = new Map(actions.map((action, index) => [action.id, known.has(action.id) ? newId(index) : action.id]));
+    const fresh = actions.map((action) => ({ ...action, id: ids.get(action.id) ?? action.id, steps: action.steps.map((step) => (step.kind === "action" ? { ...step, action: ids.get(step.action) ?? step.action } : step)), keys: keysToImport(action.keys, taken), runs: "manual" as const, languages: action.languages === "any" ? action.languages : action.languages.filter((entry) => languages.has(entry)) }));
+    await saveActions(fresh);
+    toast.success(t(($) => $.automation.import.done, { count: fresh.length }));
+    close();
+  };
+
+  const pickFile = async () => {
+    setProblem(null);
+    const label = t(($) => $.automation.import.title);
+    const picked = await pickActionImportFile(label, label);
+    if (!picked) return;
+    if (picked.kind === "actions") {
+      await importActionJson(picked.name, picked.text);
+      return;
+    }
+    if (picked.kind === "vscode") {
+      const items = importWorkshop(parseJsonObject(picked.text));
+      if (items.length === 0) {
+        setProblem(t(($) => $.automation.import.nothing, { file: picked.name }));
+        return;
+      }
+      addSource({ id: `file:${picked.name}`, name: NAMES.vscode, where: picked.name, items });
+      return;
+    }
+    const read = sourceFromFile(picked.name, picked.text);
+    if (typeof read === "string") {
+      setProblem(read);
+      return;
+    }
+    addSource(read);
+  };
 
   const readFile = async (file: File | null) => {
     if (!file) return;
@@ -210,19 +231,7 @@ export function ImportActionsDialog() {
     }
     const text = await file.text();
     if (file.name.toLowerCase().endsWith(".json")) {
-      const { actions } = parseActionFile(text);
-      if (actions.length === 0) {
-        setProblem(t(($) => $.automation.import.nothing, { file: file.name }));
-        return;
-      }
-      const known = useActionStore.getState().byId;
-      const taken = new Set<string>();
-      const languages = new Set<string>(ACTION_LANGUAGES);
-      const ids = new Map(actions.map((action, index) => [action.id, known.has(action.id) ? newId(index) : action.id]));
-      const fresh = actions.map((action) => ({ ...action, id: ids.get(action.id) ?? action.id, steps: action.steps.map((step) => (step.kind === "action" ? { ...step, action: ids.get(step.action) ?? step.action } : step)), keys: keysToImport(action.keys, taken), runs: "manual" as const, languages: action.languages === "any" ? action.languages : action.languages.filter((entry) => languages.has(entry)) }));
-      await saveActions(fresh);
-      toast.success(t(($) => $.automation.import.done, { count: fresh.length }));
-      close();
+      await importActionJson(file.name, text);
       return;
     }
     const read = sourceFromFile(file.name, text);
@@ -230,9 +239,9 @@ export function ImportActionsDialog() {
       setProblem(read);
       return;
     }
-    setFound((current) => ({ state: "done", error: null, sources: [read, ...(current.state === "done" ? current.sources.filter((entry) => entry.id !== read.id) : [])] }));
-    setChosenId(read.id);
+    addSource(read);
   };
+
   const importChosen = async () => {
     if (!source) return;
     setBusy(true);
@@ -256,12 +265,6 @@ export function ImportActionsDialog() {
           <DialogDescription>{t(($) => $.automation.import.about)}</DialogDescription>
         </DialogHeader>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
-          {found.state === "looking" ? (
-            <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Spinner size="sm" />
-              {t(($) => $.automation.import.looking)}
-            </p>
-          ) : null}
           {sources.length > 0 ? (
             <div className="grid gap-2 sm:grid-cols-3">
               {sources.map((entry) => {
@@ -281,7 +284,6 @@ export function ImportActionsDialog() {
               })}
             </div>
           ) : null}
-          {found.state === "done" && sources.length === 0 ? <p className="text-xs text-muted-foreground">{found.error ?? t(($) => $.automation.import.noneFound)}</p> : null}
           {source ? (
             <div className="divide-y rounded-lg border">
               {source.items.map((item, index) => {
@@ -313,6 +315,12 @@ export function ImportActionsDialog() {
             icon={<FileUp aria-hidden className="size-5" />}
             onFile={(file) => void readFile(file).catch((error: unknown) => setProblem(describeError(error)))}
           />
+          <div>
+            <Button type="button" variant="outline" size="sm" data-testid="action-import-pick" onClick={() => void pickFile().catch((error: unknown) => setProblem(describeError(error)))}>
+              <FolderOpen aria-hidden className="size-4" />
+              {t(($) => $.settings.shortcuts.vscode.chooseFile)}
+            </Button>
+          </div>
           {problem ? <p role="alert" className="text-xs text-destructive">{problem}</p> : null}
         </div>
         {source ? (

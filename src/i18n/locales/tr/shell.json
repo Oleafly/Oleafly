@@ -517,6 +517,10 @@
     "keymapProfile": {
       "label": "Klavye profilini değiştir",
       "keywords": "klavye kısayollar tuşlar profil"
+    },
+    "livePages": {
+      "enable": "Canlı sayfaları aç",
+      "disable": "Canlı sayfaları kapat"
     }
   },
   "community": {
@@ -527,11 +531,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "Kapalı",
-      "on": "Açık",
-      "title": "Otomatik derleme",
-      "help": "Yazmayı bıraktıktan birkaç saniye sonra derler ve önce açık dosyayı kaydeder. Durdurduktan sonra bir sonraki düzenlemenizi bekler. Kod çalıştıran bir proje, açılırken yalnızca bu açıkken derlenir.",
-      "typstHelp": "Typst çalışmaya devam eder ve yazmayı bıraktığınızda PDF'i kısa süre içinde günceller. Bu açıkken açık dosya kendiliğinden kaydedilir.",
       "typstStarting": "Typst başlatılıyor",
       "typstRestarting": "Typst yeniden başlatılıyor",
       "typstFailed": "Typst tekrarlanan hatalardan sonra durdu. Yeniden başlatmak için dosyayı düzenleyin."
@@ -662,7 +661,28 @@
       "main": "Her zaman ana belge",
       "change": "Ana belgeyi değiştir…"
     },
-    "filling": "Proje hâlâ Overleaf üzerinden indiriliyor. Tüm dosyalar buraya geldiğinde derleyebilirsiniz."
+    "filling": "Proje hâlâ Overleaf üzerinden indiriliyor. Tüm dosyalar buraya geldiğinde derleyebilirsiniz.",
+    "timing": {
+      "title": "Ne zaman derlensin",
+      "manual": "Elle",
+      "manualDetail": "Yeniden derle düğmesine bastığınızda",
+      "auto": "Otomatik",
+      "autoDetail": "Yazmaya ara verdiğinizde",
+      "live": "Canlı",
+      "liveDetail": "Siz yazarken",
+      "liveDownload": "Siz yazarken. Önce {{size}} indirir.",
+      "systemTex": "sistem TeX'i",
+      "help": "Otomatik, yazmayı bıraktıktan birkaç saniye sonra derler ve önce açık dosyayı kaydeder. Durdurduktan sonra bir sonraki düzenlemenizi bekler. Kod çalıştıran bir proje, açılırken yalnızca Otomatik seçiliyken derlenir.",
+      "typstHelp": "Otomatik, Typst'i çalışır durumda tutar ve yazmayı bıraktığınızda PDF'i kısa süre içinde günceller. Açık dosya kendiliğinden kaydedilir.",
+      "liveHelp": "Canlı, taslak sayfaları kendi sekmesinde gösterir ve bunları {{live}} çizer. PDF'i yine {{compiler}} oluşturur. Canlı kullanamayan bir proje, Otomatik seçilmiş gibi derlenir.",
+      "blocked": {
+        "compiler": "Yalnızca Tectonic derleyicisiyle çalışır",
+        "document": "Yalnızca LaTeX ve Typst belgelerinde çalışır",
+        "computer": "TeXyoN bu bilgisayar için kullanılamıyor",
+        "typstVersion": "Typst 0.13 veya daha yenisi gerekir",
+        "window": "PDF kendi penceresindeyken kullanılamaz"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "Bir tarih seçin"
@@ -1259,6 +1279,14 @@
         "description": "latexmk kullanan pdfLaTeX ve XeLaTeX projelerini, kendiniz kurduğunuz bir TeX motoru olan PhiTeX ile derler. LuaLaTeX projeleri latexmk ile devam eder, PhiTeX kurulu değilse tüm projeler de öyle. Hâlâ beta aşamasında olduğu için varsayılan olarak kapalıdır.",
         "notFound": "Oleafly bu bilgisayarda PhiTeX'i bulamıyor, bu yüzden latexmk projeleri hâlâ latexmk ile derleniyor.",
         "saveFailed": "PhiTeX anahtarı kaydedilemedi. Yeniden deneyin."
+      },
+      "livePages": {
+        "label": "Canlı sayfalar",
+        "description": "Yeniden derle altındaki seçeneklere Canlı'yı ekler. LaTeX ve Typst projelerinde sayfalar, siz yazarken PDF'in yanındaki bir sekmede değişir. Beta süresince varsayılan olarak kapalıdır.",
+        "download": "LaTeX sayfalarını, Canlı'yı ilk seçtiğinizde indirilen ayrı bir motor olan TeXyoN ({{size}}) çizer.",
+        "installed": "TeXyoN {{version}} yüklü ({{license}}).",
+        "remove": "TeXyoN'u kaldır",
+        "unsupported": "TeXyoN bu bilgisayar için kullanılamıyor, bu yüzden Canlı yalnızca Typst projelerinde çalışır."
       },
       "researchTasks": {
         "description": "Bir ajan, projenin bir kopyasında kendi başına çalışır ve değişikliklerini sizin incelemeniz için bırakır. Çok kararsızdır: çalıştırmalar takılabilir, başarısız olabilir veya elle düzeltmeniz gereken değişiklikler bırakabilir, üstelik sağlayıcınızın kotasını baştan sona kullanır. Ayarlar'a bir Araştırma bölümü ekler. Kapatmak, çalışan tüm görevleri durdurur. Varsayılan olarak kapalıdır. Açarsanız sorumluluk size aittir.",

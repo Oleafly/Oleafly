@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
+import { livePagesInFront, useLivePagesStore } from "@/features/live-pages/store";
 import { fromCoauthor } from "@/lib/live-file-mirror";
 import { resolveCompileTarget } from "@/lib/tex-root";
 import {
   automaticCompileStillWanted,
+  isCompileCheckpointCurrent,
   stopOutdatedAutomaticCompile,
   typstLivePreviewWanted,
   useCompileStore,
@@ -29,6 +31,8 @@ export function AutoCompileKeeper() {
   const activeContent = useActiveContent();
   const autoCompile = useCompileStore((state) => state.autoCompile);
   const recompile = useCompileStore((state) => state.recompile);
+  const livePagesShown = useLivePagesStore(livePagesInFront);
+  const restingRef = useRef(false);
   const pathRef = useRef<string | null>(null);
   const pendingRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -45,6 +49,15 @@ export function AutoCompileKeeper() {
       }
       return;
     }
+    if (livePagesShown) {
+      restingRef.current = true;
+      pathRef.current = activePath;
+      cancel();
+      return;
+    }
+    const rested = restingRef.current;
+    restingRef.current = false;
+    if (rested && isCompileCheckpointCurrent(useCompileStore.getState().lastCompileCheckpoint)) return;
     if (pathRef.current !== activePath) {
       pathRef.current = activePath;
       cancel();
@@ -65,7 +78,7 @@ export function AutoCompileKeeper() {
       void recompile({ origin: "automatic" });
     };
     pendingRef.current = setTimeout(attempt, AUTO_COMPILE_DEBOUNCE_MS);
-  }, [activeContent, activePath, autoCompile, projectId, recompile]);
+  }, [activeContent, activePath, autoCompile, livePagesShown, projectId, recompile]);
 
   useEffect(
     () => () => {

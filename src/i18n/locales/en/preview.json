@@ -308,6 +308,34 @@
   },
   "modes": {
     "label": "Preview mode",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Live",
+    "pdfHint": "The compiled PDF, which you share. It updates when you pause typing on this tab.",
+    "liveHint": "Draft pages, drawn by {{engine}} as you type. Recompile makes the PDF."
+  },
+  "live": {
+    "label": "Live pages",
+    "page": "Live page {{page}}",
+    "rest": "Typesetting the rest of the document",
+    "empty": "The document has no pages yet",
+    "failedTitle": "The live pages stopped",
+    "failedDetail": "Try again, or use the PDF tab.",
+    "updating": "Updating the pages",
+    "steps": {
+      "engine": "Starting the live engine",
+      "engineStarting": "Starting {{engine}}",
+      "engineMayDownload": "Starting {{engine}}. The first time, it may have to download.",
+      "downloading": "Downloading {{engine}}, {{percent}}%",
+      "installing": "Installing {{engine}}",
+      "engineReady": "{{engine}} is running",
+      "files": "Reading your files",
+      "filesDetail": "Unsaved changes included",
+      "pages": "Typesetting the first pages",
+      "pagesDetail": "Missing packages download the first time",
+      "drawing": "Drawing the pages",
+      "drawingDetail": "Preparing the page you were on"
+    },
+    "emptyOutline": "This document has no outline.",
+    "unreadable": "The text of this document can't be read on the live pages, so search and the outline don't work."
   }
 }

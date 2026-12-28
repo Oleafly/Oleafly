@@ -251,9 +251,9 @@
     "warning_image_missing": "Hittade inte bilden {{name}}, så den saknas i exporten.",
     "warning_image_unconverted": "Kunde inte konvertera bilden {{name}}, så den kanske inte visas i det här formatet.",
     "warning_math_unconverted": "Den här matematiken förblev TeX: {{formula}}",
-    "warning_one": "{{text}}",
     "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Vissa referenser har inget nummer än. Kompilera dokumentet och exportera sedan igen."
+    "warning_references_unnumbered": "Vissa referenser har inget nummer än. Kompilera dokumentet och exportera sedan igen.",
+    "warning_one": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc kunde inte konvertera det här dokumentet.",
@@ -748,6 +748,16 @@
     "no_commits": "Det här projektets Git-repository har inga incheckningar än. Checka in dina filer en gång och försök igen, eller välj Egen kopia.",
     "too_large": "Det här projektet är för stort för en egen arbetsyta. En chattarbetsyta rymmer upp till {{files}} filer och {{gigabytes}} GB.",
     "missing": "Den här chattens arbetsyta finns inte längre. Den kan ha slängts."
+  },
+  "live_pages": {
+    "stopped": "Livesidorna stoppades. Försök igen eller använd fliken PDF.",
+    "timed_out": "Livesidorna tog för lång tid. Ett kommando i dokumentet kanske aldrig blir klart. Rätta det eller använd fliken PDF.",
+    "not_started": "Oleafly kunde inte starta livesidorna.",
+    "failed": "Livesidorna kunde inte visa det här dokumentet.",
+    "not_installed": "TeXyoN är inte installerat. Välj Live under Kompilera om för att hämta det.",
+    "engine": "Livesidor fungerar bara i projekt med den inbyggda LaTeX-motorn.",
+    "typst_version": "Livesidor kräver Typst 0.13 eller senare.",
+    "typst_error": "Typst hittade ett fel i dokumentet. Loggarna visar det när du har kompilerat."
   },
   "actions": {
     "program_not_found": "Oleafly hittar inte {{program}} på den här datorn.",

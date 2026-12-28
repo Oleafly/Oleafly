@@ -4,6 +4,7 @@ import {
   handoffToAssistant,
 } from "@/features/assistant-handoff";
 import { preflightDetailInEnglish, preflightMessageInEnglish } from "@/components/preflight/message";
+import { countUse, trackEvent } from "@/lib/app-usage";
 
 function severityLabel(severity: Finding["severity"]): string {
   if (severity === "error") return "Error";
@@ -28,6 +29,8 @@ export async function askAiAboutFinding(finding: Finding) {
     "",
     "Inspect the relevant project files, make the smallest correct change that resolves it, then re-run the affected preflight check to verify.",
   ].join("\n");
+  countUse("ai.ask_preflight");
+  trackEvent("ai.ask_preflight", "ai");
   handoffToAssistant(prompt, { autoSend: false });
 }
 
@@ -42,5 +45,7 @@ export async function askAiAboutFindings(findings: Finding[]) {
     "",
     "Work through them, inspect the relevant project files, make the smallest correct changes, then re-run preflight to verify each is resolved.",
   ].join("\n");
+  countUse("ai.ask_preflight");
+  trackEvent("ai.ask_preflight", "ai", { props: { count: findings.length } });
   handoffToAssistant(prompt, { autoSend: false });
 }

@@ -152,7 +152,7 @@ fn log_from(source: &str, level: Level, message: &str, safe: Value, sensitive: V
     };
     let line = app_log_line(&entry);
     if matches!(entry.level, Level::Error) {
-        crate::app_usage::error(source, &line);
+        crate::app_usage::error_structured(source, &entry.message, &entry.safe);
     }
     let _ = crate::project::write_app_log(&line);
     let dir = log_dir();

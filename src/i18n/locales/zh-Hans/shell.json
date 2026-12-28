@@ -516,6 +516,10 @@
     "keymapProfile": {
       "label": "更改键盘配置",
       "keywords": "键盘 快捷键 按键 配置"
+    },
+    "livePages": {
+      "enable": "开启实时页面",
+      "disable": "关闭实时页面"
     }
   },
   "community": {
@@ -526,11 +530,6 @@
   },
   "compile": {
     "autoCompile": {
-      "off": "关闭",
-      "on": "开启",
-      "title": "自动编译",
-      "help": "停止输入几秒后编译，并先保存打开的文件。停止后，会等到你下一次编辑。会运行代码的项目，只有在开启此项时才会在打开时编译。",
-      "typstHelp": "Typst 会持续运行，在你停止输入片刻后更新 PDF。开启期间，打开的文件会自动保存。",
       "typstStarting": "正在启动 Typst",
       "typstRestarting": "Typst 正在重新启动",
       "typstFailed": "Typst 因反复出错已停止。编辑文件即可重新启动。"
@@ -661,7 +660,28 @@
       "main": "始终编译主文档",
       "change": "更改主文档…"
     },
-    "filling": "项目仍在从 Overleaf 下载。所有文件下载完成后即可编译。"
+    "filling": "项目仍在从 Overleaf 下载。所有文件下载完成后即可编译。",
+    "timing": {
+      "title": "何时编译",
+      "manual": "手动",
+      "manualDetail": "点击“重新编译”时",
+      "auto": "自动",
+      "autoDetail": "停止输入片刻后",
+      "live": "实时",
+      "liveDetail": "输入时",
+      "liveDownload": "输入时。先下载 {{size}}。",
+      "systemTex": "系统 TeX",
+      "help": "“自动”会在停止输入几秒后编译，并先保存打开的文件。停止后，会等到你下一次编辑。会运行代码的项目，只有选择“自动”时才会在打开时编译。",
+      "typstHelp": "“自动”让 Typst 持续运行，在你停止输入片刻后更新 PDF。打开的文件会自动保存。",
+      "liveHelp": "“实时”在单独的标签页中显示由 {{live}} 绘制的草稿页面。PDF 仍由 {{compiler}} 生成。不能使用“实时”的项目会按“自动”编译。",
+      "blocked": {
+        "compiler": "仅适用于 Tectonic 编译器",
+        "document": "仅适用于 LaTeX 和 Typst 文档",
+        "computer": "TeXyoN 不支持这台电脑",
+        "typstVersion": "需要 Typst 0.13 或更高版本",
+        "window": "PDF 在单独窗口中时不可用"
+      }
+    }
   },
   "datePicker": {
     "placeholder": "选择日期"
@@ -1241,6 +1261,14 @@
         "description": "使用 PhiTeX（一个需要自行安装的 TeX 引擎）编译使用 latexmk 的 pdfLaTeX 和 XeLaTeX 项目。LuaLaTeX 项目继续使用 latexmk，未安装 PhiTeX 时所有项目也都使用 latexmk。仍处于测试阶段，默认关闭。",
         "notFound": "Oleafly 在这台电脑上找不到 PhiTeX，因此 latexmk 项目仍使用 latexmk 编译。",
         "saveFailed": "无法保存 PhiTeX 开关。请重试。"
+      },
+      "livePages": {
+        "label": "实时页面",
+        "description": "在“重新编译”下的选项中加入“实时”。在 LaTeX 和 Typst 项目中，PDF 旁边标签页里的页面会随输入变化。测试阶段默认关闭。",
+        "download": "LaTeX 页面由独立引擎 TeXyoN（{{size}}）绘制，首次选择“实时”时下载。",
+        "installed": "已安装 TeXyoN {{version}}（{{license}}）。",
+        "remove": "移除 TeXyoN",
+        "unsupported": "TeXyoN 不支持这台电脑，因此“实时”仅适用于 Typst 项目。"
       },
       "researchTasks": {
         "description": "代理会在项目的副本中自行工作，并把修改留给你审阅。极不稳定：运行可能卡住、失败，或留下需要手动处理的修改，而且全程都会占用你的提供商额度。会在设置中添加“研究”分区。关闭后会停止所有正在运行的任务。默认关闭，开启后风险自负。",

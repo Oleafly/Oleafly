@@ -15,8 +15,6 @@ export function isKeymapPresetId(value: unknown): value is KeymapPresetId {
   return KEYMAP_PRESET_IDS.includes(value as KeymapPresetId);
 }
 
-// One key everywhere, or one per platform with `key` for the rest. A platform
-// left out keeps Oleafly's own key, and "" leaves the action without one.
 type PresetKey = string | Readonly<Partial<Record<"key" | KeyPlatform, string>>>;
 
 interface KeymapPreset {

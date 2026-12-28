@@ -307,6 +307,34 @@
   },
   "modes": {
     "label": "プレビューのモード",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "ライブ",
+    "pdfHint": "共有するためのコンパイル済み PDF です。このタブでは、入力を止めると更新されます。",
+    "liveHint": "入力中に {{engine}} が描く下書きのページです。PDF は「再コンパイル」で作成します。"
+  },
+  "live": {
+    "label": "ライブページ",
+    "page": "ライブページ {{page}}",
+    "rest": "文書の残りを組版しています",
+    "empty": "文書にはまだページがありません",
+    "failedTitle": "ライブページが停止しました",
+    "failedDetail": "もう一度試すか、PDF タブを使ってください。",
+    "updating": "ページを更新しています",
+    "steps": {
+      "engine": "ライブエンジンを起動しています",
+      "engineStarting": "{{engine}} を起動しています",
+      "engineMayDownload": "{{engine}} を起動しています。初回はダウンロードが必要なことがあります。",
+      "downloading": "{{engine}} をダウンロードしています、{{percent}}%",
+      "installing": "{{engine}} をインストールしています",
+      "engineReady": "{{engine}} は動作中です",
+      "files": "ファイルを読み込んでいます",
+      "filesDetail": "未保存の変更も含みます",
+      "pages": "最初のページを組版しています",
+      "pagesDetail": "足りないパッケージは初回にダウンロードされます",
+      "drawing": "ページを描画しています",
+      "drawingDetail": "前に見ていたページを準備しています"
+    },
+    "emptyOutline": "この文書にはアウトラインがありません。",
+    "unreadable": "この文書の文字はライブページでは読み取れないため、検索とアウトラインは使えません。"
   }
 }

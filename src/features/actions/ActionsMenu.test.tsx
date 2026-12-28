@@ -154,7 +154,6 @@ describe("inside the menu", () => {
     act(() => useRunStore.setState({ runs: [{ ...run, state: "running" }] }));
     act(toggleActionsMenu);
     await user.type(await screen.findByTestId("actions-menu-search"), "crop{Enter}");
-    // It closes like any other choice. The next F9 would close it otherwise, and what follows would go into the document.
     expect(useActionsMenu.getState().open).toBe(false);
     await waitFor(() => expect(mocks.stopRun).toHaveBeenCalledWith("r1"));
   });
@@ -166,7 +165,6 @@ describe("inside the menu", () => {
     expect(await screen.findByRole("button", { name: en.menu.back })).toBeInTheDocument();
     await user.keyboard("{ArrowLeft}");
     expect(screen.queryByRole("button", { name: en.menu.back })).not.toBeInTheDocument();
-    // A click must not leave the search field without the focus.
     await user.click(await row(new RegExp(en.menu.insertSnippet, "u")));
     await user.keyboard("alp");
     expect(screen.getByTestId("actions-menu-search")).toHaveValue("alp");
