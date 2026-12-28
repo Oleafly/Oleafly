@@ -86,12 +86,8 @@ const limits = {
   // its settings and command, and 3 KB of English strings. The engines, the
   // Typst renderers and the pages load on first use. A Windows build measures
   // 5,266,201 bytes.
-  // +12 KB since then, mostly the usage log: its observers for editor modes, tools,
-  // exports and backend commands start with the app. It reached main together with
-  // live pages, which left main 2,277 bytes over the limit. The entry measures
-  // 5,278,277 bytes in CI, on Linux and on Windows.
-  largestJavaScript: 5_288_000,
-  entryJavaScript: 5_288_000,
+  largestJavaScript: 5_276_000,
+  entryJavaScript: 5_276_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
