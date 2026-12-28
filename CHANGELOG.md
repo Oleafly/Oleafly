@@ -113,6 +113,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When CNB or Alibaba Cloud Codeup asks for a password, the message no longer sends you to Settings to sign in, because Oleafly has no account for them. It tells you to set up an SSH key or a Git credential helper. (#611)
 - When GitCode can't find a repository, Oleafly says there is no repository at that address or your account can't see it. The old message talked about access rights and single sign-on. (#611)
 - When a push fails right after you link a project to a repository, the message gives the real reason. It used to say the push needed a pull first, even when the sign-in had failed. (#611)
+- On Windows, the sidebar no longer flashes wide when you bring back a minimized window. Minimizing used to lay the whole page out again in a tiny space, so the sidebar lost its width and had to be put back. Now the page keeps its size. (#608)
+- On Windows 10, Oleafly's windows no longer have dark bars on the left, right and bottom. (#608)
 
 ## [0.5.0] - 2026-12-20
 

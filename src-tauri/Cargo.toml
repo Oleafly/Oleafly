@@ -149,6 +149,8 @@ windows-native-keyring-store = "1"
 webview2-com = "0.39"
 windows-core = "0.62"
 windows-registry = "0.6"
+# Also in window-vibrancy, which picks its blur by the same build number.
+windows-version = "0.1"
 windows-sys = { version = "0.61", features = [
   "Win32_Foundation",
   "Win32_Graphics_Gdi",

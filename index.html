@@ -72,6 +72,14 @@
         ) {
           document.documentElement.setAttribute("data-window-surface", "solid");
         }
+        // Set by window_frost.rs when Windows can't blur what is behind the
+        // window. Only the main and quick capture windows rely on that blur.
+        if (
+          window.__OLEAFLY_WINDOW_FROST__ === false &&
+          !/[?&]view=(?!capture(?:&|$))/.test(location.search)
+        ) {
+          document.documentElement.setAttribute("data-window-frost", "none");
+        }
       })();
     </script>
   </head>
