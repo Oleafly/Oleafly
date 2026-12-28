@@ -174,7 +174,8 @@ function editor(head: string): EditorView {
         ]),
         activateOnTyping: true,
         activateOnTypingDelay: 0,
-        interactionDelay: 0,
+        // With 0, CodeMirror ignores Enter when the system clock steps back after the popup opens.
+        interactionDelay: Number.NEGATIVE_INFINITY,
       }),
       tabOrderKeymap(),
     ],
