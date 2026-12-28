@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A form field can hold images with `kind = "image"`: a preview with Replace and a remove button, or with `multiple = true` thumbnails you add from the project, drag into order and remove, limited by `min-items` and `max-items`. Each image has an Alt text box, written as `alt:` in its `image()` call. With `caption = true`, each image also has a caption, and the value is a dictionary, `(image: image("/photos/gate.jpg"), caption: [Entry gate])`. Picked images are written from the project root.
 - The command palette (Ctrl+K, Cmd+K on a Mac) starts a blank project in one step. Type `new` and pick a blank LaTeX, Typst, Markdown, Quarto or Calepin project. It opens right away as Untitled, and the kinds you used last are listed under Recent. The template gallery has blank Quarto and Calepin documents too. (#698)
 - Settings > Help & About links to Oleafly's YouTube channel, and Learn there opens the tutorial playlists.
+- SearchApi is a web search provider for the assistant. Save a SearchApi key in Settings > Integrations, on the Web search tab, and the assistant's `web_search` returns Google's results through it: title, link, snippet and date for each result, with the site named when Google gives a redirect link instead of the page's address. It is only used when you pick it, or on Automatic when it is the only saved key.
 
 ### Changed
 
