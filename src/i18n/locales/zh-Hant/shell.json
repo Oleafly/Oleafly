@@ -943,7 +943,9 @@
   "home": {
     "ariaLabel": "首頁",
     "label": "首頁",
-    "tooltip": "返回專案庫"
+    "tooltip": "返回專案庫",
+    "back": "返回「{{name}}」",
+    "goHome": "回到首頁"
   },
   "importDestination": {
     "scansGoTo": "掃描檔會傳送到 {{provider}}"

@@ -27,7 +27,7 @@ import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { logError } from "@/lib/log";
 import { useModalLayer } from "@/components/ui/use-modal-accessibility";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
-import { COMMAND_GROUP, COMMAND_ITEM, CommandDialogShell } from "@/components/ui/command-dialog";
+import { COMMAND_GROUP, COMMAND_ITEM, COMMAND_ROW, CommandDialogShell } from "@/components/ui/command-dialog";
 import { CommandFooter, CommandRowContent } from "@/components/ui/command-row";
 import {
   firstRows,
@@ -44,6 +44,7 @@ import {
   scoredCommands,
   SEARCH_LIMIT,
 } from "@/components/layout/palette-entry";
+import { folderEntries, onHome, projectDetails } from "@/contributions/library-commands";
 import { documentChoices } from "@/contributions/quick-commands";
 import { useProjectLanguage } from "@/features/actions/language";
 import { useRunStore } from "@/features/actions/runs";
@@ -65,7 +66,6 @@ const CHOICE_PREFIX = "choice:";
 const DOCUMENT_PREFIX = "document:";
 const ROOT_DOCUMENTS = 5;
 const FIRST_ROWS = 20;
-const ROW = cn(COMMAND_ITEM, "[contain-intrinsic-size:auto_2.5rem] [content-visibility:auto]");
 const MONOCHROME = ["currentColor"] as const;
 const PAGES: readonly string[] = ["actions", "snippets", "runs", "files"] satisfies readonly PalettePageId[];
 
@@ -90,7 +90,9 @@ function entriesFor(ctx: AppContext, fallbackGroup: string): PaletteEntry[] {
 }
 
 function documentEntries(ctx: AppContext, group: string): PaletteEntry[] {
+  const home = onHome(ctx);
   return documentChoices(ctx).map((choice) => ({
+    ...(home ? projectDetails(choice.id) : null),
     kind: "document",
     command: { id: `${DOCUMENT_PREFIX}${choice.id}`, run: choice.run },
     label: choice.label,
@@ -348,7 +350,7 @@ const EntryRow = memo(function EntryRow({
       value={`${prefix}${entry.command.id}`}
       onSelect={() => onRun(entry)}
       aria-keyshortcuts={ariaKeyShortcuts(entry.keys)}
-      className={ROW}
+      className={COMMAND_ROW}
     >
       <CommandRowContent
         icon={entry.icon}
@@ -454,12 +456,13 @@ export function CommandPalette() {
   const documentsGroup = t(($) => $.shell.omnibar.groups.documents);
   const entries = useMemo(() => (open ? entriesFor(ctx, fallbackGroup) : []), [ctx, fallbackGroup, open]);
   const documents = useMemo(() => (open ? documentEntries(ctx, documentsGroup) : []), [ctx, documentsGroup, open]);
+  const folders = useMemo(() => (open && onHome(ctx) ? folderEntries() : NO_ENTRIES), [ctx, open]);
   const { source, pages } = useProjectEntries(open, projectId);
   const live = page?.live ? pages[page.live] : null;
   const once = useMemo(() => (live === null || page?.live === "actions" ? (source?.onceEntries(query) ?? NO_ENTRIES) : NO_ENTRIES), [live, page?.live, query, source]);
   const byId = useMemo(
-    () => new Map([...entries, ...documents, ...Object.values(pages).flat(), ...once].map((entry) => [entry.command.id, entry])),
-    [documents, entries, once, pages],
+    () => new Map([...entries, ...documents, ...folders, ...Object.values(pages).flat(), ...once].map((entry) => [entry.command.id, entry])),
+    [documents, entries, folders, once, pages],
   );
 
   const sections = useMemo((): Section[] => {
@@ -473,7 +476,7 @@ export function CommandPalette() {
     }
     if (typed) {
       if (command) return [...onceSections, ...grouped(scoredByWords(pages.actions, search, SEARCH_LIMIT).map(({ item }) => item)).map(([heading, list]): Section => [heading, "cmd:", list])];
-      const pool = ctx.projectId ? [...entries, ...documents] : [...documents, ...entries];
+      const pool = ctx.projectId ? [...entries, ...documents] : [...folders, ...documents, ...entries];
       const found: Scored<PaletteEntry>[] = [
         ...scoredCommands(pool, search),
         ...[pages.actions, pages.snippets, pages.files].flatMap((list) => scoredByWords(list, search, SEARCH_LIMIT)),
@@ -490,12 +493,13 @@ export function CommandPalette() {
     const shownDocuments = ctx.projectId ? [] : documents.filter((entry) => !favorites.includes(entry.command.id) && !recent.includes(entry.command.id));
     if (shownDocuments.length) head.push([documentsGroup, "doc:", shownDocuments.slice(0, ROOT_DOCUMENTS)]);
     return [...head, ...grouped(entries).map(([heading, list]): Section => [heading, "cmd:", list])];
-  }, [byId, ctx.projectId, documents, documentsGroup, entries, favorites, live, once, pages, query, recent, t]);
+  }, [byId, ctx.projectId, documents, documentsGroup, entries, favorites, folders, live, once, pages, query, recent, t]);
 
   const choices = useMemo(() => {
     if (!page) return [];
     const search = query.trim();
-    return search ? ranked(page.choices, search, (choice) => `${choice.label} ${choice.keywords ?? ""}`) : [...page.choices];
+    const found = search ? ranked(page.choices, search, (choice) => `${choice.label} ${choice.keywords ?? ""}`) : page.choices;
+    return found.slice(0, PAGE_LIMIT);
   }, [page, query]);
 
   const settled = useDeferredValue(open);

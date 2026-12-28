@@ -206,6 +206,121 @@
       "failed_other": "{{count}} proje silinemedi."
     }
   },
+  "organize": {
+    "firstWorkspace": "Varsayılan çalışma alanı",
+    "folder": "Klasör",
+    "folderName": "Klasör adı",
+    "newFolder": "Yeni klasör",
+    "newFolderNumbered": "Yeni klasör {{number}}",
+    "openFolder": "{{name}} klasörünü aç",
+    "folderActions": "{{name}} klasörü için işlemler",
+    "expand": "{{name}} içindekileri göster",
+    "collapse": "{{name}} içindekileri gizle",
+    "nothingInside": "Proje yok",
+    "folderCount_one": "{{count}} klasör",
+    "folderCount_other": "{{count}} klasör",
+    "projectCount_one": "{{count}} proje",
+    "projectCount_other": "{{count}} proje",
+    "itemCount_one": "{{count}} öğe",
+    "itemCount_other": "{{count}} öğe",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "Konum: {{place}}",
+    "path": "Klasör yolu",
+    "back": "Geri dön: {{name}}",
+    "menu": {
+      "openFolder": "Klasör aç",
+      "newProjectInside": "İçinde yeni proje",
+      "newFolderInside": "İçinde yeni klasör",
+      "rename": "Yeniden adlandır",
+      "color": "Klasör rengi",
+      "moveTo": "Şuraya taşı",
+      "moveOut": "Klasörden çıkar",
+      "exportFolder": "Klasörü zip olarak dışa aktar",
+      "remove": "Klasörü kaldır",
+      "newFolderWith_one": "{{count}} öğeyle yeni klasör",
+      "newFolderWith_other": "{{count}} öğeyle yeni klasör"
+    },
+    "workspace": {
+      "current": "Çalışma alanı: {{name}}",
+      "menu": "Çalışma alanları",
+      "name": "Çalışma alanının adı",
+      "create": "Yeni çalışma alanı",
+      "rename": "Çalışma alanını adlandır",
+      "export": "Çalışma alanını zip olarak dışa aktar",
+      "toFolder": "Klasöre dönüştür"
+    },
+    "move": {
+      "itemPlaceholder": "“{{name}}” öğesini şuraya taşı",
+      "itemsPlaceholder_one": "{{count}} öğeyi şuraya taşı",
+      "itemsPlaceholder_other": "{{count}} öğeyi şuraya taşı",
+      "here": "Zaten burada",
+      "create": "Yeni klasör “{{name}}”",
+      "noMatches": "Bu adda klasör veya çalışma alanı yok",
+      "hint": "Şuraya taşı: {{name}}",
+      "choose": "Çalışma alanı seçin",
+      "selected": "Seçilenleri şuraya taşı"
+    },
+    "done": {
+      "movedItem": "“{{name}}” artık “{{place}}” içinde",
+      "movedItems_one": "{{count}} öğe artık “{{place}}” içinde",
+      "movedItems_other": "{{count}} öğe artık “{{place}}” içinde",
+      "removedFolder": "“{{name}}” kaldırıldı",
+      "removedFolderKept": "“{{name}}” kaldırıldı. İçindeki her şey bir üst düzeye taşındı.",
+      "workspaceIsFolder": "“{{name}}” artık “{{place}}” içinde bir klasör",
+      "removedWorkspace": "“{{name}}” kaldırıldı",
+      "undo": "Geri Al"
+    },
+    "empty": {
+      "folderTitle": "Bu klasör boş",
+      "folderDescription": "Projeleri buraya sürükleyin veya Yeni proje düğmesiyle bir proje oluşturun.",
+      "workspaceTitle": "“{{name}}” boş",
+      "workspaceDescription": "Bir proje oluşturun veya başka bir çalışma alanından buraya taşıyın."
+    },
+    "export": {
+      "title": "“{{name}}” dışa aktar",
+      "description": "Oleafly tüm projeleri ve klasörleri tek bir zip dosyasına koyar. Bunu Windows, macOS veya Linux'taki Oleafly'ye aktarabilirsiniz.",
+      "progress": "{{done}}/{{total}} proje",
+      "done_one": "{{count}} proje dışa aktarıldı",
+      "done_other": "{{count}} proje dışa aktarıldı",
+      "doneSkipped": "{{total}} projeden {{exported}} tanesi dışa aktarıldı. Geri kalanı okunamadı.",
+      "failed": "“{{name}}” dışa aktarılamadı. Ayrıntılar için uygulama günlüğüne bakın.",
+      "counting": "Projeler zip dosyasına ekleniyor"
+    },
+    "locked": {
+      "newer": "Bu kitaplığı Oleafly'nin daha yeni bir sürümü düzenledi. Değiştirmek için Oleafly'yi güncelleyin.",
+      "unreadable": "Oleafly klasörlerinizi okuyamadı, bu yüzden onları değiştirmeyecek. Ayrıntılar için uygulama günlüğüne bakın."
+    },
+    "recovery": {
+      "restored": "Oleafly klasörlerinizi yedeğinden geri yükledi. Projeleriniz güvende.",
+      "lost": "Oleafly klasörlerinizi okuyamadı ve bir yedeği de yoktu. Projeleriniz güvende."
+    },
+    "saveFailed": "Klasörleriniz kaydedilemedi. Son değişiklik geri alındı.",
+    "sample": {
+      "folder": "Tez",
+      "introduction": "Giriş",
+      "methods": "Yöntemler",
+      "results": "Bulgular",
+      "slides": "Savunma slaytları",
+      "poster": "Poster"
+    },
+    "command": {
+      "group": "Çalışma alanları ve klasörler",
+      "folders": "Klasörler",
+      "keywords": "çalışma alanı klasör düzenle grup koleksiyon",
+      "goToWorkspace": "Çalışma alanına git",
+      "goToFolder": "Klasöre git",
+      "goUp": "Bir klasör yukarı git",
+      "renameFolder": "Klasörü yeniden adlandır",
+      "moveFolder": "Klasörü şuraya taşı",
+      "moveProject": "Bir projeyi klasöre taşı",
+      "workspaceToFolder": "Çalışma alanını klasöre dönüştür",
+      "import": "Proje veya çalışma alanı içe aktar",
+      "undo": "Son klasör değişikliğini geri al",
+      "asList": "Projeleri liste olarak göster",
+      "asGrid": "Projeleri ızgara olarak göster",
+      "look": "Klasörlerin görünümünü değiştir"
+    }
+  },
   "newProject": {
     "untitled": "Adsız",
     "createFailed": "Proje oluşturulamadı."
@@ -241,6 +356,12 @@
     "arxivDescription": "Oleafly makalenin LaTeX kaynağını indirir ve proje olarak açar.",
     "archiveTitle": "Bu arşivdeki projeler",
     "archiveDescription": "Bu arşivde birden fazla proje var. İşaretli bıraktığınız her biri ayrı bir proje olarak içe aktarılır.",
+    "arranged": {
+      "workspace": "Bu projeler, geldikleri klasörlerle birlikte “{{name}}” adlı bir çalışma alanına gider.",
+      "folder": "Bu projeler “{{name}}” adlı bir klasöre gider."
+    },
+    "renamedFiles_one": "{{count}} dosyanın yeni bir adı var, çünkü bu bilgisayar eskisini kullanamıyor.",
+    "renamedFiles_other": "{{count}} dosyanın yeni adları var, çünkü bu bilgisayar eskilerini kullanamıyor.",
     "arxivInputLabel": "arXiv kimliği veya makale bağlantısı",
     "arxivPlaceholder": "arXiv kimliği veya https://arxiv.org/abs/…",
     "arxivHint": "Kaynak dosyalar arXiv'de bulunmalıdır. Makale yalnızca PDF olarak varsa PDF içe aktarma aracını kullanın.",
@@ -274,8 +395,8 @@
     "openRepositoryOnHost": "{{name}} deposunu {{host}} üzerinde aç",
     "sources": {
       "project": {
-        "title": "Var olan proje",
-        "description": "Bir proje klasörünün .zip arşivi."
+        "title": "Proje veya çalışma alanı",
+        "description": "Bir projenin .zip dosyası veya Oleafly'den dışa aktarılan bir çalışma alanı."
       },
       "word": {
         "title": "Word belgesi",
@@ -314,7 +435,7 @@
     "menu": {
       "local": "Yerel",
       "cloud": "Bulut",
-      "project": "Var olan proje (.zip)",
+      "project": "Proje veya çalışma alanı (.zip)",
       "word": "Word belgesi",
       "markdown": "Markdown belgesi",
       "clone": "Adresten klonla…",

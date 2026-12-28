@@ -83,7 +83,7 @@ describe("TopToolbar on Windows", () => {
     expect(chevron?.parentElement?.parentElement).toBe(toolbar);
     expect(chevron?.getAttribute("class")).toContain("shrink-0");
 
-    const brand = screen.getByLabelText(enShell.home.ariaLabel).parentElement;
+    const brand = screen.getByLabelText(enShell.home.ariaLabel).closest('[data-toolbar-part="home-group"]');
     expect(brand?.parentElement?.parentElement).toBe(toolbar);
     expect(brand?.className).toContain("shrink-0");
 

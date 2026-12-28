@@ -556,35 +556,54 @@ fn valid_operation_id(operation_id: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
 }
 
+pub(crate) struct CopyOperation {
+    id: String,
+    pub(crate) cancel: Arc<AtomicBool>,
+}
+
+impl CopyOperation {
+    pub(crate) fn begin(id: String) -> Result<Self, String> {
+        if !valid_operation_id(&id) {
+            return Err("this copy has an invalid operation id".into());
+        }
+        let cancel = Arc::new(AtomicBool::new(false));
+        let mut running = running().lock().unwrap_or_else(PoisonError::into_inner);
+        if running.contains_key(&id) {
+            return Err("this copy is already running".into());
+        }
+        running.insert(id.clone(), Arc::clone(&cancel));
+        Ok(Self { id, cancel })
+    }
+}
+
+impl Drop for CopyOperation {
+    fn drop(&mut self) {
+        running()
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(&self.id);
+    }
+}
+
 #[tauri::command]
 pub async fn copy_linked_into_library(
     project_id: String,
     operation_id: String,
     on_progress: tauri::ipc::Channel<CopyProgress>,
 ) -> Result<CopiedIntoLibrary, String> {
-    if !valid_operation_id(&operation_id) {
-        return Err("this copy has an invalid operation id".into());
-    }
-    let cancel = Arc::new(AtomicBool::new(false));
-    {
-        let mut running = running().lock().unwrap_or_else(PoisonError::into_inner);
-        if running.contains_key(&operation_id) {
-            return Err("this copy is already running".into());
-        }
-        running.insert(operation_id.clone(), Arc::clone(&cancel));
-    }
-    let result = tauri::async_runtime::spawn_blocking(move || {
-        copy_folder_into_library(&project_id, COPY_LIMITS, &cancel, &mut |progress| {
-            let _ = on_progress.send(progress);
-        })
+    let operation = CopyOperation::begin(operation_id)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        copy_folder_into_library(
+            &project_id,
+            COPY_LIMITS,
+            &operation.cancel,
+            &mut |progress| {
+                let _ = on_progress.send(progress);
+            },
+        )
     })
     .await
-    .map_err(|error| format!("the copy stopped unexpectedly: {error}"));
-    running()
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .remove(&operation_id);
-    result?
+    .map_err(|error| format!("the copy stopped unexpectedly: {error}"))?
 }
 
 #[tauri::command]

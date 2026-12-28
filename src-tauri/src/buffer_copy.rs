@@ -82,6 +82,14 @@ fn create_unique_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
     Err(copy_failed(name))
 }
 
+pub(crate) fn numbered_name(name: &str, attempt: usize) -> String {
+    match name.rsplit_once('.') {
+        _ if attempt < 2 => name.to_string(),
+        Some((stem, extension)) if !stem.is_empty() => format!("{stem} {attempt}.{extension}"),
+        _ => format!("{name} {attempt}"),
+    }
+}
+
 fn free_destination(folder: &Path, relative: &str) -> Result<PathBuf, String> {
     let first = crate::sandbox::resolve_within(folder, relative).map_err(copy_failed)?;
     if std::fs::symlink_metadata(&first).is_err() {
@@ -90,12 +98,8 @@ fn free_destination(folder: &Path, relative: &str) -> Result<PathBuf, String> {
     let (directory, name) = relative
         .rsplit_once('/')
         .map_or(("", relative), |(directory, name)| (directory, name));
-    let (stem, extension) = match name.rsplit_once('.') {
-        Some((stem, extension)) if !stem.is_empty() => (stem, format!(".{extension}")),
-        _ => (name, String::new()),
-    };
     for attempt in 2..=MAX_NAME_ATTEMPTS {
-        let renamed = format!("{stem} {attempt}{extension}");
+        let renamed = numbered_name(name, attempt);
         let candidate = if directory.is_empty() {
             renamed
         } else {

@@ -340,7 +340,9 @@ list. `leading` and `trailing` sit beside the field, `placement` and
 `className` move and size the panel, and `footer` goes under the list.
 `aside` sits to the right of the list, inside the palette, so it can read the
 highlighted row with cmdk's `useCommandState`. The snippets mode uses it for
-its preview. Its rows take `COMMAND_ITEM` and its groups `COMMAND_GROUP`.
+its preview. Its rows take `COMMAND_ITEM` and its groups `COMMAND_GROUP`. A
+list that can get long takes `COMMAND_ROW`, which skips drawing the rows that
+are out of view.
 
 The palette panel is frosted glass at a 90 percent fill, a little denser than a
 menu so the list stays easy to read over busy content, and its group
@@ -404,6 +406,21 @@ a key string such as `Mod-Shift-j`, shows it at the right end of the row through
 `useShortcutKey(id)` for an application shortcut (`shortcutKey(id)` outside
 React) or `builtInKey(id)` for a fixed editor key, so the row shows the key the
 user has now rather than the default.
+
+When a menu opens both from a button and from a right-click, write its rows once
+and give them a `MenuKit` from `ui/menu-kit.ts`. `DROPDOWN_MENU_KIT` and
+`CONTEXT_MENU_KIT` hold the matching item, separator and submenu parts. The
+project and folder menus in the library do this.
+
+A name that is edited in place, such as a folder, a workspace, a tab group or a
+conversation, is a `RenameField` from `ui/rename-field.tsx`. Enter or a click
+elsewhere hands the text to `onDone`, and Escape hands it `null`. Enter that
+only accepts a word from an input method doesn't count. Set `buttonsCancel` when a click on a button beside the field means stop.
+
+A copy that takes a while and can be stopped is a `ProgressDialog` from
+`ui/progress-dialog.tsx`, such as Copy into library and Export workspace as zip. It
+shows a bar, how much is done and Cancel, and after a failure it shows the
+reason and Close.
 
 A right-click menu needs no keyboard code of its own. `installContextMenuKey`
 in `lib/context-menu-key.ts`, set up in `main.tsx`, turns Shift-F10 and the

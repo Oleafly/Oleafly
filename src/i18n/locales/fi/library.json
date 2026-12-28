@@ -206,6 +206,121 @@
       "failed_other": "{{count}} projektin poistaminen epäonnistui."
     }
   },
+  "organize": {
+    "firstWorkspace": "Oletustyötila",
+    "folder": "Kansio",
+    "folderName": "Kansion nimi",
+    "newFolder": "Uusi kansio",
+    "newFolderNumbered": "Uusi kansio {{number}}",
+    "openFolder": "Avaa kansio {{name}}",
+    "folderActions": "Kansion {{name}} toiminnot",
+    "expand": "Näytä sisältö: {{name}}",
+    "collapse": "Piilota sisältö: {{name}}",
+    "nothingInside": "Ei projekteja",
+    "folderCount_one": "{{count}} kansio",
+    "folderCount_other": "{{count}} kansiota",
+    "projectCount_one": "{{count}} projekti",
+    "projectCount_other": "{{count}} projektia",
+    "itemCount_one": "{{count}} kohde",
+    "itemCount_other": "{{count}} kohdetta",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "Sijainti: {{place}}",
+    "path": "Kansion polku",
+    "back": "Takaisin: {{name}}",
+    "menu": {
+      "openFolder": "Avaa kansio",
+      "newProjectInside": "Uusi projekti kansioon",
+      "newFolderInside": "Uusi kansio kansioon",
+      "rename": "Nimeä uudelleen",
+      "color": "Kansion väri",
+      "moveTo": "Siirrä kohteeseen",
+      "moveOut": "Siirrä pois kansiosta",
+      "exportFolder": "Vie kansio zip-tiedostona",
+      "remove": "Poista kansio",
+      "newFolderWith_one": "Uusi kansio, jossa {{count}} kohde",
+      "newFolderWith_other": "Uusi kansio, jossa {{count}} kohdetta"
+    },
+    "workspace": {
+      "current": "Työtila: {{name}}",
+      "menu": "Työtilat",
+      "name": "Työtilan nimi",
+      "create": "Uusi työtila",
+      "rename": "Nimeä työtila uudelleen",
+      "export": "Vie työtila zip-tiedostona",
+      "toFolder": "Muuta kansioksi"
+    },
+    "move": {
+      "itemPlaceholder": "Siirrä ”{{name}}” kohteeseen",
+      "itemsPlaceholder_one": "Siirrä {{count}} kohde kohteeseen",
+      "itemsPlaceholder_other": "Siirrä {{count}} kohdetta kohteeseen",
+      "here": "On jo täällä",
+      "create": "Uusi kansio ”{{name}}”",
+      "noMatches": "Sen nimistä kansiota tai työtilaa ei ole",
+      "hint": "Siirrä kohteeseen {{name}}",
+      "choose": "Valitse työtila",
+      "selected": "Siirrä valitut kohteeseen"
+    },
+    "done": {
+      "movedItem": "”{{name}}” siirrettiin kohteeseen ”{{place}}”",
+      "movedItems_one": "{{count}} kohde siirrettiin kohteeseen ”{{place}}”",
+      "movedItems_other": "{{count}} kohdetta siirrettiin kohteeseen ”{{place}}”",
+      "removedFolder": "”{{name}}” poistettiin",
+      "removedFolderKept": "”{{name}}” poistettiin. Sen sisältö siirtyi tason ylemmäs.",
+      "workspaceIsFolder": "”{{name}}” on nyt kansio kohteessa ”{{place}}”",
+      "removedWorkspace": "”{{name}}” poistettiin",
+      "undo": "Kumoa"
+    },
+    "empty": {
+      "folderTitle": "Tämä kansio on tyhjä",
+      "folderDescription": "Vedä projekteja tähän tai luo projekti Uusi projekti -painikkeella.",
+      "workspaceTitle": "”{{name}}” on tyhjä",
+      "workspaceDescription": "Luo projekti tai siirrä tänne projekti toisesta työtilasta."
+    },
+    "export": {
+      "title": "Vie ”{{name}}”",
+      "description": "Oleafly kokoaa kaikki projektit ja kansiot yhteen zip-tiedostoon. Voit tuoda sen Oleaflyyn Windowsissa, macOS:ssä tai Linuxissa.",
+      "progress": "{{done}}/{{total}} projektia",
+      "done_one": "{{count}} projekti viety",
+      "done_other": "{{count}} projektia viety",
+      "doneSkipped": "{{exported}}/{{total}} projektia viety. Muita ei voitu lukea.",
+      "failed": "Kohdetta ”{{name}}” ei voitu viedä. Katso tarkemmat tiedot sovelluslokista.",
+      "counting": "Lisätään projekteja zip-tiedostoon"
+    },
+    "locked": {
+      "newer": "Uudempi Oleafly-versio on järjestänyt tämän kirjaston. Päivitä Oleafly, jos haluat muuttaa sitä.",
+      "unreadable": "Oleafly ei voinut lukea kansioitasi, joten se ei muuta niitä. Katso tarkemmat tiedot sovelluslokista."
+    },
+    "recovery": {
+      "restored": "Oleafly palautti kansiosi varmuuskopiosta. Projektisi ovat turvassa.",
+      "lost": "Oleafly ei voinut lukea kansioitasi, eikä niistä ollut varmuuskopiota. Projektisi ovat turvassa."
+    },
+    "saveFailed": "Kansioitasi ei voitu tallentaa. Viimeisin muutos kumottiin.",
+    "sample": {
+      "folder": "Väitöskirja",
+      "introduction": "Johdanto",
+      "methods": "Menetelmät",
+      "results": "Tulokset",
+      "slides": "Väitösdiat",
+      "poster": "Juliste"
+    },
+    "command": {
+      "group": "Työtilat ja kansiot",
+      "folders": "Kansiot",
+      "keywords": "työtila kansio järjestä ryhmä kokoelma",
+      "goToWorkspace": "Siirry työtilaan",
+      "goToFolder": "Siirry kansioon",
+      "goUp": "Siirry kansiota ylemmäs",
+      "renameFolder": "Nimeä kansio uudelleen",
+      "moveFolder": "Siirrä kansio kohteeseen",
+      "moveProject": "Siirrä projekti kansioon",
+      "workspaceToFolder": "Muuta työtila kansioksi",
+      "import": "Tuo projekti tai työtila",
+      "undo": "Kumoa viimeisin kansiomuutos",
+      "asList": "Näytä projektit luettelona",
+      "asGrid": "Näytä projektit ruudukkona",
+      "look": "Muuta kansioiden ulkoasua"
+    }
+  },
   "newProject": {
     "untitled": "Nimetön",
     "createFailed": "Projektin luominen ei onnistunut."
@@ -241,6 +356,12 @@
     "arxivDescription": "Oleafly lataa artikkelin LaTeX-lähdekoodin ja purkaa sen projektiksi.",
     "archiveTitle": "Tämän arkiston projektit",
     "archiveDescription": "Tässä arkistossa on useampi projekti. Jokainen valituksi jättämäsi tuodaan omaksi projektikseen.",
+    "arranged": {
+      "workspace": "Nämä projektit tulevat työtilaan ”{{name}}” samoihin kansioihin, joista ne ovat peräisin.",
+      "folder": "Nämä projektit tulevat kansioon ”{{name}}”."
+    },
+    "renamedFiles_one": "{{count}} tiedosto sai uuden nimen, koska tämä tietokone ei voi käyttää vanhaa.",
+    "renamedFiles_other": "{{count}} tiedostoa sai uuden nimen, koska tämä tietokone ei voi käyttää vanhoja.",
     "arxivInputLabel": "arXiv-tunnus tai artikkelin linkki",
     "arxivPlaceholder": "arXiv-tunnus tai https://arxiv.org/abs/…",
     "arxivHint": "Lähdetiedostojen on oltava saatavilla arXivissa. Jos artikkeli on saatavilla vain PDF-muodossa, käytä PDF-tuontityökalua.",
@@ -274,8 +395,8 @@
     "openRepositoryOnHost": "Avaa {{name}} palvelussa {{host}}",
     "sources": {
       "project": {
-        "title": "Olemassa oleva projekti",
-        "description": "Projektikansion .zip-arkisto."
+        "title": "Projekti tai työtila",
+        "description": "Projektin .zip-tiedosto tai Oleaflystä viety työtila."
       },
       "word": {
         "title": "Word-dokumentti",
@@ -314,7 +435,7 @@
     "menu": {
       "local": "Paikallinen",
       "cloud": "Pilvi",
-      "project": "Olemassa oleva projekti (.zip)",
+      "project": "Projekti tai työtila (.zip)",
       "word": "Word-dokumentti",
       "markdown": "Markdown-dokumentti",
       "clone": "Kloonaa osoitteesta…",

@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,22 +14,14 @@ import { CHROME_GLASS, cn } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
 import { useLibrarySelectionStore } from "@/store/library-selection";
 
-const OPEN_LAYER = '[role="dialog"][data-state="open"], [role="alertdialog"], [role="menu"]';
 const NAME_CLASS = "[overflow-wrap:anywhere]";
-
-function typingInto(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select") !== null);
-}
 
 async function removeProject(project: ProjectInfo): Promise<void> {
   if (isFolderProject(project)) await removeLinkedProject(project.id);
   else await recycleProject(project.id);
 }
 
-export function BulkDeleteButton({
-  projects,
-  className,
-}: Readonly<{ projects: readonly ProjectInfo[]; className?: string }>) {
+export function BulkDeleteButton({ projects }: Readonly<{ projects: readonly ProjectInfo[] }>) {
   const { t } = useTranslation(["library"]);
   const ids = useLibrarySelectionStore((state) => state.ids);
   const refreshProjects = useFilesStore((state) => state.refreshProjects);
@@ -39,19 +31,6 @@ export function BulkDeleteButton({
     () => projects.filter((project) => ids.has(project.id) && !project.recovery_pending),
     [projects, ids],
   );
-  const hasSelection = ids.size > 0;
-
-  useLayoutEffect(() => {
-    if (!hasSelection) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || typingInto(event.target)) return;
-      if (document.querySelector(OPEN_LAYER)) return;
-      useLibrarySelectionStore.getState().clear();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [hasSelection]);
-
   if (selected.length === 0 && !confirming && !busy) return null;
 
   const count = selected.length;
@@ -120,7 +99,7 @@ export function BulkDeleteButton({
 
   return (
     <>
-      <Tooltip label={label} className={className}>
+      <Tooltip label={label}>
         <Button
           danger
           data-testid="bulk-delete-button"

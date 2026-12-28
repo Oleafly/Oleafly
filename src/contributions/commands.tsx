@@ -28,7 +28,6 @@ import {
   FileJson,
   AppWindow,
   FolderOpen,
-  FolderPlus,
   Hammer,
   Hash,
   Highlighter,
@@ -826,7 +825,7 @@ export function registerPaletteCommands() {
     label: () => i18n.t(($) => $.shell.commands.newProject.label),
     keywords: () =>
       `${i18n.t(($) => $.shell.commands.createProject.keywords)} ${ENGLISH_KEYWORDS.createProject}`,
-    icon: () => <FolderPlus className="size-4" />,
+    icon: () => <Plus className="size-4" />,
     keys: () => shortcutKey("newProject"),
     order: 100,
     run: openNewProject,

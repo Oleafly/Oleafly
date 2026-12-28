@@ -201,6 +201,114 @@
       "failed_other": "{{count}} 件のプロジェクトを削除できませんでした。"
     }
   },
+  "organize": {
+    "firstWorkspace": "既定のワークスペース",
+    "folder": "フォルダ",
+    "folderName": "フォルダ名",
+    "newFolder": "新規フォルダ",
+    "newFolderNumbered": "新規フォルダ {{number}}",
+    "openFolder": "フォルダ {{name}} を開く",
+    "folderActions": "フォルダ {{name}} の操作",
+    "expand": "{{name}} の中身を表示",
+    "collapse": "{{name}} の中身を隠す",
+    "nothingInside": "プロジェクトなし",
+    "folderCount_other": "{{count}} 個のフォルダ",
+    "projectCount_other": "{{count}} 件のプロジェクト",
+    "itemCount_other": "{{count}} 項目",
+    "both": "{{folders}}、{{projects}}",
+    "foundIn": "場所: {{place}}",
+    "path": "フォルダのパス",
+    "back": "{{name}} に戻る",
+    "menu": {
+      "openFolder": "フォルダを開く",
+      "newProjectInside": "この中に新規プロジェクト",
+      "newFolderInside": "この中に新規フォルダ",
+      "rename": "名前を変更",
+      "color": "フォルダの色",
+      "moveTo": "移動先",
+      "moveOut": "フォルダから出す",
+      "exportFolder": "フォルダを zip で書き出す",
+      "remove": "フォルダを取り除く",
+      "newFolderWith_other": "{{count}} 項目で新規フォルダ"
+    },
+    "workspace": {
+      "current": "ワークスペース: {{name}}",
+      "menu": "ワークスペース一覧",
+      "name": "ワークスペース名",
+      "create": "新規ワークスペース",
+      "rename": "ワークスペース名を変更",
+      "export": "ワークスペースを zip で書き出す",
+      "toFolder": "フォルダに変える"
+    },
+    "move": {
+      "itemPlaceholder": "「{{name}}」の移動先",
+      "itemsPlaceholder_other": "{{count}} 項目の移動先",
+      "here": "すでにここにあります",
+      "create": "新規フォルダ「{{name}}」",
+      "noMatches": "その名前のフォルダやワークスペースはありません",
+      "hint": "{{name}} に移動",
+      "choose": "ワークスペースを選択",
+      "selected": "選択した項目の移動先"
+    },
+    "done": {
+      "movedItem": "「{{name}}」を「{{place}}」に移動しました",
+      "movedItems_other": "{{count}} 項目を「{{place}}」に移動しました",
+      "removedFolder": "「{{name}}」を取り除きました",
+      "removedFolderKept": "「{{name}}」を取り除きました。中身は 1 つ上の階層に移りました。",
+      "workspaceIsFolder": "「{{name}}」は「{{place}}」のフォルダになりました",
+      "removedWorkspace": "「{{name}}」を取り除きました",
+      "undo": "取り消す"
+    },
+    "empty": {
+      "folderTitle": "このフォルダは空です",
+      "folderDescription": "プロジェクトをここにドラッグするか、「新規プロジェクト」ボタンで作成してください。",
+      "workspaceTitle": "「{{name}}」は空です",
+      "workspaceDescription": "プロジェクトを作成するか、別のワークスペースからここに移動してください。"
+    },
+    "export": {
+      "title": "「{{name}}」を書き出す",
+      "description": "Oleafly がすべてのプロジェクトとフォルダを 1 つの zip にまとめます。Windows、macOS、Linux の Oleafly で読み込めます。",
+      "progress": "{{total}} 件中 {{done}} 件のプロジェクト",
+      "done_other": "{{count}} 件のプロジェクトを書き出しました",
+      "doneSkipped": "{{total}} 件中 {{exported}} 件のプロジェクトを書き出しました。残りは読み取れませんでした。",
+      "failed": "「{{name}}」を書き出せませんでした。詳細はアプリのログを確認してください。",
+      "counting": "プロジェクトを zip に追加中"
+    },
+    "locked": {
+      "newer": "このライブラリは新しいバージョンの Oleafly で整理されています。変更するには Oleafly を更新してください。",
+      "unreadable": "フォルダの情報を読み取れなかったため、Oleafly は変更を加えません。詳細はアプリのログを確認してください。"
+    },
+    "recovery": {
+      "restored": "Oleafly がバックアップからフォルダを復元しました。プロジェクトは無事です。",
+      "lost": "Oleafly はフォルダの情報を読み取れず、バックアップもありませんでした。プロジェクトは無事です。"
+    },
+    "saveFailed": "フォルダを保存できませんでした。最後の変更を取り消しました。",
+    "sample": {
+      "folder": "博士論文",
+      "introduction": "はじめに",
+      "methods": "手法",
+      "results": "結果",
+      "slides": "発表スライド",
+      "poster": "ポスター"
+    },
+    "command": {
+      "group": "ワークスペースとフォルダ",
+      "folders": "フォルダ",
+      "keywords": "ワークスペース フォルダ 整理 グループ コレクション",
+      "goToWorkspace": "ワークスペースに移動",
+      "goToFolder": "フォルダに移動",
+      "goUp": "1 つ上のフォルダに移動",
+      "renameFolder": "フォルダ名を変更",
+      "moveFolder": "フォルダの移動先",
+      "moveProject": "プロジェクトをフォルダに移動",
+      "workspaceToFolder": "ワークスペースをフォルダに変える",
+      "import": "プロジェクトまたはワークスペースを読み込む",
+      "undo": "最後のフォルダ変更を取り消す",
+      "asList": "プロジェクトをリストで表示",
+      "asGrid": "プロジェクトをグリッドで表示",
+      "look": "フォルダの見た目を変更"
+    }
+  },
   "newProject": {
     "untitled": "無題",
     "createFailed": "プロジェクトを作成できませんでした。"
@@ -236,6 +344,11 @@
     "arxivDescription": "Oleafly が論文の LaTeX ソースをダウンロードし、プロジェクトとして展開します。",
     "archiveTitle": "このアーカイブ内のプロジェクト",
     "archiveDescription": "このアーカイブには複数のプロジェクトが含まれています。チェックを付けたままのものが、それぞれ個別のプロジェクトとして読み込まれます。",
+    "arranged": {
+      "workspace": "これらのプロジェクトは、元のフォルダ構成のままワークスペース「{{name}}」に入ります。",
+      "folder": "これらのプロジェクトはフォルダ「{{name}}」に入ります。"
+    },
+    "renamedFiles_other": "このコンピュータでは元の名前を使えないため、{{count}} 個のファイルに新しい名前を付けました。",
     "arxivInputLabel": "arXiv の ID または論文のリンク",
     "arxivPlaceholder": "arXiv の ID または https://arxiv.org/abs/…",
     "arxivHint": "arXiv 上にソースファイルがある必要があります。PDF しかない論文の場合は、PDF の読み込みツールを使ってください。",
@@ -269,8 +382,8 @@
     "openRepositoryOnHost": "{{host}} で {{name}} を開く",
     "sources": {
       "project": {
-        "title": "既存のプロジェクト",
-        "description": "プロジェクトフォルダの .zip アーカイブ。"
+        "title": "プロジェクトまたはワークスペース",
+        "description": "プロジェクトの .zip、または Oleafly から書き出したワークスペース。"
       },
       "word": {
         "title": "Word 文書",
@@ -309,7 +422,7 @@
     "menu": {
       "local": "ローカル",
       "cloud": "クラウド",
-      "project": "既存のプロジェクト（.zip）",
+      "project": "プロジェクトまたはワークスペース (.zip)",
       "word": "Word 文書",
       "markdown": "Markdown 文書",
       "clone": "アドレスからクローン…",

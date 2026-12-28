@@ -955,7 +955,9 @@
   "home": {
     "ariaLabel": "Acasă",
     "label": "Acasă",
-    "tooltip": "Revino la biblioteca de proiecte"
+    "tooltip": "Revino la biblioteca de proiecte",
+    "back": "Înapoi la „{{name}}”",
+    "goHome": "Mergi la ecranul principal"
   },
   "importDestination": {
     "scansGoTo": "Scanările sunt trimise la {{provider}}"

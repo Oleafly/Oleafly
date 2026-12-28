@@ -1,6 +1,7 @@
 use serde::Serialize;
 
 use crate::config::{self, AppConfig};
+use crate::library_layout::{self, LayoutState};
 use crate::open_request::{OpenIntake, PendingOpen};
 use crate::project::{self, ProjectInfo};
 
@@ -8,6 +9,7 @@ use crate::project::{self, ProjectInfo};
 pub struct InitialState {
     pub config: Option<AppConfig>,
     pub projects: Vec<ProjectInfo>,
+    pub library_layout: Option<LayoutState>,
     pub(crate) pending_open: Vec<PendingOpen>,
     pub(crate) run: &'static str,
 }
@@ -16,6 +18,7 @@ pub(crate) fn compute(pending_open: Vec<PendingOpen>) -> InitialState {
     InitialState {
         config: config::get_config_blocking().ok(),
         projects: project::list_projects_blocking().unwrap_or_default(),
+        library_layout: library_layout::snapshot(),
         pending_open,
         run: crate::project_windows::run_id(),
     }
@@ -54,6 +57,7 @@ mod tests {
     fn snapshot_never_fails() {
         let state = isolated_snapshot();
         assert!(state.projects.is_empty());
+        assert_eq!(state.library_layout.unwrap().layout.workspaces.len(), 1);
     }
 
     #[test]

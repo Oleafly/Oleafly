@@ -206,6 +206,121 @@
       "failed_other": "Couldn't delete {{count}} projects."
     }
   },
+  "organize": {
+    "firstWorkspace": "Default Workspace",
+    "folder": "Folder",
+    "folderName": "Folder name",
+    "newFolder": "New folder",
+    "newFolderNumbered": "New folder {{number}}",
+    "openFolder": "Open folder {{name}}",
+    "folderActions": "Actions for folder {{name}}",
+    "expand": "Show what is in {{name}}",
+    "collapse": "Hide what is in {{name}}",
+    "nothingInside": "No projects",
+    "folderCount_one": "{{count}} folder",
+    "folderCount_other": "{{count}} folders",
+    "projectCount_one": "{{count}} project",
+    "projectCount_other": "{{count}} projects",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "In {{place}}",
+    "path": "Folder path",
+    "back": "Back to {{name}}",
+    "menu": {
+      "openFolder": "Open folder",
+      "newProjectInside": "New project inside",
+      "newFolderInside": "New folder inside",
+      "rename": "Rename",
+      "color": "Folder color",
+      "moveTo": "Move to",
+      "moveOut": "Move out of folder",
+      "exportFolder": "Export folder as zip",
+      "remove": "Remove folder",
+      "newFolderWith_one": "New folder with {{count}} item",
+      "newFolderWith_other": "New folder with {{count}} items"
+    },
+    "workspace": {
+      "current": "Workspace: {{name}}",
+      "menu": "Workspaces",
+      "name": "Workspace name",
+      "create": "New workspace",
+      "rename": "Rename workspace",
+      "export": "Export workspace as zip",
+      "toFolder": "Turn into a folder"
+    },
+    "move": {
+      "itemPlaceholder": "Move “{{name}}” to",
+      "itemsPlaceholder_one": "Move {{count}} item to",
+      "itemsPlaceholder_other": "Move {{count}} items to",
+      "here": "Already here",
+      "create": "New folder “{{name}}”",
+      "noMatches": "No folder or workspace has that name",
+      "hint": "Move to {{name}}",
+      "choose": "Choose a workspace",
+      "selected": "Move selected to"
+    },
+    "done": {
+      "movedItem": "Moved “{{name}}” to “{{place}}”",
+      "movedItems_one": "Moved {{count}} item to “{{place}}”",
+      "movedItems_other": "Moved {{count}} items to “{{place}}”",
+      "removedFolder": "Removed “{{name}}”",
+      "removedFolderKept": "Removed “{{name}}”. Everything in it moved up.",
+      "workspaceIsFolder": "“{{name}}” is now a folder in “{{place}}”",
+      "removedWorkspace": "Removed “{{name}}”",
+      "undo": "Undo"
+    },
+    "empty": {
+      "folderTitle": "This folder is empty",
+      "folderDescription": "Drag projects here, or create one with the New project button.",
+      "workspaceTitle": "“{{name}}” is empty",
+      "workspaceDescription": "Create a project, or move one here from another workspace."
+    },
+    "export": {
+      "title": "Export “{{name}}”",
+      "description": "Oleafly puts every project and folder in one zip. You can import it in Oleafly on Windows, macOS or Linux.",
+      "progress": "{{done}} of {{total}} projects",
+      "done_one": "Exported {{count}} project",
+      "done_other": "Exported {{count}} projects",
+      "doneSkipped": "Exported {{exported}} of {{total}} projects. The rest couldn't be read.",
+      "failed": "Couldn't export “{{name}}”. The app log has the details.",
+      "counting": "Adding projects to the zip"
+    },
+    "locked": {
+      "newer": "A newer version of Oleafly arranged this library. Update Oleafly to change it.",
+      "unreadable": "Oleafly couldn't read your folders, so it won't change them. The app log has the details."
+    },
+    "recovery": {
+      "restored": "Oleafly restored your folders from its backup. Your projects are safe.",
+      "lost": "Oleafly couldn't read your folders and had no backup of them. Your projects are safe."
+    },
+    "saveFailed": "Couldn't save your folders. The last change was undone.",
+    "sample": {
+      "folder": "Thesis",
+      "introduction": "Introduction",
+      "methods": "Methods",
+      "results": "Results",
+      "slides": "Defense slides",
+      "poster": "Poster"
+    },
+    "command": {
+      "group": "Workspaces and folders",
+      "folders": "Folders",
+      "keywords": "workspace folder organize group collection",
+      "goToWorkspace": "Go to workspace",
+      "goToFolder": "Go to folder",
+      "goUp": "Go up one folder",
+      "renameFolder": "Rename folder",
+      "moveFolder": "Move folder to",
+      "moveProject": "Move a project to a folder",
+      "workspaceToFolder": "Turn workspace into a folder",
+      "import": "Import a project or workspace",
+      "undo": "Undo last folder change",
+      "asList": "Show projects as a list",
+      "asGrid": "Show projects as a grid",
+      "look": "Change how folders look"
+    }
+  },
   "newProject": {
     "untitled": "Untitled",
     "createFailed": "Couldn't create the project."
@@ -241,6 +356,12 @@
     "arxivDescription": "Oleafly downloads the paper's LaTeX source and unpacks it as a project.",
     "archiveTitle": "Projects in this archive",
     "archiveDescription": "This archive holds more than one project. Each one you leave ticked is imported as a project of its own.",
+    "arranged": {
+      "workspace": "These projects go into a workspace called “{{name}}”, in the folders they came from.",
+      "folder": "These projects go into a folder called “{{name}}”."
+    },
+    "renamedFiles_one": "{{count}} file has a new name, because this computer can't use its old one.",
+    "renamedFiles_other": "{{count}} files have new names, because this computer can't use their old ones.",
     "arxivInputLabel": "arXiv id or paper link",
     "arxivPlaceholder": "arXiv id or https://arxiv.org/abs/…",
     "arxivHint": "Source files must be available on arXiv. If the paper is only available as a PDF, use the PDF import tool.",
@@ -274,8 +395,8 @@
     "openRepositoryOnHost": "Open {{name}} on {{host}}",
     "sources": {
       "project": {
-        "title": "Existing project",
-        "description": "A .zip archive of a project folder."
+        "title": "Project or workspace",
+        "description": "A .zip of a project, or a workspace exported from Oleafly."
       },
       "word": {
         "title": "Word document",
@@ -314,7 +435,7 @@
     "menu": {
       "local": "Local",
       "cloud": "Cloud",
-      "project": "Existing project (.zip)",
+      "project": "Project or workspace (.zip)",
       "word": "Word document",
       "markdown": "Markdown document",
       "clone": "Clone from address…",

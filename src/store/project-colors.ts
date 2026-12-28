@@ -45,6 +45,10 @@ function resolveProjectColor(overrides: Readonly<Record<string, string>>, projec
   return hexColorValue(overrides[project.id]) || hexColorValue(project.color) || DEFAULT_BOOK_COLOR;
 }
 
+export function projectColorOf(project: ColoredProject): string {
+  return resolveProjectColor(useProjectColorsStore.getState().colors, project);
+}
+
 export function useProjectColorOf(): (project: ColoredProject) => string {
   const overrides = useProjectColorsStore((state) => state.colors);
   return useCallback((project) => resolveProjectColor(overrides, project), [overrides]);

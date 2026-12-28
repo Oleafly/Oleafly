@@ -1291,6 +1291,7 @@
     "sectionName": "Utseende",
     "tabs": {
       "app": "App",
+      "folders": "Mappar",
       "editor": "Redigerare",
       "visual": "Visuellt läge",
       "files": "Projekt",
@@ -1537,6 +1538,24 @@
         "second": "Det här stycket kommer efter en tom rad. Ett styckeindrag flyttar in dess första rad.",
         "subheading": "Metod",
         "third": "Ändra en inställning så ändras den här texten med den."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Mappens form",
+        "description": "Välj form på framkanten.",
+        "curved": "Böjd",
+        "flat": "Rak"
+      },
+      "contents": {
+        "label": "Projekt i mappen",
+        "description": "Välj hur de fem senast använda projekten visas.",
+        "stacked": "Staplade",
+        "bookshelf": "Bokhylla"
+      },
+      "projectNames": {
+        "label": "Visa alltid projektnamn på mappar",
+        "description": "När detta är av visas namnen medan du pekar på en mapp."
       }
     }
   },

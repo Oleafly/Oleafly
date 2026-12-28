@@ -8,6 +8,7 @@ import type { OpenedFolder } from "@/lib/folder-detection";
 import { libraryProjects, opensInNotes } from "@/lib/library-projects";
 import { logError } from "@/lib/log";
 import { usesNativeDockMenu } from "@/lib/native-dock-shortcuts";
+import { projectCreated } from "@/lib/project-created";
 import {
   beginOpenSession,
   discardOpenRequest,
@@ -26,6 +27,7 @@ import { listenHere } from "@/lib/window-events";
 import { isMac, isWindows } from "@/lib/utils";
 import { useCompileStore } from "@/store/compile";
 import { onSaveBlockedSettled, useFilesStore, type SaveBlockedState } from "@/store/files";
+import { useLibraryLayoutStore } from "@/store/library-layout";
 import { useHomeViewStore } from "@/store/home-view";
 import { useOpenFolderStore } from "@/store/open-folder";
 import { useOpenFolderFlowStore } from "@/store/open-folder-flow";
@@ -109,6 +111,8 @@ export async function openNewWindow(): Promise<void> {
 
 export async function openProjectInNewWindow(projectId: string): Promise<void> {
   if (useFilesStore.getState().projectId === projectId) return;
+  const { place, open } = useLibraryLayoutStore.getState();
+  open(place);
   try {
     await windowOpenNew({ projectId });
   } catch (error) {
@@ -150,6 +154,8 @@ export async function openPendingRequest(request: PendingOpenRequest): Promise<O
       reportRefusal(error, request.display_name);
       return "refused";
     }
+    const known = useFilesStore.getState().projects.some((project) => project.id === folder.project_id);
+    if (request.source === "picker" && !known) projectCreated(folder.project_id);
     return await switchToFolder(folder);
   } finally {
     useOpenFolderFlowStore.getState().setOpening(false);

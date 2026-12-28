@@ -1291,6 +1291,7 @@
     "sectionName": "Weergave",
     "tabs": {
       "app": "App",
+      "folders": "Mappen",
       "editor": "Editor",
       "visual": "Visuele modus",
       "files": "Project",
@@ -1537,6 +1538,24 @@
         "second": "Deze alinea komt na een lege regel. Een alinea-inspringing schuift de eerste regel naar binnen.",
         "subheading": "Methode",
         "third": "Wijzig een instelling en deze tekst verandert mee."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Vorm van de map",
+        "description": "Kies de vorm van de voorrand.",
+        "curved": "Gebogen",
+        "flat": "Recht"
+      },
+      "contents": {
+        "label": "Projecten in de map",
+        "description": "Kies hoe de vijf laatst gebruikte projecten worden geplaatst.",
+        "stacked": "Gestapeld",
+        "bookshelf": "Boekenplank"
+      },
+      "projectNames": {
+        "label": "Projectnamen altijd op mappen tonen",
+        "description": "Als dit uit staat, verschijnen de namen zolang je een map aanwijst."
       }
     }
   },

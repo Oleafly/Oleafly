@@ -949,7 +949,9 @@
   "home": {
     "ariaLabel": "Aloitusnäkymä",
     "label": "Aloitus",
-    "tooltip": "Palaa projektikirjastoon"
+    "tooltip": "Palaa projektikirjastoon",
+    "back": "Takaisin: ”{{name}}”",
+    "goHome": "Siirry aloitusnäkymään"
   },
   "importDestination": {
     "scansGoTo": "Skannaukset lähetetään palveluun {{provider}}"

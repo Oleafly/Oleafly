@@ -206,6 +206,121 @@
       "failed_other": "Det gick inte att radera {{count}} projekt."
     }
   },
+  "organize": {
+    "firstWorkspace": "Standardarbetsyta",
+    "folder": "Mapp",
+    "folderName": "Mappens namn",
+    "newFolder": "Ny mapp",
+    "newFolderNumbered": "Ny mapp {{number}}",
+    "openFolder": "Öppna mappen {{name}}",
+    "folderActions": "Åtgärder för mappen {{name}}",
+    "expand": "Visa innehållet i {{name}}",
+    "collapse": "Dölj innehållet i {{name}}",
+    "nothingInside": "Inga projekt",
+    "folderCount_one": "{{count}} mapp",
+    "folderCount_other": "{{count}} mappar",
+    "projectCount_one": "{{count}} projekt",
+    "projectCount_other": "{{count}} projekt",
+    "itemCount_one": "{{count}} objekt",
+    "itemCount_other": "{{count}} objekt",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "I {{place}}",
+    "path": "Mappens sökväg",
+    "back": "Tillbaka till {{name}}",
+    "menu": {
+      "openFolder": "Öppna mapp",
+      "newProjectInside": "Nytt projekt här",
+      "newFolderInside": "Ny mapp här",
+      "rename": "Byt namn",
+      "color": "Mappens färg",
+      "moveTo": "Flytta till",
+      "moveOut": "Flytta ut ur mappen",
+      "exportFolder": "Exportera mapp som zip",
+      "remove": "Ta bort mapp",
+      "newFolderWith_one": "Ny mapp med {{count}} objekt",
+      "newFolderWith_other": "Ny mapp med {{count}} objekt"
+    },
+    "workspace": {
+      "current": "Arbetsyta: {{name}}",
+      "menu": "Arbetsytor",
+      "name": "Arbetsytans namn",
+      "create": "Ny arbetsyta",
+      "rename": "Byt namn på arbetsytan",
+      "export": "Exportera arbetsyta som zip",
+      "toFolder": "Gör om till en mapp"
+    },
+    "move": {
+      "itemPlaceholder": "Flytta ”{{name}}” till",
+      "itemsPlaceholder_one": "Flytta {{count}} objekt till",
+      "itemsPlaceholder_other": "Flytta {{count}} objekt till",
+      "here": "Redan här",
+      "create": "Ny mapp ”{{name}}”",
+      "noMatches": "Ingen mapp eller arbetsyta har det namnet",
+      "hint": "Flytta till {{name}}",
+      "choose": "Välj en arbetsyta",
+      "selected": "Flytta markerade till"
+    },
+    "done": {
+      "movedItem": "”{{name}}” har flyttats till ”{{place}}”",
+      "movedItems_one": "{{count}} objekt har flyttats till ”{{place}}”",
+      "movedItems_other": "{{count}} objekt har flyttats till ”{{place}}”",
+      "removedFolder": "”{{name}}” har tagits bort",
+      "removedFolderKept": "”{{name}}” har tagits bort. Allt i den har flyttats upp en nivå.",
+      "workspaceIsFolder": "”{{name}}” är nu en mapp i ”{{place}}”",
+      "removedWorkspace": "”{{name}}” har tagits bort",
+      "undo": "Ångra"
+    },
+    "empty": {
+      "folderTitle": "Mappen är tom",
+      "folderDescription": "Dra projekt hit eller skapa ett med knappen Nytt projekt.",
+      "workspaceTitle": "”{{name}}” är tom",
+      "workspaceDescription": "Skapa ett projekt eller flytta hit ett från en annan arbetsyta."
+    },
+    "export": {
+      "title": "Exportera ”{{name}}”",
+      "description": "Oleafly lägger alla projekt och mappar i en enda zip-fil. Du kan importera den i Oleafly på Windows, macOS eller Linux.",
+      "progress": "{{done}} av {{total}} projekt",
+      "done_one": "{{count}} projekt har exporterats",
+      "done_other": "{{count}} projekt har exporterats",
+      "doneSkipped": "{{exported}} av {{total}} projekt har exporterats. Resten gick inte att läsa.",
+      "failed": "Det gick inte att exportera ”{{name}}”. Se appens logg för mer information.",
+      "counting": "Lägger till projekt i zip-filen"
+    },
+    "locked": {
+      "newer": "En nyare version av Oleafly har ordnat det här biblioteket. Uppdatera Oleafly för att ändra det.",
+      "unreadable": "Oleafly kunde inte läsa dina mappar och ändrar dem därför inte. Se appens logg för mer information."
+    },
+    "recovery": {
+      "restored": "Oleafly har återställt dina mappar från sin säkerhetskopia. Dina projekt är i säkert förvar.",
+      "lost": "Oleafly kunde inte läsa dina mappar och hade ingen säkerhetskopia av dem. Dina projekt är i säkert förvar."
+    },
+    "saveFailed": "Det gick inte att spara dina mappar. Den senaste ändringen ångrades.",
+    "sample": {
+      "folder": "Avhandling",
+      "introduction": "Inledning",
+      "methods": "Metoder",
+      "results": "Resultat",
+      "slides": "Bilder till disputation",
+      "poster": "Affisch"
+    },
+    "command": {
+      "group": "Arbetsytor och mappar",
+      "folders": "Mappar",
+      "keywords": "arbetsyta mapp ordna grupp samling",
+      "goToWorkspace": "Gå till arbetsyta",
+      "goToFolder": "Gå till mapp",
+      "goUp": "Gå upp en mapp",
+      "renameFolder": "Byt namn på mappen",
+      "moveFolder": "Flytta mappen till",
+      "moveProject": "Flytta ett projekt till en mapp",
+      "workspaceToFolder": "Gör om arbetsytan till en mapp",
+      "import": "Importera ett projekt eller en arbetsyta",
+      "undo": "Ångra senaste mappändringen",
+      "asList": "Visa projekt som lista",
+      "asGrid": "Visa projekt som rutnät",
+      "look": "Ändra mapparnas utseende"
+    }
+  },
   "newProject": {
     "untitled": "Namnlöst",
     "createFailed": "Det gick inte att skapa projektet."
@@ -241,6 +356,12 @@
     "arxivDescription": "Oleafly laddar ner artikelns LaTeX-källa och packar upp den som ett projekt.",
     "archiveTitle": "Projekt i det här arkivet",
     "archiveDescription": "Det här arkivet innehåller mer än ett projekt. Varje projekt som förblir markerat importeras som ett eget projekt.",
+    "arranged": {
+      "workspace": "Projekten hamnar i en arbetsyta som heter ”{{name}}”, i mapparna de kom från.",
+      "folder": "Projekten hamnar i en mapp som heter ”{{name}}”."
+    },
+    "renamedFiles_one": "{{count}} fil har fått ett nytt namn, eftersom den här datorn inte kan använda det gamla.",
+    "renamedFiles_other": "{{count}} filer har fått nya namn, eftersom den här datorn inte kan använda de gamla.",
     "arxivInputLabel": "arXiv-id eller länk till artikeln",
     "arxivPlaceholder": "arXiv-id eller https://arxiv.org/abs/…",
     "arxivHint": "Källfilerna måste finnas på arXiv. Om artikeln bara finns som PDF använder du verktyget för PDF-import.",
@@ -274,8 +395,8 @@
     "openRepositoryOnHost": "Öppna {{name}} på {{host}}",
     "sources": {
       "project": {
-        "title": "Befintligt projekt",
-        "description": "Ett .zip-arkiv med en projektmapp."
+        "title": "Projekt eller arbetsyta",
+        "description": "En .zip med ett projekt eller en arbetsyta som exporterats från Oleafly."
       },
       "word": {
         "title": "Word-dokument",
@@ -314,7 +435,7 @@
     "menu": {
       "local": "Lokalt",
       "cloud": "Molnet",
-      "project": "Befintligt projekt (.zip)",
+      "project": "Projekt eller arbetsyta (.zip)",
       "word": "Word-dokument",
       "markdown": "Markdown-dokument",
       "clone": "Klona från adress…",

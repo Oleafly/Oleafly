@@ -1,10 +1,13 @@
 import {
   memo,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
   type RefObject,
 } from "react";
+import type { LibraryFolder } from "@oleafly/backend-port";
 import { useTranslation } from "react-i18next";
 import {
   Bookmark,
@@ -20,32 +23,36 @@ import {
   History,
   Info,
   LayoutTemplate,
-  Palette,
   Share2,
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { CustomColorItem } from "@/components/ui/custom-color-item";
-import { ColorDot } from "@/components/ui/color-swatch";
-import { Book, BOOK_COLOR_OPTIONS, useBookColorLabels } from "@/components/library/Book";
+import { Book } from "@/components/library/Book";
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  BookColorMenu,
+  keepOnlySelection,
+  LIFTED,
+  LIST_INDENT_PX,
+  LIST_ROW,
+  LIST_ROW_SELECTED,
+  LIST_ROW_TARGET,
+  ROW_BADGE,
+  ROW_BUTTON,
+  ROW_MENU_BUTTON,
+  RowPlace,
+  selectionItem,
+  TILE_BADGE,
+  TILE_MENU_BUTTON,
+  toggleSelected,
+} from "@/components/library/collection-parts";
+import { type CollectionView, CollectionMotion } from "@/components/library/CollectionMotion";
+import { type FolderActions, FolderGridCard, FolderListRow } from "@/components/library/FolderTile";
+import { type FolderInfo, folderKey, type LibraryEntry } from "@/components/library/library-items";
+import { NewFolderPreview } from "@/components/library/NewFolderPreview";
+import { PlaceMenuItems, SelectionMenuItems, useManySelected } from "@/components/library/OrganizeMenuItems";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { CONTEXT_MENU_KIT, DROPDOWN_MENU_KIT, type MenuKit } from "@/components/ui/menu-kit";
 import { Tooltip } from "@/components/ui/tooltip";
 import { FolderStateLine, type UnavailableFolder } from "@/components/library/folder-state";
 import { projectEngineLabel } from "@/components/library/project-search";
@@ -55,9 +62,10 @@ import { projectModifiedLabel } from "@/lib/project-format";
 import type { ProjectInfo } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { showInFileManagerLabel } from "@/lib/file-manager-label";
-import { CheckBadge } from "@/components/ui/check-badge";
 import { ProjectCoverMark } from "@/components/ui/project-cover-mark";
-import { LIBRARY_ITEM, LIBRARY_ITEM_LOCKED } from "@/components/library/marquee-selection";
+import type { FolderLook } from "@/lib/folder-look";
+import { useIsLifted, useIsMakingFolder } from "@/store/library-drag";
+import { useLibraryOrganizeStore } from "@/store/library-organize";
 import { isSelectionModifier, useLibrarySelectionStore } from "@/store/library-selection";
 
 type LibraryTranslate = ReturnType<typeof useTranslation<["common", "library"]>>["t"];
@@ -208,27 +216,6 @@ export type ProjectCardActions = Readonly<{
   putOnOverleaf?: (project: ProjectInfo) => void;
 }>;
 
-type MenuKit = Readonly<{
-  Item: typeof ContextMenuItem;
-  Sub: typeof ContextMenuSub;
-  SubTrigger: typeof ContextMenuSubTrigger;
-  SubContent: typeof ContextMenuSubContent;
-}>;
-
-const CONTEXT_MENU_KIT: MenuKit = {
-  Item: ContextMenuItem,
-  Sub: ContextMenuSub,
-  SubTrigger: ContextMenuSubTrigger,
-  SubContent: ContextMenuSubContent,
-};
-
-const DROPDOWN_MENU_KIT: MenuKit = {
-  Item: DropdownMenuItem,
-  Sub: DropdownMenuSub,
-  SubTrigger: DropdownMenuSubTrigger,
-  SubContent: DropdownMenuSubContent,
-};
-
 function ProjectMenuItems({
   project: p,
   color,
@@ -245,8 +232,7 @@ function ProjectMenuItems({
   collab: ProjectCollabCopy | null;
 }>) {
   const { t } = useTranslation(["common", "library"]);
-  const colorLabels = useBookColorLabels();
-  const { Item, Sub, SubTrigger, SubContent } = kit;
+  const { Item } = kit;
   const share = collab && actions.share ? actions.share : null;
   const putOnOverleaf =
     actions.putOnOverleaf && p.imported_from !== "overleaf" && !p.shared ? actions.putOnOverleaf : null;
@@ -268,28 +254,14 @@ function ProjectMenuItems({
       </Item>
     );
   }
+  const placeItems = <PlaceMenuItems kit={kit} projectId={p.id} />;
   const colorSub = (
-    <Sub>
-      <SubTrigger>
-        <Palette className="mr-2 size-4" /> {t(($) => $.library.projects.changeColor)}
-      </SubTrigger>
-      <SubContent className="w-44">
-        {BOOK_COLOR_OPTIONS.map((c) => (
-          <Item key={c.hex} onClick={() => actions.setColor(p.id, c.hex)}>
-            <ColorDot color={c.hex} size="md" className="mr-2" />
-            {colorLabels[c.name] ?? c.name}
-            {color === c.hex && <CheckBadge className="ml-auto" />}
-          </Item>
-        ))}
-        <CustomColorItem
-          kit={{ Sub, SubTrigger, SubContent }}
-          color={color}
-          custom={!BOOK_COLOR_OPTIONS.some((option) => option.hex === color)}
-          label={t(($) => $.library.colors.custom)}
-          onPick={(hex) => actions.setColor(p.id, hex)}
-        />
-      </SubContent>
-    </Sub>
+    <BookColorMenu
+      kit={kit}
+      label={t(($) => $.library.projects.changeColor)}
+      color={color}
+      onPick={(hex) => actions.setColor(p.id, hex)}
+    />
   );
   if (isFolderProject(p)) {
     return (
@@ -313,6 +285,7 @@ function ProjectMenuItems({
           </Item>
         ) : null}
         {putItem}
+        {placeItems}
         {colorSub}
         <Item onClick={() => actions.remove(p)}>
           <FolderMinus className="mr-2 size-4" /> {t(($) => $.library.folder.menu.remove)}
@@ -335,6 +308,7 @@ function ProjectMenuItems({
         </Item>
       ) : null}
       {putItem}
+      {placeItems}
       <Item onClick={() => actions.history(p)}>
         <History className="mr-2 size-4" /> {t(($) => $.library.projects.exportHistory)}
       </Item>
@@ -355,18 +329,13 @@ function ProjectMenuItems({
   );
 }
 
-const SELECTED_BADGE = <CheckBadge className="size-[1.125rem] shadow-sm [&_svg]:size-2.5" />;
-
 function openOrSelect(
   event: Readonly<{ metaKey: boolean; ctrlKey: boolean }>,
   project: ProjectInfo,
   actions: ProjectCardActions,
 ): void {
-  if (!isSelectionModifier(event)) {
-    actions.open(project);
-    return;
-  }
-  if (!project.recovery_pending) useLibrarySelectionStore.getState().toggle(project.id);
+  if (project.recovery_pending && isSelectionModifier(event)) return;
+  if (!toggleSelected(event, project.id)) actions.open(project);
 }
 
 function openInNewWindowOnMiddleClick(
@@ -377,14 +346,6 @@ function openInNewWindowOnMiddleClick(
   if (event.button !== 1 || !actions.openInNewWindow || project.recovery_pending) return;
   event.preventDefault();
   actions.openInNewWindow(project);
-}
-
-function selectionItem(project: ProjectInfo, selected: boolean) {
-  return {
-    [LIBRARY_ITEM]: project.id,
-    [LIBRARY_ITEM_LOCKED]: project.recovery_pending ? "" : undefined,
-    "data-selected": selected ? "true" : undefined,
-  };
 }
 
 export type ProjectCardData = Readonly<{
@@ -399,8 +360,16 @@ export type ProjectCardData = Readonly<{
   collab?: ProjectCollabCopy | null;
 }>;
 
+export type FolderCardData = Readonly<{
+  look: FolderLook;
+  infoOf: (folder: LibraryFolder) => FolderInfo;
+  foundIn: (entry: LibraryEntry) => string | null;
+  actions: FolderActions;
+}>;
+
 type CardProps = Readonly<{
   project: ProjectInfo;
+  found: string | null;
   color: string;
   folderState: UnavailableFolder | null;
   updatedAt: number;
@@ -432,7 +401,7 @@ function GridCardMenu({
           type="button"
           aria-label={t(($) => $.library.projects.actions, { name: p.name })}
           onClick={(event) => event.stopPropagation()}
-          className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+          className={TILE_MENU_BUTTON}
         >
           <Info className="size-4" />
         </button>
@@ -448,6 +417,43 @@ function GridCardMenu({
         />
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function ProjectContextMenu({
+  project: p,
+  color,
+  reachable,
+  actions,
+  collab,
+  children,
+}: Readonly<{
+  project: ProjectInfo;
+  color: string;
+  reachable: boolean;
+  actions: ProjectCardActions;
+  collab: ProjectCollabCopy | null;
+  children: ReactNode;
+}>) {
+  const many = useManySelected(p.id);
+  return (
+    <ContextMenu onOpenChange={(open) => open && keepOnlySelection(p.id)}>
+      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
+      <ContextMenuContent className="w-52">
+        {many ? (
+          <SelectionMenuItems kit={CONTEXT_MENU_KIT} itemKey={p.id} />
+        ) : (
+          <ProjectMenuItems
+            project={p}
+            color={color}
+            reachable={reachable}
+            kit={CONTEXT_MENU_KIT}
+            actions={actions}
+            collab={collab}
+          />
+        )}
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 
@@ -470,6 +476,7 @@ function gridPreviewProps(
 
 const ProjectGridCard = memo(function ProjectGridCard({
   project: p,
+  found,
   color,
   folderState,
   updatedAt,
@@ -482,57 +489,42 @@ const ProjectGridCard = memo(function ProjectGridCard({
 }: CardProps & Readonly<{ lastRow: boolean }>) {
   const { t } = useTranslation(["common", "library"]);
   const selected = useLibrarySelectionStore((state) => state.ids.has(p.id));
+  const lifted = useIsLifted(p.id);
+  const making = useIsMakingFolder(p.id);
   const labels = projectCardLabels(t, p, updatedAt, collab);
+  const reachable = folderState === null;
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div
-          {...{ [ROW_WINDOW_ITEM]: "" }}
-          className={cn("flex justify-center", !lastRow && "pb-14 xl:pb-16")}
-        >
-          <div {...selectionItem(p, selected)}>
-          <Book
-            title={p.name}
-            color={color}
-            date={folderState ? <FolderStateLine state={folderState} /> : labels.date}
-            engine={labels.engine}
-            forkedFrom={p.forked_from}
-            dimmed={folderState !== null}
-            kind={labels.kind}
-            openLabel={labels.openLabel}
-            starred={starred}
-            onStarToggle={p.recovery_pending ? undefined : () => actions.toggleFavorite(p.id)}
-            menu={
-              p.recovery_pending ? null : (
-                <GridCardMenu
-                  project={p}
-                  color={color}
-                  reachable={folderState === null}
-                  actions={actions}
-                  collab={collab}
-                />
-              )
-            }
-            onClick={(event) => openOrSelect(event, p, actions)}
-            onAuxClick={(event) => openInNewWindowOnMiddleClick(event, p, actions)}
-            {...gridPreviewProps(p, folderState, hoverPreview, thumb, actions)}
-            width={180}
-            badge={selected ? SELECTED_BADGE : undefined}
-          />
+    <ProjectContextMenu project={p} color={color} reachable={reachable} actions={actions} collab={collab}>
+      <div {...{ [ROW_WINDOW_ITEM]: "" }} className={cn("flex justify-center", !lastRow && "pb-14 xl:pb-16")}>
+        <div {...selectionItem(p.id, selected, p.recovery_pending)} className={cn("relative", lifted && LIFTED)}>
+          <div className={cn(making && "invisible")}>
+            <Book
+              title={p.name}
+              color={color}
+              date={folderState ? <FolderStateLine state={folderState} /> : (found ?? labels.date)}
+              engine={labels.engine}
+              forkedFrom={p.forked_from}
+              dimmed={!reachable}
+              kind={labels.kind}
+              openLabel={labels.openLabel}
+              starred={starred}
+              onStarToggle={p.recovery_pending ? undefined : () => actions.toggleFavorite(p.id)}
+              menu={
+                p.recovery_pending ? null : (
+                  <GridCardMenu project={p} color={color} reachable={reachable} actions={actions} collab={collab} />
+                )
+              }
+              onClick={(event) => openOrSelect(event, p, actions)}
+              onAuxClick={(event) => openInNewWindowOnMiddleClick(event, p, actions)}
+              {...gridPreviewProps(p, folderState, hoverPreview, thumb, actions)}
+              width={180}
+              badge={selected ? TILE_BADGE : undefined}
+            />
           </div>
+          {making ? <NewFolderPreview projectId={p.id} /> : null}
         </div>
-      </ContextMenuTrigger>
-      <ContextMenuContent className="w-52">
-        <ProjectMenuItems
-          project={p}
-          color={color}
-          reachable={folderState === null}
-          kit={CONTEXT_MENU_KIT}
-          actions={actions}
-          collab={collab}
-        />
-      </ContextMenuContent>
-    </ContextMenu>
+      </div>
+    </ProjectContextMenu>
   );
 });
 
@@ -547,7 +539,7 @@ function RowThumbnail({
       <ProjectCoverMark color={color} size="lg" className={cn("shadow-sm", faded && "opacity-60 grayscale")}>
         {thumb ? <img src={thumb} alt="" draggable={false} className="size-full object-cover object-top" /> : null}
       </ProjectCoverMark>
-      {selected ? <CheckBadge className="absolute -right-1.5 -top-1.5 shadow-sm" /> : null}
+      {selected ? ROW_BADGE : null}
     </span>
   );
 }
@@ -584,6 +576,7 @@ function createActiveIdStore(): ActiveIdStore {
 
 const ProjectListRow = memo(function ProjectListRow({
   project: p,
+  found,
   color,
   folderState,
   updatedAt,
@@ -592,15 +585,19 @@ const ProjectListRow = memo(function ProjectListRow({
   thumb,
   actions,
   collab,
+  depth,
   forkSource,
   previewing: previewStore,
 }: CardProps &
   Readonly<{
+    depth: number;
     forkSource: string | null;
     previewing: ActiveIdStore;
   }>) {
   const { t } = useTranslation(["common", "library"]);
   const selected = useLibrarySelectionStore((state) => state.ids.has(p.id));
+  const lifted = useIsLifted(p.id);
+  const target = useIsMakingFolder(p.id);
   const previewing = useSyncExternalStore(
     previewStore.subscribe,
     () => previewStore.get() === p.id,
@@ -618,16 +615,13 @@ const ProjectListRow = memo(function ProjectListRow({
   };
   const favoriteLabels = projectFavoriteLabels(t);
   const favoriteLabel = starred ? favoriteLabels.remove : favoriteLabels.add;
+  const reachable = folderState === null;
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
+    <ProjectContextMenu project={p} color={color} reachable={reachable} actions={actions} collab={collab}>
         <div
           {...{ [ROW_WINDOW_ITEM]: "" }}
-          {...selectionItem(p, selected)}
-          className={cn(
-            "group grid min-h-[5.25rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border/60 px-3 transition-colors last:border-b-0 hover:bg-accent/35 sm:grid-cols-[minmax(0,1fr)_9rem_auto] lg:grid-cols-[minmax(0,1fr)_7rem_7rem_9rem_6.5rem] lg:gap-4 lg:px-4",
-            selected && "bg-primary/10 hover:bg-primary/15",
-          )}
+          {...selectionItem(p.id, selected, recoveryPending)}
+          className={cn(LIST_ROW, selected && LIST_ROW_SELECTED, target && LIST_ROW_TARGET, lifted && LIFTED)}
         >
           <button
             type="button"
@@ -639,10 +633,11 @@ const ProjectListRow = memo(function ProjectListRow({
             onFocus={startPreview}
             onBlur={endPreview}
             className="flex min-w-0 items-center gap-3 rounded-md py-3 text-left focus-visible:bg-focus focus-visible:text-focus-foreground"
+            style={{ marginLeft: depth * LIST_INDENT_PX }}
           >
             <RowThumbnail
               color={color}
-              faded={folderState !== null}
+              faded={!reachable}
               thumb={hoverPreview && !recoveryPending && previewing ? thumb : null}
               selected={selected}
             />
@@ -650,6 +645,7 @@ const ProjectListRow = memo(function ProjectListRow({
               <span className="block truncate text-sm font-medium text-foreground">
                 {p.name}
               </span>
+              {found ? <RowPlace>{found}</RowPlace> : null}
               <ProjectRowCaption t={t} project={p} folderState={folderState} collab={collab} />
             </span>
           </button>
@@ -683,10 +679,10 @@ const ProjectListRow = memo(function ProjectListRow({
               <Tooltip label={projectPreviewLabel(t, p)}>
                 <button
                   type="button"
-                  disabled={!p.has_preview || folderState !== null}
+                  disabled={!p.has_preview || !reachable}
                   onClick={() => actions.showPreview(p)}
                   aria-label={t(($) => $.library.projects.previewNamed, { name: p.name })}
-                  className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35 focus-visible:bg-focus focus-visible:text-focus-foreground"
+                  className={cn(ROW_BUTTON, "disabled:cursor-not-allowed disabled:opacity-35")}
                 >
                   <Eye aria-hidden className="size-4" />
                 </button>
@@ -698,10 +694,7 @@ const ProjectListRow = memo(function ProjectListRow({
                   type="button"
                   onClick={() => actions.toggleFavorite(p.id)}
                   aria-label={favoriteLabel}
-                  className={cn(
-                    "flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
-                    starred && "text-amber-500 hover:text-amber-500",
-                  )}
+                  className={cn(ROW_BUTTON, starred && "text-amber-500 hover:text-amber-500")}
                   style={starredStyle(starred)}
                 >
                   {starred ? (
@@ -718,7 +711,7 @@ const ProjectListRow = memo(function ProjectListRow({
                   <button
                     type="button"
                     aria-label={t(($) => $.library.projects.actions, { name: p.name })}
-                    className="flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground group-hover:opacity-100 data-[state=open]:opacity-100"
+                    className={ROW_MENU_BUTTON}
                   >
                     <Info aria-hidden className="size-4" />
                   </button>
@@ -727,7 +720,7 @@ const ProjectListRow = memo(function ProjectListRow({
                   <ProjectMenuItems
                     project={p}
                     color={color}
-                    reachable={folderState === null}
+                    reachable={reachable}
                     kit={DROPDOWN_MENU_KIT}
                     actions={actions}
                     collab={collab}
@@ -737,18 +730,7 @@ const ProjectListRow = memo(function ProjectListRow({
             ) : null}
           </span>
         </div>
-      </ContextMenuTrigger>
-      <ContextMenuContent className="w-52">
-        <ProjectMenuItems
-          project={p}
-          color={color}
-          reachable={folderState === null}
-          kit={CONTEXT_MENU_KIT}
-          actions={actions}
-          collab={collab}
-        />
-      </ContextMenuContent>
-    </ContextMenu>
+    </ProjectContextMenu>
   );
 });
 
@@ -795,6 +777,13 @@ const GRID_OVERSCAN_ROWS = 2;
 const GRID_UNMEASURED_ROWS = 4;
 const LIST_UNMEASURED_ROWS = 16;
 
+type CollectionProps = Readonly<{
+  view: CollectionView;
+  data: ProjectCardData;
+  folders: FolderCardData;
+  scrollRef: RefObject<HTMLElement | null>;
+}>;
+
 function cardProps(project: ProjectInfo, data: ProjectCardData) {
   return {
     project,
@@ -809,18 +798,27 @@ function cardProps(project: ProjectInfo, data: ProjectCardData) {
   };
 }
 
-export function ProjectGrid({
-  projects,
-  data,
-  scrollRef,
-}: Readonly<{
-  projects: readonly ProjectInfo[];
-  data: ProjectCardData;
-  scrollRef: RefObject<HTMLElement | null>;
-}>) {
+function folderProps(folder: LibraryFolder, folders: FolderCardData) {
+  return { folder, info: folders.infoOf(folder), look: folders.look, actions: folders.actions };
+}
+
+function useScrollToRenamed(
+  entries: readonly LibraryEntry[],
+  columns: number,
+  scrollToIndex: (index: number) => void,
+): void {
+  const renaming = useLibraryOrganizeStore((state) => state.renaming);
+  const index = renaming === null ? -1 : entries.findIndex((entry) => entry.key === folderKey(renaming));
+  useLayoutEffect(() => {
+    if (index >= 0) scrollToIndex(Math.floor(index / columns));
+  }, [index, columns, scrollToIndex]);
+}
+
+export function ProjectGrid({ view, data, folders, scrollRef }: CollectionProps) {
+  const { entries } = view;
   const listRef = useRef<HTMLDivElement>(null);
   const columns = useGridColumns();
-  const rowCount = Math.ceil(projects.length / columns);
+  const rowCount = Math.ceil(entries.length / columns);
   const rows = useRowWindow({
     count: rowCount,
     scrollRef,
@@ -828,73 +826,82 @@ export function ProjectGrid({
     overscan: GRID_OVERSCAN_ROWS,
     unmeasuredCount: GRID_UNMEASURED_ROWS,
   });
+  useScrollToRenamed(entries, columns, rows.scrollToIndex);
   const first = rows.start * columns;
   const lastRowStart = (rowCount - 1) * columns;
   return (
-    <div
-      ref={listRef}
-      data-testid="project-grid"
-      className="grid grid-cols-2 gap-x-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-16 2xl:grid-cols-5"
-      style={{ paddingTop: rows.paddingTop, paddingBottom: rows.paddingBottom }}
-    >
-      {projects.slice(first, rows.end * columns).map((project, index) => (
-        <ProjectGridCard
-          key={project.id}
-          {...cardProps(project, data)}
-          lastRow={first + index >= lastRowStart}
-        />
-      ))}
-    </div>
+    <CollectionMotion view={view} listRef={listRef} scrollRef={scrollRef}>
+      <div
+        ref={listRef}
+        data-testid="project-grid"
+        className="grid grid-cols-2 gap-x-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-16 2xl:grid-cols-5"
+        style={{ paddingTop: rows.paddingTop, paddingBottom: rows.paddingBottom }}
+      >
+        {entries.slice(first, rows.end * columns).map((entry, index) => {
+          const shared = { found: folders.foundIn(entry), lastRow: first + index >= lastRowStart };
+          return entry.kind === "folder" ? (
+            <FolderGridCard key={entry.key} {...folderProps(entry.folder, folders)} {...shared} />
+          ) : (
+            <ProjectGridCard key={entry.key} {...cardProps(entry.project, data)} {...shared} />
+          );
+        })}
+      </div>
+    </CollectionMotion>
   );
 }
 
-export function ProjectList({
-  projects,
-  data,
-  scrollRef,
-}: Readonly<{
-  projects: readonly ProjectInfo[];
-  data: ProjectCardData;
-  scrollRef: RefObject<HTMLElement | null>;
-}>) {
+export function ProjectList({ view, data, folders, scrollRef }: CollectionProps) {
   const { t } = useTranslation(["common", "library"]);
+  const { entries } = view;
+  const expanded = useLibraryOrganizeStore((state) => state.expanded);
   const listRef = useRef<HTMLDivElement>(null);
   const [previewing] = useState(createActiveIdStore);
   const rows = useRowWindow({
-    count: projects.length,
+    count: entries.length,
     scrollRef,
     listRef,
     unmeasuredCount: LIST_UNMEASURED_ROWS,
   });
+  useScrollToRenamed(entries, 1, rows.scrollToIndex);
   return (
-    <div data-testid="project-list" className="border-b border-border/70">
-      <div
-        aria-hidden="true"
-        className="hidden min-h-10 grid-cols-[minmax(0,1fr)_7rem_7rem_9rem_6.5rem] items-center gap-4 border-b border-border/70 px-4 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground lg:grid"
-      >
-        <span>{t(($) => $.library.home.columns.name)}</span>
-        <span>{t(($) => $.library.home.columns.type)}</span>
-        <span>{t(($) => $.library.home.columns.engine)}</span>
-        <span>{t(($) => $.library.home.columns.modified)}</span>
-        <span />
-      </div>
-      <div
-        ref={listRef}
-        style={{ paddingTop: rows.paddingTop, paddingBottom: rows.paddingBottom }}
-      >
-        {projects.slice(rows.start, rows.end).map((project) => (
-          <ProjectListRow
-            key={project.id}
-            {...cardProps(project, data)}
-            forkSource={
-              project.forked_from
-                ? (data.forkNames.get(project.forked_from) ?? project.forked_from)
-                : null
+    <CollectionMotion view={view} listRef={listRef} scrollRef={scrollRef}>
+      <div data-testid="project-list" className="relative border-b border-border/70">
+        <div
+          aria-hidden="true"
+          className="hidden min-h-10 grid-cols-[minmax(0,1fr)_7rem_7rem_9rem_6.5rem] items-center gap-4 border-b border-border/70 px-4 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground lg:grid"
+        >
+          <span>{t(($) => $.library.home.columns.name)}</span>
+          <span>{t(($) => $.library.home.columns.type)}</span>
+          <span>{t(($) => $.library.home.columns.engine)}</span>
+          <span>{t(($) => $.library.home.columns.modified)}</span>
+          <span />
+        </div>
+        <div ref={listRef} style={{ paddingTop: rows.paddingTop, paddingBottom: rows.paddingBottom }}>
+          {entries.slice(rows.start, rows.end).map((entry) => {
+            const shared = { found: folders.foundIn(entry), depth: entry.depth };
+            if (entry.kind === "folder") {
+              return (
+                <FolderListRow
+                  key={entry.key}
+                  {...folderProps(entry.folder, folders)}
+                  {...shared}
+                  expanded={view.searching ? null : expanded.has(entry.folder.id)}
+                />
+              );
             }
-            previewing={previewing}
-          />
-        ))}
+            const source = entry.project.forked_from;
+            return (
+              <ProjectListRow
+                key={entry.key}
+                {...cardProps(entry.project, data)}
+                {...shared}
+                forkSource={source ? (data.forkNames.get(source) ?? source) : null}
+                previewing={previewing}
+              />
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </CollectionMotion>
   );
 }

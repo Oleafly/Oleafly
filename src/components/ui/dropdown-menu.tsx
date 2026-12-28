@@ -17,10 +17,17 @@ export const MENU_OPEN_SUBMENU = "not-focus-visible:data-[state=open]:bg-primary
 
 const MENU_SCROLL = "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-x-hidden overflow-y-auto";
 
+export function keepMovedFocus(event: Event): void {
+  const active = document.activeElement;
+  const menu = event.currentTarget;
+  if (active && active !== document.body && menu instanceof Node && !menu.contains(active)) event.preventDefault();
+}
+
 export function usePointerCloseFocus(onCloseAutoFocus?: (event: Event) => void): (event: Event) => void {
   React.useEffect(watchFocusHistory, []);
   return (event) => {
     onCloseAutoFocus?.(event);
+    keepMovedFocus(event);
     if (event.defaultPrevented || lastInputWasKeys()) return;
     event.preventDefault();
     const active = document.activeElement;

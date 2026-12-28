@@ -71,11 +71,11 @@ fn stage_and_publish(
     std::fs::create_dir_all(&files).map_err(|error| error.to_string())?;
     match source {
         TemplateSource::Archive(archive) => {
-            crate::project::extract_zip_for_import(archive, &files)?;
+            crate::project_zip::extract_all(archive, &files)?;
             crate::project::flatten_single_root_folder(&files)?;
         }
         TemplateSource::OnlineProject(archive) => {
-            crate::project::extract_zip_for_import(archive, &files)?;
+            crate::project_zip::extract_all(archive, &files)?;
         }
         TemplateSource::Folder(folder) => {
             refuse_enclosing_folder(folder, custom_root)?;

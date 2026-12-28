@@ -949,7 +949,9 @@
   "home": {
     "ariaLabel": "Start",
     "label": "Start",
-    "tooltip": "Terug naar de projectbibliotheek"
+    "tooltip": "Terug naar de projectbibliotheek",
+    "back": "Terug naar “{{name}}”",
+    "goHome": "Naar het startscherm"
   },
   "importDestination": {
     "scansGoTo": "Scans gaan naar {{provider}}"

@@ -5,6 +5,7 @@ import { cn, FROSTED, isLinux } from "@/lib/utils";
 
 export const COMMAND_ITEM =
   "flex h-10 cursor-default items-center gap-3 rounded-lg px-2.5 text-sm data-[selected=true]:bg-primary/20 data-[selected=true]:text-foreground";
+export const COMMAND_ROW = cn(COMMAND_ITEM, "[contain-intrinsic-size:auto_2.5rem] [content-visibility:auto]");
 export const COMMAND_GROUP =
   "px-1 text-sm [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[0.6875rem] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground";
 

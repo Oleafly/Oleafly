@@ -29,9 +29,9 @@ beforeEach(() => {
 describe("IPC command contract", () => {
   it.each([
     ["reloadViews", () => tauri.reloadViews(), "reload_views", undefined],
-    ["importOverleafProjectCmd without a name", () => tauri.importOverleafProjectCmd("/x.zip"), "import_overleaf_project", { path: "/x.zip", name: null, folder: null }],
-    ["importOverleafProjectCmd with a name", () => tauri.importOverleafProjectCmd("/x.zip", "Thesis"), "import_overleaf_project", { path: "/x.zip", name: "Thesis", folder: null }],
-    ["importOverleafProjectCmd for one folder", () => tauri.importOverleafProjectCmd("/x.zip", undefined, "course/lesson-1"), "import_overleaf_project", { path: "/x.zip", name: null, folder: "course/lesson-1" }],
+    ["importOverleafProjectCmd without a name", () => tauri.importOverleafProjectCmd("/x.zip"), "import_overleaf_project", { path: "/x.zip", name: null }],
+    ["importOverleafProjectCmd with a name", () => tauri.importOverleafProjectCmd("/x.zip", "Thesis"), "import_overleaf_project", { path: "/x.zip", name: "Thesis" }],
+    ["importArchiveProjects", () => tauri.importArchiveProjects("/x.zip", ["course/lesson-1"], () => {}), "import_archive_projects", { path: "/x.zip", projects: ["course/lesson-1"], onStep: expect.anything() }],
     ["listArchiveProjects", () => tauri.listArchiveProjects("/x.zip"), "list_archive_projects", { path: "/x.zip" }],
     [
       "compileProject defaults",
@@ -55,6 +55,9 @@ describe("IPC command contract", () => {
     ["setProjectWritingSettingsCmd", () => tauri.setProjectWritingSettingsCmd("p", null), "set_project_writing_settings", { projectId: "p", settings: null }],
     ["openDevtools", () => tauri.openDevtools(), "open_devtools", undefined],
     ["listProjects", () => tauri.listProjects(), "list_projects", undefined],
+    ["libraryLayoutLoad", () => tauri.libraryLayoutLoad(), "library_layout_load", undefined],
+    ["libraryLayoutSave", () => tauri.libraryLayoutSave(3, { version: 1 } as never), "library_layout_save", { baseRevision: 3, layout: { version: 1 } }],
+    ["exportLibraryZip", () => tauri.exportLibraryZip("/out.zip", { kind: "folder", name: "PhD", color: "", folders: [], projects: [] }, "op", () => {}), "export_library_zip", { destination: "/out.zip", plan: { kind: "folder", name: "PhD", color: "", folders: [], projects: [] }, operationId: "op", onProgress: expect.anything() }],
     ["libraryStorageSummary", () => tauri.libraryStorageSummary(), "library_storage_summary", undefined],
     ["listRecycledProjects", () => tauri.listRecycledProjects(), "list_recycled_projects", undefined],
     [

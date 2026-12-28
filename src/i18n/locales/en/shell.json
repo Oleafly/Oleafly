@@ -949,7 +949,9 @@
   "home": {
     "ariaLabel": "Home",
     "label": "Home",
-    "tooltip": "Go back to project library"
+    "tooltip": "Go back to project library",
+    "back": "Go back to “{{name}}”",
+    "goHome": "Go home"
   },
   "importDestination": {
     "scansGoTo": "Scans go to {{provider}}"

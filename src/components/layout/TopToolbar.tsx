@@ -50,7 +50,7 @@ import {
   SidebarCollapseToggle,
   WorkspaceDockControls,
 } from "@/components/layout/WorkspaceControls";
-import { HomeBrandButton } from "@/components/layout/HomeBrandButton";
+import { ProjectHomeButtons } from "@/components/layout/HomeBrandButton";
 import { WindowControls } from "@/components/layout/WindowControls";
 import { ToolbarAction } from "@/components/layout/ToolbarAction";
 import { CollabShareSlot, CollabToolbarSlot, ShareDialogHost } from "@/components/collab/CollabSlots";
@@ -409,7 +409,6 @@ export function TopToolbar() {
   const isSingleFigureProject = projectKind === "image" || projectKind === "diagram";
   const engine = useFilesStore((s) => s.engine);
   const engineError = useFilesStore((s) => s.engineError);
-  const closeProject = useFilesStore((s) => s.closeProject);
   const refreshProjects = useFilesStore((s) => s.refreshProjects);
   const openProject = useFilesStore((s) => s.openProject);
   const renameProject = useFilesStore((s) => s.renameProject);
@@ -688,7 +687,7 @@ export function TopToolbar() {
         isMac && !fullscreen && "pl-[78px]",
         isMac && fullscreen && "pl-2",
       )}>
-      <HomeBrandButton compact={toolbarLayout.compactBrand} className="shrink-0" onClick={() => void closeProject()} />
+      <ProjectHomeButtons compact={toolbarLayout.compactBrand} />
       <ChevronRight data-toolbar-part="breadcrumb" aria-hidden
         className={cn("size-4 shrink-0 text-muted-foreground/50", toolbarLayout.compactBrand && "invisible absolute")} />
       <div

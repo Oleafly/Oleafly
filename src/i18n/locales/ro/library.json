@@ -211,6 +211,128 @@
       "failed_other": "Nu am putut șterge {{count}} de proiecte."
     }
   },
+  "organize": {
+    "firstWorkspace": "Spațiu de lucru implicit",
+    "folder": "Folder",
+    "folderName": "Numele folderului",
+    "newFolder": "Folder nou",
+    "newFolderNumbered": "Folder nou {{number}}",
+    "openFolder": "Deschide folderul {{name}}",
+    "folderActions": "Acțiuni pentru folderul {{name}}",
+    "expand": "Arată conținutul: {{name}}",
+    "collapse": "Ascunde conținutul: {{name}}",
+    "nothingInside": "Niciun proiect",
+    "folderCount_one": "{{count}} folder",
+    "folderCount_few": "{{count}} foldere",
+    "folderCount_other": "{{count}} de foldere",
+    "projectCount_one": "{{count}} proiect",
+    "projectCount_few": "{{count}} proiecte",
+    "projectCount_other": "{{count}} de proiecte",
+    "itemCount_one": "{{count}} element",
+    "itemCount_few": "{{count}} elemente",
+    "itemCount_other": "{{count}} de elemente",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "În {{place}}",
+    "path": "Calea folderului",
+    "back": "Înapoi la {{name}}",
+    "menu": {
+      "openFolder": "Deschide folderul",
+      "newProjectInside": "Proiect nou înăuntru",
+      "newFolderInside": "Folder nou înăuntru",
+      "rename": "Redenumește",
+      "color": "Culoarea folderului",
+      "moveTo": "Mută în",
+      "moveOut": "Scoate din folder",
+      "exportFolder": "Exportă folderul ca zip",
+      "remove": "Elimină folderul",
+      "newFolderWith_one": "Folder nou cu {{count}} element",
+      "newFolderWith_few": "Folder nou cu {{count}} elemente",
+      "newFolderWith_other": "Folder nou cu {{count}} de elemente"
+    },
+    "workspace": {
+      "current": "Spațiu de lucru: {{name}}",
+      "menu": "Spații de lucru",
+      "name": "Numele spațiului de lucru",
+      "create": "Spațiu de lucru nou",
+      "rename": "Redenumește spațiul de lucru",
+      "export": "Exportă spațiul de lucru ca zip",
+      "toFolder": "Transformă în folder"
+    },
+    "move": {
+      "itemPlaceholder": "Mută „{{name}}” în",
+      "itemsPlaceholder_one": "Mută {{count}} element în",
+      "itemsPlaceholder_few": "Mută {{count}} elemente în",
+      "itemsPlaceholder_other": "Mută {{count}} de elemente în",
+      "here": "Deja aici",
+      "create": "Folder nou „{{name}}”",
+      "noMatches": "Niciun folder sau spațiu de lucru nu are acest nume",
+      "hint": "Mută în {{name}}",
+      "choose": "Alege un spațiu de lucru",
+      "selected": "Mută selecția în"
+    },
+    "done": {
+      "movedItem": "„{{name}}” a fost mutat în „{{place}}”",
+      "movedItems_one": "{{count}} element a fost mutat în „{{place}}”",
+      "movedItems_few": "{{count}} elemente au fost mutate în „{{place}}”",
+      "movedItems_other": "{{count}} de elemente au fost mutate în „{{place}}”",
+      "removedFolder": "„{{name}}” a fost eliminat",
+      "removedFolderKept": "„{{name}}” a fost eliminat. Tot ce era în el este acum cu un nivel mai sus.",
+      "workspaceIsFolder": "„{{name}}” este acum un folder în „{{place}}”",
+      "removedWorkspace": "„{{name}}” a fost eliminat",
+      "undo": "Anulează"
+    },
+    "empty": {
+      "folderTitle": "Acest folder este gol",
+      "folderDescription": "Trage proiecte aici sau creează unul cu butonul Proiect nou.",
+      "workspaceTitle": "„{{name}}” este gol",
+      "workspaceDescription": "Creează un proiect sau mută aici unul din alt spațiu de lucru."
+    },
+    "export": {
+      "title": "Exportă „{{name}}”",
+      "description": "Oleafly pune toate proiectele și folderele într-un singur zip. Îl poți importa în Oleafly pe Windows, macOS sau Linux.",
+      "progress": "Proiecte: {{done}} din {{total}}",
+      "done_one": "{{count}} proiect exportat",
+      "done_few": "{{count}} proiecte exportate",
+      "done_other": "{{count}} de proiecte exportate",
+      "doneSkipped": "Proiecte exportate: {{exported}} din {{total}}. Restul nu au putut fi citite.",
+      "failed": "„{{name}}” nu a putut fi exportat. Consultă jurnalul aplicației pentru detalii.",
+      "counting": "Se adaugă proiectele în zip"
+    },
+    "locked": {
+      "newer": "O versiune mai nouă de Oleafly a aranjat această bibliotecă. Actualizează Oleafly ca să o modifici.",
+      "unreadable": "Oleafly nu a putut citi folderele tale, așa că nu le va modifica. Consultă jurnalul aplicației pentru detalii."
+    },
+    "recovery": {
+      "restored": "Oleafly a restabilit folderele tale din copia de rezervă. Proiectele tale sunt în siguranță.",
+      "lost": "Oleafly nu a putut citi folderele tale și nu avea o copie de rezervă a lor. Proiectele tale sunt în siguranță."
+    },
+    "saveFailed": "Folderele tale nu au putut fi salvate. Ultima modificare a fost anulată.",
+    "sample": {
+      "folder": "Teză",
+      "introduction": "Introducere",
+      "methods": "Metode",
+      "results": "Rezultate",
+      "slides": "Prezentare susținere",
+      "poster": "Poster"
+    },
+    "command": {
+      "group": "Spații de lucru și foldere",
+      "folders": "Foldere",
+      "keywords": "spațiu de lucru folder organizează grup colecție",
+      "goToWorkspace": "Mergi la un spațiu de lucru",
+      "goToFolder": "Mergi la un folder",
+      "goUp": "Urcă un folder",
+      "renameFolder": "Redenumește folderul",
+      "moveFolder": "Mută folderul în",
+      "moveProject": "Mută un proiect într-un folder",
+      "workspaceToFolder": "Transformă spațiul de lucru în folder",
+      "import": "Importă un proiect sau un spațiu de lucru",
+      "undo": "Anulează ultima modificare a folderelor",
+      "asList": "Arată proiectele ca listă",
+      "asGrid": "Arată proiectele ca grilă",
+      "look": "Schimbă aspectul folderelor"
+    }
+  },
   "newProject": {
     "untitled": "Fără titlu",
     "createFailed": "Proiectul nu a putut fi creat."
@@ -246,6 +368,13 @@
     "arxivDescription": "Oleafly descarcă sursa LaTeX a lucrării și o despachetează ca proiect.",
     "archiveTitle": "Proiectele din această arhivă",
     "archiveDescription": "Această arhivă conține mai multe proiecte. Fiecare proiect lăsat bifat este importat ca proiect separat.",
+    "arranged": {
+      "workspace": "Aceste proiecte merg într-un spațiu de lucru numit „{{name}}”, în folderele din care provin.",
+      "folder": "Aceste proiecte merg într-un folder numit „{{name}}”."
+    },
+    "renamedFiles_one": "{{count}} fișier are un nume nou, pentru că acest computer nu îl poate folosi pe cel vechi.",
+    "renamedFiles_few": "{{count}} fișiere au nume noi, pentru că acest computer nu le poate folosi pe cele vechi.",
+    "renamedFiles_other": "{{count}} de fișiere au nume noi, pentru că acest computer nu le poate folosi pe cele vechi.",
     "arxivInputLabel": "Identificator arXiv sau link către lucrare",
     "arxivPlaceholder": "Identificator arXiv sau https://arxiv.org/abs/…",
     "arxivHint": "Fișierele sursă trebuie să fie disponibile pe arXiv. Dacă lucrarea există doar ca PDF, folosește instrumentul de import PDF.",
@@ -279,8 +408,8 @@
     "openRepositoryOnHost": "Deschide {{name}} pe {{host}}",
     "sources": {
       "project": {
-        "title": "Proiect existent",
-        "description": "O arhivă .zip a unui folder de proiect."
+        "title": "Proiect sau spațiu de lucru",
+        "description": "Un .zip cu un proiect sau un spațiu de lucru exportat din Oleafly."
       },
       "word": {
         "title": "Document Word",
@@ -319,7 +448,7 @@
     "menu": {
       "local": "Local",
       "cloud": "Cloud",
-      "project": "Proiect existent (.zip)",
+      "project": "Proiect sau spațiu de lucru (.zip)",
       "word": "Document Word",
       "markdown": "Document Markdown",
       "clone": "Clonează după adresă…",

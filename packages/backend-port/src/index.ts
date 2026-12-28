@@ -36,9 +36,42 @@ export type AgentRequestDecision =
     | "acceptForSession"
     | "acceptWithExecpolicyAmendment"
     | "decline";
+export interface LibraryWorkspace {
+    id: string;
+    name: string;
+}
+export interface LibraryPlace {
+    workspace: string;
+    folder: string | null;
+}
+export interface LibraryFolder {
+    id: string;
+    workspace: string;
+    parent: string | null;
+    name: string;
+    color: string;
+}
+export interface LibraryLayout {
+    version: number;
+    revision: number;
+    origin?: string;
+    workspaces: LibraryWorkspace[];
+    folders: LibraryFolder[];
+    projects: Record<string, LibraryPlace>;
+}
+export interface LibraryLayoutState {
+    layout: LibraryLayout;
+    writable: boolean;
+    recovery?: "restored" | "lost" | null;
+}
+export interface LibraryLayoutSaved {
+    saved: boolean;
+    layout: LibraryLayout;
+}
 export interface InitialState {
     config: AppConfig | null;
     projects: ProjectInfo[];
+    library_layout?: LibraryLayoutState | null;
     pending_open?: PendingOpenRequest[];
     run?: string;
 }

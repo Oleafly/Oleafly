@@ -6,19 +6,26 @@ export function localStorageArea(): Storage | null {
   }
 }
 
-export function readString(key: string): string | null {
+export function sessionStorageArea(): Storage | null {
   try {
-    return localStorageArea()?.getItem(key) ?? null;
+    return typeof sessionStorage === "undefined" ? null : sessionStorage;
   } catch {
     return null;
   }
 }
 
-export function writeString(key: string, value: string): boolean {
+export function readString(key: string, area = localStorageArea()): string | null {
   try {
-    const store = localStorageArea();
-    store?.setItem(key, value);
-    return store !== null;
+    return area?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeString(key: string, value: string, area = localStorageArea()): boolean {
+  try {
+    area?.setItem(key, value);
+    return area !== null;
   } catch {
     return false;
   }
@@ -41,8 +48,9 @@ export function readJson<T>(
   key: string,
   fallback: T,
   parse?: (value: unknown) => T,
+  area?: Storage | null,
 ): T {
-  const raw = readString(key);
+  const raw = readString(key, area);
   if (!raw) return fallback;
   try {
     const value: unknown = JSON.parse(raw);
@@ -52,9 +60,9 @@ export function readJson<T>(
   }
 }
 
-export function writeJson(key: string, value: unknown): boolean {
+export function writeJson(key: string, value: unknown, area?: Storage | null): boolean {
   try {
-    return writeString(key, JSON.stringify(value));
+    return writeString(key, JSON.stringify(value), area);
   } catch {
     return false;
   }

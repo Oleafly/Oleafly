@@ -216,6 +216,135 @@
       "failed_other": "Не удалось удалить {{count}} проекта."
     }
   },
+  "organize": {
+    "firstWorkspace": "Рабочая область по умолчанию",
+    "folder": "Папка",
+    "folderName": "Имя папки",
+    "newFolder": "Новая папка",
+    "newFolderNumbered": "Новая папка {{number}}",
+    "openFolder": "Открыть папку {{name}}",
+    "folderActions": "Действия с папкой {{name}}",
+    "expand": "Показать содержимое: {{name}}",
+    "collapse": "Скрыть содержимое: {{name}}",
+    "nothingInside": "Нет проектов",
+    "folderCount_one": "{{count}} папка",
+    "folderCount_few": "{{count}} папки",
+    "folderCount_many": "{{count}} папок",
+    "folderCount_other": "{{count}} папки",
+    "projectCount_one": "{{count}} проект",
+    "projectCount_few": "{{count}} проекта",
+    "projectCount_many": "{{count}} проектов",
+    "projectCount_other": "{{count}} проекта",
+    "itemCount_one": "{{count}} элемент",
+    "itemCount_few": "{{count}} элемента",
+    "itemCount_many": "{{count}} элементов",
+    "itemCount_other": "{{count}} элемента",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "Где: {{place}}",
+    "path": "Путь к папке",
+    "back": "Назад: {{name}}",
+    "menu": {
+      "openFolder": "Открыть папку",
+      "newProjectInside": "Новый проект внутри",
+      "newFolderInside": "Новая папка внутри",
+      "rename": "Переименовать",
+      "color": "Цвет папки",
+      "moveTo": "Переместить в",
+      "moveOut": "Вынести из папки",
+      "exportFolder": "Экспортировать папку в zip",
+      "remove": "Убрать папку",
+      "newFolderWith_one": "Новая папка с {{count}} элементом",
+      "newFolderWith_few": "Новая папка с {{count}} элементами",
+      "newFolderWith_many": "Новая папка с {{count}} элементами",
+      "newFolderWith_other": "Новая папка с {{count}} элемента"
+    },
+    "workspace": {
+      "current": "Рабочая область: {{name}}",
+      "menu": "Рабочие области",
+      "name": "Имя рабочей области",
+      "create": "Новая рабочая область",
+      "rename": "Переименовать область",
+      "export": "Экспортировать рабочую область в zip",
+      "toFolder": "Превратить в папку"
+    },
+    "move": {
+      "itemPlaceholder": "Переместить «{{name}}» в",
+      "itemsPlaceholder_one": "Переместить {{count}} элемент в",
+      "itemsPlaceholder_few": "Переместить {{count}} элемента в",
+      "itemsPlaceholder_many": "Переместить {{count}} элементов в",
+      "itemsPlaceholder_other": "Переместить {{count}} элемента в",
+      "here": "Уже здесь",
+      "create": "Новая папка «{{name}}»",
+      "noMatches": "Папки или рабочей области с таким именем нет",
+      "hint": "Переместить: {{name}}",
+      "choose": "Выберите рабочую область",
+      "selected": "Переместить выбранное в"
+    },
+    "done": {
+      "movedItem": "«{{name}}» теперь в «{{place}}»",
+      "movedItems_one": "{{count}} элемент теперь в «{{place}}»",
+      "movedItems_few": "{{count}} элемента теперь в «{{place}}»",
+      "movedItems_many": "{{count}} элементов теперь в «{{place}}»",
+      "movedItems_other": "{{count}} элемента теперь в «{{place}}»",
+      "removedFolder": "Папка «{{name}}» убрана",
+      "removedFolderKept": "Папка «{{name}}» убрана. Всё, что в ней было, теперь на уровень выше.",
+      "workspaceIsFolder": "«{{name}}» теперь папка в «{{place}}»",
+      "removedWorkspace": "Рабочая область «{{name}}» убрана",
+      "undo": "Отменить"
+    },
+    "empty": {
+      "folderTitle": "Эта папка пуста",
+      "folderDescription": "Перетащите сюда проекты или создайте новый кнопкой «Новый проект».",
+      "workspaceTitle": "В «{{name}}» пока пусто",
+      "workspaceDescription": "Создайте проект или переместите сюда проект из другой рабочей области."
+    },
+    "export": {
+      "title": "Экспортировать «{{name}}»",
+      "description": "Oleafly собирает все проекты и папки в один zip. Его можно импортировать в Oleafly на Windows, macOS или Linux.",
+      "progress": "Проекты: {{done}} из {{total}}",
+      "done_one": "Экспортирован {{count}} проект",
+      "done_few": "Экспортировано {{count}} проекта",
+      "done_many": "Экспортировано {{count}} проектов",
+      "done_other": "Экспортировано {{count}} проекта",
+      "doneSkipped": "Экспортировано проектов: {{exported}} из {{total}}. Остальные прочитать не удалось.",
+      "failed": "Не удалось экспортировать «{{name}}». Подробности смотрите в журнале приложения.",
+      "counting": "Добавление проектов в zip"
+    },
+    "locked": {
+      "newer": "Эту библиотеку упорядочила более новая версия Oleafly. Чтобы её изменить, обновите Oleafly.",
+      "unreadable": "Oleafly не удалось прочитать ваши папки, поэтому они не будут меняться. Подробности смотрите в журнале приложения."
+    },
+    "recovery": {
+      "restored": "Oleafly восстановил ваши папки из резервной копии. Ваши проекты в сохранности.",
+      "lost": "Oleafly не удалось прочитать ваши папки, а резервной копии не было. Ваши проекты в сохранности."
+    },
+    "saveFailed": "Не удалось сохранить папки. Последнее изменение отменено.",
+    "sample": {
+      "folder": "Диссертация",
+      "introduction": "Введение",
+      "methods": "Методы",
+      "results": "Результаты",
+      "slides": "Слайды к защите",
+      "poster": "Постер"
+    },
+    "command": {
+      "group": "Рабочие области и папки",
+      "folders": "Папки",
+      "keywords": "рабочая область папка упорядочить группа коллекция",
+      "goToWorkspace": "Перейти в рабочую область",
+      "goToFolder": "Перейти в папку",
+      "goUp": "На папку выше",
+      "renameFolder": "Переименовать папку",
+      "moveFolder": "Переместить папку в",
+      "moveProject": "Переместить проект в папку",
+      "workspaceToFolder": "Превратить рабочую область в папку",
+      "import": "Импортировать проект или рабочую область",
+      "undo": "Отменить последнее изменение папок",
+      "asList": "Показать проекты списком",
+      "asGrid": "Показать проекты сеткой",
+      "look": "Изменить вид папок"
+    }
+  },
   "newProject": {
     "untitled": "Без названия",
     "createFailed": "Не удалось создать проект."
@@ -251,6 +380,14 @@
     "arxivDescription": "Oleafly скачивает исходник статьи на LaTeX и распаковывает его как проект.",
     "archiveTitle": "Проекты в этом архиве",
     "archiveDescription": "В этом архиве несколько проектов. Каждый отмеченный проект импортируется как отдельный.",
+    "arranged": {
+      "workspace": "Эти проекты попадут в рабочую область «{{name}}», в те же папки, где они были.",
+      "folder": "Эти проекты попадут в папку «{{name}}»."
+    },
+    "renamedFiles_one": "{{count}} файл получил новое имя, потому что этот компьютер не может использовать старое.",
+    "renamedFiles_few": "{{count}} файла получили новые имена, потому что этот компьютер не может использовать старые.",
+    "renamedFiles_many": "{{count}} файлов получили новые имена, потому что этот компьютер не может использовать старые.",
+    "renamedFiles_other": "{{count}} файла получили новые имена, потому что этот компьютер не может использовать старые.",
     "arxivInputLabel": "ID arXiv или ссылка на статью",
     "arxivPlaceholder": "ID arXiv или https://arxiv.org/abs/…",
     "arxivHint": "Исходные файлы должны быть доступны на arXiv. Если статья доступна только в PDF, воспользуйтесь инструментом импорта PDF.",
@@ -284,8 +421,8 @@
     "openRepositoryOnHost": "Открыть {{name}} на {{host}}",
     "sources": {
       "project": {
-        "title": "Существующий проект",
-        "description": "Архив .zip с папкой проекта."
+        "title": "Проект или рабочая область",
+        "description": "Файл .zip с проектом или рабочая область, экспортированная из Oleafly."
       },
       "word": {
         "title": "Документ Word",
@@ -324,7 +461,7 @@
     "menu": {
       "local": "На компьютере",
       "cloud": "В облаке",
-      "project": "Существующий проект (.zip)",
+      "project": "Проект или рабочая область (.zip)",
       "word": "Документ Word",
       "markdown": "Документ Markdown",
       "clone": "Клонировать по адресу…",

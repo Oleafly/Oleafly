@@ -35,6 +35,12 @@ import {
 } from "@/lib/notes-appearance";
 import { TEXT_LINE_HEIGHTS } from "@/lib/text-appearance";
 import {
+  FOLDER_LOOK_DEFAULTS,
+  FOLDER_LOOK_STORAGE_KEYS,
+  type FolderLook,
+  readFolderLook,
+} from "@/lib/folder-look";
+import {
   VISUAL_APPEARANCE_DEFAULTS,
   VISUAL_APPEARANCE_STORAGE_KEYS,
   normalizeVisualSetting,
@@ -928,7 +934,7 @@ export const TYPST_FORMATTER_LINE_WIDTH_RANGE = { min: 40, max: 200, step: 10 } 
 
 export const TYPST_FORMATTER_INDENT_RANGE = { min: 1, max: 8, step: 1 } as const;
 
-interface SettingsState {
+interface SettingsState extends FolderLook {
   editorKeymap: EditorKeymapMode;
   setEditorKeymap: (v: EditorKeymapMode) => void;
   vim: boolean;
@@ -1203,6 +1209,7 @@ interface SettingsState {
   setLayoutPreset: (v: LayoutPreset) => void;
   dockPlacement: DockPlacement;
   setDockPlacement: (v: DockPlacement) => void;
+  setFolderLook: <K extends keyof FolderLook>(key: K, value: FolderLook[K]) => void;
   bgPattern: BackgroundPattern;
   setBgPattern: (v: BackgroundPattern) => void;
   appIcon: AppIconId;
@@ -1474,6 +1481,7 @@ const PREF_DEFAULTS = {
   appThemeDark: DEFAULT_THEME_PRESET,
   commentColor: "indigo" as CommentColor,
   dockPlacement: "left" as DockPlacement,
+  ...FOLDER_LOOK_DEFAULTS,
   bgPattern: "dots" as BackgroundPattern,
   appIcon: "classic" as AppIconId,
   homeProjectLayout: "grid" as HomeProjectLayout,
@@ -1611,6 +1619,7 @@ export const SECTION_SETTINGS = {
     appThemeDark: THEME_PRESET_STORAGE_KEYS.dark,
     commentColor: COMMENT_COLOR_STORAGE_KEY,
     dockPlacement: "oleafly.dockPlacement",
+    ...FOLDER_LOOK_STORAGE_KEYS,
     bgPattern: "oleafly.bgPattern",
     appIcon: "oleafly.appIcon",
     homeProjectLayout: "oleafly.library.projectLayout",
@@ -2546,6 +2555,11 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   setDockPlacement: (v) => {
     saveLs("oleafly.dockPlacement", v);
     set({ dockPlacement: v });
+  },
+  ...readFolderLook((key) => ls(key, "")),
+  setFolderLook: (key, value) => {
+    saveLs(FOLDER_LOOK_STORAGE_KEYS[key], storedDefault(value));
+    set({ [key]: value });
   },
   bgPattern: (ls("oleafly.bgPattern", "dots") as BackgroundPattern) || "dots",
   setBgPattern: (v) => {

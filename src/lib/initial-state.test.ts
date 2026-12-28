@@ -5,6 +5,8 @@ import { getConfig, initialState, seedStarterPersonas } from "@/lib/tauri";
 import { appQueryClient } from "@/lib/query";
 import { projectsKey } from "@/lib/queries/projects";
 import { useFilesStore } from "@/store/files";
+import { EMPTY_LAYOUT } from "@/lib/library-layout";
+import { useLibraryLayoutStore } from "@/store/library-layout";
 import { getConfigCached, invalidateConfigCache } from "@/lib/config-cache";
 import { appRun } from "@/lib/window-events";
 import { getSnapshotConfig, getSnapshotPendingOpen, hydrateFromSnapshot } from "./initial-state";
@@ -53,6 +55,25 @@ describe("startup snapshot hydration", () => {
     expect(appQueryClient().getQueryData(projectsKey)).toEqual(PROJECTS);
     expect(getSnapshotConfig()?.ai_provider).toBe("openai");
     expect(mockSeedStarterPersonas).not.toHaveBeenCalled();
+  });
+
+  it("shows the library's folders on the first render, and none for an older backend", async () => {
+    const folder = { id: "phd", workspace: "main", parent: null, name: "PhD", color: "#cfbaf0" };
+    const snapshot = { config: { ai_starter_personas_seeded: true } as never, projects: [] };
+    mockInitial.mockResolvedValueOnce({
+      ...snapshot,
+      library_layout: {
+        layout: { ...EMPTY_LAYOUT, revision: 3, folders: [folder] },
+        writable: true,
+        recovery: null,
+      },
+    });
+    await hydrateFromSnapshot();
+    expect(useLibraryLayoutStore.getState().layout.folders).toEqual([folder]);
+    useLibraryLayoutStore.setState({ layout: EMPTY_LAYOUT });
+    mockInitial.mockResolvedValueOnce(snapshot);
+    await hydrateFromSnapshot();
+    expect(useLibraryLayoutStore.getState()).toMatchObject({ layout: EMPTY_LAYOUT, locked: null });
   });
 
   it("keeps the folders the OS asked to open so the splash can name them", async () => {

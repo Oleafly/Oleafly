@@ -79,7 +79,7 @@ describe("ProjectImportMenu", () => {
 
     expect(screen.getByText("Local")).toBeInTheDocument();
     expect(screen.getByText("Cloud")).toBeInTheDocument();
-    expect(screen.getByText("Existing project (.zip)")).toBeInTheDocument();
+    expect(screen.getByText("Project or workspace (.zip)")).toBeInTheDocument();
     expect(screen.getByTestId("import-kind-word")).toHaveTextContent("Word document");
     expect(screen.getByTestId("import-kind-markdown")).toHaveTextContent(
       "Markdown document",

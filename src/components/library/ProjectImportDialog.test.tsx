@@ -2,14 +2,14 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ForgeAccount, ForgeRepo, ForgeRepoPage } from "@/lib/tauri";
+import type { ArchiveContents, ArchiveImportStep, ForgeAccount, ForgeRepo, ForgeRepoPage } from "@/lib/tauri";
 
 const tauriMocks = vi.hoisted(() => ({
   forgeListRepos: vi.fn(),
   forgeImportRepo: vi.fn(),
   gitCloneProject: vi.fn(),
-  listArchiveProjects: vi.fn(async () => [] as { folder: string; name: string }[]),
-  importOverleafProjectCmd: vi.fn(async (_path: string, _name?: string, folder?: string) => `project-${folder}`),
+  listArchiveProjects: vi.fn(),
+  importArchiveProjects: vi.fn(),
 }));
 
 const forgeState = vi.hoisted(() => ({
@@ -31,7 +31,8 @@ vi.mock("@/lib/tauri", async (importOriginal) => ({
   forgeImportRepo: tauriMocks.forgeImportRepo,
   gitCloneProject: tauriMocks.gitCloneProject,
   listArchiveProjects: tauriMocks.listArchiveProjects,
-  importOverleafProjectCmd: tauriMocks.importOverleafProjectCmd,
+  importArchiveProjects: tauriMocks.importArchiveProjects,
+  libraryLayoutSave: vi.fn(async (revision: number, layout: object) => ({ saved: true, layout: { ...layout, revision: revision + 1 } })),
 }));
 
 vi.mock("@/features/project-import", async (importOriginal) => ({
@@ -95,7 +96,9 @@ import { useSettingsStore } from "@/store/settings";
 import { CHOICE_ART } from "./choice-art";
 import { ProjectImportDialog } from "./ProjectImportDialog";
 import { announceSavedTemplate, saveProjectTemplate } from "@/features/custom-templates";
+import { EMPTY_LAYOUT, folderPath } from "@/lib/library-layout";
 import { useFilesStore } from "@/store/files";
+import { useLibraryLayoutStore } from "@/store/library-layout";
 
 const githubAccount: ForgeAccount = {
   base: "https://github.com",
@@ -145,7 +148,7 @@ function fill(template: string, values: Record<string, string>): string {
 }
 
 const LOCAL_CARDS = [
-  ["project-import-project", CHOICE_ART.importArchive, "Existing project", "A .zip archive of a project folder."],
+  ["project-import-project", CHOICE_ART.importArchive, "Project or workspace", "A .zip of a project, or a workspace exported from Oleafly."],
   ["project-import-word", CHOICE_ART.importWord, "Word document", "A .docx file, converted on the way in."],
   ["project-import-markdown", CHOICE_ART.importMarkdown, "Markdown document", "A .md file, converted to LaTeX or Typst."],
   ["project-import-html", CHOICE_ART.importHtml, "HTML page", "Convert HTML to LaTeX, Markdown, or Typst."],
@@ -173,8 +176,9 @@ beforeEach(() => {
     .mockImplementation(async (base: string) => page(base === gitlabAccount.base ? GITLAB_REPOS : GITHUB_REPOS));
   tauriMocks.forgeImportRepo.mockReset().mockResolvedValue("imported-repository");
   tauriMocks.gitCloneProject.mockReset().mockResolvedValue("cloned-repository");
-  tauriMocks.listArchiveProjects.mockReset().mockResolvedValue([]);
-  tauriMocks.importOverleafProjectCmd.mockReset().mockImplementation(async (_path: string, _name?: string, folder?: string) => `project-${folder}`);
+  tauriMocks.listArchiveProjects.mockReset().mockResolvedValue({ projects: [], arrangement: null });
+  tauriMocks.importArchiveProjects.mockReset().mockImplementation(importAll);
+  useLibraryLayoutStore.getState().adopt({ layout: EMPTY_LAYOUT, writable: true, recovery: null });
   useFilesStore.setState({
     refreshProjects: filesActions.refreshProjects,
     openProject: filesActions.openProject,
@@ -182,6 +186,10 @@ beforeEach(() => {
   vi.mocked(pickOpenPath).mockResolvedValue("/tmp/paper.zip");
   vi.mocked(importArxivPaper).mockResolvedValue(true);
 });
+
+async function importAll(_path: string, paths: readonly string[]): Promise<ArchiveImportStep[]> {
+  return paths.map((path) => ({ phase: "done", path, projectId: `project-${path}`, renamed: 0 }));
+}
 
 describe("ProjectImportDialog", () => {
   it("imports a chosen file and closes only after the import finishes", async () => {
@@ -197,11 +205,14 @@ describe("ProjectImportDialog", () => {
   });
 
   it("lists the projects of an archive that holds several and imports each ticked one on its own", async () => {
-    tauriMocks.listArchiveProjects.mockResolvedValueOnce([
-      { folder: "course/lesson-1", name: "Lesson 1" },
-      { folder: "course/lesson-2", name: "Second lesson" },
-      { folder: "paper", name: "First paper" },
-    ]);
+    tauriMocks.listArchiveProjects.mockResolvedValueOnce({
+      projects: [
+        { path: "course/lesson-1", name: "Lesson 1", folder: null },
+        { path: "course/lesson-2", name: "Second lesson", folder: null },
+        { path: "paper", name: "First paper", folder: null },
+      ],
+      arrangement: null,
+    } satisfies ArchiveContents);
     const onClose = vi.fn();
     const onImported = vi.fn();
     render(<ProjectImportDialog open onClose={onClose} onImported={onImported} />);
@@ -216,10 +227,10 @@ describe("ProjectImportDialog", () => {
     fireEvent.click(screen.getByTestId("archive-import-selected"));
 
     expect(await screen.findByTestId("archive-run-summary")).toHaveTextContent("Imported 2 projects.");
-    expect(tauriMocks.importOverleafProjectCmd.mock.calls).toEqual([
-      ["/tmp/paper.zip", undefined, "course/lesson-1"],
-      ["/tmp/paper.zip", undefined, "paper"],
+    expect(tauriMocks.importArchiveProjects.mock.calls).toEqual([
+      ["/tmp/paper.zip", ["course/lesson-1", "paper"], expect.any(Function)],
     ]);
+    expect(useLibraryLayoutStore.getState().layout.workspaces).toHaveLength(1);
     expect(importSelectedFile).not.toHaveBeenCalled();
     expect(screen.queryByTestId("archive-project-course/lesson-2")).not.toBeInTheDocument();
     await waitFor(() => expect(filesActions.refreshProjects).toHaveBeenCalledOnce());
@@ -228,12 +239,54 @@ describe("ProjectImportDialog", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("rebuilds an exported workspace with its folders, and says when files got new names", async () => {
+    tauriMocks.listArchiveProjects.mockResolvedValueOnce({
+      projects: [
+        { path: "Thesis/Drafts/Paper", name: "Paper", folder: 1 },
+        { path: "Notes", name: "Notes", folder: null },
+      ],
+      arrangement: {
+        kind: "workspace",
+        name: "PhD",
+        color: "",
+        folders: [
+          { name: "Thesis", parent: null, color: "#cfbaf0" },
+          { name: "Drafts", parent: 0, color: "#a3c4f3" },
+        ],
+      },
+    } satisfies ArchiveContents);
+    tauriMocks.importArchiveProjects.mockResolvedValueOnce([
+      { phase: "done", path: "Thesis/Drafts/Paper", projectId: "new-paper", renamed: 2 },
+      { phase: "done", path: "Notes", projectId: "new-notes", renamed: 0 },
+    ] satisfies ArchiveImportStep[]);
+    render(<ProjectImportDialog open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("project-import-project"));
+    const view = await screen.findByTestId("archive-import-view");
+    expect(screen.getByTestId("project-import-dialog")).toHaveTextContent("a workspace called “PhD”");
+    expect(view).toHaveTextContent("Thesis › Drafts");
+    fireEvent.click(screen.getByTestId("archive-import-selected"));
+
+    expect(await screen.findByTestId("archive-run-summary")).toHaveTextContent("Imported 2 projects.");
+    expect(screen.getByTestId("archive-renamed")).toHaveTextContent("2 files have new names");
+    const { layout, place } = useLibraryLayoutStore.getState();
+    const made = layout.workspaces.find(({ name }) => name === "PhD");
+    expect(place).toEqual({ workspace: made?.id, folder: null });
+    expect(folderPath(layout, layout.projects["new-paper"].folder).map(({ name }) => name)).toEqual(["Thesis", "Drafts"]);
+    expect(layout.projects["new-notes"]).toEqual({ workspace: made?.id, folder: null });
+  });
+
   it("keeps a failed archive project on the list with a retry", async () => {
-    tauriMocks.listArchiveProjects.mockResolvedValueOnce([
-      { folder: "one", name: "First paper" },
-      { folder: "two", name: "Second paper" },
-    ]);
-    tauriMocks.importOverleafProjectCmd.mockRejectedValueOnce("no document to compile");
+    tauriMocks.listArchiveProjects.mockResolvedValueOnce({
+      projects: [
+        { path: "one", name: "First paper", folder: null },
+        { path: "two", name: "Second paper", folder: null },
+      ],
+      arrangement: null,
+    } satisfies ArchiveContents);
+    tauriMocks.importArchiveProjects.mockResolvedValueOnce([
+      { phase: "failed", path: "one", error: "no document to compile" },
+      { phase: "done", path: "two", projectId: "project-two", renamed: 0 },
+    ] satisfies ArchiveImportStep[]);
     render(<ProjectImportDialog open onClose={vi.fn()} />);
     fireEvent.click(screen.getByTestId("project-import-project"));
     fireEvent.click(await screen.findByTestId("archive-import-selected"));

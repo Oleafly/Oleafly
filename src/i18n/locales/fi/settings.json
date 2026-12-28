@@ -1291,6 +1291,7 @@
     "sectionName": "Ulkoasu",
     "tabs": {
       "app": "Sovellus",
+      "folders": "Kansiot",
       "editor": "Editori",
       "visual": "Visuaalinen tila",
       "files": "Projekti",
@@ -1537,6 +1538,24 @@
         "second": "Tämä kappale tulee tyhjän rivin jälkeen. Kappaleen sisennys siirtää sen ensimmäistä riviä sisemmäs.",
         "subheading": "Menetelmä",
         "third": "Muuta asetusta, niin tämä teksti muuttuu sen mukana."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Kansion muoto",
+        "description": "Valitse etureunan muoto.",
+        "curved": "Kaareva",
+        "flat": "Suora"
+      },
+      "contents": {
+        "label": "Projektit kansiossa",
+        "description": "Valitse, miten viisi viimeksi käytettyä projektia näytetään.",
+        "stacked": "Pinottu",
+        "bookshelf": "Kirjahylly"
+      },
+      "projectNames": {
+        "label": "Näytä projektien nimet aina kansioissa",
+        "description": "Kun tämä on pois päältä, nimet näkyvät, kun osoitat kansiota."
       }
     }
   },

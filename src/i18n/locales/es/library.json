@@ -211,6 +211,128 @@
       "failed_other": "No se pudieron eliminar {{count}} proyectos."
     }
   },
+  "organize": {
+    "firstWorkspace": "Espacio de trabajo predeterminado",
+    "folder": "Carpeta",
+    "folderName": "Nombre de la carpeta",
+    "newFolder": "Carpeta nueva",
+    "newFolderNumbered": "Carpeta nueva {{number}}",
+    "openFolder": "Abrir la carpeta {{name}}",
+    "folderActions": "Acciones de la carpeta {{name}}",
+    "expand": "Mostrar el contenido de {{name}}",
+    "collapse": "Ocultar el contenido de {{name}}",
+    "nothingInside": "Sin proyectos",
+    "folderCount_one": "{{count}} carpeta",
+    "folderCount_many": "{{count}} carpetas",
+    "folderCount_other": "{{count}} carpetas",
+    "projectCount_one": "{{count}} proyecto",
+    "projectCount_many": "{{count}} proyectos",
+    "projectCount_other": "{{count}} proyectos",
+    "itemCount_one": "{{count}} elemento",
+    "itemCount_many": "{{count}} elementos",
+    "itemCount_other": "{{count}} elementos",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "En {{place}}",
+    "path": "Ruta de la carpeta",
+    "back": "Volver a {{name}}",
+    "menu": {
+      "openFolder": "Abrir carpeta",
+      "newProjectInside": "Proyecto nuevo dentro",
+      "newFolderInside": "Carpeta nueva dentro",
+      "rename": "Cambiar nombre",
+      "color": "Color de la carpeta",
+      "moveTo": "Mover a",
+      "moveOut": "Sacar de la carpeta",
+      "exportFolder": "Exportar carpeta como zip",
+      "remove": "Quitar carpeta",
+      "newFolderWith_one": "Carpeta nueva con {{count}} elemento",
+      "newFolderWith_many": "Carpeta nueva con {{count}} elementos",
+      "newFolderWith_other": "Carpeta nueva con {{count}} elementos"
+    },
+    "workspace": {
+      "current": "Espacio de trabajo: {{name}}",
+      "menu": "Espacios de trabajo",
+      "name": "Nombre del espacio de trabajo",
+      "create": "Espacio de trabajo nuevo",
+      "rename": "Cambiar nombre del espacio",
+      "export": "Exportar espacio de trabajo como zip",
+      "toFolder": "Convertir en carpeta"
+    },
+    "move": {
+      "itemPlaceholder": "Mover “{{name}}” a",
+      "itemsPlaceholder_one": "Mover {{count}} elemento a",
+      "itemsPlaceholder_many": "Mover {{count}} elementos a",
+      "itemsPlaceholder_other": "Mover {{count}} elementos a",
+      "here": "Ya está aquí",
+      "create": "Carpeta nueva “{{name}}”",
+      "noMatches": "Ninguna carpeta ni espacio de trabajo tiene ese nombre",
+      "hint": "Mover a {{name}}",
+      "choose": "Elegir un espacio de trabajo",
+      "selected": "Mover la selección a"
+    },
+    "done": {
+      "movedItem": "Se movió “{{name}}” a “{{place}}”",
+      "movedItems_one": "Se movió {{count}} elemento a “{{place}}”",
+      "movedItems_many": "Se movieron {{count}} elementos a “{{place}}”",
+      "movedItems_other": "Se movieron {{count}} elementos a “{{place}}”",
+      "removedFolder": "Se quitó “{{name}}”",
+      "removedFolderKept": "Se quitó “{{name}}”. Su contenido subió un nivel.",
+      "workspaceIsFolder": "“{{name}}” ahora es una carpeta en “{{place}}”",
+      "removedWorkspace": "Se quitó “{{name}}”",
+      "undo": "Deshacer"
+    },
+    "empty": {
+      "folderTitle": "Esta carpeta está vacía",
+      "folderDescription": "Arrastra proyectos aquí o crea uno con el botón Proyecto nuevo.",
+      "workspaceTitle": "“{{name}}” está vacío",
+      "workspaceDescription": "Crea un proyecto o mueve uno aquí desde otro espacio de trabajo."
+    },
+    "export": {
+      "title": "Exportar “{{name}}”",
+      "description": "Oleafly guarda todos los proyectos y carpetas en un solo zip. Puedes importarlo en Oleafly en Windows, macOS o Linux.",
+      "progress": "{{done}} de {{total}} proyectos",
+      "done_one": "Se exportó {{count}} proyecto",
+      "done_many": "Se exportaron {{count}} proyectos",
+      "done_other": "Se exportaron {{count}} proyectos",
+      "doneSkipped": "Se exportaron {{exported}} de {{total}} proyectos. No se pudo leer el resto.",
+      "failed": "No se pudo exportar “{{name}}”. Consulta el registro de la aplicación para ver los detalles.",
+      "counting": "Añadiendo proyectos al zip"
+    },
+    "locked": {
+      "newer": "Una versión más reciente de Oleafly organizó esta biblioteca. Actualiza Oleafly para cambiarla.",
+      "unreadable": "Oleafly no pudo leer tus carpetas, así que no las cambiará. Consulta el registro de la aplicación para ver los detalles."
+    },
+    "recovery": {
+      "restored": "Oleafly restauró tus carpetas desde su copia de seguridad. Tus proyectos están a salvo.",
+      "lost": "Oleafly no pudo leer tus carpetas y no tenía ninguna copia de seguridad. Tus proyectos están a salvo."
+    },
+    "saveFailed": "No se pudieron guardar tus carpetas. Se deshizo el último cambio.",
+    "sample": {
+      "folder": "Tesis",
+      "introduction": "Introducción",
+      "methods": "Métodos",
+      "results": "Resultados",
+      "slides": "Diapositivas",
+      "poster": "Póster"
+    },
+    "command": {
+      "group": "Espacios de trabajo y carpetas",
+      "folders": "Carpetas",
+      "keywords": "espacio de trabajo carpeta organizar grupo colección",
+      "goToWorkspace": "Ir a un espacio de trabajo",
+      "goToFolder": "Ir a una carpeta",
+      "goUp": "Subir una carpeta",
+      "renameFolder": "Cambiar nombre de la carpeta",
+      "moveFolder": "Mover carpeta a",
+      "moveProject": "Mover un proyecto a una carpeta",
+      "workspaceToFolder": "Convertir el espacio de trabajo en carpeta",
+      "import": "Importar un proyecto o espacio de trabajo",
+      "undo": "Deshacer el último cambio de carpetas",
+      "asList": "Mostrar los proyectos en lista",
+      "asGrid": "Mostrar los proyectos en cuadrícula",
+      "look": "Cambiar el aspecto de las carpetas"
+    }
+  },
   "newProject": {
     "untitled": "Sin título",
     "createFailed": "No se pudo crear el proyecto."
@@ -246,6 +368,13 @@
     "arxivDescription": "Oleafly descarga el código LaTeX del artículo y lo descomprime como proyecto.",
     "archiveTitle": "Proyectos de este archivo",
     "archiveDescription": "Este archivo contiene más de un proyecto. Cada uno que dejes marcado se importa como un proyecto independiente.",
+    "arranged": {
+      "workspace": "Estos proyectos van a un espacio de trabajo llamado “{{name}}”, en las carpetas de las que proceden.",
+      "folder": "Estos proyectos van a una carpeta llamada “{{name}}”."
+    },
+    "renamedFiles_one": "{{count}} archivo tiene un nombre nuevo porque este equipo no puede usar el anterior.",
+    "renamedFiles_many": "{{count}} archivos tienen nombres nuevos porque este equipo no puede usar los anteriores.",
+    "renamedFiles_other": "{{count}} archivos tienen nombres nuevos porque este equipo no puede usar los anteriores.",
     "arxivInputLabel": "Identificador de arXiv o enlace del artículo",
     "arxivPlaceholder": "Identificador de arXiv o https://arxiv.org/abs/…",
     "arxivHint": "El código fuente tiene que estar disponible en arXiv. Si el artículo solo está en PDF, usa la herramienta de importación de PDF.",
@@ -279,8 +408,8 @@
     "openRepositoryOnHost": "Abrir {{name}} en {{host}}",
     "sources": {
       "project": {
-        "title": "Proyecto existente",
-        "description": "Un archivo .zip con la carpeta de un proyecto."
+        "title": "Proyecto o espacio de trabajo",
+        "description": "Un .zip de un proyecto o un espacio de trabajo exportado desde Oleafly."
       },
       "word": {
         "title": "Documento de Word",
@@ -319,7 +448,7 @@
     "menu": {
       "local": "En este equipo",
       "cloud": "En la nube",
-      "project": "Proyecto existente (.zip)",
+      "project": "Proyecto o espacio de trabajo (.zip)",
       "word": "Documento de Word",
       "markdown": "Documento de Markdown",
       "clone": "Clonar desde una dirección…",

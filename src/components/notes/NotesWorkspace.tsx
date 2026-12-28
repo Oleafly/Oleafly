@@ -61,6 +61,7 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } 
 import { EmptyState } from "@/components/ui/empty";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DROPDOWN_MENU_KIT } from "@/components/ui/menu-kit";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Tooltip } from "@/components/ui/tooltip";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
@@ -138,7 +139,7 @@ import { useOpenDailyNote } from "./daily-note";
 import { filterByTag, focusNotesSearch } from "./vault-store";
 import { ShortcutButton } from "./vault-sidebar";
 import { RelatedProjectMenu } from "./RelatedProjectMenu";
-import { DROPDOWN_MENU_KIT, hasNoteMenu, type NoteActions, NoteExportItems, NoteRenameInput, useNoteActions } from "./note-actions";
+import { hasNoteMenu, type NoteActions, NoteExportItems, NoteRenameInput, useNoteActions } from "./note-actions";
 import { useNoteMenus } from "./NoteCard";
 import type { ArtifactItem, NoteItem } from "./types";
 import { FrozenNoteLinkIndex } from "./use-note-links";

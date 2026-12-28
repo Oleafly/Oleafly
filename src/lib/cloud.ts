@@ -232,6 +232,10 @@ export function cloudDownloadProject(cloudId: string): Promise<DownloadDone> {
   return invoke<DownloadDone>("cloud_download_project", { cloudId });
 }
 
+export function cloudLayoutSync(look: boolean): Promise<void> {
+  return invoke<void>("cloud_layout_sync", { look });
+}
+
 export function cloudSettingsSync(values: Record<string, unknown>): Promise<SettingsSyncOutcome> {
   return invoke<SettingsSyncOutcome>("cloud_settings_sync", { values });
 }

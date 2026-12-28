@@ -1,8 +1,11 @@
 #![allow(clippy::await_holding_lock)]
 
+use crate::cloud::backup_commands::{
+    cloud_backup_list, cloud_backup_restore, cloud_backup_run, cloud_backup_set_settings,
+};
 use crate::cloud::commands::{
     cloud_connect_begin, cloud_connect_cancel, cloud_connect_credentials, cloud_connect_paste,
-    cloud_connect_wait, cloud_details, cloud_disconnect, cloud_download_project,
+    cloud_connect_wait, cloud_details, cloud_disconnect, cloud_download_project, cloud_layout_sync,
     cloud_project_dismiss_conflicts, cloud_project_remove, cloud_project_replace_remote,
     cloud_project_resolve_hold, cloud_project_set_mode, cloud_remove_remote, cloud_set_device_name,
     cloud_set_enabled, cloud_settings_applied, cloud_settings_defer, cloud_settings_download,
@@ -10,6 +13,7 @@ use crate::cloud::commands::{
     cloud_wait_for_changes, DirtyFile,
 };
 use crate::cloud::engine::{now_ms, project_remote, tombstone_remote, version_remote};
+use crate::cloud::layout::LAYOUT_REMOTE;
 use crate::cloud::provider::ProviderKind;
 use crate::cloud::settings::SETTINGS_REMOTE;
 use crate::cloud::state::ProjectState;
@@ -1747,4 +1751,153 @@ async fn requests_refused_together_share_one_new_token() {
     let (one, two) = tokio::join!(refresh(current.clone()), refresh(current.clone()));
     assert_eq!(refreshes(), 1);
     assert_eq!(one.unwrap(), two.unwrap());
+}
+
+fn arrange(change: impl FnOnce(&mut Value)) {
+    crate::library_layout::update(|layout| {
+        let mut next = view(layout);
+        change(&mut next);
+        serde_json::from_value(next).map_err(|error| error.to_string())
+    })
+    .unwrap();
+}
+
+fn put_in_folder(layout: &mut Value, folder: &str, name: &str, project: &str) {
+    layout["folders"].as_array_mut().unwrap().push(
+        json!({"id": folder, "workspace": "main", "parent": null, "name": name, "color": "#cfbaf0"}),
+    );
+    layout["projects"][project] = json!({"workspace": "main", "folder": folder});
+}
+
+fn arranged() -> Value {
+    view(crate::library_layout::load().unwrap().layout)
+}
+
+fn folder_named(layout: &Value, project: &str) -> Option<String> {
+    let id = &layout["projects"][project]["folder"];
+    layout["folders"]
+        .as_array()?
+        .iter()
+        .find(|folder| &folder["id"] == id)
+        .map(|folder| text(&folder["name"]))
+}
+
+#[tokio::test]
+async fn folders_travel_with_a_sync_and_downloads_land_in_them() {
+    let harness = Harness::new().await;
+    harness.connect().await;
+    let app = mock_app();
+    let thesis = harness.project("thesis", "Thesis", &[("main.tex", "thesis")]);
+    sync().await;
+    assert!(harness.remote(LAYOUT_REMOTE).is_none());
+
+    arrange(|layout| put_in_folder(layout, "f-phd", "PhD", "thesis"));
+    cloud_layout_sync(false).await.unwrap();
+    let cloud = cloud_of("thesis");
+    let sent: Value = serde_json::from_str(&harness.remote(LAYOUT_REMOTE).unwrap()).unwrap();
+    assert_eq!(
+        folder_named(&sent, &cloud.to_string()).as_deref(),
+        Some("PhD")
+    );
+    assert!(!sent.to_string().contains("thesis"));
+
+    let notes = seed_remote(&harness.fake, "Field Notes", "notes");
+    harness.fake.with(|dropbox| {
+        let mut theirs = sent.clone();
+        theirs["folders"][0]["name"] = json!("Doctorate");
+        theirs["projects"][notes.to_string()] = json!({"workspace": "main", "folder": "f-phd"});
+        dropbox.write(LAYOUT_REMOTE, serde_json::to_vec(&theirs).unwrap());
+    });
+    assert_eq!(sync().await["error"], Value::Null);
+    assert_eq!(
+        folder_named(&arranged(), "thesis").as_deref(),
+        Some("Doctorate")
+    );
+
+    let done = view(
+        cloud_download_project(notes.to_string(), app.state())
+            .await
+            .unwrap(),
+    );
+    let local = text(&done["localId"]);
+    assert_eq!(
+        folder_named(&arranged(), &local).as_deref(),
+        Some("Doctorate")
+    );
+    assert_eq!(read(&thesis, "main.tex"), "thesis");
+
+    let state = crate::cloud::state::snapshot().unwrap().layout;
+    assert_eq!(state.error, None);
+    assert_eq!(state.known.len(), 2);
+
+    harness
+        .fake
+        .with(|dropbox| dropbox.write(LAYOUT_REMOTE, br#"{"version":9}"#.to_vec()));
+    let synced = sync().await;
+    assert_eq!(synced["error"], Value::Null);
+    assert_eq!(
+        folder_named(&arranged(), "thesis").as_deref(),
+        Some("Doctorate")
+    );
+    assert_eq!(
+        harness.remote(LAYOUT_REMOTE).as_deref(),
+        Some(r#"{"version":9}"#)
+    );
+}
+
+#[tokio::test]
+async fn a_restored_backup_puts_projects_back_in_their_folders() {
+    let harness = Harness::new().await;
+    harness.connect().await;
+    let app = mock_app();
+    harness.project("thesis", "Thesis", &[("main.tex", "thesis")]);
+    harness.project("grant", "Grant", &[("main.tex", "grant")]);
+    arrange(|layout| {
+        put_in_folder(layout, "f-phd", "PhD", "thesis");
+        put_in_folder(layout, "f-money", "Money", "grant");
+    });
+    cloud_backup_set_settings(
+        serde_json::from_value(json!({"everyHours": 24, "keep": 5, "includeProjects": true}))
+            .unwrap(),
+    )
+    .await
+    .unwrap();
+    let run = view(cloud_backup_run(false).await.unwrap());
+    assert_eq!(run["error"], Value::Null);
+    let backups = view(cloud_backup_list().await.unwrap());
+    let (device, id) = (text(&backups[0]["device"]), text(&backups[0]["id"]));
+
+    crate::project::recycle_project_synchronized(
+        app.state::<crate::state::AppState>().inner(),
+        "thesis".into(),
+    )
+    .await
+    .unwrap();
+    for file in ["library-layout.json", "library-layout.backup.json"] {
+        let _ = std::fs::remove_file(harness._dir.path().join(file));
+    }
+    assert_eq!(arranged()["folders"], json!([]));
+
+    let one = view(
+        cloud_backup_restore(
+            device.clone(),
+            id.clone(),
+            Some(vec!["thesis".into()]),
+            "(copy)".into(),
+        )
+        .await
+        .unwrap(),
+    );
+    let restored = text(&one["restored"][0]["to"]);
+    let layout = arranged();
+    assert_eq!(folder_named(&layout, &restored).as_deref(), Some("PhD"));
+    assert_eq!(layout["folders"].as_array().unwrap().len(), 1);
+
+    let all = view(
+        cloud_backup_restore(device, id, None, "(copy)".into())
+            .await
+            .unwrap(),
+    );
+    assert_eq!(all["failed"], json!([]));
+    assert_eq!(folder_named(&arranged(), "grant").as_deref(), Some("Money"));
 }

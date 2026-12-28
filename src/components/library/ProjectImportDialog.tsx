@@ -296,7 +296,9 @@ export function ProjectImportDialog({
     target: t(($) => $.library.import.targetDescription),
     arxiv: t(($) => $.library.import.arxivDescription),
     overleaf: t(($) => $.library.import.overleaf.description),
-    archive: t(($) => $.library.import.archiveDescription),
+    archive: archive?.arrangement
+      ? t(($) => $.library.import.arranged[archive.arrangement?.kind ?? "workspace"], { name: archive.arrangement.name })
+      : t(($) => $.library.import.archiveDescription),
   };
 
   const openImported = (projectId: string) => {

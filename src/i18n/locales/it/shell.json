@@ -955,7 +955,9 @@
   "home": {
     "ariaLabel": "Home",
     "label": "Home",
-    "tooltip": "Torna alla libreria dei progetti"
+    "tooltip": "Torna alla libreria dei progetti",
+    "back": "Torna a “{{name}}”",
+    "goHome": "Vai alla schermata iniziale"
   },
   "importDestination": {
     "scansGoTo": "Le scansioni vengono inviate a {{provider}}"

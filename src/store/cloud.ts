@@ -8,6 +8,7 @@ import {
   cloudDetails,
   cloudDisconnect,
   cloudDownloadProject,
+  cloudLayoutSync,
   cloudProjectDismissConflicts,
   cloudProjectRemove,
   cloudProjectReplaceRemote,
@@ -121,6 +122,7 @@ interface CloudStoreState {
   watchDetails: () => () => void;
   syncNow: (manual?: boolean) => Promise<void>;
   syncSettings: () => Promise<void>;
+  syncLayout: (look: boolean) => Promise<void>;
   setEnabled: (on: boolean) => Promise<void>;
   setDeviceName: (name: string) => Promise<string | null>;
   setProjectMode: (localId: string, mode: "sync" | "pause") => Promise<void>;
@@ -617,6 +619,15 @@ export const useCloudStore = create<CloudStoreState>((set, get) => {
 
     syncNow: (manual = false) => runRound(manual, true),
 
+    syncLayout: async (look) => {
+      const { status, state } = get();
+      if (status !== "connected" || !state?.enabled) return;
+      try {
+        await cloudLayoutSync(look);
+      } catch (error) {
+        void logError("sync folders and workspaces", error);
+      }
+    },
     syncSettings: () => {
       if (settingsInFlight) return settingsInFlight;
       const { status, state, settingsChoice } = get();

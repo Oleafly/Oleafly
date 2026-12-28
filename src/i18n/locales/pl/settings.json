@@ -1311,6 +1311,7 @@
     "sectionName": "Wygląd",
     "tabs": {
       "app": "Aplikacja",
+      "folders": "Foldery",
       "editor": "Edytor",
       "visual": "Tryb wizualny",
       "files": "Projekt",
@@ -1559,6 +1560,24 @@
         "second": "Ten akapit następuje po pustym wierszu. Wcięcie akapitu przesuwa jego pierwszy wiersz do środka.",
         "subheading": "Metoda",
         "third": "Zmień ustawienie, a ten tekst zmieni się razem z nim."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Kształt folderu",
+        "description": "Wybierz kształt przedniej krawędzi.",
+        "curved": "Zaokrąglony",
+        "flat": "Prosty"
+      },
+      "contents": {
+        "label": "Projekty w środku",
+        "description": "Wybierz układ pięciu ostatnio używanych projektów.",
+        "stacked": "Stos",
+        "bookshelf": "Półka na książki"
+      },
+      "projectNames": {
+        "label": "Zawsze pokazuj nazwy projektów na folderach",
+        "description": "Gdy ta opcja jest wyłączona, nazwy pojawiają się po wskazaniu folderu."
       }
     }
   },

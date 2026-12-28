@@ -1,0 +1,133 @@
+// @vitest-environment jsdom
+import type { LibraryFolder, LibraryLayout } from "@oleafly/backend-port";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createFolder, EMPTY_LAYOUT, moveItems, placeOf, renameFolder, topOf } from "@/lib/library-layout";
+import { projectCreated } from "@/lib/project-created";
+import { libraryLayoutLoad, libraryLayoutSave } from "@/lib/tauri";
+import { useToastStore } from "@/store/toast";
+import { useLibraryLayoutStore } from "./library-layout";
+
+vi.mock("@/lib/tauri", () => ({ libraryLayoutLoad: vi.fn(), libraryLayoutSave: vi.fn() }));
+vi.mock("@/lib/log", () => ({ logError: vi.fn() }));
+
+const load = vi.mocked(libraryLayoutLoad);
+const save = vi.mocked(libraryLayoutSave);
+const store = () => useLibraryLayoutStore.getState();
+let disk: LibraryLayout;
+
+const FOLDER: LibraryFolder = { id: "thesis", workspace: "main", parent: null, name: "Thesis", color: "#cfbaf0" };
+
+function saveToDisk(base: number, layout: LibraryLayout) {
+  if (base !== disk.revision) return { saved: false, layout: disk };
+  disk = { ...layout, revision: base + 1 };
+  return { saved: true, layout: disk };
+}
+
+beforeEach(async () => {
+  await vi.waitFor(() => expect(store().layout.revision).toBeGreaterThanOrEqual(0));
+  localStorage.clear();
+  disk = EMPTY_LAYOUT;
+  save.mockReset().mockImplementation(async (base, layout) => saveToDisk(base, layout));
+  load.mockReset().mockImplementation(async () => ({ layout: disk, writable: true }));
+  useToastStore.setState({ toasts: [] });
+  store().adopt({ layout: disk, writable: true });
+  store().open(topOf("main"));
+});
+
+describe("library layout store", () => {
+  it("shows a change at once and saves it", async () => {
+    store().change(createFolder(FOLDER));
+    expect(store().layout.folders).toEqual([FOLDER]);
+    await vi.waitFor(() => expect(disk.folders).toEqual([FOLDER]));
+    expect(disk.revision).toBe(1);
+  });
+
+  it("saves changes made while another save is running", async () => {
+    store().change(createFolder(FOLDER));
+    store().change(renameFolder("thesis", "Dissertation"));
+    store().change(moveItems({ folders: [], projects: ["methods"] }, { workspace: "main", folder: "thesis" }));
+    await vi.waitFor(() => expect(placeOf(disk, "methods").folder).toBe("thesis"));
+    expect(disk.folders[0].name).toBe("Dissertation");
+    expect(store().layout).toEqual(disk);
+  });
+
+  it("applies a change again on top of another window's change", async () => {
+    disk = { ...disk, revision: 7, folders: [{ ...FOLDER, id: "talks", name: "Talks" }] };
+    store().change(createFolder(FOLDER));
+    await vi.waitFor(() => expect(disk.revision).toBe(8));
+    expect(disk.folders.map(({ id }) => id)).toEqual(["talks", "thesis"]);
+    expect(store().layout).toEqual(disk);
+  });
+
+  it("loads what another window saved, once", async () => {
+    disk = { ...disk, revision: 4, folders: [FOLDER] };
+    store().noteRevision(4);
+    await vi.waitFor(() => expect(store().layout.folders).toEqual([FOLDER]));
+    store().noteRevision(4);
+    store().noteRevision(2);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes back to the saved layout and says so when a save fails", async () => {
+    save.mockRejectedValue(new Error("disk full"));
+    store().change(createFolder(FOLDER));
+    await vi.waitFor(() => expect(store().layout.folders).toEqual([]));
+    expect(useToastStore.getState().toasts.map(({ kind }) => kind)).toEqual(["error"]);
+    expect(store().undo()).toBe(false);
+  });
+
+  it("undoes the change behind a notice, and the newest one from the keyboard", async () => {
+    const undoFolder = store().change(createFolder(FOLDER));
+    store().change(renameFolder("thesis", "Dissertation"));
+    expect(store().undo()).toBe(true);
+    expect(store().layout.folders[0].name).toBe("Thesis");
+    undoFolder?.();
+    undoFolder?.();
+    expect(store().layout.folders).toEqual([]);
+    expect(store().undo()).toBe(false);
+    await vi.waitFor(() => expect(disk.folders).toEqual([]));
+  });
+
+  it("never writes a layout from a newer version or one it could not read", () => {
+    for (const state of [{ layout: disk, writable: false }, null]) {
+      store().adopt(state);
+      expect(store().change(createFolder(FOLDER))).toBeNull();
+      expect(store().layout.folders).toEqual([]);
+    }
+    expect(save).not.toHaveBeenCalled();
+    expect(useToastStore.getState().toasts).toHaveLength(1);
+  });
+
+  it("puts a new project where the person is, and a copy beside its source", async () => {
+    store().change(createFolder(FOLDER));
+    store().open({ workspace: "main", folder: "thesis" });
+    projectCreated("draft");
+    expect(placeOf(store().layout, "draft").folder).toBe("thesis");
+    store().open(topOf("main"));
+    projectCreated("draft-copy", "draft");
+    expect(placeOf(store().layout, "draft-copy").folder).toBe("thesis");
+    projectCreated("loose");
+    expect(store().layout.projects.loose).toBeUndefined();
+    store().undo();
+    expect(placeOf(store().layout, "draft").folder).toBeNull();
+  });
+
+  it("returns to the last folder of each workspace, and up when that folder is gone", async () => {
+    const layout: LibraryLayout = {
+      ...disk,
+      revision: 9,
+      workspaces: [{ id: "main", name: "" }, { id: "own", name: "Personal" }],
+      folders: [FOLDER],
+    };
+    disk = layout;
+    store().adopt({ layout, writable: true });
+    store().open({ workspace: "main", folder: "thesis" });
+    store().openWorkspace("own");
+    expect(store().place).toEqual(topOf("own"));
+    store().openWorkspace("main");
+    expect(store().place.folder).toBe("thesis");
+    disk = { ...layout, revision: 10, folders: [] };
+    store().noteRevision(10);
+    await vi.waitFor(() => expect(store().place).toEqual(topOf("main")));
+  });
+});

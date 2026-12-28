@@ -5,6 +5,7 @@ export const CHECK_VISIBLE_MS = 5 * 60_000;
 export const CHECK_HIDDEN_MS = 15 * 60_000;
 export const RETRY_BASE_MS = 30_000;
 export const SETTINGS_DEBOUNCE_MS = 3_000;
+export const LAYOUT_DEBOUNCE_MS = 1_000;
 export const WAIT_RETRY_MS = 30_000;
 export const MAX_WAIT_RETRY_MS = 5 * 60_000;
 

@@ -1301,6 +1301,7 @@
     "sectionName": "Apparence",
     "tabs": {
       "app": "Application",
+      "folders": "Dossiers",
       "editor": "Éditeur",
       "visual": "Mode Visuel",
       "files": "Projet",
@@ -1548,6 +1549,24 @@
         "second": "Ce paragraphe suit une ligne vide. Un retrait de paragraphe décale sa première ligne vers l'intérieur.",
         "subheading": "Méthode",
         "third": "Modifiez un réglage et ce texte change avec lui."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Forme du dossier",
+        "description": "Choisissez la forme du bord avant.",
+        "curved": "Courbe",
+        "flat": "Droite"
+      },
+      "contents": {
+        "label": "Projets à l'intérieur",
+        "description": "Choisissez la disposition des cinq derniers projets utilisés.",
+        "stacked": "Empilés",
+        "bookshelf": "Étagère"
+      },
+      "projectNames": {
+        "label": "Toujours afficher les noms des projets sur les dossiers",
+        "description": "Quand cette option est désactivée, les noms apparaissent au survol d'un dossier."
       }
     }
   },

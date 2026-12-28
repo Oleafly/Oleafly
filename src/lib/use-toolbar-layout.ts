@@ -60,7 +60,7 @@ export function useToolbarLayout(ref: RefObject<HTMLElement | null>): ToolbarLay
       const brandLabels = [...header.querySelectorAll<HTMLElement>("[data-brand-label]")];
       const brandLabelWidth = Math.max(0, ...brandLabels.map(width));
       const brandGap = brand ? (Number.parseFloat(getComputedStyle(brand).columnGap) || 0) * zoom : 0;
-      const brandWidth = width(part("home")) + (layout.compactBrand ? brandLabelWidth + brandGap : 0);
+      const brandWidth = width(part("home-group")) + (layout.compactBrand ? brandLabelWidth + brandGap : 0);
       const leadingPadding = leading ? Number.parseFloat(getComputedStyle(leading).paddingLeft) * zoom : 0;
       const compactBrand = leadingPadding + brandWidth + width(part("breadcrumb"))
         + 2 * gap + width(part("title-minimum")) > side;

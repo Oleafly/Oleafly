@@ -19,11 +19,15 @@ export async function openHomePage(page: HomePage): Promise<void> {
     return;
   }
 
-  home.queuePageAfterProjectClose(page);
-  await files.closeProject();
-  if (useFilesStore.getState().projectId) {
-    useHomeViewStore.getState().clearQueuedPageAfterProjectClose();
-  }
+  await closeProjectInto(page);
+}
+
+export async function closeProjectInto(page: HomePage): Promise<boolean> {
+  useHomeViewStore.getState().queuePageAfterProjectClose(page);
+  await useFilesStore.getState().closeProject();
+  const left = useFilesStore.getState().projectId === null;
+  if (!left) useHomeViewStore.getState().clearQueuedPageAfterProjectClose();
+  return left;
 }
 
 export function openToolsGallery(): Promise<void> {

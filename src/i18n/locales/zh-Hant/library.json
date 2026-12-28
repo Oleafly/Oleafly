@@ -201,6 +201,114 @@
       "failed_other": "有 {{count}} 個專案無法刪除。"
     }
   },
+  "organize": {
+    "firstWorkspace": "預設工作區",
+    "folder": "資料夾",
+    "folderName": "資料夾名稱",
+    "newFolder": "新增資料夾",
+    "newFolderNumbered": "新增資料夾 {{number}}",
+    "openFolder": "開啟資料夾 {{name}}",
+    "folderActions": "資料夾 {{name}} 的動作",
+    "expand": "顯示 {{name}} 中的內容",
+    "collapse": "隱藏 {{name}} 中的內容",
+    "nothingInside": "沒有專案",
+    "folderCount_other": "{{count}} 個資料夾",
+    "projectCount_other": "{{count}} 個專案",
+    "itemCount_other": "{{count}} 個項目",
+    "both": "{{folders}}，{{projects}}",
+    "foundIn": "位於 {{place}}",
+    "path": "資料夾路徑",
+    "back": "返回 {{name}}",
+    "menu": {
+      "openFolder": "開啟資料夾",
+      "newProjectInside": "在其中新增專案",
+      "newFolderInside": "在其中新增資料夾",
+      "rename": "重新命名",
+      "color": "資料夾顏色",
+      "moveTo": "移至",
+      "moveOut": "移出資料夾",
+      "exportFolder": "將資料夾匯出為 zip",
+      "remove": "移除資料夾",
+      "newFolderWith_other": "用 {{count}} 個項目新增資料夾"
+    },
+    "workspace": {
+      "current": "工作區：{{name}}",
+      "menu": "工作區清單",
+      "name": "工作區名稱",
+      "create": "新增工作區",
+      "rename": "重新命名工作區",
+      "export": "將工作區匯出為 zip",
+      "toFolder": "變成資料夾"
+    },
+    "move": {
+      "itemPlaceholder": "將「{{name}}」移至",
+      "itemsPlaceholder_other": "將 {{count}} 個項目移至",
+      "here": "已在這裡",
+      "create": "新增資料夾「{{name}}」",
+      "noMatches": "沒有使用這個名稱的資料夾或工作區",
+      "hint": "移至 {{name}}",
+      "choose": "選擇工作區",
+      "selected": "將選取的項目移至"
+    },
+    "done": {
+      "movedItem": "已將「{{name}}」移至「{{place}}」",
+      "movedItems_other": "已將 {{count}} 個項目移至「{{place}}」",
+      "removedFolder": "已移除「{{name}}」",
+      "removedFolderKept": "已移除「{{name}}」。其中的內容已上移一層。",
+      "workspaceIsFolder": "「{{name}}」現在是「{{place}}」中的資料夾",
+      "removedWorkspace": "已移除「{{name}}」",
+      "undo": "復原"
+    },
+    "empty": {
+      "folderTitle": "這個資料夾是空的",
+      "folderDescription": "將專案拖到這裡，或用「新增專案」按鈕建立一個。",
+      "workspaceTitle": "「{{name}}」是空的",
+      "workspaceDescription": "建立專案，或從其他工作區移一個到這裡。"
+    },
+    "export": {
+      "title": "匯出「{{name}}」",
+      "description": "Oleafly 會將所有專案和資料夾放進一個 zip。你可以在 Windows、macOS 或 Linux 上的 Oleafly 匯入它。",
+      "progress": "{{done}}/{{total}} 個專案",
+      "done_other": "已匯出 {{count}} 個專案",
+      "doneSkipped": "已匯出 {{total}} 個專案中的 {{exported}} 個。其餘專案無法讀取。",
+      "failed": "無法匯出「{{name}}」。詳情請查看應用程式記錄檔。",
+      "counting": "正在將專案加入 zip"
+    },
+    "locked": {
+      "newer": "這個專案庫由較新版本的 Oleafly 整理。請更新 Oleafly 後再變更。",
+      "unreadable": "Oleafly 無法讀取你的資料夾，因此不會變更它們。詳情請查看應用程式記錄檔。"
+    },
+    "recovery": {
+      "restored": "Oleafly 已從備份還原你的資料夾。你的專案完好無缺。",
+      "lost": "Oleafly 無法讀取你的資料夾，也沒有備份。你的專案完好無缺。"
+    },
+    "saveFailed": "無法儲存你的資料夾。已復原上一次變更。",
+    "sample": {
+      "folder": "學位論文",
+      "introduction": "緒論",
+      "methods": "方法",
+      "results": "結果",
+      "slides": "口試投影片",
+      "poster": "海報"
+    },
+    "command": {
+      "group": "工作區與資料夾",
+      "folders": "資料夾",
+      "keywords": "工作區 資料夾 整理 群組 收藏",
+      "goToWorkspace": "前往工作區",
+      "goToFolder": "前往資料夾",
+      "goUp": "前往上一層資料夾",
+      "renameFolder": "重新命名資料夾",
+      "moveFolder": "將資料夾移至",
+      "moveProject": "將專案移至資料夾",
+      "workspaceToFolder": "將工作區變成資料夾",
+      "import": "匯入專案或工作區",
+      "undo": "復原上一次資料夾變更",
+      "asList": "以清單顯示專案",
+      "asGrid": "以格狀顯示專案",
+      "look": "變更資料夾外觀"
+    }
+  },
   "newProject": {
     "untitled": "未命名",
     "createFailed": "無法建立專案。"
@@ -236,6 +344,11 @@
     "arxivDescription": "Oleafly 會下載論文的 LaTeX 原始碼，並解壓縮成一個專案。",
     "archiveTitle": "此壓縮檔中的專案",
     "archiveDescription": "此壓縮檔包含多個專案。保持勾選的每個專案都會作為獨立的專案匯入。",
+    "arranged": {
+      "workspace": "這些專案會依原本的資料夾放入名為「{{name}}」的工作區。",
+      "folder": "這些專案會放入名為「{{name}}」的資料夾。"
+    },
+    "renamedFiles_other": "{{count}} 個檔案換了新名稱，因為這台電腦無法使用原本的名稱。",
     "arxivInputLabel": "arXiv 編號或論文連結",
     "arxivPlaceholder": "arXiv 編號或 https://arxiv.org/abs/…",
     "arxivHint": "arXiv 上必須有原始檔。如果論文只有 PDF 版本，請改用 PDF 匯入工具。",
@@ -269,8 +382,8 @@
     "openRepositoryOnHost": "在 {{host}} 上開啟 {{name}}",
     "sources": {
       "project": {
-        "title": "現有專案",
-        "description": "專案資料夾的 .zip 壓縮檔。"
+        "title": "專案或工作區",
+        "description": "專案的 .zip，或從 Oleafly 匯出的工作區。"
       },
       "word": {
         "title": "Word 文件",
@@ -309,7 +422,7 @@
     "menu": {
       "local": "本機",
       "cloud": "雲端",
-      "project": "現有專案（.zip）",
+      "project": "專案或工作區 (.zip)",
       "word": "Word 文件",
       "markdown": "Markdown 文件",
       "clone": "透過位址複製…",

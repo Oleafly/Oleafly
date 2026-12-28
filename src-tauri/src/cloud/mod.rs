@@ -3,6 +3,7 @@ pub(crate) mod backup_commands;
 pub(crate) mod commands;
 pub(crate) mod drive;
 pub(crate) mod engine;
+pub(crate) mod layout;
 pub(crate) mod merge;
 pub(crate) mod oauth;
 pub(crate) mod progress;

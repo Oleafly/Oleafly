@@ -201,6 +201,114 @@
       "failed_other": "프로젝트 {{count}}개를 삭제하지 못했습니다."
     }
   },
+  "organize": {
+    "firstWorkspace": "기본 작업 공간",
+    "folder": "폴더",
+    "folderName": "폴더 이름",
+    "newFolder": "새 폴더",
+    "newFolderNumbered": "새 폴더 {{number}}",
+    "openFolder": "{{name}} 폴더 열기",
+    "folderActions": "{{name}} 폴더 작업",
+    "expand": "{{name}} 내용 보기",
+    "collapse": "{{name}} 내용 숨기기",
+    "nothingInside": "프로젝트 없음",
+    "folderCount_other": "폴더 {{count}}개",
+    "projectCount_other": "프로젝트 {{count}}개",
+    "itemCount_other": "항목 {{count}}개",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "위치: {{place}}",
+    "path": "폴더 경로",
+    "back": "{{name}}(으)로 돌아가기",
+    "menu": {
+      "openFolder": "폴더 열기",
+      "newProjectInside": "이 안에 새 프로젝트",
+      "newFolderInside": "이 안에 새 폴더",
+      "rename": "이름 바꾸기",
+      "color": "폴더 색상",
+      "moveTo": "이동할 위치",
+      "moveOut": "폴더에서 꺼내기",
+      "exportFolder": "폴더를 zip으로 내보내기",
+      "remove": "폴더 없애기",
+      "newFolderWith_other": "항목 {{count}}개로 새 폴더 만들기"
+    },
+    "workspace": {
+      "current": "작업 공간: {{name}}",
+      "menu": "작업 공간 목록",
+      "name": "작업 공간 이름",
+      "create": "새 작업 공간",
+      "rename": "작업 공간 이름 바꾸기",
+      "export": "작업 공간을 zip으로 내보내기",
+      "toFolder": "폴더로 바꾸기"
+    },
+    "move": {
+      "itemPlaceholder": "“{{name}}”을(를) 이동할 위치",
+      "itemsPlaceholder_other": "항목 {{count}}개를 이동할 위치",
+      "here": "이미 여기에 있음",
+      "create": "새 폴더 “{{name}}”",
+      "noMatches": "그 이름의 폴더나 작업 공간이 없습니다",
+      "hint": "{{name}}(으)로 이동",
+      "choose": "작업 공간 선택",
+      "selected": "선택한 항목을 이동할 위치"
+    },
+    "done": {
+      "movedItem": "“{{name}}”을(를) “{{place}}”(으)로 옮겼습니다",
+      "movedItems_other": "항목 {{count}}개를 “{{place}}”(으)로 옮겼습니다",
+      "removedFolder": "“{{name}}”을(를) 없앴습니다",
+      "removedFolderKept": "“{{name}}”을(를) 없앴습니다. 안에 있던 것은 모두 한 단계 위로 옮겨졌습니다.",
+      "workspaceIsFolder": "“{{name}}”은(는) 이제 “{{place}}” 안의 폴더입니다",
+      "removedWorkspace": "“{{name}}”을(를) 없앴습니다",
+      "undo": "실행 취소"
+    },
+    "empty": {
+      "folderTitle": "빈 폴더입니다",
+      "folderDescription": "프로젝트를 여기로 끌어오거나 새 프로젝트 버튼으로 만드세요.",
+      "workspaceTitle": "“{{name}}”이(가) 비어 있습니다",
+      "workspaceDescription": "프로젝트를 만들거나 다른 작업 공간에서 여기로 옮기세요."
+    },
+    "export": {
+      "title": "“{{name}}” 내보내기",
+      "description": "Oleafly가 모든 프로젝트와 폴더를 하나의 zip에 담습니다. Windows, macOS, Linux의 Oleafly에서 가져올 수 있습니다.",
+      "progress": "프로젝트 {{total}}개 중 {{done}}개",
+      "done_other": "프로젝트 {{count}}개를 내보냈습니다",
+      "doneSkipped": "프로젝트 {{total}}개 중 {{exported}}개를 내보냈습니다. 나머지는 읽지 못했습니다.",
+      "failed": "“{{name}}”을(를) 내보내지 못했습니다. 자세한 내용은 앱 로그를 확인하세요.",
+      "counting": "zip에 프로젝트 추가 중"
+    },
+    "locked": {
+      "newer": "더 새로운 버전의 Oleafly에서 정리한 라이브러리입니다. 바꾸려면 Oleafly를 업데이트하세요.",
+      "unreadable": "Oleafly가 폴더 정보를 읽지 못해 변경하지 않습니다. 자세한 내용은 앱 로그를 확인하세요."
+    },
+    "recovery": {
+      "restored": "Oleafly가 백업에서 폴더를 복원했습니다. 프로젝트는 안전합니다.",
+      "lost": "Oleafly가 폴더 정보를 읽지 못했고 백업도 없었습니다. 프로젝트는 안전합니다."
+    },
+    "saveFailed": "폴더를 저장하지 못했습니다. 마지막 변경을 취소했습니다.",
+    "sample": {
+      "folder": "학위 논문",
+      "introduction": "서론",
+      "methods": "방법",
+      "results": "결과",
+      "slides": "발표 슬라이드",
+      "poster": "포스터"
+    },
+    "command": {
+      "group": "작업 공간 및 폴더",
+      "folders": "폴더",
+      "keywords": "작업 공간 폴더 정리 그룹 모음",
+      "goToWorkspace": "작업 공간으로 이동",
+      "goToFolder": "폴더로 이동",
+      "goUp": "한 폴더 위로 이동",
+      "renameFolder": "폴더 이름 바꾸기",
+      "moveFolder": "폴더를 이동할 위치",
+      "moveProject": "프로젝트를 폴더로 이동",
+      "workspaceToFolder": "작업 공간을 폴더로 바꾸기",
+      "import": "프로젝트 또는 작업 공간 가져오기",
+      "undo": "마지막 폴더 변경 취소",
+      "asList": "프로젝트를 목록으로 보기",
+      "asGrid": "프로젝트를 격자로 보기",
+      "look": "폴더 모양 바꾸기"
+    }
+  },
   "newProject": {
     "untitled": "제목 없음",
     "createFailed": "프로젝트를 만들지 못했습니다."
@@ -236,6 +344,11 @@
     "arxivDescription": "Oleafly가 논문의 LaTeX 소스를 내려받아 프로젝트로 풀어 놓습니다.",
     "archiveTitle": "이 압축 파일의 프로젝트",
     "archiveDescription": "이 압축 파일에는 프로젝트가 여러 개 있습니다. 선택된 채로 둔 프로젝트는 각각 별도의 프로젝트로 가져옵니다.",
+    "arranged": {
+      "workspace": "이 프로젝트들은 원래 폴더 구조 그대로 “{{name}}” 작업 공간에 들어갑니다.",
+      "folder": "이 프로젝트들은 “{{name}}” 폴더에 들어갑니다."
+    },
+    "renamedFiles_other": "이 컴퓨터에서 원래 이름을 쓸 수 없어 파일 {{count}}개의 이름을 바꿨습니다.",
     "arxivInputLabel": "arXiv 아이디 또는 논문 링크",
     "arxivPlaceholder": "arXiv 아이디 또는 https://arxiv.org/abs/…",
     "arxivHint": "arXiv에 소스 파일이 있어야 합니다. 논문이 PDF로만 제공된다면 PDF 가져오기 도구를 쓰세요.",
@@ -269,8 +382,8 @@
     "openRepositoryOnHost": "{{host}}에서 {{name}} 열기",
     "sources": {
       "project": {
-        "title": "기존 프로젝트",
-        "description": "프로젝트 폴더의 .zip 압축 파일입니다."
+        "title": "프로젝트 또는 작업 공간",
+        "description": "프로젝트 .zip 또는 Oleafly에서 내보낸 작업 공간입니다."
       },
       "word": {
         "title": "Word 문서",
@@ -309,7 +422,7 @@
     "menu": {
       "local": "로컬",
       "cloud": "클라우드",
-      "project": "기존 프로젝트(.zip)",
+      "project": "프로젝트 또는 작업 공간(.zip)",
       "word": "Word 문서",
       "markdown": "Markdown 문서",
       "clone": "주소로 클론…",

@@ -15,6 +15,7 @@ const UPLOAD_BATCH: usize = 32;
 const UPLOAD_BATCH_BYTES: u64 = 256 * 1024 * 1024;
 const FETCH_CONCURRENCY: usize = 8;
 const MAX_SETS_LISTED: usize = 400;
+const LAYOUT_FIELD: &str = "library_layout";
 const MAX_COPY_LABEL: usize = 80;
 pub(crate) const EVERY_HOURS: [u32; 3] = [6, 24, 168];
 pub(crate) const KEEP: [u32; 4] = [7, 14, 30, 90];
@@ -47,6 +48,15 @@ pub(crate) struct BackupItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) project: Option<String>,
     pub(crate) files: Vec<BackupFile>,
+}
+
+impl BackupSet {
+    pub(crate) fn layout(&self) -> Option<crate::library_layout::Layout> {
+        match crate::library_layout::parse_value(self.extra.get(LAYOUT_FIELD)?.clone()) {
+            crate::library_layout::Parsed::Current(layout) => Some(layout),
+            _ => None,
+        }
+    }
 }
 
 impl BackupItem {
@@ -156,6 +166,7 @@ pub(crate) struct Run<'a> {
     pub(crate) scheduled: bool,
     pub(crate) now_ms: u64,
     pub(crate) leftovers: &'a BTreeSet<String>,
+    pub(crate) layout: Option<&'a crate::library_layout::Layout>,
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize)]
@@ -722,6 +733,17 @@ async fn prune<S: CloudStore>(
     Ok(expired.iter().map(|set| set.id.clone()).collect())
 }
 
+fn extra_of(
+    layout: Option<&crate::library_layout::Layout>,
+) -> Result<serde_json::Map<String, serde_json::Value>, RoundError> {
+    let mut extra = serde_json::Map::new();
+    if let Some(layout) = layout {
+        let value = serde_json::to_value(layout).map_err(local_error)?;
+        extra.insert(LAYOUT_FIELD.into(), value);
+    }
+    Ok(extra)
+}
+
 pub(crate) async fn back_up<S: CloudStore>(
     store: &S,
     run: &Run<'_>,
@@ -746,7 +768,7 @@ pub(crate) async fn back_up<S: CloudStore>(
         created_ms: run.now_ms,
         scheduled: run.scheduled,
         items,
-        extra: serde_json::Map::new(),
+        extra: extra_of(run.layout)?,
     };
     let (set, bytes) = off_thread(move || {
         let bytes = serde_json::to_vec(&set).map_err(local_error)?;
@@ -1083,6 +1105,7 @@ mod tests {
                 scheduled: true,
                 now_ms,
                 leftovers: Box::leak(Box::new(BTreeSet::new())),
+                layout: None,
             }
         }
 

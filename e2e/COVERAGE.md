@@ -28,6 +28,7 @@ operator-list names. A source assertion alone is never labeled Render.
 | Advanced project filters | abandoned select interaction keeps the popover open; metadata filters update the shelf | 21 |
 | Project rename (toolbar inline) | edit, save, revert | 22 |
 | Back to library / reopen | project-close dirty-buffer flush survives reopen | 22, 50 |
+| Workspaces and folders | drag one project onto another to make and name a folder, project files unchanged on disk, arrangement kept after a reload, open a project from its folder, Back to that folder and Home to the top, make and open a folder from Cmd+K, rename it with F2, no workspace commands inside a project, export the workspace as a zip and import it back with the same folder and files, remove the folder and keep its projects, Settings > Appearance > Folders | 161 |
 | Direct project switch | dirty editor buffer is flushed before the target project loads | 50 |
 | Change book color / open via Enter | | — (low risk; color is cosmetic) |
 
