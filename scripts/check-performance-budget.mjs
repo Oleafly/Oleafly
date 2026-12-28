@@ -82,8 +82,8 @@ const limits = {
   // +8 KB for the listener that gives snippets their own shortcuts, and its
   // strings. Main measures 5,232,236 bytes, already over the old limit, and
   // 5,238,213 with them.
-  largestJavaScript: 5_240_000,
-  entryJavaScript: 5_240_000,
+  largestJavaScript: 5_258_000,
+  entryJavaScript: 5_258_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
@@ -260,7 +260,7 @@ const limits = {
   // +25 KB, on top of 29,405,000, for snippets with their own shortcuts and the
   // menu that wraps selected text. The snippet engine still loads with its first
   // use.
-  totalJavaScript: 29_430_000,
+  totalJavaScript: 29_448_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.

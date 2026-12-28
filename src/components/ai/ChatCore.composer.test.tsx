@@ -451,6 +451,7 @@ let workspaceSessionMemory: typeof import("./scope-model-memory").workspaceSessi
 let LATEX_ENGINE: typeof import("@/lib/document-engine").LATEX_ENGINE;
 let formatUsd: typeof import("@/lib/ai-pricing").formatUsd;
 let useFilesStore: typeof import("@/store/files").useFilesStore;
+let useCompileStore: typeof import("@/store/compile").useCompileStore;
 let useChatsStore: typeof import("@/store/chats").useChatsStore;
 let useComposerDrafts: typeof import("@/store/composer-drafts").useComposerDrafts;
 let builtinComposerId: typeof import("@/store/composer-drafts").builtinComposerId;
@@ -540,6 +541,7 @@ beforeAll(async () => {
   ({ LATEX_ENGINE } = await import("@/lib/document-engine"));
   ({ formatUsd } = await import("@/lib/ai-pricing"));
   ({ useFilesStore } = await import("@/store/files"));
+  ({ useCompileStore } = await import("@/store/compile"));
   ({ useChatsStore } = await import("@/store/chats"));
   ({ useComposerDrafts, builtinComposerId } = await import("@/store/composer-drafts"));
   ({ useSettingsStore } = await import("@/store/settings"));
@@ -3218,6 +3220,80 @@ describe("ChatCore local model requests", () => {
     expect(toolNames(0)).toContain("preview_figure");
     expect(mocks.runs[0].options.system).not.toContain("not loaded for this turn");
     await completeRun(0, "Done.");
+  });
+
+  it("uses the lean compile-fix profile when compile errors are submitted directly in Assistant on a local model", async () => {
+    configureLocal();
+    await renderChat();
+    sendFromComposer("Fix these compilation errors in main.tex:\n! Missing } inserted.\nl.29 \\frac{1}{2");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    const run = mocks.runs[0].options;
+    expect(toolNames(0)).toEqual(["read_file"]);
+    expect(run.system).toContain("call compile once");
+    expect(run.system).not.toContain("Agentic workflow");
+    expect(mocks.buildWorkspaceContext).not.toHaveBeenCalled();
+    expect(mocks.retrieveProjectChunks).not.toHaveBeenCalled();
+    await completeRun(0, "Fixed.");
+  });
+
+  it("attaches live compile errors with source lines when asking a local model to fix compile errors directly", async () => {
+    configureLocal();
+    const prevErrors = useCompileStore.getState().errors;
+    const prevFiles = useFilesStore.getState().files;
+    useCompileStore.setState({
+      errors: [
+        { line: 2, file: ".\\main.tex", message: "Missing } inserted.", kind: "error", explanation: null },
+      ],
+    });
+    useFilesStore.setState({
+      files: { ...prevFiles, "main.tex": { content: "\\begin{equation}\n  \\frac{1}{2,\n\\end{equation}", dirty: false } },
+    });
+    try {
+      await renderChat();
+      sendFromComposer("Fix the compile errors");
+      await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+      expect(mocks.runs[0].options.system).toContain("call compile once");
+      expect(lastUserContent(0)).toContain("> 2 |   \\frac{1}{2,");
+      expect(savedMessages()[0]?.content).toBe("Fix the compile errors");
+      await completeRun(0, "Fixed.");
+    } finally {
+      useCompileStore.setState({ errors: prevErrors });
+      useFilesStore.setState({ files: prevFiles });
+    }
+  });
+
+  it("keeps the local system prompt stable across turns and puts volatile workspace context on the user turn", async () => {
+    configureLocal();
+    mocks.buildWorkspaceContext
+      .mockResolvedValueOnce("### Live workspace context\nActive file: main.tex · cursor line 10")
+      .mockResolvedValueOnce("### Live workspace context\nActive file: main.tex · cursor line 42");
+    await renderChat();
+
+    sendFromComposer("Tighten paragraph one");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    const systemTurn1 = mocks.runs[0].options.system;
+    expect(systemTurn1).not.toContain("cursor line 10");
+    expect(lastUserContent(0)).toContain("cursor line 10");
+    await completeRun(0, "Updated paragraph one.");
+
+    sendFromComposer("Now tighten paragraph two");
+    await waitFor(() => expect(mocks.runs).toHaveLength(2));
+    expect(mocks.runs[1].options.system).toBe(systemTurn1);
+    expect(lastUserContent(1)).toContain("cursor line 42");
+    await completeRun(1, "Updated paragraph two.");
+  });
+
+  it("stays on the local profile when the user asks a question about a pasted compile error or uses a chat-only model", async () => {
+    configureLocal();
+    await renderChat();
+    sendFromComposer("What does ! Missing } inserted mean?");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    expect(mocks.runs[0].options.system).not.toContain("call compile once");
+    expect(mocks.runs[0].options.system).toContain("Agentic workflow");
+    await completeRun(0, "It means a closing brace is missing.");
   });
 });
 
