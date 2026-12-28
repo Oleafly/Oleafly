@@ -104,23 +104,24 @@ export function flushUse(now = Date.now()): void {
   } catch {}
 }
 
-function catalogKeys(): string[] {
+function catalogKeys(extra: readonly string[] = []): string[] {
   const keys = [
     ...registry.commands.map((command) => `cmd.${command.id}`),
     ...railTabIds().map((id) => `tab.${id}`),
+    ...extra,
   ];
   return [...new Set(keys.map(usageKey).filter((key): key is string => key !== null))];
 }
 
-export function installAppUsage(): void {
+export function installAppUsage(extraCatalog: readonly string[] = []): void {
   if (installed) return;
   installed = true;
   try {
-    install();
+    install(extraCatalog);
   } catch {}
 }
 
-function install(): void {
+function install(extraCatalog: readonly string[]): void {
   const now = Date.now();
   lastTick = now;
   lastInput = now;
@@ -171,5 +172,5 @@ function install(): void {
     }
   });
   window.addEventListener("pagehide", () => flushUse());
-  void appUsageCatalog(catalogKeys()).catch(() => {});
+  void appUsageCatalog(catalogKeys(extraCatalog)).catch(() => {});
 }

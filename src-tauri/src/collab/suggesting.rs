@@ -509,9 +509,27 @@ pub async fn collab_edit_mode_set(
 ) -> Result<(), CollabCommandError> {
     let scope = scope.unwrap_or_default();
     if let Some(live) = live_now(&project_id) {
-        return live.set_edit_mode(mode, scope).await;
+        live.set_edit_mode(mode, scope).await?;
+        crate::app_usage::feature_event(
+            "collab.suggestion",
+            "collab.suggest",
+            "collab",
+            Some(true),
+            None,
+            &[],
+        );
+        return Ok(());
     }
-    set_edit_mode(state.inner(), &project_id, mode, scope).map_err(CollabCommandError::from)
+    set_edit_mode(state.inner(), &project_id, mode, scope).map_err(CollabCommandError::from)?;
+    crate::app_usage::feature_event(
+        "collab.suggestion",
+        "collab.suggest",
+        "collab",
+        Some(true),
+        None,
+        &[],
+    );
+    Ok(())
 }
 
 #[tauri::command]

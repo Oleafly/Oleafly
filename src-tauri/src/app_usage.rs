@@ -26,8 +26,28 @@ const ERROR_MARKS: [&str; 12] = [
     "crashed",
     "timed out",
 ];
-const RENDERER_PREFIXES: [&str; 4] = ["cmd.", "tab.", "project.", "actions."];
-const RENDERER_EVENT_PREFIXES: [&str; 8] = [
+const RENDERER_PREFIXES: [&str; 19] = [
+    "cmd.",
+    "tab.",
+    "project.",
+    "actions.",
+    "editor.",
+    "exp.",
+    "cfg.",
+    "tool.",
+    "doc.",
+    "integ.",
+    "collab.",
+    "sync.",
+    "onboarding.",
+    "ai.completion.",
+    "ai.inline_edit.",
+    "ai.pdf_review",
+    "ai.ocr.",
+    "ai.plan_mode",
+    "ai.ask_",
+];
+const RENDERER_EVENT_PREFIXES: [&str; 15] = [
     "app.",
     "feature.",
     "view.",
@@ -36,8 +56,18 @@ const RENDERER_EVENT_PREFIXES: [&str; 8] = [
     "export.",
     "sync.",
     "onboarding.",
+    "editor.",
+    "setting.",
+    "tool.",
+    "doc.",
+    "ai.",
+    "collab.",
+    "integ.",
 ];
-const RENDERER_CATEGORIES: [&str; 7] = ["fpti", "perf", "project", "action", "sync", "ai", "agent"];
+const RENDERER_CATEGORIES: [&str; 12] = [
+    "fpti", "perf", "project", "action", "sync", "ai", "agent", "editor", "tool", "collab", "doc",
+    "config",
+];
 const SAFE_ERROR_PROPS: [&str; 14] = [
     "engine",
     "duration_ms",
@@ -302,6 +332,44 @@ pub fn agent_session(agent_id: &str) {
     }
 }
 
+pub fn feature(key: &str) {
+    count(key);
+}
+
+pub fn feature_event(
+    key: &str,
+    event: &str,
+    cat: &str,
+    ok: Option<bool>,
+    dur_ms: Option<u64>,
+    props: &[(&str, Prop)],
+) {
+    count(key);
+    if let Some(usage) = USAGE.get() {
+        usage.event(event, cat, ok, dur_ms, props);
+    }
+}
+
+pub fn setting_toggle(key: &str, counter: Option<&str>, enabled: bool) {
+    if enabled {
+        if let Some(counter) = counter {
+            count(counter);
+        }
+    }
+    if let Some(usage) = USAGE.get() {
+        usage.event(
+            "setting.toggle",
+            "config",
+            None,
+            None,
+            &[
+                ("key", Prop::Str(key.to_string())),
+                ("on", Prop::Bool(enabled)),
+            ],
+        );
+    }
+}
+
 fn from_renderer(key: &str) -> bool {
     RENDERER_PREFIXES
         .iter()
@@ -339,6 +407,35 @@ fn native_catalog() -> Vec<String> {
                 "project.notes",
                 "actions.run",
                 "actions.automatic",
+                "doc.create.blank",
+                "doc.template.use",
+                "doc.checkpoint.save",
+                "doc.checkpoint.restore",
+                "doc.git.commit",
+                "doc.git.push",
+                "doc.git.pull",
+                "doc.pdf.annotate",
+                "integ.terminal.open",
+                "integ.mcp.call",
+                "ai.dictation",
+                "ai.research_task.create",
+                "ai.research_task.start",
+                "ai.research_task.apply",
+                "ai.skill.create",
+                "ai.skill.install",
+                "tool.quick_capture",
+                "exp.phitex",
+                "exp.acp_v2",
+                "exp.acp_providers",
+                "collab.share",
+                "collab.join",
+                "collab.live.start",
+                "collab.remote_live.start",
+                "collab.comment",
+                "collab.note.publish",
+                "collab.suggestion",
+                "sync.connect",
+                "sync.run",
             ]
             .map(String::from),
         )
@@ -540,10 +637,29 @@ mod tests {
 
     #[test]
     fn the_catalog_keeps_the_renderer_keys_and_adds_the_native_ones() {
-        let all = renderer_catalog(vec!["cmd.export-pdf".into(), "ai.made-up".into()]);
+        let all = renderer_catalog(vec![
+            "cmd.export-pdf".into(),
+            "editor.mode.visual".into(),
+            "exp.ai_completion".into(),
+            "ai.completion.accept".into(),
+            "tool.pdf-to-latex".into(),
+            "ai.made-up".into(),
+        ]);
         assert!(all.contains(&"cmd.export-pdf".to_string()));
+        assert!(all.contains(&"editor.mode.visual".to_string()));
+        assert!(all.contains(&"exp.ai_completion".to_string()));
+        assert!(all.contains(&"ai.completion.accept".to_string()));
+        assert!(all.contains(&"tool.pdf-to-latex".to_string()));
         assert!(!all.contains(&"ai.made-up".to_string()));
         assert!(all.contains(&"compile.typst.ok".to_string()));
+        assert!(all.contains(&"exp.phitex".to_string()));
+        assert!(all.contains(&"collab.share".to_string()));
+        assert!(allowed_renderer_event("editor.mode", "editor"));
+        assert!(allowed_renderer_event("setting.toggle", "config"));
+        assert!(allowed_renderer_event("tool.open", "tool"));
+        assert!(allowed_renderer_event("doc.export", "doc"));
+        assert!(!allowed_renderer_event("evil.event", "editor"));
+        assert!(!allowed_renderer_event("editor.mode", "unknown"));
     }
 
     #[test]

@@ -2497,9 +2497,18 @@ fn ahead_behind_at(root: &PathBuf) -> Result<AheadBehind, String> {
 #[tauri::command]
 pub async fn git_push(project_id: String) -> Result<String, String> {
     let auth = remote_auth_for_project(&project_id).await?;
-    tauri::async_runtime::spawn_blocking(move || git_push_sync(project_id, auth))
+    let result = tauri::async_runtime::spawn_blocking(move || git_push_sync(project_id, auth))
         .await
-        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())??;
+    crate::app_usage::feature_event(
+        "doc.git.push",
+        "doc.git",
+        "doc",
+        Some(true),
+        None,
+        &[("action", oleafly_usage::Prop::Str("push".to_string()))],
+    );
+    Ok(result)
 }
 
 fn git_push_sync(project_id: String, auth: RemoteAuth) -> Result<String, String> {
@@ -2549,7 +2558,16 @@ pub async fn git_pull(
     project_id: String,
     expected_generation: Option<u64>,
 ) -> Result<GitPullResult, String> {
-    git_pull_with_runtime(app, state, project_id, expected_generation).await
+    let result = git_pull_with_runtime(app, state, project_id, expected_generation).await?;
+    crate::app_usage::feature_event(
+        "doc.git.pull",
+        "doc.git",
+        "doc",
+        Some(true),
+        None,
+        &[("action", oleafly_usage::Prop::Str("pull".to_string()))],
+    );
+    Ok(result)
 }
 
 async fn git_pull_with_runtime<R: tauri::Runtime>(
@@ -3723,13 +3741,24 @@ pub async fn git_unstage_all(project_id: String) -> Result<(), String> {
 
 #[tauri::command]
 pub async fn git_commit(project_id: String, message: String) -> Result<bool, String> {
-    tauri::async_runtime::spawn_blocking(move || -> Result<bool, String> {
+    let committed = tauri::async_runtime::spawn_blocking(move || -> Result<bool, String> {
         let _worktree = crate::worktree_lock::ProjectWorktreeLock::exclusive(&project_id)?;
         let root = existing_repo(&project_id)?;
         commit_index(&root, &message)
     })
     .await
-    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())??;
+    if committed {
+        crate::app_usage::feature_event(
+            "doc.git.commit",
+            "doc.git",
+            "doc",
+            Some(true),
+            None,
+            &[("action", oleafly_usage::Prop::Str("commit".to_string()))],
+        );
+    }
+    Ok(committed)
 }
 
 #[tauri::command]

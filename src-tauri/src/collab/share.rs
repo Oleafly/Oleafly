@@ -935,9 +935,18 @@ pub async fn collab_share_project(
             },
         );
     };
-    share_project(state.inner(), &host, &progress, &project_id, server)
+    let info = share_project(state.inner(), &host, &progress, &project_id, server)
         .await
-        .map_err(CollabCommandError::from)
+        .map_err(CollabCommandError::from)?;
+    crate::app_usage::feature_event(
+        "collab.share",
+        "collab.share",
+        "collab",
+        Some(true),
+        None,
+        &[],
+    );
+    Ok(info)
 }
 
 #[tauri::command]
@@ -1178,9 +1187,18 @@ pub async fn collab_join_project(
     let shared = parse_id(&shared_project_id, "project")?;
     let host = AppHost::new(app.clone());
     let progress = |progress: JoinProgress| super::joining::emit(&app, progress);
-    join_project(state.inner(), &host, &progress, server, shared)
+    let joined = join_project(state.inner(), &host, &progress, server, shared)
         .await
-        .map_err(CollabCommandError::from)
+        .map_err(CollabCommandError::from)?;
+    crate::app_usage::feature_event(
+        "collab.join",
+        "collab.join",
+        "collab",
+        Some(true),
+        None,
+        &[],
+    );
+    Ok(joined)
 }
 
 #[tauri::command]

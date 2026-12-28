@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "@/lib/tool-catalog";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import { logError } from "@/lib/log";
 import { toast } from "@/lib/toast";
 import { useDiagramComposerStore, type DiagramComposerLanguage } from "@/store/diagram-composer";
@@ -39,6 +40,8 @@ export function openDiagramComposerChooser(): void {
 }
 
 export function openDiagramComposer(language: DiagramComposerLanguage): Promise<void> {
+  countUse(`tool.diagram.${language}`);
+  trackEvent("tool.diagram", "tool", { props: { language } });
   const composer = useDiagramComposerStore.getState();
   composer.setChooserOpen(false);
   composer.requestLanguage(language);
@@ -89,6 +92,8 @@ export async function openTool(tool: ToolDefinition): Promise<void> {
       await openHomePage("reference");
       return;
     case "typst-project":
+      countUse(`tool.${tool.id}`);
+      trackEvent("tool.open", "tool", { props: { tool: tool.id, mode: tool.destination.mode } });
       await startTypstDocument(tool.destination.mode);
   }
 }

@@ -1,5 +1,6 @@
 import type { ExtractedFigure } from "@oleafly/pdf-to-latex";
 import { logError } from "@/lib/log";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import {
   createProjectFromPdfConversion,
   createProjectFromDocx,
@@ -156,6 +157,8 @@ async function publishConversion(): Promise<boolean> {
         dataBase64: dataUrlToBase64(figure.pngDataUrl),
       })),
     );
+    countUse("doc.import.pdf");
+    trackEvent("doc.import", "doc", { ok: true, props: { source: "pdf" } });
   } catch (e) {
     notifyError("import", e, i18n.t(($) => $.library.newProject.createFailed));
     return false;

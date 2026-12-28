@@ -7,6 +7,7 @@ import { requestedGhostCompletion, type GhostRequest } from "@oleafly/editor";
 import { i18n } from "@/i18n";
 import { streamViaBackend, warmAgentConnection, type ProviderOverride } from "@/lib/agent-backend";
 import { markupRule } from "@/lib/ai-inline";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import { describeError } from "@/lib/app-error";
 import { getConfigCached } from "@/lib/config-cache";
 import { logWarning } from "@/lib/log";
@@ -64,8 +65,10 @@ export async function requestAiCompletion({ before, after, signal, onText }: Gho
   try {
     const config = await getConfigCached();
     if (signal.aborted || !hasConfiguredProvider(config)) return;
+    countUse("ai.completion.request");
     const files = useFilesStore.getState();
     let text = "";
+    let shown = false;
     await streamViaBackend(
       {
         system: systemPrompt(files.engineLoaded ? files.engine : undefined),
@@ -81,7 +84,12 @@ export async function requestAiCompletion({ before, after, signal, onText }: Gho
       (event) => {
         if (event.kind !== "textDelta") return;
         text += event.text;
-        onText(unfenced(text));
+        const cleaned = unfenced(text);
+        if (!shown && cleaned.trim().length > 0) {
+          shown = true;
+          countUse("ai.completion.shown");
+        }
+        onText(cleaned);
       },
       signal,
       chosenModel(config),
@@ -107,4 +115,8 @@ export function aiCompletionActive(): boolean {
 export const aiCompletionExtension = requestedGhostCompletion(requestAiCompletion, {
   enabled: aiCompletionActive,
   warm: warmAiCompletion,
+  onAccept: () => {
+    countUse("ai.completion.accept");
+    trackEvent("ai.completion.accept", "ai");
+  },
 });

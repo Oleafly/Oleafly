@@ -418,7 +418,16 @@ pub async fn checkpoint_save(
     text: Option<String>,
 ) -> Result<crate::checkpoint_publication::CheckpointPublicationOutcome, String> {
     require_active_project(&project_id)?;
-    crate::checkpoint_publication::save_version(&project_id, text).await
+    let outcome = crate::checkpoint_publication::save_version(&project_id, text).await?;
+    crate::app_usage::feature_event(
+        "doc.checkpoint.save",
+        "doc.checkpoint",
+        "doc",
+        Some(true),
+        None,
+        &[("action", oleafly_usage::Prop::Str("save".to_string()))],
+    );
+    Ok(outcome)
 }
 
 fn checkpoint_inspect_sync(project_id: &str) -> Result<CheckpointStoreInspection, String> {
@@ -667,7 +676,7 @@ pub async fn checkpoint_restore(
     )
     .await?;
     mutation.value?;
-    crate::project::publish_project_state_changed(
+    let published = crate::project::publish_project_state_changed(
         &app,
         &state,
         &project_id,
@@ -675,7 +684,16 @@ pub async fn checkpoint_restore(
         "checkpoint-restore",
         true,
         Some(mutation.generation),
-    )
+    )?;
+    crate::app_usage::feature_event(
+        "doc.checkpoint.restore",
+        "doc.checkpoint",
+        "doc",
+        Some(true),
+        None,
+        &[("action", oleafly_usage::Prop::Str("restore".to_string()))],
+    );
+    Ok(published)
 }
 
 pub(crate) fn restore_project_checkpoint(

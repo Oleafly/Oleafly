@@ -5,6 +5,7 @@ import {
   handoffToAssistant,
 } from "@/features/assistant-handoff";
 import { COMPILE_ERRORS_CONTEXT } from "@/lib/assistant-profile";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import { formatCompileErrorDetails } from "@/lib/compile-error-excerpt";
 import { type ComposerContextItem, registerComposerContextKind } from "@/lib/composer-context";
 import { sourceHash } from "@/lib/project-intelligence/source";
@@ -212,6 +213,8 @@ export async function askAiAboutCompileErrors() {
     .getState()
     .errors.filter((error) => error.kind === "error")
     .slice(0, 8);
+  countUse("ai.ask_compile_error");
+  trackEvent("ai.ask_compile_error", "ai");
   handoffToAssistant("", { autoSend: false, context: [compileErrorsItem(errors)] });
 }
 

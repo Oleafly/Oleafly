@@ -5442,6 +5442,14 @@ pub fn create_project<R: tauri::Runtime>(
 ) -> Result<String, String> {
     let project_id = create_blank_project(name)?;
     record_tex_spec_for_new_project(&app, &project_id);
+    crate::app_usage::feature_event(
+        "doc.create.blank",
+        "doc.create",
+        "doc",
+        Some(true),
+        None,
+        &[("kind", oleafly_usage::Prop::Str("blank".to_string()))],
+    );
     Ok(project_id)
 }
 
@@ -8498,6 +8506,14 @@ pub fn create_project_from_template(
     })?;
     initialize_git_for_new_project(&project_id);
     record_tex_spec_for_new_project(&app, &project_id);
+    crate::app_usage::feature_event(
+        "doc.template.use",
+        "doc.template",
+        "doc",
+        Some(true),
+        None,
+        &[("action", oleafly_usage::Prop::Str("use".to_string()))],
+    );
     Ok(project_id)
 }
 

@@ -602,7 +602,19 @@ pub async fn acp_set_preferences(
     prefs: AcpPreferences,
 ) -> Result<AcpPreferences, String> {
     super::setup::require_project_window(caller_label(&webview)?.as_str())?;
-    runtime.inner().clone().set_preferences(prefs).await
+    let previous = runtime.preferences();
+    let updated = runtime.inner().clone().set_preferences(prefs).await?;
+    if updated.experimental_v2 != previous.experimental_v2 {
+        crate::app_usage::setting_toggle("exp.acp_v2", Some("exp.acp_v2"), updated.experimental_v2);
+    }
+    if updated.experimental_providers != previous.experimental_providers {
+        crate::app_usage::setting_toggle(
+            "exp.acp_providers",
+            Some("exp.acp_providers"),
+            updated.experimental_providers,
+        );
+    }
+    Ok(updated)
 }
 
 #[tauri::command]

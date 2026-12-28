@@ -16,6 +16,7 @@ import { pickSavePath } from "@/lib/native-file-dialog";
 import { notifyError, toast } from "@/lib/toast";
 import { decodeAppError, describeError } from "@/lib/app-error";
 import { i18n } from "@/i18n";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import { base64ToBytes, bytesToBase64 } from "@/lib/base64";
 
 type Convert = (tex: string, display: boolean) => string;
@@ -358,6 +359,8 @@ export async function saveEquationAsSvg(): Promise<void> {
       new TextEncoder().encode(svg),
       i18n.t(($) => $.editor.equationExport.svgKind),
     );
+    countUse("doc.export.equation");
+    trackEvent("doc.export", "doc", { ok: true, props: { format: "equation-svg" } });
   } catch (e) {
     notifyError(
       "export equation svg",
@@ -381,6 +384,8 @@ export async function saveEquationAsPng(scale = 3, background: string | null = "
       bytes,
       i18n.t(($) => $.editor.equationExport.pngKind),
     );
+    countUse("doc.export.equation");
+    trackEvent("doc.export", "doc", { ok: true, props: { format: "equation-png" } });
   } catch (e) {
     notifyError(
       "export equation png",

@@ -30,6 +30,7 @@ import { isMac } from "@/lib/utils";
 import { registerE2EImports } from "@/lib/e2e-import-registry";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { installAppUsage } from "@/lib/app-usage";
+import { extraUsageCatalog, installAppUsageObservers } from "@/lib/app-usage-observers";
 
 markBootStage("entry-evaluated");
 
@@ -98,7 +99,10 @@ async function bootstrap(): Promise<void> {
   }
   registerContributions();
   markBootStage("contributions-registered");
-  if (view === "main") installAppUsage();
+  if (view === "main") {
+    installAppUsage(extraUsageCatalog());
+    installAppUsageObservers();
+  }
   await installDevelopmentProbe();
   installErrorLogging();
   installSelectAllRouting();

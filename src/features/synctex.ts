@@ -1,4 +1,5 @@
 import { synctexInverse, synctexMapLine } from "@/lib/tauri";
+import { countUse } from "@/lib/app-usage";
 import {
   getCurrentLine,
   getEditorView,
@@ -315,6 +316,7 @@ export async function inverseFromClick(
   try {
     if (!(await focusInverseTarget(store, context, target.path))) return false;
     placeInverseCursor(target.line, target.column, word, wordContext);
+    countUse("editor.synctex.inverse");
     return true;
   } catch (e) {
     void logError("synctex inverse", e);

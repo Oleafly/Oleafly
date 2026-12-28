@@ -1,4 +1,5 @@
 import { aiFeaturesReady } from "@/lib/ai-route";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import {
   compileIsolated,
   deleteCustomTemplate,
@@ -302,6 +303,8 @@ export async function saveGeneratedTemplate(
     : null;
   if (b64) files.push({ name: "preview.png", content: "", content_base64: b64 });
   await saveCustomTemplate(id, JSON.stringify(manifest, null, 2), files);
+  countUse("doc.template.generate");
+  trackEvent("doc.template", "doc", { ok: true, props: { action: "generate", engine: template.engine } });
   return id;
 }
 

@@ -28,6 +28,14 @@ pub async fn collab_live_start(
         .await
         .map_err(CollabCommandError::from)?;
     settle_started(app, project_id).await;
+    crate::app_usage::feature_event(
+        "collab.live.start",
+        "collab.live",
+        "collab",
+        Some(true),
+        None,
+        &[("kind", oleafly_usage::Prop::Str("server".to_string()))],
+    );
     Ok(info)
 }
 

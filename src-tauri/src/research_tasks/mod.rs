@@ -75,6 +75,7 @@ pub(crate) async fn set_enabled(state: &ResearchTaskState, enabled: bool) -> Res
     .map_err(|error| format!("configuration worker failed: {error}"))?;
     stored?;
     state.set_enabled(enabled);
+    crate::app_usage::setting_toggle("exp.research_tasks", Some("exp.research_tasks"), enabled);
     if enabled {
         state.launch_ready().await?;
         return Ok(());
@@ -263,10 +264,19 @@ pub async fn research_task_create(
     draft: ResearchTaskDraft,
 ) -> Result<ResearchTaskView, String> {
     ensure_enabled(&state)?;
-    blocking_task_command(&state, move |state| {
+    let view = blocking_task_command(&state, move |state| {
         state.create(draft).map(|task| (&task).into())
     })
-    .await
+    .await?;
+    crate::app_usage::feature_event(
+        "ai.research_task.create",
+        "ai.research_task",
+        "ai",
+        Some(true),
+        None,
+        &[("action", oleafly_usage::Prop::Str("create".to_string()))],
+    );
+    Ok(view)
 }
 
 #[tauri::command]
@@ -290,10 +300,19 @@ pub async fn research_task_start(
     let requested_id = task_id.clone();
     blocking_task_command(&state, move |state| state.request_start(&requested_id)).await?;
     state.launch_ready().await?;
-    blocking_task_command(&state, move |state| {
+    let view = blocking_task_command(&state, move |state| {
         state.store()?.require(&task_id).map(|task| (&task).into())
     })
-    .await
+    .await?;
+    crate::app_usage::feature_event(
+        "ai.research_task.start",
+        "ai.research_task",
+        "ai",
+        Some(true),
+        None,
+        &[("action", oleafly_usage::Prop::Str("start".to_string()))],
+    );
+    Ok(view)
 }
 
 #[tauri::command]
@@ -486,6 +505,14 @@ pub async fn research_task_apply(
         Some(mutation.generation),
     )?;
     state.launch_ready().await?;
+    crate::app_usage::feature_event(
+        "ai.research_task.apply",
+        "ai.research_task",
+        "ai",
+        Some(true),
+        None,
+        &[("action", oleafly_usage::Prop::Str("apply".to_string()))],
+    );
     Ok(TaskApplyResult {
         task: (&task).into(),
         project_state,
