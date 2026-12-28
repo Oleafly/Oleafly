@@ -5,15 +5,39 @@ import { ChevronRight } from "lucide-react";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { MenuKeys } from "@/components/ui/kbd";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
-import { MENU_OPEN_SUBMENU, MENU_ROW_HIGHLIGHT, keepTypingInMenu, markInput } from "@/components/ui/dropdown-menu";
-import { cn, FROSTED } from "@/lib/utils";
+import {
+  MENU_OPEN_SUBMENU,
+  MENU_ROW_HIGHLIGHT,
+  keepMovedFocus,
+  keepTypingInMenu,
+  markInput,
+} from "@/components/ui/dropdown-menu";
+import { cn, FROSTED, isMac } from "@/lib/utils";
 
 const ContextMenu = ContextMenuPrimitive.Root;
-const ContextMenuTrigger = ContextMenuPrimitive.Trigger;
 const ContextMenuGroup = ContextMenuPrimitive.Group;
 const ContextMenuPortal = ContextMenuPrimitive.Portal;
 const ContextMenuSub = ContextMenuPrimitive.Sub;
 const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;
+
+const ContextMenuTrigger = React.forwardRef<
+  React.ElementRef<typeof ContextMenuPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Trigger>
+>(({ onClickCapture, ...props }, ref) => (
+  <ContextMenuPrimitive.Trigger
+    ref={ref}
+    onClickCapture={(event) => {
+      if (isMac && event.ctrlKey) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      onClickCapture?.(event);
+    }}
+    {...props}
+  />
+));
+ContextMenuTrigger.displayName = ContextMenuPrimitive.Trigger.displayName;
 
 const ContextMenuSubTrigger = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.SubTrigger>,
@@ -68,10 +92,14 @@ ContextMenuSubContent.displayName = ContextMenuPrimitive.SubContent.displayName;
 const ContextMenuContent = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>
->(({ className, onKeyDown, onPointerMove, ...props }, ref) => {
+>(({ className, onKeyDown, onPointerMove, onCloseAutoFocus, ...props }, ref) => {
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Content
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          keepMovedFocus(event);
+        }}
         onKeyDown={(event) => {
           markInput(event);
           onKeyDown?.(event);

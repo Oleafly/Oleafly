@@ -943,7 +943,9 @@
   "home": {
     "ariaLabel": "Trang chủ",
     "label": "Trang chủ",
-    "tooltip": "Quay về thư viện dự án"
+    "tooltip": "Quay về thư viện dự án",
+    "back": "Quay lại “{{name}}”",
+    "goHome": "Về trang chủ"
   },
   "importDestination": {
     "scansGoTo": "Bản quét được đưa vào {{provider}}"

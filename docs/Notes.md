@@ -875,6 +875,8 @@ The settings are in Settings > Data Storage > Cloud sync, under Backups:
   from your storage, along with any file only they used.
 - **Include projects** adds your projects to the backup. It's off by default,
   because projects already sync with their checkpoints and can be large.
+  Backups also hold your library's workspaces and folders (see
+  [Project library](ProjectLibrary.md#folders-and-cloud-sync)).
 - **Back up now** starts one straight away.
 
 Each computer keeps its own backups, and the list shows the backups of all your

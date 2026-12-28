@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ColorDot } from "@/components/ui/color-swatch";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { CONTEXT_MENU_KIT, DROPDOWN_MENU_KIT, type MenuKit } from "@/components/ui/menu-kit";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useNearViewport } from "@/hooks/use-near-viewport";
 import { ROW_WINDOW_ITEM } from "@/hooks/use-row-window";
@@ -12,10 +13,7 @@ import { cn } from "@/lib/utils";
 import { AgentTag, NoteChip } from "./note-icons";
 import { NotePreview } from "./note-preview";
 import {
-  CONTEXT_MENU_KIT,
   ConflictMark,
-  DROPDOWN_MENU_KIT,
-  type MenuKit,
   type NoteActions,
   NoteMenuItems,
   NoteRenameInput,

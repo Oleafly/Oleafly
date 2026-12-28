@@ -384,7 +384,8 @@ passage on the PDF and choose **Place here**.
 Annotations are saved per project in the project's state folder, `.oleafly/`
 for library projects and the linked state folder for folders opened in place.
 They stay on this computer, out of Git and out of collaboration sync, and are
-never written into the PDF. A file that can't be read is set aside next to the
+never written into the PDF. Exporting a whole workspace or folder as a zip takes
+them along, see [ProjectLibrary.md](ProjectLibrary.md). A file that can't be read is set aside next to the
 new one instead of being overwritten, and a file saved by a newer version of
 Oleafly opens read-only.
 

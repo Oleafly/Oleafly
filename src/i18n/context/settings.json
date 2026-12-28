@@ -388,6 +388,18 @@
         "second": "Sample body text in the preview. Keep it about this long.",
         "third": "Sample body text in the preview. Keep it about this long."
       }
+    },
+    "folders": {
+      "shape": {
+        "label": "Heading for the shape of a folder's front on the home screen",
+        "curved": "The front has a wavy top edge",
+        "flat": "The front has a straight top edge"
+      },
+      "contents": {
+        "label": "Heading for how project covers are arranged inside a folder",
+        "stacked": "Covers overlap like a pile of papers",
+        "bookshelf": "Covers stand side by side like book spines"
+      }
     }
   },
   "citations": {

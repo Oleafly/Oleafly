@@ -65,7 +65,9 @@
       "markdownFilter": "File type name in the native open dialog"
     },
     "archiveTitle": "Title of the import dialog step that lists the projects found inside one .zip archive",
-    "archiveDescription": "Shown under that title. Every project starts ticked; each ticked one becomes a separate project in the library"
+    "archiveDescription": "Shown under that title. Every project starts ticked; each ticked one becomes a separate project in the library",
+    "renamedFiles_one": "Shown after an import when a file name from another system, such as a:b.pdf, is not possible on this computer",
+    "renamedFiles_other": "Shown after an import when a file name from another system, such as a:b.pdf, is not possible on this computer"
   },
   "pdfImport": {
     "local": "Badge saying the conversion runs on this computer, nothing is uploaded",
@@ -209,6 +211,50 @@
       "by": "{{author}} is the template's author as shown on its gallery page",
       "copyNote": "Open as Template is the label of a button on Overleaf. Use the name Overleaf's own interface gives it in this language if there is one",
       "lookUp": "Button that fetches the template's details from the pasted link"
+    }
+  },
+  "organize": {
+    "firstWorkspace": "Name shown for the first workspace until the user renames it",
+    "folder": "Kind of item in the list view, next to Document or Diagram. A folder groups projects on the home screen and is not a folder on disk",
+    "both": "Joins the two counts, such as 2 folders, 5 projects",
+    "foundIn": "Under a search result. {{place}} is a folder or workspace name",
+    "path": "Screen reader name of the row of folder names above the shelf",
+    "back": "{{name}} is the folder or workspace one level up",
+    "menu": {
+      "openFolder": "Opens a folder of projects on the home screen, not a folder on disk",
+      "moveTo": "Opens a dialog that lists folders and workspaces to move the item to. Also that dialog's name",
+      "moveOut": "Moves the item one level up",
+      "exportFolder": "Menu row. Saves the folder and its projects as one zip file that Oleafly can import on any computer",
+      "remove": "Takes the folder away and keeps the projects in it. Not a deletion"
+    },
+    "workspace": {
+      "current": "Screen reader name of the button that opens the list of workspaces",
+      "toFolder": "Removes the open workspace and puts everything in it into a new folder of another workspace",
+      "rename": "Renames the open workspace. Row in a narrow menu, so keep it short",
+      "export": "Row in a narrow menu. Saves the whole workspace as one zip file that Oleafly can import on any computer"
+    },
+    "move": {
+      "itemPlaceholder": "Placeholder of the search field. The user picks the destination from the list below it",
+      "here": "Shown beside the place the item is already in",
+      "hint": "Follows the pointer during a drag and says where a drop would put the item. {{name}} is a folder or workspace"
+    },
+    "done": {
+      "undo": "Button on the message that follows a move. Takes the move back"
+    },
+    "sample": {
+      "folder": "Name of the example folder in the settings previews",
+      "introduction": "Example project name",
+      "methods": "Example project name, a methods chapter",
+      "results": "Example project name, a results chapter",
+      "slides": "Example project name, slides for a thesis defense",
+      "poster": "Example project name, a conference poster"
+    },
+    "command": {
+      "keywords": "Search words for the command palette, never shown. Put the words a user of this language would type, separated by spaces",
+      "goUp": "Command that opens the folder one level up",
+      "moveFolder": "Command that opens a list of places to move the open folder to",
+      "undo": "Takes back the last move, rename or removal of a folder",
+      "look": "Opens the settings for the shape of folders"
     }
   }
 }

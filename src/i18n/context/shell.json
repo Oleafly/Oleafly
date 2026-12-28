@@ -90,7 +90,8 @@
     }
   },
   "home": {
-    "label": "Button text that returns to the project library"
+    "label": "Button text that returns to the project library",
+    "back": "Hint of the back arrow in a project. {{name}} is a folder, a project, a tool or Notes"
   },
   "keys": {
     "enter": "Name printed on the Enter keycap in shortcut hints; use the name on keyboards sold for this language",

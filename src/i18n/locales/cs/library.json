@@ -216,6 +216,135 @@
       "failed_other": "{{count}} projektů se nepodařilo smazat."
     }
   },
+  "organize": {
+    "firstWorkspace": "Výchozí pracovní prostor",
+    "folder": "Složka",
+    "folderName": "Název složky",
+    "newFolder": "Nová složka",
+    "newFolderNumbered": "Nová složka {{number}}",
+    "openFolder": "Otevřít složku {{name}}",
+    "folderActions": "Akce pro složku {{name}}",
+    "expand": "Zobrazit obsah: {{name}}",
+    "collapse": "Skrýt obsah: {{name}}",
+    "nothingInside": "Žádné projekty",
+    "folderCount_one": "{{count}} složka",
+    "folderCount_few": "{{count}} složky",
+    "folderCount_many": "{{count}} složky",
+    "folderCount_other": "{{count}} složek",
+    "projectCount_one": "{{count}} projekt",
+    "projectCount_few": "{{count}} projekty",
+    "projectCount_many": "{{count}} projektu",
+    "projectCount_other": "{{count}} projektů",
+    "itemCount_one": "{{count}} položka",
+    "itemCount_few": "{{count}} položky",
+    "itemCount_many": "{{count}} položky",
+    "itemCount_other": "{{count}} položek",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "Umístění: {{place}}",
+    "path": "Cesta ke složce",
+    "back": "Zpět na {{name}}",
+    "menu": {
+      "openFolder": "Otevřít složku",
+      "newProjectInside": "Nový projekt uvnitř",
+      "newFolderInside": "Nová složka uvnitř",
+      "rename": "Přejmenovat",
+      "color": "Barva složky",
+      "moveTo": "Přesunout do",
+      "moveOut": "Přesunout ven ze složky",
+      "exportFolder": "Exportovat složku jako zip",
+      "remove": "Odebrat složku",
+      "newFolderWith_one": "Nová složka s {{count}} položkou",
+      "newFolderWith_few": "Nová složka s {{count}} položkami",
+      "newFolderWith_many": "Nová složka s {{count}} položky",
+      "newFolderWith_other": "Nová složka s {{count}} položkami"
+    },
+    "workspace": {
+      "current": "Pracovní prostor: {{name}}",
+      "menu": "Pracovní prostory",
+      "name": "Název pracovního prostoru",
+      "create": "Nový pracovní prostor",
+      "rename": "Přejmenovat pracovní prostor",
+      "export": "Exportovat pracovní prostor jako zip",
+      "toFolder": "Změnit na složku"
+    },
+    "move": {
+      "itemPlaceholder": "Přesunout „{{name}}“ do",
+      "itemsPlaceholder_one": "Přesunout {{count}} položku do",
+      "itemsPlaceholder_few": "Přesunout {{count}} položky do",
+      "itemsPlaceholder_many": "Přesunout {{count}} položky do",
+      "itemsPlaceholder_other": "Přesunout {{count}} položek do",
+      "here": "Už je tady",
+      "create": "Nová složka „{{name}}“",
+      "noMatches": "Žádná složka ani pracovní prostor se tak nejmenuje",
+      "hint": "Přesunout do: {{name}}",
+      "choose": "Vyberte pracovní prostor",
+      "selected": "Přesunout vybrané do"
+    },
+    "done": {
+      "movedItem": "„{{name}}“ přesunuto do „{{place}}“",
+      "movedItems_one": "{{count}} položka přesunuta do „{{place}}“",
+      "movedItems_few": "{{count}} položky přesunuty do „{{place}}“",
+      "movedItems_many": "{{count}} položky přesunuto do „{{place}}“",
+      "movedItems_other": "{{count}} položek přesunuto do „{{place}}“",
+      "removedFolder": "„{{name}}“ odebráno",
+      "removedFolderKept": "„{{name}}“ odebráno. Všechno, co bylo uvnitř, je teď o úroveň výš.",
+      "workspaceIsFolder": "„{{name}}“ je teď složka v „{{place}}“",
+      "removedWorkspace": "„{{name}}“ odebráno",
+      "undo": "Zpět"
+    },
+    "empty": {
+      "folderTitle": "Tato složka je prázdná",
+      "folderDescription": "Přetáhněte sem projekty nebo vytvořte nový tlačítkem Nový projekt.",
+      "workspaceTitle": "„{{name}}“ nic neobsahuje",
+      "workspaceDescription": "Vytvořte projekt nebo sem nějaký přesuňte z jiného pracovního prostoru."
+    },
+    "export": {
+      "title": "Exportovat „{{name}}“",
+      "description": "Oleafly uloží všechny projekty a složky do jednoho souboru zip. Importovat ho můžete v Oleafly ve Windows, macOS i Linuxu.",
+      "progress": "Projekty: {{done}} z {{total}}",
+      "done_one": "Exportován {{count}} projekt",
+      "done_few": "Exportovány {{count}} projekty",
+      "done_many": "Exportováno {{count}} projektu",
+      "done_other": "Exportováno {{count}} projektů",
+      "doneSkipped": "Exportované projekty: {{exported}} z {{total}}. Zbytek se nepodařilo přečíst.",
+      "failed": "„{{name}}“ se nepodařilo exportovat. Podrobnosti najdete v protokolu aplikace.",
+      "counting": "Přidávání projektů do souboru zip"
+    },
+    "locked": {
+      "newer": "Tuto knihovnu uspořádala novější verze Oleafly. Chcete-li ji změnit, aktualizujte Oleafly.",
+      "unreadable": "Oleafly nedokázalo přečíst vaše složky, a proto je nebude měnit. Podrobnosti najdete v protokolu aplikace."
+    },
+    "recovery": {
+      "restored": "Oleafly obnovilo vaše složky ze zálohy. Vaše projekty jsou v bezpečí.",
+      "lost": "Oleafly nedokázalo přečíst vaše složky a nemělo jejich zálohu. Vaše projekty jsou v bezpečí."
+    },
+    "saveFailed": "Složky se nepodařilo uložit. Poslední změna byla vrácena.",
+    "sample": {
+      "folder": "Disertace",
+      "introduction": "Úvod",
+      "methods": "Metody",
+      "results": "Výsledky",
+      "slides": "Prezentace k obhajobě",
+      "poster": "Plakát"
+    },
+    "command": {
+      "group": "Pracovní prostory a složky",
+      "folders": "Složky",
+      "keywords": "pracovní prostor složka uspořádat skupina sbírka",
+      "goToWorkspace": "Přejít do pracovního prostoru",
+      "goToFolder": "Přejít do složky",
+      "goUp": "O složku výš",
+      "renameFolder": "Přejmenovat složku",
+      "moveFolder": "Přesunout složku do",
+      "moveProject": "Přesunout projekt do složky",
+      "workspaceToFolder": "Změnit pracovní prostor na složku",
+      "import": "Importovat projekt nebo pracovní prostor",
+      "undo": "Vrátit poslední změnu složek",
+      "asList": "Zobrazit projekty jako seznam",
+      "asGrid": "Zobrazit projekty jako mřížku",
+      "look": "Změnit vzhled složek"
+    }
+  },
   "newProject": {
     "untitled": "Bez názvu",
     "createFailed": "Projekt se nepodařilo vytvořit."
@@ -251,6 +380,14 @@
     "arxivDescription": "Oleafly stáhne zdrojový kód článku v LaTeXu a rozbalí jej jako projekt.",
     "archiveTitle": "Projekty v tomto archivu",
     "archiveDescription": "Tento archiv obsahuje více projektů. Každý zaškrtnutý se importuje jako samostatný projekt.",
+    "arranged": {
+      "workspace": "Tyto projekty přijdou do pracovního prostoru „{{name}}“, do složek, ze kterých pocházejí.",
+      "folder": "Tyto projekty přijdou do složky „{{name}}“."
+    },
+    "renamedFiles_one": "{{count}} soubor má nový název, protože tento počítač neumí použít ten původní.",
+    "renamedFiles_few": "{{count}} soubory mají nové názvy, protože tento počítač neumí použít ty původní.",
+    "renamedFiles_many": "{{count}} souboru má nový název, protože tento počítač neumí použít ten původní.",
+    "renamedFiles_other": "{{count}} souborů má nové názvy, protože tento počítač neumí použít ty původní.",
     "arxivInputLabel": "Identifikátor arXiv nebo odkaz na článek",
     "arxivPlaceholder": "arXiv id nebo https://arxiv.org/abs/…",
     "arxivHint": "Zdrojové soubory musí být na arXiv k dispozici. Pokud je článek dostupný jen jako PDF, použijte nástroj pro import PDF.",
@@ -284,8 +421,8 @@
     "openRepositoryOnHost": "Otevřít {{name}} na {{host}}",
     "sources": {
       "project": {
-        "title": "Existující projekt",
-        "description": "Archiv .zip se složkou projektu."
+        "title": "Projekt nebo pracovní prostor",
+        "description": "Soubor .zip s projektem nebo pracovní prostor exportovaný z Oleafly."
       },
       "word": {
         "title": "Dokument Word",
@@ -324,7 +461,7 @@
     "menu": {
       "local": "V počítači",
       "cloud": "V cloudu",
-      "project": "Existující projekt (.zip)",
+      "project": "Projekt nebo pracovní prostor (.zip)",
       "word": "Dokument Word",
       "markdown": "Dokument Markdown",
       "clone": "Naklonovat z adresy…",

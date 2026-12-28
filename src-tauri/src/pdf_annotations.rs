@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::io::Read as _;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -8,9 +9,9 @@ use serde_json::{Map, Value};
 
 use crate::project_location::ProjectLocation;
 
-const STATE_FILE: &str = "pdf-annotations.json";
+pub(crate) const STATE_FILE: &str = "pdf-annotations.json";
 const VERSION: u32 = 1;
-const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024;
+pub(crate) const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_COMMENT: usize = 4000;
 const MAX_QUOTE: usize = 2000;
 const MAX_CONTEXT: usize = 32;
@@ -335,16 +336,24 @@ impl Store {
     }
 
     fn restorable(&self, restore: &PdfAnnotationRestore) -> bool {
-        let id = restore.id.as_str();
-        !id.is_empty()
-            && id.len() <= MAX_ID_BYTES
-            && !id.chars().any(char::is_control)
-            && restore.number != 0
-            && restore.number != u64::MAX
+        valid_identity(&restore.id, restore.number)
             && !self
                 .items
                 .iter()
-                .any(|item| item.id == id || item.number == restore.number)
+                .any(|item| item.id == restore.id || item.number == restore.number)
+    }
+
+    fn keep_valid(&mut self) -> usize {
+        let before = self.items.len();
+        let mut ids = HashSet::new();
+        let mut numbers = HashSet::new();
+        self.items.retain(|item| {
+            valid_identity(&item.id, item.number)
+                && item.valid()
+                && ids.insert(item.id.clone())
+                && numbers.insert(item.number)
+        });
+        before - self.items.len()
     }
 
     fn insert(&mut self, annotation: NewPdfAnnotation, now: i64) -> Result<PdfAnnotation, String> {
@@ -449,6 +458,18 @@ impl Store {
 }
 
 impl PdfAnnotation {
+    fn valid(&self) -> bool {
+        serde_json::to_value(self)
+            .and_then(serde_json::from_value::<NewPdfAnnotation>)
+            .is_ok_and(|annotation| check_new(&annotation).is_ok())
+    }
+
+    fn paths(&mut self) -> impl Iterator<Item = &mut String> {
+        let source = self.source.as_mut().map(|source| &mut source.path);
+        let applied = self.applied.as_mut().map(|applied| &mut applied.path);
+        source.into_iter().chain(applied)
+    }
+
     fn apply(&mut self, update: PdfAnnotationUpdate, now: i64) {
         if let Some(comment) = update.comment {
             self.comment = comment;
@@ -521,6 +542,14 @@ fn check_page(page: u32) -> Result<(), String> {
         return Err("PDF annotation pages start at 1".to_owned());
     }
     Ok(())
+}
+
+fn valid_identity(id: &str, number: u64) -> bool {
+    !id.is_empty()
+        && id.len() <= MAX_ID_BYTES
+        && !id.chars().any(char::is_control)
+        && number != 0
+        && number != u64::MAX
 }
 
 fn valid_path(path: &str) -> bool {
@@ -675,6 +704,59 @@ fn stored_version(bytes: &[u8]) -> Option<u64> {
         .as_u64()
 }
 
+fn is_newer(bytes: &[u8]) -> bool {
+    stored_version(bytes).is_some_and(|version| version > u64::from(VERSION))
+}
+
+fn unreadable(error: impl std::fmt::Display) -> String {
+    format!("Could not read the PDF annotations: {error}")
+}
+
+fn save(location: &ProjectLocation, bytes: &[u8]) -> Result<(), String> {
+    let path = crate::paths::private_state_file(location, STATE_FILE)?;
+    crate::sandbox::atomic_write(&path, bytes)
+        .map_err(|error| format!("Could not save the PDF annotations: {error}"))
+}
+
+pub(crate) fn exported(location: &ProjectLocation) -> Result<Option<Vec<u8>>, String> {
+    let file = match std::fs::File::open(location.private_state_dir().join(STATE_FILE)) {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(unreadable(error)),
+    };
+    let mut bytes = Vec::new();
+    file.take(MAX_FILE_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(unreadable)?;
+    if bytes.len() as u64 > MAX_FILE_BYTES {
+        return Err(unreadable("the file is too large"));
+    }
+    if is_newer(&bytes) {
+        return Ok(Some(bytes));
+    }
+    let store = serde_json::from_slice::<Store>(&bytes).map_err(unreadable)?;
+    Ok((!store.items.is_empty()).then_some(bytes))
+}
+
+pub(crate) fn import(
+    location: &ProjectLocation,
+    bytes: &[u8],
+    new_path: impl Fn(&str) -> Option<String>,
+) -> Result<usize, String> {
+    if is_newer(bytes) {
+        return save(location, bytes).map(|()| 0);
+    }
+    let mut store = serde_json::from_slice::<Store>(bytes).map_err(unreadable)?;
+    let dropped = store.keep_valid();
+    for path in store.items.iter_mut().flat_map(PdfAnnotation::paths) {
+        if let Some(renamed) = new_path(path) {
+            *path = renamed;
+        }
+    }
+    write_store(location, &store.settled())?;
+    Ok(dropped)
+}
+
 fn load_store(location: &ProjectLocation) -> Result<Loaded, String> {
     let path = location.private_state_dir().join(STATE_FILE);
     let fresh = |set_aside| Loaded {
@@ -690,9 +772,9 @@ fn load_store(location: &ProjectLocation) -> Result<Loaded, String> {
         }
         Ok(bytes) => bytes,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(fresh(false)),
-        Err(error) => return Err(format!("Could not read the PDF annotations: {error}")),
+        Err(error) => return Err(unreadable(error)),
     };
-    let newer = stored_version(&bytes).is_some_and(|version| version > u64::from(VERSION));
+    let newer = is_newer(&bytes);
     match serde_json::from_slice::<Store>(&bytes) {
         Ok(store) => Ok(Loaded {
             store: store.settled(),
@@ -717,9 +799,7 @@ fn write_store(location: &ProjectLocation, store: &Store) -> Result<(), String> 
             "This project has too many PDF annotations to save more. Delete some first.".to_owned(),
         );
     }
-    let path = crate::paths::private_state_file(location, STATE_FILE)?;
-    crate::sandbox::atomic_write(&path, &bytes)
-        .map_err(|error| format!("Could not save the PDF annotations: {error}"))
+    save(location, &bytes)
 }
 
 fn list(project_id: &str) -> Result<PdfAnnotationList, String> {
@@ -1362,6 +1442,94 @@ mod tests {
         std::fs::write(project.state_file(), stored.to_string()).unwrap();
         assert!(list(project.id).unwrap_err().contains("newer version"));
         assert!(project.state_file().exists());
+    }
+
+    #[test]
+    fn an_export_copies_the_file_and_never_changes_it() {
+        let project = Fixture::new("pdf-annotations-export");
+        let export = || exported(&project.location());
+        assert_eq!(export().unwrap(), None);
+        assert!(!project.root.join(".oleafly").exists());
+
+        let first = add_one(project.id, note("one")).unwrap();
+        let bytes = std::fs::read(project.state_file()).unwrap();
+        assert_eq!(export().unwrap(), Some(bytes));
+        delete(project.id, &[first.id]).unwrap();
+        assert_eq!(export().unwrap(), None);
+
+        for (text, copied) in [
+            ("{ not json", false),
+            (r#"{"version":9,"items":"new"}"#, true),
+        ] {
+            std::fs::write(project.state_file(), text).unwrap();
+            assert_eq!(export().is_ok_and(|found| found.is_some()), copied);
+            assert_eq!(std::fs::read_to_string(project.state_file()).unwrap(), text);
+        }
+        let file = std::fs::File::create(project.state_file()).unwrap();
+        file.set_len(MAX_FILE_BYTES + 1).unwrap();
+        assert!(export().unwrap_err().contains("too large"));
+        assert!(project.state_file().exists());
+    }
+
+    #[test]
+    fn an_import_keeps_every_valid_annotation_and_follows_renamed_files() {
+        let project = Fixture::new("pdf-annotations-import");
+        add_one(project.id, note("one")).unwrap();
+        let mut edit = reviewed("two");
+        edit.applied = Some(PdfAnnotationApplied {
+            path: "why?.tex".to_owned(),
+            ..applied("a", "b")
+        });
+        add_one(project.id, edit).unwrap();
+        let mut stored = project.saved();
+        stored["items"][0]["status"] = "resolved".into();
+        stored["items"][0]["reviewRound"] = 3.into();
+        stored["items"][0]["source"]["path"] = "why?.tex".into();
+        let good = stored.clone();
+        let items = stored["items"].as_array_mut().unwrap();
+        let broken = |key: &str, value: Value| {
+            let mut item = good["items"][0].clone();
+            item["id"] = key.into();
+            item["number"] = 50.into();
+            item[key] = value;
+            item
+        };
+        items.push(good["items"][0].clone());
+        items.push(broken("page", 0.into()));
+        items.push(broken("comment", "x".repeat(MAX_COMMENT + 1).into()));
+        items.push(broken(
+            "source",
+            json!({ "path": "", "startLine": 1, "endLine": 1, "excerpt": "" }),
+        ));
+        items.push(broken("id", "".into()));
+
+        std::fs::remove_dir_all(project.root.join(".oleafly")).unwrap();
+        let renamed = |path: &str| (path == "why?.tex").then(|| "why_.tex".to_owned());
+        let bring =
+            |value: &Value| import(&project.location(), value.to_string().as_bytes(), renamed);
+        assert_eq!(bring(&stored).unwrap(), 5);
+        let saved = project.saved();
+        assert_eq!(numbers(&project.items()), vec![1, 2]);
+        assert_eq!(saved["items"][0]["source"]["path"], "why_.tex");
+        assert_eq!(saved["items"][1]["applied"]["path"], "why_.tex");
+        assert_eq!(saved["items"][1]["source"]["path"], "main.tex");
+        for key in [
+            "id",
+            "status",
+            "reviewRound",
+            "createdAt",
+            "updatedAt",
+            "boxes",
+        ] {
+            assert_eq!(saved["items"][0][key], good["items"][0][key], "{key}");
+        }
+        assert_eq!(add_one(project.id, note("three")).unwrap().number, 3);
+
+        let newer = json!({ "version": 2, "items": "changed" });
+        assert_eq!(bring(&newer).unwrap(), 0);
+        assert_eq!(project.saved(), newer);
+        assert!(bring(&json!("nothing")).is_err());
+        assert_eq!(project.saved(), newer);
     }
 
     #[test]

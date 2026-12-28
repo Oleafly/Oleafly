@@ -201,6 +201,114 @@
       "failed_other": "Không thể xoá {{count}} dự án."
     }
   },
+  "organize": {
+    "firstWorkspace": "Không gian làm việc mặc định",
+    "folder": "Thư mục",
+    "folderName": "Tên thư mục",
+    "newFolder": "Thư mục mới",
+    "newFolderNumbered": "Thư mục mới {{number}}",
+    "openFolder": "Mở thư mục {{name}}",
+    "folderActions": "Thao tác cho thư mục {{name}}",
+    "expand": "Hiện nội dung của {{name}}",
+    "collapse": "Ẩn nội dung của {{name}}",
+    "nothingInside": "Không có dự án",
+    "folderCount_other": "{{count}} thư mục",
+    "projectCount_other": "{{count}} dự án",
+    "itemCount_other": "{{count}} mục",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "Trong {{place}}",
+    "path": "Đường dẫn thư mục",
+    "back": "Quay lại {{name}}",
+    "menu": {
+      "openFolder": "Mở thư mục",
+      "newProjectInside": "Dự án mới bên trong",
+      "newFolderInside": "Thư mục mới bên trong",
+      "rename": "Đổi tên",
+      "color": "Màu thư mục",
+      "moveTo": "Chuyển đến",
+      "moveOut": "Đưa ra khỏi thư mục",
+      "exportFolder": "Xuất thư mục thành zip",
+      "remove": "Gỡ thư mục",
+      "newFolderWith_other": "Thư mục mới với {{count}} mục"
+    },
+    "workspace": {
+      "current": "Không gian làm việc: {{name}}",
+      "menu": "Không gian làm việc",
+      "name": "Tên không gian làm việc",
+      "create": "Không gian làm việc mới",
+      "rename": "Đổi tên không gian làm việc",
+      "export": "Xuất không gian làm việc thành zip",
+      "toFolder": "Biến thành thư mục"
+    },
+    "move": {
+      "itemPlaceholder": "Chuyển “{{name}}” đến",
+      "itemsPlaceholder_other": "Chuyển {{count}} mục đến",
+      "here": "Đã ở đây",
+      "create": "Thư mục mới “{{name}}”",
+      "noMatches": "Không có thư mục hay không gian làm việc nào tên như vậy",
+      "hint": "Chuyển đến {{name}}",
+      "choose": "Chọn không gian làm việc",
+      "selected": "Chuyển mục đã chọn đến"
+    },
+    "done": {
+      "movedItem": "Đã chuyển “{{name}}” đến “{{place}}”",
+      "movedItems_other": "Đã chuyển {{count}} mục đến “{{place}}”",
+      "removedFolder": "Đã gỡ “{{name}}”",
+      "removedFolderKept": "Đã gỡ “{{name}}”. Mọi thứ bên trong đã được chuyển lên một cấp.",
+      "workspaceIsFolder": "“{{name}}” giờ là thư mục trong “{{place}}”",
+      "removedWorkspace": "Đã gỡ “{{name}}”",
+      "undo": "Hoàn tác"
+    },
+    "empty": {
+      "folderTitle": "Thư mục này trống",
+      "folderDescription": "Kéo dự án vào đây hoặc tạo dự án bằng nút Dự án mới.",
+      "workspaceTitle": "“{{name}}” đang trống",
+      "workspaceDescription": "Hãy tạo dự án hoặc chuyển một dự án từ không gian làm việc khác đến đây."
+    },
+    "export": {
+      "title": "Xuất “{{name}}”",
+      "description": "Oleafly đưa mọi dự án và thư mục vào một tệp zip. Bạn có thể nhập tệp này vào Oleafly trên Windows, macOS hoặc Linux.",
+      "progress": "{{done}}/{{total}} dự án",
+      "done_other": "Đã xuất {{count}} dự án",
+      "doneSkipped": "Đã xuất {{exported}}/{{total}} dự án. Không đọc được phần còn lại.",
+      "failed": "Không thể xuất “{{name}}”. Xem nhật ký ứng dụng để biết chi tiết.",
+      "counting": "Đang thêm dự án vào tệp zip"
+    },
+    "locked": {
+      "newer": "Một phiên bản Oleafly mới hơn đã sắp xếp thư viện này. Hãy cập nhật Oleafly để thay đổi.",
+      "unreadable": "Oleafly không đọc được các thư mục của bạn nên sẽ không thay đổi chúng. Xem nhật ký ứng dụng để biết chi tiết."
+    },
+    "recovery": {
+      "restored": "Oleafly đã khôi phục các thư mục của bạn từ bản sao lưu. Dự án của bạn vẫn an toàn.",
+      "lost": "Oleafly không đọc được các thư mục của bạn và không có bản sao lưu. Dự án của bạn vẫn an toàn."
+    },
+    "saveFailed": "Không thể lưu các thư mục của bạn. Thay đổi gần nhất đã được hoàn tác.",
+    "sample": {
+      "folder": "Luận án",
+      "introduction": "Giới thiệu",
+      "methods": "Phương pháp",
+      "results": "Kết quả",
+      "slides": "Slide bảo vệ",
+      "poster": "Áp phích"
+    },
+    "command": {
+      "group": "Không gian làm việc và thư mục",
+      "folders": "Thư mục",
+      "keywords": "không gian làm việc thư mục sắp xếp nhóm bộ sưu tập",
+      "goToWorkspace": "Đi tới không gian làm việc",
+      "goToFolder": "Đi tới thư mục",
+      "goUp": "Lên một thư mục",
+      "renameFolder": "Đổi tên thư mục",
+      "moveFolder": "Chuyển thư mục đến",
+      "moveProject": "Chuyển một dự án vào thư mục",
+      "workspaceToFolder": "Biến không gian làm việc thành thư mục",
+      "import": "Nhập dự án hoặc không gian làm việc",
+      "undo": "Hoàn tác thay đổi thư mục gần nhất",
+      "asList": "Hiện dự án dạng danh sách",
+      "asGrid": "Hiện dự án dạng lưới",
+      "look": "Đổi kiểu hiển thị thư mục"
+    }
+  },
   "newProject": {
     "untitled": "Chưa đặt tên",
     "createFailed": "Không thể tạo dự án."
@@ -236,6 +344,11 @@
     "arxivDescription": "Oleafly tải mã nguồn LaTeX của bài báo và giải nén thành dự án.",
     "archiveTitle": "Các dự án trong tệp lưu trữ này",
     "archiveDescription": "Tệp lưu trữ này chứa nhiều dự án. Mỗi dự án bạn để được chọn sẽ được nhập thành một dự án riêng.",
+    "arranged": {
+      "workspace": "Các dự án này sẽ vào không gian làm việc “{{name}}”, trong đúng thư mục ban đầu của chúng.",
+      "folder": "Các dự án này sẽ vào thư mục “{{name}}”."
+    },
+    "renamedFiles_other": "{{count}} tệp có tên mới vì máy tính này không dùng được tên cũ.",
     "arxivInputLabel": "arXiv id hoặc liên kết bài báo",
     "arxivPlaceholder": "arXiv id hoặc https://arxiv.org/abs/…",
     "arxivHint": "Tệp nguồn phải có trên arXiv. Nếu bài báo chỉ có dạng PDF, hãy dùng công cụ nhập PDF.",
@@ -269,8 +382,8 @@
     "openRepositoryOnHost": "Mở {{name}} trên {{host}}",
     "sources": {
       "project": {
-        "title": "Dự án có sẵn",
-        "description": "Kho lưu trữ .zip của một thư mục dự án."
+        "title": "Dự án hoặc không gian làm việc",
+        "description": "Tệp .zip của một dự án, hoặc không gian làm việc được xuất từ Oleafly."
       },
       "word": {
         "title": "Tài liệu Word",
@@ -309,7 +422,7 @@
     "menu": {
       "local": "Cục bộ",
       "cloud": "Đám mây",
-      "project": "Dự án có sẵn (.zip)",
+      "project": "Dự án hoặc không gian làm việc (.zip)",
       "word": "Tài liệu Word",
       "markdown": "Tài liệu Markdown",
       "clone": "Clone theo địa chỉ…",

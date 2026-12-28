@@ -56,6 +56,7 @@ import { GlobalNewProject } from "@/components/library/GlobalNewProject";
 import { SaveAsTemplateHost } from "@/components/library/SaveAsTemplateHost";
 import { loadNamespace } from "@/i18n";
 import { useHomeViewStore } from "@/store/home-view";
+import { useLibraryLayoutStore } from "@/store/library-layout";
 import {
   LanguageServiceRuntimeBoundary,
   LanguageServiceRuntimeUnavailable,
@@ -299,6 +300,8 @@ const EnginePickerModal = lazy(() =>
   import("@/components/layout/EnginePickerModal").then((m) => ({ default: m.EnginePickerModal })), { warm: true });
 const MainDocumentPicker = lazy(() =>
   import("@/components/open-folder/MainDocumentPicker").then((m) => ({ default: m.MainDocumentPicker })), { warm: true });
+const LibraryExportDialog = lazy(() =>
+  import("@/components/library/LibraryExportDialog").then((m) => ({ default: m.LibraryExportDialog })), { warm: true });
 const CopyIntoLibraryDialog = lazy(() =>
   import("@/components/library/CopyIntoLibraryDialog").then((m) => ({ default: m.CopyIntoLibraryDialog })), { warm: true });
 const QuickActionOffer = lazy(() =>
@@ -845,6 +848,7 @@ function AppContent() {
     },
     native,
   );
+  useTauriEvent<number>("library-layout-changed", useLibraryLayoutStore.getState().noteRevision, native);
   useTauriEvent<ProjectStateChanged>(
     "project-state-changed",
     (payload) => {
@@ -1039,6 +1043,7 @@ function AppContent() {
         <LazyModals>
           <Contained resetKey={homePage}>
             <CopyIntoLibraryDialog />
+            <LibraryExportDialog />
           </Contained>
         </LazyModals>
         <Contained resetKey={homePage}>

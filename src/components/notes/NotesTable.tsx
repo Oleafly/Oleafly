@@ -13,6 +13,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { CONTEXT_MENU_KIT } from "@/components/ui/menu-kit";
 import {
   nextSort,
   SortableTableHead,
@@ -32,7 +33,7 @@ import { cn } from "@/lib/utils";
 import { isSelectionModifier } from "@/store/library-selection";
 import { DEFAULT_TABLE_SORT, type TableSort, useNotesPrefsStore } from "@/store/notes-prefs";
 import { RowCornerButtons, useNoteMenus } from "./NoteCard";
-import { CONTEXT_MENU_KIT, ConflictMark, hasNoteMenu, type NoteActions, NoteRenameInput, SuggestionsMark } from "./note-actions";
+import { ConflictMark, hasNoteMenu, type NoteActions, NoteRenameInput, SuggestionsMark } from "./note-actions";
 import { NoteChip } from "./note-icons";
 import { LIST_KEYS, MANAGED_KEYS } from "./note-properties";
 import { tagTone } from "./note-tags";

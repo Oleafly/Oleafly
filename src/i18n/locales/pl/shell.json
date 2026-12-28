@@ -961,7 +961,9 @@
   "home": {
     "ariaLabel": "Ekran główny",
     "label": "Biblioteka",
-    "tooltip": "Wróć do biblioteki projektów"
+    "tooltip": "Wróć do biblioteki projektów",
+    "back": "Wróć do „{{name}}”",
+    "goHome": "Przejdź do ekranu głównego"
   },
   "importDestination": {
     "scansGoTo": "Skany są wysyłane do {{provider}}"

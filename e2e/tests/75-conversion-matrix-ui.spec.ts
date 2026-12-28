@@ -99,7 +99,7 @@ test("import menu lists every registry source", async ({ tauriPage }) => {
   for (const kind of ["import-kind-word", "import-kind-markdown", "import-kind-html", "import-kind-typst"]) {
     await waitLong(tauriPage, `!!document.querySelector('[data-testid="${kind}"]')`, 5_000);
   }
-  await expect(tauriPage.getByText("Existing project (.zip)")).toBeVisible();
+  await expect(tauriPage.getByText("Project or workspace (.zip)")).toBeVisible();
   await shot(tauriPage, "01-import-menu-registry-kinds.png");
   await tauriPage.getByTestId("import-arxiv").click();
   await expect(tauriPage.getByText("Import an arXiv paper", { exact: true })).toBeVisible();

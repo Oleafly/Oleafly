@@ -1,4 +1,5 @@
 use super::engine::{self, RoundEnv, RoundError, RoundOptions, SyncContext, SyncOutcome};
+use super::layout;
 use super::oauth::{
     authorize_url, bind_loopback, redirect_uri, LoopbackListener, LoopbackPages, OAuthClient,
     OAuthError, PkceFlow, TokenSet,
@@ -1615,9 +1616,16 @@ async fn mark_remote_changes<S: CloudStore>(
     account_id: &str,
     cursor: Option<String>,
 ) -> Result<(), RoundError> {
+    let mut layout_changed = false;
     let (all, changed, next) = match cursor {
         Some(cursor) => match store.changes(&cursor).await {
-            Ok(changes) => (false, changed_clouds(&changes.paths), Some(changes.cursor)),
+            Ok(changes) => {
+                layout_changed = changes
+                    .paths
+                    .iter()
+                    .any(|path| path.eq_ignore_ascii_case(layout::LAYOUT_REMOTE));
+                (false, changed_clouds(&changes.paths), Some(changes.cursor))
+            }
             Err(StoreError::Reset) => (
                 true,
                 BTreeSet::new(),
@@ -1637,6 +1645,9 @@ async fn mark_remote_changes<S: CloudStore>(
         }
         if next.is_some() || all {
             state.cursor = next;
+        }
+        if all || layout_changed {
+            state.layout.changes += 1;
         }
         for project in state.projects.values_mut() {
             if all || project.cloud.is_some_and(|cloud| changed.contains(&cloud)) {
@@ -1815,15 +1826,20 @@ pub async fn cloud_sync_now(dirty: Option<Vec<DirtyFile>>) -> Result<SyncReport,
         }
         state::update(|state| {
             state.cursor = None;
+            state.layout.changes += 1;
             for project in state.projects.values_mut() {
                 project.remote_dirty = true;
             }
         })?;
     }
+    layout::sync(&store, &account.account_id).await;
     retry_removals(&store, &account.account_id).await;
     let free_bytes = free_space(&store, quota_full).await;
     let dirty = dirty_keys(dirty);
     let sweep = sweep_library(&store, &file, &account, &dirty, free_bytes).await?;
+    if sweep.error.is_none() {
+        layout::sync(&store, &account.account_id).await;
+    }
     let bound = crate::project_ids::all_bindings().ok();
     let finished = now_ms();
     let round_text = sweep
@@ -2182,10 +2198,23 @@ pub async fn cloud_download_project(
             ..ProjectState::default()
         };
     })?;
+    layout::sync(&store, &account.account_id).await;
     Ok(DownloadDone {
         local_id,
         restored: false,
     })
+}
+
+#[tauri::command]
+pub async fn cloud_layout_sync(look: bool) -> Result<(), String> {
+    let (_, account) = require_usable()?;
+    state::update(|state| {
+        state.adopt_account(&account.account_id);
+        state.layout.changes += u64::from(look);
+    })?;
+    let store = active_store(&account).await?;
+    layout::sync(&store, &account.account_id).await;
+    Ok(())
 }
 
 struct SettingsContext {

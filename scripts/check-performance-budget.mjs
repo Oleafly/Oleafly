@@ -89,8 +89,13 @@ const limits = {
   // +5 KB: main measures 5,278,277 bytes since the feature observers of the
   // usage counts landed, already over the old limit. The YouTube card in Help
   // and About adds 744 bytes.
-  largestJavaScript: 5_281_000,
-  entryJavaScript: 5_281_000,
+  // +80 KB for workspaces and folders on the home screen, which is the first
+  // screen: the folder tiles, drag and drop, the workspace switcher, the
+  // arrangement's store, their palette commands, the way back from a project
+  // and 8 KB of English strings. The Move to and export dialogs load on first
+  // use. Main measures 5,279,021 bytes, and 5,358,749 with them.
+  largestJavaScript: 5_364_000,
+  entryJavaScript: 5_364_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
@@ -271,7 +276,9 @@ const limits = {
   // Typst renderers, one for each Tinymist version, take 149 KB of it, and one
   // of them loads when a Typst project shows live pages. A Windows build
   // measures 29,661,066 bytes with them.
-  totalJavaScript: 29_698_000,
+  // +92 KB, on top of 29,698,000, for workspaces and folders, nearly all of it
+  // the entry growth above. The graph measures 29,756,841 bytes on macOS.
+  totalJavaScript: 29_790_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -286,12 +293,15 @@ const limits = {
   // The 260 strings of the features above add 25 KB.
   // The names of the Wrap text snippets and what a snippet's shortcut can say
   // add 1,548. The live pages take it to 1,178,606.
-  largestLocaleChunk: 1_182_000,
+  // The names and messages of workspaces and folders take it to 1,187,239.
+  largestLocaleChunk: 1_190_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
   // 399,167 bytes, and 400,861 with them. Actions take it to 402,907, and the
   // live pages to 404,367.
-  largestCss: 405_000,
+  // Workspaces and folders add 8 KB, most of it the geometry of the folder
+  // tile, for 412,243.
+  largestCss: 413_000,
   artifactRuntime: 2_790_000,
   harperWasm: 19_000_000,
   // The real worker and the independently loaded recovery module are each

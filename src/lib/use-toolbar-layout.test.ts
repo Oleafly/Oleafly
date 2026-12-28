@@ -26,7 +26,7 @@ beforeEach(() => {
   header.style.columnGap = "8px";
   header.innerHTML = `
     <div data-toolbar-part="leading" style="padding-left: 12px">
-      <div data-toolbar-part="home" data-width="120">
+      <div data-toolbar-part="home-group" data-width="120">
         <div data-toolbar-part="brand" style="column-gap: 8px">
           <span data-brand-label data-width="80">Oleafly</span>
         </div>
@@ -52,7 +52,7 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
     let width = Number(this.dataset.width ?? 0);
     if (this === header) width = dimensions.width;
-    if (this.dataset.toolbarPart === "home" && currentLayout?.compactBrand) width = 32;
+    if (this.dataset.toolbarPart === "home-group" && currentLayout?.compactBrand) width = 32;
     if (this.dataset.toolbarItem === "compile" && currentLayout?.iconOnly) width = 32;
     return { width: width * dimensions.zoom } as DOMRect;
   });

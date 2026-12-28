@@ -81,6 +81,7 @@ import type {
   CollabSyncResumed,
   CollabTextOperation,
 } from "@oleafly/backend-port";
+import { announceCreated } from "@/lib/project-created";
 
 export const COLLAB_SERVER_CHANGED_EVENT = "collab-server-changed";
 
@@ -258,7 +259,7 @@ export const collabLeaveProject = (projectId: string) =>
   invoke<void>("collab_leave_project", { projectId });
 export const collabSharedWithMe = () => invoke<CollabSharedWithMe[]>("collab_shared_with_me");
 export const collabJoinProject = (serverId: string, sharedProjectId: string) =>
-  invoke<string>("collab_join_project", { serverId, sharedProjectId });
+  announceCreated(invoke<string>("collab_join_project", { serverId, sharedProjectId }));
 export const collabJoinCancel = (serverId: string, sharedProjectId: string) =>
   invoke<void>("collab_join_cancel", { serverId, sharedProjectId });
 

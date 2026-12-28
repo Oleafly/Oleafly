@@ -1291,6 +1291,7 @@
     "sectionName": "Görünüm",
     "tabs": {
       "app": "Uygulama",
+      "folders": "Klasörler",
       "editor": "Düzenleyici",
       "visual": "Görsel kip",
       "files": "Proje",
@@ -1537,6 +1538,24 @@
         "second": "Bu paragraf boş bir satırdan sonra gelir. Paragraf girintisi ilk satırını içeri kaydırır.",
         "subheading": "Yöntem",
         "third": "Bir ayarı değiştirin, bu metin de onunla birlikte değişir."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Klasör şekli",
+        "description": "Ön kenarın şeklini seçin.",
+        "curved": "Kavisli",
+        "flat": "Düz"
+      },
+      "contents": {
+        "label": "İçindeki projeler",
+        "description": "Son kullandığınız beş projenin nasıl dizileceğini seçin.",
+        "stacked": "Üst üste",
+        "bookshelf": "Kitap rafı"
+      },
+      "projectNames": {
+        "label": "Proje adlarını klasörlerde her zaman göster",
+        "description": "Bu kapalıyken adlar, bir klasörün üzerine geldiğinizde görünür."
       }
     }
   },

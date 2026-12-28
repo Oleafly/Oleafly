@@ -4,6 +4,7 @@ mod engine;
 pub(crate) mod fake_drive;
 mod fake_dropbox;
 pub(crate) mod fake_s3;
+mod layout;
 pub(crate) mod memory;
 mod notes;
 mod notes_commands;

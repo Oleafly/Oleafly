@@ -55,12 +55,12 @@ async function chooseExistingProject(page: Page, triggerTestId: string) {
   if (!opened) throw new Error("import trigger unavailable");
   await waitLong(
     page,
-    `[...document.querySelectorAll('[role="menuitem"]')].some((element) => element.textContent?.trim() === 'Existing project (.zip)')`,
+    `[...document.querySelectorAll('[role="menuitem"]')].some((element) => element.textContent?.trim() === 'Project or workspace (.zip)')`,
     10_000,
   );
   const selected = await page.evaluate<boolean>(
     pressWithMousePointer(
-      `[...document.querySelectorAll('[role="menuitem"]')].find((element) => element.textContent?.trim() === 'Existing project (.zip)')`,
+      `[...document.querySelectorAll('[role="menuitem"]')].find((element) => element.textContent?.trim() === 'Project or workspace (.zip)')`,
     ),
   );
   if (!selected) throw new Error("existing-project import option unavailable");
@@ -230,7 +230,7 @@ test("the unified import chooser exposes every supported project source", async 
   await waitLong(
     tauriPage,
     `[...document.querySelectorAll('[role="menuitem"]')].some(
-      (element) => element.textContent?.trim() === 'Existing project (.zip)'
+      (element) => element.textContent?.trim() === 'Project or workspace (.zip)'
     ) && ['import-git', 'import-kind-word', 'import-kind-markdown', 'import-kind-html', 'import-kind-typst'].every(
       (testId) => document.querySelector(\'[data-testid="\' + testId + '"]\') !== null
     )`,

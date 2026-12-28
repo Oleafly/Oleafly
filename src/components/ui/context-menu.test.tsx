@@ -3,6 +3,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { isMac } from "@/lib/utils";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -54,6 +55,25 @@ describe("ContextMenu", () => {
 
     expect(onRename).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("lets a Control-click on a Mac open the menu without clicking what is below it", () => {
+    const onClick = vi.fn();
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger asChild>
+          <div>
+            <button type="button" onClick={onClick}>
+              {"chapter.tex"}
+            </button>
+          </div>
+        </ContextMenuTrigger>
+      </ContextMenu>,
+    );
+    fireEvent.click(screen.getByText("chapter.tex"), { ctrlKey: true });
+    expect(onClick).toHaveBeenCalledTimes(isMac ? 0 : 1);
+    fireEvent.click(screen.getByText("chapter.tex"));
+    expect(onClick).toHaveBeenCalledTimes(isMac ? 1 : 2);
   });
 
   it("opens a submenu from the keyboard", async () => {

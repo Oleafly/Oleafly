@@ -1,8 +1,8 @@
 import { EmptyArt } from "@/components/ui/empty-art";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { Trans, useTranslation } from "react-i18next";
-import { Clock3, FolderInput, SlidersHorizontal, } from "lucide-react";
+import { Clock3, FolderInput, FolderSymlink, SlidersHorizontal } from "lucide-react";
 import { isTauri } from "@tauri-apps/api/core";
 import { Button } from "@/components/ui/button";
 import { PdfViewer } from "@/components/pdf/PdfViewer";
@@ -57,6 +57,7 @@ import {
   useBookColorLabels,
 } from "@/components/library/Book";
 import {
+  type FolderCardData,
   ProjectGrid,
   ProjectList,
   projectKindLabel,
@@ -106,12 +107,34 @@ import { copyIntoLibrary } from "@/store/copy-into-library";
 import { useLibraryAvailabilityStore } from "@/store/library-availability";
 import { formatNumber } from "@/lib/intl";
 import { projectDateTime, shortProjectName } from "@/lib/project-format";
+import { ProjectImportDialog } from "@/components/library/ProjectImportDialog";
 import { ProjectImportMenu } from "@/components/library/ProjectImportMenu";
 import { useMarqueeSelection } from "@/components/library/marquee-selection";
 import { useWindowDragHoverGuard } from "@/components/library/window-drag-guard";
+import { EmptyPlace } from "@/components/library/EmptyPlace";
+import { FolderPath } from "@/components/library/FolderPath";
+import type { FolderActions } from "@/components/library/FolderTile";
+import { LibraryDragLayer } from "@/components/library/LibraryDragLayer";
+import { LibraryPlaceMenu } from "@/components/library/LibraryPlaceMenu";
+import { useLibraryDrag } from "@/components/library/library-drag";
+import { NewFolderButton } from "@/components/library/NewFolderButton";
+import { WorkspaceSwitcher } from "@/components/library/WorkspaceSwitcher";
+import { useLibraryKeys } from "@/components/library/use-library-keys";
+import {
+  useLayoutNotice,
+  useLibraryView,
+  useShowRenamedFolder,
+  useShownSelection,
+} from "@/components/library/use-library-view";
+import { folderLookOf } from "@/lib/folder-look";
+import { exportFolder, exportWorkspace } from "@/store/library-export";
+import { useLibraryLayoutStore } from "@/store/library-layout";
+import { useLibraryOrganizeStore } from "@/store/library-organize";
 import { useLibrarySelectionStore } from "@/store/library-selection";
+import { useShallow } from "zustand/react/shallow";
 import { LibraryStartChoices } from "@/components/library/LibraryStartChoices";
-import { OpenFolderButton } from "@/components/library/OpenFolderButton";
+import { PathArrow } from "@/components/library/PathArrow";
+import { OpenFolderButton, TOOLBAR_BUTTON } from "@/components/library/OpenFolderButton";
 import { OpenFolderNotice } from "@/components/library/OpenFolderNotice";
 import { Spinner } from "@/components/ui/spinner";
 import { useSaveAsTemplateStore } from "@/store/save-as-template";
@@ -159,16 +182,46 @@ const PutOnOverleafDialog = lazy(() =>
   })),
 );
 
-function BulkDeleteSlot({
+const MoveToDialog = lazy(() =>
+  import("@/components/library/MoveToDialog").then((module) => ({ default: module.MoveToDialog })),
+);
+
+const HEADER_COLUMNS =
+  "grid-cols-[max-content_minmax(6rem,1fr)_max-content] md:grid-cols-[15rem_minmax(10rem,42rem)_minmax(max-content,1fr)] min-[68rem]:grid-cols-[22rem_minmax(10rem,42rem)_minmax(max-content,1fr)] xl:[--brand:max(50vw_-_328.3px,400px)] xl:grid-cols-[calc(var(--brand)_-_48px)_calc(50vw_+_343.7px_-_var(--brand))_minmax(max-content,1fr)]";
+function SelectionActions({
   projects,
-  className,
-}: Readonly<{ projects: readonly ProjectInfo[]; className?: string }>) {
+  children,
+}: Readonly<{ projects: readonly ProjectInfo[]; children: ReactNode }>) {
+  const { t } = useTranslation(["library"]);
   const active = useLibrarySelectionStore((state) => state.ids.size > 0);
-  if (!active) return null;
+  const label = t(($) => $.library.organize.move.selected);
   return (
-    <Suspense fallback={null}>
-      <BulkDeleteButton projects={projects} className={className} />
-    </Suspense>
+    <div className="order-2 flex min-w-[8.25rem] items-center gap-1.5">
+      {active ? (
+        <Tooltip label={label} keys="m">
+          <Button
+            data-testid="move-selected-button"
+            variant="ghost"
+            size="icon"
+            aria-label={label}
+            className={TOOLBAR_BUTTON}
+            onClick={() => useLibraryOrganizeStore.getState().move([...useLibrarySelectionStore.getState().ids])}
+          >
+            <FolderSymlink aria-hidden="true" className="size-4" />
+          </Button>
+        </Tooltip>
+      ) : (
+        <OpenFolderButton />
+      )}
+      <NewFolderButton />
+      {active ? (
+        <Suspense fallback={null}>
+          <BulkDeleteButton projects={projects} />
+        </Suspense>
+      ) : (
+        children
+      )}
+    </div>
   );
 }
 
@@ -251,7 +304,6 @@ export function Library() {
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useScrollTopOnChange(query);
   useOverlayScrollbar(scrollRef);
-  useMarqueeSelection(scrollRef, page === "library" && projects.length > 0);
   useWindowDragHoverGuard(scrollRef, page === "library");
   const [detailsProject, setDetailsProject] = useState<ProjectInfo | null>(null);
   const [historyProject, setHistoryProject] = useState<ProjectInfo | null>(null);
@@ -557,14 +609,74 @@ export function Library() {
   const hasActiveFilters = analyzedQuery.terms.some((term) => term.role !== "text" && term.valid);
   const bookmarkIsOnlyActiveFilter =
     analyzedQuery.terms.length === 1 && facetValue("bookmark") === "yes";
-  const visibleProjects = useMemo(() => {
+  const [visibleProjects, searching] = useMemo(() => {
     const compiled = compile(analyzedQuery, searchSchema, { now: Date.now() });
     const ordered = [...projects].sort((a, b) => a.id.localeCompare(b.id));
-    return sortItems(
-      ordered.filter((project) => project.recovery_pending || compiled.test(project)),
-      compiled.sort,
-    );
+    const matching = ordered.filter((project) => project.recovery_pending || compiled.test(project));
+    return [sortItems(matching, compiled.sort), compiled.filtered];
   }, [projects, analyzedQuery, searchSchema]);
+  const searchesNames = analyzedQuery.terms.every((term) => term.role === "text" || term.role === "sort");
+  const folderWords = searchesNames ? clearQualifiers(query, analyzedQuery) : "";
+  const view = useLibraryView({
+    projects,
+    visible: visibleProjects,
+    words: searching ? folderWords : null,
+    list: projectLayout === "list",
+    modified: modifiedFolders,
+    colorOf: coverColor,
+  });
+  const { entries, organized, place, workspaces } = view;
+  const hasLibrary = projects.length > 0 || organized;
+  const leaveSearch = () => {
+    const sort = facetValue("sort");
+    const fresh = analyze("", searchSchema, { now: Date.now() });
+    setQuery(sort === ALL_FILTER || sort === CUSTOM_FILTER ? "" : writeFacet("", fresh, PROJECT_FACETS.sort, sort));
+  };
+  const [searchedPlace, setSearchedPlace] = useState(place);
+  if (searchedPlace !== place) {
+    setSearchedPlace(place);
+    if (searching) leaveSearch();
+  }
+  const openWorkspace = (id: string) => {
+    if (searching) leaveSearch();
+    useLibraryLayoutStore.getState().openWorkspace(id);
+  };
+  const folderHandlers = useRef<FolderActions | null>(null);
+  folderHandlers.current = {
+    open: (folder) => {
+      if (searching) leaveSearch();
+      useLibraryLayoutStore.getState().open({ workspace: folder.workspace, folder: folder.id });
+    },
+    openProject: (id) => {
+      const project = projects.find((entry) => entry.id === id);
+      if (project) openFromLibrary(project);
+    },
+    exportFolder: (folder) => exportFolder(folder, projects),
+  };
+  const folderActions = useMemo<FolderActions>(
+    () => ({
+      open: (folder) => folderHandlers.current?.open(folder),
+      openProject: (id) => folderHandlers.current?.openProject(id),
+      exportFolder: (folder) => folderHandlers.current?.exportFolder(folder),
+    }),
+    [],
+  );
+  const folderLook = useSettingsStore(useShallow(folderLookOf));
+  const folderData: FolderCardData = {
+    look: folderLook,
+    infoOf: view.infoOf,
+    foundIn: view.foundIn,
+    actions: folderActions,
+  };
+  const moving = useLibraryOrganizeStore((state) => state.moving);
+  const importing = useLibraryOrganizeStore((state) => state.importing);
+  const onLibrary = page === "library";
+  useMarqueeSelection(scrollRef, onLibrary && hasLibrary);
+  useLibraryDrag(scrollRef, { enabled: onLibrary && hasLibrary, list: projectLayout === "list", searching });
+  useLibraryKeys({ enabled: onLibrary, leaveSearch: searching ? leaveSearch : null, openWorkspace });
+  useShownSelection(entries);
+  useShowRenamedFolder(entries, leaveSearch);
+  useLayoutNotice();
   const favoriteSet = useMemo(() => new Set(favs), [favs]);
   const forkNames = useMemo(() => {
     const names = new Map<string, string>();
@@ -584,10 +696,6 @@ export function Library() {
     actions: cardActions,
     collab: collabKit,
   };
-
-  useEffect(() => {
-    useLibrarySelectionStore.getState().retain(new Set(visibleProjects.map((project) => project.id)));
-  }, [visibleProjects]);
 
   useEffect(() => {
     if (page !== "library") useLibrarySelectionStore.getState().clear();
@@ -662,8 +770,8 @@ export function Library() {
 
   if (page !== "library") return null;
   const renderLayoutSwitcher = () => (
-    <div data-tauri-drag-region className="flex min-w-max items-center">
-      {projects.length > 0 ? (
+    <div data-tauri-drag-region className="flex min-w-max items-center justify-self-end">
+      {hasLibrary ? (
         <LayoutToggle
           value={projectLayout}
           onChange={setProjectLayout}
@@ -676,11 +784,11 @@ export function Library() {
   );
 
   const renderProjectCollection = () => (
-    projects.length > 0 && visibleProjects.length > 0 && (
+    entries.length > 0 && (
       projectLayout === "grid" ? (
-        <ProjectGrid projects={visibleProjects} data={cardData} scrollRef={scrollRef} />
+        <ProjectGrid view={view} data={cardData} folders={folderData} scrollRef={scrollRef} />
       ) : (
-        <ProjectList projects={visibleProjects} data={cardData} scrollRef={scrollRef} />
+        <ProjectList view={view} data={cardData} folders={folderData} scrollRef={scrollRef} />
       )
     )
   );
@@ -897,7 +1005,7 @@ export function Library() {
   );
 
   const renderFirstRunWelcome = () => (
-    projects.length === 0 && (
+    (!hasLibrary || !projectsLoaded) && projects.length === 0 && (
       projectsLoaded ? (
       <Empty className="min-h-[60vh] py-10">
         <EmptyHeader className="max-w-2xl">
@@ -933,8 +1041,16 @@ export function Library() {
     )
   );
 
+  const renderEmptyPlace = () =>
+    hasLibrary && projectsLoaded && !searching && entries.length === 0 ? (
+      <EmptyPlace
+        folderColor={view.folder?.color}
+        workspaceName={workspaces.find(({ id }) => id === place.workspace)?.name ?? ""}
+      />
+    ) : null;
+
   const renderNoMatchesEmpty = () => (
-    projects.length > 0 && visibleProjects.length === 0 ? (
+    searching && entries.length === 0 ? (
       <Empty className="min-h-[60vh]">
         <EmptyHeader>
           <EmptyArt name="projects" className="mb-2 max-w-[15rem]" />
@@ -963,7 +1079,7 @@ export function Library() {
 
   const renderLibraryToolbar = () => (
     <div className="flex w-full min-w-0 max-w-[42rem] items-center gap-1.5 justify-self-center">
-    {projects.length > 0 ? (
+    {hasLibrary ? (
       <QuerySearch
         value={query}
         onChange={setQuery}
@@ -984,9 +1100,8 @@ export function Library() {
       data-tauri-drag-region
       className="flex shrink-0 items-center gap-1.5"
     >
-    {projects.length > 0 ? <OpenFolderButton className="order-2" /> : null}
-    {projects.length > 0 ? (
-      <div className="order-2">
+    {hasLibrary ? (
+      <SelectionActions projects={projects}>
         <ProjectImportMenu
           align="end"
           triggerTooltip={t(($) => $.library.home.import)}
@@ -997,10 +1112,7 @@ export function Library() {
               size="icon"
               disabled={busy}
               aria-label={t(($) => $.library.home.import)}
-              className={cn(
-                CHROME_GLASS,
-                "size-10 rounded-2xl p-0 text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground dark:focus-visible:bg-focus",
-              )}
+              className={TOOLBAR_BUTTON}
             >
               {busy ? (
                 <Spinner />
@@ -1010,10 +1122,9 @@ export function Library() {
             </Button>
           )}
         />
-      </div>
+      </SelectionActions>
     ) : null}
-    {projects.length > 0 ? <BulkDeleteSlot projects={projects} className="order-3" /> : null}
-    {projects.length > 0 && (
+    {hasLibrary && (
       <Tooltip label={t(($) => $.library.home.advancedFilters)} className="order-1">
           <Popover
             ariaLabel={t(($) => $.library.home.advancedFilters)}
@@ -1177,16 +1288,20 @@ export function Library() {
       >
         <div
           data-tauri-drag-region
-          className="grid h-16 grid-cols-[max-content_minmax(10rem,1fr)_max-content] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8"
+          className={cn("grid h-16 items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8", hasLibrary ? HEADER_COLUMNS : "grid-cols-[max-content_minmax(10rem,1fr)_max-content]")}
         >
-          {projects.length > 0 ? (
-            <div
-              data-tauri-drag-region
-              data-tour="home-brand"
-              className="flex min-w-0 items-center gap-2"
-            >
-              <LeafLogo className="size-5 shrink-0" />
-              <h1 className="text-xl font-semibold tracking-tight text-foreground">Oleafly</h1>
+          {hasLibrary ? (
+            <div data-tauri-drag-region className="flex min-w-0 items-center gap-2">
+              <div data-tauri-drag-region data-tour="home-brand" className="flex shrink-0 items-center gap-2">
+                <LeafLogo className="size-5 shrink-0" />
+                <h1 className="hidden text-xl font-semibold tracking-tight text-foreground min-[68rem]:block">Oleafly</h1>
+              </div>
+              <PathArrow className="hidden min-[68rem]:block" />
+              <WorkspaceSwitcher
+                workspaces={workspaces}
+                onOpen={openWorkspace}
+                onExport={(workspace) => exportWorkspace(workspace, projects)}
+              />
             </div>
           ) : (
             <span data-tauri-drag-region />
@@ -1196,6 +1311,7 @@ export function Library() {
         </div>
       </header>
 
+      <LibraryPlaceMenu>
       <div
         ref={scrollRef}
         className={cn(
@@ -1215,12 +1331,29 @@ export function Library() {
           {renderFirstRunWelcome()}
           {projects.length > 0 ? <OpenFolderNotice className="mb-5" /> : null}
           <SharedWithYouSlot />
+          {view.folder && !searching ? (
+            <FolderPath
+              folder={view.folder}
+              info={view.infoOf(view.folder)}
+              list={projectLayout === "list"}
+              actions={folderActions}
+            />
+          ) : null}
           {renderNoMatchesEmpty()}
+          {renderEmptyPlace()}
           {renderProjectCollection()}
         </div>
       </div>
+      </LibraryPlaceMenu>
       </div>
 
+      <LibraryDragLayer infoOf={view.infoOf} scrollRef={scrollRef} />
+      {moving ? (
+        <Suspense fallback={null}>
+          <MoveToDialog keys={moving} workspaces={workspaces} infoOf={view.infoOf} />
+        </Suspense>
+      ) : null}
+      <ProjectImportDialog open={importing} onClose={() => useLibraryOrganizeStore.getState().setImporting(false)} />
       <ShareDialogHost />
       {renderPreviewDialog()}
 

@@ -1,29 +1,14 @@
 import { Bookmark, BookmarkX, Copy, FileDiff, FileOutput, History, LayoutTemplate, Link, Link2, MessageSquareDiff, PanelsTopLeft, Pencil, Share2, Trash2 } from "lucide-react";
 import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
 import type { TFunction } from "i18next";
-import { Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import type { ConflictCopy } from "@/components/cloud/ConflictCopyDialog";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { ColorDot } from "@/components/ui/color-swatch";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import {
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-} from "@/components/ui/context-menu";
-import {
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { useInitialFocus } from "@/components/ui/use-initial-focus";
+import type { MenuKit } from "@/components/ui/menu-kit";
+import { RenameField } from "@/components/ui/rename-field";
 import { loadNamespace } from "@/i18n";
 import { writeClipboardText } from "@/lib/clipboard";
 import { frontMatterBody } from "@/lib/front-matter";
@@ -74,30 +59,6 @@ export interface NoteActions {
 export type NoteExportChoice = "markdown" | NoteExportFormat;
 
 const EXPORT_CHOICES: readonly NoteExportChoice[] = ["markdown", "docx", "html", "latex", "typst"];
-
-export type MenuKit = Readonly<{
-  Item: typeof ContextMenuItem;
-  Separator: typeof ContextMenuSeparator;
-  Sub: typeof ContextMenuSub;
-  SubTrigger: typeof ContextMenuSubTrigger;
-  SubContent: typeof ContextMenuSubContent;
-}>;
-
-export const CONTEXT_MENU_KIT: MenuKit = {
-  Item: ContextMenuItem,
-  Separator: ContextMenuSeparator,
-  Sub: ContextMenuSub,
-  SubTrigger: ContextMenuSubTrigger,
-  SubContent: ContextMenuSubContent,
-};
-
-export const DROPDOWN_MENU_KIT: MenuKit = {
-  Item: DropdownMenuItem,
-  Separator: DropdownMenuSeparator,
-  Sub: DropdownMenuSub,
-  SubTrigger: DropdownMenuSubTrigger,
-  SubContent: DropdownMenuSubContent,
-};
 
 const MENU_ITEM = "gap-2 [&>svg]:size-4 [&>svg]:shrink-0";
 
@@ -317,31 +278,12 @@ export function NoteRenameInput({
   onDone,
 }: Readonly<{ title: string; className?: string; onDone: (title: string | null) => void }>) {
   const { t } = useTranslation(["notes"]);
-  const [value, setValue] = useState(title);
-  const inputRef = useInitialFocus<HTMLInputElement>();
-  const finished = useRef(false);
-  const finish = (next: string | null) => {
-    if (finished.current) return;
-    finished.current = true;
-    onDone(next);
-  };
   return (
-    <Input
-      ref={inputRef}
-      aria-label={t(($) => $.notes.library.menu.renameLabel)}
-      value={value}
-      onChange={(event) => setValue(event.target.value)}
-      onFocus={(event) => event.currentTarget.select()}
-      onBlur={() => finish(value)}
-      onKeyDown={(event) => {
-        if (isImeEnter(event)) return;
-        if (event.key === "Enter") finish(value);
-        else if (event.key === "Escape") {
-          event.stopPropagation();
-          finish(null);
-        }
-      }}
-      className={cn("min-w-0 flex-1", className)}
+    <RenameField
+      initial={title}
+      label={t(($) => $.notes.library.menu.renameLabel)}
+      className={cn("flex-1", className)}
+      onDone={onDone}
     />
   );
 }

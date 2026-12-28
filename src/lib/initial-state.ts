@@ -7,6 +7,7 @@ import { initialState, seedStarterPersonas, type PendingOpenRequest } from "@/li
 import { starterPersonasForInstall } from "@/lib/starter-personas";
 import { rememberAppRun } from "@/lib/window-events";
 import { useFilesStore } from "@/store/files";
+import { useLibraryLayoutStore } from "@/store/library-layout";
 
 let snapshotConfig: AppConfig | null = null;
 let snapshotPendingOpen: PendingOpenRequest[] = [];
@@ -26,6 +27,7 @@ export async function hydrateFromSnapshot(): Promise<void> {
     snapshotPendingOpen = snapshot.pending_open ?? [];
     rememberAppRun(snapshot.run);
     appQueryClient().setQueryData(projectsKey, snapshot.projects);
+    useLibraryLayoutStore.getState().adopt(snapshot.library_layout);
     const projects = [...snapshot.projects];
     projects.sort((a, b) => b.updated_at - a.updated_at);
     useFilesStore.setState({ projects, projectsLoaded: true });

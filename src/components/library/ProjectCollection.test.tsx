@@ -5,8 +5,12 @@ import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n";
 import enLibrary from "@/i18n/locales/en/library.json" with { type: "json" };
+import { FOLDER_LOOK_DEFAULTS } from "@/lib/folder-look";
+import { EMPTY_LAYOUT, indexLibrary, topOf } from "@/lib/library-layout";
 import type { ProjectInfo } from "@/lib/tauri";
+import { entriesAt } from "./library-items";
 import {
+  type FolderCardData,
   ProjectGrid,
   ProjectList,
   projectKindLabel,
@@ -60,15 +64,28 @@ const data: ProjectCardData = {
   actions,
 };
 
+const folders: FolderCardData = {
+  look: FOLDER_LOOK_DEFAULTS,
+  infoOf: () => ({ folders: 0, projects: 0, covers: [], updatedAt: 0 }),
+  foundIn: () => null,
+  actions: { open: noop, openProject: noop, exportFolder: noop },
+};
+
+function viewOf(projects: readonly ProjectInfo[]) {
+  const place = topOf(EMPTY_LAYOUT.workspaces[0].id);
+  const entries = entriesAt(indexLibrary(EMPTY_LAYOUT, projects), projects, place, new Set());
+  return { entries, place, workspaceIndex: 0, searching: false };
+}
+
 function Scroller({ layout, count }: Readonly<{ layout: "grid" | "list"; count: number }>) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const projects = Array.from({ length: count }, (_, index) => project(index));
   return (
     <div ref={scrollRef} style={{ overflowY: "auto" }}>
       {layout === "grid" ? (
-        <ProjectGrid projects={projects} data={data} scrollRef={scrollRef} />
+        <ProjectGrid view={viewOf(projects)} folders={folders} data={data} scrollRef={scrollRef} />
       ) : (
-        <ProjectList projects={projects} data={data} scrollRef={scrollRef} />
+        <ProjectList view={viewOf(projects)} folders={folders} data={data} scrollRef={scrollRef} />
       )}
     </div>
   );
@@ -78,7 +95,7 @@ function FilteredGrid({ projects }: Readonly<{ projects: ProjectInfo[] }>) {
   const scrollRef = useRef<HTMLDivElement>(null);
   return (
     <div ref={scrollRef} data-testid="scroller" style={{ overflowY: "auto" }}>
-      <ProjectGrid projects={projects} data={data} scrollRef={scrollRef} />
+      <ProjectGrid view={viewOf(projects)} folders={folders} data={data} scrollRef={scrollRef} />
     </div>
   );
 }
@@ -208,7 +225,7 @@ describe("project kind label", () => {
       const scrollRef = useRef<HTMLDivElement>(null);
       return (
         <div ref={scrollRef}>
-          <ProjectGrid projects={projects} data={data} scrollRef={scrollRef} />
+          <ProjectGrid view={viewOf(projects)} folders={folders} data={data} scrollRef={scrollRef} />
         </div>
       );
     }
@@ -223,7 +240,7 @@ describe("project kind label", () => {
       const scrollRef = useRef<HTMLDivElement>(null);
       return (
         <div ref={scrollRef}>
-          <ProjectGrid projects={projects} data={data} scrollRef={scrollRef} />
+          <ProjectGrid view={viewOf(projects)} folders={folders} data={data} scrollRef={scrollRef} />
         </div>
       );
     }
@@ -243,7 +260,7 @@ describe("project kind label", () => {
       const scrollRef = useRef<HTMLDivElement>(null);
       return (
         <div ref={scrollRef}>
-          <ProjectGrid projects={projects} data={{ ...data, actions: { ...actions, putOnOverleaf } }} scrollRef={scrollRef} />
+          <ProjectGrid view={viewOf(projects)} folders={folders} data={{ ...data, actions: { ...actions, putOnOverleaf } }} scrollRef={scrollRef} />
         </div>
       );
     }
@@ -277,9 +294,9 @@ describe("open in new window", () => {
     return (
       <div ref={scrollRef}>
         {layout === "grid" ? (
-          <ProjectGrid projects={projects} data={withActions} scrollRef={scrollRef} />
+          <ProjectGrid view={viewOf(projects)} folders={folders} data={withActions} scrollRef={scrollRef} />
         ) : (
-          <ProjectList projects={projects} data={withActions} scrollRef={scrollRef} />
+          <ProjectList view={viewOf(projects)} folders={folders} data={withActions} scrollRef={scrollRef} />
         )}
       </div>
     );
@@ -346,7 +363,8 @@ describe("custom project colour", () => {
     return (
       <div ref={scrollRef}>
         <ProjectGrid
-          projects={[project(1)]}
+          view={viewOf([project(1)])}
+          folders={folders}
           data={{ ...data, colorOf: () => color, actions: { ...actions, setColor } }}
           scrollRef={scrollRef}
         />

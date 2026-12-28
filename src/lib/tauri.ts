@@ -5,6 +5,7 @@ import { receiveChunkedText } from "@/lib/chunked-ipc";
 import { listenHere } from "@/lib/window-events";
 import { createEmitter } from "@/lib/emitter";
 import { errorStartsWith } from "@/lib/error-prefix";
+import { announceCreated, projectCreated } from "@/lib/project-created";
 import type { FolderDetection, OpenedFolder } from "@/lib/folder-detection";
 import type { SearchMode } from "@/lib/search-modes";
 
@@ -97,6 +98,9 @@ import type {
   ImportPathsResult,
   InitialState,
   PendingOpenRequest,
+  LibraryLayout,
+  LibraryLayoutSaved,
+  LibraryLayoutState,
   LibraryStorageSummary,
   ManifestHome,
   McpConnectionInfo,
@@ -265,16 +269,48 @@ export const validateCompileFingerprint = (projectId: string, mainDoc: string) =
 export const recordProjectTexSpec = (projectId: string) =>
   invoke<TexSpec | null>("record_project_tex_spec", { projectId });
 
-export const importOverleafProjectCmd = (path: string, name?: string, folder?: string) =>
-  invoke<string>("import_overleaf_project", { path, name: name ?? null, folder: folder ?? null });
+export const importOverleafProjectCmd = (path: string, name?: string) =>
+  announceCreated(invoke<string>("import_overleaf_project", { path, name: name ?? null }));
 
-export interface ArchiveProject {
-  folder: string;
+export interface LibraryArrangement {
+  kind: "workspace" | "folder";
   name: string;
+  color: string;
+  folders: { name: string; parent: number | null; color: string }[];
 }
 
+export interface ArchiveProject {
+  path: string;
+  name: string;
+  folder: number | null;
+}
+
+export interface ArchiveContents {
+  projects: ArchiveProject[];
+  arrangement: LibraryArrangement | null;
+}
+
+export type ArchiveImportStep =
+  | { phase: "importing"; path: string }
+  | { phase: "done"; path: string; projectId: string; renamed: number }
+  | { phase: "failed"; path: string; error: string };
+
 export const listArchiveProjects = (path: string) =>
-  invoke<ArchiveProject[]>("list_archive_projects", { path });
+  invoke<ArchiveContents>("list_archive_projects", { path });
+
+export async function importArchiveProjects(
+  path: string,
+  projects: readonly string[],
+  onStep: (step: ArchiveImportStep) => void,
+): Promise<ArchiveImportStep[]> {
+  const channel = new Channel<ArchiveImportStep>();
+  channel.onmessage = onStep;
+  try {
+    return await invoke<ArchiveImportStep[]>("import_archive_projects", { path, projects, onStep: channel });
+  } finally {
+    channel.onmessage = () => {};
+  }
+}
 
 export const projectTexStatus = (projectId: string) =>
   invoke<TexStatus | null>("project_tex_status", { projectId });
@@ -921,13 +957,13 @@ export interface CreateAdHocProjectRequest {
 }
 
 export const createProjectFromAdHoc = (request: CreateAdHocProjectRequest) =>
-  invoke<string>("create_project_from_ad_hoc", { request });
+  announceCreated(invoke<string>("create_project_from_ad_hoc", { request }));
 
 export const createProjectFromDocx = (name: string, dataBase64: string) =>
-  invoke<string>("create_project_from_docx", { name, dataBase64 });
+  announceCreated(invoke<string>("create_project_from_docx", { name, dataBase64 }));
 
 export const importDocument = (path: string, target?: ImportTarget) =>
-  invoke<string>("import_document", { path, target: target ?? null });
+  announceCreated(invoke<string>("import_document", { path, target: target ?? null }));
 
 export const appendAppLog = (message: string) =>
   invoke<void>("append_app_log", { message });
@@ -1082,6 +1118,11 @@ export const saveProjectSettingsToFolder = (projectId: string) =>
 
 export const listProjects = () => invoke<ProjectInfo[]>("list_projects");
 
+export const libraryLayoutLoad = () => invoke<LibraryLayoutState>("library_layout_load");
+
+export const libraryLayoutSave = (baseRevision: number, layout: LibraryLayout) =>
+  invoke<LibraryLayoutSaved>("library_layout_save", { baseRevision, layout });
+
 export const probeProjectAvailability = (projectIds: string[]) =>
   invoke<ProjectAvailabilityReport[]>("probe_project_availability", { projectIds });
 
@@ -1098,26 +1139,26 @@ export const permanentlyDeleteRecycledProject = (recycleId: string) =>
   invoke<void>("permanently_delete_recycled_project", { recycleId });
 
 export const createProject = (name: string) =>
-  invoke<string>("create_project", { name });
+  announceCreated(invoke<string>("create_project", { name }));
 
 export const createProjectFromPdfConversion = (
   name: string,
   tex: string,
   figures: { name: string; dataBase64: string }[],
 ) =>
-  invoke<string>("create_project_from_pdf_conversion", { name, tex, figures });
+  announceCreated(invoke<string>("create_project_from_pdf_conversion", { name, tex, figures }));
 
 export const createTypstProject = (name: string) =>
-  invoke<string>("create_typst_project", { name });
+  announceCreated(invoke<string>("create_typst_project", { name }));
 
 export const createMarkdownProject = (name: string) =>
-  invoke<string>("create_markdown_project", { name });
+  announceCreated(invoke<string>("create_markdown_project", { name }));
 
 export const createImageProject = (name: string, source: string, color?: string) =>
-  invoke<string>("create_image_project", { name, source, color });
+  announceCreated(invoke<string>("create_image_project", { name, source, color }));
 
 export const createDiagramProject = (name: string, source: string, language?: "tikz" | "typst" | "mermaid") =>
-  invoke<string>("create_diagram_project", { name, source, language: language ?? null });
+  announceCreated(invoke<string>("create_diagram_project", { name, source, language: language ?? null }));
 
 export const createNoteProject = (name: string, source: string, relatedProject?: string | null) =>
   invoke<string>("create_note_project", { name, source, relatedProject: relatedProject ?? null });
@@ -1365,7 +1406,7 @@ export const createProjectFromTemplate = (
   name: string,
   templateId: string,
   color?: string,
-) => invoke<string>("create_project_from_template", { name, templateId, color });
+) => announceCreated(invoke<string>("create_project_from_template", { name, templateId, color }));
 
 export const setProjectColor = (projectId: string, color: string) =>
   invoke<ProjectMeta>("set_project_color", { projectId, color });
@@ -1633,11 +1674,13 @@ export async function copyLinkedIntoLibrary(
   const channel = new Channel<CopyIntoLibraryProgress>();
   channel.onmessage = onProgress;
   try {
-    return await invoke<CopiedIntoLibrary>("copy_linked_into_library", {
+    const copied = await invoke<CopiedIntoLibrary>("copy_linked_into_library", {
       projectId,
       operationId,
       onProgress: channel,
     });
+    projectCreated(copied.projectId, projectId);
+    return copied;
   } finally {
     channel.onmessage = () => {};
   }
@@ -1645,6 +1688,38 @@ export async function copyLinkedIntoLibrary(
 
 export const cancelCopyIntoLibrary = (operationId: string) =>
   invoke<boolean>("cancel_copy_into_library", { operationId });
+
+export interface LibraryExportPlan extends LibraryArrangement {
+  projects: { id: string; name: string; folder: number | null }[];
+}
+export interface LibraryExportProgress {
+  done: number;
+  total: number;
+}
+export interface ExportedLibrary {
+  exported: number;
+  skipped: number;
+}
+
+export async function exportLibraryZip(
+  destination: string,
+  plan: LibraryExportPlan,
+  operationId: string,
+  onProgress: (progress: LibraryExportProgress) => void,
+): Promise<ExportedLibrary> {
+  const channel = new Channel<LibraryExportProgress>();
+  channel.onmessage = onProgress;
+  try {
+    return await invoke<ExportedLibrary>("export_library_zip", {
+      destination,
+      plan,
+      operationId,
+      onProgress: channel,
+    });
+  } finally {
+    channel.onmessage = () => {};
+  }
+}
 
 export const removeLinkedProject = (projectId: string) =>
   invoke<void>("remove_linked_project", { projectId });
@@ -1812,7 +1887,7 @@ export const fetchArxiv = (id: string) => invoke<string>("fetch_arxiv", { id });
 export const fetchIsbnBibtex = (isbn: string) => invoke<string>("fetch_isbn_bibtex", { isbn });
 export const fetchPmidBibtex = (pmid: string) => invoke<string>("fetch_pmid_bibtex", { pmid });
 export const importArxivEprint = (arxivId: string, name?: string) =>
-  invoke<string>("import_arxiv_eprint", { arxivId, name: name ?? null });
+  announceCreated(invoke<string>("import_arxiv_eprint", { arxivId, name: name ?? null }));
 
 export type ImportTarget = "latex" | "markdown" | "typst";
 
@@ -2186,9 +2261,9 @@ function nextRepositoryImportId(): string {
   return repositoryImportId;
 }
 export const forgeImportRepo = (base: string, fullName: string) =>
-  invoke<string>("forge_import_repo", { base, fullName, cancelId: nextRepositoryImportId() });
+  announceCreated(invoke<string>("forge_import_repo", { base, fullName, cancelId: nextRepositoryImportId() }));
 export const gitCloneProject = (url: string) =>
-  invoke<string>("git_clone_project", { url, cancelId: nextRepositoryImportId() });
+  announceCreated(invoke<string>("git_clone_project", { url, cancelId: nextRepositoryImportId() }));
 
 export function onForgeAccountsChanged(handler: () => void): Promise<UnlistenFn> {
   return listen<null>(FORGE_ACCOUNTS_CHANGED_EVENT, () => handler());
@@ -2312,7 +2387,7 @@ export const downloadProjectZip = (projectId: string, dest: string) =>
   invoke<{ skippedLinks: number }>("download_project_zip", { projectId, dest });
 
 export const duplicateProject = (projectId: string, newName: string) =>
-  invoke<string>("duplicate_project", { projectId, newName });
+  announceCreated(invoke<string>("duplicate_project", { projectId, newName }), projectId);
 
 export const clearBuildCache = (projectId: string) =>
   invoke<void>("clear_build_cache", { projectId });

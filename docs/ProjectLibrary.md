@@ -16,6 +16,8 @@ recent-work navigation.
 - Search with GitHub's issue search syntax: qualifiers, exclusions, AND, OR
   and parentheses (see below).
 - An Advanced filters panel that reads and writes the same search text.
+- Workspaces and folders that group projects, with folders inside folders (see
+  below).
 - Create, duplicate, rename, and delete project operations through the
   filesystem sandbox.
 - Main-document and engine metadata persisted with each project.
@@ -36,6 +38,100 @@ GitHub repositories can start a new project without changing the original.
   <img src="assets/readme/import-project.png" alt="Oleafly import project dialog for archives, documents, arXiv sources, and GitHub repositories" width="100%" />
 </div>
 <p align="center"><em>Bring the work you already have into a new project while leaving the original alone.</em></p>
+
+## Workspaces and folders
+
+A workspace holds folders and projects, and a folder holds projects and more
+folders. The switcher beside the Oleafly name shows the workspace you are in.
+Cmd+1 to Cmd+9 (Ctrl on Windows and Linux) switch between them. Everything
+starts in Default Workspace, and the switcher's menu can rename it.
+
+To make a folder, use the New folder button in the toolbar, or drag one project
+onto another and hold it there for a moment. Both projects go into the
+new folder, which is ready for you to name.
+
+Drag a project or a folder onto a folder, a step of the path at the top, or the
+workspace switcher to move it. If you hold it over a folder, the folder opens,
+so you can drop it further inside. To move several, select them first. Without
+the mouse, select a project, press M and type where it should go. Cmd+Z or
+Ctrl+Z takes back the last change.
+
+A folder's tile shows the five projects you used last. Click one of them to
+open it, or click the front to open the folder. The right-click menu has New
+project inside, New folder inside, Rename, Folder color, Move to, Export folder
+as zip and Remove folder. Removing a folder keeps everything in it and moves
+it up one level. When you delete several items at once, only the projects you
+selected are deleted, never the ones inside a selected folder.
+
+Search covers every workspace, and each result says which folder it is in.
+
+The command palette (Cmd+K or Ctrl+K) does all of this from the keyboard while
+you are on the home screen: new folder, new workspace, go to a workspace or
+folder, move, rename, color, export, remove and undo. Folders show up in its
+results by name, and a second Cmd+K on one lists what you can do with it. F2
+renames the folder that has the focus, or the open one. Inside a project these
+commands are not offered.
+
+### Leaving a project
+
+Click the Oleafly name in a project's toolbar to go home. If you opened the
+project from a folder, Notes, a tool or another project, pointing at the name
+shows two buttons instead. The arrow goes back to where you came from, and the
+house goes to the top of the workspace. Each window remembers its own way back.
+
+Settings > Appearance > Folders sets the shape of the front (Curved or Flat),
+how the projects inside are drawn (Stacked or Bookshelf), and whether their
+names always show or only while you point at the folder.
+
+### Move a workspace to another computer
+
+**Export workspace as zip**, in the workspace switcher, saves every project of
+the workspace in one zip, inside the same folders you see on the home screen.
+**Export folder as zip**, in a folder's menu, does that for one folder. To bring
+it back, choose **Import > Project or workspace (.zip)** and leave ticked what
+you want. A workspace comes back as a new workspace, and a folder goes into the
+folder you have open. Names, colors and nesting are the same as before.
+
+The zip works between Windows, macOS and Linux. If a file has a name the other
+computer can't use, such as `fig:1.pdf` or `aux.tex` on Windows, or two names
+that differ only in capitals, the import gives it a close name and tells you how
+many files that was. Build output, Git history and symbolic links stay out of
+the zip, as in the zip of a single project.
+
+Your PDF annotations go along in both of these zips, comments included, so
+think of that before you send one to somebody else. The zip of a single project
+leaves them out.
+
+You can also unzip it without Oleafly. It holds ordinary folders, and
+`oleafly-workspace.json` lists the names, colors and nesting.
+
+### Where the arrangement is kept
+
+Folders and workspaces are not folders on your disk. Moving a project between
+them changes one small file, `library-layout.json` in Oleafly's data folder,
+and never moves, renames or opens the project's own files. That keeps Git, sync,
+open windows, shared projects and links from notes working while you tidy up.
+
+- A project the file doesn't mention is at the top of the first workspace. So
+  after an update from a version without folders, every project is where it was.
+- An older version of Oleafly ignores the file and shows every project in one
+  list. Go back to the newer version and the folders are there again.
+- Oleafly writes the file in one step and keeps the last good copy as
+  `library-layout.backup.json`. If the file can't be read, Oleafly puts it
+  aside, uses the copy and tells you. A file from a newer version is shown but
+  not changed.
+- Two windows can change folders at the same time. The second save is applied on
+  top of the first.
+
+### Folders and cloud sync
+
+With cloud sync on, the arrangement goes to your other computers. When two
+computers change it at the same time, both changes are kept, and if both moved
+the same project, the computer that syncs last decides. The first time a
+computer connects, its folders join the ones already in the cloud.
+
+Backups carry the arrangement too. A project you restore goes back to the
+folder it was in, and that folder is made again if it is gone.
 
 ## Searching the library
 
@@ -91,6 +187,8 @@ icon for the dropdown, so the new qualifier shows up there without UI work.
 - Metadata is separate from source files and is not required for command-line
   compilation.
 - Project IDs and filesystem paths are validated in Rust before mutation.
+- No code that changes folders or workspaces touches a project's directory. A
+  failure is written to the app log, and a save that fails is undone on screen.
 
 ## Engineering anchors
 
@@ -101,3 +199,18 @@ icon for the dropdown, so the new qualifier shows up there without UI work.
 - `src/store/files.ts` and `src/lib/queries/projects.ts`: client state.
 - `src-tauri/src/project.rs`: lifecycle, metadata, and import/export commands.
 - `src-tauri/src/paths.rs` and `src-tauri/src/sandbox.rs`: path policy.
+- `src/lib/library-layout.ts`: every change to folders and workspaces, as pure
+  functions.
+- `src/store/library-layout.ts`: the open place, saving, undo and other windows.
+- `src/components/library/library-drag.ts`: drag and drop.
+- `src/contributions/library-commands.tsx`: the palette's commands and folders.
+- `src/store/project-trail.ts`: the way back from a project, one per window.
+- `src-tauri/src/library_layout.rs`: reading, writing, repair and backup of the
+  file. `library_layout/merge.rs` joins two arrangements.
+- `src-tauri/src/library_archive.rs`: the workspace zip, both ways.
+- `src-tauri/src/project_zip.rs`: reading and writing the files of a project in a
+  zip, and the names each system can use. Every zip import and export uses it.
+- `src-tauri/src/cloud/layout.rs`: syncing the arrangement. It is kept at
+  `/projects/library/version.json` in the cloud, a path that every storage
+  provider already reports changes for and that older versions skip, because
+  `library` is not a project ID.

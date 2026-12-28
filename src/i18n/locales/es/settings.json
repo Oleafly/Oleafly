@@ -1301,6 +1301,7 @@
     "sectionName": "Apariencia",
     "tabs": {
       "app": "Aplicación",
+      "folders": "Carpetas",
       "editor": "Editor",
       "visual": "Modo Visual",
       "files": "Proyecto",
@@ -1548,6 +1549,24 @@
         "second": "Este párrafo va después de una línea en blanco. Una sangría de párrafo mueve su primera línea hacia dentro.",
         "subheading": "Método",
         "third": "Cambia un ajuste y este texto cambia con él."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Forma de la carpeta",
+        "description": "Elige la forma del borde delantero.",
+        "curved": "Curva",
+        "flat": "Recta"
+      },
+      "contents": {
+        "label": "Proyectos dentro",
+        "description": "Elige cómo se colocan los cinco últimos proyectos que usaste.",
+        "stacked": "Apilados",
+        "bookshelf": "Estantería"
+      },
+      "projectNames": {
+        "label": "Mostrar siempre los nombres de los proyectos en las carpetas",
+        "description": "Si está desactivado, los nombres aparecen al pasar el puntero sobre una carpeta."
       }
     }
   },

@@ -7,6 +7,7 @@ import { COMMENT_COLORS } from "@/lib/comment-color";
 import { AUTO_LANGUAGE, DICTATION_MODELS, WHISPER_LANGUAGES } from "@/lib/dictation";
 import { canStoreWord, normalizeDictionaryWord } from "@/lib/dictionary";
 import type { EditorColorSettings, EditorThemeId } from "@/lib/editor-themes";
+import { FOLDER_CONTENTS, FOLDER_SHAPES } from "@/lib/folder-look";
 import { PEER_NAME_MODES } from "@/lib/peer-name-modes";
 import { PERSONA_COLORS } from "@/lib/persona-colors";
 import { favoriteChanges, MODEL_FAVORITE_LIMITS, type ModelFavorite, modelKey } from "@/lib/ai-model-state";
@@ -723,6 +724,9 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.app.fontFamily", "appFontFamily", fontFamily),
   pref("appearance.app.alwaysShowScrollbars", "alwaysShowScrollbars", bool),
   pref("appearance.app.dockPlacement", "dockPlacement", oneOf(["left", "right", "bottom"] as const)),
+  pref("appearance.folders.shape", "folderShape", oneOf(FOLDER_SHAPES)),
+  pref("appearance.folders.contents", "folderContents", oneOf(FOLDER_CONTENTS)),
+  pref("appearance.folders.showProjectNames", "folderProjectNames", bool),
   pref("appearance.app.backgroundPattern", "bgPattern", oneOf(["dots", "grid", "none"] as const)),
   pref("appearance.app.appIcon", "appIcon", oneOf(APP_ICON_IDS)),
   field(

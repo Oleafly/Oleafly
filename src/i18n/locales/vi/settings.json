@@ -1281,6 +1281,7 @@
     "sectionName": "Giao diện",
     "tabs": {
       "app": "Ứng dụng",
+      "folders": "Thư mục",
       "editor": "Trình biên tập",
       "visual": "Chế độ Trực quan",
       "files": "Dự án",
@@ -1526,6 +1527,24 @@
         "second": "Đoạn này nằm sau một dòng trống. Thụt lề đoạn đẩy dòng đầu của nó vào trong.",
         "subheading": "Phương pháp",
         "third": "Đổi một cài đặt và văn bản này đổi theo."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Hình dạng thư mục",
+        "description": "Chọn hình dạng của mép trước.",
+        "curved": "Cong",
+        "flat": "Thẳng"
+      },
+      "contents": {
+        "label": "Dự án bên trong",
+        "description": "Chọn cách sắp xếp năm dự án dùng gần đây nhất.",
+        "stacked": "Xếp chồng",
+        "bookshelf": "Giá sách"
+      },
+      "projectNames": {
+        "label": "Luôn hiện tên dự án trên thư mục",
+        "description": "Khi tắt, tên chỉ hiện lúc bạn trỏ vào thư mục."
       }
     }
   },

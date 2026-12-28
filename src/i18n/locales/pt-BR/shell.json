@@ -955,7 +955,9 @@
   "home": {
     "ariaLabel": "Início",
     "label": "Início",
-    "tooltip": "Voltar para a biblioteca de projetos"
+    "tooltip": "Voltar para a biblioteca de projetos",
+    "back": "Voltar para “{{name}}”",
+    "goHome": "Ir para o início"
   },
   "importDestination": {
     "scansGoTo": "As digitalizações vão para {{provider}}"

@@ -1311,6 +1311,7 @@
     "sectionName": "Vzhled",
     "tabs": {
       "app": "Aplikace",
+      "folders": "Složky",
       "editor": "Editor",
       "visual": "Vizuální režim",
       "files": "Projekt",
@@ -1559,6 +1560,24 @@
         "second": "Tento odstavec následuje po prázdném řádku. Odsazení odstavce posune jeho první řádek dovnitř.",
         "subheading": "Metoda",
         "third": "Změňte nastavení a tento text se změní s ním."
+      }
+    },
+    "folders": {
+      "shape": {
+        "label": "Tvar složky",
+        "description": "Vyberte tvar přední hrany.",
+        "curved": "Zaoblený",
+        "flat": "Rovný"
+      },
+      "contents": {
+        "label": "Projekty uvnitř",
+        "description": "Vyberte, jak se uspořádá pět naposledy použitých projektů.",
+        "stacked": "Na sobě",
+        "bookshelf": "Knihovnička"
+      },
+      "projectNames": {
+        "label": "Vždy zobrazovat názvy projektů na složkách",
+        "description": "Když je to vypnuté, názvy se objeví, dokud na složku ukazujete."
       }
     }
   },

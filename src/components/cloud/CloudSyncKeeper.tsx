@@ -3,6 +3,7 @@ import {
   CHANGE_DELAY_MS,
   FIRST_ROUND_DELAY_MS,
   MIN_ROUND_GAP_MS,
+  LAYOUT_DEBOUNCE_MS,
   SETTINGS_DEBOUNCE_MS,
   nextCheckDelay,
   waitRetryDelay,
@@ -20,6 +21,7 @@ import { SET_THEME_PREFERENCE_EVENT, TOGGLE_THEME_EVENT } from "@/lib/theme";
 import { THEME_CUSTOMIZATION_CHANGED_EVENT } from "@/lib/theme-customization";
 import { cloudAttentionReasons, useCloudStore } from "@/store/cloud";
 import { useFilesStore } from "@/store/files";
+import { useLibraryLayoutStore } from "@/store/library-layout";
 import { useSettingsStore } from "@/store/settings";
 import { useTourStore } from "@/store/tours";
 import { isTauri } from "@tauri-apps/api/core";
@@ -182,6 +184,7 @@ export default function CloudSyncKeeper() {
       try {
         const result = await cloudWaitForChanges();
         if (result.changes && !stopped) {
+          void useCloudStore.getState().syncLayout(true);
           soon();
           await roundDone();
         }
@@ -252,6 +255,20 @@ export default function CloudSyncKeeper() {
       window.clearTimeout(debounce);
       stopWatching();
       for (const name of SETTINGS_EVENTS) window.removeEventListener(name, onChange);
+    };
+  }, [active, auto, lead]);
+
+  useEffect(() => {
+    if (!active || !auto || !lead) return;
+    let debounce: number | undefined;
+    const stopWatching = useLibraryLayoutStore.subscribe((state, previous) => {
+      if (state.layout === previous.layout) return;
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(() => void useCloudStore.getState().syncLayout(false), LAYOUT_DEBOUNCE_MS);
+    });
+    return () => {
+      window.clearTimeout(debounce);
+      stopWatching();
     };
   }, [active, auto, lead]);
 

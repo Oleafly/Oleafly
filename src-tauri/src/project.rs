@@ -7,6 +7,10 @@ use std::sync::{Arc, Mutex, OnceLock};
 use crate::paths;
 use crate::project_location::{ProjectKind, ProjectLocation};
 use crate::project_manifest::Route;
+use crate::project_zip::{
+    is_left_out, Extracted, ProjectArchive, ProjectFiles, MAX_IMPORT_BYTES, MAX_IMPORT_DEPTH,
+    MAX_IMPORT_ENTRIES,
+};
 use crate::sandbox::{atomic_write, guard_export_dest, resolve, AtomicFile};
 
 pub use crate::sandbox::resolve_in_project;
@@ -5539,7 +5543,7 @@ fn safe_ad_hoc_project_path(path: &str) -> Result<PathBuf, String> {
     let candidate = Path::new(path);
     let components: Vec<_> = candidate.components().collect();
     if components.is_empty()
-        || components.len() > IMPORT_MAX_DEPTH
+        || components.len() > MAX_IMPORT_DEPTH
         || components
             .iter()
             .any(|component| !matches!(component, std::path::Component::Normal(_)))
@@ -5879,87 +5883,53 @@ fn create_typst_project_in(
     Ok(project_id)
 }
 
-const IMPORT_MAX_ENTRIES: usize = 5000;
-const IMPORT_MAX_TOTAL_BYTES: u64 = 2 * 1024 * 1024 * 1024;
-const IMPORT_MAX_DEPTH: usize = 16;
-
-fn import_skip(rel: &str) -> bool {
-    rel.split('/').any(|segment| {
-        ["__MACOSX", ".DS_Store", ".git", ".oleafly", "Thumbs.db"]
-            .iter()
-            .any(|reserved| segment.eq_ignore_ascii_case(reserved))
-    })
-}
-
 #[tauri::command]
 pub async fn import_overleaf_project<R: tauri::Runtime>(
     app: tauri::AppHandle<R>,
     name: Option<String>,
     path: String,
-    folder: Option<String>,
 ) -> Result<String, String> {
     crate::path_grants::require_open(&path)?;
-    let project_id = tauri::async_runtime::spawn_blocking(move || {
-        import_overleaf_project_blocking_from(name, &path, folder.as_deref())
-    })
-    .await
-    .map_err(|e| e.to_string())??;
+    let project_id =
+        tauri::async_runtime::spawn_blocking(move || import_overleaf_project_blocking(name, &path))
+            .await
+            .map_err(|e| e.to_string())??;
     record_tex_spec_for_new_project(&app, &project_id);
     Ok(project_id)
 }
 
-#[cfg(test)]
 fn import_overleaf_project_blocking(name: Option<String>, path: &str) -> Result<String, String> {
-    import_overleaf_project_blocking_from(name, path, None)
-}
-
-fn import_overleaf_project_blocking_from(
-    name: Option<String>,
-    path: &str,
-    folder: Option<&str>,
-) -> Result<String, String> {
     let path = Path::new(path);
-    let source = match folder.map(|folder| folder.trim_matches('/')) {
-        Some(folder) if !folder.is_empty() && !path.is_dir() => {
-            ImportSource::ArchiveFolder(path, folder)
-        }
-        _ if path.is_dir() => ImportSource::Folder(path),
-        _ => ImportSource::Archive(path),
+    let source = if path.is_dir() {
+        ImportSource::Folder(path)
+    } else {
+        ImportSource::Archive(path)
     };
     import_overleaf_project_blocking_with(name, source, |_| None, |_| Ok(()))
 }
 
-#[derive(Debug, PartialEq, Eq, Serialize)]
+#[derive(Debug, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ArchiveProject {
-    folder: String,
-    name: String,
+    pub(crate) path: String,
+    pub(crate) name: String,
+    pub(crate) folder: Option<usize>,
 }
 
-#[tauri::command]
-pub async fn list_archive_projects(path: String) -> Result<Vec<ArchiveProject>, String> {
-    crate::path_grants::require_open(&path)?;
-    tauri::async_runtime::spawn_blocking(move || archive_projects(Path::new(&path)))
-        .await
-        .map_err(|e| e.to_string())?
-}
-
-fn archive_projects(archive: &Path) -> Result<Vec<ArchiveProject>, String> {
-    if !archive.is_file() {
-        return Ok(Vec::new());
-    }
+pub(crate) fn archive_projects(
+    archive: &mut ProjectArchive,
+) -> Result<Vec<ArchiveProject>, String> {
     let scan = create_unique_temporary_directory(&paths::projects_root()?, ".oleafly-archive-scan")
         .map_err(|error| error.to_string())?;
-    let found = extract_zip_entries(archive, &scan, |rel| {
-        detection_source(rel).then(|| rel.to_string())
-    })
-    .map(|()| {
-        let mut found = Vec::new();
-        if !is_project_folder(&scan) {
-            collect_project_folders(&scan, &scan, &mut found);
-        }
-        found
-    });
+    let found = archive
+        .extract(&scan, |rel| detection_source(rel).then(|| rel.to_string()))
+        .map(|_| {
+            let mut found = Vec::new();
+            if !is_project_folder(&scan) {
+                collect_project_folders(&scan, &scan, &mut found);
+            }
+            found
+        });
     let _ = std::fs::remove_dir_all(&scan);
     let found = found?;
     Ok(if found.len() < 2 { Vec::new() } else { found })
@@ -6009,12 +5979,13 @@ fn collect_project_folders(root: &Path, dir: &Path, found: &mut Vec<ArchiveProje
                 main.as_deref(),
                 &fallback,
             ),
-            folder: relative,
+            path: relative,
+            folder: None,
         });
     }
 }
 
-fn folder_label(folder: &str) -> String {
+pub(crate) fn folder_label(folder: &str) -> String {
     folder
         .rsplit('/')
         .find(|segment| !segment.trim().is_empty())
@@ -6038,7 +6009,6 @@ pub(crate) fn import_project_directory_blocking(
 #[derive(Clone, Copy)]
 enum ImportSource<'a> {
     Archive(&'a Path),
-    ArchiveFolder(&'a Path, &'a str),
     OnlineProject(&'a Path),
     Folder(&'a Path),
 }
@@ -6046,17 +6016,11 @@ enum ImportSource<'a> {
 impl<'a> ImportSource<'a> {
     fn path(self) -> &'a Path {
         match self {
-            Self::Archive(path)
-            | Self::ArchiveFolder(path, _)
-            | Self::OnlineProject(path)
-            | Self::Folder(path) => path,
+            Self::Archive(path) | Self::OnlineProject(path) | Self::Folder(path) => path,
         }
     }
 
     fn fallback_name(self) -> Option<String> {
-        if let Self::ArchiveFolder(_, folder) = self {
-            return Some(folder_label(folder));
-        }
         self.path()
             .file_stem()
             .map(|stem| stem.to_string_lossy().into_owned())
@@ -6073,41 +6037,59 @@ fn import_overleaf_project_blocking_with(
     if !path.exists() {
         return Err(format!("import source not found: {}", path.display()));
     }
-    let root = paths::projects_root()?;
-    let reservation = reserve_unique_project_directory(&root, true)?;
-    let project_id = reservation.project_id().to_string();
-    let dir = reservation.path().to_path_buf();
     let fallback_name = source
         .fallback_name()
         .filter(|stem| !stem.trim().is_empty())
         .unwrap_or_else(|| "Imported project".to_string());
+    let fill = |dir: &Path| {
+        let extracted = match source {
+            ImportSource::Archive(archive) | ImportSource::OnlineProject(archive) => {
+                crate::project_zip::extract_all(archive, dir)?
+            }
+            ImportSource::Folder(folder) => {
+                copy_tree_for_import(folder, dir, 0, &mut 0, &mut 0)?;
+                Extracted::default()
+            }
+        };
+        if !matches!(source, ImportSource::OnlineProject(_)) {
+            flatten_single_root_folder(dir)?;
+        }
+        Ok(extracted)
+    };
+    import_filled_project(name, &fallback_name, fill, fallback_main, finalize)
+        .map(|(project_id, _)| project_id)
+}
+
+pub(crate) fn import_filled_project(
+    name: Option<String>,
+    fallback_name: &str,
+    fill: impl FnOnce(&Path) -> Result<Extracted, String>,
+    fallback_main: fn(&Path) -> Option<String>,
+    finalize: impl FnOnce(&str) -> Result<(), String>,
+) -> Result<(String, usize), String> {
+    let root = paths::projects_root()?;
+    let reservation = reserve_unique_project_directory(&root, true)?;
+    let project_id = reservation.project_id().to_string();
+    let dir = reservation.path().to_path_buf();
+    let mut renamed = 0;
     let explicit_name = name.filter(|candidate| !candidate.trim().is_empty());
     let project_name = |dir: &Path, main_doc: &str| {
         explicit_name.clone().unwrap_or_else(|| {
-            oleafly_core::project_title::imported_project_title(dir, Some(main_doc), &fallback_name)
+            oleafly_core::project_title::imported_project_title(dir, Some(main_doc), fallback_name)
         })
     };
     create_project_transaction(reservation, || {
-        match source {
-            ImportSource::Archive(archive) => {
-                extract_zip_for_import(archive, &dir)?;
-                flatten_single_root_folder(&dir)?;
-            }
-            ImportSource::ArchiveFolder(archive, folder) => {
-                let prefix = format!("{folder}/");
-                extract_zip_entries(archive, &dir, |rel| {
-                    rel.strip_prefix(&prefix)
-                        .filter(|inner| !inner.is_empty())
-                        .map(str::to_string)
-                })?;
-            }
-            ImportSource::OnlineProject(archive) => extract_zip_for_import(archive, &dir)?,
-            ImportSource::Folder(folder) => {
-                copy_tree_for_import(folder, &dir, 0, &mut 0, &mut 0)?;
-                flatten_single_root_folder(&dir)?;
-            }
+        let extracted = fill(&dir)?;
+        renamed = extracted.renamed;
+        if renamed > 0 {
+            let _ = append_app_log(format!(
+                "import {project_id}: {renamed} files got another name, because this computer can't use theirs"
+            ));
         }
-        let existing = read_import_meta(&dir);
+        let existing = read_import_meta(&dir).map(|mut meta| {
+            meta.main_doc = extracted.path_of(&dir, &meta.main_doc);
+            meta
+        });
         let mut meta = match existing {
             Some(mut meta) if dir.join(&meta.main_doc).is_file() => {
                 meta.name = project_name(&dir, &meta.main_doc);
@@ -6139,7 +6121,7 @@ fn import_overleaf_project_blocking_with(
         finalize(&project_id)
     })?;
     initialize_git_for_new_project(&project_id);
-    Ok(project_id)
+    Ok((project_id, renamed))
 }
 
 #[cfg(test)]
@@ -6237,54 +6219,6 @@ fn read_import_meta(dir: &Path) -> Option<ProjectMeta> {
     serde_json::from_str::<ProjectMeta>(&raw).ok()
 }
 
-pub(crate) fn extract_zip_for_import(archive: &Path, dest: &Path) -> Result<(), String> {
-    extract_zip_entries(archive, dest, |rel| Some(rel.to_string()))
-}
-
-fn extract_zip_entries(
-    archive: &Path,
-    dest: &Path,
-    place: impl Fn(&str) -> Option<String>,
-) -> Result<(), String> {
-    let file = std::fs::File::open(archive).map_err(|e| format!("failed to open archive: {e}"))?;
-    let mut zip = zip::ZipArchive::new(file).map_err(|e| format!("not a readable ZIP: {e}"))?;
-    if zip.len() > IMPORT_MAX_ENTRIES {
-        return Err(format!(
-            "archive has too many entries ({} > {IMPORT_MAX_ENTRIES})",
-            zip.len()
-        ));
-    }
-    let mut total: u64 = 0;
-    for index in 0..zip.len() {
-        let mut entry = zip.by_index(index).map_err(|e| e.to_string())?;
-        let Some(rel) = entry.enclosed_name() else {
-            continue;
-        };
-        let rel_text = rel.to_string_lossy().replace('\\', "/");
-        if import_skip(&rel_text) || rel.components().count() > IMPORT_MAX_DEPTH {
-            continue;
-        }
-        let Some(placed) = place(&rel_text) else {
-            continue;
-        };
-        let out = dest.join(placed);
-        if entry.is_dir() {
-            std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
-            continue;
-        }
-        total = total.saturating_add(entry.size());
-        if total > IMPORT_MAX_TOTAL_BYTES {
-            return Err("archive is larger than the 2 GB import limit".to_string());
-        }
-        if let Some(parent) = out.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-        }
-        let mut output = std::fs::File::create(&out).map_err(|e| e.to_string())?;
-        std::io::copy(&mut entry, &mut output).map_err(|e| e.to_string())?;
-    }
-    Ok(())
-}
-
 pub(crate) fn copy_tree_for_import(
     source: &Path,
     dest: &Path,
@@ -6292,7 +6226,7 @@ pub(crate) fn copy_tree_for_import(
     entries: &mut usize,
     total: &mut u64,
 ) -> Result<(), String> {
-    if depth > IMPORT_MAX_DEPTH {
+    if depth > MAX_IMPORT_DEPTH {
         return Ok(());
     }
     std::fs::create_dir_all(dest).map_err(|e| e.to_string())?;
@@ -6304,13 +6238,13 @@ pub(crate) fn copy_tree_for_import(
         }
         let file_name = entry.file_name();
         let name_text = file_name.to_string_lossy();
-        if import_skip(&name_text) {
+        if is_left_out(&name_text) {
             continue;
         }
         *entries += 1;
-        if *entries > IMPORT_MAX_ENTRIES {
+        if *entries > MAX_IMPORT_ENTRIES {
             return Err(format!(
-                "folder has too many files (> {IMPORT_MAX_ENTRIES})"
+                "folder has too many files (> {MAX_IMPORT_ENTRIES})"
             ));
         }
         let target = dest.join(&file_name);
@@ -6319,7 +6253,7 @@ pub(crate) fn copy_tree_for_import(
         } else if file_type.is_file() {
             let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
             *total = total.saturating_add(size);
-            if *total > IMPORT_MAX_TOTAL_BYTES {
+            if *total > MAX_IMPORT_BYTES {
                 return Err("folder is larger than the 2 GB import limit".to_string());
             }
             std::fs::copy(entry.path(), &target).map_err(|e| e.to_string())?;
@@ -9081,82 +9015,19 @@ async fn write_project_zip(project_id: String, dest: String) -> Result<ProjectZi
         require_export_destination_outside_project(&root, &dest)?;
         let transaction = AtomicFile::for_export(&dest)?;
         let file = std::fs::File::create(transaction.staging_path()).map_err(|e| e.to_string())?;
-        let mut writer = zip::ZipWriter::new(file);
-        let opts = zip::write::SimpleFileOptions::default()
-            .compression_method(zip::CompressionMethod::Deflated);
-
-        struct ZipWalk<'a> {
-            base: &'a Path,
-            library: bool,
-            report: ProjectZipReport,
-        }
-
-        fn add_dir(
-            writer: &mut zip::ZipWriter<std::fs::File>,
-            opts: zip::write::SimpleFileOptions,
-            walk: &mut ZipWalk<'_>,
-            dir: &Path,
-            depth: usize,
-        ) -> Result<(), String> {
-            if depth >= MAX_WALK_DEPTH {
-                return Err(format!(
-                    "project archive exceeds the maximum folder depth of {MAX_WALK_DEPTH}"
-                ));
-            }
-            for entry in std::fs::read_dir(dir).map_err(|e| e.to_string())? {
-                let entry = entry.map_err(|e| e.to_string())?;
-                let name = entry.file_name();
-                let name_str = name.to_string_lossy();
-                if name_str == ".oleafly"
-                    || name_str == ".git"
-                    || oleafly_core::exclude::is_calepin_entry_name(&name_str)
-                {
-                    continue;
-                }
-                let ft = match entry.file_type() {
-                    Ok(ft) => ft,
-                    Err(_) => continue,
-                };
-                if ft.is_symlink() {
-                    walk.report.skipped_links += 1;
-                    continue;
-                }
-                let path = entry.path();
-                let rel = path.strip_prefix(walk.base).unwrap_or(&path);
-                let zip_name = rel.to_string_lossy().replace('\\', "/");
-                if ft.is_dir() {
-                    writer
-                        .add_directory(&zip_name, opts)
-                        .map_err(|e| e.to_string())?;
-                    add_dir(writer, opts, walk, &path, depth + 1)?;
-                } else {
-                    writer
-                        .start_file(&zip_name, opts)
-                        .map_err(|e| e.to_string())?;
-                    let manifest = name_str == crate::project_location::MANIFEST_FILE;
-                    let archived = (walk.library && depth == 0 && manifest)
-                        .then(|| archived_project_meta(&path))
-                        .flatten();
-                    if let Some(meta) = archived {
-                        std::io::Write::write_all(writer, &meta).map_err(|e| e.to_string())?;
-                    } else {
-                        let mut f = std::fs::File::open(&path).map_err(|e| e.to_string())?;
-                        std::io::copy(&mut f, writer).map_err(|e| e.to_string())?;
-                    }
-                }
-            }
-            Ok(())
-        }
-
-        let mut walk = ZipWalk {
-            base: &root,
-            library: crate::project_location::kind_of(&project_id)? == ProjectKind::Library,
-            report: ProjectZipReport::default(),
-        };
-        add_dir(&mut writer, opts, &mut walk, &root, 0)?;
-        writer.finish().map_err(|e| e.to_string())?;
+        let mut writer = zip::ZipWriter::new(std::io::BufWriter::new(file));
+        let cancel = AtomicBool::new(false);
+        let files = ProjectFiles::scan(&root, &cancel)?;
+        let library = crate::project_location::kind_of(&project_id)? == ProjectKind::Library;
+        let manifest = library
+            .then(|| archived_project_meta(&root.join(crate::project_location::MANIFEST_FILE)))
+            .flatten();
+        files.write(&mut writer, "", manifest.as_deref(), &cancel)?;
+        crate::project_zip::finish(writer)?;
         transaction.commit()?;
-        Ok(walk.report)
+        Ok(ProjectZipReport {
+            skipped_links: files.skipped_links,
+        })
     })
     .await
     .map_err(|e| e.to_string())?
@@ -9716,7 +9587,7 @@ mod tests {
         engine_runs_project_code, export_would_write_inside_project, extract_pandoc,
         flatten_single_root_folder, get_or_create_scratch_project_blocking, import_file_into_note,
         import_paths_transactional, import_paths_transactional_with, import_project_zip_bytes,
-        import_project_zip_bytes_with, import_skip, infer_main_document, is_table_import_extension,
+        import_project_zip_bytes_with, infer_main_document, is_table_import_extension,
         list_projects_blocking, normalize_loaded_tex_flavor, normalize_relative, note_asset_name,
         note_asset_path, note_origin_path, pandoc_asset_for, pandoc_version_supported, read_meta,
         read_picked_file_bytes, rel_slash, rename_exclusive, rename_path_in_project,
@@ -12615,6 +12486,10 @@ mod tests {
         zip.finish().unwrap();
     }
 
+    fn listed_in(archive: &Path) -> Vec<super::ArchiveProject> {
+        super::archive_projects(&mut super::ProjectArchive::open(archive).unwrap()).unwrap()
+    }
+
     const ARTICLE: &[u8] = b"\\documentclass{article}\n\\begin{document}\nHi\n\\end{document}\n";
 
     #[test]
@@ -12636,10 +12511,11 @@ mod tests {
                 ("course/shared/logo.png", b"png"),
             ],
         );
-        let listed = super::archive_projects(&archive).unwrap();
-        let entry = |folder: &str, name: &str| super::ArchiveProject {
-            folder: folder.into(),
+        let listed = listed_in(&archive);
+        let entry = |path: &str, name: &str| super::ArchiveProject {
+            path: path.into(),
             name: name.into(),
+            folder: None,
         };
         assert_eq!(
             listed,
@@ -12657,21 +12533,6 @@ mod tests {
                 .file_name()
                 .to_string_lossy()
                 .starts_with(".oleafly-archive-scan")));
-
-        let lesson = super::import_overleaf_project_blocking_from(
-            None,
-            &archive.to_string_lossy(),
-            Some("course/lesson-1"),
-        )
-        .unwrap();
-        let meta = read_meta(&lesson).unwrap();
-        assert_eq!(
-            (meta.name.as_str(), meta.main_doc.as_str()),
-            ("Lesson 1", "main.tex")
-        );
-        let dir = crate::paths::project_dir(&lesson).unwrap();
-        assert!(dir.join("chapters/intro.tex").is_file());
-        assert!(!dir.join("paper-one").exists() && !dir.join("README.md").exists());
     }
 
     #[test]
@@ -12688,7 +12549,7 @@ mod tests {
                 ("paper/appendix/extra.tex", ARTICLE),
             ],
         );
-        assert!(super::archive_projects(&wrapped).unwrap().is_empty());
+        assert!(listed_in(&wrapped).is_empty());
         let flat = data.join("flat.zip");
         zip_with_members(
             &flat,
@@ -12698,13 +12559,13 @@ mod tests {
                 ("examples/other/main.tex", ARTICLE),
             ],
         );
-        assert!(super::archive_projects(&flat).unwrap().is_empty());
+        assert!(listed_in(&flat).is_empty());
         let nested_main = data.join("nested-main.zip");
         zip_with_members(
             &nested_main,
             &[("src/main.tex", ARTICLE), ("figures/a.png", b"png")],
         );
-        assert!(super::archive_projects(&nested_main).unwrap().is_empty());
+        assert!(listed_in(&nested_main).is_empty());
     }
 
     #[test]
@@ -20121,19 +19982,6 @@ mod tests {
     }
 
     #[test]
-    fn import_skip_filters_junk_and_internal_directories() {
-        assert!(import_skip("__MACOSX/main.tex"));
-        assert!(import_skip("figures/.DS_Store"));
-        assert!(import_skip(".git/config"));
-        assert!(import_skip(".oleafly/build/x.pdf"));
-        assert!(import_skip(".GIT/config"));
-        assert!(import_skip(".OLEAFLY/checkpoint-restore-pending"));
-        assert!(import_skip("__macosx/metadata"));
-        assert!(!import_skip("chapters/intro.tex"));
-        assert!(!import_skip("main.tex"));
-    }
-
-    #[test]
     fn normalize_relative_resolves_dots_and_rejects_escapes() {
         assert_eq!(
             normalize_relative(Path::new("chapters/../thesis.tex")).as_deref(),
@@ -20930,7 +20778,6 @@ mod tests {
                 handle.clone(),
                 None,
                 folder.to_string_lossy().into_owned(),
-                None,
             ))
             .unwrap(),
         ];

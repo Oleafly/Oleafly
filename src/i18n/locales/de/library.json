@@ -206,6 +206,121 @@
       "failed_other": "{{count}} Projekte konnten nicht gelöscht werden."
     }
   },
+  "organize": {
+    "firstWorkspace": "Standardarbeitsbereich",
+    "folder": "Ordner",
+    "folderName": "Ordnername",
+    "newFolder": "Neuer Ordner",
+    "newFolderNumbered": "Neuer Ordner {{number}}",
+    "openFolder": "Ordner {{name}} öffnen",
+    "folderActions": "Aktionen für den Ordner {{name}}",
+    "expand": "Inhalt von {{name}} einblenden",
+    "collapse": "Inhalt von {{name}} ausblenden",
+    "nothingInside": "Keine Projekte",
+    "folderCount_one": "{{count}} Ordner",
+    "folderCount_other": "{{count}} Ordner",
+    "projectCount_one": "{{count}} Projekt",
+    "projectCount_other": "{{count}} Projekte",
+    "itemCount_one": "{{count}} Element",
+    "itemCount_other": "{{count}} Elemente",
+    "both": "{{folders}}, {{projects}}",
+    "foundIn": "In {{place}}",
+    "path": "Ordnerpfad",
+    "back": "Zurück zu {{name}}",
+    "menu": {
+      "openFolder": "Ordner öffnen",
+      "newProjectInside": "Neues Projekt hier anlegen",
+      "newFolderInside": "Neuen Ordner hier anlegen",
+      "rename": "Umbenennen",
+      "color": "Ordnerfarbe",
+      "moveTo": "Verschieben nach",
+      "moveOut": "Aus dem Ordner nehmen",
+      "exportFolder": "Ordner als ZIP exportieren",
+      "remove": "Ordner entfernen",
+      "newFolderWith_one": "Neuer Ordner mit {{count}} Element",
+      "newFolderWith_other": "Neuer Ordner mit {{count}} Elementen"
+    },
+    "workspace": {
+      "current": "Arbeitsbereich: {{name}}",
+      "menu": "Arbeitsbereiche",
+      "name": "Name des Arbeitsbereichs",
+      "create": "Neuer Arbeitsbereich",
+      "rename": "Arbeitsbereich umbenennen",
+      "export": "Arbeitsbereich als ZIP exportieren",
+      "toFolder": "In einen Ordner umwandeln"
+    },
+    "move": {
+      "itemPlaceholder": "„{{name}}“ verschieben nach",
+      "itemsPlaceholder_one": "{{count}} Element verschieben nach",
+      "itemsPlaceholder_other": "{{count}} Elemente verschieben nach",
+      "here": "Bereits hier",
+      "create": "Neuer Ordner „{{name}}“",
+      "noMatches": "Kein Ordner oder Arbeitsbereich heißt so",
+      "hint": "Nach {{name}} verschieben",
+      "choose": "Arbeitsbereich wählen",
+      "selected": "Auswahl verschieben nach"
+    },
+    "done": {
+      "movedItem": "„{{name}}“ wurde nach „{{place}}“ verschoben",
+      "movedItems_one": "{{count}} Element wurde nach „{{place}}“ verschoben",
+      "movedItems_other": "{{count}} Elemente wurden nach „{{place}}“ verschoben",
+      "removedFolder": "„{{name}}“ wurde entfernt",
+      "removedFolderKept": "„{{name}}“ wurde entfernt. Der Inhalt liegt jetzt eine Ebene höher.",
+      "workspaceIsFolder": "„{{name}}“ ist jetzt ein Ordner in „{{place}}“",
+      "removedWorkspace": "„{{name}}“ wurde entfernt",
+      "undo": "Rückgängig"
+    },
+    "empty": {
+      "folderTitle": "Dieser Ordner ist leer",
+      "folderDescription": "Ziehen Sie Projekte hierher oder legen Sie mit der Schaltfläche „Neues Projekt“ eines an.",
+      "workspaceTitle": "„{{name}}“ ist leer",
+      "workspaceDescription": "Legen Sie ein Projekt an oder verschieben Sie eines aus einem anderen Arbeitsbereich hierher."
+    },
+    "export": {
+      "title": "„{{name}}“ exportieren",
+      "description": "Oleafly packt alle Projekte und Ordner in eine ZIP-Datei. Sie können sie in Oleafly unter Windows, macOS und Linux importieren.",
+      "progress": "{{done}} von {{total}} Projekten",
+      "done_one": "{{count}} Projekt exportiert",
+      "done_other": "{{count}} Projekte exportiert",
+      "doneSkipped": "{{exported}} von {{total}} Projekten exportiert. Die übrigen konnten nicht gelesen werden.",
+      "failed": "„{{name}}“ konnte nicht exportiert werden. Einzelheiten stehen im Protokoll der App.",
+      "counting": "Projekte werden in die ZIP-Datei gelegt"
+    },
+    "locked": {
+      "newer": "Diese Bibliothek wurde mit einer neueren Version von Oleafly geordnet. Aktualisieren Sie Oleafly, um sie zu ändern.",
+      "unreadable": "Oleafly konnte Ihre Ordner nicht lesen und ändert sie deshalb nicht. Einzelheiten stehen im Protokoll der App."
+    },
+    "recovery": {
+      "restored": "Oleafly hat Ihre Ordner aus der Sicherung wiederhergestellt. Ihre Projekte sind sicher.",
+      "lost": "Oleafly konnte Ihre Ordner nicht lesen und hatte keine Sicherung davon. Ihre Projekte sind sicher."
+    },
+    "saveFailed": "Ihre Ordner konnten nicht gespeichert werden. Die letzte Änderung wurde rückgängig gemacht.",
+    "sample": {
+      "folder": "Dissertation",
+      "introduction": "Einleitung",
+      "methods": "Methoden",
+      "results": "Ergebnisse",
+      "slides": "Vortragsfolien",
+      "poster": "Poster"
+    },
+    "command": {
+      "group": "Arbeitsbereiche und Ordner",
+      "folders": "Ordner",
+      "keywords": "Arbeitsbereich Ordner ordnen Gruppe Sammlung",
+      "goToWorkspace": "Zu Arbeitsbereich wechseln",
+      "goToFolder": "Zu Ordner wechseln",
+      "goUp": "Eine Ordnerebene höher",
+      "renameFolder": "Ordner umbenennen",
+      "moveFolder": "Ordner verschieben nach",
+      "moveProject": "Projekt in einen Ordner verschieben",
+      "workspaceToFolder": "Arbeitsbereich in einen Ordner umwandeln",
+      "import": "Projekt oder Arbeitsbereich importieren",
+      "undo": "Letzte Ordneränderung rückgängig machen",
+      "asList": "Projekte als Liste anzeigen",
+      "asGrid": "Projekte als Raster anzeigen",
+      "look": "Aussehen der Ordner ändern"
+    }
+  },
   "newProject": {
     "untitled": "Ohne Titel",
     "createFailed": "Das Projekt konnte nicht angelegt werden."
@@ -241,6 +356,12 @@
     "arxivDescription": "Oleafly lädt den LaTeX-Quelltext des Aufsatzes herunter und packt ihn als Projekt aus.",
     "archiveTitle": "Projekte in diesem Archiv",
     "archiveDescription": "Dieses Archiv enthält mehr als ein Projekt. Jedes angehakte Projekt wird als eigenes Projekt importiert.",
+    "arranged": {
+      "workspace": "Diese Projekte kommen in einen Arbeitsbereich namens „{{name}}“, in die Ordner, aus denen sie stammen.",
+      "folder": "Diese Projekte kommen in einen Ordner namens „{{name}}“."
+    },
+    "renamedFiles_one": "{{count}} Datei hat einen neuen Namen, weil dieser Computer den alten nicht verwenden kann.",
+    "renamedFiles_other": "{{count}} Dateien haben neue Namen, weil dieser Computer die alten nicht verwenden kann.",
     "arxivInputLabel": "arXiv-ID oder Link zum Aufsatz",
     "arxivPlaceholder": "arXiv-ID oder https://arxiv.org/abs/…",
     "arxivHint": "Die Quelldateien müssen auf arXiv verfügbar sein. Gibt es den Aufsatz nur als PDF, nutzen Sie das Werkzeug für den PDF-Import.",
@@ -274,8 +395,8 @@
     "openRepositoryOnHost": "{{name}} auf {{host}} öffnen",
     "sources": {
       "project": {
-        "title": "Vorhandenes Projekt",
-        "description": "Ein .zip-Archiv eines Projektordners."
+        "title": "Projekt oder Arbeitsbereich",
+        "description": "Eine .zip-Datei mit einem Projekt oder ein aus Oleafly exportierter Arbeitsbereich."
       },
       "word": {
         "title": "Word-Dokument",
@@ -314,7 +435,7 @@
     "menu": {
       "local": "Lokal",
       "cloud": "Cloud",
-      "project": "Vorhandenes Projekt (.zip)",
+      "project": "Projekt oder Arbeitsbereich (.zip)",
       "word": "Word-Dokument",
       "markdown": "Markdown-Dokument",
       "clone": "Über Adresse klonen…",

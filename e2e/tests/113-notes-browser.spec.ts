@@ -467,9 +467,9 @@ test.describe("Notes workspace", () => {
       await expect(notes.sidebar.getByRole("combobox", { name: "Search notes and artifacts" })).toBeFocused();
       await notes.caretAtEnd();
       const prefs = () => page.evaluate(() => JSON.parse(localStorage.getItem("oleafly.notes.prefs") ?? "{}").state ?? {});
-      await page.keyboard.press(chord("b", "y"));
+      await page.keyboard.press("ControlOrMeta+Shift+y");
       await expect.poll(async () => (await prefs()).favorites?.length ?? 0).toBe(1);
-      await page.keyboard.press(chord("b", "y"));
+      await page.keyboard.press("ControlOrMeta+Shift+y");
       await expect.poll(async () => (await prefs()).favorites?.length ?? 0).toBe(0);
       const properties = async () => (await prefs()).propertiesOpen;
       const before = await properties();
