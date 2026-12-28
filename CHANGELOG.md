@@ -61,6 +61,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On the built-in engine, a bibliography in a file loaded with `\include` now prints. Every citation used to come out as "?", with no reference list and no error. `chapterbib`, `bibunits`, `multibib` and `bibentry` work too, so each chapter can have its own list.
+- `\usepackage[T1]{fontenc}` no longer damages text on the built-in engine when a class or a font package such as Lato, Raleway or Roboto loaded `fontenc` first. "ß" printed as "SS", quotes and dashes disappeared, and the text fell back to Computer Modern. A code font such as Bera Mono or Inconsolata no longer takes the rest of the document with it.
+- Vietnamese documents with `\usepackage[utf8]{vietnam}` keep all their letters on the built-in engine.
+- On Windows, a folder no longer hides a file of the same name from the built-in engine. A project with a folder called `LaTeX` didn't build at all, `references.bib` wasn't found next to a folder `references`, and `\input{intro}` failed next to a folder `intro`.
 - Fast math works at the start of a line inside `\[ \]`, `$$` and `equation`. Triggers such as `bmat` did nothing there.
 - Every template in the template packs now works, in the app and in the CLI. About 4,100 of the 5,190 downloaded and then never appeared in New project, and `oleafly new` stopped with "The downloaded template isn't usable." That was all of the Typst and university packs and part of the community ones. Get and create project, where Open in Oleafly on the website takes you, now opens New project with that template picked. Templates you already downloaded work without downloading them again. (#690)
 - `oleafly new` now downloads the fonts a template needs. It used to stop and send you to Settings > Downloads in the app.

@@ -57,15 +57,52 @@ pub const LATEXMK_BINARY_MARKER: &str = ".oleafly-latexmk";
 const LATEXMK_RULES: &str = include_str!("../resources/latexmk/oleafly.latexmkrc");
 pub const TEX_DEFAULTS_DIR: &str = "tex-defaults";
 pub const T1_KEPT_NOTE: &str = "[Oleafly] T1 font encoding kept";
+/// XeTeX can't use an 8-bit font encoding for typed letters, so T1 and the
+/// Vietnamese T5 become Unicode fonts. The `file/` hooks run every time
+/// `fontenc` is read; `package/fontenc/after` would run only once, and a class
+/// or font package often loads it before the document does.
+///
+/// T1 stays when the main text font exists only in T1. The exception is a
+/// document that reads `fontenc` once and has used that font before
+/// `\begin{document}`, which reading `fontenc` after choosing the font also
+/// does: LaTeX has then replaced the font already, and every letter prints. Any
+/// other font uses the encoding it has, also after `fontspec` picks one in its
+/// own family hooks. T5 never stays, because every Vietnamese letter would be
+/// lost.
+///
+/// LaTeX defines `TU+family` even when it finds no such font, so only a font
+/// shape of its own counts. Some font packages name their files in mixed case,
+/// such as `T1LinuxLibertineT-TLF.fd`.
 pub const T1_ENCODING_SHIM: &str = concat!(
     "\\def\\OleaflyEightBitEncoding{T1}\n",
-    "\\AddToHook{package/fontenc/after}{\\edef\\OleaflyRequestedEncoding{\\encodingdefault}\\ifx\\OleaflyRequestedEncoding\\OleaflyEightBitEncoding\\def\\encodingdefault{TU}\\fontencoding{TU}\\selectfont\\fi}\n",
-    "\\def\\OleaflyIfEncodingFamily#1#2{\\ifcsname #1+#2\\endcsname\\expandafter\\OleaflyFirst\\else\\expandafter\\OleaflyFileCheck\\fi{#1}{#2}}\n",
+    "\\def\\OleaflyVietnameseEncoding{T5}\n",
+    "\\def\\OleaflyUseUnicodeFonts{\\let\\OleaflyRequestedEncoding\\OleaflyLoadedEncoding\\def\\encodingdefault{TU}\\fontencoding{TU}\\selectfont}\n",
+    "\\def\\OleaflyVietnameseLetters{\\DeclareTextSymbol{\\Abreve}{TU}{\"102}\\DeclareTextSymbol{\\abreve}{TU}{\"103}\\DeclareTextSymbol{\\Acircumflex}{TU}{\"C2}\\DeclareTextSymbol{\\acircumflex}{TU}{\"E2}\\DeclareTextSymbol{\\Ecircumflex}{TU}{\"CA}\\DeclareTextSymbol{\\ecircumflex}{TU}{\"EA}\\DeclareTextSymbol{\\Ocircumflex}{TU}{\"D4}\\DeclareTextSymbol{\\ocircumflex}{TU}{\"F4}\\DeclareTextSymbol{\\Ohorn}{TU}{\"1A0}\\DeclareTextSymbol{\\ohorn}{TU}{\"1A1}\\DeclareTextSymbol{\\Uhorn}{TU}{\"1AF}\\DeclareTextSymbol{\\uhorn}{TU}{\"1B0}\\DeclareTextCommand{\\h}{TU}[1]{\\csname add@unicode@accent\\endcsname{\"0309}{##1}}}\n",
+    "\\def\\OleaflyEncodingLoaded{\\ifdefined\\OleaflyLoadedEncoding\\let\\OleaflyLoadedAgain\\relax\\fi\\edef\\OleaflyLoadedEncoding{\\encodingdefault}\\ifx\\OleaflyLoadedEncoding\\OleaflyEightBitEncoding\\OleaflyUseUnicodeFonts\\else\\ifx\\OleaflyLoadedEncoding\\OleaflyVietnameseEncoding\\OleaflyVietnameseLetters\\OleaflyUseUnicodeFonts\\fi\\fi}\n",
+    "\\AddToHook{file/fontenc.sty/after}{\\OleaflyEncodingLoaded}\n",
+    "\\AddToHook{file/t1enc.sty/after}{\\OleaflyEncodingLoaded}\n",
+    "\\expandafter\\def\\csname OleaflySubstitute TU\\endcsname{lmr}\\expandafter\\def\\csname OleaflySubstitute T1\\endcsname{cmr}\n",
     "\\long\\def\\OleaflyFirst#1#2#3#4{#3}\n",
+    "\\def\\OleaflyIfEncodingFamily#1#2{\\expandafter\\ifx\\csname #1/#2/m/n\\endcsname\\relax\\expandafter\\OleaflyFileCheck\\else\\expandafter\\ifx\\csname #1/#2/m/n\\expandafter\\endcsname\\csname #1/\\csname OleaflySubstitute #1\\endcsname/m/n\\endcsname\\expandafter\\expandafter\\expandafter\\OleaflyFileCheck\\else\\expandafter\\expandafter\\expandafter\\OleaflyFirst\\fi\\fi{#1}{#2}}\n",
     "\\def\\OleaflyFileCheck#1#2{\\lowercase{\\IfFileExists{#1#2.fd}}}\n",
-    "\\def\\OleaflyCheckFamily#1{\\OleaflyIfEncodingFamily{TU}{#1}{}{\\OleaflyIfEncodingFamily{T1}{#1}{\\let\\OleaflyRevert\\relax}{}}}\n",
-    "\\AddToHook{begindocument/before}{\\ifx\\OleaflyRequestedEncoding\\OleaflyEightBitEncoding\\let\\OleaflyRevert\\undefined\\expandafter\\OleaflyCheckFamily\\expandafter{\\rmdefault}\\expandafter\\OleaflyCheckFamily\\expandafter{\\sfdefault}\\expandafter\\OleaflyCheckFamily\\expandafter{\\ttdefault}\\ifdefined\\OleaflyRevert\\let\\encodingdefault\\OleaflyRequestedEncoding\\fontencoding{\\encodingdefault}\\selectfont\\wlog{[Oleafly] T1 font encoding kept}\\fi\\fi}\n",
-    "\\AddToHook{begindocument/end}{\\ifx\\OleaflyRequestedEncoding\\OleaflyEightBitEncoding\\ifdefined\\OleaflyRevert\\else\\DeclareRobustCommand\\fontfamily[1]{\\expandafter\\edef\\csname f@family\\endcsname{#1}\\OleaflyIfEncodingFamily{TU}{#1}{}{\\OleaflyIfEncodingFamily{T1}{#1}{\\fontencoding{T1}}{}}}\\fi\\fi}\n",
+    "\\def\\OleaflyReplaceFamily{\\edef\\OleaflyFamily{\\sfdefault}\\ifx\\OleaflyMainFamily\\OleaflyFamily\\def\\sfdefault{lmss}\\else\\def\\rmdefault{lmr}\\fi\\fontfamily{\\familydefault}\\selectfont}\n",
+    "\\def\\OleaflyCheckFamily#1{\\OleaflyIfEncodingFamily{TU}{#1}{}{\\let\\OleaflyReplace\\relax\\ifcsname TU+#1\\endcsname\\let\\OleaflyReplace\\OleaflyReplaceFamily\\ifdefined\\OleaflyLoadedAgain\\else\\let\\OleaflyLoadedOnce\\relax\\fi\\fi\\ifdefined\\OleaflyLoadedOnce\\OleaflyReplace\\else\\OleaflyIfEncodingFamily{T1}{#1}{\\let\\OleaflyRevert\\relax}{\\ifdefined\\OleaflyLoadedAgain\\IfFileExists{T1#1.fd}{\\let\\OleaflyRevert\\relax}{\\OleaflyReplace}\\else\\OleaflyReplace\\fi}\\fi}}\n",
+    "\\AddToHook{begindocument/before}{\\ifx\\OleaflyRequestedEncoding\\OleaflyEightBitEncoding\\let\\OleaflyRevert\\undefined\\edef\\OleaflyMainFamily{\\familydefault}\\expandafter\\OleaflyCheckFamily\\expandafter{\\OleaflyMainFamily}\\ifdefined\\OleaflyRevert\\let\\encodingdefault\\OleaflyRequestedEncoding\\fontencoding{\\encodingdefault}\\selectfont\\wlog{[Oleafly] T1 font encoding kept}\\fi\\fi}\n",
+    "\\def\\OleaflyFontFamilies#1#2{\\def\\OleaflyOtherEncoding{#2}\\def\\OleaflyMatchEncoding##1##2{\\OleaflyIfEncodingFamily{#1}{##1}{##2}{\\OleaflyIfEncodingFamily{#2}{##1}{\\fontencoding{#2}}{}}}\\def\\OleaflyMatchFamily{\\edef\\OleaflyFamily{\\csname f@family\\endcsname}\\expandafter\\OleaflyMatchEncoding\\expandafter{\\OleaflyFamily}{\\expandafter\\ifx\\csname f@encoding\\endcsname\\OleaflyOtherEncoding\\fontencoding{#1}\\fi}}\\DeclareRobustCommand\\fontfamily[1]{\\expandafter\\edef\\csname f@family\\endcsname{##1}\\OleaflyMatchEncoding{##1}{}}\\AddToHook{rmfamily}{\\OleaflyMatchFamily}\\AddToHook{sffamily}{\\OleaflyMatchFamily}\\AddToHook{ttfamily}{\\OleaflyMatchFamily}}\n",
+    "\\AddToHook{begindocument/end}{\\ifx\\OleaflyRequestedEncoding\\OleaflyEightBitEncoding\\ifdefined\\OleaflyRevert\\OleaflyFontFamilies{T1}{TU}\\else\\OleaflyFontFamilies{TU}{T1}\\fi\\fi}\n",
+);
+/// Tectonic runs BibTeX only when the main .aux file contains `\bibdata`, and
+/// then on every .aux file. `\bibliography` in an `\include`d file writes it to
+/// that file's .aux, and `bibunits` and `multibib` write their own files, so
+/// this puts it in a comment in the main one. The number changes once, which
+/// gives the extra pass that citations need: on a first build, Tectonic doesn't
+/// notice that an included .aux changed.
+pub const BIBLIOGRAPHY_SHIM: &str = concat!(
+    "\\makeatletter\n",
+    "\\def\\OleaflyMarkBibliography{\\if@filesw\\immediate\\write\\@mainaux{\\@percentchar\\string\\bibdata}\\immediate\\write\\@mainaux{\\gdef\\string\\OleaflyBibliographyPass{\\ifdefined\\OleaflyBibliographyPass 2\\else 1\\fi}}\\fi}\n",
+    "\\def\\OleaflyMarkIncluded{\\ifx\\@auxout\\@mainaux\\else\\OleaflyMarkBibliography\\fi}\n",
+    "\\AddToHook{begindocument/end}{\\ifdefined\\bibliography\\let\\OleaflyBibliography\\bibliography\\def\\bibliography{\\OleaflyMarkIncluded\\OleaflyBibliography}\\fi\\ifdefined\\nobibliography\\let\\OleaflyNobibliography\\nobibliography\\def\\nobibliography{\\OleaflyMarkIncluded\\OleaflyNobibliography}\\fi\\@ifpackageloaded{bibunits}{\\OleaflyMarkBibliography}{\\@ifpackageloaded{multibib}{\\OleaflyMarkBibliography}{}}}\n",
+    "\\makeatother\n",
 );
 const CTEX_DEFAULTS_CFG: &str = "\\ProvidesExplFile{ctexopts.cfg}{2026/11/03}{0}{Oleafly built-in engine defaults}\n\\ctex_set:nn { option } { fontset = fandol }\n";
 
@@ -184,7 +221,7 @@ pub fn latex_entry_source_after(
                 "\\AddToHook{{begindocument/end}}{{\\renewcommand{{\\bibliography}}[1]{{\\renewcommand{{\\bibliography}}[1]{{}}\\input{{\\detokenize{{{bbl}}}}}}}}}\n"
             )
         })
-        .unwrap_or_default();
+        .unwrap_or_else(|| BIBLIOGRAPHY_SHIM.to_owned());
     Ok(format!(
         "\\ifdefined\\pdfglyphtounicode\\else\\def\\pdfglyphtounicode#1#2{{}}\\fi\n\
          \\ifdefined\\pdfgentounicode\\else\\newcount\\pdfgentounicode\\fi\n\
@@ -351,6 +388,7 @@ pub fn tectonic_args(
         value.push(path.as_os_str());
         args.extend(["-Z".into(), value]);
     }
+    args.extend(crate::tectonic_folders::hide_arguments(search_paths));
     args.push(entry.as_os_str().to_owned());
     args
 }
@@ -770,6 +808,10 @@ pub fn markdown_pdf_args(spec: &MarkdownPdfArgs<'_>) -> Vec<OsString> {
             "--pdf-engine-opt=-Zsearch-path=",
             folder.as_os_str(),
         ));
+    }
+    let folders: Vec<&Path> = spec.search_folders.iter().map(PathBuf::as_path).collect();
+    for argument in crate::tectonic_folders::hide_arguments(&folders) {
+        args.push(joined("--pdf-engine-opt=", &argument));
     }
     args.push(joined("--output=", spec.output.as_os_str()));
     args.push("--sandbox".into());

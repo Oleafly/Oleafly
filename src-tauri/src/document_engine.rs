@@ -4854,12 +4854,19 @@ pub(crate) fn search_compile_directory_first(
     let project = format!("search-path={}", project_dir.to_string_lossy());
     if let Some(position) = spec.args.iter().position(|argument| *argument == project) {
         if position > 0 && spec.args[position - 1] == "-Z" {
+            let hidden = oleafly_core::tectonic_folders::hide_arguments(&[compile_dir]);
             spec.args.splice(
                 position - 1..position - 1,
                 [
                     "-Z".to_string(),
                     format!("search-path={}", compile_dir.to_string_lossy()),
-                ],
+                ]
+                .into_iter()
+                .chain(
+                    hidden
+                        .into_iter()
+                        .map(|argument| argument.to_string_lossy().into_owned()),
+                ),
             );
         }
     }
@@ -6257,6 +6264,42 @@ mod tests {
     }
 
     #[test]
+    fn a_folder_with_the_name_of_a_file_is_hidden_wherever_tectonic_searches() {
+        let project = tempfile::tempdir().unwrap();
+        let paper = project.path().join("paper");
+        for file in [
+            "paper/main.tex",
+            "paper/refs.bib",
+            "paper/refs/a.pdf",
+            "LaTeX/b.txt",
+        ] {
+            let file = project.path().join(file);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, "x").unwrap();
+        }
+        let spec = engine_for("xetex", "paper/main.tex")
+            .unwrap()
+            .compile_spec(
+                &project.path().join(".oleafly").join("build"),
+                project.path(),
+                CompileTarget::Main {
+                    main_document: "paper/main.tex",
+                },
+                CompileOptions::default(),
+            )
+            .unwrap();
+        let args = search_compile_directory_first(spec, project.path(), &paper).args;
+        for folder in [project.path().join("latex"), paper.join("refs")] {
+            let hidden = format!("--hide={}", folder.display());
+            assert_eq!(
+                args.contains(&hidden),
+                cfg!(windows),
+                "{hidden} in {args:?}"
+            );
+        }
+    }
+
+    #[test]
     fn tex_defaults_are_searched_last_and_only_when_online() {
         let engine = engine_for("xetex", "main.tex").unwrap();
         let search_paths = |offline: bool| -> Vec<String> {
@@ -6362,7 +6405,7 @@ mod tests {
             spec.input,
             EngineInput::Generated {
                 path: PathBuf::from("/build/_oleafly_entry.tex"),
-                content: "\\ifdefined\\pdfglyphtounicode\\else\\def\\pdfglyphtounicode#1#2{}\\fi\n\\ifdefined\\pdfgentounicode\\else\\newcount\\pdfgentounicode\\fi\n\\ifdefined\\pdfminorversion\\else\\newcount\\pdfminorversion\\fi\n\\ifdefined\\pdfmajorversion\\else\\newcount\\pdfmajorversion\\fi\n\\ifdefined\\pdfcompresslevel\\else\\newcount\\pdfcompresslevel\\fi\n\\ifdefined\\pdfobjcompresslevel\\else\\newcount\\pdfobjcompresslevel\\fi\n\\ifdefined\\pdfsuppressptexinfo\\else\\newcount\\pdfsuppressptexinfo\\fi\n\\ifdefined\\pdfsuppresswarningpagegroup\\else\\newcount\\pdfsuppresswarningpagegroup\\fi\n\\ifdefined\\pdfinclusioncopyfonts\\else\\newcount\\pdfinclusioncopyfonts\\fi\n\\ifdefined\\pdfinclusionerrorlevel\\else\\newcount\\pdfinclusionerrorlevel\\fi\n\\ifdefined\\pdfimageresolution\\else\\newcount\\pdfimageresolution\\fi\n\\ifdefined\\pdfpkresolution\\else\\newcount\\pdfpkresolution\\fi\n\\ifdefined\\pdfdecimaldigits\\else\\newcount\\pdfdecimaldigits\\fi\n\\ifdefined\\pdfmapfile\\else\\def\\pdfmapfile#1{}\\fi\n\\ifdefined\\pdfmapline\\else\\def\\pdfmapline#1{}\\fi\n\\ifdefined\\pdftrailerid\\else\\def\\pdftrailerid#1{}\\fi\n\\ifdefined\\pdfinfo\\else\\def\\pdfinfo#1{}\\fi\n\\ifdefined\\DocumentMetadata\\else\\def\\DocumentMetadata#1{\\typeout{Tagging is off: tagged PDF needs LaTeX 2025-11-01 or newer.}}\\fi\n\\ifdefined\\pdfoutput\\AddToHook{package/iftex/before}{\\global\\pdfoutput=0 }\\fi\n\\input{\\detokenize{main.tex}}\n".into(),
+                content: ["\\ifdefined\\pdfglyphtounicode\\else\\def\\pdfglyphtounicode#1#2{}\\fi\n\\ifdefined\\pdfgentounicode\\else\\newcount\\pdfgentounicode\\fi\n\\ifdefined\\pdfminorversion\\else\\newcount\\pdfminorversion\\fi\n\\ifdefined\\pdfmajorversion\\else\\newcount\\pdfmajorversion\\fi\n\\ifdefined\\pdfcompresslevel\\else\\newcount\\pdfcompresslevel\\fi\n\\ifdefined\\pdfobjcompresslevel\\else\\newcount\\pdfobjcompresslevel\\fi\n\\ifdefined\\pdfsuppressptexinfo\\else\\newcount\\pdfsuppressptexinfo\\fi\n\\ifdefined\\pdfsuppresswarningpagegroup\\else\\newcount\\pdfsuppresswarningpagegroup\\fi\n\\ifdefined\\pdfinclusioncopyfonts\\else\\newcount\\pdfinclusioncopyfonts\\fi\n\\ifdefined\\pdfinclusionerrorlevel\\else\\newcount\\pdfinclusionerrorlevel\\fi\n\\ifdefined\\pdfimageresolution\\else\\newcount\\pdfimageresolution\\fi\n\\ifdefined\\pdfpkresolution\\else\\newcount\\pdfpkresolution\\fi\n\\ifdefined\\pdfdecimaldigits\\else\\newcount\\pdfdecimaldigits\\fi\n\\ifdefined\\pdfmapfile\\else\\def\\pdfmapfile#1{}\\fi\n\\ifdefined\\pdfmapline\\else\\def\\pdfmapline#1{}\\fi\n\\ifdefined\\pdftrailerid\\else\\def\\pdftrailerid#1{}\\fi\n\\ifdefined\\pdfinfo\\else\\def\\pdfinfo#1{}\\fi\n\\ifdefined\\DocumentMetadata\\else\\def\\DocumentMetadata#1{\\typeout{Tagging is off: tagged PDF needs LaTeX 2025-11-01 or newer.}}\\fi\n\\ifdefined\\pdfoutput\\AddToHook{package/iftex/before}{\\global\\pdfoutput=0 }\\fi\n", oleafly_core::engine_spec::BIBLIOGRAPHY_SHIM, "\\input{\\detokenize{main.tex}}\n"].concat(),
             }
         );
         let online = engine
@@ -6380,7 +6423,7 @@ mod tests {
         };
         assert!(content.starts_with("\\ifdefined\\pdfglyphtounicode"));
         assert!(content.contains(oleafly_core::engine_spec::T1_ENCODING_SHIM));
-        assert!(content.contains("\\AddToHook{package/fontenc/after}"));
+        assert!(content.contains("\\AddToHook{file/fontenc.sty/after}"));
         assert!(content.ends_with("\\input{\\detokenize{main.tex}}\n"));
         assert_eq!(
             spec.artifacts.pdf,

@@ -331,6 +331,7 @@ fn the_entry_shim_neutralizes_pdftex_primitives_and_inputs_the_main_document() {
         [
             "\\ifdefined\\pdfglyphtounicode\\else\\def\\pdfglyphtounicode#1#2{}\\fi\n\\ifdefined\\pdfgentounicode\\else\\newcount\\pdfgentounicode\\fi\n\\ifdefined\\pdfminorversion\\else\\newcount\\pdfminorversion\\fi\n\\ifdefined\\pdfmajorversion\\else\\newcount\\pdfmajorversion\\fi\n\\ifdefined\\pdfcompresslevel\\else\\newcount\\pdfcompresslevel\\fi\n\\ifdefined\\pdfobjcompresslevel\\else\\newcount\\pdfobjcompresslevel\\fi\n\\ifdefined\\pdfsuppressptexinfo\\else\\newcount\\pdfsuppressptexinfo\\fi\n\\ifdefined\\pdfsuppresswarningpagegroup\\else\\newcount\\pdfsuppresswarningpagegroup\\fi\n\\ifdefined\\pdfinclusioncopyfonts\\else\\newcount\\pdfinclusioncopyfonts\\fi\n\\ifdefined\\pdfinclusionerrorlevel\\else\\newcount\\pdfinclusionerrorlevel\\fi\n\\ifdefined\\pdfimageresolution\\else\\newcount\\pdfimageresolution\\fi\n\\ifdefined\\pdfpkresolution\\else\\newcount\\pdfpkresolution\\fi\n\\ifdefined\\pdfdecimaldigits\\else\\newcount\\pdfdecimaldigits\\fi\n\\ifdefined\\pdfmapfile\\else\\def\\pdfmapfile#1{}\\fi\n\\ifdefined\\pdfmapline\\else\\def\\pdfmapline#1{}\\fi\n\\ifdefined\\pdftrailerid\\else\\def\\pdftrailerid#1{}\\fi\n\\ifdefined\\pdfinfo\\else\\def\\pdfinfo#1{}\\fi\n\\ifdefined\\DocumentMetadata\\else\\def\\DocumentMetadata#1{\\typeout{Tagging is off: tagged PDF needs LaTeX 2025-11-01 or newer.}}\\fi\n\\ifdefined\\pdfoutput\\AddToHook{package/iftex/before}{\\global\\pdfoutput=0 }\\fi\n",
             T1_ENCODING_SHIM,
+            BIBLIOGRAPHY_SHIM,
             "\\input{\\detokenize{chapters/my paper.tex}}\n"
         ]
         .concat()
@@ -362,25 +363,47 @@ fn the_entry_prints_the_notice_the_tagging_check_reads() {
 }
 
 #[test]
-fn the_t1_hook_runs_before_the_main_document_and_only_touches_t1() {
+fn the_encoding_hook_runs_whenever_fontenc_is_read_and_touches_only_t1_and_t5() {
     let entry = latex_entry_source("main.tex").unwrap();
-    let hook = entry.find("\\AddToHook{package/fontenc/after}").unwrap();
+    let hook = entry.find("\\AddToHook{file/fontenc.sty/after}").unwrap();
+    assert!(!entry.contains("package/fontenc/after"));
     let input = entry.find("\\input{").unwrap();
     assert!(hook < input);
     assert!(entry.contains("\\def\\OleaflyEightBitEncoding{T1}"));
+    assert!(entry.contains("\\def\\OleaflyVietnameseEncoding{T5}"));
     assert!(entry.contains("\\ifx\\OleaflyRequestedEncoding\\OleaflyEightBitEncoding"));
     assert!(entry.contains(&format!("\\wlog{{{T1_KEPT_NOTE}}}")));
-    let family_hook = "\\AddToHook{begindocument/end}{\\ifx\\OleaflyRequestedEncoding\\OleaflyEightBitEncoding\\ifdefined\\OleaflyRevert\\else\\DeclareRobustCommand\\fontfamily[1]{\\expandafter\\edef\\csname f@family\\endcsname{#1}\\OleaflyIfEncodingFamily{TU}{#1}{}{\\OleaflyIfEncodingFamily{T1}{#1}{\\fontencoding{T1}}{}}}\\fi\\fi}\n";
-    let at = entry.find(family_hook).unwrap();
-    assert!(entry.find("\\AddToHook{begindocument/before}").unwrap() < at);
-    assert!(at < input);
+    let main_font = entry
+        .find("\\edef\\OleaflyMainFamily{\\familydefault}")
+        .unwrap();
+    assert!(!entry.contains("\\OleaflyCheckFamily\\expandafter{\\ttdefault}"));
+    let families = entry
+        .find("\\OleaflyFontFamilies{T1}{TU}\\else\\OleaflyFontFamilies{TU}{T1}\\fi")
+        .unwrap();
+    assert!(main_font < families && families < input);
+    for family in ["rmfamily", "sffamily", "ttfamily"] {
+        assert!(entry.contains(&format!("\\AddToHook{{{family}}}{{\\OleaflyMatchFamily}}")));
+    }
+}
+
+#[test]
+fn no_entry_macro_name_ends_at_a_digit() {
+    let entry = latex_entry_source("main.tex").unwrap();
+    for (at, _) in entry.match_indices("\\Oleafly") {
+        let rest = entry[at + 1..].trim_start_matches(|letter: char| letter.is_ascii_alphabetic());
+        assert!(
+            !rest.starts_with(|next: char| next.is_ascii_digit()),
+            "{}",
+            &entry[at..at + 40]
+        );
+    }
 }
 
 #[test]
 fn an_offline_entry_leaves_t1_documents_on_their_own_fonts() {
     let offline = latex_entry_source_with("main.tex", None, false).unwrap();
     assert!(!offline.contains("\\OleaflyEightBitEncoding"));
-    assert!(!offline.contains("\\AddToHook{package/fontenc/after}"));
+    assert!(!offline.contains("\\AddToHook{file/fontenc.sty/after}"));
     assert_eq!(
         offline,
         latex_entry_source("main.tex")
@@ -829,7 +852,7 @@ fn a_shipped_bibliography_changes_only_the_entry_line_that_reads_it() {
     );
     let shipped = latex_entry_source_with("paper/main.tex", Some("paper/main.bbl"), true).unwrap();
     let hook = "\\AddToHook{begindocument/end}{\\renewcommand{\\bibliography}[1]{\\renewcommand{\\bibliography}[1]{}\\input{\\detokenize{paper/main.bbl}}}}\n";
-    assert_eq!(shipped.replace(hook, ""), plain);
+    assert_eq!(shipped.replace(hook, BIBLIOGRAPHY_SHIM), plain);
     assert!(shipped.ends_with(&format!(
         "{hook}\\input{{\\detokenize{{paper/main.tex}}}}\n"
     )));
@@ -2276,6 +2299,192 @@ fn toolbar_marks_compile_to_pdf_with_the_bundled_tectonic() {
             run.status.success() && output.is_file(),
             "{markdown}: {}",
             String::from_utf8_lossy(&run.stderr)
+        );
+    }
+}
+
+#[test]
+fn documents_that_used_to_lose_text_compile_with_the_bundled_tectonic() {
+    let test = "documents_that_used_to_lose_text_compile_with_the_bundled_tectonic";
+    let Some(tectonic) = sidecar("tectonic") else {
+        eprintln!("{test}: skipped, no tectonic in src-tauri/binaries or on PATH");
+        return;
+    };
+    let document = |class: &str, preamble: &str, body: &str| {
+        format!(
+            "\\documentclass{{{class}}}\n{preamble}\n\\begin{{document}}\n{body}\n\\end{{document}}\n"
+        )
+    };
+    let entries = "@book{one, author = {A. Writer}, title = {First}, publisher = {P}, year = {2000}}\n@book{two, author = {B. Writer}, title = {Second}, publisher = {P}, year = {2001}}\n";
+    let list = "\\bibliographystyle{plain}\n\\bibliography{references}\n";
+    let chapter =
+        |name: &str| format!("\\chapter{{Chapter {name}}}\nSee \\cite{{{name}}}.\n{list}");
+    let letters = "Straße, naïve « ł » – it’s \\textbf{ß}";
+    let only_in_t1 = "a main font that exists only in T1, after T1";
+    let cases: Vec<(&str, Vec<(&str, String)>)> = vec![
+        (
+            "T1 after a package that loads fontenc",
+            vec![(
+                "main.tex",
+                document(
+                    "article",
+                    "\\usepackage{fontspec}\n\\usepackage[T1]{fontenc}",
+                    letters,
+                ),
+            )],
+        ),
+        (
+            "T1 loaded twice",
+            vec![(
+                "main.tex",
+                document(
+                    "article",
+                    "\\usepackage[T1]{fontenc}\n\\usepackage[T1]{fontenc}",
+                    letters,
+                ),
+            )],
+        ),
+        (
+            "a code font that exists only in T1",
+            vec![(
+                "main.tex",
+                document(
+                    "article",
+                    "\\usepackage[T1]{fontenc}\n\\usepackage{beramono}",
+                    &format!("{letters} \\texttt{{code}} {letters}"),
+                ),
+            )],
+        ),
+        (
+            only_in_t1,
+            vec![(
+                "main.tex",
+                document(
+                    "article",
+                    "\\usepackage[T1]{fontenc}\n\\usepackage{fourier}",
+                    "Plain text.",
+                ),
+            )],
+        ),
+        (
+            "Vietnamese",
+            vec![(
+                "main.tex",
+                document(
+                    "article",
+                    "\\usepackage[utf8]{vietnam}",
+                    "Trường Đại học, ngôn ngữ, \\textbf{ĐỀ THI}, \\'{\\ecircumflex}, \\h{\\acircumflex}, \\ohorn",
+                ),
+            )],
+        ),
+        (
+            "a bibliography in an included file",
+            vec![
+                (
+                    "main.tex",
+                    document("article", "", "See \\cite{one}.\n\\include{back}"),
+                ),
+                ("back.tex", list.to_owned()),
+                ("references.bib", entries.to_owned()),
+            ],
+        ),
+        (
+            "a citation and its list on the same page",
+            vec![
+                ("main.tex", document("article", "", "\\include{part}")),
+                ("part.tex", format!("See \\cite{{one}}.\n{list}")),
+                ("references.bib", entries.to_owned()),
+            ],
+        ),
+        (
+            "a bibliography per chapter",
+            vec![
+                (
+                    "main.tex",
+                    document(
+                        "report",
+                        "\\usepackage{chapterbib}",
+                        "\\include{a}\n\\include{b}",
+                    ),
+                ),
+                ("a.tex", chapter("one")),
+                ("b.tex", chapter("two")),
+                ("references.bib", entries.to_owned()),
+            ],
+        ),
+        (
+            "folders with the names of files",
+            vec![
+                (
+                    "main.tex",
+                    document("article", "", &format!("\\input{{part}}\n{list}")),
+                ),
+                ("part.tex", "See \\cite{one}.\n".to_owned()),
+                ("references.bib", entries.to_owned()),
+                ("LaTeX/notes.txt", "x".to_owned()),
+                ("Part/notes.txt", "x".to_owned()),
+                ("References/notes.txt", "x".to_owned()),
+            ],
+        ),
+    ];
+    for (name, files) in cases {
+        let project = tempfile::tempdir().unwrap();
+        let elsewhere = tempfile::tempdir().unwrap();
+        for (path, text) in files {
+            let path = project.path().join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+        let build = project.path().join(".oleafly").join("build");
+        std::fs::create_dir_all(&build).unwrap();
+        let entry = build.join(ENTRY_TEX);
+        std::fs::write(&entry, latex_entry_source("main.tex").unwrap()).unwrap();
+        let defaults = build.join(TEX_DEFAULTS_DIR);
+        write_tex_defaults(&defaults).unwrap();
+        let args = tectonic_args(
+            &build,
+            &[project.path(), &defaults],
+            &entry,
+            Some(&tex_bundle_url()),
+            EngineFlags::default(),
+        );
+        let compile = || {
+            std::process::Command::new(&tectonic)
+                .current_dir(elsewhere.path())
+                .args(&args)
+                .output()
+                .unwrap()
+        };
+        let mut run = compile();
+        if !run.status.success() {
+            eprintln!(
+                "{test}: retrying {name} once in case the bundle fetch failed: {}",
+                String::from_utf8_lossy(&run.stderr)
+            );
+            run = compile();
+        }
+        let printed = format!(
+            "{}{}",
+            String::from_utf8_lossy(&run.stdout),
+            String::from_utf8_lossy(&run.stderr)
+        );
+        assert!(run.status.success(), "{name}: {printed}");
+        assert!(build.join(format!("{ENTRY_STEM}.pdf")).is_file(), "{name}");
+        let log = std::fs::read(build.join(format!("{ENTRY_STEM}.log"))).unwrap();
+        let log = String::from_utf8_lossy(&log);
+        for problem in [
+            "Missing character",
+            "undefined on input line",
+            "couldn't open",
+            "Access is denied",
+        ] {
+            assert!(!log.contains(problem), "{name}: {log}");
+        }
+        assert!(!printed.contains("Access is denied"), "{name}: {printed}");
+        assert_eq!(
+            log.contains("[Oleafly] T1 font encoding kept"),
+            name == only_in_t1,
+            "{name}: {log}"
         );
     }
 }

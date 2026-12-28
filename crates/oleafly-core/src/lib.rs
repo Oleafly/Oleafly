@@ -39,6 +39,7 @@ pub mod process_probe;
 pub mod project_title;
 pub mod sidecar;
 pub mod source_places;
+pub mod tectonic_folders;
 pub mod templates;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;

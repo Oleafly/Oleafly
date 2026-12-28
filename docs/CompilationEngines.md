@@ -97,11 +97,26 @@ and [Calepin](#calepin) for documents that run R, Python or Julia code.
   wants Apple fonts sets `fontset=mac`.
 - **T1 encoding:** `\usepackage[T1]{fontenc}` breaks typed accents and symbols
   on a Unicode engine, so the generated entry file carries a hook that keeps
-  such a document on `TU`. If the default roman, sans or mono family has a T1
-  definition and no `TU` one, the document goes back to T1, the log gets
-  `[Oleafly] T1 font encoding kept`, and the compile warns with a guarded
-  `fontenc` line to paste in. A later `\fontfamily` switch to a T1-only family
-  uses T1 for that family. Offline compiles skip this hook and `tex-defaults`.
+  such a document on `TU`. It runs every time `fontenc` is read, because a class
+  or a font package often loads it before the document does. If the main text
+  font has a T1 definition and no `TU` one, the document goes back to T1, the
+  log gets `[Oleafly] T1 font encoding kept`, and the compile warns with a
+  guarded `fontenc` line to paste in. If `fontenc` is read only once and the
+  preamble already used such a font, for example because the font was chosen
+  before `fontenc`, LaTeX has replaced the font by then. That document gets
+  Latin Modern and keeps its letters. Sans and mono fonts that exist only in T1
+  use T1 for themselves. The Vietnamese T5 encoding always becomes `TU`. Offline
+  compiles skip this hook and `tex-defaults`.
+- **BibTeX:** Tectonic runs BibTeX only when the main `.aux` file contains
+  `\bibdata`, and then on every `.aux` file. `\bibliography` in an `\include`d
+  file, `chapterbib`, `bibunits` and `multibib` write it elsewhere, so the entry
+  file adds it as a comment in the main `.aux`. For those three packages the
+  BibTeX messages come from the log of each part.
+- **Folder names on Windows:** Tectonic asks for `references` before
+  `references.bib`, and on Windows a folder of that name stops the search with
+  "Access is denied". A `LaTeX` folder hides the `latex` format itself. Oleafly
+  passes such folders with `--hide`
+  (`crates/oleafly-core/src/tectonic_folders.rs`).
 - Optional LuaLaTeX support can prepare and verify tagged PDF output for
   accessibility-oriented workflows. It is separate from the default Tectonic
   path.

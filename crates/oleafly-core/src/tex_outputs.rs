@@ -35,6 +35,14 @@ const JAVA_MISSING_LINES: [&str; 4] = [
 ];
 const BLG_OPEN_FAILED: &str = "I couldn't open database file ";
 const PARENT_FOLDER: &str = "../";
+const BIBTEX_RUN: &str = "Running BibTeX on ";
+const NO_DATABASE: &str = "I found no \\bibdata command";
+const ONE_LIST_PER_CHAPTER: &str = "Package: chapterbib ";
+const SEVERAL_LISTS: [&str; 3] = [
+    ONE_LIST_PER_CHAPTER,
+    "Package: bibunits ",
+    "Package: multibib ",
+];
 
 const UNICODE_ENGINE_LOG_LINES: [(&str, TexFlavor); 5] = [
     ("fontspec package requires either XeTeX", TexFlavor::Xelatex),
@@ -411,17 +419,51 @@ pub struct BibtexRun<'a> {
 }
 
 // Biber writes its log under the same `.blg` name, without this banner.
-fn bibtex_log(run: BibtexRun<'_>, log: &str) -> Option<String> {
-    if !log.contains(&format!("{}.bbl", run.stem)) {
-        return None;
-    }
-    let written = run.folders.out_dir.join(format!("{}.blg", run.stem));
+fn bibtex_log_of(run: BibtexRun<'_>, name: &str) -> Option<String> {
+    let written = run.folders.out_dir.join(format!("{name}.blg"));
     if run.before.left_untouched(&written) {
         return None;
     }
     let blg = source_head(&written)?;
     let banner = blg.lines().next()?;
     (banner.starts_with("This is ") && banner.contains("BibTeX")).then_some(blg)
+}
+
+/// The BibTeX logs worth reading. Tectonic runs BibTeX on every .aux file. With
+/// one reference list per chapter or unit, the messages are in the logs of the
+/// parts. The main log then has none, or complains about each list after the
+/// first.
+fn bibtex_logs(run: BibtexRun<'_>, log: &str) -> Vec<String> {
+    let loaded = |package: &str| log.lines().any(|line| line.starts_with(package));
+    let several = !run.fails_build && SEVERAL_LISTS.into_iter().any(loaded);
+    let main = log
+        .contains(&format!("{}.bbl", run.stem))
+        .then(|| bibtex_log_of(run, run.stem))
+        .flatten();
+    if !several {
+        return main.into_iter().collect();
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    for line in log.lines() {
+        let Some((_, file)) = line.split_once(BIBTEX_RUN) else {
+            continue;
+        };
+        let Some((name, _)) = file.split_once(".aux") else {
+            continue;
+        };
+        if name != run.stem && !parts.contains(&name) {
+            parts.push(name);
+        }
+    }
+    main.filter(|_| !loaded(ONE_LIST_PER_CHAPTER))
+        .into_iter()
+        .chain(
+            parts
+                .into_iter()
+                .filter_map(|name| bibtex_log_of(run, name)),
+        )
+        .filter(|blg| !blg.contains(NO_DATABASE))
+        .collect()
 }
 
 fn project_file(run: BibtexRun<'_>, printed: &str) -> Option<String> {
@@ -461,10 +503,11 @@ fn entry_skipped_card(message: &str, file: &str, line: u32, fails_build: bool) -
 
 pub fn bibtex_findings(run: BibtexRun<'_>, log: &str) -> BibtexFindings {
     let mut findings = BibtexFindings::default();
-    let Some(blg) = bibtex_log(run, log) else {
-        return findings;
-    };
-    for found in crate::bibtex_log::parse_bibtex_log(&blg) {
+    let logs = bibtex_logs(run, log);
+    let messages = logs
+        .iter()
+        .flat_map(|blg| crate::bibtex_log::parse_bibtex_log(blg));
+    for found in messages {
         let reported = found
             .missing_entry
             .as_deref()
@@ -1182,6 +1225,74 @@ mod tests {
                 ),
             ]
         );
+    }
+
+    const RUN_ON_PARTS: &str = "note: Running BibTeX on job.aux ...\nnote: Running BibTeX on one.aux ...\nnote: Running BibTeX on parts/two.aux ...\n";
+
+    fn run_with_parts(project: &Path, package: &str, fails_build: bool) -> Vec<String> {
+        let log = format!("Package: {package} 2010/09/18 x\n{READS_BBL}{RUN_ON_PARTS}");
+        let findings = bibtex_findings(
+            BibtexRun {
+                folders: BuildFolders {
+                    project_dir: project,
+                    compile_dir: project,
+                    out_dir: &project.join("build"),
+                },
+                before: &BuildBefore::default(),
+                stem: "job",
+                fails_build,
+            },
+            &log,
+        );
+        findings
+            .diagnostics
+            .into_iter()
+            .map(|row| row.message)
+            .collect()
+    }
+
+    #[test]
+    fn a_list_per_chapter_reports_the_logs_of_the_chapters() {
+        let main = concat!(
+            "This is BibTeX, Version 0.99d\n",
+            "Illegal, another \\bibdata command---line 4 of file parts/two.aux\n",
+        );
+        let two = concat!(
+            "This is BibTeX, Version 0.99d\n",
+            "Warning--I didn't find a database entry for \"lost\"\n",
+        );
+        let project = project(&[
+            ("build/job.blg", main),
+            ("build/one.blg", "This is BibTeX, Version 0.99d\n"),
+            ("build/parts/two.blg", two),
+        ]);
+        assert_eq!(
+            run_with_parts(project.path(), "chapterbib", false),
+            ["No bib entry found for 'lost'"]
+        );
+        let twice = ["Illegal, another \\bibdata command"];
+        assert_eq!(run_with_parts(project.path(), "chapterbib", true), twice);
+        assert_eq!(run_with_parts(project.path(), "natbib", false), twice);
+    }
+
+    #[test]
+    fn a_run_without_a_list_of_its_own_says_nothing() {
+        let none = concat!(
+            "This is BibTeX, Version 0.99d\n",
+            "I found no \\citation commands---while reading file job.aux\n",
+            "I found no \\bibdata command---while reading file job.aux\n",
+        );
+        let unit = concat!(
+            "This is BibTeX, Version 0.99d\n",
+            "Warning--I didn't find a database entry for \"lost\"\n",
+        );
+        let project = project(&[("build/job.blg", none), ("build/one.blg", unit)]);
+        for package in ["bibunits", "multibib"] {
+            assert_eq!(
+                run_with_parts(project.path(), package, false),
+                ["No bib entry found for 'lost'"]
+            );
+        }
     }
 
     #[test]
