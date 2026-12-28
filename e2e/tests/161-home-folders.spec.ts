@@ -127,6 +127,14 @@ async function typeName(page: Page, name: string): Promise<void> {
 }
 
 test.afterEach(async ({ tauriPage }) => {
+  const copies = Object.entries(savedLayout()?.projects ?? {})
+    .filter(([, { workspace }]) => workspace !== "main")
+    .map(([id]) => id);
+  await tauriPage.evaluate(
+    `import("/src/lib/tauri.ts").then(async ({ recycleProject }) => {
+      for (const id of ${scriptValue(copies)}) await recycleProject(id);
+    })`,
+  );
   await tauriPage.evaluate(
     `[localStorage, sessionStorage].forEach((area) => area.removeItem("oleafly.library.place"))`,
   );

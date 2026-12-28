@@ -107,6 +107,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On Linux, the PDF preview no longer draws the rest of a page tiny after some figures. With WebKitGTK 2.52, everything after an image could end up shrunk into the figure's corner while the link boxes stayed where they belong.
 - On Linux, a highlight in the PDF preview no longer covers the text it marks. Comments, annotations and AI findings could show up as solid blocks of color, and with dark PDF pages on, whole pages could lose their text the same way.
 - Files and folders dragged from Finder, File Explorer or a Linux file manager can be dropped on the terminal, which types their paths. Claude Code and other agents running there can then open the document or screenshot you dropped. Until now the terminal only took files from the file tree. (#697)
+- Reopening a project with more than one file shows its last PDF as up to date and linked to the source. Before, the PDF counted as out of date once the other files had loaded. Clicking a word in it then did nothing, or the project compiled again for no reason.
 - Oleafly can remove a project's checkpoints when their lock file is missing. Before, deleting such a project left its checkpoints on disk and logged an error at every start, and resetting checkpoints failed too.
 
 ## [0.5.0] - 2026-12-20

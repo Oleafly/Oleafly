@@ -1999,6 +1999,7 @@ function settleAlreadyShownOutput(
       diagnostics: result.diagnostics ?? null,
       log: `${ctx.offlineNoticePrefix}${result.log}`,
       clearedLog: null,
+      compiledSources: ctx.compiledSourceSnapshot ?? state.compiledSources,
       htmlOutput: null,
     };
   });
@@ -2551,6 +2552,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
   restoreFromDisk: async (projectId, mainDoc) => {
     if (get().lastCompileCheckpoint || get().status !== "idle") return false;
     const generation = compileIntentGeneration;
+    const compiledSources = await captureCompileSourceSnapshot(projectId);
     const validated = await validateCompileFingerprint(projectId, mainDoc).catch(() => null);
     if (!validated || validated.main_document !== mainDoc) return false;
     const bytes = await readCompiledOutput(projectId, validated.output_id).catch(() => null);
@@ -2588,6 +2590,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       clearedLog: null,
       lastCompiledAt: checkpoint.completedAt,
       lastCompileCheckpoint: checkpoint,
+      compiledSources,
       htmlOutput: null,
     });
     return true;

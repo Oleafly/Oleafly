@@ -332,6 +332,17 @@ async function waitForCurrentProjectAnalysis(
   );
 }
 
+async function selectedSource(page: Parameters<typeof openProject>[0]): Promise<string> {
+  return page.evaluate<string>(
+    `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => {
+      const view = getEditorView();
+      if (!view) return "";
+      const selection = view.state.selection.main;
+      return view.state.sliceDoc(selection.from, selection.to);
+    })`,
+  );
+}
+
 test("clicking the PDF jumps to the word in the source", async ({ tauriPage }) => {
   test.setTimeout(180_000);
   await openOrCreateE2eDoc(tauriPage);
@@ -362,20 +373,7 @@ test("clicking the PDF jumps to the word in the source", async ({ tauriPage }) =
   await target.scrollIntoViewIfNeeded();
   await target.click();
 
-  await expect
-    .poll(
-      () =>
-        tauriPage.evaluate<string>(
-          `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => {
-            const view = getEditorView();
-            if (!view) return "";
-            const selection = view.state.selection.main;
-            return view.state.sliceDoc(selection.from, selection.to);
-          })`,
-        ),
-      { timeout: 15_000 },
-    )
-    .toBe("Introduction");
+  await expect.poll(() => selectedSource(tauriPage), { timeout: 15_000 }).toBe("Introduction");
   await expectDesktopShellAnchored(tauriPage);
 });
 
@@ -523,6 +521,52 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
   await expectDesktopShellAnchored(tauriPage);
 });
 
+test("a reopened project with several files shows its last PDF linked to the source without compiling", async ({ tauriPage }) => {
+  test.setTimeout(180_000);
+  const name = `Several files ${Date.now()}`;
+  await createBlankProject(tauriPage, name);
+  await showView(tauriPage, "split");
+  await tauriPage.evaluate(
+    `import("/src/store/files.ts").then(({ useFilesStore }) => useFilesStore.getState().createFile("notes.tex", false))`,
+  );
+  await compileAndWait(tauriPage);
+  await expect
+    .poll(
+      () =>
+        tauriPage.evaluate<boolean>(
+          `Promise.all([import("/src/store/compile.ts"), import("/src/lib/tauri.ts")]).then(
+            async ([{ useCompileStore }, { validateCompileFingerprint }]) => {
+              const shown = useCompileStore.getState().lastCompileCheckpoint;
+              const saved = shown && (await validateCompileFingerprint(shown.projectId, shown.mainDocument));
+              return !!saved && saved.output_id === shown.outputId;
+            })`,
+        ),
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  await openProject(tauriPage, "E2E Doc");
+  await openProject(tauriPage, name);
+  await showView(tauriPage, "split");
+  await tauriPage.waitForFunction(
+    `import("/src/store/project-index.ts").then(({ useIndexStore }) => {
+      const { texts, intelligenceState } = useIndexStore.getState();
+      return "notes.tex" in texts && intelligenceState.status === "success";
+    })`,
+    30_000,
+  );
+  await tauriPage.waitForFunction(
+    `Array.from(document.querySelectorAll('.textLayer')).some(t => (t.textContent || '').includes('Introduction'))`,
+    30_000,
+  );
+  await tauriPage.locator(".textLayer span").filter({ hasText: "Introduction" }).click();
+  await expect.poll(() => selectedSource(tauriPage), { timeout: 15_000 }).toBe("Introduction");
+  expect(
+    await tauriPage.evaluate<boolean>(
+      `import("/src/store/compile.ts").then(({ useCompileStore }) => useCompileStore.getState().lastAttemptIdentity === null)`,
+    ),
+  ).toBe(true);
+});
+
 test("the source and a PDF in its own window stay linked both ways, with Cmd+Shift+J pressed in either window", async ({ tauriPage }) => {
   test.setTimeout(240_000);
   await openOrCreateE2eDoc(tauriPage);
@@ -539,22 +583,8 @@ test("the source and a PDF in its own window stay linked both ways, with Cmd+Shi
     );
     const target = preview.locator(".textLayer span").filter({ hasText: "Introduction" });
     await target.scrollIntoViewIfNeeded();
-    await expect
-      .poll(
-        async () => {
-          await target.click();
-          return tauriPage.evaluate<string>(
-            `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => {
-              const view = getEditorView();
-              if (!view) return "";
-              const selection = view.state.selection.main;
-              return view.state.sliceDoc(selection.from, selection.to);
-            })`,
-          );
-        },
-        { timeout: 15_000, intervals: [500, 1_000] },
-      )
-      .toBe("Introduction");
+    await target.click();
+    await expect.poll(() => selectedSource(tauriPage), { timeout: 15_000 }).toBe("Introduction");
 
     await caretIn(tauriPage, " your \\LaTeX");
     await pressGlobal(tauriPage, "j", { meta: true, shift: true });
