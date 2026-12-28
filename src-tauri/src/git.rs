@@ -1659,9 +1659,10 @@ fn classify_remote_failure(
 ) -> Option<crate::app_error::AppError> {
     let uses_account = account.is_some();
     let has = |needles: &[&str]| needles.iter().any(|needle| text.contains(needle));
-    let repository_named_missing = text
-        .lines()
-        .any(|line| line.contains("repository '") && line.trim_end().ends_with("' not found"));
+    let repository_missing = has(&["Repository not found", "could not be found"])
+        || text
+            .lines()
+            .any(|line| line.contains("repository '") && line.trim_end().ends_with("' not found"));
     let access_denied = has(&["returned error: 403", "SAML SSO"])
         || text
             .lines()
@@ -1693,6 +1694,8 @@ fn classify_remote_failure(
         } else {
             "git.credentials_rejected_helper"
         }
+    } else if repository_missing {
+        "git.repository_not_found"
     } else if access_denied {
         "git.access_denied"
     } else if has(&["Host key verification failed"]) {
@@ -1713,8 +1716,6 @@ fn classify_remote_failure(
         "certificate verify failed",
     ]) {
         "git.tls_failed"
-    } else if has(&["Repository not found", "could not be found"]) || repository_named_missing {
-        "git.repository_not_found"
     } else if text.contains("[rejected]") && has(&["fetch first", "non-fast-forward"]) {
         "git.push_rejected"
     } else {
@@ -1755,6 +1756,8 @@ fn is_unsupported_forge(remote_url: &str) -> bool {
     let on = |domain: &str| host == domain || host.ends_with(&format!(".{domain}"));
     [
         "bitbucket.org",
+        "cnb.cool",
+        "codeup.aliyun.com",
         "dev.azure.com",
         "visualstudio.com",
         "sr.ht",
@@ -2192,14 +2195,22 @@ pub async fn git_clone_project(
     let url = checked_clone_url(&url)?;
     let (cancel, _listener) = crate::forge::cancel::cancel_on_event(&app, cancel_id);
     let auth = crate::forge::remote_auth::remote_auth_for_url(&url).await?;
-    let work = cancel.clone();
+    clone_project(&app, url, auth, cancel).await
+}
+
+pub(crate) async fn clone_project(
+    app: &tauri::AppHandle,
+    url: String,
+    auth: RemoteAuth,
+    cancel: crate::forge::cancel::ImportCancel,
+) -> Result<String, String> {
     let project_id = tauri::async_runtime::spawn_blocking(move || {
         let staging = clone_staging_folder()?;
-        clone_into_library(&url, &url, &auth, &staging, &work)
+        clone_into_library(&url, &url, &auth, &staging, &cancel)
     })
     .await
     .map_err(|error| error.to_string())??;
-    crate::project::record_tex_spec_for_new_project(&app, &project_id);
+    crate::project::record_tex_spec_for_new_project(app, &project_id);
     Ok(project_id)
 }
 
@@ -7027,6 +7038,11 @@ mod tests {
                 "git.repository_not_found",
             ),
             (
+                "remote: <CH.00905403> The project you were looking for could not be found.\nfatal: unable to access 'https://gitcode.com/zoe/paper.git/': The requested URL returned error: 403",
+                "git.repository_not_found",
+                "git.repository_not_found",
+            ),
+            (
                 " ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs",
                 "git.push_rejected",
                 "git.push_rejected",
@@ -7056,6 +7072,21 @@ mod tests {
                 "https://git.sr.ht/~zoe/paper",
                 "git.credentials_missing_helper",
                 "git.credentials_rejected_helper",
+            ),
+            (
+                "https://cnb.cool/team/paper",
+                "git.credentials_missing_helper",
+                "git.credentials_rejected_helper",
+            ),
+            (
+                "https://codeup.aliyun.com/team/paper.git",
+                "git.credentials_missing_helper",
+                "git.credentials_rejected_helper",
+            ),
+            (
+                "https://gitee.com/zoe/paper.git",
+                "git.credentials_missing",
+                "git.credentials_rejected",
             ),
             (
                 "https://git.example.edu/zoe/paper.git",

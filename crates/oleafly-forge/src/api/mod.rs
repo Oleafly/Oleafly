@@ -33,7 +33,9 @@ impl<'a> Session<'a> {
     fn credential(&self) -> Credential<'a> {
         match self.kind {
             ForgeKind::Gitea => Credential::Token(self.token),
-            ForgeKind::GitHub | ForgeKind::GitLab => Credential::Bearer(self.token),
+            ForgeKind::GitHub | ForgeKind::GitLab | ForgeKind::Gitee => {
+                Credential::Bearer(self.token)
+            }
         }
     }
 
@@ -141,7 +143,7 @@ impl ForgeRepo {
 
 pub async fn current_user(session: &Session<'_>) -> Result<ForgeUser, ForgeError> {
     let user = match session.kind {
-        ForgeKind::GitHub => github::current_user(session).await?.0,
+        ForgeKind::GitHub | ForgeKind::Gitee => github::current_user(session).await?.0,
         ForgeKind::GitLab => gitlab::current_user(session).await?,
         ForgeKind::Gitea => gitea::current_user(session).await?,
     };
@@ -156,7 +158,7 @@ pub async fn token_scopes(session: &Session<'_>) -> Result<Option<Vec<String>>, 
     match session.kind {
         ForgeKind::GitHub => Ok(github::current_user(session).await?.1),
         ForgeKind::GitLab => Ok(gitlab::token_scopes(session).await),
-        ForgeKind::Gitea => Ok(None),
+        ForgeKind::Gitea | ForgeKind::Gitee => Ok(None),
     }
 }
 
@@ -169,7 +171,7 @@ pub async fn list_repos(
 ) -> Result<RepoPage, ForgeError> {
     let page = page.max(1);
     match session.kind {
-        ForgeKind::GitHub => github::list_repos(session, page).await,
+        ForgeKind::GitHub | ForgeKind::Gitee => github::list_repos(session, page).await,
         ForgeKind::GitLab => gitlab::list_repos(session, page, query).await,
         ForgeKind::Gitea => gitea::list_repos(session, page).await,
     }
@@ -184,9 +186,15 @@ pub async fn create_repo(
         return Err(ForgeError::InvalidRepositoryName);
     }
     match session.kind {
-        ForgeKind::GitHub => github::create_repo(session, name, private).await,
+        ForgeKind::GitHub | ForgeKind::Gitee => github::create_repo(session, name, private).await,
         ForgeKind::GitLab => gitlab::create_repo(session, name, private).await,
         ForgeKind::Gitea => gitea::create_repo(session, name, private).await,
+    }
+}
+
+fn no_archives() -> ForgeError {
+    ForgeError::InvalidResponse {
+        detail: "this server has no archive downloads".into(),
     }
 }
 
@@ -195,6 +203,7 @@ pub async fn repo_info(session: &Session<'_>, repo: &RepoPath) -> Result<RepoInf
         ForgeKind::GitHub => github::repo_info(session, repo).await?,
         ForgeKind::GitLab => gitlab::repo_info(session, repo).await?,
         ForgeKind::Gitea => gitea::repo_info(session, repo).await?,
+        ForgeKind::Gitee => return Err(no_archives()),
     };
     Ok(RepoInfo {
         default_branch: non_empty(info.default_branch),
@@ -216,6 +225,7 @@ pub async fn branch_commit(
         ForgeKind::GitHub => github::branch_commit(session, repo, branch).await,
         ForgeKind::GitLab => gitlab::branch_commit(session, repo, branch).await,
         ForgeKind::Gitea => gitea::branch_commit(session, repo, branch).await,
+        ForgeKind::Gitee => Err(no_archives()),
     };
     let commit = match result {
         Ok(commit) => commit,
@@ -247,6 +257,7 @@ pub async fn download_archive(
         ForgeKind::GitHub => github::archive_url(session, repo, commit)?,
         ForgeKind::GitLab => gitlab::archive_url(session, repo, commit)?,
         ForgeKind::Gitea => gitea::archive_url(session, repo, commit)?,
+        ForgeKind::Gitee => return Err(no_archives()),
     };
     let call = session
         .get(url)
@@ -313,7 +324,7 @@ fn next_page_from_link(header: &str) -> Option<u32> {
         let (target, params) = link.split_once(';')?;
         let is_next = params
             .split(';')
-            .any(|param| param.trim().replace(' ', "") == "rel=\"next\"");
+            .any(|param| param.replace([' ', '"', '\''], "") == "rel=next");
         if !is_next {
             return None;
         }

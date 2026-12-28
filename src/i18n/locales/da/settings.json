@@ -2077,6 +2077,7 @@
       "otherServer": "En anden server",
       "replaces": "Login erstatter {{login}} på {{host}}.",
       "scopesGitea": "Giv det læse- og skriveadgang til repository og user.",
+      "scopesGitee": "Giv det adgang til dine brugeroplysninger og dine projekter.",
       "scopesGithub": "Giv det rettighederne repo og read:user.",
       "scopesGitlab": "Giv det rettighederne api og write_repository.",
       "serverLabel": "Serveradresse",
@@ -2087,7 +2088,7 @@
       "useToken": "Brug et adgangstoken i stedet"
     },
     "addAccount": "Tilføj konto",
-    "description": "Log ind for at pushe og pulle, udgive projekter og importere repositories. Virker med GitHub, GitLab, Gitea, Forgejo og Codeberg og med servere, du selv driver.",
+    "description": "Log ind for at pushe og pulle, udgive projekter og importere repositories. Virker med GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee og GitCode og med servere, du selv driver.",
     "device": {
       "open": "Åbn {{host}}",
       "opened": "Oleafly åbnede <verificationLink>{{url}}</verificationLink> i din browser. Indtast koden der for at gøre login færdigt.",

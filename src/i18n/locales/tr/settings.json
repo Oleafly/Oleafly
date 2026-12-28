@@ -2077,6 +2077,7 @@
       "otherServer": "Başka bir sunucu",
       "replaces": "Oturum açma, {{host}} üzerindeki {{login}} hesabının yerine geçer.",
       "scopesGitea": "repository ve user için okuma ve yazma erişimi verin.",
+      "scopesGitee": "Kullanıcı bilgilerinize ve projelerinize erişim verin.",
       "scopesGithub": "repo ve read:user kapsamlarını verin.",
       "scopesGitlab": "api ve write_repository kapsamlarını verin.",
       "serverLabel": "Sunucu adresi",
@@ -2087,7 +2088,7 @@
       "useToken": "Bunun yerine erişim belirteci kullan"
     },
     "addAccount": "Hesap ekle",
-    "description": "Gönderim ve çekme yapmak, proje yayımlamak ve depo içe aktarmak için oturum açın. GitHub, GitLab, Gitea, Forgejo ve Codeberg ile, ayrıca kendi çalıştırdığınız sunucularla çalışır.",
+    "description": "Gönderim ve çekme yapmak, proje yayımlamak ve depo içe aktarmak için oturum açın. GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee ve GitCode ile, ayrıca kendi çalıştırdığınız sunucularla çalışır.",
     "device": {
       "open": "{{host}} aç",
       "opened": "Oleafly tarayıcınızda <verificationLink>{{url}}</verificationLink> adresini açtı. Oturum açmayı tamamlamak için kodu orada girin.",

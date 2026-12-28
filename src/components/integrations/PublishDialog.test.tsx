@@ -338,7 +338,7 @@ describe("PublishDialog", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("records the remote but asks for a pull when the first push is rejected", async () => {
+  it("records the remote and stays open when the first push fails", async () => {
     const user = userEvent.setup();
     mocks.forgeListRepos.mockResolvedValue(page([createdRepo]));
     mocks.gitPush.mockRejectedValue(new Error("fetch first"));
@@ -350,23 +350,26 @@ describe("PublishDialog", () => {
     await user.click(await screen.findByText("prajwal/research-notes"));
     await user.click(screen.getByRole("button", { name: "Link and push" }));
 
-    expect(await screen.findByText(/push needs a pull first/)).toBeInTheDocument();
+    expect(await screen.findByText(/but the push failed/)).toBeInTheDocument();
     expect(onPublished).toHaveBeenCalledWith(createdRepo.cloneUrl);
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Link and push" })).toBeEnabled();
   });
 
-  it("shows the translated push error when a pull is needed first", async () => {
+  it.each([
+    ["push_rejected", enErrors.git.push_rejected],
+    ["credentials_missing", enErrors.git.credentials_missing.replaceAll("{{host}}", "GitHub")],
+  ])("gives the reason the first push failed: %s", async (code, reason) => {
     const user = userEvent.setup();
     mocks.forgeListRepos.mockResolvedValue(page([createdRepo]));
-    mocks.gitPush.mockRejectedValue('@oleafly/error:{"code":"git.push_rejected","params":{"host":"GitHub"}}');
+    mocks.gitPush.mockRejectedValue(`@oleafly/error:{"code":"git.${code}","params":{"host":"GitHub"}}`);
     renderDialog();
 
     await user.click(screen.getByRole("tab", { name: "Link existing" }));
     await user.click(await screen.findByText("prajwal/research-notes"));
     await user.click(screen.getByRole("button", { name: "Link and push" }));
 
-    expect(await screen.findByText(/push needs a pull first/)).toHaveTextContent(enErrors.git.push_rejected);
+    expect(await screen.findByText(/but the push failed/)).toHaveTextContent(reason);
     expect(screen.queryByText(/@oleafly\/error/)).toBeNull();
   });
 
@@ -677,7 +680,7 @@ describe("PublishDialog", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("keeps the left-out note when the push needs a pull first", async () => {
+  it("keeps the left-out note when the push fails", async () => {
     const user = userEvent.setup();
     mocks.forgeListRepos.mockResolvedValue(page([createdRepo]));
     mocks.gitPreparePublish.mockResolvedValue({
@@ -692,7 +695,7 @@ describe("PublishDialog", () => {
     await user.click(await screen.findByText("prajwal/research-notes"));
     await user.click(screen.getByRole("button", { name: "Link and push" }));
 
-    expect(await screen.findByText(/push needs a pull first/)).toBeInTheDocument();
+    expect(await screen.findByText(/but the push failed/)).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(".env");
   });
 
@@ -767,6 +770,26 @@ describe("PublishDialog accounts and addresses", () => {
     useAccounts([{ ...gitlabAccount, base: "https://gitlab.example.org" }]);
     renderDialog();
     expect(screen.getByRole("heading", { name: "Publish to gitlab.example.org" })).toBeInTheDocument();
+  });
+
+  it("keeps new repositories private on Gitee and leaves the choice open on GitCode", async () => {
+    const gitee: ForgeAccount = { ...gitlabAccount, base: "https://gitee.com", kind: "gitee" };
+    const cloneUrl = "https://gitee.com/zoe/research-notes.git";
+    mocks.forgeCreateRepo.mockResolvedValue({ ...createdRepo, cloneUrl });
+    useAccounts([gitee]);
+    const user = userEvent.setup();
+    const view = renderDialog();
+    const locked = screen.getByRole("checkbox", { name: /apps can only create private repositories on Gitee/ });
+    expect(locked).toBeChecked();
+    expect(locked).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Create and push" }));
+    await waitFor(() => expect(mocks.gitPush).toHaveBeenCalled());
+    expect(mocks.forgeCreateRepo).toHaveBeenCalledWith("https://gitee.com", expect.any(String), true);
+    view.unmount();
+
+    useAccounts([{ ...gitee, base: "https://gitcode.com", flavor: "gitcode" }]);
+    renderDialog();
+    expect(screen.getByRole("checkbox", { name: /Private/ })).toBeEnabled();
   });
 
   it("creates the repository on the account the user picked", async () => {

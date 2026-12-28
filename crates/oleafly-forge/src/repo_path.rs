@@ -2,8 +2,9 @@
 //! repository names, checked before they reach a URL.
 use crate::{ForgeError, ForgeKind};
 
-/// GitLab nests groups up to 20 levels deep, plus the project.
-const GITLAB_MAX_SEGMENTS: usize = 21;
+/// GitLab nests groups up to 20 levels deep, plus the project. GitCode nests
+/// them too.
+const NESTED_MAX_SEGMENTS: usize = 21;
 const SEGMENT_MAX_LEN: usize = 255;
 const NAME_MAX_LEN: usize = 100;
 
@@ -18,14 +19,16 @@ pub struct RepoPath {
 }
 
 impl RepoPath {
-    /// GitHub and Gitea take exactly `owner/repo`; GitLab takes two to 21
-    /// segments. Each segment is 1 to 255 letters, digits, dots, dashes or
+    /// GitHub and Gitea take exactly `owner/repo`; GitLab and Gitee take two
+    /// to 21 segments. Each segment is 1 to 255 letters, digits, dots, dashes or
     /// underscores, never `.` or `..`, never ending in `.git` or `.atom`.
     pub fn parse(kind: ForgeKind, full_name: &str) -> Result<RepoPath, ForgeError> {
         let segments: Vec<&str> = full_name.split('/').collect();
         let count_ok = match kind {
             ForgeKind::GitHub | ForgeKind::Gitea => segments.len() == 2,
-            ForgeKind::GitLab => (2..=GITLAB_MAX_SEGMENTS).contains(&segments.len()),
+            ForgeKind::GitLab | ForgeKind::Gitee => {
+                (2..=NESTED_MAX_SEGMENTS).contains(&segments.len())
+            }
         };
         let segment_ok = |segment: &&str| {
             !segment.is_empty()
@@ -73,10 +76,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn repository_paths_accept_nested_groups_only_on_gitlab() {
-        let nested = RepoPath::parse(ForgeKind::GitLab, "group/sub/paper").unwrap();
-        assert_eq!(nested.full_name(), "group/sub/paper");
-        assert_eq!(nested.name(), "paper");
+    fn repository_paths_accept_nested_groups_where_the_server_has_them() {
+        for kind in [ForgeKind::GitLab, ForgeKind::Gitee] {
+            let nested = RepoPath::parse(kind, "group/sub/paper").unwrap();
+            assert_eq!(nested.full_name(), "group/sub/paper");
+            assert_eq!(nested.name(), "paper");
+        }
         for kind in [ForgeKind::GitHub, ForgeKind::Gitea] {
             assert!(RepoPath::parse(kind, "group/sub/paper").is_err());
             assert!(RepoPath::parse(kind, "owner/paper.v2").is_ok());

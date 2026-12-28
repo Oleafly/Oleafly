@@ -1023,9 +1023,10 @@ export interface ProviderModel {
     blockedReason?: string;
     metadata?: ModelMetadata;
 }
-/** The REST API a Git server speaks. `gitea` covers Forgejo and Codeberg. */
-export type ForgeKind = "github" | "gitlab" | "gitea";
-export type ForgeFlavor = "gitea" | "forgejo";
+/** The REST API a Git server speaks. `gitea` covers Forgejo and Codeberg, and
+ * `gitee` covers GitCode. */
+export type ForgeKind = "github" | "gitlab" | "gitea" | "gitee";
+export type ForgeFlavor = "gitea" | "forgejo" | "gitcode";
 export type ForgeAuthMethod = "oauth" | "token";
 export interface ForgeAccount {
     base: string;

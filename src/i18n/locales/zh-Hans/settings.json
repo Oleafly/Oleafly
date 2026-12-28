@@ -2062,6 +2062,7 @@
       "otherServer": "其他服务器",
       "replaces": "在此登录将替换 {{host}} 上的 {{login}}。",
       "scopesGitea": "为它授予 repository 和 user 的读写权限。",
+      "scopesGitee": "为它授予用户信息和项目的访问权限。",
       "scopesGithub": "为它授予 repo 和 read:user 权限范围。",
       "scopesGitlab": "为它授予 api 和 write_repository 权限范围。",
       "serverLabel": "服务器地址",
@@ -2072,7 +2073,7 @@
       "useToken": "改用访问令牌"
     },
     "addAccount": "添加账户",
-    "description": "登录后即可推送和拉取、发布项目以及导入仓库。支持 GitHub、GitLab、Gitea、Forgejo 和 Codeberg，以及你自己运行的服务器。",
+    "description": "登录后即可推送和拉取、发布项目以及导入仓库。支持 GitHub、GitLab、Gitea、Forgejo、Codeberg、Gitee 和 GitCode，以及你自己运行的服务器。",
     "device": {
       "open": "打开 {{host}}",
       "opened": "Oleafly 已在你的浏览器中打开 <verificationLink>{{url}}</verificationLink>。在那里输入代码即可完成登录。",

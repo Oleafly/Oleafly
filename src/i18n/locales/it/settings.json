@@ -2092,6 +2092,7 @@
       "otherServer": "Un altro server",
       "replaces": "L'accesso sostituisce {{login}} su {{host}}.",
       "scopesGitea": "Dagli accesso in lettura e scrittura a repository e user.",
+      "scopesGitee": "Dagli accesso alle tue informazioni utente e ai tuoi progetti.",
       "scopesGithub": "Dagli gli scope repo e read:user.",
       "scopesGitlab": "Dagli gli scope api e write_repository.",
       "serverLabel": "Indirizzo del server",
@@ -2102,7 +2103,7 @@
       "useToken": "Usa invece un token di accesso"
     },
     "addAccount": "Aggiungi account",
-    "description": "Accedi per eseguire push e pull, pubblicare progetti e importare repository. Funziona con GitHub, GitLab, Gitea, Forgejo e Codeberg, e con i server che gestisci tu.",
+    "description": "Accedi per eseguire push e pull, pubblicare progetti e importare repository. Funziona con GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee e GitCode, e con i server che gestisci tu.",
     "device": {
       "open": "Apri {{host}}",
       "opened": "Oleafly ha aperto <verificationLink>{{url}}</verificationLink> nel tuo browser. Inserisci lì il codice per completare l'accesso.",

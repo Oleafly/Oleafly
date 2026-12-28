@@ -44,7 +44,7 @@ Depuis des années, la rédaction scientifique se loue. Votre travail de recherc
 - Un éditeur conçu pour les longs documents : la complétion des labels, des citations et des commandes, la détection des erreurs en direct, un plan de tout le projet, les raccourcis Vim et Emacs, un mode visuel et une palette consultable de 236 symboles LaTeX.
 - Compilez sur votre propre ordinateur. Tectonic, Typst et Pandoc sont intégrés, et TeX Live, MacTeX, MiKTeX ou TinyTeX prennent le relais quand un projet a besoin d'une distribution complète.
 - Cliquez dans le PDF pour aller à la source et inversement, et le dernier PDF valide reste affiché pendant que vous corrigez une erreur.
-- Chaque projet est un dépôt Git que vous pouvez pousser sur GitHub, GitLab, Gitea, Forgejo, Codeberg ou votre propre serveur Git, et les points de restauration enregistrent un instantané après chaque compilation réussie.
+- Chaque projet est un dépôt Git que vous pouvez pousser sur GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode ou votre propre serveur Git, et les points de restauration enregistrent un instantané après chaque compilation réussie.
 - Citez depuis votre bibliothèque Zotero pendant la saisie, et cherchez dans arXiv, Semantic Scholar, Crossref, PubMed et OpenAlex sans quitter l'éditeur.
 - Les vérifications orthographiques et grammaticales, adaptées à l'écriture académique, s'exécutent sur votre ordinateur.
 - Avant la soumission, Preflight repère les références rompues, les figures manquantes, les polices non incorporées, les lacunes d'accessibilité et tout ce qui lèverait l'anonymat d'une évaluation.
@@ -258,7 +258,7 @@ La visionneuse PDF propose la recherche, un plan du document, les affichages une
 
 ## Git, historique et terminal
 
-Chaque projet est un dossier ordinaire avec un dépôt Git ordinaire. Indexez, comparez, faites des commits, push, pull et publiez sur GitHub, GitLab, Gitea, Forgejo, Codeberg ou votre propre serveur depuis le panneau Source Control, ou utilisez votre propre terminal, car rien ne lui est caché. Les points de restauration enregistrent un instantané local après chaque compilation réussie, pour que vous puissiez revenir en arrière sans faire de commit.
+Chaque projet est un dossier ordinaire avec un dépôt Git ordinaire. Indexez, comparez, faites des commits, push, pull et publiez sur GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode ou votre propre serveur depuis le panneau Source Control, ou utilisez votre propre terminal, car rien ne lui est caché. Les points de restauration enregistrent un instantané local après chaque compilation réussie, pour que vous puissiez revenir en arrière sans faire de commit.
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-history.webp" alt="Panneau Source Control d'Oleafly avec un diff, le graphe des commits et les contrôles de commit" width="100%" />
@@ -283,7 +283,7 @@ Un dock de terminal se trouve sous l'éditeur, avec jusqu'à dix onglets par pro
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-hosting.webp" alt="Paramètres d'hébergement Git d'Oleafly avec GitHub, GitLab, Codeberg et un autre serveur au choix" width="100%" />
       <h3>Votre hébergeur Git, ou votre propre serveur</h3>
-      Connectez-vous à GitHub, GitLab ou Codeberg, ou ajoutez l'adresse d'un serveur Gitea ou Forgejo que vous faites tourner. Ensuite, faites push, pull et publiez depuis le panneau Source Control.
+      Connectez-vous à GitHub, GitLab, Codeberg, Gitee ou GitCode, ou ajoutez l'adresse d'un serveur Gitea ou Forgejo que vous faites tourner. Ensuite, faites push, pull et publiez depuis le panneau Source Control.
     </td>
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/local-storage.webp" alt="Paramètres de stockage des données d'Oleafly montrant l'espace pris par les projets, les PDF, l'historique Git et les données de l'application" width="100%" />

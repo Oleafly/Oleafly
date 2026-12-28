@@ -523,6 +523,7 @@
       "kindGithub": "Product name: GitHub's server software that organizations run themselves. Keep it verbatim.",
       "replaces": "Shown before signing in to a server that already has an account. {{login}} is the user name of the account that is already there, such as octocat. {{host}} is a product name such as GitHub or GitLab, or a server name such as git.example.org.",
       "scopesGitea": "repository and user are permission names in Gitea's token form. Keep them in English.",
+      "scopesGitee": "Tells people which permissions to tick when they create an access token on Gitee or GitCode. Projects are the server's repositories.",
       "scopesGithub": "repo, read:user, api and write_repository are scope names. Keep them verbatim.",
       "scopesGitlab": "repo, read:user, api and write_repository are scope names. Keep them verbatim.",
       "serverPlaceholder": "A literal example address. Keep it unchanged."

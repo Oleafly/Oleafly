@@ -2077,6 +2077,7 @@
       "otherServer": "Muu palvelin",
       "replaces": "Kirjautuminen korvaa tilin {{login}} palvelussa {{host}}.",
       "scopesGitea": "Anna sille luku- ja kirjoitusoikeus kohteisiin repository ja user.",
+      "scopesGitee": "Anna sille käyttöoikeus käyttäjätietoihisi ja projekteihisi.",
       "scopesGithub": "Anna sille oikeudet repo ja read:user.",
       "scopesGitlab": "Anna sille oikeudet api ja write_repository.",
       "serverLabel": "Palvelimen osoite",
@@ -2087,7 +2088,7 @@
       "useToken": "Käytä sen sijaan käyttöoikeustunnusta"
     },
     "addAccount": "Lisää tili",
-    "description": "Kirjaudu sisään, niin voit työntää ja noutaa muutoksia, julkaista projekteja ja tuoda repositorioita. Toimii palveluissa GitHub, GitLab, Gitea, Forgejo ja Codeberg sekä itse ylläpitämilläsi palvelimilla.",
+    "description": "Kirjaudu sisään, niin voit työntää ja noutaa muutoksia, julkaista projekteja ja tuoda repositorioita. Toimii palveluissa GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee ja GitCode sekä itse ylläpitämilläsi palvelimilla.",
     "device": {
       "open": "Avaa {{host}}",
       "opened": "Oleafly avasi osoitteen <verificationLink>{{url}}</verificationLink> selaimessasi. Viimeistele kirjautuminen syöttämällä koodi sinne.",

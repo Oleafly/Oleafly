@@ -2077,6 +2077,7 @@
       "otherServer": "Anderer Server",
       "replaces": "Die Anmeldung ersetzt {{login}} auf {{host}}.",
       "scopesGitea": "Geben Sie ihm Lese- und Schreibzugriff auf repository und user.",
+      "scopesGitee": "Geben Sie ihm Zugriff auf Ihre Benutzerinformationen und Ihre Projekte.",
       "scopesGithub": "Geben Sie ihm die Bereiche repo und read:user.",
       "scopesGitlab": "Geben Sie ihm die Bereiche api und write_repository.",
       "serverLabel": "Serveradresse",
@@ -2087,7 +2088,7 @@
       "useToken": "Stattdessen ein Zugriffstoken verwenden"
     },
     "addAccount": "Konto hinzufügen",
-    "description": "Melden Sie sich an, um zu pushen und zu pullen, Projekte zu veröffentlichen und Repositorys zu importieren. Funktioniert mit GitHub, GitLab, Gitea, Forgejo und Codeberg sowie mit Servern, die Sie selbst betreiben.",
+    "description": "Melden Sie sich an, um zu pushen und zu pullen, Projekte zu veröffentlichen und Repositorys zu importieren. Funktioniert mit GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee und GitCode sowie mit Servern, die Sie selbst betreiben.",
     "device": {
       "open": "{{host}} öffnen",
       "opened": "Oleafly hat <verificationLink>{{url}}</verificationLink> in Ihrem Browser geöffnet. Geben Sie dort den Code ein, um die Anmeldung abzuschließen.",

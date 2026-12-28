@@ -359,6 +359,26 @@ describe("GitHostingSection accounts", () => {
     );
   });
 
+  it("signs in to GitCode with a token from GitCode's own page", async () => {
+    const user = userEvent.setup();
+    const base = "https://gitcode.com";
+    mocks.forgeDetect.mockResolvedValue(server(base, { kind: "gitee", flavor: "gitcode" }));
+    mocks.forgeSignInToken.mockResolvedValue(account(base, { kind: "gitee", flavor: "gitcode" }));
+    render(<GitHostingSection />);
+
+    await user.click(await screen.findByTestId("git-hosting-add"));
+    expect(screen.getByTestId("git-hosting-preset-gitee")).toHaveTextContent("Gitee");
+    await user.click(screen.getByTestId("git-hosting-preset-gitcode"));
+    expect(await screen.findByText("This is a GitCode server.")).toBeInTheDocument();
+    expect(screen.getByText(copy.add.scopesGitee, { exact: false })).toBeInTheDocument();
+    await user.click(screen.getByTestId("git-hosting-token-page"));
+    expect(mocks.open).toHaveBeenCalledWith("https://gitcode.com/setting/token-classic");
+
+    await user.type(screen.getByTestId("git-hosting-token"), "gitcode-token-1234");
+    await user.click(screen.getByTestId("git-hosting-token-connect"));
+    expect(mocks.forgeSignInToken).toHaveBeenCalledWith(base, "gitee", "gitcode-token-1234", null);
+  });
+
   it("detects a self-hosted server and links to its token page", async () => {
     const user = userEvent.setup();
     mocks.forgeDetect.mockResolvedValue(server("https://git.example.org"));

@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A form field can hold images with `kind = "image"`: a preview with Replace and a remove button, or with `multiple = true` thumbnails you add from the project, drag into order and remove, limited by `min-items` and `max-items`. Each image has an Alt text box, written as `alt:` in its `image()` call. With `caption = true`, each image also has a caption, and the value is a dictionary, `(image: image("/photos/gate.jpg"), caption: [Entry gate])`. Picked images are written from the project root.
 - The command palette (Ctrl+K, Cmd+K on a Mac) starts a blank project in one step. Type `new` and pick a blank LaTeX, Typst, Markdown, Quarto or Calepin project. It opens right away as Untitled, and the kinds you used last are listed under Recent. The template gallery has blank Quarto and Calepin documents too. (#698)
 - Settings > Help & About links to Oleafly's YouTube channel, and Learn there opens the tutorial playlists.
+- Oleafly signs in to Gitee and GitCode. Add an account with an access token in Settings > Integrations > Git, then publish projects, import repositories, push and pull. Gitee only lets apps create private repositories, so projects you publish there are private. If your GitCode repositories are on atomgit.com, choose Another server and enter that address. (#611)
 
 ### Changed
 
@@ -109,6 +110,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Files and folders dragged from Finder, File Explorer or a Linux file manager can be dropped on the terminal, which types their paths. Claude Code and other agents running there can then open the document or screenshot you dropped. Until now the terminal only took files from the file tree. (#697)
 - Reopening a project with more than one file shows its last PDF as up to date and linked to the source. Before, the PDF counted as out of date once the other files had loaded. Clicking a word in it then did nothing, or the project compiled again for no reason.
 - Oleafly can remove a project's checkpoints when their lock file is missing. Before, deleting such a project left its checkpoints on disk and logged an error at every start, and resetting checkpoints failed too.
+- When CNB or Alibaba Cloud Codeup asks for a password, the message no longer sends you to Settings to sign in, because Oleafly has no account for them. It tells you to set up an SSH key or a Git credential helper. (#611)
+- When GitCode can't find a repository, Oleafly says there is no repository at that address or your account can't see it. The old message talked about access rights and single sign-on. (#611)
+- When a push fails right after you link a project to a repository, the message gives the real reason. It used to say the push needed a pull first, even when the sign-in had failed. (#611)
 
 ## [0.5.0] - 2026-12-20
 

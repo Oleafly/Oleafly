@@ -2,8 +2,15 @@ use crate::store::ForgeAccount;
 use crate::ForgeError;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
-const API_SUFFIXES: [&str; 3] = ["/api/v1", "/api/v3", "/api/v4"];
-const HOSTED: [&str; 3] = ["github.com", "gitlab.com", "codeberg.org"];
+const API_SUFFIXES: [&str; 4] = ["/api/v1", "/api/v3", "/api/v4", "/api/v5"];
+const HOSTED: [&str; 6] = [
+    "github.com",
+    "gitlab.com",
+    "codeberg.org",
+    "gitee.com",
+    "gitcode.com",
+    "atomgit.com",
+];
 const PRIVATE_SUFFIXES: [&str; 7] = [
     ".local",
     ".lan",
@@ -257,6 +264,8 @@ mod tests {
             ("https://github.com/octocat/hello", "https://github.com"),
             ("www.github.com", "https://github.com"),
             ("https://codeberg.org/user/repo", "https://codeberg.org"),
+            ("https://gitee.com/api/v5", "https://gitee.com"),
+            ("www.gitcode.com/user/repo", "https://gitcode.com"),
             (
                 "https://git.example.org/gitlab/",
                 "https://git.example.org/gitlab",

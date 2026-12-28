@@ -145,6 +145,7 @@
   },
   "github": {
     "private": "Repository visibility, not a person's privacy",
+    "privateOnlyHint": "Shown after the word Private in the Publish dialog, in place of (recommended). {{host}} is a Git server such as Gitee, whose API creates only private repositories, so the checkbox can't be changed.",
     "trackedSecretsPromptHost_one": "Shown in the Publish dialog before anything is created on {{host}}, the server's name. {{files}} is a list of project file paths such as .env and deploy/server.pem, already joined in the reader's language; the count is how many paths there are. Git history means every earlier commit of the project, which a push uploads as well.",
     "trackedSecretsPromptHost_other": "Shown in the Publish dialog before anything is created on {{host}}, the server's name. {{files}} is a list of project file paths such as .env and deploy/server.pem, already joined in the reader's language; the count is how many paths there are. Git history means every earlier commit of the project, which a push uploads as well.",
     "publishAnyway": "Button that continues publishing with the listed files in the upload. Keep it short.",

@@ -2092,6 +2092,7 @@
       "otherServer": "Autre serveur",
       "replaces": "La connexion remplace {{login}} sur {{host}}.",
       "scopesGitea": "Accordez-lui l'accès en lecture et en écriture à repository et user.",
+      "scopesGitee": "Accordez-lui l'accès à vos informations utilisateur et à vos projets.",
       "scopesGithub": "Accordez-lui les portées repo et read:user.",
       "scopesGitlab": "Accordez-lui les portées api et write_repository.",
       "serverLabel": "Adresse du serveur",
@@ -2102,7 +2103,7 @@
       "useToken": "Utiliser plutôt un jeton d'accès"
     },
     "addAccount": "Ajouter un compte",
-    "description": "Connectez-vous pour pousser et tirer, publier des projets et importer des dépôts. Fonctionne avec GitHub, GitLab, Gitea, Forgejo et Codeberg, ainsi qu'avec les serveurs que vous gérez vous-même.",
+    "description": "Connectez-vous pour pousser et tirer, publier des projets et importer des dépôts. Fonctionne avec GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee et GitCode, ainsi qu'avec les serveurs que vous gérez vous-même.",
     "device": {
       "open": "Ouvrir {{host}}",
       "opened": "Oleafly a ouvert <verificationLink>{{url}}</verificationLink> dans votre navigateur. Saisissez-y le code pour terminer la connexion.",

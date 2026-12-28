@@ -124,7 +124,7 @@ fn device_paths(kind: ForgeKind) -> Result<(&'static str, &'static str), ForgeEr
     match kind {
         ForgeKind::GitHub => Ok(("login/device/code", "login/oauth/access_token")),
         ForgeKind::GitLab => Ok(("oauth/authorize_device", "oauth/token")),
-        ForgeKind::Gitea => Err(ForgeError::DeviceFlowUnavailable),
+        ForgeKind::Gitea | ForgeKind::Gitee => Err(ForgeError::DeviceFlowUnavailable),
     }
 }
 

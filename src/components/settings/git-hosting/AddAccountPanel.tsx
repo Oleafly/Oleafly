@@ -206,6 +206,7 @@ export function AddAccountPanel({
         github: t(($) => $.settings.gitHosting.add.scopesGithub),
         gitlab: t(($) => $.settings.gitHosting.add.scopesGitlab),
         gitea: t(($) => $.settings.gitHosting.add.scopesGitea),
+        gitee: t(($) => $.settings.gitHosting.add.scopesGitee),
       }[server.kind]
     : "";
 
@@ -223,7 +224,7 @@ export function AddAccountPanel({
             void detect(preset.base, caFile);
           }}
         >
-          <ForgeBrandIcon base={preset.base} kind={preset.kind} />
+          <ForgeBrandIcon base={preset.base} kind={preset.kind} flavor={preset.flavor} />
           {preset.label}
         </Button>
       ))}
@@ -366,7 +367,7 @@ export function AddAccountPanel({
               size="xs"
               className="h-auto px-0"
               data-testid="git-hosting-token-page"
-              onClick={() => void openInSystemBrowser(tokenPageUrl(found.base, found.kind))}
+              onClick={() => void openInSystemBrowser(tokenPageUrl(found.base, found.kind, found.flavor))}
             >
               {t(($) => $.settings.gitHosting.add.createToken, { host })}
               <ExternalLink />

@@ -2107,6 +2107,7 @@
       "otherServer": "Другой сервер",
       "replaces": "Вход заменит {{login}} на {{host}}.",
       "scopesGitea": "Дайте ему доступ на чтение и запись к repository и user.",
+      "scopesGitee": "Дайте ему доступ к данным пользователя и к вашим проектам.",
       "scopesGithub": "Дайте ему области доступа repo и read:user.",
       "scopesGitlab": "Дайте ему области доступа api и write_repository.",
       "serverLabel": "Адрес сервера",
@@ -2117,7 +2118,7 @@
       "useToken": "Использовать токен доступа"
     },
     "addAccount": "Добавить учётную запись",
-    "description": "Войдите, чтобы отправлять и получать изменения, публиковать проекты и импортировать репозитории. Работает с GitHub, GitLab, Gitea, Forgejo и Codeberg, а также с вашими собственными серверами.",
+    "description": "Войдите, чтобы отправлять и получать изменения, публиковать проекты и импортировать репозитории. Работает с GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee и GitCode, а также с вашими собственными серверами.",
     "device": {
       "open": "Открыть {{host}}",
       "opened": "Oleafly открыл <verificationLink>{{url}}</verificationLink> в вашем браузере. Введите там код, чтобы завершить вход.",

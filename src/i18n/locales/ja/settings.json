@@ -2062,6 +2062,7 @@
       "otherServer": "別のサーバー",
       "replaces": "サインインすると、{{host}} の {{login}} が置き換えられます。",
       "scopesGitea": "repository と user の読み取りと書き込みの権限を付けてください。",
+      "scopesGitee": "ユーザー情報とプロジェクトへのアクセス権限を付けてください。",
       "scopesGithub": "repo と read:user のスコープを付けてください。",
       "scopesGitlab": "api と write_repository のスコープを付けてください。",
       "serverLabel": "サーバーのアドレス",
@@ -2072,7 +2073,7 @@
       "useToken": "代わりにアクセストークンを使う"
     },
     "addAccount": "アカウントを追加",
-    "description": "サインインすると、プッシュとプル、プロジェクトの公開、リポジトリの取り込みができます。GitHub、GitLab、Gitea、Forgejo、Codeberg のほか、ご自身で運用しているサーバーにも対応しています。",
+    "description": "サインインすると、プッシュとプル、プロジェクトの公開、リポジトリの取り込みができます。GitHub、GitLab、Gitea、Forgejo、Codeberg、Gitee、GitCode のほか、ご自身で運用しているサーバーにも対応しています。",
     "device": {
       "open": "{{host}} を開く",
       "opened": "Oleafly がブラウザで <verificationLink>{{url}}</verificationLink> を開きました。そこでコードを入力してサインインを完了してください。",

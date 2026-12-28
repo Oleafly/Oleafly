@@ -1,12 +1,14 @@
-//! GitHub and GitHub Enterprise Server (`/api/v3`).
+//! GitHub and GitHub Enterprise Server (`/api/v3`). Gitee and GitCode
+//! (`/api/v5`) copied its user and repository calls, so they share them.
 use super::{header_text, next_page_from_link, ForgeRepo, ForgeUser, RepoInfo, RepoPage, Session};
 use crate::http;
 use crate::repo_path::RepoPath;
 use crate::{ForgeError, ForgeKind};
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
 
 pub(super) const ACCEPT: &str = "application/vnd.github+json";
 pub(super) const HEADERS: &[(&str, &str)] = &[("x-github-api-version", "2022-11-28")];
+const PAGE_SIZE: usize = 100;
 
 #[derive(Deserialize)]
 struct User {
@@ -21,7 +23,7 @@ struct User {
 struct Repo {
     id: u64,
     full_name: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "flag")]
     private: bool,
     #[serde(default)]
     default_branch: Option<String>,
@@ -37,9 +39,15 @@ struct BranchCommit {
     sha: String,
 }
 
+/// GitCode documents its flags as 0 and 1 and also sends booleans.
+fn flag<'de, D: Deserializer<'de>>(deserializer: D) -> Result<bool, D::Error> {
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(value.as_bool().unwrap_or_else(|| value.as_i64() == Some(1)))
+}
+
 fn row(session: &Session<'_>, repo: Repo) -> Option<ForgeRepo> {
     ForgeRepo::from_path(
-        ForgeKind::GitHub,
+        session.kind,
         session.base,
         repo.id,
         &repo.full_name,
@@ -83,13 +91,18 @@ pub(super) async fn current_user(
 pub(super) async fn list_repos(session: &Session<'_>, page: u32) -> Result<RepoPage, ForgeError> {
     let mut url = session.endpoint(&["user", "repos"])?;
     url.query_pairs_mut()
-        .append_pair("per_page", "100")
+        .append_pair("per_page", &PAGE_SIZE.to_string())
         .append_pair("page", &page.to_string())
         .append_pair("sort", "updated")
         .append_pair("affiliation", "owner,collaborator,organization_member");
     let response = session.http.send(session.get(url)).await?;
-    let next_page = header_text(&response, "link").and_then(|link| next_page_from_link(&link));
+    let link = header_text(&response, "link");
     let repos: Vec<Repo> = http::read_json(response, &session.secrets(), session.scopes()).await?;
+    let next_page = match link {
+        Some(link) => next_page_from_link(&link),
+        None if session.kind == ForgeKind::Gitee && repos.len() == PAGE_SIZE => Some(page + 1),
+        None => None,
+    };
     Ok(RepoPage {
         repos: repos
             .into_iter()
@@ -110,16 +123,17 @@ pub(super) async fn create_repo(
         serde_json::json!({ "name": name, "private": private, "auto_init": false }),
     );
     let response = session.http.send(call).await?;
-    if response.status().as_u16() == 422 {
+    let status = response.status().as_u16();
+    if matches!(status, 400 | 422) {
         let body = http::read_limited(response, 64 * 1024)
             .await
             .unwrap_or_default();
         let text = String::from_utf8_lossy(&body);
-        if text.contains("already exists") {
+        if text.contains("already exists") || text.contains("已存在") {
             return Err(ForgeError::Conflict);
         }
         return Err(ForgeError::Server {
-            status: 422,
+            status,
             detail: http::scrub(&http::body_message(&text), &session.secrets()),
         });
     }

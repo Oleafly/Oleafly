@@ -2092,6 +2092,7 @@
       "otherServer": "Outro servidor",
       "replaces": "Fazer login substitui {{login}} em {{host}}.",
       "scopesGitea": "Dê a ele acesso de leitura e escrita a repository e user.",
+      "scopesGitee": "Dê a ele acesso às suas informações de usuário e aos seus projetos.",
       "scopesGithub": "Dê a ele os escopos repo e read:user.",
       "scopesGitlab": "Dê a ele os escopos api e write_repository.",
       "serverLabel": "Endereço do servidor",
@@ -2102,7 +2103,7 @@
       "useToken": "Usar um token de acesso"
     },
     "addAccount": "Adicionar conta",
-    "description": "Faça login para enviar e receber alterações, publicar projetos e importar repositórios. Funciona com GitHub, GitLab, Gitea, Forgejo e Codeberg, e com servidores que você mesmo mantém.",
+    "description": "Faça login para enviar e receber alterações, publicar projetos e importar repositórios. Funciona com GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee e GitCode, e com servidores que você mesmo mantém.",
     "device": {
       "open": "Abrir {{host}}",
       "opened": "O Oleafly abriu <verificationLink>{{url}}</verificationLink> no seu navegador. Digite o código lá para concluir o login.",

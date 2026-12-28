@@ -21,7 +21,13 @@ import {
   type ForgeRepo,
   type GitPublishPreflight,
 } from "@/lib/tauri";
-import { hasRemotePassword, hostLabel, isAllowedRemoteUrl, matchAccount } from "@/lib/forge";
+import {
+  createsPrivateReposOnly,
+  hasRemotePassword,
+  hostLabel,
+  isAllowedRemoteUrl,
+  matchAccount,
+} from "@/lib/forge";
 import { describeError } from "@/lib/app-error";
 import { formatNameList, formatNumber } from "@/lib/intl";
 import { cn } from "@/lib/utils";
@@ -275,7 +281,7 @@ export function PublishDialog({
     try {
       const prompt = { target: "new" as const, replace, remoteUrl: null, host: hostLabel(target.base) };
       if (await stopsForSecrets(action, prompt, approved)) return;
-      const repo = resumed ?? (await forgeCreateRepo(target.base, name, isPrivate));
+      const repo = resumed ?? (await forgeCreateRepo(target.base, name, isPrivate || createsPrivateReposOnly(target)));
       createdRepo.current = { base: target.base, name, repo };
       const skipped = await commitAndLink(action, repo.cloneUrl, replace, approved, (url) => {
         linked = url;
@@ -327,7 +333,7 @@ export function PublishDialog({
         note(
           action,
           false,
-          t(($) => $.library.github.pushNeedsPull, {
+          t(($) => $.library.github.linkedPushFailed, {
             remote: remoteUrl,
             detail: describeError(error),
           }),
@@ -412,13 +418,16 @@ export function PublishDialog({
             <span className="text-xs">
               {t(($) => $.library.github.private)}
               <span className="ml-1 text-muted-foreground">
-                {t(($) => $.library.github.privateHint)}
+                {createsPrivateReposOnly(target)
+                  ? t(($) => $.library.github.privateOnlyHint, { host: hostLabel(target.base) })
+                  : t(($) => $.library.github.privateHint)}
               </span>
             </span>
           </span>
           <Checkbox
             id="publish-private-repository"
-            checked={isPrivate}
+            checked={isPrivate || createsPrivateReposOnly(target)}
+            disabled={createsPrivateReposOnly(target)}
             onCheckedChange={(checked) => setIsPrivate(checked === true)}
           />
         </label>

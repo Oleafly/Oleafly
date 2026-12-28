@@ -2062,6 +2062,7 @@
       "otherServer": "Máy chủ khác",
       "replaces": "Đăng nhập sẽ thay thế {{login}} trên {{host}}.",
       "scopesGitea": "Hãy cấp quyền đọc và ghi cho repository và user.",
+      "scopesGitee": "Hãy cấp quyền truy cập thông tin người dùng và các dự án của bạn.",
       "scopesGithub": "Hãy cấp các phạm vi repo và read:user.",
       "scopesGitlab": "Hãy cấp các phạm vi api và write_repository.",
       "serverLabel": "Địa chỉ máy chủ",
@@ -2072,7 +2073,7 @@
       "useToken": "Dùng token truy cập thay thế"
     },
     "addAccount": "Thêm tài khoản",
-    "description": "Đăng nhập để push và pull, công bố dự án và nhập kho lưu trữ. Hoạt động với GitHub, GitLab, Gitea, Forgejo và Codeberg, cùng máy chủ do bạn tự chạy.",
+    "description": "Đăng nhập để push và pull, công bố dự án và nhập kho lưu trữ. Hoạt động với GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee và GitCode, cùng máy chủ do bạn tự chạy.",
     "device": {
       "open": "Mở {{host}}",
       "opened": "Oleafly đã mở <verificationLink>{{url}}</verificationLink> trong trình duyệt của bạn. Hãy nhập mã ở đó để hoàn tất đăng nhập.",

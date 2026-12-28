@@ -7,29 +7,36 @@ import {
   type ForgeAccount,
   type ForgeDevicePoll,
   type ForgeDeviceStart,
+  type ForgeFlavor,
   type ForgeKind,
   type GitHubRepoStats,
 } from "@/lib/tauri";
 
 export type { GitHubRepoStats };
 
-export type ForgePresetId = "github" | "gitlab" | "codeberg";
+export type ForgePresetId = "github" | "gitlab" | "codeberg" | "gitee" | "gitcode";
 
 export const FORGE_PRESETS: readonly {
   id: ForgePresetId;
   base: string;
   kind: ForgeKind;
+  flavor?: ForgeFlavor;
   label: string;
 }[] = [
   { id: "github", base: "https://github.com", kind: "github", label: "GitHub" },
   { id: "gitlab", base: "https://gitlab.com", kind: "gitlab", label: "GitLab" },
   { id: "codeberg", base: "https://codeberg.org", kind: "gitea", label: "Codeberg" },
+  { id: "gitee", base: "https://gitee.com", kind: "gitee", label: "Gitee" },
+  { id: "gitcode", base: "https://gitcode.com", kind: "gitee", flavor: "gitcode", label: "GitCode" },
 ];
 
 const HOSTED_LABELS: Record<string, string> = {
   "github.com": "GitHub",
   "gitlab.com": "GitLab",
   "codeberg.org": "Codeberg",
+  "gitee.com": "Gitee",
+  "gitcode.com": "GitCode",
+  "atomgit.com": "AtomGit",
 };
 
 export interface ParsedRemote {
@@ -151,7 +158,13 @@ export function hostLabel(urlOrBase: string): string {
 export function kindLabel(account: Pick<ForgeAccount, "kind" | "flavor">): string {
   if (account.kind === "github") return "GitHub";
   if (account.kind === "gitlab") return "GitLab";
+  if (account.kind === "gitee") return account.flavor === "gitcode" ? "GitCode" : "Gitee";
   return account.flavor === "forgejo" ? "Forgejo" : "Gitea";
+}
+
+/** Gitee's API creates personal repositories only as private ones. */
+export function createsPrivateReposOnly(account: Pick<ForgeAccount, "kind" | "flavor">): boolean {
+  return account.kind === "gitee" && account.flavor !== "gitcode";
 }
 
 export function accountKey(base: string): string {
@@ -232,12 +245,15 @@ export function remoteWebUrl(
 
 /** Each server's page for creating an access token. GitLab's newer form may
  * ignore the prefilled values, so the UI always names the scopes too. */
-export function tokenPageUrl(base: string, kind: ForgeKind): string {
+export function tokenPageUrl(base: string, kind: ForgeKind, flavor?: ForgeFlavor | null): string {
   if (kind === "github") {
     return `${base}/settings/tokens/new?description=Oleafly&scopes=repo,read:user`;
   }
   if (kind === "gitlab") {
     return `${base}/-/user_settings/personal_access_tokens?name=Oleafly&scopes=api,write_repository`;
+  }
+  if (kind === "gitee") {
+    return flavor === "gitcode" ? `${base}/setting/token-classic` : `${base}/profile/personal_access_tokens`;
   }
   return `${base}/user/settings/applications`;
 }
@@ -246,6 +262,7 @@ export const TOKEN_PLACEHOLDER: Record<ForgeKind, string> = {
   github: "ghp_\u2026",
   gitlab: "glpat-\u2026",
   gitea: "",
+  gitee: "",
 };
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

@@ -2092,6 +2092,7 @@
       "otherServer": "Otro servidor",
       "replaces": "Iniciar sesión sustituye a {{login}} en {{host}}.",
       "scopesGitea": "Dale acceso de lectura y escritura a repository y user.",
+      "scopesGitee": "Dale acceso a tu información de usuario y a tus proyectos.",
       "scopesGithub": "Dale los ámbitos repo y read:user.",
       "scopesGitlab": "Dale los ámbitos api y write_repository.",
       "serverLabel": "Dirección del servidor",
@@ -2102,7 +2103,7 @@
       "useToken": "Usar un token de acceso"
     },
     "addAccount": "Añadir una cuenta",
-    "description": "Inicia sesión para subir y descargar cambios, publicar proyectos e importar repositorios. Funciona con GitHub, GitLab, Gitea, Forgejo y Codeberg, y con servidores que gestiones tú.",
+    "description": "Inicia sesión para subir y descargar cambios, publicar proyectos e importar repositorios. Funciona con GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee y GitCode, y con servidores que gestiones tú.",
     "device": {
       "open": "Abrir {{host}}",
       "opened": "Oleafly abrió <verificationLink>{{url}}</verificationLink> en tu navegador. Escribe allí el código para terminar de iniciar sesión.",

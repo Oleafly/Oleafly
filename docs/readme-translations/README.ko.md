@@ -44,7 +44,7 @@ Oleafly는 과학 연구 글쓰기를 위한 무료 오픈 소스 작업 공간�
 - 긴 문서를 위해 만든 편집기: 레이블, 인용 및 명령 완성, 실시간 오류 검사, 프로젝트 전체 개요, Vim 및 Emacs 키, 시각 모드, 그리고 검색할 수 있는 LaTeX 기호 236개 팔레트.
 - 자신의 컴퓨터에서 컴파일하세요. Tectonic, Typst 및 Pandoc이 내장되어 있고, 프로젝트에 전체 배포판이 필요하면 TeX Live, MacTeX, MiKTeX 또는 TinyTeX가 이어받습니다.
 - PDF를 클릭하면 소스로 이동하고 다시 돌아올 수 있으며, 오류를 고치는 동안 마지막으로 정상 컴파일된 PDF가 화면에 남아 있습니다.
-- 모든 프로젝트는 GitHub, GitLab, Gitea, Forgejo, Codeberg 또는 직접 운영하는 Git 서버에 push할 수 있는 Git 저장소이며, Checkpoints는 컴파일에 성공할 때마다 스냅샷을 저장합니다.
+- 모든 프로젝트는 GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode 또는 직접 운영하는 Git 서버에 push할 수 있는 Git 저장소이며, Checkpoints는 컴파일에 성공할 때마다 스냅샷을 저장합니다.
 - 입력하면서 Zotero 라이브러리에서 바로 인용하고, 편집기를 떠나지 않고 arXiv, Semantic Scholar, Crossref, PubMed 및 OpenAlex를 검색하세요.
 - 학술 글쓰기에 맞춘 맞춤법 및 문법 검사가 컴퓨터에서 실행됩니다.
 - Preflight는 제출하기 전에 끊어진 참조, 누락된 그림, 내장되지 않은 글꼴, 접근성 문제, 그리고 익명 심사에서 저자를 드러낼 수 있는 모든 것을 찾아냅니다.
@@ -258,7 +258,7 @@ PDF 뷰어에는 검색, 문서 개요, 한 페이지 및 두 페이지 보기, 
 
 ## Git, 이력 및 터미널
 
-모든 프로젝트는 일반 Git 저장소가 들어 있는 일반 폴더입니다. Source Control 패널에서 스테이징, diff 확인, 커밋, push, pull 및 GitHub, GitLab, Gitea, Forgejo, Codeberg 또는 직접 운영하는 서버로의 게시를 하거나, 터미널에도 숨겨지는 것이 없으므로 평소 쓰는 터미널을 사용하세요. Checkpoints는 컴파일에 성공할 때마다 로컬 스냅샷을 저장하므로 커밋하지 않고도 이전 상태로 되돌릴 수 있습니다.
+모든 프로젝트는 일반 Git 저장소가 들어 있는 일반 폴더입니다. Source Control 패널에서 스테이징, diff 확인, 커밋, push, pull 및 GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode 또는 직접 운영하는 서버로의 게시를 하거나, 터미널에도 숨겨지는 것이 없으므로 평소 쓰는 터미널을 사용하세요. Checkpoints는 컴파일에 성공할 때마다 로컬 스냅샷을 저장하므로 커밋하지 않고도 이전 상태로 되돌릴 수 있습니다.
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-history.webp" alt="diff, 커밋 그래프 및 커밋 제어 기능이 있는 Oleafly Source Control 패널" width="100%" />
@@ -283,7 +283,7 @@ PDF 뷰어에는 검색, 문서 개요, 한 페이지 및 두 페이지 보기, 
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-hosting.webp" alt="GitHub, GitLab, Codeberg 및 다른 서버 중에서 고를 수 있는 Oleafly Git 호스팅 설정" width="100%" />
       <h3>내 Git 호스트 또는 내 서버</h3>
-      GitHub, GitLab 또는 Codeberg에 로그인하거나, 직접 운영하는 Gitea 또는 Forgejo 서버의 주소를 추가하세요. 그러면 Source Control 패널에서 push, pull 및 게시를 할 수 있습니다.
+      GitHub, GitLab, Codeberg, Gitee 또는 GitCode에 로그인하거나, 직접 운영하는 Gitea 또는 Forgejo 서버의 주소를 추가하세요. 그러면 Source Control 패널에서 push, pull 및 게시를 할 수 있습니다.
     </td>
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/local-storage.webp" alt="프로젝트, PDF, Git 이력 및 앱 데이터가 차지하는 공간을 보여 주는 Oleafly 데이터 저장소 설정" width="100%" />
