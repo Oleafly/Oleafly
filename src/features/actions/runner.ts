@@ -23,7 +23,7 @@ import { focusEditor } from "@/components/editor/cm/controller";
 import { appModalCoordinator } from "@/components/ui/use-modal-accessibility";
 import { i18n } from "@/i18n";
 import { decodeAppError, describeError } from "@/lib/app-error";
-import { countUse } from "@/lib/app-usage";
+import { countUse, trackEvent } from "@/lib/app-usage";
 import { flushOpenFilesToDisk, refreshOpenFilesFromDisk } from "@/lib/external-file-changes";
 import { logError } from "@/lib/log";
 import { readFileContent } from "@/lib/tauri";
@@ -156,7 +156,9 @@ async function prepareRun(action: Runnable, options: RunOptions): Promise<Runner
     }
   }
   if (!quiet(options) && !options.once && !options.draft) recordActionUse(action.id);
-  countUse(quiet(options) ? "actions.automatic" : "actions.run");
+  const automatic = quiet(options);
+  countUse(automatic ? "actions.automatic" : "actions.run");
+  trackEvent("action.run", "action", { props: { trigger: automatic ? "auto" : "manual" } });
   return new Runner(action, steps, questions, answers, context, options);
 }
 

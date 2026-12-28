@@ -936,6 +936,7 @@ pub fn run() {
             library_db::chats_search,
             library_db::usage_summary,
             app_usage::app_usage_catalog,
+            app_usage::app_usage_events,
             app_usage::app_usage_record,
             usage_report::usage_report_query,
             research_workspace::get_research_workspace,

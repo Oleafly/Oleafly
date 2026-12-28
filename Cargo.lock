@@ -7242,6 +7242,7 @@ dependencies = [
 name = "oleafly-usage"
 version = "0.1.0"
 dependencies = [
+ "flate2",
  "hmac 0.12.1",
  "hpke",
  "reqwest 0.12.28",
