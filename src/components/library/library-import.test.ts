@@ -9,6 +9,7 @@ vi.mock("@/lib/tauri", async (importOriginal) => ({
   })),
 }));
 
+import { DEFAULT_BOOK_COLOR } from "@/components/library/Book";
 import type { ProjectArchive } from "@/features/project-import";
 import { EMPTY_LAYOUT, folderPath, placeOf } from "@/lib/library-layout";
 import type { LibraryArrangement, ProjectInfo } from "@/lib/tauri";
@@ -27,7 +28,7 @@ const archive = (kind: LibraryArrangement["kind"], name = "PhD"): ProjectArchive
     { path: "Thesis/Drafts/Paper", name: "Paper", folder: 1 },
     { path: "Notes", name: "Notes", folder: null },
   ],
-  arrangement: { kind, name, color: "#fde4cf", folders: FOLDERS },
+  arrangement: { kind, name, color: "#fde4cf", folders: [...FOLDERS] },
 });
 const ALL = { "Thesis/Drafts/Paper": "paper", Notes: "notes" };
 const layoutNow = () => useLibraryLayoutStore.getState().layout;
@@ -88,6 +89,46 @@ describe("importing an exported workspace", () => {
     expect(layoutNow().workspaces).toHaveLength(2);
     expect(pathOf("paper")).toEqual(["Thesis", "Drafts"]);
     expect(layoutNow().folders).toHaveLength(3);
+  });
+
+  it("gives names to a workspace and folders that come without one", () => {
+    const made = archive("workspace", "  ");
+    made.arrangement?.folders.splice(0, 1, { ...FOLDERS[0], name: "" });
+    finishImport(made, importTarget(made), ALL);
+    expect(layoutNow().workspaces.map(({ name }) => name)).toEqual(["", "Default Workspace 2"]);
+    expect(pathOf("paper")).toEqual(["New folder", "Drafts"]);
+    start(EMPTY_LAYOUT, []);
+    const first = archive("workspace", "");
+    finishImport(first, importTarget(first), ALL);
+    expect(layoutNow().workspaces).toEqual([{ id: "main", name: "" }]);
+    const folder = archive("folder", "");
+    finishImport(folder, importTarget(folder), { Notes: "notes" });
+    expect(pathOf("notes")).toEqual(["New folder"]);
+  });
+
+  it("takes only a plain color code from the archive", () => {
+    const made = archive("folder");
+    if (made.arrangement) made.arrangement.color = "red, url(x)";
+    made.arrangement?.folders.splice(0, 1, { ...FOLDERS[0], color: "" });
+    const [root, first, second] = importTarget(made).folders;
+    expect([root.color, first.color, second.color]).toEqual([DEFAULT_BOOK_COLOR, DEFAULT_BOOK_COLOR, "#a3c4f3"]);
+  });
+
+  it("stays where it is when the folders cannot be changed", () => {
+    const here = { id: "here", workspace: "main", parent: null, name: "Here", color: "#ffffff" };
+    const layout = { ...EMPTY_LAYOUT, folders: [here] };
+    useLibraryLayoutStore.getState().adopt({ layout, writable: false, recovery: null });
+    useLibraryLayoutStore.getState().open({ workspace: "main", folder: "here" });
+    const made = archive("workspace");
+    finishImport(made, importTarget(made), ALL);
+    expect(useLibraryLayoutStore.getState().place).toEqual({ workspace: "main", folder: "here" });
+  });
+
+  it("counts a library that only holds hidden documents as empty", () => {
+    useFilesStore.setState({ projects: [{ id: "scratch", name: "scratch", loose_file: true } as ProjectInfo] });
+    const made = archive("workspace");
+    finishImport(made, importTarget(made), ALL);
+    expect(layoutNow().workspaces).toEqual([{ id: "main", name: "PhD" }]);
   });
 
   it("can be taken back in one step", () => {

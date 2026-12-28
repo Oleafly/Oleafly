@@ -98,7 +98,7 @@ impl std::fmt::Display for RoundError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Store(error) => error.fmt(formatter),
-            Self::NewerVersion => formatter.write_str("a newer Oleafly wrote this project"),
+            Self::NewerVersion => formatter.write_str("it was saved by a newer version of Oleafly"),
             Self::Busy => formatter.write_str("the project is busy"),
             Self::TooManyFiles => formatter.write_str("the project has too many files to sync"),
             Self::DiskFull => formatter.write_str("there isn't enough free disk space"),

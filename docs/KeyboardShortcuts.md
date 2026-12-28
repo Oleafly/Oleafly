@@ -139,7 +139,9 @@ as a terminal shortcut and an editor key, can share a key.
 | Split terminal side by side | Command-D | Ctrl-Shift-D |
 | Split terminal stacked | Command-Shift-D | Ctrl-Shift-Alt-D |
 | Toggle sidebar | Command-B | Ctrl-B |
-| Toggle PDF preview | Command-Option-P | Ctrl-Alt-P |
+| Toggle editor | Command-Option-K | Ctrl-Alt-K |
+| Toggle PDF preview | Command-Option-V | Ctrl-Alt-V |
+| Toggle AI assistant | Command-Option-B | Ctrl-Alt-B |
 | Toggle Zen mode | Ctrl-Command-Shift-F | Shift-F11 |
 | Open folder | Command-Shift-O | Ctrl-Shift-O |
 | New window | Command-Shift-N | Ctrl-Shift-N |
@@ -210,6 +212,23 @@ Ctrl-Shift-Alt-C instead.
 
 The reference list is generated from `SHORTCUT_DEFINITIONS` in
 `src/store/shortcuts.ts`; it is the source of truth for labels and defaults.
+
+## Home screen
+
+These keys work on the home screen while no text field, menu or dialog has the
+focus. They can't be remapped.
+
+| Action | macOS | Windows/Linux |
+| --- | --- | --- |
+| Go to workspace 1 to 9 | Command-1 to Command-9 | Ctrl-1 to Ctrl-9 |
+| Move the selected items, or the one with focus | M | M |
+| Rename the folder with focus, or the open one | F2 | F2 |
+| Take back the last change to folders and workspaces | Command-Z | Ctrl-Z |
+| Clear the selection, then leave the search, then go up one folder | Escape | Escape |
+
+Escape does one of these at a time. The command palette has the same actions and
+the rest of what folders and workspaces can do. See
+[Project library](ProjectLibrary.md).
 
 ## Snippet and action shortcuts
 
@@ -466,7 +485,7 @@ lists them in a Notes tab and can rebind them. See [Notes](Notes.md).
 | Notes: ask agent | Command-J | Ctrl-J |
 | Notes: new note | Command-Option-N | Ctrl-N |
 | Notes: search notes | Command-Option-F | Ctrl-Shift-A |
-| Notes: bookmark note | Command-Option-B | Ctrl-Shift-Y |
+| Notes: bookmark note | Command-Shift-Y | Ctrl-Shift-Y |
 | Notes: copy link to note | Command-Option-L | Ctrl-Shift-X |
 | Notes: note info | Command-Option-I | Ctrl-Shift-T |
 | Notes: quick capture (works in every app) | Command-Shift-Option-Space | Ctrl-Shift-Alt-Space |
@@ -474,8 +493,8 @@ lists them in a Notes tab and can rebind them. See [Notes](Notes.md).
 | Notes: back | Command-[ | Alt-Left |
 | Notes: forward | Command-] | Alt-Right |
 
-On Windows and Linux, local graph, outline, search, bookmark, copy link and
-note info use Ctrl-Shift where macOS uses Command-Option, not Ctrl-Alt. New
+On Windows and Linux, local graph, outline, search, copy link and note info
+use Ctrl-Shift where macOS uses Command-Option, not Ctrl-Alt. New
 note is Ctrl-N there, because Ctrl-Shift-N opens a new window. Windows treats
 Ctrl-Alt as AltGr, which types characters like ł or { on many European
 layouts. Some Linux desktops also take Ctrl-Alt keys for themselves:

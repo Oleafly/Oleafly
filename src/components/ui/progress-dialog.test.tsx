@@ -35,6 +35,12 @@ describe("ProgressDialog", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
   });
 
+  it("asks to stop only once, also with Escape", () => {
+    const { onStop } = open({ stopping: true });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onStop).not.toHaveBeenCalled();
+  });
+
   it("shows an error in place of the bar and closes", () => {
     const { onStop, onClose } = open({ error: "Disk full" });
     expect(screen.getByRole("alert")).toHaveTextContent("Disk full");

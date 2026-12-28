@@ -40,10 +40,10 @@ export function HomeBrandButton({
         data-toolbar-part="home"
         onClick={onClick}
         aria-label={label ?? t(($) => $.shell.home.ariaLabel)}
-        className="group grid h-9 place-items-center rounded-lg px-2 text-sm font-semibold tracking-tight hover:bg-accent"
+        className="group grid h-9 place-items-center rounded-lg px-2 text-sm font-semibold tracking-tight hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
       >
-        <BrandMark compact={compact} brand={brand} className="col-start-1 row-start-1 group-hover:invisible" />
-        <span className="invisible col-start-1 row-start-1 flex items-center gap-1.5 group-hover:visible">
+        <BrandMark compact={compact} brand={brand} className="col-start-1 row-start-1 group-hover:invisible group-focus-visible:invisible" />
+        <span className="invisible col-start-1 row-start-1 flex items-center gap-1.5 group-hover:visible group-focus-visible:visible">
           <Home className="size-5" />
           <span data-brand-label className={cn(compact && "invisible absolute")}>{t(($) => $.shell.home.label)}</span>
         </span>
@@ -72,9 +72,9 @@ export function ProjectHomeButtons({ compact }: Readonly<{ compact: boolean }>) 
       <BrandMark
         compact={compact}
         brand="Oleafly"
-        className="group-hover:invisible group-has-[:focus-visible]:invisible"
+        className="group-hover:invisible group-has-[:focus-visible]:invisible [@media(hover:none)]:hidden"
       />
-      <span className="pointer-events-none absolute inset-y-0 start-0 z-10 flex items-center gap-1.5 bg-background opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-has-[:focus-visible]:opacity-100">
+      <span className="pointer-events-none absolute inset-y-0 start-0 z-10 flex items-center gap-1.5 bg-background opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-has-[:focus-visible]:pointer-events-auto group-has-[:focus-visible]:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:static [@media(hover:none)]:opacity-100">
         <TooltipIconButton
           label={t(($) => $.shell.home.back, { name: back })}
           data-toolbar-part="back"

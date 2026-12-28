@@ -77,7 +77,8 @@ commands are not offered.
 Click the Oleafly name in a project's toolbar to go home. If you opened the
 project from a folder, Notes, a tool or another project, pointing at the name
 shows two buttons instead. The arrow goes back to where you came from, and the
-house goes to the top of the workspace. Each window remembers its own way back.
+house goes to the top of the workspace. On a touch screen the two buttons are
+always there. Each window remembers its own way back.
 
 Settings > Appearance > Folders sets the shape of the front (Curved or Flat),
 how the projects inside are drawn (Stacked or Bookshelf), and whether their

@@ -15,11 +15,14 @@ import { EMPTY_LAYOUT, topOf } from "@/lib/library-layout";
 import type { ProjectInfo } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
 import { useHomeViewStore } from "@/store/home-view";
+import { useLibraryExportStore } from "@/store/library-export";
 import { useLibraryLayoutStore } from "@/store/library-layout";
 import { useLibraryOrganizeStore } from "@/store/library-organize";
 import { useLibrarySelectionStore } from "@/store/library-selection";
+import { useSettingsStore } from "@/store/settings";
 import { folderEntries, projectDetails, registerLibraryCommands } from "./library-commands";
 
+const startExport = vi.fn<ReturnType<typeof useLibraryExportStore.getState>["start"]>(async () => {});
 const HOME: AppContext = { projectId: null, projectKind: null, theme: "light" };
 const LAYOUT: LibraryLayout = {
   ...EMPTY_LAYOUT,
@@ -41,16 +44,19 @@ const command = (id: string) => {
   return found;
 };
 const layoutNow = () => useLibraryLayoutStore.getState().layout;
+const projectOf = (project: Partial<ProjectInfo>) => ({ name: project.id, updated_at: 1, ...project }) as ProjectInfo;
 const start = (layout: LibraryLayout, ids = ["paper", "notes"]) => {
-  useFilesStore.setState({ projects: ids.map((id) => ({ id, name: id, updated_at: 1 }) as ProjectInfo) });
+  useFilesStore.setState({ projects: ids.map((id) => projectOf({ id })) });
   useLibraryLayoutStore.getState().adopt({ layout, writable: true, recovery: null });
   useLibraryLayoutStore.getState().open(topOf("main"));
 };
 
 beforeAll(registerLibraryCommands);
 beforeEach(() => {
+  startExport.mockClear();
   useHomeViewStore.getState().goTo("library");
   useLibrarySelectionStore.getState().clear();
+  useLibraryExportStore.setState({ start: startExport });
   useLibraryOrganizeStore.setState({ renaming: null, moving: null, switching: false, naming: null, importing: false });
   start(LAYOUT);
 });
@@ -138,6 +144,64 @@ describe("workspace and folder commands", () => {
     expect(layoutNow().folders.map(({ id }) => id)).toEqual(["drafts"]);
     command("undo").run(HOME);
     expect(layoutNow().folders).toHaveLength(2);
+  });
+
+  it("switches between the grid and the list and says which comes next", () => {
+    useSettingsStore.setState({ homeProjectLayout: "grid" });
+    const next = () => commandLabel(command("layout"), HOME);
+    expect(next()).toBe("Show projects as a list");
+    command("layout").run(HOME);
+    expect(useSettingsStore.getState().homeProjectLayout).toBe("list");
+    expect(next()).toBe("Show projects as a grid");
+    command("layout").run(HOME);
+    expect(useSettingsStore.getState().homeProjectLayout).toBe("grid");
+  });
+
+  it("does nothing for a folder or a workspace that another computer removed", () => {
+    useLibraryLayoutStore.getState().open({ workspace: "main", folder: "phd" });
+    const [exportFolder, exportWorkspace] = [command("export-folder"), command("export-workspace")];
+    useLibraryLayoutStore.setState({ layout: { ...LAYOUT, workspaces: [], folders: [] } });
+    exportFolder.run(HOME);
+    exportWorkspace.run(HOME);
+    expect(startExport).not.toHaveBeenCalled();
+  });
+
+  it("offers nothing that changes folders when they cannot be changed", () => {
+    useLibraryLayoutStore.getState().adopt({ layout: LAYOUT, writable: false, recovery: null });
+    useLibraryLayoutStore.getState().open({ workspace: "main", folder: "drafts" });
+    useLibraryLayoutStore.setState({ undoable: 1 });
+    useLibrarySelectionStore.getState().replace(new Set(["paper"]));
+    expect(labels()).toEqual([
+      "Go to workspace",
+      "Go to folder",
+      "Go up one folder",
+      "Export folder as zip",
+      "Export workspace as zip",
+      "Import a project or workspace",
+      "Show projects as a list",
+      "Change how folders look",
+    ]);
+    expect(folderEntries()[1].actions?.().map(({ label }) => label)).toEqual(["Export folder as zip"]);
+    expect(projectDetails("notes").actions?.()).toEqual([]);
+    useLibraryLayoutStore.setState({ undoable: 0 });
+  });
+
+  it("uses only projects that the library shows", () => {
+    useSettingsStore.setState({ notes: true });
+    const extra = [
+      projectOf({ id: "scratch", loose_file: true }),
+      projectOf({ id: "vault", kind: "note" }),
+      projectOf({ id: "broken", recovery_pending: true }),
+    ];
+    useFilesStore.setState({ projects: [...useFilesStore.getState().projects, ...extra] });
+    expect(command("move-project").choices?.(HOME).map(({ label }) => label)).toEqual(["paper", "notes"]);
+    expect(projectDetails("broken").actions?.()).toEqual([]);
+    command("export-workspace").run(HOME);
+    expect(startExport.mock.lastCall?.[0].projects.map(({ id }) => id)).toEqual(["notes", "paper"]);
+    useFilesStore.setState({ projects: extra });
+    expect(labels()).not.toContain("Export workspace as zip");
+    expect(labels()).not.toContain("Move a project to a folder");
+    expect(folderEntries()[1].actions?.().map(({ label }) => label)).not.toContain("Export folder as zip");
   });
 
   it("finds folders by name with where they are, and carries their actions", () => {

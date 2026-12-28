@@ -19,6 +19,10 @@ export const EMPTY_LAYOUT: LibraryLayout = {
   projects: {},
 };
 
+function cappedName(name: string): string {
+  return [...name.trim()].slice(0, MAX_NAME_CHARS).join("");
+}
+
 function firstWorkspace(layout: LibraryLayout): string {
   return layout.workspaces[0]?.id ?? FIRST_WORKSPACE;
 }
@@ -68,8 +72,12 @@ export function settledPlace(layout: LibraryLayout, wanted: LibraryPlace | undef
   return topOf(workspace?.id ?? firstWorkspace(layout));
 }
 
+function savedPlace(projects: LibraryLayout["projects"], projectId: string): LibraryPlace | undefined {
+  return Object.hasOwn(projects, projectId) ? projects[projectId] : undefined;
+}
+
 export function placeOf(layout: LibraryLayout, projectId: string): LibraryPlace {
-  return settledPlace(layout, Object.hasOwn(layout.projects, projectId) ? layout.projects[projectId] : undefined);
+  return settledPlace(layout, savedPlace(layout.projects, projectId));
 }
 
 export function folderPath(layout: LibraryLayout, id: string | null): LibraryFolder[] {
@@ -186,7 +194,7 @@ export function createFolder(folder: LibraryFolder, items?: LibraryItems): Layou
   return (layout) => {
     if (folderById(layout, folder.id)) return layout;
     const home = settledPlace(layout, folderHome(folder));
-    const added = { ...folder, workspace: home.workspace, parent: home.folder };
+    const added = { ...folder, name: cappedName(folder.name), workspace: home.workspace, parent: home.folder };
     const next = { ...layout, folders: [...layout.folders, added] };
     return items ? moveItems(items, { workspace: home.workspace, folder: folder.id })(next) : next;
   };
@@ -200,7 +208,7 @@ function editFolder(id: string, edit: (folder: LibraryFolder) => LibraryFolder):
 }
 
 export function renameFolder(id: string, name: string): LayoutChange {
-  return editFolder(id, (folder) => ({ ...folder, name }));
+  return editFolder(id, (folder) => ({ ...folder, name: cappedName(name) }));
 }
 
 export function setFolderColor(id: string, color: string): LayoutChange {
@@ -227,14 +235,16 @@ export function removeFolder(id: string): LayoutChange {
 export function createWorkspace(workspace: LibraryWorkspace): LayoutChange {
   return (layout) => {
     if (layout.workspaces.some(({ id }) => id === workspace.id)) return layout;
-    return { ...layout, workspaces: [...layout.workspaces, workspace] };
+    return { ...layout, workspaces: [...layout.workspaces, { ...workspace, name: cappedName(workspace.name) }] };
   };
 }
 
 export function renameWorkspace(id: string, name: string): LayoutChange {
   return (layout) => ({
     ...layout,
-    workspaces: layout.workspaces.map((workspace) => (workspace.id === id ? { ...workspace, name } : workspace)),
+    workspaces: layout.workspaces.map((workspace) =>
+      workspace.id === id ? { ...workspace, name: cappedName(name) } : workspace,
+    ),
   });
 }
 
@@ -260,14 +270,13 @@ export function workspaceToFolder(
   projectIds: readonly string[],
 ): LayoutChange {
   return (layout) => {
-    if (id === folder.workspace || !layout.workspaces.some((workspace) => workspace.id === folder.workspace)) {
-      return layout;
-    }
+    const known = new Set(layout.workspaces.map((workspace) => workspace.id));
+    if (id === folder.workspace || !known.has(id) || !known.has(folder.workspace)) return layout;
     const top = topOf(id);
-    const known = new Set([...projectIds, ...Object.keys(layout.projects)]);
+    const candidates = new Set([...projectIds, ...Object.keys(layout.projects)]);
     const items = {
       folders: layout.folders.filter((child) => samePlace(folderHome(child), top)).map((child) => child.id),
-      projects: [...known].filter((project) => samePlace(placeOf(layout, project), top)),
+      projects: [...candidates].filter((project) => samePlace(placeOf(layout, project), top)),
     };
     const shown = new Set(projectIds);
     const empty = items.folders.length === 0 && !items.projects.some((project) => shown.has(project));
@@ -307,8 +316,10 @@ function restoredProjects(
 ): LibraryLayout["projects"] {
   const projects = { ...current };
   for (const id of Object.keys({ ...before, ...after })) {
-    if (sameFields(before[id], after[id]) || !sameFields(projects[id], after[id])) continue;
-    if (before[id]) projects[id] = before[id];
+    const was = savedPlace(before, id);
+    const became = savedPlace(after, id);
+    if (sameFields(was, became) || !sameFields(savedPlace(projects, id), became)) continue;
+    if (was) projects[id] = was;
     else delete projects[id];
   }
   return projects;

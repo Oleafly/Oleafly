@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/native-file-dialog", () => ({ pickOpenPath: vi.fn() }));
@@ -380,5 +380,113 @@ describe("TemplateImportDialog", () => {
 
     finish("a-1");
     await waitFor(() => expect(onImported).toHaveBeenCalledWith("a-1", "a"));
+  });
+
+  async function lookUp(details: Partial<typeof DETAILS> = {}) {
+    vi.mocked(overleafTemplateDetails).mockResolvedValue({ ...DETAILS, ...details });
+    fireEvent.click(screen.getByTestId("template-import-link"));
+    fireEvent.change(screen.getByTestId("template-import-link-input"), { target: { value: LINK } });
+    fireEvent.click(screen.getByTestId("template-import-look-up"));
+    return screen.findByTestId("template-import-details");
+  }
+
+  it("saves with Enter once there is a name, and closes with Escape", async () => {
+    vi.mocked(pickOpenPath).mockResolvedValue("/tmp/a.zip");
+    const { onClose } = renderDialog();
+    fireEvent.click(screen.getByTestId("template-import-zip"));
+    const name = await screen.findByTestId("template-import-name");
+    fireEvent.change(name, { target: { value: "  " } });
+    fireEvent.keyDown(name, { key: "Enter" });
+    expect(importTemplateFromPath).not.toHaveBeenCalled();
+    fireEvent.change(name, { target: { value: "Thesis" } });
+    fireEvent.keyDown(name, { key: "a" });
+    expect(importTemplateFromPath).not.toHaveBeenCalled();
+    fireEvent.keyDown(name, { key: "Enter" });
+    await waitFor(() => expect(importTemplateFromPath).toHaveBeenCalledWith("/tmp/a.zip", "Thesis"));
+    await waitFor(() => expect(screen.getByTestId("template-import-save")).toBeEnabled());
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("says why the file picker did not open", async () => {
+    vi.mocked(pickOpenPath).mockRejectedValue(new Error("No picker here"));
+    renderDialog();
+    fireEvent.click(screen.getByTestId("template-import-zip"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No picker here");
+    expect(screen.getByTestId("template-import-zip")).toBeEnabled();
+  });
+
+  it("shows only what the page of a template says", async () => {
+    vi.mocked(overleafTemplatePdf).mockRejectedValue(new Error("offline"));
+    renderDialog();
+    const details = await lookUp({ author: "", license: "", description: "" });
+    expect(await screen.findByText(copy.noPreview)).toBeInTheDocument();
+    expect(details).toHaveTextContent(`${DETAILS.title}`);
+    expect(details).not.toHaveTextContent("By ");
+  });
+
+  it("imports a link when the sign-in cannot be checked, for the account that is known", async () => {
+    vi.mocked(overleafStatus).mockRejectedValue(new Error("offline"));
+    useOverleafImportStore.setState({ status: { ...signedIn, userId: "u1" } as never });
+    const { onImported } = renderDialog();
+    await lookUp({ hasPdf: false });
+    fireEvent.click(screen.getByTestId("template-import-link-save"));
+    await waitFor(() => expect(onImported).toHaveBeenCalledOnce());
+    expect(vi.mocked(overleafImportTemplate).mock.lastCall?.[4]).toBe("u1");
+  });
+
+  it("says why a sign-in failed and imports nothing", async () => {
+    vi.mocked(overleafStatus).mockResolvedValue(signedOut);
+    vi.mocked(overleafSignIn).mockRejectedValue(new Error("The window closed"));
+    renderDialog();
+    await lookUp({ hasPdf: false });
+    fireEvent.click(screen.getByTestId("template-import-link-save"));
+    fireEvent.click(await screen.findByTestId("template-import-sign-in"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The window closed");
+    expect(overleafImportTemplate).not.toHaveBeenCalled();
+  });
+
+  it("keeps the answer to a link of a dialog that was closed out of the next one", async () => {
+    const answers: { found: (details: typeof DETAILS) => void; failed: (error: Error) => void }[] = [];
+    vi.mocked(overleafTemplateDetails).mockImplementation(
+      () => new Promise((found, failed) => { answers.push({ found, failed }); }),
+    );
+    const props = { onClose: vi.fn(), onImported: vi.fn() };
+    const view = render(<TemplateImportDialog open {...props} />);
+    const askAndReopen = async () => {
+      fireEvent.click(await screen.findByTestId("template-import-link"));
+      fireEvent.change(screen.getByTestId("template-import-link-input"), { target: { value: LINK } });
+      fireEvent.click(screen.getByTestId("template-import-look-up"));
+      view.rerender(<TemplateImportDialog open={false} {...props} />);
+      view.rerender(<TemplateImportDialog open {...props} />);
+    };
+    await askAndReopen();
+    await act(async () => answers[0].found(DETAILS));
+    expect(screen.queryByTestId("template-import-details")).not.toBeInTheDocument();
+    await askAndReopen();
+    await act(async () => answers[1].failed(new Error("offline")));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("does not open a template that finished after its dialog closed", async () => {
+    const answers: { saved: (id: string) => void; failed: (error: Error) => void }[] = [];
+    vi.mocked(pickOpenPath).mockResolvedValue("/tmp/a.zip");
+    vi.mocked(importTemplateFromPath).mockImplementation(
+      () => new Promise((saved, failed) => { answers.push({ saved, failed }); }),
+    );
+    const props = { onClose: vi.fn(), onImported: vi.fn() };
+    const view = render(<TemplateImportDialog open {...props} />);
+    const saveAndReopen = async () => {
+      fireEvent.click(await screen.findByTestId("template-import-zip"));
+      fireEvent.click(await screen.findByTestId("template-import-save"));
+      view.rerender(<TemplateImportDialog open={false} {...props} />);
+      view.rerender(<TemplateImportDialog open {...props} />);
+    };
+    await saveAndReopen();
+    await act(async () => answers[0].saved("a-1"));
+    await saveAndReopen();
+    await act(async () => answers[1].failed(new Error("offline")));
+    expect(props.onImported).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

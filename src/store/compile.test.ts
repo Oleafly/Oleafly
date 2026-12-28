@@ -54,6 +54,7 @@ const mocks = vi.hoisted(() => ({
       "main.tex": "\\documentclass{article}\n",
     } as Record<string, string>,
     filesystemEpoch: 0,
+    loaded: true,
   },
   files: {
     projectId: "project" as string | null,
@@ -112,8 +113,8 @@ vi.mock("@/store/files", () => ({
     },
   },
 }));
-vi.mock("@/store/project-index", () => ({
-  currentProjectSourcePaths: () =>
+vi.mock("@/store/project-index", () => {
+  const candidateSourcePaths = () =>
     [
       ...new Set([
         ...mocks.files.tree
@@ -121,11 +122,17 @@ vi.mock("@/store/project-index", () => ({
           .map((entry) => entry.path),
         mocks.files.mainDoc,
       ]),
-    ].sort(),
-  projectFilesystemEpoch: () => mocks.index.filesystemEpoch,
-  readProjectSources: mocks.readProjectSources,
-  useIndexStore: { getState: () => mocks.index },
-}));
+    ].sort();
+  return {
+    candidateSourcePaths,
+    currentProjectSourcePaths: () =>
+      candidateSourcePaths().filter((path) => !path.endsWith(".yml") || path in mocks.index.texts),
+    projectFilesystemEpoch: () => mocks.index.filesystemEpoch,
+    projectSourcesIndexed: () => mocks.index.loaded,
+    readIndexSources: mocks.readProjectSources,
+    useIndexStore: { getState: () => mocks.index },
+  };
+});
 vi.mock("@/store/settings", () => ({ useSettingsStore: { getState: () => mocks.settings } }));
 vi.mock("@/lib/toast", () => ({
   notifyError: mocks.notifyError,
@@ -301,6 +308,7 @@ beforeEach(() => {
     "main.tex": "\\documentclass{article}\n",
   };
   mocks.index.filesystemEpoch = 0;
+  mocks.index.loaded = true;
   mocks.settings.offline = false;
   useProjectAnalysisStore.getState().reset();
   useProjectAnalysisStore.getState().activateProject({
@@ -1578,6 +1586,53 @@ describe("restore from the on-disk compile fingerprint", () => {
     expect(isCompileCheckpointCurrent(lastCompileCheckpoint)).toBe(true);
 
     mocks.index.texts["notes.tex"] = `${notes}edited`;
+    expect(isCompileCheckpointCurrent(lastCompileCheckpoint)).toBe(false);
+  });
+
+  it("keeps a restored Typst PDF current once the index reads its YAML bibliography", async () => {
+    const refs = "smith2020:\n  type: article\n  title: A Paper\n";
+    mocks.index.loaded = false;
+    mocks.files.tree = [...mocks.files.tree, { path: "refs.yml", is_dir: false }];
+    mocks.readProjectSources.mockImplementation(async (_projectId: string, paths: readonly string[]) => ({
+      texts: Object.fromEntries(paths.map((path) => [path, path === "refs.yml" ? refs : mocks.index.texts[path]])),
+      unreadable: new Set<string>(),
+    }));
+    mocks.validateCompileFingerprint.mockResolvedValue(validRecord());
+    mocks.readCompiledPdf.mockResolvedValue(pdfBuffer());
+
+    await useCompileStore.getState().restoreFromDisk("project", "main.tex");
+    useProjectAnalysisStore.getState().setProjectRevision(1);
+    const { lastCompileCheckpoint } = useCompileStore.getState();
+    expect(isCompileCheckpointCurrent(lastCompileCheckpoint)).toBe(true);
+
+    mocks.index.texts["refs.yml"] = refs;
+    mocks.index.loaded = true;
+    useProjectAnalysisStore.getState().setProjectRevision(2);
+    expect(isCompileCheckpointCurrent(lastCompileCheckpoint)).toBe(true);
+
+    mocks.index.texts["refs.yml"] = `${refs}edited`;
+    expect(isCompileCheckpointCurrent(lastCompileCheckpoint)).toBe(false);
+    delete mocks.index.texts["refs.yml"];
+    expect(isCompileCheckpointCurrent(lastCompileCheckpoint)).toBe(false);
+  });
+
+  it.each([
+    ["typed but not saved", true],
+    ["typed and already saved", false],
+  ])("counts the restored PDF as old when text was %s while it loaded", async (_when, dirty) => {
+    mocks.validateCompileFingerprint.mockResolvedValue(validRecord());
+    const reading = deferred<ArrayBuffer>();
+    mocks.readCompiledPdf.mockReturnValue(reading.promise);
+
+    const restoring = useCompileStore.getState().restoreFromDisk("project", "main.tex");
+    await vi.waitFor(() => expect(mocks.readCompiledPdf).toHaveBeenCalledOnce());
+    mocks.files.files["main.tex"] = { content: "\\documentclass{book}\n", dirty };
+    useProjectAnalysisStore.getState().setProjectRevision(5);
+    reading.resolve(pdfBuffer());
+
+    expect(await restoring).toBe(true);
+    const { lastCompileCheckpoint, pdfBytes: shown } = useCompileStore.getState();
+    expect(shown).toEqual(pdfBytes);
     expect(isCompileCheckpointCurrent(lastCompileCheckpoint)).toBe(false);
   });
 

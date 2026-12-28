@@ -2,7 +2,7 @@ mod commands;
 mod drive_http;
 mod engine;
 pub(crate) mod fake_drive;
-mod fake_dropbox;
+pub(crate) mod fake_dropbox;
 pub(crate) mod fake_s3;
 mod layout;
 pub(crate) mod memory;

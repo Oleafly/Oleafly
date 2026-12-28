@@ -29,7 +29,8 @@
   },
   "project": {
     "linked_in_app_data": "Shown when a folder opened in place and Oleafly's own data folder end up one inside the other, usually after one of them was moved. {{folder}} is only the folder's name, never a full path. Either folder can be the one inside.",
-    "folder_read_only": "Shown when Oleafly can't save, create, rename, move, copy, import or delete something in a folder opened in place because part of that folder is read-only. {{name}} is a path inside the project, such as figures/plot.png or project.json. It can be a file that doesn't exist yet (a new file, or where a move, copy or import was going), a read-only folder that was being moved, or, when a delete stops partway, the item Oleafly couldn't remove, such as figures/plot.png inside a read-only figures folder. \"Its folder\" is the folder that holds {{name}}. \"The folder you opened\" is the whole folder opened in place, not the subfolder. The second sentence points to Copy into library, which is on the read-only banner and in the folder's menu in the Library. The banner only shows when the whole folder is read-only, so don't mention it."
+    "folder_read_only": "Shown when Oleafly can't save, create, rename, move, copy, import or delete something in a folder opened in place because part of that folder is read-only. {{name}} is a path inside the project, such as figures/plot.png or project.json. It can be a file that doesn't exist yet (a new file, or where a move, copy or import was going), a read-only folder that was being moved, or, when a delete stops partway, the item Oleafly couldn't remove, such as figures/plot.png inside a read-only figures folder. \"Its folder\" is the folder that holds {{name}}. \"The folder you opened\" is the whole folder opened in place, not the subfolder. The second sentence points to Copy into library, which is on the read-only banner and in the folder's menu in the Library. The banner only shows when the whole folder is read-only, so don't mention it.",
+    "too_deep": "Shown when importing or exporting a project whose folders are nested too deep. {{limit}} is a number, 64 today."
   },
   "zotero": {
     "library_not_readable": "Shown when a Zotero API key is valid but has no access to the user's personal library. \"Allow library access\" is the checkbox label on the key's page at zotero.org. Keep it in English, because zotero.org shows it in English.",
@@ -112,5 +113,9 @@
     "no_commits": "Shown when the user asks for a Git worktree for a chat but the repository has no commit to start from. Own copy is the name of the menu item that makes a plain copy of the project folder instead.",
     "too_large": "A chat workspace is a separate copy of the project where one chat's agent works. {{files}} is a number of files and {{gigabytes}} a number of gigabytes.",
     "missing": "A chat workspace is a separate copy of the project where one chat's agent works. Shown when that copy was removed."
+  },
+  "export": {
+    "nothing_to_export": "Shown when someone exports a folder or workspace of the home screen as a ZIP and no project is inside it.",
+    "too_many_files": "Shown when someone exports a folder or workspace of the home screen as a ZIP. \"A smaller folder\" means a folder of the home screen with fewer projects in it."
   }
 }

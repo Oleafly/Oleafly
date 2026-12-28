@@ -24,6 +24,8 @@ pub(crate) struct Inner {
     pub(crate) quota: Option<u64>,
     pub(crate) race_next_version: bool,
     pub(crate) offline: bool,
+    pub(crate) revoked: bool,
+    pub(crate) during_get: Option<Box<dyn FnOnce() + Send>>,
     pub(crate) calls: usize,
     pub(crate) upload_bytes: u64,
     pub(crate) downloads: usize,
@@ -141,6 +143,8 @@ impl MemoryStore {
             inner.calls += 1;
             if inner.offline {
                 Err(StoreError::Network("offline".into()))
+            } else if inner.revoked {
+                Err(StoreError::Revoked)
             } else {
                 Ok(())
             }
@@ -160,6 +164,9 @@ impl CloudStore for MemoryStore {
 
     async fn get(&self, remote: &str, cap: usize) -> StoreResult<Option<(Vec<u8>, String)>> {
         self.enter()?;
+        if let Some(meanwhile) = self.with(|inner| inner.during_get.take()) {
+            meanwhile();
+        }
         self.with(|inner| match inner.files.get(&remote.to_lowercase()) {
             Some(stored) if stored.bytes.len() > cap => Err(StoreError::Server(
                 "the cloud service's reply is too large".into(),

@@ -14,6 +14,7 @@ export type RowWindow = RowRange &
 export const UNMEASURED_ROW_COUNT = 80;
 const DEFAULT_OVERSCAN = 12;
 const MAX_SYNC_MEASURES = 8;
+const ANY_COUNT = Number.POSITIVE_INFINITY;
 const NO_SCROLLER_TARGET: { readonly element: HTMLElement | null } = { element: null };
 export const ROW_WINDOW_ITEM = "data-row-window-item";
 
@@ -70,7 +71,7 @@ export function useRowWindow({
   unmeasuredCount?: number;
 }>): RowWindow {
   const [measured, setMeasured] = useState<Measured>(() => ({
-    range: rowRange(count, 0, 0, 0, overscan, unmeasuredCount),
+    range: rowRange(ANY_COUNT, 0, 0, 0, overscan, unmeasuredCount),
     rowHeight: 0,
   }));
   const rowHeightRef = useRef(0);
@@ -87,6 +88,7 @@ export function useRowWindow({
   const foundScroller = useRef<HTMLElement | null>(null);
 
   const subscribed = useRef<HTMLElement | null>(null);
+  const observedList = useRef<HTMLElement | null>(null);
   const [scrollerTarget, setScrollerTarget] = useState<{ readonly element: HTMLElement | null }>(NO_SCROLLER_TARGET);
 
   const resolveScroller = useCallback((): HTMLElement | null => {
@@ -146,7 +148,7 @@ export function useRowWindow({
     if (!current) return null;
     return {
       range: rowRange(
-        count,
+        ANY_COUNT,
         current.rowHeight,
         current.scroller.scrollTop - current.listTop,
         current.scroller.clientHeight,
@@ -155,7 +157,7 @@ export function useRowWindow({
       ),
       rowHeight: current.rowHeight,
     };
-  }, [count, geometry, overscan, unmeasuredCount]);
+  }, [geometry, overscan, unmeasuredCount]);
 
   const measure = useCallback(() => {
     const next = nextMeasure();
@@ -174,6 +176,7 @@ export function useRowWindow({
     const scroller = scrollerTarget.element ?? resolveScroller();
     subscribed.current = scroller;
     const list = listRef.current;
+    observedList.current = list;
     if (!scroller) return;
     const schedule = () => {
       if (frame.current) return;
@@ -199,7 +202,9 @@ export function useRowWindow({
   useLayoutEffect(() => {
     latest.current = measured;
     const scroller = resolveScroller();
-    if (scroller !== subscribed.current) setScrollerTarget({ element: scroller });
+    if (scroller !== subscribed.current || listRef.current !== observedList.current) {
+      setScrollerTarget({ element: scroller });
+    }
     const next = nextMeasure();
     if (!next) return;
     if (!sameMeasure(measured, next)) {
@@ -233,7 +238,7 @@ export function useRowWindow({
   const rowHeight = measured.rowHeight;
   const range =
     rowHeight > 0 ? measured.range : rowRange(count, 0, 0, 0, overscan, unmeasuredCount);
-  const start = Math.min(range.start, count);
+  const start = Math.min(range.start, Math.max(0, count - overscan));
   const end = Math.min(range.end, count);
   return {
     start,

@@ -1,20 +1,31 @@
+use crate::app_error::AppError;
+use crate::library_layout::folder_color;
 use crate::linked_copy::CopyOperation;
 use crate::project::ArchiveProject;
 use crate::project_location::{ProjectLocation, LIBRARY_STATE_DIR, MANIFEST_FILE};
-use crate::project_zip::{finish, write_entry, Extracted, ProjectArchive, ProjectFiles, ZipEntry};
+use crate::project_manifest::Route;
+use crate::project_zip::{
+    finish, is_left_out, write_entry, Extracted, ProjectArchive, ProjectFiles, ZipEntry,
+    MAX_ARCHIVE_ENTRIES,
+};
 use crate::sandbox::AtomicFile;
+use crate::worktree_lock::ProjectWorktreeLock;
 use oleafly_core::portable::safe_stem;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
+use unicode_normalization::UnicodeNormalization as _;
 
 const LIST_FILE: &str = "oleafly-workspace.json";
 const LIST_FORMAT: u32 = 1;
 const MAX_LIST_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_NAME_BYTES: usize = 80;
+const MAX_PROJECT_NAME_CHARS: usize = 200;
+const ENTRIES_BESIDE_FILES: usize = 3;
 const IMPORT_WORKERS: usize = 8;
+const MAX_INDEXED_ENTRIES: usize = 2 * MAX_ARCHIVE_ENTRIES;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -126,6 +137,8 @@ impl TakenNames {
         let stem = safe_stem(name, MAX_NAME_BYTES, "_");
         let base = if stem.is_empty() {
             "Untitled".to_string()
+        } else if is_left_out(&stem) {
+            format!("{stem}_")
         } else {
             stem
         };
@@ -166,17 +179,25 @@ fn annotations_entry(project: &str) -> String {
 }
 
 struct ReadProject {
+    _worktree: ProjectWorktreeLock,
     files: ProjectFiles,
     manifest: Vec<u8>,
     annotations: Option<Vec<u8>>,
 }
 
 fn read_project(project: &ExportProject, cancel: &AtomicBool) -> Result<ReadProject, String> {
-    let location = crate::project_location::locate(&project.id)?;
+    let worktree = ProjectWorktreeLock::shared(&project.id)?;
+    let route = crate::project_manifest::route_project(&project.id)?;
+    let location = route.location();
+    let mut files = ProjectFiles::scan(&location.root, cancel)?;
+    if matches!(route, Route::Sidecar { foreign: true, .. }) {
+        files.set_manifest_aside()?;
+    }
     Ok(ReadProject {
-        files: ProjectFiles::scan(&location.root, cancel)?,
+        _worktree: worktree,
+        files,
         manifest: portable_manifest(project)?,
-        annotations: crate::pdf_annotations::exported(&location).unwrap_or_else(|error| {
+        annotations: crate::pdf_annotations::exported(location).unwrap_or_else(|error| {
             log(format!("export library: {}: {error}", project.id));
             None
         }),
@@ -189,6 +210,9 @@ fn write_archive(
     cancel: &AtomicBool,
     progress: &mut dyn FnMut(ExportProgress),
 ) -> Result<ExportedLibrary, String> {
+    if plan.projects.is_empty() {
+        return Err(AppError::new("export.nothing_to_export").into());
+    }
     for project in &plan.projects {
         if let Ok(location) = crate::project_location::locate(&project.id) {
             crate::project::require_export_destination_outside_project(
@@ -220,14 +244,10 @@ fn write_archive(
     let total = plan.projects.len();
     let mut listed = Vec::with_capacity(total);
     let mut last_error = String::new();
+    let mut entries = folders.len();
     for (done, project) in plan.projects.iter().enumerate() {
         progress(ExportProgress { done, total });
-        let _worktree = crate::worktree_lock::ProjectWorktreeLock::shared(&project.id);
-        let ReadProject {
-            files,
-            manifest,
-            annotations,
-        } = match read_project(project, cancel) {
+        let read = match read_project(project, cancel) {
             Ok(read) => read,
             Err(error) if cancel.load(Ordering::SeqCst) => return Err(error),
             Err(error) => {
@@ -239,20 +259,25 @@ fn write_archive(
                 continue;
             }
         };
-        if files.skipped_links > 0 {
+        if read.files.skipped_links > 0 {
             log(format!(
                 "export library: left {} symbolic links out of {}",
-                files.skipped_links, project.id
+                read.files.skipped_links, project.id
             ));
+        }
+        entries += read.files.count() + ENTRIES_BESIDE_FILES;
+        if entries >= MAX_ARCHIVE_ENTRIES {
+            return Err(AppError::new("export.too_many_files").into());
         }
         let parent = project
             .folder
             .and_then(|index| folders.get(index))
             .map_or("", String::as_str);
         let path = names.take(parent, &project.name);
-        files.write(&mut writer, &path, Some(&manifest), cancel)?;
-        if let Some(annotations) = annotations {
-            write_entry(&mut writer, &annotations_entry(&path), &annotations)?;
+        read.files
+            .write(&mut writer, &path, Some(&read.manifest), cancel)?;
+        if let Some(annotations) = &read.annotations {
+            write_entry(&mut writer, &annotations_entry(&path), annotations)?;
         }
         listed.push(ListedProject {
             path,
@@ -260,7 +285,7 @@ fn write_archive(
             folder: project.folder,
         });
     }
-    if listed.is_empty() && total > 0 {
+    if listed.is_empty() {
         return Err(last_error);
     }
     let exported = listed.len();
@@ -292,9 +317,13 @@ fn listed_contents(archive: &mut ProjectArchive) -> Result<Option<ArchiveContent
         }
     };
     let mut arrangement = list.arrangement;
-    for index in 0..arrangement.folders.len() {
-        let folder = &mut arrangement.folders[index];
+    arrangement.color = match arrangement.kind {
+        ArchiveKind::Workspace => String::new(),
+        ArchiveKind::Folder => folder_color(&arrangement.color),
+    };
+    for (index, folder) in arrangement.folders.iter_mut().enumerate() {
         folder.parent = folder.parent.filter(|parent| *parent < index);
+        folder.color = folder_color(&folder.color);
     }
     let known = archive
         .paths()
@@ -304,13 +333,16 @@ fn listed_contents(archive: &mut ProjectArchive) -> Result<Option<ArchiveContent
     let projects = list
         .projects
         .into_iter()
+        .map(|project| ListedProject {
+            path: project.path.nfc().collect(),
+            ..project
+        })
         .filter(|project| known.contains(project.path.as_str()))
         .filter(|project| seen.insert(project.path.clone()))
         .map(|project| ArchiveProject {
-            name: if project.name.trim().is_empty() {
-                crate::project::folder_label(&project.path)
-            } else {
-                project.name
+            name: match project.name.trim() {
+                "" => crate::project::folder_label(&project.path),
+                name => name.chars().take(MAX_PROJECT_NAME_CHARS).collect(),
             },
             folder: project
                 .folder
@@ -353,7 +385,7 @@ fn import_annotations(
         .read_left_out(&entry, crate::pdf_annotations::MAX_FILE_BYTES)
         .and_then(|found| {
             found.map_or(Ok(0), |bytes| {
-                crate::pdf_annotations::import(&location, &bytes, |path| extracted.new_path(path))
+                crate::pdf_annotations::import(&location, &bytes, |path| extracted.path_of(path))
             })
         });
     match imported {
@@ -429,13 +461,16 @@ fn import_projects(
     let workers = std::thread::available_parallelism()
         .map_or(1, std::num::NonZero::get)
         .min(IMPORT_WORKERS)
-        .min(chosen.len());
+        .min(chosen.len())
+        .min(MAX_INDEXED_ENTRIES / archive.len().max(1));
     std::thread::scope(|scope| {
         for _ in 1..workers {
-            scope.spawn(|| match ProjectArchive::open(source) {
-                Ok(mut archive) => work(&mut archive),
+            match archive.another_reader(source) {
+                Ok(mut archive) => {
+                    scope.spawn(move || work(&mut archive));
+                }
                 Err(error) => log(format!("import: could not open the archive again: {error}")),
-            });
+            }
         }
         work(&mut archive);
     });
@@ -512,6 +547,18 @@ pub async fn import_archive_projects<R: tauri::Runtime>(
         }
     });
     Ok(outcome)
+}
+
+#[cfg(test)]
+pub(crate) fn import_for_test(source: &Path, chosen: &[String]) -> Vec<String> {
+    import_projects(source, chosen, &|_| {})
+        .unwrap()
+        .into_iter()
+        .map(|step| match step {
+            ImportStep::Done { project_id, .. } => project_id,
+            other => panic!("{other:?}"),
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -691,7 +738,12 @@ mod tests {
             dirs[0].join("empty").is_dir() && !dirs[0].join(".oleafly/build/main.pdf").exists()
         );
         assert_eq!(files_in(&dirs[1]), files_in(&same_dir));
-        assert_eq!(files_in(&dirs[2]), files_in(&opened_root));
+        let mut opened_files = files_in(&opened_root);
+        opened_files.insert(
+            "project.external.json".into(),
+            std::fs::read(opened_root.join("project.json")).unwrap(),
+        );
+        assert_eq!(files_in(&dirs[2]), opened_files);
         let meta = crate::project::read_meta(&made[0].0).unwrap();
         assert_eq!(
             (meta.name.as_str(), meta.color.as_str()),
@@ -912,6 +964,170 @@ mod tests {
         assert!(matches!(outcome[1], ImportStep::Failed { .. }));
         assert!(matches!(outcome[2], ImportStep::Done { .. }));
         assert_eq!(live.into_inner().unwrap().len(), 6);
+    }
+
+    fn write_zip(path: &Path, files: &[(&str, &[u8])]) {
+        let mut writer = zip::ZipWriter::new(std::fs::File::create(path).unwrap());
+        for (name, contents) in files {
+            write_entry(&mut writer, name, contents).unwrap();
+        }
+        finish(writer).unwrap();
+    }
+
+    #[test]
+    fn a_project_that_is_locked_or_half_restored_is_left_out() {
+        let _fixture = LinkedFixture::new();
+        let out = tempfile::tempdir().unwrap();
+        let zip = out.path().join("Work.zip");
+        let (kept, _) = project("Kept", &[("main.tex", ARTICLE)]);
+        let (restoring, dir) = project("Restoring", &[("main.tex", ARTICLE)]);
+        std::fs::create_dir_all(dir.join(LIBRARY_STATE_DIR)).unwrap();
+        std::fs::write(
+            dir.join(LIBRARY_STATE_DIR)
+                .join(crate::worktree_lock::RESTORE_PENDING_FILE),
+            "",
+        )
+        .unwrap();
+        let arranged = plan(
+            vec![],
+            &[(&restoring, "Restoring", None), (&kept, "Kept", None)],
+        );
+        assert_eq!(
+            export(&zip, &arranged).unwrap(),
+            ExportedLibrary {
+                exported: 1,
+                skipped: 1
+            }
+        );
+        assert_eq!(contents_of(&zip).unwrap().projects[0].name, "Kept");
+    }
+
+    #[test]
+    fn an_export_without_projects_writes_no_file() {
+        let _fixture = LinkedFixture::new();
+        let out = tempfile::tempdir().unwrap();
+        let zip = out.path().join("Empty.zip");
+        let error = export(&zip, &plan(vec![folder("Thesis", None)], &[])).unwrap_err();
+        assert!(error.contains("export.nothing_to_export"), "{error}");
+        assert_eq!(std::fs::read_dir(out.path()).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn everything_an_export_writes_can_be_read_again() {
+        let _fixture = LinkedFixture::new();
+        let out = tempfile::tempdir().unwrap();
+        let zip = out.path().join("Work.zip");
+        let deep = format!("{}/data.csv", vec!["d"; 40].join("/"));
+        let (junk, junk_dir) =
+            project("__MACOSX", &[("main.tex", ARTICLE), (deep.as_str(), "1,2")]);
+        std::fs::write(junk_dir.join("Thumbs.db"), "junk").unwrap();
+        let arranged = plan(
+            vec![folder("Thumbs.db", None)],
+            &[(&junk, "__MACOSX", Some(0))],
+        );
+        assert_eq!(export(&zip, &arranged).unwrap().exported, 1);
+        let archive = zip::ZipArchive::new(std::fs::File::open(&zip).unwrap()).unwrap();
+        assert!(archive
+            .file_names()
+            .flatten()
+            .all(|name| !name.ends_with("Thumbs.db")));
+
+        let path = &contents_of(&zip).unwrap().projects[0].path;
+        assert_eq!(path, "Thumbs.db_/__MACOSX_");
+        let made = crate::paths::project_dir(&import(&zip, &[path])[0].0).unwrap();
+        assert_eq!(std::fs::read_to_string(made.join(&deep)).unwrap(), "1,2");
+    }
+
+    #[test]
+    fn a_list_only_brings_colors_and_names_the_app_can_show() {
+        let _fixture = LinkedFixture::new();
+        let out = tempfile::tempdir().unwrap();
+        let zip = out.path().join("in.zip");
+        let list = serde_json::json!({
+            "format": 1, "kind": "folder", "name": "Root", "color": "url(https://oleafly.edu/x)",
+            "folders": [{ "name": "A" }, { "name": "B", "color": "#A1B2C3" }, { "name": "C", "color": "red" }],
+            "projects": [{ "path": "One", "name": "x".repeat(5000) }]
+        })
+        .to_string();
+        write_zip(
+            &zip,
+            &[
+                ("One/main.tex", ARTICLE.as_bytes()),
+                ("One/project.json", br#"{"main_doc":"main.tex"}"#),
+                (LIST_FILE, list.as_bytes()),
+            ],
+        );
+        let contents = contents_of(&zip).unwrap();
+        let arrangement = contents.arrangement.unwrap();
+        let fallback = crate::library_layout::folder_color("");
+        assert_eq!(arrangement.color, fallback);
+        assert_eq!(
+            arrangement
+                .folders
+                .iter()
+                .map(|folder| folder.color.as_str())
+                .collect::<Vec<_>>(),
+            [fallback.as_str(), "#a1b2c3", fallback.as_str()]
+        );
+        assert_eq!(contents.projects[0].name.chars().count(), 200);
+    }
+
+    #[test]
+    fn a_workspace_zipped_again_on_a_mac_keeps_every_project() {
+        let _fixture = LinkedFixture::new();
+        let out = tempfile::tempdir().unwrap();
+        let zip = out.path().join("again.zip");
+        let list =
+            "{\"format\":1,\"projects\":[{\"path\":\"Th\u{e8}se\",\"name\":\"Th\u{e8}se\"}]}";
+        write_zip(
+            &zip,
+            &[
+                ("The\u{300}se/main.tex", ARTICLE.as_bytes()),
+                ("The\u{300}se/project.json", br#"{"main_doc":"main.tex"}"#),
+                (
+                    "The\u{300}se/.oleafly/pdf-annotations.json",
+                    annotations("one").as_bytes(),
+                ),
+                (LIST_FILE, list.as_bytes()),
+            ],
+        );
+        let contents = contents_of(&zip).unwrap();
+        assert!(contents.arrangement.is_some());
+        let made = import(&zip, &[contents.projects[0].path.as_str()]);
+        assert_eq!(comments(&made[0].0).as_deref(), Some("one"));
+    }
+
+    #[test]
+    fn a_project_from_a_list_never_takes_its_main_document_from_outside() {
+        let _fixture = LinkedFixture::new();
+        let out = tempfile::tempdir().unwrap();
+        let zip = out.path().join("in.zip");
+        std::fs::write(out.path().join("secret.tex"), ARTICLE).unwrap();
+        let outside = out.path().join("secret.tex");
+        let manifest = serde_json::json!({ "main_doc": outside }).to_string();
+        write_zip(
+            &zip,
+            &[
+                ("One/project.json", manifest.as_bytes()),
+                ("Two/project.json", br#"{"main_doc":"../One/main.tex"}"#),
+                ("Two/main.tex", ARTICLE.as_bytes()),
+                (
+                    LIST_FILE,
+                    br#"{"format":1,"projects":[{"path":"One"},{"path":"Two"}]}"#,
+                ),
+            ],
+        );
+        let chosen = ["One", "Two"].map(String::from);
+        let steps = import_projects(&zip, &chosen, &|_| {}).unwrap();
+        assert!(
+            matches!(&steps[0], ImportStep::Failed { error, .. } if error.contains("import_no_main")),
+            "{steps:?}"
+        );
+        let ImportStep::Done { project_id, .. } = &steps[1] else {
+            panic!("{steps:?}");
+        };
+        let meta = crate::project::read_meta(project_id).unwrap();
+        assert_eq!(meta.main_doc, "main.tex");
     }
 
     #[test]

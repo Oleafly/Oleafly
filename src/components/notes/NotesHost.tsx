@@ -11,7 +11,7 @@ import { noteLinks, readFileContent, readProjectBytes, releaseNoteCaches, setNot
 import { notifyError, toast } from "@/lib/toast";
 import { useFilesStore } from "@/store/files";
 import { useHomeViewStore } from "@/store/home-view";
-import { rememberOrigin } from "@/store/project-trail";
+import { openFromPage } from "@/store/project-trail";
 import { useNotesViewStore } from "@/store/notes-view";
 import { useResearchTasksEnabled } from "@/store/research-tasks-flag";
 import { useSettingsStore } from "@/store/settings";
@@ -37,9 +37,7 @@ function openNotesSettings(): void {
 }
 
 function openLinkedProject(projectId: string): void {
-  rememberOrigin();
-  useHomeViewStore.getState().goTo("library");
-  void useFilesStore.getState().openProject(projectId);
+  void openFromPage(projectId);
 }
 
 export function paperFormat(path: string | null): PaperFormat | null {

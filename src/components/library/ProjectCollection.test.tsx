@@ -66,7 +66,7 @@ const data: ProjectCardData = {
 
 const folders: FolderCardData = {
   look: FOLDER_LOOK_DEFAULTS,
-  infoOf: () => ({ folders: 0, projects: 0, covers: [], updatedAt: 0 }),
+  infoOf: () => ({ folders: 0, projects: 0, covers: [], updatedAt: 0, exportable: false }),
   foundIn: () => null,
   actions: { open: noop, openProject: noop, exportFolder: noop },
 };

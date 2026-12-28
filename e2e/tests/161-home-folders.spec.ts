@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
-import { expect, test } from "../fixtures";
+import { expect, reloadNativePage, test } from "../fixtures";
 import {
   chooseCommandPaletteItem,
   createBlankProject,
@@ -16,10 +16,6 @@ import {
 } from "../helpers";
 import { scriptValue } from "../script-value";
 
-const TAG = Date.now().toString(36);
-const FIRST = `Folder First ${TAG}`;
-const SECOND = `Folder Second ${TAG}`;
-const FOLDER = `Thesis ${TAG}`;
 const LIBRARY = '[data-testid="library"][data-projects-loaded="true"]';
 
 interface SavedLayout {
@@ -58,11 +54,12 @@ function sources(folder: string): string[] {
     .filter((line) => !line.includes(`${sep}.git${sep}`) && !line.startsWith(`${sep}project.json `));
 }
 
+function listed(page: Page): Promise<{ id: string; name: string }[]> {
+  return page.evaluate(`window.__TAURI_INTERNALS__.invoke("list_projects")`);
+}
+
 async function projectNamed(page: Page, name: string): Promise<{ id: string; folder: string }> {
-  const projects = await page.evaluate<{ id: string; name: string }[]>(
-    `window.__TAURI_INTERNALS__.invoke("list_projects")`,
-  );
-  const project = projects.find((entry) => entry.name === name);
+  const project = (await listed(page)).find((entry) => entry.name === name);
   if (!project) throw new Error(`${name} is not in the library`);
   return { id: project.id, folder: join(dataDir(), "projects", project.id) };
 }
@@ -126,90 +123,104 @@ async function typeName(page: Page, name: string): Promise<void> {
   await page.press(field, "Enter");
 }
 
+let scratch = "";
+let kept: string[] = [];
+
+test.beforeEach(async ({ tauriPage }) => {
+  scratch = mkdtempSync(join(tmpdir(), "oleafly-zip-"));
+  kept = (await listed(tauriPage as unknown as Page)).map(({ id }) => id);
+});
+
 test.afterEach(async ({ tauriPage }) => {
-  const copies = Object.entries(savedLayout()?.projects ?? {})
-    .filter(([, { workspace }]) => workspace !== "main")
-    .map(([id]) => id);
-  await tauriPage.evaluate(
-    `import("/src/lib/tauri.ts").then(async ({ recycleProject }) => {
-      for (const id of ${scriptValue(copies)}) await recycleProject(id);
+  const page = tauriPage as unknown as Page;
+  rmSync(scratch, { recursive: true, force: true });
+  await setNextSavePath(page, null);
+  await setNextImportPaths(page, null);
+  await page.evaluate(
+    `Promise.all([import("/src/store/files.ts"), import("/src/lib/tauri.ts")]).then(async ([{ useFilesStore }, tauri]) => {
+      await useFilesStore.getState().closeProject();
+      const kept = new Set(${scriptValue(kept)});
+      for (const { id } of await tauri.listProjects()) if (!kept.has(id)) await tauri.recycleProject(id);
+      const { layout } = await tauri.libraryLayoutLoad();
+      const empty = { ...layout, workspaces: [{ id: "main", name: "" }], folders: [], projects: {} };
+      await tauri.libraryLayoutSave(layout.revision, empty);
+      await useFilesStore.getState().refreshProjects();
+      for (const area of [localStorage, sessionStorage]) area.removeItem("oleafly.library.place");
+      return true;
     })`,
   );
-  await tauriPage.evaluate(
-    `[localStorage, sessionStorage].forEach((area) => area.removeItem("oleafly.library.place"))`,
-  );
+  expect(savedLayout()?.folders).toEqual([]);
 });
 
 test("folders on the home screen group projects without touching their files", async ({ tauriPage }) => {
   test.setTimeout(240_000);
   const page = tauriPage as unknown as Page;
-  await createBlankProject(page, FIRST);
+  const tag = Date.now().toString(36);
+  const firstName = `Folder First ${tag}`;
+  const secondName = `Folder Second ${tag}`;
+  const folderName = `Thesis ${tag}`;
+  await createBlankProject(page, firstName);
   await goHome(page);
-  await createBlankProject(page, SECOND);
+  await createBlankProject(page, secondName);
   await goHome(page);
-  const first = await projectNamed(page, FIRST);
-  const second = await projectNamed(page, SECOND);
+  const first = await projectNamed(page, firstName);
+  const second = await projectNamed(page, secondName);
   const before = [fingerprint(first.folder), fingerprint(second.folder)];
   const untouched = () => expect([fingerprint(first.folder), fingerprint(second.folder)]).toEqual(before);
 
   await test.step("a project dropped on another project makes a folder with both", async () => {
-    await drag(page, `Open ${FIRST}`, `Open ${SECOND}`, 700);
-    await typeName(page, FOLDER);
-    await expect.poll(() => savedLayout()?.folders.map(({ name }) => name), { timeout: 10_000 }).toEqual([FOLDER]);
+    await drag(page, `Open ${firstName}`, `Open ${secondName}`, 700);
+    await typeName(page, folderName);
+    await expect.poll(() => savedLayout()?.folders.map(({ name }) => name), { timeout: 10_000 }).toEqual([folderName]);
     const [folder] = savedLayout()?.folders ?? [];
     expect(savedLayout()?.projects[first.id]?.folder).toBe(folder.id);
     expect(savedLayout()?.projects[second.id]?.folder).toBe(folder.id);
     const names = await tileNames(page);
-    expect(names).toContain(FOLDER);
-    expect(names).not.toContain(FIRST);
+    expect(names).toContain(folderName);
+    expect(names).not.toContain(firstName);
     untouched();
   });
 
   await test.step("the folder has the size of a project", async () => {
-    await page.click(`button[aria-label=${JSON.stringify(`Open folder ${FOLDER}`)}]`);
-    await expect.poll(() => tileNames(page)).toEqual(expect.arrayContaining([FIRST, SECOND]));
+    await page.click(`button[aria-label=${JSON.stringify(`Open folder ${folderName}`)}]`);
+    await expect.poll(() => tileNames(page)).toEqual(expect.arrayContaining([firstName, secondName]));
     const sizeOf = (selector: string) =>
       page.evaluate<number[]>(
         `(() => { const tile = document.querySelector(${scriptValue(selector)}); return [tile.offsetWidth, tile.offsetHeight]; })()`,
       );
     const project = await sizeOf('[data-testid="project-grid"] [data-library-item]');
     await page.press("body", "Escape");
-    await expect.poll(() => tileNames(page)).toContain(FOLDER);
+    await expect.poll(() => tileNames(page)).toContain(folderName);
     expect(await sizeOf('[data-library-item^="folder:"]')).toEqual(project);
   });
 
   await test.step("the folder is still there after the app starts again", async () => {
-    await page.evaluate("setTimeout(() => location.reload(), 0)");
-    await new Promise((resolve) => setTimeout(resolve, 1_500));
-    await expect
-      .poll(() => page.evaluate<boolean>(`document.querySelector(${scriptValue(LIBRARY)}) !== null`).catch(() => false), {
-        timeout: 60_000,
-      })
-      .toBe(true);
-    await expect.poll(() => tileNames(page), { timeout: 20_000 }).toContain(FOLDER);
-    expect(await tileNames(page)).not.toContain(SECOND);
+    await reloadNativePage(tauriPage);
+    await expect(page.locator(LIBRARY)).toBeVisible({ timeout: 60_000 });
+    await expect.poll(() => tileNames(page), { timeout: 20_000 }).toContain(folderName);
+    expect(await tileNames(page)).not.toContain(secondName);
   });
 
   await test.step("Back returns to the folder a project was opened from, and Home goes to the top", async () => {
-    await page.click(`button[aria-label=${JSON.stringify(`Open folder ${FOLDER}`)}]`);
-    await expect.poll(() => tileNames(page)).toContain(FIRST);
+    await page.click(`button[aria-label=${JSON.stringify(`Open folder ${folderName}`)}]`);
+    await expect.poll(() => tileNames(page)).toContain(firstName);
     untouched();
-    await page.click(`[data-testid="project-grid"] button[aria-label=${JSON.stringify(`Open ${FIRST}`)}]`);
+    await page.click(`[data-testid="project-grid"] button[aria-label=${JSON.stringify(`Open ${firstName}`)}]`);
     await expect(page.locator(".cm-content")).toBeVisible({ timeout: 30_000 });
     expect((await searchCommands(page, "workspace")).join()).not.toContain("New workspace");
     await page.press("[cmdk-input]", "Escape");
     await expect(page.locator("[cmdk-input]")).toBeHidden();
     await page.click('[data-toolbar-part="back"]');
     await expect(page.locator(LIBRARY)).toBeVisible({ timeout: 30_000 });
-    await expect.poll(() => tileNames(page)).toEqual(expect.arrayContaining([FIRST, SECOND]));
-    await page.click(`[data-testid="project-grid"] button[aria-label=${JSON.stringify(`Open ${FIRST}`)}]`);
+    await expect.poll(() => tileNames(page)).toEqual(expect.arrayContaining([firstName, secondName]));
+    await page.click(`[data-testid="project-grid"] button[aria-label=${JSON.stringify(`Open ${firstName}`)}]`);
     await expect(page.locator(".cm-content")).toBeVisible({ timeout: 30_000 });
     await goHome(page);
-    await expect.poll(() => tileNames(page)).toContain(FOLDER);
+    await expect.poll(() => tileNames(page)).toContain(folderName);
   });
 
   await test.step("a workspace zip brings back the workspace, its folder and the same files", async () => {
-    const zip = join(mkdtempSync(join(tmpdir(), "oleafly-zip-")), "workspace.zip");
+    const zip = join(scratch, "workspace.zip");
     await setNextSavePath(page, zip);
     await page.click('button[aria-label^="Workspace: "]');
     await page.getByText("Export workspace as zip", { exact: true }).click();
@@ -226,7 +237,7 @@ test("folders on the home screen group projects without touching their files", a
     const workspace = layout?.workspaces[1];
     const folder = layout?.folders.find((entry) => entry.workspace === workspace?.id);
     expect(workspace?.name).toBe("Default Workspace 2");
-    expect(folder?.name).toBe(FOLDER);
+    expect(folder?.name).toBe(folderName);
     const copies = Object.keys(layout?.projects ?? {}).filter((id) => layout?.projects[id].folder === folder?.id);
     expect(copies.map((id) => sources(join(dataDir(), "projects", id))).sort()).toEqual(
       [sources(first.folder), sources(second.folder)].sort(),
@@ -238,7 +249,7 @@ test("folders on the home screen group projects without touching their files", a
   });
 
   await test.step("removing the folder keeps its projects", async () => {
-    await expect.poll(() => tileNames(page)).toContain(FOLDER);
+    await expect.poll(() => tileNames(page)).toContain(folderName);
     await page.evaluate(
       `(() => {
         const tile = document.querySelector('[data-library-item^="folder:"]');
@@ -252,7 +263,7 @@ test("folders on the home screen group projects without touching their files", a
     await expect
       .poll(() => savedLayout()?.folders.filter(({ workspace }) => workspace === "main"), { timeout: 10_000 })
       .toEqual([]);
-    await expect.poll(() => tileNames(page)).toEqual(expect.arrayContaining([FIRST, SECOND]));
+    await expect.poll(() => tileNames(page)).toEqual(expect.arrayContaining([firstName, secondName]));
     expect(existsSync(first.folder)).toBe(true);
     expect(fingerprint(second.folder)).toEqual(before[1]);
   });
@@ -260,20 +271,20 @@ test("folders on the home screen group projects without touching their files", a
   await test.step("Cmd+K makes a folder and opens it by name, and F2 renames it", async () => {
     await searchCommands(page, "new folder");
     await chooseCommandPaletteItem(page, "New folder");
-    await typeName(page, `Drafts ${TAG}`);
-    await expect.poll(() => tileNames(page)).toContain(`Drafts ${TAG}`);
+    await typeName(page, `Drafts ${tag}`);
+    await expect.poll(() => tileNames(page)).toContain(`Drafts ${tag}`);
     await searchCommands(page, "drafts");
-    await chooseCommandPaletteItem(page, `Drafts ${TAG}`);
+    await chooseCommandPaletteItem(page, `Drafts ${tag}`);
     const heading = page.locator('[data-testid="folder-path"] h2');
-    await expect(heading).toHaveText(`Drafts ${TAG}`, { timeout: 10_000 });
+    await expect(heading).toHaveText(`Drafts ${tag}`, { timeout: 10_000 });
     await page.press("body", "F2");
-    await typeName(page, `Papers ${TAG}`);
-    await expect(heading).toHaveText(`Papers ${TAG}`, { timeout: 10_000 });
+    await typeName(page, `Papers ${tag}`);
+    await expect(heading).toHaveText(`Papers ${tag}`, { timeout: 10_000 });
     await expect
       .poll(() => savedLayout()?.folders.filter(({ workspace }) => workspace === "main").map(({ name }) => name))
-      .toEqual([`Papers ${TAG}`]);
+      .toEqual([`Papers ${tag}`]);
     await page.press("body", "Escape");
-    await expect.poll(() => tileNames(page)).toEqual(expect.arrayContaining([`Papers ${TAG}`, FIRST, SECOND]));
+    await expect.poll(() => tileNames(page)).toEqual(expect.arrayContaining([`Papers ${tag}`, firstName, secondName]));
   });
 
   await test.step("the folder look has its own settings tab", async () => {

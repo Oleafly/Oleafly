@@ -1,4 +1,4 @@
-import { shade } from "@/components/library/Book";
+import { safeBookColor, shade } from "@/components/library/Book";
 import type { CoverProject } from "@/components/library/FolderCover";
 import { cn } from "@/lib/utils";
 
@@ -13,10 +13,11 @@ const SHEETS = [
 ] as const;
 
 export function FolderMark({
-  color,
+  color: wanted,
   projects,
   className,
 }: Readonly<{ color: string; projects: readonly CoverProject[]; className?: string }>) {
+  const color = safeBookColor(wanted);
   return (
     <svg viewBox="0 0 36 48" aria-hidden="true" className={cn("block h-12 w-9 shrink-0", className)}>
       <path d={BACK} fill={shade(color, -22)} />

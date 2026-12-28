@@ -314,9 +314,7 @@ function sourcePathsFromKnown(
   knownFiles: readonly string[],
   texts: Readonly<Record<string, string>>,
 ): string[] {
-  return candidatePathsFromKnown(knownFiles).filter(
-    (path) => !isHayagrivaPath(path) || texts[path] !== undefined,
-  );
+  return candidatePathsFromKnown(knownFiles).filter((path) => isIndexedSource(path, texts));
 }
 
 function acceptsSourceText(
@@ -346,21 +344,32 @@ function withBibliographyYaml(
   return merged;
 }
 
+export function candidateSourcePaths(
+  extraPath?: string,
+): readonly string[] {
+  const paths = treePaths();
+  const extra = extraKnownPath(paths, extraPath);
+  return extra
+    ? candidatePathsFromKnown([...paths, extra].sort(compareKnownPaths))
+    : treeCandidatePaths(paths);
+}
+
+function isIndexedSource(
+  path: string,
+  texts: Readonly<Record<string, string>>,
+): boolean {
+  return !isHayagrivaPath(path) || texts[path] !== undefined;
+}
+
 export function currentProjectSourcePaths(
   extraPath?: string,
 ): string[] {
-  const texts = useIndexStore.getState().texts;
-  const paths = treePaths();
-  const extra = extraKnownPath(paths, extraPath);
-  if (extra) {
-    return sourcePathsFromKnown(
-      [...paths, extra].sort(compareKnownPaths),
-      texts,
-    );
-  }
-  return treeCandidatePaths(paths).filter(
-    (path) => !isHayagrivaPath(path) || texts[path] !== undefined,
-  );
+  const { texts } = useIndexStore.getState();
+  return candidateSourcePaths(extraPath).filter((path) => isIndexedSource(path, texts));
+}
+
+export function projectSourcesIndexed(): boolean {
+  return knownFilesSignature !== "";
 }
 
 export function projectFilesystemEpoch(): number {
@@ -586,18 +595,20 @@ export async function readProjectSources(
   return { texts, unreadable: loaded.unreadable };
 }
 
-async function readIndexSources(
+export async function readIndexSources(
   projectId: string,
   paths: readonly string[],
+  options: { readonly diskForDirty?: boolean } = {},
 ): Promise<{ texts: Record<string, string>; unreadable: Set<string> }> {
   const loaded = await readProjectSources(
     projectId,
     paths.filter((path) => !isHayagrivaPath(path)),
+    options,
   );
   const yaml = await readProjectSources(
     projectId,
     paths.filter(isHayagrivaPath),
-    { skipOversized: true },
+    { ...options, skipOversized: true },
   );
   return {
     texts: withBibliographyYaml(loaded.texts, yaml.texts),

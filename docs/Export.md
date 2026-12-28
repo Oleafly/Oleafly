@@ -11,6 +11,10 @@ the persisted engine descriptor and writes only to a user-approved destination.
 - Full source archive as a ZIP, excluding application metadata and Git internals.
   Symbolic links are left out and the result gives their count. A library
   project's `project.json` goes in without its export history.
+- A workspace or a folder of the home screen as one ZIP, with every project in
+  the folders you see there and their PDF annotations. Oleafly imports it on
+  Windows, macOS and Linux. See
+  [Move a workspace to another computer](ProjectLibrary.md#move-a-workspace-to-another-computer).
 - Conversions to DOCX, HTML, Markdown, plain text, Typst and LaTeX when the
   engine descriptor allows them. Markdown and plain-text exports from LaTeX
   keep the title, author and abstract. Markdown exports to Typst or LaTeX keep
@@ -122,6 +126,9 @@ or newer. `oleafly export` takes the same routes as the Export menu.
 ## Engineering anchors
 
 - `src-tauri/src/project.rs`: PDF, document, and ZIP export commands.
+- `src-tauri/src/project_zip.rs`: the files of a project in a ZIP, for every ZIP
+  export and import.
+- `src-tauri/src/library_archive.rs`: the ZIP of a workspace or folder.
 - `src-tauri/src/document_engine.rs`: engine conversion matrix.
 - `src-tauri/src/sandbox.rs`: export destination validation.
 - `src-tauri/src/typst_export.rs`: Typst routes and the `.tex` media folder.

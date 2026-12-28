@@ -6,6 +6,14 @@ import { boxBetween, boxesOverlap, edgeScrollStep, useMarqueeSelection } from ".
 import { useLibrarySelectionStore } from "@/store/library-selection";
 import { isMac } from "@/lib/utils";
 
+const platform = vi.hoisted(() => ({ mac: false }));
+vi.mock("@/lib/utils", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/utils")>()),
+  get isMac() {
+    return platform.mac;
+  },
+}));
+
 const RECTS: Record<string, { left: number; top: number; width: number; height: number }> = {
   scroller: { left: 0, top: 0, width: 800, height: 600 },
   a: { left: 100, top: 100, width: 80, height: 100 },
@@ -73,6 +81,20 @@ describe("marquee geometry", () => {
 });
 
 describe("marquee selection", () => {
+  it.each([
+    ["starts no box with a Control-click on macOS, which opens the menu", true, 0],
+    ["adds to the selection with Control on Windows and Linux", false, 1],
+  ])("%s", (_name, mac, boxes) => {
+    platform.mac = mac;
+    render(<Harness />);
+    const scroller = screen.getByTestId("scroller");
+    pointer("pointerDown", screen.getByTestId("empty"), 50, 50, { ctrlKey: true });
+    pointer("pointerMove", scroller, 200, 200, { ctrlKey: true });
+    expect(screen.queryAllByTestId("library-marquee")).toHaveLength(boxes);
+    pointer("pointerUp", scroller, 200, 200, { ctrlKey: true });
+    platform.mac = false;
+  });
+
   it("selects the projects the box touches and skips locked ones", () => {
     render(<Harness />);
     const scroller = screen.getByTestId("scroller");

@@ -171,7 +171,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     <DropdownMenuPrimitive.SubTrigger
       ref={ref}
       className={cn(
-        `flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm px-2 py-1.5 text-sm ${MENU_ROW_HIGHLIGHT} ${MENU_OPEN_SUBMENU}`,
+        `flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm px-2 py-1.5 text-sm ${MENU_ROW_HIGHLIGHT} ${MENU_OPEN_SUBMENU} data-[disabled]:pointer-events-none data-[disabled]:opacity-40`,
         inset && "pl-8",
         className,
       )}

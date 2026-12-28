@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { type FolderActions, FolderNameField } from "@/components/library/FolderTile";
 import { DROP_TARGET, folderTarget, workspaceTarget } from "@/components/library/library-drag";
 import type { FolderInfo } from "@/components/library/library-items";
-import { placeName } from "@/components/library/library-organize";
+import { placeName, startFolderRename } from "@/components/library/library-organize";
 import { FolderMenuItems } from "@/components/library/OrganizeMenuItems";
 import { PathArrow } from "@/components/library/PathArrow";
 import { Badge } from "@/components/ui/badge";
@@ -118,7 +118,7 @@ export function FolderPath({
           <Tooltip label={folder.name} suppressed={!cut} className="min-w-[4rem]">
             <h2
               ref={title}
-              onDoubleClick={() => useLibraryOrganizeStore.getState().rename(folder.id)}
+              onDoubleClick={() => startFolderRename(folder.id)}
               className="min-w-0 truncate px-1 font-semibold text-foreground"
             >
               {folder.name}
@@ -143,7 +143,12 @@ export function FolderPath({
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
-          <FolderMenuItems folder={folder} kit={DROPDOWN_MENU_KIT} onExport={actions.exportFolder} />
+          <FolderMenuItems
+            folder={folder}
+            exportable={info.exportable}
+            kit={DROPDOWN_MENU_KIT}
+            onExport={actions.exportFolder}
+          />
         </DropdownMenuContent>
       </DropdownMenu>
     </nav>

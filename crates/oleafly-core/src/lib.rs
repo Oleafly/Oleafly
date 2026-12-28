@@ -91,8 +91,9 @@ pub use latexmk_env::{
 };
 pub use manifest::valid_typst_input_key;
 pub use manifest::{
-    is_oleafly_manifest, sniff_oleafly_manifest, CheckpointCaptureMode, CheckpointPolicy, Engine,
-    ExportRecord, ProjectManifest, TexSpec, TypstSpec, TypstVariant, MAX_MANIFEST_BYTES,
+    is_oleafly_manifest, read_project_json, sniff_oleafly_manifest, CheckpointCaptureMode,
+    CheckpointPolicy, Engine, ExportRecord, ProjectManifest, TexSpec, TypstSpec, TypstVariant,
+    MAX_MANIFEST_BYTES,
 };
 pub use pandoc_log::pandoc_log_transcript;
 pub use tex_flavor::{detect_tex_flavor, source_tex_flavor, tex_program_flavor, TexFlavor};

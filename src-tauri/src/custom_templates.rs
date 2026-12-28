@@ -6,6 +6,7 @@ use tauri::AppHandle;
 
 use crate::app_error::AppError;
 use crate::document_engine::LatexmkFlavor;
+use crate::project_zip::Extracted;
 use crate::templates::{TemplateLicense, TemplateManifest, TemplateRequires, CUSTOM_CATEGORY};
 
 const FILES_DIR: &str = "files";
@@ -69,27 +70,27 @@ fn stage_and_publish(
 ) -> Result<String, String> {
     let files = staging.join(FILES_DIR);
     std::fs::create_dir_all(&files).map_err(|error| error.to_string())?;
-    match source {
-        TemplateSource::Archive(archive) => {
-            crate::project_zip::extract_all(archive, &files)?;
-            crate::project::flatten_single_root_folder(&files)?;
-        }
-        TemplateSource::OnlineProject(archive) => {
-            crate::project_zip::extract_all(archive, &files)?;
-        }
+    let extracted = match source {
+        TemplateSource::Archive(archive) => crate::project_zip::extract_unwrapped(archive, &files)?,
+        TemplateSource::OnlineProject(archive) => crate::project_zip::extract_all(archive, &files)?,
         TemplateSource::Folder(folder) => {
             refuse_enclosing_folder(folder, custom_root)?;
             crate::project::copy_tree_for_import(folder, &files, 0, &mut 0, &mut 0)?;
             crate::project::flatten_single_root_folder(&files)?;
+            Extracted::default()
         }
         TemplateSource::Project(root) => {
             refuse_enclosing_folder(root, custom_root)?;
             crate::project::copy_tree_for_import(root, &files, 0, &mut 0, &mut 0)?;
             remove_project_settings(&files)?;
+            Extracted::default()
         }
-    }
+    };
     make_writable(&files)?;
-    let main_doc = choose_main(&files, draft.main_doc.as_deref())?;
+    let preferred = draft
+        .main_doc
+        .and_then(|main| extracted.path_of(main.trim()));
+    let main_doc = choose_main(&files, preferred.as_deref())?;
     let engine = engine_name(&main_doc)?;
     let tex_flavor = draft
         .tex_flavor
@@ -160,28 +161,11 @@ fn clean_description(description: &str) -> String {
     short
 }
 
-fn clean_relative(path: &str) -> Option<String> {
-    let text = path.trim().replace('\\', "/");
-    let parts: Vec<&str> = text
-        .split('/')
-        .filter(|part| !part.is_empty() && *part != ".")
-        .collect();
-    if parts.is_empty() || parts.contains(&"..") || parts[0].contains(':') {
-        return None;
-    }
-    Some(parts.join("/"))
-}
-
 fn choose_main(files: &Path, preferred: Option<&str>) -> Result<String, String> {
-    if let Some(main) = preferred.and_then(clean_relative) {
-        let usable = oleafly_core::SourceFamily::of(&main).is_some()
-            && std::fs::symlink_metadata(files.join(&main))
-                .is_ok_and(|metadata| metadata.is_file());
-        if usable {
-            return Ok(main);
-        }
+    match preferred.and_then(|main| crate::project::declared_main(files, main)) {
+        Some(main) => Ok(main),
+        None => crate::project::infer_main_document(files),
     }
-    crate::project::infer_main_document(files)
 }
 
 fn slug(name: &str) -> String {

@@ -51,14 +51,15 @@ export function BookColorMenu({
   kit,
   label,
   color,
+  disabled = false,
   onPick,
-}: Readonly<{ kit: MenuKit; label: string; color: string; onPick: (hex: string) => void }>) {
+}: Readonly<{ kit: MenuKit; label: string; color: string; disabled?: boolean; onPick: (hex: string) => void }>) {
   const { t } = useTranslation(["library"]);
   const colorLabels = useBookColorLabels();
   const { Item, Sub, SubTrigger, SubContent } = kit;
   return (
     <Sub>
-      <SubTrigger>
+      <SubTrigger disabled={disabled}>
         <Palette className="mr-2 size-4" /> {label}
       </SubTrigger>
       <SubContent className="w-44">

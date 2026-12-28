@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { i18n } from "@/i18n";
 import { readJson, sessionStorageArea, writeJson } from "@/lib/local-storage";
 import { TOOL_DEFINITIONS, toolName } from "@/lib/tool-catalog";
-import { useFilesStore } from "@/store/files";
+import { onSaveBlockedSettled, useFilesStore } from "@/store/files";
 import { type HomePage, useHomeViewStore } from "@/store/home-view";
 import { useLibraryLayoutStore } from "@/store/library-layout";
 
@@ -26,7 +26,7 @@ interface Trail {
 
 const EMPTY: Trail = { current: null, stops: [] };
 let origin: HomeStop | null = null;
-let returning = false;
+let returningTo: string | null = null;
 
 function parseTrail(value: unknown): Trail {
   const { current, stops } = (value ?? {}) as Partial<Trail>;
@@ -50,23 +50,43 @@ function homeStop(): HomeStop {
   return { kind: "home", page, name: pageName(page), place: useLibraryLayoutStore.getState().place };
 }
 
-export function rememberOrigin(): void {
-  origin = homeStop();
-}
-
-export async function returnTo(projectId: string): Promise<void> {
-  returning = true;
+async function openAndSettle(projectId: string, settled: () => void): Promise<void> {
   try {
     await useFilesStore.getState().openProject(projectId);
   } finally {
-    returning = false;
+    const { saveBlocked } = useFilesStore.getState();
+    if (saveBlocked?.targetProjectId === projectId) {
+      const stop = onSaveBlockedSettled((blocked) => {
+        if (blocked !== saveBlocked) return;
+        stop();
+        settled();
+      });
+    } else {
+      settled();
+    }
   }
+}
+
+export function openFromPage(projectId: string): Promise<void> {
+  const from = homeStop();
+  origin = from;
+  useHomeViewStore.getState().goTo("library");
+  return openAndSettle(projectId, () => {
+    if (origin === from) origin = null;
+  });
+}
+
+export function returnTo(projectId: string): Promise<void> {
+  returningTo = projectId;
+  return openAndSettle(projectId, () => {
+    if (returningTo === projectId) returningTo = null;
+  });
 }
 
 function nextStops(from: string | null, to: string, { current, stops }: Trail): readonly TrailStop[] {
   if (from === null) return current === to ? stops : [origin ?? homeStop()];
-  if (!returning) return [...stops, { kind: "project", id: from } as const].slice(-LIMIT);
-  return stops.slice(0, stops.map((stop) => (stop.kind === "project" ? stop.id : null)).lastIndexOf(to));
+  const last = returningTo === to ? stops.map((stop) => (stop.kind === "project" ? stop.id : null)).lastIndexOf(to) : -1;
+  return last < 0 ? [...stops, { kind: "project", id: from } as const].slice(-LIMIT) : stops.slice(0, last);
 }
 
 useFilesStore.subscribe(({ projectId: to }, { projectId: from }) => {

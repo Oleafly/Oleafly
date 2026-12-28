@@ -19,10 +19,14 @@ const PREFIX = "archive";
 
 export function ArchiveImportView({
   archive,
+  importing,
+  onImporting,
   onOpenProject,
   onDone,
 }: Readonly<{
   archive: ProjectArchive;
+  importing: boolean;
+  onImporting: (importing: boolean) => void;
   onOpenProject: (projectId: string) => void;
   onDone: () => void;
 }>) {
@@ -41,15 +45,15 @@ export function ArchiveImportView({
   const [selected, setSelected] = useState<string[]>(ids);
   const [progress, setProgress] = useState<Record<string, ImportRowProgress>>({});
   const [run, setRun] = useState<string[] | null>(null);
-  const importing = Object.values(progress).some((row) => row.phase === "queued" || row.phase === "importing");
 
+  const running = useRef(false);
   const imported = useRef<Record<string, string>>({});
   const target = useRef<ReturnType<typeof importTarget> | null>(null);
   const [renamed, setRenamed] = useState(0);
 
   const show = (steps: readonly ArchiveImportStep[]) =>
     setProgress((current) => ({ ...current, ...Object.fromEntries(steps.map(({ path, ...row }) => [path, row])) }));
-  const importProjects = async (paths: readonly string[]) => {
+  const unpack = async (paths: readonly string[]) => {
     setProgress((current) => ({
       ...current,
       ...Object.fromEntries(paths.map((path) => [path, { phase: "queued" } as const])),
@@ -65,8 +69,22 @@ export function ArchiveImportView({
     for (const step of steps) if (step.phase === "done") imported.current[step.path] = step.projectId;
     setRenamed((count) => steps.reduce((sum, step) => sum + (step.phase === "done" ? step.renamed : 0), count));
     finishImport(archive, target.current, imported.current);
-    await useFilesStore.getState().refreshProjects();
+    await useFilesStore
+      .getState()
+      .refreshProjects()
+      .catch((error: unknown) => logError("refresh projects after an import", error));
     show(steps);
+  };
+  const importProjects = async (paths: readonly string[]) => {
+    if (running.current) return;
+    running.current = true;
+    onImporting(true);
+    try {
+      await unpack(paths);
+    } finally {
+      running.current = false;
+      onImporting(false);
+    }
   };
   const start = () => {
     const chosen = ids.filter((id) => selected.includes(id));
@@ -84,7 +102,7 @@ export function ArchiveImportView({
     busy: importing,
     onToggle: toggle,
     onOpen: onOpenProject,
-    onRetry: (id: string) => void importProjects([id]),
+    onRetry: importing ? undefined : (id: string) => void importProjects([id]),
   });
 
   if (run) {

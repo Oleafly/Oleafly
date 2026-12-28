@@ -92,8 +92,9 @@ const limits = {
   // +80 KB for workspaces and folders on the home screen, which is the first
   // screen: the folder tiles, drag and drop, the workspace switcher, the
   // arrangement's store, their palette commands, the way back from a project
-  // and 8 KB of English strings. The Move to and export dialogs load on first
-  // use. Main measures 5,279,021 bytes, and 5,358,749 with them.
+  // and 8 KB of English strings. The Move to dialog loads on first use, and the
+  // export dialog once the first screen is up. Main measures 5,279,021 bytes,
+  // and 5,358,749 with them.
   largestJavaScript: 5_364_000,
   entryJavaScript: 5_364_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for

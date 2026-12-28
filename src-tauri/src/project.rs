@@ -8,8 +8,7 @@ use crate::paths;
 use crate::project_location::{ProjectKind, ProjectLocation};
 use crate::project_manifest::Route;
 use crate::project_zip::{
-    is_left_out, Extracted, ProjectArchive, ProjectFiles, MAX_IMPORT_BYTES, MAX_IMPORT_DEPTH,
-    MAX_IMPORT_ENTRIES,
+    entry_path, is_left_out, too_deep, Extracted, ProjectArchive, ProjectFiles, MAX_IMPORT_BYTES,
 };
 use crate::sandbox::{atomic_write, guard_export_dest, resolve, AtomicFile};
 
@@ -1393,6 +1392,7 @@ pub(crate) fn rel_slash(root: &Path, path: &Path) -> String {
 }
 
 pub(crate) const MAX_WALK_DEPTH: usize = 64;
+const MAX_IMPORT_ENTRIES: usize = 5000;
 
 fn walk(
     root: &Path,
@@ -5543,7 +5543,7 @@ fn safe_ad_hoc_project_path(path: &str) -> Result<PathBuf, String> {
     let candidate = Path::new(path);
     let components: Vec<_> = candidate.components().collect();
     if components.is_empty()
-        || components.len() > MAX_IMPORT_DEPTH
+        || components.len() > MAX_WALK_DEPTH
         || components
             .iter()
             .any(|component| !matches!(component, std::path::Component::Normal(_)))
@@ -5558,23 +5558,7 @@ fn safe_ad_hoc_project_path(path: &str) -> Result<PathBuf, String> {
         let segment = segment
             .to_str()
             .ok_or_else(|| "A converted filename is not valid Unicode.".to_string())?;
-        let windows_stem = segment
-            .split('.')
-            .next()
-            .unwrap_or_default()
-            .to_ascii_uppercase();
-        let windows_reserved = matches!(windows_stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
-            || (windows_stem.len() == 4
-                && (windows_stem.starts_with("COM") || windows_stem.starts_with("LPT"))
-                && windows_stem.as_bytes()[3].is_ascii_digit()
-                && windows_stem.as_bytes()[3] != b'0');
-        if segment.len() > 255
-            || segment.ends_with([' ', '.'])
-            || segment
-                .chars()
-                .any(|character| character <= '\u{1f}' || r#"<>:\"/\|?*"#.contains(character))
-            || windows_reserved
-        {
+        if !oleafly_core::portable::is_portable_component(segment) {
             return Err(
                 "A converted file has a name that is not portable across platforms.".into(),
             );
@@ -5922,14 +5906,8 @@ pub(crate) fn archive_projects(
     let scan = create_unique_temporary_directory(&paths::projects_root()?, ".oleafly-archive-scan")
         .map_err(|error| error.to_string())?;
     let found = archive
-        .extract(&scan, |rel| detection_source(rel).then(|| rel.to_string()))
-        .map(|_| {
-            let mut found = Vec::new();
-            if !is_project_folder(&scan) {
-                collect_project_folders(&scan, &scan, &mut found);
-            }
-            found
-        });
+        .extract_heads(&scan, detection_source)
+        .map(|folders| project_folders(&scan, folders));
     let _ = std::fs::remove_dir_all(&scan);
     let found = found?;
     Ok(if found.len() < 2 { Vec::new() } else { found })
@@ -5952,37 +5930,31 @@ fn is_project_folder(dir: &Path) -> bool {
         || infer_main_document(dir).is_ok_and(|main| !main.contains('/'))
 }
 
-fn collect_project_folders(root: &Path, dir: &Path, found: &mut Vec<ArchiveProject>) {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return;
-    };
-    let mut folders: Vec<PathBuf> = entries
-        .flatten()
-        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
-        .map(|entry| entry.path())
-        .collect();
-    folders.sort();
-    for folder in folders {
-        if !is_project_folder(&folder) {
-            collect_project_folders(root, &folder, found);
+fn project_folders(root: &Path, folders: Vec<(String, PathBuf)>) -> Vec<ArchiveProject> {
+    let mut found: Vec<ArchiveProject> = Vec::new();
+    if is_project_folder(root) {
+        return found;
+    }
+    for (path, folder) in folders {
+        let in_a_project = found.last().is_some_and(|project| {
+            path.strip_prefix(project.path.as_str())
+                .is_some_and(|inside| inside.starts_with('/'))
+        });
+        if in_a_project || !is_project_folder(&folder) {
             continue;
         }
-        let Ok(relative) = folder.strip_prefix(root) else {
-            continue;
-        };
-        let relative = relative.to_string_lossy().replace('\\', "/");
-        let fallback = folder_label(&relative);
         let main = infer_main_document(&folder).ok();
         found.push(ArchiveProject {
             name: oleafly_core::project_title::imported_project_title(
                 &folder,
                 main.as_deref(),
-                &fallback,
+                &folder_label(&path),
             ),
-            path: relative,
+            path,
             folder: None,
         });
     }
+    found
 }
 
 pub(crate) fn folder_label(folder: &str) -> String {
@@ -6041,20 +6013,14 @@ fn import_overleaf_project_blocking_with(
         .fallback_name()
         .filter(|stem| !stem.trim().is_empty())
         .unwrap_or_else(|| "Imported project".to_string());
-    let fill = |dir: &Path| {
-        let extracted = match source {
-            ImportSource::Archive(archive) | ImportSource::OnlineProject(archive) => {
-                crate::project_zip::extract_all(archive, dir)?
-            }
-            ImportSource::Folder(folder) => {
-                copy_tree_for_import(folder, dir, 0, &mut 0, &mut 0)?;
-                Extracted::default()
-            }
-        };
-        if !matches!(source, ImportSource::OnlineProject(_)) {
+    let fill = |dir: &Path| match source {
+        ImportSource::Archive(archive) => crate::project_zip::extract_unwrapped(archive, dir),
+        ImportSource::OnlineProject(archive) => crate::project_zip::extract_all(archive, dir),
+        ImportSource::Folder(folder) => {
+            copy_tree_for_import(folder, dir, 0, &mut 0, &mut 0)?;
             flatten_single_root_folder(dir)?;
+            Ok(Extracted::default())
         }
-        Ok(extracted)
     };
     import_filled_project(name, &fallback_name, fill, fallback_main, finalize)
         .map(|(project_id, _)| project_id)
@@ -6086,16 +6052,16 @@ pub(crate) fn import_filled_project(
                 "import {project_id}: {renamed} files got another name, because this computer can't use theirs"
             ));
         }
-        let existing = read_import_meta(&dir).map(|mut meta| {
-            meta.main_doc = extracted.path_of(&dir, &meta.main_doc);
-            meta
+        let declared = oleafly_core::read_project_json::<ProjectMeta>(&dir).and_then(|mut meta| {
+            meta.main_doc = declared_main(&dir, &extracted.path_of(&meta.main_doc)?)?;
+            Some(meta)
         });
-        let mut meta = match existing {
-            Some(mut meta) if dir.join(&meta.main_doc).is_file() => {
+        let mut meta = match declared {
+            Some(mut meta) => {
                 meta.name = project_name(&dir, &meta.main_doc);
                 meta
             }
-            _ => {
+            None => {
                 let main_doc = match infer_main_document(&dir) {
                     Ok(main_doc) => main_doc,
                     Err(error) => fallback_main(&dir).ok_or(error)?,
@@ -6115,6 +6081,8 @@ pub(crate) fn import_filled_project(
             .ok()
             .flatten();
         meta.allow_shell_escape = false;
+        meta.hidden = false;
+        meta.forked_from = None;
         crate::pdf_sync::adopt_default(&mut meta);
         pin_typst_if_unpinned(&mut meta);
         write_meta_at(&dir.join("project.json"), &meta)?;
@@ -6168,8 +6136,8 @@ pub(crate) fn apply_imported_settings(
     origin: serde_json::Value,
 ) -> Result<(), String> {
     let dir = paths::projects_root()?.join(project_id);
-    let mut meta =
-        read_import_meta(&dir).ok_or_else(|| "the imported project has no metadata".to_string())?;
+    let mut meta = oleafly_core::read_project_json::<ProjectMeta>(&dir)
+        .ok_or_else(|| "the imported project has no metadata".to_string())?;
     adopt_online_settings(&dir, &mut meta, main_doc, flavor);
     meta.extra.insert("importedFrom".to_string(), origin);
     write_meta_at(&dir.join("project.json"), &meta)
@@ -6190,16 +6158,13 @@ pub(crate) fn adopt_online_main(
     meta: &mut ProjectMeta,
     main_doc: Option<&str>,
 ) -> bool {
-    let Some(main) = main_doc.map(str::trim).filter(|main| !main.is_empty()) else {
+    let Some(main) = main_doc.and_then(|main| declared_main(dir, main)) else {
         return false;
     };
-    if meta.main_doc == main
-        || !dir.join(main).is_file()
-        || engine_for_untrusted_project(main).is_err()
-    {
+    if meta.main_doc == main || engine_for_untrusted_project(&main).is_err() {
         return false;
     }
-    meta.main_doc = main.to_string();
+    meta.main_doc = main;
     true
 }
 
@@ -6214,9 +6179,12 @@ pub(crate) fn adopt_online_engine(meta: &mut ProjectMeta, flavor: Option<&str>) 
     (meta.engine.clone(), meta.tex_flavor.clone()) != before
 }
 
-fn read_import_meta(dir: &Path) -> Option<ProjectMeta> {
-    let raw = std::fs::read_to_string(dir.join("project.json")).ok()?;
-    serde_json::from_str::<ProjectMeta>(&raw).ok()
+pub(crate) fn declared_main(dir: &Path, declared: &str) -> Option<String> {
+    let main = entry_path(declared.trim())?;
+    let file = crate::sandbox::resolve_within(dir, &main).ok()?;
+    let usable = oleafly_core::SourceFamily::of(&main).is_some()
+        && std::fs::symlink_metadata(file).is_ok_and(|metadata| metadata.is_file());
+    usable.then_some(main)
 }
 
 pub(crate) fn copy_tree_for_import(
@@ -6226,8 +6194,8 @@ pub(crate) fn copy_tree_for_import(
     entries: &mut usize,
     total: &mut u64,
 ) -> Result<(), String> {
-    if depth > MAX_IMPORT_DEPTH {
-        return Ok(());
+    if depth >= MAX_WALK_DEPTH {
+        return Err(too_deep());
     }
     std::fs::create_dir_all(dest).map_err(|e| e.to_string())?;
     for entry in std::fs::read_dir(source).map_err(|e| e.to_string())? {
@@ -6274,7 +6242,8 @@ pub(crate) fn flatten_single_root_folder(dir: &Path) -> Result<(), String> {
     if !only.file_type().map(|t| t.is_dir()).unwrap_or(false) {
         return Ok(());
     }
-    let wrapper = only.path();
+    let wrapper = unique_temporary_path(dir, ".oleafly-unwrap")?;
+    std::fs::rename(only.path(), &wrapper).map_err(|e| e.to_string())?;
     for child in std::fs::read_dir(&wrapper)
         .map_err(|e| e.to_string())?
         .flatten()
@@ -12569,6 +12538,172 @@ mod tests {
     }
 
     #[test]
+    fn a_main_document_outside_the_project_is_neither_read_nor_kept() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("import-main-outside");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let secret = b"\\documentclass{article}\n\\title{Secret plans}\n";
+        std::fs::write(data.join("secret.tex"), secret).unwrap();
+        let neighbour = crate::paths::projects_root().unwrap().join("neighbour");
+        std::fs::create_dir_all(&neighbour).unwrap();
+        std::fs::write(neighbour.join("main.tex"), secret).unwrap();
+        let absolute = data.join("secret.tex").to_string_lossy().into_owned();
+        for outside in [
+            absolute.as_str(),
+            "../neighbour/main.tex",
+            "a/../../secret.tex",
+        ] {
+            let manifest = serde_json::json!({ "main_doc": outside }).to_string();
+            let alone = data.join("alone.zip");
+            zip_with_member(&alone, "project.json", manifest.as_bytes());
+            let error = super::import_overleaf_project_blocking(None, &alone.to_string_lossy())
+                .unwrap_err();
+            assert!(
+                error.contains("project.import_no_main"),
+                "{outside}: {error}"
+            );
+
+            let beside = data.join("beside.zip");
+            zip_with_members(
+                &beside,
+                &[
+                    ("project.json", manifest.as_bytes()),
+                    ("paper.tex", ARTICLE),
+                ],
+            );
+            let folder = data.join("beside");
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(folder.join("project.json"), &manifest).unwrap();
+            std::fs::write(folder.join("paper.tex"), ARTICLE).unwrap();
+            for source in [beside, folder] {
+                let id = super::import_overleaf_project_blocking(None, &source.to_string_lossy())
+                    .unwrap();
+                let meta = read_meta(&id).unwrap();
+                assert_eq!(
+                    (meta.main_doc.as_str(), meta.name.as_str()),
+                    ("paper.tex", "Beside"),
+                    "{outside}"
+                );
+                super::apply_imported_settings(&id, Some(outside), None, serde_json::json!({}))
+                    .unwrap();
+                assert_eq!(read_meta(&id).unwrap().main_doc, "paper.tex", "{outside}");
+            }
+        }
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+        std::fs::remove_dir_all(&data).unwrap();
+    }
+
+    #[test]
+    fn an_imported_project_always_shows_in_the_library() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("import-hidden");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let archive = data.join("quiet.zip");
+        zip_with_members(
+            &archive,
+            &[
+                ("main.tex", ARTICLE),
+                (
+                    "project.json",
+                    br#"{"name":"Quiet","main_doc":"main.tex","hidden":true,"forked_from":"Old"}"#,
+                ),
+            ],
+        );
+        let id = super::import_overleaf_project_blocking(None, &archive.to_string_lossy()).unwrap();
+        let meta = read_meta(&id).unwrap();
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+        std::fs::remove_dir_all(&data).unwrap();
+        assert!(!meta.hidden && meta.forked_from.is_none());
+        assert_eq!(meta.name, "Quiet");
+    }
+
+    #[test]
+    fn projects_in_folders_this_computer_spells_differently_are_listed_and_imported() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("archive-spelling");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let archive = data.join("track.zip");
+        zip_with_members(
+            &archive,
+            &[
+                ("Cafe\u{301}/main.tex", ARTICLE),
+                ("Cafe\u{301}/r\u{e9}sum\u{e9}.txt", b"text"),
+                ("Lecture: 1/main.tex", ARTICLE),
+                ("Notes/main.tex", ARTICLE),
+                ("notes/paper.tex", ARTICLE),
+            ],
+        );
+        let listed = listed_in(&archive);
+        let names = listed
+            .iter()
+            .map(|project| project.name.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(names, ["Caf\u{e9}", "Lecture: 1", "Notes", "Notes"]);
+        let chosen = listed
+            .into_iter()
+            .map(|project| project.path)
+            .collect::<Vec<_>>();
+        let mains = crate::library_archive::import_for_test(&archive, &chosen)
+            .into_iter()
+            .map(|id| read_meta(&id).unwrap().main_doc)
+            .collect::<Vec<_>>();
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+        std::fs::remove_dir_all(&data).unwrap();
+        assert_eq!(mains, ["main.tex", "main.tex", "main.tex", "paper.tex"]);
+    }
+
+    #[test]
+    fn a_wrapped_archive_keeps_its_own_main_document_when_names_collide() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("wrapped-collision");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let archive = data.join("paper.zip");
+        zip_with_members(
+            &archive,
+            &[
+                ("paper/caf\u{e9}.tex", b"first" as &[u8]),
+                ("paper/cafe\u{301}.tex", b"second"),
+                ("paper/Why.tex", b"third"),
+                ("paper/why.tex", b"fourth"),
+                ("paper/project.json", br#"{"main_doc":"why.tex"}"#),
+            ],
+        );
+        let id = super::import_overleaf_project_blocking(None, &archive.to_string_lossy()).unwrap();
+        let main = read_meta(&id).unwrap().main_doc;
+        let text =
+            std::fs::read_to_string(crate::paths::project_dir(&id).unwrap().join(&main)).unwrap();
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+        std::fs::remove_dir_all(&data).unwrap();
+        assert_eq!(text, "fourth", "{main}");
+    }
+
+    #[test]
+    fn a_folder_import_brings_deep_files_and_a_wrapper_that_holds_its_own_name() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("import-deep");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let folder = data.join("picked");
+        let deep = format!("{}/data.csv", vec!["d"; 20].join("/"));
+        let deep_file = folder.join("thesis").join(&deep);
+        std::fs::create_dir_all(deep_file.parent().unwrap()).unwrap();
+        std::fs::write(&deep_file, "1").unwrap();
+        std::fs::write(folder.join("thesis/main.tex"), ARTICLE).unwrap();
+        std::fs::create_dir_all(folder.join("thesis/thesis")).unwrap();
+        std::fs::write(folder.join("thesis/thesis/notes.txt"), "n").unwrap();
+        let imported = super::import_overleaf_project_blocking(None, &folder.to_string_lossy());
+        let root = imported.map(|id| crate::paths::project_dir(&id).unwrap());
+        let found = root.as_ref().map(|root| {
+            (
+                root.join(&deep).is_file(),
+                root.join("thesis/notes.txt").is_file(),
+            )
+        });
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+        std::fs::remove_dir_all(&data).unwrap();
+        assert_eq!(found, Ok((true, true)));
+    }
+
+    #[test]
     fn an_imported_archive_is_named_by_its_project_file_then_its_title_then_its_file_name() {
         let _env_guard = crate::paths::data_dir_env_lock();
         let data = test_dir("import-titles");
@@ -14556,7 +14691,7 @@ mod tests {
         .await
         .unwrap_err();
 
-        assert!(error.contains("maximum folder depth"));
+        assert!(error.contains("project.too_deep"), "{error}");
         assert_eq!(std::fs::read(&destination).unwrap(), b"previous archive");
         assert_eq!(
             std::fs::read_dir(&data)

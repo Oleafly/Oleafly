@@ -407,6 +407,10 @@ a key string such as `Mod-Shift-j`, shows it at the right end of the row through
 React) or `builtInKey(id)` for a fixed editor key, so the row shows the key the
 user has now rather than the default.
 
+Pass `disabled` to a menu item, a submenu trigger or a `MenuRow` that can't run
+right now. The row goes grey and ignores the pointer, so it needs no classes of
+its own.
+
 When a menu opens both from a button and from a right-click, write its rows once
 and give them a `MenuKit` from `ui/menu-kit.ts`. `DROPDOWN_MENU_KIT` and
 `CONTEXT_MENU_KIT` hold the matching item, separator and submenu parts. The

@@ -39,7 +39,7 @@ export function ProgressDialog({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) leave();
+        if (!open && !stopping) leave();
       }}
     >
       <DialogContent

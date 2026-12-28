@@ -1,14 +1,14 @@
 import type { LibraryPlace } from "@oleafly/backend-port";
 import { type RefObject, useEffect, useRef } from "react";
+import { swallowNextClick } from "@/components/layout/reorder-drag";
 import { folderIdOf, folderKey, itemsOf } from "@/components/library/library-items";
 import { moveTo, newFolder, placeName } from "@/components/library/library-organize";
-import { edgeScrollStep, LIBRARY_ITEM, LIBRARY_ITEM_LOCKED } from "@/components/library/marquee-selection";
+import { edgeScrollStep, isMainPress, LIBRARY_ITEM, LIBRARY_ITEM_LOCKED } from "@/components/library/marquee-selection";
 import { i18n } from "@/i18n";
 import { canMove, folderById, type LibraryItems, movesTo, placeOf, topOf } from "@/lib/library-layout";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
-import { isMac } from "@/lib/utils";
 import { type LibraryDrag, NO_DRAG, useLibraryDragStore } from "@/store/library-drag";
-import { useLibraryLayoutStore } from "@/store/library-layout";
+import { mayOrganize, useLibraryLayoutStore } from "@/store/library-layout";
 import { useLibraryOrganizeStore } from "@/store/library-organize";
 import { useLibrarySelectionStore } from "@/store/library-selection";
 
@@ -20,6 +20,7 @@ export const folderTarget = folderKey;
 
 const WORKSPACE_TARGET = "workspace:";
 const NOT_A_HANDLE = "input, [aria-haspopup], [aria-expanded]";
+const ON_TOP = `[${DROP_TARGET}], [${LIBRARY_ITEM}]`;
 const START_DISTANCE = 5;
 const OPEN_FOLDER_MS = 900;
 const MAKE_FOLDER_MS = 320;
@@ -100,15 +101,12 @@ function pressedKey(target: EventTarget | null): string | null {
   return target.closest(`[${FOLDER_PROJECT}]`)?.getAttribute(FOLDER_PROJECT) ?? item.getAttribute(LIBRARY_ITEM);
 }
 
-export function swallowNextClick(): void {
-  const swallow = (event: MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-  };
-  const release = () => window.removeEventListener("click", swallow, true);
-  window.addEventListener("click", swallow, true);
-  window.addEventListener("pointerup", () => window.setTimeout(release, 0), { capture: true, once: true });
-  window.addEventListener("pointerdown", release, { capture: true, once: true });
+export function swallowGestureClick(): void {
+  const gesture = new AbortController();
+  const listen = { capture: true, signal: gesture.signal };
+  const end = () => gesture.abort();
+  window.addEventListener("pointerup", swallowNextClick, listen);
+  for (const type of ["pointerup", "pointercancel", "pointerdown"]) window.addEventListener(type, end, listen);
 }
 
 function land(element: Element | undefined, finish: () => void): void {
@@ -153,6 +151,7 @@ export function useLibraryDrag(
       if (view.current.list && !view.current.searching && element.hasAttribute(LIBRARY_ITEM)) {
         useLibraryOrganizeStore.getState().setExpanded(place.folder, true);
       } else {
+        current.inside = scroller.contains(element);
         useLibraryLayoutStore.getState().open(place);
         current.aim = null;
         show({ over: null, hint: idleHint(current) });
@@ -181,7 +180,7 @@ export function useLibraryDrag(
 
     const hover = (current: Lifted) => {
       const element = elementUnder(pointer);
-      const inside = element !== null && scroller.contains(element);
+      const inside = scroller.contains(element) && !element?.closest(ON_TOP);
       const aim = aimAt(element, current.items);
       if (aim?.key === current.aim?.key && aim?.element === current.aim?.element && inside === current.inside) return;
       window.clearTimeout(current.timer);
@@ -191,17 +190,21 @@ export function useLibraryDrag(
       if (aim) linger(current, aim);
     };
 
-    const scrollAtEdges = () => {
+    const follow = () => {
       const current = lifted;
       if (!current) return;
       current.frame = 0;
+      hover(current);
       const bounds = scroller.getBoundingClientRect();
       const overHeader = current.aim !== null && !scroller.contains(current.aim.element);
       const step = overHeader ? 0 : edgeScrollStep(pointer.y, bounds.top + HEADER_PX, bounds.bottom);
       if (step === 0) return;
       scroller.scrollTop += step;
-      hover(current);
-      current.frame = requestAnimationFrame(scrollAtEdges);
+      current.frame = requestAnimationFrame(follow);
+    };
+
+    const followNextFrame = (current: Lifted) => {
+      if (!current.frame) current.frame = requestAnimationFrame(follow);
     };
 
     const release = (): Lifted | null => {
@@ -221,11 +224,12 @@ export function useLibraryDrag(
     };
 
     const lift = ({ pointerId, key }: Pressed) => {
+      pressed = null;
+      if (!mayOrganize()) return;
       const { ids } = useLibrarySelectionStore.getState();
       const keys = ids.has(key) ? new Set(ids) : new Set([key]);
-      pressed = null;
       lifted = { pointerId, items: itemsOf(keys), aim: null, inside: false, timer: 0, frame: 0 };
-      swallowNextClick();
+      swallowGestureClick();
       show({ ...NO_DRAG, keys });
     };
 
@@ -249,7 +253,7 @@ export function useLibraryDrag(
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (event.button !== 0 || event.pointerType === "touch" || (isMac && event.ctrlKey) || lifted) return;
+      if (!isMainPress(event) || event.pointerType === "touch" || lifted) return;
       const key = pressedKey(event.target);
       if (key) pressed = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, key };
     };
@@ -269,7 +273,13 @@ export function useLibraryDrag(
       if (!lifted) return;
       if (ghost) ghost.style.transform = ghostAt(pointer);
       hover(lifted);
-      if (!lifted.frame) lifted.frame = requestAnimationFrame(scrollAtEdges);
+      followNextFrame(lifted);
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (!lifted) return;
+      scroller.scrollTop += event.deltaY;
+      followNextFrame(lifted);
     };
 
     const onPointerUp = (event: PointerEvent) => {
@@ -288,6 +298,7 @@ export function useLibraryDrag(
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", cancel);
+    window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("blur", cancel);
     window.addEventListener("keydown", onKeyDown, true);
     return () => {
@@ -295,6 +306,7 @@ export function useLibraryDrag(
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("blur", cancel);
       window.removeEventListener("keydown", onKeyDown, true);
       cancel();

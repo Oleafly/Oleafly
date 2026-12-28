@@ -117,10 +117,12 @@ import type { FolderActions } from "@/components/library/FolderTile";
 import { LibraryDragLayer } from "@/components/library/LibraryDragLayer";
 import { LibraryPlaceMenu } from "@/components/library/LibraryPlaceMenu";
 import { useLibraryDrag } from "@/components/library/library-drag";
+import { startMoveOf, useCanOrganize } from "@/components/library/library-organize";
 import { NewFolderButton } from "@/components/library/NewFolderButton";
 import { WorkspaceSwitcher } from "@/components/library/WorkspaceSwitcher";
 import { useLibraryKeys } from "@/components/library/use-library-keys";
 import {
+  useCloseOnLeave,
   useLayoutNotice,
   useLibraryView,
   useShowRenamedFolder,
@@ -194,6 +196,7 @@ function SelectionActions({
 }: Readonly<{ projects: readonly ProjectInfo[]; children: ReactNode }>) {
   const { t } = useTranslation(["library"]);
   const active = useLibrarySelectionStore((state) => state.ids.size > 0);
+  const canChange = useCanOrganize();
   const label = t(($) => $.library.organize.move.selected);
   return (
     <div className="order-2 flex min-w-[8.25rem] items-center gap-1.5">
@@ -205,7 +208,8 @@ function SelectionActions({
             size="icon"
             aria-label={label}
             className={TOOLBAR_BUTTON}
-            onClick={() => useLibraryOrganizeStore.getState().move([...useLibrarySelectionStore.getState().ids])}
+            disabled={!canChange}
+            onClick={() => startMoveOf([...useLibrarySelectionStore.getState().ids])}
           >
             <FolderSymlink aria-hidden="true" className="size-4" />
           </Button>
@@ -677,6 +681,7 @@ export function Library() {
   useShownSelection(entries);
   useShowRenamedFolder(entries, leaveSearch);
   useLayoutNotice();
+  useCloseOnLeave(onLibrary);
   const favoriteSet = useMemo(() => new Set(favs), [favs]);
   const forkNames = useMemo(() => {
     const names = new Map<string, string>();
@@ -1347,7 +1352,7 @@ export function Library() {
       </LibraryPlaceMenu>
       </div>
 
-      <LibraryDragLayer infoOf={view.infoOf} scrollRef={scrollRef} />
+      <LibraryDragLayer infoOf={view.infoOf} />
       {moving ? (
         <Suspense fallback={null}>
           <MoveToDialog keys={moving} workspaces={workspaces} infoOf={view.infoOf} />

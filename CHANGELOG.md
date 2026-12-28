@@ -72,6 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Control-click on a Mac opens a right-click menu without also clicking what is under it.
 - A ZIP import on Windows keeps files whose names Windows can't use, such as `fig:1.pdf` or `aux.tex`, under a close name. Files whose names differ only in capitals no longer overwrite each other on Windows and Macs.
+- Importing a ZIP or a folder keeps files that are more than 16 folders deep. They used to be left out without a word. A ZIP can also have more than 5,000 files now. A ZIP whose only folder holds another folder of the same name used to fail and now imports.
+- Switching to another cloud account while Oleafly renews its sign-in no longer mixes the two accounts.
 - Fast math works at the start of a line inside `\[ \]`, `$$` and `equation`. Triggers such as `bmat` did nothing there.
 - Every template in the template packs now works, in the app and in the CLI. About 4,100 of the 5,190 downloaded and then never appeared in New project, and `oleafly new` stopped with "The downloaded template isn't usable." That was all of the Typst and university packs and part of the community ones. Get and create project, where Open in Oleafly on the website takes you, now opens New project with that template picked. Templates you already downloaded work without downloading them again. (#690)
 - `oleafly new` now downloads the fonts a template needs. It used to stop and send you to Settings > Downloads in the app.

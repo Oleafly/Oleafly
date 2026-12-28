@@ -91,6 +91,7 @@ pub(crate) struct Inner {
     pub(crate) revoked: Vec<String>,
     pub(crate) delays: BTreeMap<String, std::time::Duration>,
     pub(crate) arrivals: BTreeMap<String, usize>,
+    pub(crate) during_token: Option<Box<dyn FnOnce() + Send>>,
 }
 
 fn dropbox_hash(bytes: &[u8]) -> String {
@@ -226,6 +227,7 @@ impl Inner {
             revoked: Vec::new(),
             delays: BTreeMap::new(),
             arrivals: BTreeMap::new(),
+            during_token: None,
         }
     }
 
@@ -284,7 +286,7 @@ impl Inner {
         token
     }
 
-    fn mint_refresh(&mut self) -> String {
+    pub(crate) fn mint_refresh(&mut self) -> String {
         self.next_id += 1;
         let token = format!("{:08x}-refresh-{}", self.tag, self.next_id);
         self.refresh.insert(token.clone());
@@ -358,6 +360,9 @@ impl Inner {
     fn serve(&mut self, path: &str, headers: &HeaderMap, body: &[u8]) -> Response {
         if path == "/oauth2/token" {
             *self.calls.entry("oauth2/token".into()).or_default() += 1;
+            if let Some(meanwhile) = self.during_token.take() {
+                meanwhile();
+            }
             if let Some(reply) = self.take_fault("oauth2/token", &Value::Null) {
                 return reply_response(reply);
             }

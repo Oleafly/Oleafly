@@ -5,10 +5,15 @@ import { Bookmark, BookmarkCheck, GitFork } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { randomFraction } from "@/lib/random";
+import { hexColorValue } from "@/lib/text-appearance";
 
 type Variant = "book" | "simple" | "stripe";
 
 export const DEFAULT_BOOK_COLOR = "#1982c4";
+
+export function safeBookColor(value: unknown): string {
+  return hexColorValue(value) || DEFAULT_BOOK_COLOR;
+}
 
 export const BOOK_COLOR_OPTIONS: { name: string; hex: string }[] = [
   { name: "Blue", hex: DEFAULT_BOOK_COLOR },

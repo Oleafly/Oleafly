@@ -2,7 +2,7 @@
 import type { LibraryLayout } from "@oleafly/backend-port";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ refuse: false }));
+const mocks = vi.hoisted(() => ({ refuse: false, elsewhere: "" }));
 
 vi.mock("@/lib/tauri", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tauri")>()),
@@ -18,7 +18,7 @@ import type { ProjectInfo } from "@/lib/tauri";
 import { useFilesStore } from "./files";
 import { useHomeViewStore } from "./home-view";
 import { useLibraryLayoutStore } from "./library-layout";
-import { rememberOrigin, useProjectTrailStore } from "./project-trail";
+import { openFromPage, useProjectTrailStore } from "./project-trail";
 
 const PHD = { workspace: "main", folder: "phd" };
 const LAYOUT: LibraryLayout = {
@@ -35,10 +35,15 @@ const libraryPage = () => {
 
 beforeEach(() => {
   mocks.refuse = false;
+  mocks.elsewhere = "";
   useFilesStore.setState({
     projectId: null,
+    saveBlocked: null,
+    files: {},
     projects: ["a", "b", "c"].map((id) => ({ id, name: `Paper ${id}` }) as ProjectInfo),
-    openProject: async (id) => useFilesStore.setState({ projectId: id }),
+    openProject: async (id) => {
+      if (id !== mocks.elsewhere) useFilesStore.setState({ projectId: id });
+    },
     closeProject: async () => {
       if (mocks.refuse) return;
       useFilesStore.setState({ projectId: null });
@@ -101,9 +106,7 @@ describe("the way back from a project", () => {
 
   it("goes back to Notes and to a tool", async () => {
     useHomeViewStore.getState().goTo("notes");
-    rememberOrigin();
-    useHomeViewStore.getState().goTo("library");
-    await open("a");
+    await openFromPage("a");
     expect(wayBack()?.name).toBe("Notes");
     await goBack();
     expect(useHomeViewStore.getState().page).toBe("notes");
@@ -112,6 +115,70 @@ describe("the way back from a project", () => {
     expect(wayBack()?.name).toBe("Oleafly Tools");
     await goHome();
     expect(useHomeViewStore.getState().page).toBe("library");
+  });
+
+  it.each([
+    ["converter", { activeConverter: "word-to-latex" }, "Word to LaTeX"],
+    ["converter", { activeConverter: null }, "Oleafly Tools"],
+    ["reference", { activeReferenceTool: "doi-to-bibtex" }, "DOI to BibTeX"],
+    ["reference", { activeReferenceTool: null }, "Oleafly Tools"],
+  ] as const)("names the tool it was opened from: %s with %o", async (page, active, name) => {
+    useHomeViewStore.getState().goTo(page);
+    useHomeViewStore.setState(active as never);
+    await open("a");
+    expect(wayBack()?.name).toBe(name);
+  });
+
+  it("forgets the page when its project opened in another window instead", async () => {
+    useHomeViewStore.getState().goTo("notes");
+    mocks.elsewhere = "a";
+    await openFromPage("a");
+    useLibraryLayoutStore.getState().open(PHD);
+    await open("b");
+    expect(wayBack()?.name).toBe("PhD");
+  });
+
+  it("never offers the open project once the one between is deleted", async () => {
+    useLibraryLayoutStore.getState().open(PHD);
+    for (const id of ["a", "b", "a"]) await open(id);
+    useFilesStore.setState({ projects: [{ id: "a", name: "Paper a" } as ProjectInfo] });
+    expect(wayBack()?.name).toBe("PhD");
+    await goBack();
+    expect([shown(), place()]).toEqual([null, PHD]);
+  });
+
+  it("keeps the way back when another project opens during a step back", async () => {
+    useLibraryLayoutStore.getState().open(PHD);
+    await open("a");
+    await open("b");
+    useFilesStore.setState({ openProject: async () => useFilesStore.setState({ projectId: "c" }) });
+    await goBack();
+    expect([shown(), wayBack()?.name]).toEqual(["c", "Paper b"]);
+  });
+
+  it.each([
+    ["discards", true, ["a", "PhD"]],
+    ["keeps", false, ["c", "Paper b"]],
+  ])("waits for the unsaved changes prompt when the person %s them", async (_what, leave, expected) => {
+    useLibraryLayoutStore.getState().open(PHD);
+    await open("a");
+    await open("b");
+    const { openProject } = useFilesStore.getState();
+    useFilesStore.setState({
+      openProject: async (id) =>
+        useFilesStore.setState({
+          saveBlocked: { action: "switch", targetProjectId: id, failures: [] },
+          openProject,
+        }),
+    });
+    await goBack();
+    expect(shown()).toBe("b");
+    if (leave) await useFilesStore.getState().discardUnsavedAndLeave();
+    else {
+      useFilesStore.getState().dismissSaveBlocked();
+      await open("c");
+    }
+    expect([shown(), wayBack()?.name]).toEqual(expected);
   });
 
   it("stays where it is when the project cannot be left", async () => {
@@ -134,6 +201,18 @@ describe("the way back from a project", () => {
     useProjectTrailStore.setState(kept);
     await open("b");
     expect(wayBack()?.name).toBe("Paper a");
+  });
+
+  it.each([
+    [{ current: "b", stops: [{ kind: "project", id: "a" }] }, "b"],
+    [{ current: 3, stops: [] }, null],
+    [{ current: "b", stops: "a" }, null],
+    [null, null],
+  ])("starts again when what it kept is not a trail: %j", async (kept, current) => {
+    sessionStorage.setItem("oleafly.project-trail", JSON.stringify(kept));
+    vi.resetModules();
+    const fresh = await import("./project-trail");
+    expect(fresh.useProjectTrailStore.getState().current).toBe(current);
   });
 
   it("never remembers more than twenty steps", async () => {

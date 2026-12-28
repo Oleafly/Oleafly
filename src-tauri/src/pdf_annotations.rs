@@ -464,10 +464,21 @@ impl PdfAnnotation {
             .is_ok_and(|annotation| check_new(&annotation).is_ok())
     }
 
-    fn paths(&mut self) -> impl Iterator<Item = &mut String> {
-        let source = self.source.as_mut().map(|source| &mut source.path);
-        let applied = self.applied.as_mut().map(|applied| &mut applied.path);
-        source.into_iter().chain(applied)
+    fn bring_in(&mut self, place: impl Fn(&str) -> Option<String>) {
+        self.quote = clamp_quote(std::mem::take(&mut self.quote));
+        self.boxes = clamp_boxes(std::mem::take(&mut self.boxes));
+        self.source = self.source.take().and_then(|source| {
+            Some(clamp_source(PdfAnnotationSource {
+                path: place(&source.path)?,
+                ..source
+            }))
+        });
+        self.applied = self.applied.take().and_then(|applied| {
+            Some(PdfAnnotationApplied {
+                path: place(&applied.path)?,
+                ..applied
+            })
+        });
     }
 
     fn apply(&mut self, update: PdfAnnotationUpdate, now: i64) {
@@ -718,17 +729,34 @@ fn save(location: &ProjectLocation, bytes: &[u8]) -> Result<(), String> {
         .map_err(|error| format!("Could not save the PDF annotations: {error}"))
 }
 
-pub(crate) fn exported(location: &ProjectLocation) -> Result<Option<Vec<u8>>, String> {
-    let file = match std::fs::File::open(location.private_state_dir().join(STATE_FILE)) {
-        Ok(file) => file,
+fn read_state(location: &ProjectLocation) -> Result<Option<Vec<u8>>, String> {
+    let directory = location.private_state_dir();
+    if crate::paths::existing_real_directory(&directory, "project data")?.is_none() {
+        return Ok(None);
+    }
+    let path = directory.join(STATE_FILE);
+    match std::fs::symlink_metadata(&path) {
+        Ok(metadata) if metadata.is_file() => {}
+        Ok(_) => return Err(unreadable("not an ordinary file")),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(unreadable(error)),
-    };
+    }
     let mut bytes = Vec::new();
-    file.take(MAX_FILE_BYTES + 1)
-        .read_to_end(&mut bytes)
+    std::fs::File::open(&path)
+        .and_then(|file| file.take(MAX_FILE_BYTES + 1).read_to_end(&mut bytes))
         .map_err(unreadable)?;
-    if bytes.len() as u64 > MAX_FILE_BYTES {
+    Ok(Some(bytes))
+}
+
+fn too_big(bytes: &[u8]) -> bool {
+    bytes.len() as u64 > MAX_FILE_BYTES
+}
+
+pub(crate) fn exported(location: &ProjectLocation) -> Result<Option<Vec<u8>>, String> {
+    let Some(bytes) = read_state(location)? else {
+        return Ok(None);
+    };
+    if too_big(&bytes) {
         return Err(unreadable("the file is too large"));
     }
     if is_newer(&bytes) {
@@ -741,17 +769,15 @@ pub(crate) fn exported(location: &ProjectLocation) -> Result<Option<Vec<u8>>, St
 pub(crate) fn import(
     location: &ProjectLocation,
     bytes: &[u8],
-    new_path: impl Fn(&str) -> Option<String>,
+    place: impl Fn(&str) -> Option<String>,
 ) -> Result<usize, String> {
     if is_newer(bytes) {
         return save(location, bytes).map(|()| 0);
     }
     let mut store = serde_json::from_slice::<Store>(bytes).map_err(unreadable)?;
     let dropped = store.keep_valid();
-    for path in store.items.iter_mut().flat_map(PdfAnnotation::paths) {
-        if let Some(renamed) = new_path(path) {
-            *path = renamed;
-        }
+    for item in &mut store.items {
+        item.bring_in(&place);
     }
     write_store(location, &store.settled())?;
     Ok(dropped)
@@ -764,16 +790,13 @@ fn load_store(location: &ProjectLocation) -> Result<Loaded, String> {
         read_only: false,
         set_aside,
     };
-    let too_big = std::fs::metadata(&path).is_ok_and(|metadata| metadata.len() > MAX_FILE_BYTES);
-    let bytes = match std::fs::read(&path) {
-        Ok(_) if too_big => {
-            crate::cloud::state::set_aside(&path);
-            return Ok(fresh(true));
-        }
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(fresh(false)),
-        Err(error) => return Err(unreadable(error)),
+    let Some(bytes) = read_state(location)? else {
+        return Ok(fresh(false));
     };
+    if too_big(&bytes) {
+        crate::cloud::state::set_aside(&path);
+        return Ok(fresh(true));
+    }
     let newer = is_newer(&bytes);
     match serde_json::from_slice::<Store>(&bytes) {
         Ok(store) => Ok(Loaded {
@@ -1504,7 +1527,7 @@ mod tests {
         items.push(broken("id", "".into()));
 
         std::fs::remove_dir_all(project.root.join(".oleafly")).unwrap();
-        let renamed = |path: &str| (path == "why?.tex").then(|| "why_.tex".to_owned());
+        let renamed = |path: &str| Some(path.replace('?', "_"));
         let bring =
             |value: &Value| import(&project.location(), value.to_string().as_bytes(), renamed);
         assert_eq!(bring(&stored).unwrap(), 5);
@@ -1530,6 +1553,56 @@ mod tests {
         assert_eq!(project.saved(), newer);
         assert!(bring(&json!("nothing")).is_err());
         assert_eq!(project.saved(), newer);
+    }
+
+    #[test]
+    fn an_import_is_held_to_the_limits_of_an_annotation_made_here() {
+        let project = Fixture::new("pdf-annotations-import-limits");
+        add_one(project.id, reviewed("one")).unwrap();
+        let mut stored = project.saved();
+        let item = &mut stored["items"][0];
+        item["quote"]["text"] = "q".repeat(MAX_QUOTE + 1).into();
+        item["source"]["excerpt"] = "e".repeat(MAX_EXCERPT + 1).into();
+        item["boxes"] = vec![item["boxes"][0].clone(); MAX_BOXES + 1].into();
+        let mut outside = item.clone();
+        outside["id"] = "outside".into();
+        outside["number"] = 2.into();
+        outside["source"]["path"] = "/etc/passwd".into();
+        outside["applied"]["path"] = "../other/main.tex".into();
+        stored["items"].as_array_mut().unwrap().push(outside);
+
+        let inside = |path: &str| {
+            (!path.starts_with('/') && !path.starts_with("..")).then(|| path.to_owned())
+        };
+        let bytes = stored.to_string();
+        assert_eq!(import(&project.location(), bytes.as_bytes(), inside), Ok(0));
+        let items = project.items();
+        assert_eq!(items[0].quote.text.len(), MAX_QUOTE);
+        assert_eq!(items[0].source.as_ref().unwrap().excerpt.len(), MAX_EXCERPT);
+        assert_eq!(items[0].boxes.len(), MAX_BOXES);
+        assert!(items[0].applied.is_some());
+        assert_eq!((&items[1].source, &items[1].applied), (&None, &None));
+        assert_eq!(items[1].comment, "one");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symlinked_annotation_file_is_never_read_or_exported() {
+        let project = Fixture::new("pdf-annotations-file-symlink");
+        let outside = tempfile::tempdir().unwrap();
+        let secret = outside.path().join("secret.json");
+        std::fs::write(&secret, r#"{"version":9,"token":"secret"}"#).unwrap();
+        let state = project.root.join(".oleafly");
+        std::fs::create_dir(&state).unwrap();
+        std::os::unix::fs::symlink(&secret, state.join(STATE_FILE)).unwrap();
+        assert!(exported(&project.location()).is_err());
+        assert!(list(project.id).is_err());
+
+        std::fs::remove_dir_all(&state).unwrap();
+        std::fs::rename(&secret, outside.path().join(STATE_FILE)).unwrap();
+        std::os::unix::fs::symlink(outside.path(), &state).unwrap();
+        assert!(exported(&project.location()).is_err());
+        assert!(list(project.id).is_err());
     }
 
     #[test]

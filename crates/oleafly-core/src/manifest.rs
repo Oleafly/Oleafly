@@ -1,6 +1,8 @@
 use crate::{Error, ErrorKind, Result};
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
+use std::io::Read as _;
 use std::path::Path;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -514,7 +516,21 @@ impl Default for ProjectManifest {
     }
 }
 
+pub(crate) const MANIFEST_FILE: &str = "project.json";
 pub const MAX_MANIFEST_BYTES: u64 = 4 * 1024 * 1024;
+
+pub fn read_project_json<T: DeserializeOwned>(dir: &Path) -> Option<T> {
+    let mut bytes = Vec::new();
+    std::fs::File::open(dir.join(MANIFEST_FILE))
+        .ok()?
+        .take(MAX_MANIFEST_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    if bytes.len() as u64 > MAX_MANIFEST_BYTES {
+        return None;
+    }
+    serde_json::from_slice(&bytes).ok()
+}
 
 pub fn sniff_oleafly_manifest(bytes: &[u8]) -> Option<ProjectManifest> {
     let value: serde_json::Value = serde_json::from_slice(bytes).ok()?;
