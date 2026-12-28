@@ -13,11 +13,9 @@ export interface EditorSpot {
   line: number;
   column: number;
   word: string;
-  /** The Markdown Visual editor, which has no source positions. */
   visual: boolean;
 }
 
-/** Where the user is as an action starts. Later steps still use this. */
 export function editorSpot(): EditorSpot | null {
   const path = useFilesStore.getState().activePath;
   if (!path) return null;
@@ -47,7 +45,6 @@ export function editorSpot(): EditorSpot | null {
 const isAbsolute = (path: string): boolean => /^(?:[A-Za-z]:)?\//u.test(path);
 const stem = (path: string): string => path.replace(/\.[^./]+$/u, "");
 
-/** Runs start in different folders, so every path is written from the one its step runs in. */
 export function pathFrom(folder: string, path: string, project: string): string {
   if (isAbsolute(path)) return path;
   if (isAbsolute(folder)) return `${project}/${path}`;
@@ -56,7 +53,6 @@ export function pathFrom(folder: string, path: string, project: string): string 
   let shared = 0;
   while (shared < from.length && shared < to.length - 1 && from[shared] === to[shared]) shared += 1;
   const relative = [...from.slice(shared).map(() => ".."), ...to.slice(shared)].join("/");
-  // A file called `--shell-escape.tex` is a file, never an option.
   if (relative.startsWith("-")) return `./${relative}`;
   return relative || ".";
 }
@@ -130,10 +126,8 @@ export function valuesFor(folder: StepFolder, context: RunContext, answers: Read
   };
 }
 
-/** What a step sees of the document as `OLEAFLY_*`, so a script needs no arguments. */
 export function environmentOf({ variables }: TemplateValues): Record<string, string> {
   return Object.fromEntries(
-    // Environment variables have a size limit on every system. Long selections go through standard input.
     Object.entries(variables).map(([name, value]) => [`OLEAFLY_${name}`, (name === "SELECTION" ? value.slice(0, 8000) : value).replaceAll("\0", "")]),
   );
 }

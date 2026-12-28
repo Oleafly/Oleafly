@@ -30,7 +30,6 @@ export interface KeyConflict {
 export interface KeysInUse {
   readonly bindings: Readonly<Record<ShortcutId, ShortcutBinding>>;
   readonly keys: Readonly<EditorKeyBindings>;
-  // The shortcuts that can act now, which leaves out Notes' while it is off.
   readonly inEffect: readonly ShortcutDefinition[];
 }
 
@@ -46,19 +45,14 @@ export function sameAction(left: KeyAction, right: KeyAction): boolean {
   return left.kind === right.kind && left.id === right.id;
 }
 
-// Ctrl-/ toggles a comment in the editor and opens the shortcut reference
-// everywhere else, as the shortcut reference itself says.
 function sharesOnPurpose(app: ShortcutId, editor: EditorKeyId): boolean {
   return app === "shortcutReference" && editor === "toggleComment";
 }
 
-/** Whether an application shortcut also waits for its key while the document has the focus. */
 export function worksInEditor(id: ShortcutId): boolean {
   const scope = SCOPES.get(id);
   return scope === undefined || scope === "tabs";
 }
-
-/** Whether both actions can be waiting for a key at the same moment. */
 export function actionsMeet(left: KeyAction, right: KeyAction): boolean {
   if (left.kind === "app" && right.kind === "app") return shortcutScopesOverlap(SCOPES.get(left.id), SCOPES.get(right.id));
   if (left.kind === "editor" && right.kind === "editor") return true;
@@ -79,7 +73,6 @@ function actionsByKey({ bindings, keys, inEffect }: KeysInUse): Map<string, KeyA
   return byKey;
 }
 
-/** Keys that two actions wait for at once, so only one of them can answer. */
 export function findKeyConflicts(inUse: KeysInUse): KeyConflict[] {
   return [...actionsByKey(inUse)].flatMap(([key, actions]) => {
     if (actions.length < 2) return [];
@@ -100,7 +93,6 @@ export function actionsUsingKey(key: string, action: KeyAction, inUse: KeysInUse
 
 const KEY_RANGE = /^(.*)(\d)–(\d)$/u;
 
-// "Mod-Alt-1–6" stands for six keys.
 function eachKey(key: string): string[] {
   const range = KEY_RANGE.exec(key);
   if (!range) return [key];
@@ -108,7 +100,6 @@ function eachKey(key: string): string[] {
   return Array.from({ length: Number(last) - Number(first) + 1 }, (_, index) => `${prefix}${Number(first) + index}`);
 }
 
-/** The fixed key that already answers to `key`, among the categories that matter. */
 export function builtInUsingKey(
   key: string,
   matters: (category: BuiltInKeyCategory, id: BuiltInKeyId) => boolean,

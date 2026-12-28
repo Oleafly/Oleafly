@@ -34,7 +34,18 @@ const NAMES = [
   "load_image",
   "open_overleaf_live",
   "list_overleaf_projects",
+  "remember_note",
+  "forget_note",
+  "list_notes",
+  "run_command",
+  "show_location",
+  "set_main_doc",
+  "desktop_apps",
+  "create_research_task",
+  "research_task_status",
+  "verify_pdf_pages",
   "load_skill",
+  "read_skill_file",
 ];
 
 const TOOLS: ToolSet = Object.fromEntries(NAMES.map((name) => [name, { execute: () => Promise.resolve({}) }]));
@@ -63,6 +74,134 @@ describe("assistantProfile", () => {
   it("picks the local profile for a local model and the full one otherwise", () => {
     expect(assistantProfile(true, ["terminal"])).toBe("local");
     expect(assistantProfile(false, [])).toBe("full");
+  });
+
+  it("auto-selects compile-fix on local models for pasted errors, live error fixes, and follow-ups", () => {
+    expect(
+      assistantProfile(true, [], {
+        text: "Fix these errors in my paper:\n\\documentclass{article}\n! Missing } inserted.\nl.29 \\frac{1}{2",
+      }),
+    ).toBe("compile-fix");
+    expect(
+      assistantProfile(true, [], {
+        text: "figures/plot.tex:12: Undefined control sequence",
+      }),
+    ).toBe("compile-fix");
+    expect(
+      assistantProfile(true, [], {
+        text: "Fix the compile errors in main.tex",
+        hasLiveCompileErrors: true,
+      }),
+    ).toBe("compile-fix");
+    expect(
+      assistantProfile(true, [], {
+        text: "fix the rest",
+        hasLiveCompileErrors: true,
+        priorWasCompileFix: true,
+      }),
+    ).toBe("compile-fix");
+    expect(
+      assistantProfile(true, [], {
+        text: "yes, go ahead",
+        hasLiveCompileErrors: true,
+        priorWasCompileFix: true,
+      }),
+    ).toBe("compile-fix");
+    expect(
+      assistantProfile(true, [], {
+        text: "yes, please fix it",
+        hasLiveCompileErrors: true,
+        priorWasCompileFix: true,
+      }),
+    ).toBe("compile-fix");
+    expect(
+      assistantProfile(true, [], {
+        text: "Fix the compile errors in main.tex",
+        hasLiveCompileErrors: false,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "Fix the compile error and draw a TikZ figure of the circuit",
+        hasLiveCompileErrors: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "Rewrite the introduction and fix compile errors",
+        hasLiveCompileErrors: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "Explain why ! Missing $ inserted happened",
+        hasLiveCompileErrors: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "What does ! Missing $ inserted mean?",
+        hasLiveCompileErrors: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "! Missing } inserted. 这个报错是什么意思？",
+        hasLiveCompileErrors: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "Fix the undefined control sequence and also add a new bibliography section",
+        hasLiveCompileErrors: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "Also check my citations please",
+        hasLiveCompileErrors: true,
+        priorWasCompileFix: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "Tell me more about that warning",
+        hasLiveCompileErrors: true,
+        priorWasCompileFix: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "Fix the compile errors",
+        hasLiveCompileErrors: true,
+        chatOnly: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [COMPILE_ERRORS_CONTEXT], {
+        chatOnly: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "Fix the compile errors",
+        hasLiveCompileErrors: true,
+        canCompileFix: false,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(true, [], {
+        text: "Fix the compile errors",
+        hasLiveCompileErrors: true,
+        planGated: true,
+      }),
+    ).toBe("local");
+    expect(
+      assistantProfile(false, [], {
+        text: "! Missing } inserted.\nl.29 \\frac{1}{2",
+        hasLiveCompileErrors: true,
+      }),
+    ).toBe("full");
   });
 });
 
@@ -153,19 +292,191 @@ describe("profileTools", () => {
     expect(compile).toHaveBeenCalledTimes(2);
   });
 
-  it("leaves out the theme toggle and every on-request group for a plain local turn", () => {
+  it("leaves out the theme toggle and the five specialized on-request groups while keeping core tools", () => {
     const kept = names(profileTools(TOOLS, "local", intent()));
     expect(kept).toEqual([
       "compile",
       "create_file",
+      "create_research_task",
+      "desktop_apps",
+      "forget_note",
       "get_log",
       "get_pdf_text",
+      "list_notes",
       "load_skill",
       "read_file",
+      "read_skill_file",
+      "remember_note",
       "replace_in_file",
+      "research_task_status",
+      "run_command",
+      "set_main_doc",
+      "show_location",
       "update_todos",
+      "verify_pdf_pages",
       "write_file",
     ]);
+  });
+
+  it("drops verify_pdf_pages on text-only local models", () => {
+    const kept = profileTools(TOOLS, "local", intent({ vision: false }));
+    expect(kept).not.toHaveProperty("verify_pdf_pages");
+    expect(kept).toHaveProperty("get_pdf_text");
+  });
+
+  it("keeps core, memory, shell, navigation, and skill tools available for non-English local prompts", () => {
+    const kept = profileTools(TOOLS, "local", intent({ text: "记住这个约定并跳转到第30行" }));
+    expect(kept).toHaveProperty("remember_note");
+    expect(kept).toHaveProperty("run_command");
+    expect(kept).toHaveProperty("show_location");
+    expect(kept).toHaveProperty("set_main_doc");
+    expect(kept).toHaveProperty("load_skill");
+  });
+
+  it("preserves box warnings in compile and get_log when the user asks about layout warnings", async () => {
+    const warningLog = [
+      ...Array.from({ length: 40 }, (_, i) => `(/usr/local/texlive/pkg${i}.sty Package: pkg${i})`),
+      "Overfull \\hbox (12pt too wide) in paragraph at lines 10--12",
+    ].join("\n");
+    const tools = profileTools(
+      {
+        ...TOOLS,
+        compile: {
+          description: "Compile",
+          execute: () =>
+            Promise.resolve({
+              success: true,
+              errors: [],
+              diagnostics: [{ severity: "warning", message: "Overfull \\hbox (12pt too wide)" }],
+            }),
+        },
+        get_log: {
+          description: "Log",
+          execute: () => Promise.resolve({ log: warningLog }),
+        },
+      },
+      "local",
+      intent({ text: "Fix the Overfull hbox warnings in main.tex" }),
+    );
+    const compileOut = (await tools.compile.execute?.({})) as { diagnostics?: { message: string }[] };
+    expect(compileOut.diagnostics).toEqual([{ severity: "warning", message: "Overfull \\hbox (12pt too wide)" }]);
+    const logOut = (await tools.get_log.execute?.({})) as { log: string };
+    expect(logOut.log).toContain("Overfull \\hbox (12pt too wide)");
+  });
+
+  it("distills compile and get_log results and shortens descriptions on local turns", async () => {
+    const noisyLog = [
+      ...Array.from({ length: 50 }, (_, i) => `(/usr/local/texlive/pkg${i}.sty Package: pkg${i})`),
+      "! Undefined control sequence.",
+      "l.12 \\badcmd",
+      ...Array.from({ length: 30 }, (_, i) => `Overfull \\hbox at line ${i + 1}`),
+    ].join("\n");
+    const compile = vi.fn(() =>
+      Promise.resolve({
+        success: false,
+        has_pdf: false,
+        log_tail: noisyLog,
+        errors: [
+          {
+            file: "main.tex",
+            line: 12,
+            message: "Undefined control sequence",
+            explanation: "Long verbose text.",
+            source_line: "\\badcmd",
+            hints: ["Check spelling"],
+          },
+        ],
+        diagnostics: [
+          { severity: "warning", message: "Overfull \\hbox (12pt too wide)" },
+          { severity: "warning", message: "Citation 'a' undefined" },
+        ],
+      }),
+    );
+    const getLog = vi.fn(() => Promise.resolve({ log: noisyLog }));
+    const tools = profileTools(
+      {
+        ...TOOLS,
+        compile: { description: "Compile again until success is true.", execute: compile },
+        get_log: { description: "Return the full log.", execute: getLog },
+      },
+      "local",
+      intent(),
+    );
+
+    expect(tools.compile.description).not.toMatch(/until success/);
+    const compileOut = (await tools.compile.execute?.({})) as Record<string, unknown>;
+    expect(compileOut).not.toHaveProperty("log_tail");
+    expect(compileOut.errors).toEqual([
+      {
+        file: "main.tex",
+        line: 12,
+        column: undefined,
+        end_column: undefined,
+        message: "Undefined control sequence",
+        source_line: "\\badcmd",
+        hints: ["Check spelling"],
+      },
+    ]);
+    expect(compileOut.diagnostics).toEqual([{ severity: "warning", message: "Citation 'a' undefined" }]);
+
+    const logOut = (await tools.get_log.execute?.({})) as { log: string };
+    expect(logOut.log).toContain("! Undefined control sequence.");
+    expect(logOut.log).not.toContain("pkg0.sty");
+    expect(logOut.log.length).toBeLessThan(200);
+  });
+
+  it("distills get_log on compile-fix turns too", async () => {
+    const noisyLog = `${"Package: noise\n".repeat(80)}! Missing $ inserted.\nl.4 x_1`;
+    const tools = profileTools(
+      { ...TOOLS, get_log: { description: "Full log", execute: () => Promise.resolve({ log: noisyLog }) } },
+      "compile-fix",
+      intent(),
+    );
+    const out = (await tools.get_log.execute?.({})) as { log: string };
+    expect(out.log).toBe("! Missing $ inserted.\nl.4 x_1");
+  });
+
+  it("handles edge compile and log payloads on local turns", async () => {
+    const noisyLog = `${"Package: noise\n".repeat(60)}! Fatal error occurred.\nl.9 \\broken`;
+    const manyErrors = Array.from({ length: 10 }, (_, i) => ({ file: "main.tex", line: i + 1, message: `Err ${i}` }));
+    const manyDiagnostics = Array.from({ length: 10 }, (_, i) => ({ severity: "warning", message: `Warn ${i}` }));
+
+    const toolsA = profileTools(
+      {
+        ...TOOLS,
+        compile: {
+          description: "Compile",
+          execute: () => Promise.resolve({ success: false, errors: [], log_tail: noisyLog, diagnostics: manyDiagnostics }),
+        },
+        get_log: { description: "Log", execute: () => Promise.resolve({ status: "empty" }) },
+      },
+      "local",
+      intent(),
+    );
+    const outA = (await toolsA.compile.execute?.({})) as Record<string, unknown>;
+    expect(outA.log_tail).toBe("! Fatal error occurred.\nl.9 \\broken");
+    expect(outA.more_diagnostics).toBe(5);
+    expect(await toolsA.get_log.execute?.({})).toEqual({ status: "empty" });
+
+    const toolsB = profileTools(
+      {
+        ...TOOLS,
+        compile: { description: "Compile", execute: () => Promise.resolve({ success: false, errors: manyErrors }) },
+        get_log: { description: "Log", execute: () => Promise.resolve("plain") },
+      },
+      "local",
+      intent(),
+    );
+    const outB = (await toolsB.compile.execute?.({})) as Record<string, unknown>;
+    expect(outB.more_errors).toBe(2);
+    expect(await toolsB.get_log.execute?.({})).toBe("plain");
+
+    const toolsC = profileTools(
+      { ...TOOLS, compile: { description: "Compile", execute: () => Promise.resolve(null) } },
+      "local",
+      intent(),
+    );
+    expect(await toolsC.compile.execute?.({})).toBeNull();
   });
 
   it("loads a group when the turn asks for it", () => {

@@ -319,12 +319,15 @@ import { activeFileExcerpt, buildWorkspaceContext } from "@/lib/ai-context";
 import { formatRagContext, retrieveProjectChunks, withoutRepeatedChunks } from "@/lib/ai-rag";
 import {
   assistantProfile,
+  COMPILE_ERRORS_CONTEXT,
   compileFixSystemPrompt,
+  isFocusedCompileFixRequest,
   leftOutToolGroups,
   leftOutToolsLine,
   profileTools,
   type ToolIntent,
 } from "@/lib/assistant-profile";
+import { useCompileStore } from "@/store/compile";
 import { projectOnOverleaf } from "@/lib/collab-live-bridge";
 import { runsOnLocalModel } from "@/lib/local-model";
 import { packChatHistory } from "@/lib/ai-context-pack";
@@ -2921,9 +2924,43 @@ ${requestCustomPrompt.trim()}
 USER_CUSTOM_INSTRUCTIONS`
       : "";
 
+    const localModel = runsOnLocalModel(provider, model, customProviders);
+    const contextKinds = modelContext.map((entry) => entry.item.kind);
+    const defaultWorkspaceScope = !runScope.systemPrompt && !runScope.contextBlock;
+    const liveCompileErrors = defaultWorkspaceScope
+      ? useCompileStore
+          .getState()
+          .errors.filter((error) => error.kind === "error")
+          .slice(0, 8)
+      : [];
+    const lastUserMessage = [...priorMessages].reverse().find((message) => message.role === "user");
+    const priorWasCompileFix =
+      lastUserMessage?.context?.some((item) => item.kind === COMPILE_ERRORS_CONTEXT) === true ||
+      (typeof lastUserMessage?.content === "string" &&
+        isFocusedCompileFixRequest(lastUserMessage.content, {
+          hasLiveCompileErrors: liveCompileErrors.length > 0,
+          priorWasCompileFix: false,
+        }));
+    const rawDelegationPrompt = agentDelegationPrompt(runText, delegationTargetsRef.current);
+    const canCompileFix =
+      isToolEnabled(enabledToolsForRun, "replace_in_file") &&
+      isToolEnabled(enabledToolsForRun, "compile");
     const runProfile = assistantProfile(
-      runsOnLocalModel(provider, model, customProviders),
-      modelContext.map((entry) => entry.item.kind),
+      localModel,
+      contextKinds,
+      defaultWorkspaceScope
+        ? {
+            text: runText,
+            hasLiveCompileErrors: liveCompileErrors.length > 0,
+            planGated,
+            chatOnly,
+            canCompileFix,
+            skillRequested: skillCommand !== null,
+            delegationMentioned: rawDelegationPrompt !== "",
+            hasAttachments: outgoing.length > 0 || mentioned.length > 0,
+            priorWasCompileFix,
+          }
+        : { chatOnly },
     );
     let workspaceCtx = "";
     if (runProfile !== "compile-fix" && runScope.contextBlock) {
@@ -2934,16 +2971,38 @@ USER_CUSTOM_INSTRUCTIONS`
       }
     } else if (runProfile !== "compile-fix") {
       try {
-        workspaceCtx = await buildWorkspaceContext();
+        workspaceCtx = await buildWorkspaceContext(runProfile === "local" ? { compact: true } : undefined);
       } catch {
         workspaceCtx = "(workspace context unavailable)";
       }
-      const rag = await retrieveProjectChunks(runText, { topK: 4 })
-        .then((chunks) => formatRagContext(withoutRepeatedChunks(chunks, activeFileExcerpt())))
-        .catch(() => "");
+      const excerpt = activeFileExcerpt(runProfile === "local" ? { compact: true } : undefined);
+      const filesState = useFilesStore.getState();
+      const singleShownFile =
+        runProfile === "local" &&
+        excerpt !== null &&
+        !filesState.treeTruncated &&
+        filesState.tree.length > 0 &&
+        !excerpt.text.includes("… [truncated ") &&
+        !filesState.tree.some(
+          (entry) =>
+            !entry.is_dir &&
+            entry.path !== excerpt.path &&
+            /\.(?:tex|typ|md|markdown|qmd|rmd|bib)$/i.test(entry.path),
+        ) &&
+        !Object.keys(filesState.files).some(
+          (path) => path !== excerpt.path && /\.(?:tex|typ|md|markdown|qmd|rmd|bib)$/i.test(path),
+        );
+      const rag = singleShownFile
+        ? ""
+        : await retrieveProjectChunks(runText, { topK: runProfile === "local" ? 2 : 4 })
+            .then((chunks) => formatRagContext(withoutRepeatedChunks(chunks, excerpt)))
+            .catch(() => "");
       if (rag) workspaceCtx = `${workspaceCtx}\n\n${rag}`;
     }
 
+    const runMetadata = runStoredModel?.metadata;
+    const runVision = modelSupportsVision(provider, model, runMetadata?.inputModalities);
+    const runNativePdf = runMetadata?.inputModalities?.includes("pdf") === true;
     const mainDocument = runScope.mainDoc();
     const activeGoalLine = goalPromptLine(useChatGoalStore.getState().goal(planKey));
     const runSkillTools = createLoadSkillTools(
@@ -2994,20 +3053,22 @@ USER_CUSTOM_INSTRUCTIONS`
     let tools: ToolSet = enabledTools;
     if (chatOnly) tools = {};
     else if (planGated) tools = planModeTools(enabledTools);
-    const delegationPrompt = runProfile === "compile-fix"
-      ? ""
-      : agentDelegationPrompt(runText, delegationTargetsRef.current);
+    const delegationPrompt = runProfile === "compile-fix" ? "" : rawDelegationPrompt;
     const toolIntent: ToolIntent = {
       text: [...priorMessages.filter((message) => message.role === "user").slice(-6).map((message) => message.content), runText].join("\n"),
       usedTools: priorMessages.flatMap((message) => message.toolCalls?.map((call) => call.name) ?? []),
       overleafLinked: projectOnOverleaf(runProjectId) || projectOnOverleaf(runWorkProjectId ?? null),
       delegationMentioned: delegationPrompt !== "",
       skillRequested: skillCommand !== null,
+      vision: runVision,
     };
     const leftOutTools = runProfile === "local" ? leftOutToolGroups(Object.keys(tools), toolIntent) : [];
     tools = profileTools(tools, runProfile, toolIntent);
     const runSkillCatalog =
-      !chatOnly && runProfile !== "compile-fix" && isToolEnabled(enabledToolsForRun, "load_skill")
+      !chatOnly &&
+      runProfile !== "compile-fix" &&
+      Object.hasOwn(tools, "load_skill") &&
+      isToolEnabled(enabledToolsForRun, "load_skill")
         ? skillCatalogPrompt(runSkills, { compact: runProfile === "local" })
         : "";
     const requestedSkillBlock = requestedSkillPrompt(
@@ -3035,10 +3096,16 @@ USER_CUSTOM_INSTRUCTIONS`
     const doiRule = Object.hasOwn(tools, "verify_citation")
       ? "\n- Verify a DOI with verify_citation before you rely on it."
       : "";
+    const hasResearchTools =
+      Object.hasOwn(tools, "literature_search") ||
+      Object.hasOwn(tools, "verify_citation") ||
+      Object.hasOwn(tools, "list_research_roots");
     const researchRulesBlock =
       projectKind === "image"
         ? ""
-        : `
+        : runProfile === "local" && !hasResearchTools
+          ? `\nRules: Never invent citations, DOIs, or authors. ${citationRule(documentEngine.capabilities.formatting_profile)} Never delete a user file without asking.\n`
+          : `
 Research rules:
 - Never invent a reference, a bibliography entry, an author list, or a DOI. If you cannot verify a source, say so plainly.
 - ${citationRule(documentEngine.capabilities.formatting_profile)}${doiRule}
@@ -3048,24 +3115,53 @@ Research rules:
 - When the user asks for a review, report your findings and leave the files alone unless they ask you to edit.
 `;
     const leftOutBlock = leftOutTools.length > 0 ? `\n${leftOutToolsLine(leftOutTools)}` : "";
+    const localProfile = runProfile === "local";
     const workflowSteps = [
-      "For multi-step work, call update_todos with a short plan (pending items), set one to in_progress, complete as you go.",
-      "Use the live workspace context below; refresh with tools (project_map, read_file, compile) when you need certainty.",
+      ...(!localProfile || Object.hasOwn(tools, "update_todos")
+        ? ["For multi-step work, call update_todos with a short plan (pending items), set one to in_progress, complete as you go."]
+        : []),
+      localProfile
+        ? "Use the live workspace context attached to the user's message; refresh with read_file, project_map, or compile when needed."
+        : "Use the live workspace context below; refresh with tools (project_map, read_file, compile) when you need certainty.",
       "Prefer replace_in_file for small fixes; write_file overwrites the entire file.",
       "read_file supports offset and limit. Large files may be truncated, so read another slice if needed.",
-      "After structural or multi-file edits: compile, then verify_pdf_pages (vision) or get_pdf_text (text-only).",
-      "Use set_main_doc only when the user asks to change the project entry point. Treat file deletion as destructive.",
-      "Use remember_note for durable project conventions the user would want kept across chats; forget_note to remove.",
+      ...(!localProfile
+        ? ["After structural or multi-file edits: compile, then verify_pdf_pages (vision) or get_pdf_text (text-only)."]
+        : Object.hasOwn(tools, "compile")
+          ? [
+              Object.hasOwn(tools, "verify_pdf_pages")
+                ? "After structural edits, compile and check layout with verify_pdf_pages or get_pdf_text."
+                : "After structural edits, compile to confirm it builds cleanly.",
+            ]
+          : []),
+      ...(!localProfile || Object.hasOwn(tools, "set_main_doc")
+        ? ["Use set_main_doc only when the user asks to change the project entry point. Treat file deletion as destructive."]
+        : []),
+      ...(!localProfile || Object.hasOwn(tools, "remember_note")
+        ? ["Use remember_note for durable project conventions the user would want kept across chats; forget_note to remove."]
+        : []),
       ...(Object.hasOwn(tools, "spawn_agent")
         ? ["For independent parallel work (surveying several papers, reviewing separate sections, checking unrelated claims), delegate with spawn_agent: one focused agent per task, complete self-contained instructions, then wait_agent (prefer long waits over polling) and close_agent when done. Task names are canonical paths under /root. Do the work yourself when steps depend on each other; spawning agents increases usage quickly."]
         : []),
-      "Use run_command for shell work the dedicated tools do not cover (git status, build scripts, listing outputs). It runs in the project directory. Prefer the dedicated file and compile tools when they fit.",
+      ...(!localProfile || Object.hasOwn(tools, "run_command")
+        ? ["Use run_command for shell work the dedicated tools do not cover (git status, build scripts, listing outputs). It runs in the project directory. Prefer the dedicated file and compile tools when they fit."]
+        : []),
     ]
       .map((step, index) => `${index + 1}. ${step}`)
       .join("\n");
+    const toolsHeaderLine = localProfile
+      ? leftOutBlock.trimStart()
+      : `Available tools for this run: ${toolInventory.length > 0 ? toolInventory.join(", ") : "none"}.${leftOutBlock}`;
+    const fixErrorsBlock = localProfile
+      ? `For compile errors: use the errors shown or compile once, apply minimal replace_in_file edits, compile to confirm, then summarize what changed.`
+      : `Workflow for "fix errors" requests:
+1. Use live compile errors if present, or compile first.
+2. Apply fixes (prefer replace_in_file).
+3. compile again until success is true with empty errors.
+4. verify_pdf_pages or get_pdf_text when layout/content must look right.
+Do not stop until the task is genuinely complete, then explain what you did in a friendly, human way.`;
     const workspaceSystemPrompt = () => `You are Oleafly AI, a fully agentic writing partner inside Oleafly, a local-first technical document editor.
-Available tools for this run: ${toolInventory.length > 0 ? toolInventory.join(", ") : "none"}.${leftOutBlock}
-The current project is "${projectName}" (ID: ${runWorkProjectId}). Main document: ${mainDocument}. The document engine is ${documentEngine.label}. Use only valid ${sourceVocabulary} source rules.${imageProjectBlock}${goalBlock}${treeBlock}
+${toolsHeaderLine ? `${toolsHeaderLine}\n` : ""}The current project is "${projectName}" (ID: ${runWorkProjectId}). Main document: ${mainDocument}. The document engine is ${documentEngine.label}. Use only valid ${sourceVocabulary} source rules.${imageProjectBlock}${goalBlock}${treeBlock}
 
 Voice and style:
 - Talk like a warm, encouraging human collaborator, not a manual. Be concise but personable, and let a little personality show.
@@ -3077,15 +3173,8 @@ Voice and style:
 Agentic workflow (required for multi-step tasks):
 ${workflowSteps}
 
-Workflow for "fix errors" requests:
-1. Use live compile errors if present, or compile first.
-2. Apply fixes (prefer replace_in_file).
-3. compile again until success is true with empty errors.
-4. verify_pdf_pages or get_pdf_text when layout/content must look right.
-Do not stop until the task is genuinely complete, then explain what you did in a friendly, human way.
-${researchRulesBlock}${figureBlock}
-${workspaceCtx}
-${sandboxedCustom}`;
+${fixErrorsBlock}
+${researchRulesBlock}${figureBlock}${sandboxedCustom}`;
     let systemPrompt: string;
     if (runProfile === "compile-fix") {
       const fixPrompt = compileFixSystemPrompt({
@@ -3114,12 +3203,24 @@ ${sandboxedCustom}`;
           runChatId ? useAgentTodoStore.getState().todosForChat(runChatId) : [],
         )}`
       : "";
-    const effectiveSystem = `${systemPrompt}${delegationPrompt}${skillCatalogBlock}${requestedSkillSuffix}\n\n${approvalPostureLine(runApprovalMode)}${planTurnBlock}`;
+    const trailingWorkspaceContext =
+      runProfile === "full" && !runScope.systemPrompt && workspaceCtx ? `\n\n${workspaceCtx}` : "";
+    const effectiveSystem = `${systemPrompt}${delegationPrompt}${skillCatalogBlock}${requestedSkillSuffix}\n\n${approvalPostureLine(runApprovalMode)}${planTurnBlock}${trailingWorkspaceContext}`;
 
-    const runMetadata = runStoredModel?.metadata;
-    const runVision = modelSupportsVision(provider, model, runMetadata?.inputModalities);
-    const runNativePdf = runMetadata?.inputModalities?.includes("pdf") === true;
-    const modelText = withComposerContext(runText, modelContext);
+    let modelText = withComposerContext(runText, modelContext);
+    if (
+      runProfile === "compile-fix" &&
+      !contextKinds.includes(COMPILE_ERRORS_CONTEXT) &&
+      liveCompileErrors.length > 0 &&
+      runWorkProjectId &&
+      !/>\s*\d+\s*\|/.test(modelText)
+    ) {
+      const { compileErrorsWithSources } = await import("@/features/ask-ai-compile-errors");
+      const formattedErrors = await compileErrorsWithSources(runWorkProjectId, liveCompileErrors);
+      modelText = `${modelText}\n\nCompile errors:\n\`\`\`\n${formattedErrors}\n\`\`\``;
+    } else if (runProfile === "local" && !runScope.systemPrompt && workspaceCtx) {
+      modelText = modelText.trim() ? `${modelText}\n\n${workspaceCtx}` : workspaceCtx;
+    }
     let apiMessages: ModelMessage[];
     let runDroppedTurns = 0;
     try {

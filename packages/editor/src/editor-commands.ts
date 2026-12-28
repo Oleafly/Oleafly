@@ -156,10 +156,6 @@ export const EDITOR_COMMANDS: Readonly<Record<EditorCommandId, Command>> = {
 
 export const EDITOR_COMMAND_IDS = Object.keys(EDITOR_COMMANDS) as EditorCommandId[];
 
-/**
- * One binding for each action that has a key. The host adds actions of its own
- * through `hostCommands`; a key for an action nobody provides does nothing.
- */
 export function editorCommandKeymap(
   keys: Readonly<Partial<Record<string, string>>>,
   hostCommands: Readonly<Partial<Record<string, Command>>> = {},

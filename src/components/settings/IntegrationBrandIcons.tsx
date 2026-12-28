@@ -66,7 +66,6 @@ export function GitHubBrandIcon({ className }: BrandIconProps) {
   );
 }
 
-// VS Code's folded ribbon in its own three blues, without the shading that is lost at this size.
 export function VsCodeBrandIcon({ className }: BrandIconProps) {
   return (
     <BrandSvg className={className} viewBox="0 0 256 256">

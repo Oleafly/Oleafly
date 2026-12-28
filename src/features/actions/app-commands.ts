@@ -29,7 +29,6 @@ function compileIdle(stopped: () => boolean): Promise<void> {
   });
 }
 
-/** Compiles and waits for the result. A compile that was already going ends first. */
 async function recompile(fromScratch: boolean, projectId: string, stopped: () => boolean): Promise<string | null> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await compileIdle(stopped);
@@ -42,13 +41,11 @@ async function recompile(fromScratch: boolean, projectId: string, stopped: () =>
     }, STOP_CHECK_MS);
     const result = await withoutCompileHooks(() => useCompileStore.getState().recompile({ fromScratch })).finally(() => clearInterval(watch));
     if (result) return result.ok ? null : i18n.t(($) => $.automation.run.compileFailed);
-    // Another compile took this one's place, or something asks for an answer first.
     if (useCompileStore.getState().status !== "compiling") break;
   }
   return i18n.t(($) => $.automation.run.compileDidNotRun);
 }
 
-/** Runs one of Oleafly's own commands. Returns why it failed, or null. */
 export async function runAppCommand(command: AppCommandId, projectId: string, stopped: () => boolean): Promise<string | null> {
   switch (command) {
     case "recompile":

@@ -98,8 +98,6 @@ fn valid_env_name(name: &str) -> bool {
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-/// The folder a terminal starts in. It is in the project, or it is the
-/// project's build folder, which an opened folder has in Oleafly's own data.
 pub(crate) fn terminal_cwd(
     root: &Path,
     build: Option<&Path>,

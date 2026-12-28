@@ -48,7 +48,6 @@ export interface CommandContribution {
   order: number;
   run: (ctx: AppContext) => void;
   choices?: (ctx: AppContext) => readonly CommandChoice[];
-  /** Opens a list in the command palette that stays live, such as the action log. */
   page?: string;
 }
 

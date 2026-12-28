@@ -5,7 +5,6 @@ import { listenForActionKeys } from "./keys";
 import { startLoadingActions } from "./store";
 import { watchTriggers } from "./triggers";
 
-/** Keeps shortcuts and automatic runs working while a project is open. */
 export function ActionsKeeper() {
   const projectId = useFilesStore((state) => state.projectId);
   useEffect(() => {

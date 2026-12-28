@@ -64,7 +64,6 @@ export interface ModalShellProps {
   describedBy?: string;
   className?: string;
   testId?: string;
-  /** Takes the focus as it appears. See `useModalAccessibility`. */
   focusNow?: boolean;
 }
 

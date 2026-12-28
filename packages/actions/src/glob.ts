@@ -1,4 +1,3 @@
-/** `dirs` is `**` with its slash, `deep` is any other `**`, `star` is `*` and `any` is `?`. */
 type Part = { kind: "text"; char: string } | { kind: "any" | "star" | "deep" | "dirs" };
 
 function partsOf(pattern: string): Part[] {
@@ -19,10 +18,6 @@ function partsOf(pattern: string): Part[] {
 
 const entersFolder = (part: Part): boolean => part.kind === "deep" || part.kind === "dirs" || (part.kind === "text" && part.char === "/");
 
-/**
- * Walks the path once with every place in the pattern it could be at. The time
- * grows with the lengths only, so no pattern in a shared file can hang the app.
- */
 function matches(parts: readonly Part[], path: string): boolean {
   let places = new Uint8Array(parts.length + 1);
   let next = new Uint8Array(parts.length + 1);
@@ -30,7 +25,6 @@ function matches(parts: readonly Part[], path: string): boolean {
     for (let at = place; set[at] === 0; at += 1) {
       set[at] = 1;
       const kind = parts[at]?.kind;
-      // These can also stand for nothing.
       if (kind !== "star" && kind !== "deep" && kind !== "dirs") return;
     }
   };
@@ -39,7 +33,6 @@ function matches(parts: readonly Part[], path: string): boolean {
   for (const char of path) {
     next.fill(0);
     folders.length = 0;
-    // Whatever comes before a `*` would only lead to that `*` again, unless it goes on into another folder first.
     let covered = false;
     for (let place = parts.length - 1; place >= 0; place -= 1) {
       const part = parts[place];
@@ -56,7 +49,6 @@ function matches(parts: readonly Part[], path: string): boolean {
       } else if (part.kind === "deep" || char !== "/") enter(next, place);
       if (part.kind === "deep") break;
     }
-    // In the middle of a folder's name, what follows can't start yet.
     for (const place of folders) next[place] = 1;
     if (!next.includes(1)) return false;
     [places, next] = [next, places];
@@ -66,7 +58,6 @@ function matches(parts: readonly Part[], path: string): boolean {
 
 const MAX_PATTERN = 200;
 
-/** Matches project paths the way a shell would: `*.tex` stays in the project folder, `**` goes into folders. */
 export function matchingFiles(pattern: string, paths: readonly string[]): string[] {
   if (pattern.length > MAX_PATTERN) return [];
   const parts = partsOf(pattern.replaceAll("\\", "/").replace(/^\.\//u, "").replace(/(?:\*\*\/)+/gu, "**/"));

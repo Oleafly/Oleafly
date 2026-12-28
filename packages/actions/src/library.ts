@@ -11,13 +11,8 @@ export interface ActionLayers {
   project: readonly Action[];
 }
 
-/** No id in a file has a colon, so a project's action never shares an id with one of yours. */
 const PROJECT_PREFIX = "project:";
 
-/**
- * Project files can't take shortcuts, slash words, the toolbar or automatic
- * runs: a shared folder must not change what keys do or start anything.
- */
 function fromProject(action: Action): ActionRecord {
   return {
     ...action,
@@ -35,7 +30,6 @@ function fromProject(action: Action): ActionRecord {
 
 const fileId = (id: string) => (id.startsWith(PROJECT_PREFIX) ? id.slice(PROJECT_PREFIX.length) : id);
 
-/** The action as its file holds it. */
 export function actionForFile({ source: _source, changed: _changed, ...action }: ActionRecord): Action {
   return { ...action, id: fileId(action.id), steps: action.steps.map((step) => (step.kind === "action" ? { ...step, action: fileId(step.action) } : step)) };
 }
@@ -55,13 +49,10 @@ export function actionRecords({ packs, mine, project }: ActionLayers): ActionRec
 
 export type FindAction = (id: string) => Action | undefined;
 
-/** An action as it runs, with the steps of the actions it runs in their place. */
 export interface FlatAction {
   steps: Step[];
   labels: Record<string, string>;
-  /** Asks every time, because it or an action it runs does. */
   confirm: boolean;
-  /** Every other action it runs, by id. */
   reuses: ReadonlyMap<string, Action>;
 }
 
@@ -81,11 +72,6 @@ function renumbered(step: Step, numbers: ReadonlyMap<string, string>): Step {
 const askedNumbers = (steps: readonly Step[]): string[] =>
   questionsIn(steps.flatMap((step) => [...stepTemplates(step, "windows"), ...(step.kind === "program" ? [step.command, ...Object.values(step.other ?? {})] : [])])).map(({ number }) => number);
 
-/**
- * Two actions that both ask question 1 ask two questions, so a reused action
- * gets free numbers. A step whose action is missing, runs itself or is one too
- * many stays in the list, and the run fails there instead of passing over it.
- */
 export function flatAction(action: Pick<Action, "id" | "steps" | "labels" | "confirm">, find: FindAction): FlatAction {
   const labels = { ...action.labels };
   const used = new Set([...askedNumbers(action.steps), ...Object.keys(labels)]);
@@ -141,18 +127,22 @@ export function needsSelection(steps: readonly Step[], system: ActionSystem): bo
 
 export const startsPrograms = (steps: readonly Step[]): boolean => steps.some(isCommandStep);
 
-/** Programs and prompts for the assistant can do things the user has to know about first. */
 export const needsApproval = (steps: readonly Step[]): boolean => steps.some((step) => isCommandStep(step) || step.kind === "assistant");
 
-/** A step that lets a value choose the program or become code can do something new each time. */
 export function valuesRunAsCode(steps: readonly Step[], system: ActionSystem): boolean {
   return steps.some((step) => step.kind === "program" && valueAsCode(commandOn(step, system)));
 }
 
-/**
- * Everything that decides what a run can do on this computer, in one text.
- * An approval holds for exactly this text, so any change asks again.
- */
+export function assistantUsesDocumentVariables(steps: readonly Step[]): boolean {
+  return steps.some(
+    (step) =>
+      step.kind === "assistant" &&
+      templateTokens(step.prompt).some(
+        (token) => token.kind === "files" || (token.kind === "variable" && token.name !== "CURRENT_DATE"),
+      ),
+  );
+}
+
 export function fingerprint(steps: readonly Step[], system: ActionSystem): string {
   return JSON.stringify(
     steps.flatMap((step) => {

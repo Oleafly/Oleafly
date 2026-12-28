@@ -338,8 +338,14 @@ export function SettingsModal() {
   const [storageLoading, setStorageLoading] = useState(false);
   const [storageError, setStorageError] = useState("");
   const [storageRefreshKey, setStorageRefreshKey] = useState(0);
+  const [recycleRefreshKey, setRecycleRefreshKey] = useState(0);
   const [recycledProjects, setRecycledProjects] = useState<RecycledProjectInfo[]>([]);
+  const [recycledLoading, setRecycledLoading] = useState(false);
+  const [recycledLoaded, setRecycledLoaded] = useState(false);
   const [recycleActionId, setRecycleActionId] = useState<string | null>(null);
+  const recycleActionRef = useRef(false);
+  const recycleEpochRef = useRef(0);
+  const storageEpochRef = useRef(0);
   const [permanentDeleteTarget, setPermanentDeleteTarget] =
     useState<RecycledProjectInfo | null>(null);
   const [confirmClearRecycleBin, setConfirmClearRecycleBin] = useState(false);
@@ -442,17 +448,19 @@ export function SettingsModal() {
     if (!open || section !== "data" || !isTauri()) return;
     void storageRefreshKey;
     let cancelled = false;
+    const epoch = storageEpochRef.current;
     setStorageLoading(true);
     setStorageError("");
-    Promise.all([libraryStorageSummary(), listRecycledProjects()])
-      .then(([summary, recycled]) => {
-        if (!cancelled) {
+    libraryStorageSummary()
+      .then((summary) => {
+        if (!cancelled && epoch === storageEpochRef.current) {
           setStorageSummary(summary);
-          setRecycledProjects(recycled);
         }
       })
       .catch(() => {
-        if (!cancelled) setStorageError(i18n.t(($) => $.shell.settings.data.storage.error));
+        if (!cancelled && epoch === storageEpochRef.current) {
+          setStorageError(i18n.t(($) => $.shell.settings.data.storage.error));
+        }
       })
       .finally(() => {
         if (!cancelled) setStorageLoading(false);
@@ -462,7 +470,48 @@ export function SettingsModal() {
     };
   }, [open, section, storageRefreshKey]);
 
+  useEffect(() => {
+    if (!open || section !== "data" || !isTauri()) return;
+    void storageRefreshKey;
+    void recycleRefreshKey;
+    let cancelled = false;
+    const epoch = recycleEpochRef.current;
+    setRecycledLoading(true);
+    listRecycledProjects()
+      .then((recycled) => {
+        if (!cancelled && epoch === recycleEpochRef.current) {
+          setRecycledProjects(recycled);
+          setRecycledLoaded(true);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) void logError("list recycled projects", error);
+      })
+      .finally(() => {
+        if (!cancelled) setRecycledLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, section, storageRefreshKey, recycleRefreshKey]);
+
+  const removeRecycledEntry = (project: RecycledProjectInfo) => {
+    setRecycledProjects((current) => current.filter((item) => item.id !== project.id));
+    setStorageSummary((current) =>
+      current
+        ? {
+            ...current,
+            recycle_bin_bytes: Math.max(0, current.recycle_bin_bytes - project.size_bytes),
+            recycled_project_count: Math.max(0, current.recycled_project_count - 1),
+          }
+        : current,
+    );
+  };
+
   const restoreProject = async (project: RecycledProjectInfo) => {
+    if (recycleActionRef.current || useLibraryBulkActions.getState().clearingRecycleBin) return;
+    recycleActionRef.current = true;
+    recycleEpochRef.current += 1;
     setRecycleActionId(project.id);
     try {
       await restoreRecycledProject(project.id);
@@ -472,24 +521,39 @@ export function SettingsModal() {
         error,
         i18n.t(($) => $.shell.settings.data.recycleBin.restoreFailed, { name: project.name }),
       );
+      recycleEpochRef.current += 1;
+      setRecycleRefreshKey((value) => value + 1);
+      recycleActionRef.current = false;
       setRecycleActionId(null);
       return;
     }
-    await refreshProjects().catch((error: unknown) => {
-      void logError("refresh projects after restore", error);
-    });
-    toast.success(i18n.t(($) => $.shell.settings.data.recycleBin.restored, { name: project.name }));
-    setStorageRefreshKey((value) => value + 1);
-    setRecycleActionId(null);
+    recycleEpochRef.current += 1;
+    storageEpochRef.current += 1;
+    removeRecycledEntry(project);
+    try {
+      await refreshProjects().catch((error: unknown) => {
+        void logError("refresh projects after restore", error);
+      });
+      toast.success(i18n.t(($) => $.shell.settings.data.recycleBin.restored, { name: project.name }));
+      setStorageRefreshKey((value) => value + 1);
+    } finally {
+      recycleActionRef.current = false;
+      setRecycleActionId(null);
+    }
   };
 
   const confirmPermanentProjectDeletion = async () => {
     const project = permanentDeleteTarget;
-    if (!project) return;
+    if (!project || recycleActionRef.current || useLibraryBulkActions.getState().clearingRecycleBin) return;
     setPermanentDeleteTarget(null);
+    recycleActionRef.current = true;
+    recycleEpochRef.current += 1;
     setRecycleActionId(project.id);
     try {
       await permanentlyDeleteRecycledProject(project.id);
+      recycleEpochRef.current += 1;
+      storageEpochRef.current += 1;
+      removeRecycledEntry(project);
       toast.success(
         i18n.t(($) => $.shell.settings.data.recycleBin.deleted, { name: project.name }),
       );
@@ -500,27 +564,35 @@ export function SettingsModal() {
         error,
         i18n.t(($) => $.shell.settings.data.recycleBin.deleteFailed, { name: project.name }),
       );
+      recycleEpochRef.current += 1;
+      setRecycleRefreshKey((value) => value + 1);
     } finally {
+      recycleActionRef.current = false;
       setRecycleActionId(null);
     }
   };
 
   const clearRecycleBin = async () => {
     setConfirmClearRecycleBin(false);
-    if (useLibraryBulkActions.getState().clearingRecycleBin) return;
+    if (recycleActionRef.current || useLibraryBulkActions.getState().clearingRecycleBin) return;
     useLibraryBulkActions.setState({ clearingRecycleBin: true });
+    recycleEpochRef.current += 1;
     const projectsToDelete = [...recycledProjects];
     let deleted = 0;
     try {
       for (const project of projectsToDelete) {
         await permanentlyDeleteRecycledProject(project.id);
         deleted += 1;
+        recycleEpochRef.current += 1;
+        storageEpochRef.current += 1;
+        removeRecycledEntry(project);
       }
       toast.success(
         i18n.t(($) => $.shell.settings.data.recycleBin.clearedCount, { count: deleted }),
       );
       setStorageRefreshKey((value) => value + 1);
     } catch (error) {
+      recycleEpochRef.current += 1;
       setStorageRefreshKey((value) => value + 1);
       notifyError(
         "clear recycle bin",
@@ -550,6 +622,7 @@ export function SettingsModal() {
           return;
         }
       }
+      recycleEpochRef.current += 1;
       for (const project of libraryProjects) {
         try {
           await recycleProject(project.id);
@@ -566,9 +639,13 @@ export function SettingsModal() {
       toast.success(
         i18n.t(($) => $.shell.settings.data.danger.movedCount, { count: moved }),
       );
+      recycleEpochRef.current += 1;
+      storageEpochRef.current += 1;
       setStorageRefreshKey((value) => value + 1);
     } catch (error) {
       await refreshProjects().catch(() => {});
+      recycleEpochRef.current += 1;
+      storageEpochRef.current += 1;
       setStorageRefreshKey((value) => value + 1);
       notifyError(
         "move all projects to recycle bin",
@@ -654,7 +731,7 @@ export function SettingsModal() {
   };
 
   const renderRecycleBin = () => {
-    if (storageLoading && !storageSummary) {
+    if (recycledLoading && !recycledLoaded) {
       return (
         <output aria-busy="true" data-testid="recycle-bin-skeleton" className="block px-4 py-3">
           <span className="sr-only">{t(($) => $.shell.settings.data.recycleBin.loading)}</span>

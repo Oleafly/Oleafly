@@ -46,7 +46,6 @@ function blank({ name = "", steps, group = "" }: Partial<Action>): Action {
   return { id: newId(), name, icon: "play", group, languages: language ? [language] : "any", steps: steps ?? [emptyStep("program")], labels: {}, keys: "", slash: "", pinned: false, confirm: false, runs: "manual" };
 }
 
-/** A step nobody filled in is left out when the action is saved. */
 function isEmpty(step: Step): boolean {
   if (step.kind === "program") return !step.command.trim() && !Object.keys(step.other ?? {}).length;
   return (step.kind === "action" && !step.action) || (step.kind === "snippet" && !step.snippet);
@@ -188,7 +187,6 @@ export function ActionEditor({ from }: Readonly<{ from: ActionDraft }>) {
     if (!record) nameField.current?.focus();
   }, [record]);
 
-  // Actions that this one runs ask with their own labels.
   const questions = questionsOf(plain, currentSystem());
   const asks = useMemo(() => {
     const { steps: all } = flatAction(current, findAction);
@@ -197,7 +195,6 @@ export function ActionEditor({ from }: Readonly<{ from: ActionDraft }>) {
   const update = (patch: Partial<Action>) => setAction((previous) => ({ ...previous, ...patch }));
   const name = action.name.trim() || t(($) => $.automation.menu.create);
 
-  /** The action as it is saved, or as it stands here when anything was changed. */
   const runNow = () => {
     if (record && !dirty) void runAction(record);
     else void runAction({ ...current, name, source: "mine" }, { draft: true });
@@ -264,7 +261,6 @@ export function ActionEditor({ from }: Readonly<{ from: ActionDraft }>) {
   };
   const latestSave = useRef(save);
   latestSave.current = save;
-  // The save keys work from any field inside.
   useEffect(() => {
     const element = editor.current;
     const onKeyDown = (event: KeyboardEvent) => {

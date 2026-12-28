@@ -10,7 +10,6 @@ import { shortcutKey } from "@/store/shortcuts";
 const actions = () => i18n.t(($) => $.shell.actions.label);
 const inProject = (ctx: AppContext) => ctx.projectId !== null && !projectCovered();
 
-/** The ways into the palette's own lists come first. */
 export function registerActionCommands() {
   const palette = (command: Omit<CommandContribution, "surfaces" | "group">) => registerCommand({ group: actions, when: inProject, ...command, surfaces: ["palette"] });
 

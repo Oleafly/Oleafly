@@ -219,8 +219,6 @@ function keymapModeExtension(mode: EditorKeymapMode, host: EditorHost): Extensio
   return [];
 }
 
-// A recorded key wins over every key an extension brings along. Only Vim, Emacs
-// and a running snippet see a key first.
 function recordedKeys(keys: ReturnType<EditorHost["useEditorKeymap"]>, host: EditorHost): Extension {
   return Prec.high(keymap.of(editorCommandKeymap(keys, host.editorCommands)));
 }

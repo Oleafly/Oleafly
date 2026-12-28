@@ -14,7 +14,6 @@ export interface ImportedSnippet {
   kind: "snippet";
   name: string;
   original: string;
-  /** A snippet body in VS Code's format. */
   body: string;
   trigger: string;
   keys: string;
@@ -36,8 +35,6 @@ const one = (settings: QtSettings, key: string): string => (settings.get(key) ??
 const escapeBody = (text: string): string => text.replace(/[\\$}]/gu, "\\$&");
 
 const SELECTED = "TM_SELECTED_TEXT";
-
-/** Texmaker marks a field with a bullet, or `@` in a tag, and names citations and labels. The first one gets the selected text. */
 function texmakerBody(code: string): string {
   if (/^%[A-Za-z]/u.test(code)) return `\\\\begin{${code.slice(1)}\\}\n\${0:\${TM_SELECTED_TEXT}}\n\\\\end{${code.slice(1)}\\}`;
   let number = 0;
@@ -131,7 +128,6 @@ interface MacroField {
 
 const FIELD_ENDS: Readonly<Record<string, string>> = { "<": "%>", "(": "%)", "|": "%|" };
 
-/** `%<field%:props%>`, `%|`, `%|text%|`, `%(filter%)` and `%%`. Only `%|` works without its end. */
 function macroFields(code: string): MacroField[] {
   const fields: MacroField[] = [];
   const neverEnds = new Set<string>();
@@ -156,8 +152,6 @@ function macroFields(code: string): MacroField[] {
 }
 
 const hasProp = (text: string, prop: string): boolean => (text.split("%:")[1] ?? "").split(",").includes(prop);
-
-/** A mirror repeats the field with the same id. The first field, or the one marked for it, gets the selected text. */
 function texstudioBody(code: string): string {
   const ids = new Map<string, number>();
   let number = 0;
@@ -195,7 +189,6 @@ function texstudioBody(code: string): string {
   return body + escapeBody(code.slice(at));
 }
 
-/** Only a plain word can become a trigger. TeXstudio's are regular expressions and events. */
 function plainTrigger(trigger: string): string {
   const bare = trigger.replace(/^\(\?(?:language|highlighted-as|not-highlighted-as|inEnv):[^)]*\)/gu, "").trim();
   return /^[^\s\\^$.*+?()[\]{}|]{1,30}$/u.test(bare) ? bare : "";
@@ -217,7 +210,6 @@ function macro({ name, type, code, trigger, shortcut }: { name: string; type: Ma
   return { kind: "snippet", name: label, original: code, body, trigger: plainTrigger(trigger), keys: shortcutKeys(shortcut) };
 }
 
-/** One `.txsMacro` file. */
 export function importTexstudioMacro(source: string): ImportedItem[] {
   let value: unknown;
   try {
@@ -247,7 +239,6 @@ const WORKSHOP_COMPILERS = /^(?:latexmk|pdflatex|xelatex|lualatex|latex|tectonic
 
 const quoted = (argument: string) => (/\s/u.test(argument) || argument === "" ? `"${argument.replaceAll('"', '\\"')}"` : argument);
 
-/** LaTeX Workshop recipes from VS Code settings that were already parsed. */
 export function importWorkshop(settings: unknown): ImportedItem[] {
   if (typeof settings !== "object" || settings === null) return [];
   const raw = settings as Record<string, unknown>;

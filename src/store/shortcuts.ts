@@ -69,8 +69,6 @@ export interface ShortcutBinding {
   ctrl?: boolean;
   shift?: boolean;
   alt?: boolean;
-  // Someone took the key away. Without this mark an empty key in storage is
-  // only an old default, which a newer version may have given a key since.
   cleared?: true;
 }
 
@@ -317,8 +315,6 @@ export function shortcutDefinitionsInEffect(notes: boolean): readonly ShortcutDe
   return notes ? SHORTCUT_DEFINITIONS : SHORTCUTS_WITHOUT_NOTES;
 }
 
-// Keys that never act in the same place, so both can use one key. Notes has a
-// message box of its own, and switching tabs works from the assistant's.
 const SCOPES_APART: Readonly<Record<ShortcutScope, readonly ShortcutScope[]>> = {
   dock: ["notes", "tabs", "composer"],
   notes: ["dock", "tabs"],
@@ -349,7 +345,6 @@ export function bindingFromKey(key: string): ShortcutBinding {
   };
 }
 
-/** The keys a profile starts from, which a reset goes back to. */
 export function originalBindings(preset = keymapBase()): ShortcutBindings {
   const bindings = defaultBindings();
   for (const [id, key] of Object.entries(presetAppKeys(preset)) as [ShortcutId, string][]) {

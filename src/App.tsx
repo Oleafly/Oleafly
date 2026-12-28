@@ -542,7 +542,6 @@ function stepTabFor(e: KeyboardEvent): boolean {
   const { nextTab, previousTab } = useShortcutStore.getState().bindings;
   const back = matchesShortcut(e, previousTab);
   if (!back && !matchesShortcut(e, nextTab)) return false;
-  // The terminal's own tab keys may be the same ones.
   if (isInsideTerminalDock(e.target)) return false;
   void import("@/components/editor/editor-tab-actions").then(
     (tabs) => tabs.stepEditorTab(back ? -1 : 1),

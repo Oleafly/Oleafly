@@ -11,11 +11,9 @@ const OUTSIDE_PATH = /[\s:"'<>|*?()[\]]/u;
 const GOES_ON = /[\w:/\\.-]/u;
 const DRIVE = /(?:\\\\\?\\)?[A-Za-z]:$/u;
 
-/** Where the file name that ends at `end` starts, or -1. It never starts in the middle of a longer one. */
 function pathStart(text: string, end: number): number {
   let from = end;
   while (from > 0 && !OUTSIDE_PATH.test(text[from - 1])) from -= 1;
-  // `C:\` and the `\\?\` that Windows programs may print before it.
   const drive = /[\\/]/u.test(text[from] ?? "") ? DRIVE.exec(text.slice(Math.max(0, from - 6), from))?.[0].length ?? 0 : 0;
   for (let start = from - drive; start < end; start += 1) {
     if (start > from - drive && start < from) continue;
@@ -24,7 +22,6 @@ function pathStart(text: string, end: number): number {
   return -1;
 }
 
-/** `file.tex:12:3`, `file.tex:12` and `file.typ:4:1`. */
 function numberedLinks(text: string): OutputLink[] {
   return [...text.matchAll(/:(\d{1,7})(?::\d{1,5})?/gu)].flatMap((match) => {
     const from = pathStart(text, match.index);
@@ -33,7 +30,6 @@ function numberedLinks(text: string): OutputLink[] {
   });
 }
 
-/** `"file.py", line 3`, as Python prints it. */
 function quotedLinks(text: string): OutputLink[] {
   return [...text.matchAll(/", line (\d{1,7})/gu)].flatMap((match) => {
     const from = match.index > 0 ? text.lastIndexOf('"', match.index - 1) : -1;
@@ -42,7 +38,6 @@ function quotedLinks(text: string): OutputLink[] {
   });
 }
 
-/** Places in a line of output that name a file and a line. */
 export function outputLinks(text: string): OutputLink[] {
   if (text.length > MAX_LINE) return [];
   let end = 0;
@@ -57,7 +52,6 @@ export function outputLinks(text: string): OutputLink[] {
 
 const MAX_WORDS = 12;
 
-/** Where the words before `at` start, furthest first, so a file name with spaces is found whole. */
 function wordStarts(text: string, at: number): number[] {
   const starts = [at];
   for (let index = at - 1; index > 0 && starts.length < MAX_WORDS; index -= 1) {
@@ -67,7 +61,6 @@ function wordStarts(text: string, at: number): number[] {
   return starts.reverse();
 }
 
-/** The places in a line that `resolve` knows, with their project paths. */
 export function resolvedLinks(text: string, resolve: (path: string) => string | null): OutputLink[] {
   let done = 0;
   return outputLinks(text).flatMap((link) => {
@@ -83,9 +76,7 @@ export function resolvedLinks(text: string, resolve: (path: string) => string | 
   });
 }
 
-/** The project file a printed path means, or null when it is somewhere else. */
 export function projectPath(path: string, projectFolder: string, folder: string, files: ReadonlySet<string>): string | null {
-  // Windows programs may print a full path with `\\\\?\\` in front.
   let clean = path.replaceAll("\\", "/").replace(/^\/\/\?\//u, "").replace(/^\.\//u, "");
   const root = `${projectFolder.replaceAll("\\", "/").replace(/\/$/u, "")}/`;
   if (clean.toLowerCase().startsWith(root.toLowerCase())) clean = clean.slice(root.length);

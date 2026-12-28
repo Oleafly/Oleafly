@@ -17,7 +17,6 @@ import { useRunning } from "./runs";
 const loadMenu = () => Promise.all([import("./ActionsMenu"), loadNamespace("automation")]).then(([module]) => ({ default: module.ActionsMenu }));
 const Menu = lazy(loadMenu, { warm: true });
 
-/** `opened` counts the openings. A menu that is still fading out is made anew, or it would come back without the focus. */
 export const useActionsMenu = create<{ open: boolean; opened: number }>(() => ({ open: false, opened: 0 }));
 
 const menuHasFocus = () => document.querySelector("[data-actions-menu]")?.closest('[role="dialog"]')?.contains(document.activeElement) ?? false;
@@ -32,11 +31,9 @@ function focusOpener(): void {
 function openMenu(open: boolean): void {
   if (open) {
     opener = document.activeElement;
-    // The first menu of a session may still have to load. What someone types until then is for its search field.
     if (!Menu.loaded()) raiseKeyShield({ hold: true });
   } else {
     lowerKeyShield();
-    // Now, not when the menu has faded out: by then the user may be typing somewhere else.
     if (menuHasFocus()) focusOpener();
   }
   useActionsMenu.setState((state) => ({ open, opened: state.opened + (open && !state.open ? 1 : 0) }));
@@ -51,7 +48,6 @@ export function ActionsButton() {
   const opened = useActionsMenu((state) => state.opened);
   const running = useRunning();
   const keys = useShortcutKey("openActions");
-  /** The focus is back where it was before the work starts. */
   const close = (work?: () => void) => {
     openMenu(false);
     if (work) setTimeout(work, 0);

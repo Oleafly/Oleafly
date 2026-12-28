@@ -1,4 +1,3 @@
-/** Values an action can use, written as `${NAME}` in a command. */
 export const ACTION_VARIABLES = [
   "MAIN_FILE",
   "MAIN_NAME",
@@ -17,7 +16,6 @@ export const ACTION_VARIABLES = [
 ] as const;
 export type ActionVariable = (typeof ACTION_VARIABLES)[number];
 
-/** Snippet variables that mean the same thing, so people can type what they know. */
 const ALIASES: Readonly<Record<string, ActionVariable>> = {
   TM_SELECTED_TEXT: "SELECTION",
   VISUAL: "SELECTION",
@@ -54,7 +52,6 @@ type TokenBody =
   | { kind: "files"; pattern: string }
   | { kind: "unknown"; name: string };
 
-/** `${1}`, `${1:text}`, `${1|a,b|}` or `${1@file}`, without the `${` and `}`. */
 function questionToken(body: string, digits: string): TokenBody | null {
   const rest = body.slice(digits.length + 1);
   const question = (kind: QuestionKind, fallback: string, options: string[] = []): TokenBody => ({ kind: "question", question: { number: String(Number(digits)), kind, fallback, options } });
@@ -93,7 +90,6 @@ export function templateTokens(text: string): TemplateToken[] {
   let close = -1;
   let from = text.indexOf("${");
   while (from >= 0) {
-    // Nothing in a token holds a `}`, so each one ends at the next. Many starts can share it.
     if (close < from) close = text.indexOf("}", from);
     if (close < 0) break;
     const token = tokenOf(text.slice(from + 2, close));
@@ -103,7 +99,6 @@ export function templateTokens(text: string): TemplateToken[] {
   return tokens;
 }
 
-/** Gives questions other numbers, so two actions can ask theirs in one run. */
 export function withQuestionNumbers(template: string, numbers: ReadonlyMap<string, string>): string {
   let text = "";
   let at = 0;
@@ -117,7 +112,6 @@ export function withQuestionNumbers(template: string, numbers: ReadonlyMap<strin
   return text + template.slice(at);
 }
 
-/** The questions a set of templates asks, once each, in number order. `${1}` alone repeats an answer. */
 export function questionsIn(templates: Iterable<string>): Question[] {
   const found = new Map<string, Question>();
   for (const template of templates) {

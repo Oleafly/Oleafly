@@ -160,8 +160,6 @@ export type ConfigPreferences = Pick<
   research_time_budget_minutes: number;
 };
 
-// The profile in use, and the ones people saved. The keys changed in the one in
-// use are `shortcuts` and `editorKeys`, each "default" while it is the profile's own.
 export interface KeymapPreferences {
   active: string;
   custom: readonly KeymapProfile[];
@@ -419,13 +417,11 @@ const words: ValueType<string[]> = {
   },
 };
 
-/** Snippets and actions name their state file the same. */
 const ACTION_STATE_FILE = SNIPPET_STATE_FILE;
 const SNIPPET_FILE_LIMIT = 200;
 const SNIPPET_FILE_BYTES = 2 * 1024 * 1024;
 const snippetFileText = text(SNIPPET_FILE_BYTES, { multiline: true });
 
-/** Says what makes a file's text unusable, or null when it can be used. */
 type FileCheck = (name: string, text: string) => string | null;
 
 const snippetFileProblem: FileCheck = (name, body) => wholeFileProblem(parseUserFile(name, body))?.message ?? null;

@@ -5,11 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useFilesStore } from "@/store/files";
 import { loadNamespace } from "@/i18n";
 import type { EditorSpot } from "./context";
-import { putText, runSnippetStep } from "./editor-steps";
+import { putText, runAssistantStep, runSnippetStep } from "./editor-steps";
 
-const mocks = vi.hoisted(() => ({ visual: false, editor: null as object | null, view: null as unknown, insert: vi.fn(), snippet: vi.fn((_id: string) => true) }));
+const mocks = vi.hoisted(() => ({ visual: false, editor: null as object | null, view: null as unknown, insert: vi.fn(), snippet: vi.fn((_id: string) => true), provider: true, handoff: vi.fn() }));
 vi.mock("@/components/editor/wysiwyg/controller", () => ({ isWysiwygActive: () => mocks.visual, getWysiwygEditor: () => mocks.editor }));
 vi.mock("@/components/editor/cm/controller", () => ({ getEditorView: () => mocks.view, insertAtCursor: mocks.insert }));
+vi.mock("@/features/assistant-handoff", () => ({ ensureAiProviderOrOpenSettings: async () => mocks.provider, handoffToAssistant: mocks.handoff }));
 vi.mock("@/features/snippets/insert-at-cursor", () => ({ insertSnippetAtCursor: mocks.snippet }));
 vi.mock("@/features/snippets/store", () => ({ snippetsReady: async () => undefined }));
 vi.mock("@oleafly/editor", async (original) => ({ ...(await original<typeof import("@oleafly/editor")>()), loadSnippetRuntime: async () => undefined }));
@@ -19,7 +20,7 @@ let view: EditorView;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  Object.assign(mocks, { visual: false, editor: null });
+  Object.assign(mocks, { visual: false, editor: null, provider: true });
   view = new EditorView({ state: EditorState.create({ doc: "one two one", selection: { anchor: 4, head: 7 } }), parent: document.body });
   mocks.view = view;
   useFilesStore.setState({ projectId: "p", activePath: "main.tex" });
@@ -90,4 +91,12 @@ it("a snippet step says when the snippet couldn't go in", async () => {
   expect(await runSnippetStep("s")).toBeNull();
   mocks.snippet.mockReturnValueOnce(false);
   expect(await runSnippetStep("s")).toBe("Oleafly couldn't insert the snippet. Put the cursor in the editor first.");
+});
+
+it("an assistant step prefills the composer without auto-sending", async () => {
+  await loadNamespace("automation");
+  expect(await runAssistantStep("Check this paragraph")).toBeNull();
+  expect(mocks.handoff).toHaveBeenCalledWith("Check this paragraph", { autoSend: false });
+  mocks.provider = false;
+  expect(await runAssistantStep("Check this paragraph")).toBe("The assistant isn't set up yet.");
 });

@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { type CSSProperties, useId } from "react";
 import { cn } from "@/lib/utils";
 
 export function GridPattern({
@@ -8,6 +8,7 @@ export function GridPattern({
   y = -1,
   strokeDasharray = "0",
   className,
+  style,
 }: Readonly<{
   width?: number;
   height?: number;
@@ -15,11 +16,13 @@ export function GridPattern({
   y?: number;
   strokeDasharray?: string;
   className?: string;
+  style?: CSSProperties;
 }>) {
   const id = useId().replaceAll(":", "");
   return (
     <svg
       aria-hidden="true"
+      style={style}
       className={cn(
         "pointer-events-none absolute inset-0 h-full w-full fill-gray-400/50 stroke-gray-400/50 dark:fill-gray-400/20 dark:stroke-gray-400/20",
         className

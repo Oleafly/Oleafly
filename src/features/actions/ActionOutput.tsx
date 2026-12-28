@@ -21,12 +21,10 @@ import { endRun, repeatRun, RunStatus, RunSteps } from "./run-view";
 
 const ASSISTANT_TEXT = 12_000;
 const NEAR_END = 24;
-/** The list needs twice this width, as in the terminal. */
 const LIST_HALF_REM = 18;
 
 const timeOf = (run: ActionRun) => formatTime(run.startedAt, { hour: "2-digit", minute: "2-digit" });
 
-/** The terminal's buttons, for a run. */
 function OutputActions({ run }: Readonly<{ run: ActionRun | undefined }>) {
   const { t } = useTranslation(["automation", "shell"]);
   const terminalKey = useShortcutKey("toggleTerminal");
@@ -60,7 +58,6 @@ function OutputActions({ run }: Readonly<{ run: ActionRun | undefined }>) {
   );
 }
 
-/** The run's name in the slim header, which switches runs when there are more. */
 function RunTitle({ run, runs }: Readonly<{ run: ActionRun; runs: readonly ActionRun[] }>) {
   const { t } = useTranslation(["automation"]);
   const name = (
@@ -139,10 +136,8 @@ function RunList({ runs, shown }: Readonly<{ runs: readonly ActionRun[]; shown: 
   );
 }
 
-/** A scrolling region needs the focus to scroll with the keyboard. */
 const KEYBOARD_SCROLL = { tabIndex: 0 };
 
-/** Follows the end while output comes in, until the user scrolls up to read. */
 function RunBody({ run, first }: Readonly<{ run: ActionRun; first: boolean }>) {
   const body = useRef<HTMLDivElement>(null);
   const follow = useRef(run.state === "running");
@@ -169,7 +164,6 @@ function RunBody({ run, first }: Readonly<{ run: ActionRun; first: boolean }>) {
   );
 }
 
-/** Laid out like the terminal it takes turns with: a slim header for one run, a list on the right for more. */
 export function ActionOutput() {
   const { t } = useTranslation(["automation"]);
   const pane = useRef<HTMLElement>(null);

@@ -32,7 +32,6 @@ import { type ActionStore, deleteAction, saveAction } from "./store";
 import { groupName, stepSummary } from "./step-text";
 import { currentSystem } from "./system";
 
-/** Runs once the palette is gone, so the editor has its focus and selection back. */
 const after = (work: () => unknown) => () => {
   setTimeout(work, 0);
 };
@@ -44,7 +43,6 @@ const copy = (text: string) =>
   );
 const report = (work: Promise<unknown>) => void work.catch((error: unknown) => toast.error(describeError(error)));
 
-/** For the previews, and so a run started from here doesn't have to wait. */
 export function preparePalette(projectId: string): void {
   void refreshKnown();
   preloadActionDialogs();
@@ -235,7 +233,6 @@ function stepsFrom(command: string): Step[] {
   return need ? [scriptFromCommand(step, currentSystem() === "windows" ? "powershell" : "shell")] : [step];
 }
 
-/** Only `> texcount main.tex` is a command. Enter after a search that finds nothing must not start a program. */
 export const commandIn = (query: string): string | null => /^>\s*(\S.*)$/u.exec(query.trim())?.[1] ?? null;
 
 export function onceEntries(query: string): PaletteEntry[] {

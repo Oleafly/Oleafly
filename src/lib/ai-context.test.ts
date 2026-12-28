@@ -232,6 +232,31 @@ describe("buildWorkspaceContext", () => {
     };
     expect(await buildWorkspaceContext()).toContain("Project map:\n(project map unavailable)");
   });
+
+  it("builds a compact local context centered on the cursor with error source lines and no timestamp", async () => {
+    const lines = Array.from({ length: 120 }, (_, i) => `Line ${i + 1}: ${"content ".repeat(4).trim()}`);
+    state.line = 80;
+    state.files = {
+      ...state.files,
+      activePath: "main.tex",
+      files: { "main.tex": { content: lines.join("\n") } },
+    };
+    state.compile = {
+      status: "error",
+      lastCompiledAt: Date.UTC(2026, 0, 2, 3, 4, 5),
+      errors: [
+        { file: "main.tex", line: 80, message: "Missing } inserted.", source_line: "  \\frac{a}{b," },
+      ],
+    };
+
+    const text = await buildWorkspaceContext({ compact: true });
+    expect(text).not.toContain("You are currently in");
+    expect(text).not.toContain(" · last ");
+    expect(text).toContain("- main.tex:80: Missing } inserted. | \\frac{a}{b,");
+    expect(text).toContain("Line 80:");
+    expect(text).toContain("… [lines 1-60 omitted]");
+    expect(activeFileExcerpt({ compact: true })).toBeNull();
+  });
 });
 
 function note(id: string, name: string, updated: number, related: string | null = "p1") {

@@ -207,7 +207,7 @@ An error line under a form or an action is an `InlineAlert` from
 an alert. Pass `icon` (a Lucide icon) to show one before the message,
 `bordered` for the framed version dialogs use, and `size="sm"` when it sits
 next to larger text. `tone="warning"` turns it amber, for problems that do not
-stop anything, such as the problems bar on Settings › Snippets. Don't write
+stop anything, such as the problems bar on Settings › Automation. Don't write
 those classes by hand. Pass `live={false}` for a note that is on screen from
 the start, such as a warning inside a chat row that mounts again as the list
 scrolls. It looks the same but has no alert role, so screen readers don't read

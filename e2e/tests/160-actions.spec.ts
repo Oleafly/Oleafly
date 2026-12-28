@@ -57,18 +57,15 @@ async function finished(page: Page, name: string): Promise<Run> {
   return found as Run;
 }
 
-/** Opens the menu with its key, finds the action and starts it with Enter. */
 async function startFromMenu(page: Page, name: string): Promise<void> {
   await pressGlobal(page, "F9");
   await expect(page.locator(search)).toBeVisible({ timeout: 20_000 });
   await page.locator(search).fill(name);
   await expect(page.locator('[cmdk-item][data-selected="true"]')).toContainText(name);
   await page.locator(search).press("Enter");
-  // It fades out, and its search field would pass for the command palette's.
   await expect(page.locator(search)).toHaveCount(0);
 }
 
-/** Presses the button with this text inside a dialog or card. */
 async function press(page: Page, testId: string, text: string): Promise<void> {
   await page.evaluate(
     `Array.from(document.querySelectorAll(${scriptValue(`[data-testid="${testId}"] button`)})).find((button) => button.textContent.trim() === ${scriptValue(text)}).click()`,

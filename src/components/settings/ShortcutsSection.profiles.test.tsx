@@ -6,17 +6,14 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import common from "@/i18n/locales/en/common.json" with { type: "json" };
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
-import type { VscodeEditor } from "@/lib/settings-file/native";
 import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { useKeymapProfileStore } from "@/store/keymap-profiles";
 import { bindingKey, type ShortcutId, useShortcutStore } from "@/store/shortcuts";
 
 const native = vi.hoisted(() => ({
-  editors: [] as VscodeEditor[],
   picked: null as { name: string; text: string } | null,
 }));
 vi.mock("@/lib/settings-file/native", () => ({
-  findVscodeKeybindings: async () => native.editors,
   pickSettingsFile: async () => native.picked,
 }));
 
@@ -46,7 +43,6 @@ async function choose(item: string) {
 beforeEach(() => {
   localStorage.clear();
   Object.defineProperty(navigator, "platform", { value: "Win32", configurable: true });
-  native.editors = [];
   native.picked = null;
   useKeymapProfileStore.getState().adopt([], "oleafly");
   useKeymapProfileStore.setState({ edits: {} });
@@ -238,13 +234,16 @@ describe("the profile menu", () => {
     expect(screen.getByTestId("keymap-profile")).toHaveTextContent("Thesis");
   });
 
-  it("shows what VS Code's file holds, then makes a profile of it", async () => {
-    native.editors = [
-      { name: "VS Code", files: [{ profile: null, text: '[{"key":"f9","command":"latex-workshop.build"},{"key":"f3","command":"x.y"}]' }] },
-    ];
+  it("shows what a picked VS Code keybindings file holds, then makes a profile of it", async () => {
+    native.picked = {
+      name: "VS Code.json",
+      text: '[{"key":"f9","command":"latex-workshop.build"},{"key":"f3","command":"x.y"}]',
+    };
     render(<ShortcutsSection />);
     await choose(S.profiles.importVscode);
     const dialog = await screen.findByTestId("vscode-import", {}, { timeout: 15_000 });
+    expect(within(dialog).getByTestId("vscode-import-submit")).toBeDisabled();
+    fireEvent.click(within(dialog).getByRole("button", { name: S.vscode.chooseFile }));
     await waitFor(() => expect(within(dialog).getByText(S.actions.recompile.label)).toBeInTheDocument());
     expect(dialog).toHaveTextContent(S.vscode.skipped_one.replace("{{count}}", "1"));
     fireEvent.click(within(dialog).getByTestId("vscode-import-submit"));

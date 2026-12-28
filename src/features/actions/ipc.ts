@@ -35,7 +35,6 @@ export interface StepResult {
 
 export interface ActionFolders {
   project: string;
-  /** Relative to the project when it is inside it. */
   build: string;
   buildName: string;
 }
@@ -45,11 +44,10 @@ export interface LocatedProgram {
   path: string | null;
 }
 
-export interface ImportSourceFile {
-  id: "texmaker" | "texstudio" | "vscode";
-  path: string;
+export interface PickedImportFile {
+  kind: "actions" | "vscode" | "ini" | "txsMacro";
+  name: string;
   text: string;
-  macros: string[];
 }
 
 export const listActionFiles = () => invoke<ActionFileEntry[]>("actions_list");
@@ -58,12 +56,11 @@ export const actionFolders = (projectId: string) => invoke<ActionFolders>("actio
 export const actionFileStamp = (projectId: string, path: string) => invoke<string | null>("actions_file_stamp", { projectId, path });
 export const openCompiledPdf = (projectId: string, name: string) => invoke<void>("actions_open_pdf", { projectId, name });
 export const locatePrograms = (projectId: string, names: string[]) => invoke<LocatedProgram[]>("actions_locate", { projectId, names });
-export const actionImportSources = () => invoke<ImportSourceFile[]>("actions_import_sources");
+export const pickActionImportFile = (title: string, filter: string) => invoke<PickedImportFile | null>("actions_pick_import_file", { title, filter });
 export const stopActionRun = (runId: string) => invoke<void>("actions_stop", { runId });
 
 const LAST_OUTPUT_MS = 5000;
 
-/** Long output travels apart from the result and can arrive after it, so this waits for all of it. */
 export async function runActionStep(request: StepRequest, onEvent: (event: StepEvent) => void): Promise<StepResult> {
   const channel = new Channel<StepEvent | { event: "ended" }>();
   const ended = new Promise<void>((resolve) => {

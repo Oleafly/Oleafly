@@ -109,7 +109,6 @@ export function keyPlatform(): KeyPlatform {
   return os.startsWith("Win") ? "windows" : "linux";
 }
 
-/** One spelling per chord on this platform, so equal chords compare as strings. */
 export function canonicalChord(value: string): string | null {
   const chord = value ? parseKeyChord(value) : null;
   if (!chord) return null;

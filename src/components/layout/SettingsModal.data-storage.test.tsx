@@ -358,4 +358,91 @@ describe("Settings Data Storage recycle bin", () => {
     expect(folder).toHaveAttribute("tabindex", "0");
     expect(document.querySelectorAll("[data-settings-path]")).toHaveLength(1);
   });
+
+  it("removes a restored project right away without waiting on storage scan and drops stale recycle reads", async () => {
+    const secondProject = {
+      ...recycledProject,
+      id: "124-0-openintro",
+      project_id: "openintro",
+      name: "OpenIntro Statistics",
+      size_bytes: 120,
+    };
+    let resolveStaleList!: (value: typeof recycledProject[]) => void;
+    const staleListPromise = new Promise<typeof recycledProject[]>((resolve) => {
+      resolveStaleList = resolve;
+    });
+    const slowSummary = new Promise<typeof storageSummary>(() => {});
+    mocks.libraryStorageSummary
+      .mockResolvedValueOnce({ ...storageSummary, recycle_bin_bytes: 128, recycled_project_count: 2 })
+      .mockReturnValue(slowSummary);
+    mocks.listRecycledProjects
+      .mockResolvedValueOnce([recycledProject, secondProject])
+      .mockReturnValueOnce(staleListPromise)
+      .mockResolvedValue([]);
+
+    render(<SettingsModal />);
+    await openRecycleBin();
+    await screen.findByText("OpenIntro Statistics");
+
+    const restoreButtons = screen.getAllByRole("button", { name: "Restore" });
+    fireEvent.click(restoreButtons[0]);
+
+    await waitFor(() => {
+      expect(screen.queryByText("Research paper")).not.toBeInTheDocument();
+    });
+    expect(screen.getByText("OpenIntro Statistics")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Restore" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("OpenIntro Statistics")).not.toBeInTheDocument();
+    });
+
+    resolveStaleList([secondProject]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.queryByText("OpenIntro Statistics")).not.toBeInTheDocument();
+  });
+
+  it("ignores rapid duplicate restore clicks before the button disables", async () => {
+    let resolveRestore!: (value: string) => void;
+    mocks.restoreRecycledProject.mockReturnValue(
+      new Promise<string>((resolve) => {
+        resolveRestore = resolve;
+      }),
+    );
+
+    render(<SettingsModal />);
+    await openRecycleBin();
+    await screen.findByText("Research paper");
+
+    const restoreButton = screen.getByRole("button", { name: "Restore" });
+    fireEvent.click(restoreButton);
+    fireEvent.click(restoreButton);
+
+    expect(mocks.restoreRecycledProject).toHaveBeenCalledTimes(1);
+    resolveRestore("paper");
+    await waitFor(() => {
+      expect(screen.queryByText("Research paper")).not.toBeInTheDocument();
+    });
+  });
+
+  it("removes a permanently deleted project immediately even while storage summary is still scanning", async () => {
+    mocks.libraryStorageSummary
+      .mockResolvedValueOnce(storageSummary)
+      .mockReturnValue(new Promise<typeof storageSummary>(() => {}));
+    mocks.listRecycledProjects
+      .mockResolvedValueOnce([recycledProject])
+      .mockResolvedValue([]);
+
+    render(<SettingsModal />);
+    await openRecycleBin();
+    await screen.findByText("Research paper");
+
+    fireEvent.click(screen.getByRole("button", { name: "Permanently delete Research paper" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Research paper")).not.toBeInTheDocument();
+    });
+  });
 });

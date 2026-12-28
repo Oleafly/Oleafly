@@ -15,7 +15,6 @@ export interface PickedVscodeFile {
   readonly rules: readonly unknown[];
 }
 
-/** False, with a message, once there is no room for another saved profile. */
 export function roomForProfile(): boolean {
   if (useKeymapProfileStore.getState().custom.length < KEYMAP_PROFILE_LIMIT) return true;
   toast.error(i18n.t(($) => $.settings.shortcuts.profiles.limit, { count: KEYMAP_PROFILE_LIMIT }));
@@ -49,10 +48,6 @@ export async function exportKeymapProfile(): Promise<void> {
   }
 }
 
-/**
- * Adds the profile in the file someone picks and switches to it. VS Code's
- * keybindings.json comes back instead, so it can be looked over first.
- */
 export async function importKeymapFile(): Promise<PickedVscodeFile | null> {
   if (!roomForProfile()) return null;
   try {

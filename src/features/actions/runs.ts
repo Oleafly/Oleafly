@@ -7,29 +7,22 @@ export type RunState = "running" | "ok" | "failed" | "stopped";
 
 export interface RunStep {
   kind: StepKind;
-  /** The command as it ran, or what the step does. */
   label: string;
-  /** Has the exact command, so it reads as one. */
   isCommand: boolean;
   state: StepState;
-  /** Where the step ran, seen from the project. Printed paths start there. */
   folder: string;
   startedAt: number;
   endedAt: number;
   code: number | null;
-  /** Why it failed, or what else the user should know. */
   note: string;
   log: StepLog;
 }
 
-/** What the runner needs of an action. */
 export type Runnable = Pick<ActionRecord, "id" | "name" | "icon" | "steps" | "labels" | "confirm" | "source">;
 
 export interface RunOptions {
   trigger?: ActionTrigger;
-  /** Steps as they are in the action editor, not saved yet. */
   draft?: boolean;
-  /** A command that no action holds. */
   once?: boolean;
 }
 
@@ -50,9 +43,7 @@ export interface ActionRun {
 const MAX_RUNS = 40;
 
 interface RunStore {
-  /** Newest first. */
   runs: readonly ActionRun[];
-  /** The run the output pane shows. Null follows the newest. */
   shown: string | null;
 }
 
@@ -87,7 +78,6 @@ export function clearRuns(projectId: string | null): void {
   useRunStore.setState(({ runs }) => ({ runs: runs.filter((run) => run.state === "running" || run.projectId !== projectId), shown: null }));
 }
 
-/** Everything a run printed, for the clipboard or the assistant. */
 export function runText(run: ActionRun): string {
   return run.steps
     .filter((step) => step.state !== "waiting")

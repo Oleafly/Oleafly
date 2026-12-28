@@ -54,7 +54,6 @@ export function tabGroupOf(tabs: readonly EditorTab[], key: string, groups: TabG
   return views.flatMap((view) => byKey.get(view) ?? []);
 }
 
-/** Shows the tab after or before the one in front, going round at the ends of its group. */
 export function stepEditorTab(step: 1 | -1): void {
   const front = frontTabKey();
   if (front === null) return;

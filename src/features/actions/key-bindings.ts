@@ -8,7 +8,6 @@ import { useActionStore } from "./store";
 
 const MODIFIERS = { Mod: "mod", Ctrl: "ctrl", Alt: "alt", Shift: "shift" } as const;
 
-/** Reads keys as an action file writes them, such as `Alt-Shift-F3` or `Mod-Alt-p`. */
 export function bindingOf(keys: string): ShortcutBinding | null {
   const binding: ShortcutBinding = { key: "" };
   let rest = keys.trim();
@@ -23,7 +22,6 @@ export function bindingOf(keys: string): ShortcutBinding | null {
   return isValidBinding(binding) ? binding : null;
 }
 
-/** The app shortcut or the recorded editor key with these keys. Both can be changed in Settings. */
 export function changeableOwner(binding: ShortcutBinding, counts: (shortcut: ShortcutDefinition) => boolean): string | null {
   const wanted = canonicalChord(bindingKey(binding));
   if (wanted === null) return null;
@@ -35,7 +33,6 @@ export function changeableOwner(binding: ShortcutBinding, counts: (shortcut: Sho
   return editor ? keyActionLabel({ kind: "editor", id: editor.id }) : null;
 }
 
-/** What has these keys in a project: an app shortcut, an editor key or a built-in one. An empty name is a key the system or the editor can't do without. */
 export function appKeyOwner(binding: ShortcutBinding): string | null {
   if (reservedShortcutAction(binding)) return "";
   const owner = changeableOwner(binding, ({ scope }) => scope !== "notes");
@@ -44,7 +41,6 @@ export function appKeyOwner(binding: ShortcutBinding): string | null {
   return builtIn ? builtInLabel(builtIn) : null;
 }
 
-/** The keys an imported action may keep: nothing in the app and no other action has them. */
 export function keysToImport(keys: string, taken: Set<string>): string {
   const binding = keys ? bindingOf(keys) : null;
   if (!binding || appKeyOwner(binding) !== null || actionWithKeys(binding)) return "";

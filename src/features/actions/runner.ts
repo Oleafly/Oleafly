@@ -1,5 +1,6 @@
 import {
   type ActionProblem,
+  assistantUsesDocumentVariables,
   commandLine,
   type CommandLineProblem,
   type CommandStep,
@@ -43,15 +44,12 @@ import { actionsReady, approveAction, findAction, recordActionUse, useActionStor
 import { approvalKey } from "./store-engine";
 import { currentSystem } from "./system";
 
-/** An action nobody watches must not run forever. */
 const AUTOMATIC_LIMIT_SECONDS = 600;
-/** A run shorter than this only speaks at the end. */
 const PROGRESS_DELAY_MS = 500;
 const STOP_AGAIN_MS = 300;
 
 let runNumber = 0;
 const stopping = new Set<string>();
-/** The content a guarded step last ran with, by project, action, step and file. */
 const stamps = new Map<string, string>();
 
 const quiet = (options: RunOptions) => options.trigger !== undefined && options.trigger !== "manual";
@@ -60,11 +58,10 @@ function approvalReason(action: Runnable, { steps, confirm }: FlatAction, option
   if (!needsApproval(steps)) return null;
   if (options.once) return null;
   const { approvals, state } = useActionStore.getState();
-  // Steps typed in the editor are the user's own. An action they reuse may not be.
   const typed = options.draft === true && !action.steps.some((step) => step.kind === "action");
   if (!typed && approvals[approvalKey(action.id)] !== fingerprint(steps, currentSystem())) return action.source === "project" ? "project" : "changed";
   if (confirm) return "confirm";
-  if (valuesRunAsCode(steps, currentSystem())) return "values";
+  if (valuesRunAsCode(steps, currentSystem()) || assistantUsesDocumentVariables(steps)) return "values";
   return state.askAlways ? "always" : null;
 }
 
@@ -73,7 +70,6 @@ export const canRemember = (reason: ApprovalReason): boolean => CAN_REMEMBER.has
 
 let known: { projectId: string; folders: Promise<ActionFolders> } | null = null;
 
-/** Asked for once per project. Then a dialog opens in the same moment as the key that asked for it. */
 export function prepareRuns(projectId: string): Promise<ActionFolders> {
   if (known?.projectId === projectId) return known.folders;
   const folders = actionFolders(projectId);
@@ -93,20 +89,17 @@ async function trusted(projectId: string, name: string, options: RunOptions): Pr
   return agreed;
 }
 
-/** Runs an action, asking first for whatever it needs. Resolves when it has ended. */
 export async function runAction(action: Runnable, options: RunOptions = {}): Promise<RunState | null> {
   const runner = await prepareRun(action, options).finally(lowerRunShield);
   if (!quiet(options)) returnToEditor();
   return runner ? runner.start() : null;
 }
 
-/** The dialog may have been opened from something that is gone by now, such as the command palette. */
 function returnToEditor(): void {
   const back = () => {
     if (document.activeElement === document.body && appModalCoordinator.size() === 0) focusEditor();
   };
   back();
-  // A dialog that was just answered is still going.
   setTimeout(back, 0);
 }
 
@@ -187,7 +180,6 @@ function offerReview(action: Runnable, reason: ApprovalReason | null): void {
   });
 }
 
-/** Runs the same thing again, with the changes made to the action since. */
 export function runAgain({ action, options }: ActionRun): Promise<RunState | null> {
   const typed = options.once === true || options.draft === true;
   return runAction((typed ? undefined : findAction(action.id)) ?? action, typed ? options : {});
@@ -200,7 +192,6 @@ export function runLastAgain(): Promise<RunState | null> {
   return Promise.resolve(null);
 }
 
-/** Runs a command that was typed, without saving it anywhere. */
 export function runOnce(steps: Step[], name: string): Promise<RunState | null> {
   return runAction({ id: `once:${name}`, name, icon: "terminal", steps, labels: {}, confirm: false, source: "mine" }, { once: true });
 }
@@ -214,7 +205,6 @@ export function stopRun(id: string): void {
     }
     stopActionRun(id).catch((error: unknown) => void logError("stop an action", error));
   };
-  // A program that is only just starting doesn't hear the first request.
   const timer = setInterval(send, STOP_AGAIN_MS);
   send();
 }
@@ -225,7 +215,6 @@ export function stopProjectRuns(projectId: string | null): void {
   closeAllAsks();
 }
 
-/** A step that ended its run early, with the reason to show. */
 class StepFailure extends Error {}
 
 class Stopped extends Error {}
@@ -248,7 +237,6 @@ class Runner {
   private wroteFiles = false;
   private flushed = false;
   private saysProgress = false;
-  /** What the steps of a reused action share: whether its file changed, and whether all went well. */
   private readonly groups = new Map<number, FileGuard & { failed: boolean }>();
 
   constructor(
@@ -277,7 +265,6 @@ class Runner {
         (step): RunStep => ({ kind: step.kind, label: stepSummary(step), isCommand: false, state: "waiting", folder: "", startedAt: 0, endedAt: 0, code: null, note: "", log: new StepLog() }),
       ),
     });
-    // The action editor shows a run of its own steps right there.
     const slow = quiet(options) || options.draft
       ? undefined
       : setTimeout(() => {
@@ -321,7 +308,6 @@ class Runner {
       this.endGroups(step, index, report.state === "failed");
       if (report.state !== "failed") continue;
       const mayFail = isCommandStep(step) && step.keepGoing;
-      // A checker may end with an error. A program that never ran is a failure all the same.
       if (!mayFail || report.code === undefined) result = "failed";
       if (!mayFail) break;
     }
@@ -353,7 +339,6 @@ class Runner {
     return report;
   }
 
-  /** The next step may be the first one after a reused action. Then the file it looked at counts as done. */
   private endGroups(step: Step, index: number, failed: boolean): void {
     const next = new Set((this.steps[index + 1]?.under ?? []).map(({ id }) => id));
     for (const { id } of step.under ?? []) {
@@ -405,7 +390,6 @@ class Runner {
     }
   }
 
-  /** Files changed on disk by a program show up in the editor. */
   private refresh(): void {
     if (!this.wroteFiles) return;
     this.wroteFiles = false;
@@ -448,7 +432,6 @@ class Runner {
       },
       (event) => {
         if (event.event === "skipped") log.skip(event.bytes);
-        // Text that goes somewhere else would only show twice.
         else if (!(capture && event.stream === "stdout")) log.append(event.text, event.stream === "stderr" ? "err" : "out");
       },
     );
@@ -478,7 +461,6 @@ class Runner {
     if (step.input === "selection") return this.context.spot?.text ?? "";
     const path = this.context.spot?.path;
     if (!path) throw new StepFailure(i18n.t(($) => $.automation.run.noOpenFile));
-    // Everything typed is on disk by now, and an earlier step may have changed the file there.
     return readFileContent(this.context.projectId, path);
   }
 
@@ -502,7 +484,6 @@ class Runner {
 
   private async deliver(step: CommandStep, result: StepResult, file: string): Promise<Pick<StepReport, "state" | "note">> {
     if (result.tooLong || result.stdout === null) throw new StepFailure(i18n.t(($) => $.automation.run.tooMuchOutput));
-    // Programs end their output with a line break that the text itself doesn't have.
     const text = result.stdout.replace(/\r\n?/gu, "\n").replace(/\n$/u, "");
     this.checkGoing();
     if (step.output === "popup") {

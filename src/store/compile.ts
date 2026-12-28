@@ -2445,7 +2445,6 @@ function finishCompileAttempt(args: {
   }
 }
 
-/** What runs before a compile the user starts. A second press waits for the same work. */
 let preparing: Promise<void> | null = null;
 
 export const useCompileStore = create<CompileState>((set, get) => ({
