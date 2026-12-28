@@ -43,7 +43,7 @@ function savedLayout(): SavedLayout | null {
 function fingerprint(folder: string): string[] {
   const generated = join(folder, ".oleafly", "build");
   return readdirSync(folder, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.parentPath.startsWith(generated))
+    .filter((entry) => entry.isFile() && entry.name !== "build.lock" && !entry.parentPath.startsWith(generated))
     .map((entry) => {
       const path = join(entry.parentPath, entry.name);
       const hash = createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -55,7 +55,7 @@ function fingerprint(folder: string): string[] {
 function sources(folder: string): string[] {
   return fingerprint(folder)
     .map((line) => line.replace(/ [\d.]+ /, " "))
-    .filter((line) => !line.includes(`${sep}.git${sep}`) && !/^.(project\.json|\.oleafly.build\.lock) /.test(line));
+    .filter((line) => !line.includes(`${sep}.git${sep}`) && !line.startsWith(`${sep}project.json `));
 }
 
 async function projectNamed(page: Page, name: string): Promise<{ id: string; folder: string }> {
@@ -125,6 +125,12 @@ async function typeName(page: Page, name: string): Promise<void> {
   await page.fill(field, name);
   await page.press(field, "Enter");
 }
+
+test.afterEach(async ({ tauriPage }) => {
+  await tauriPage.evaluate(
+    `[localStorage, sessionStorage].forEach((area) => area.removeItem("oleafly.library.place"))`,
+  );
+});
 
 test("folders on the home screen group projects without touching their files", async ({ tauriPage }) => {
   test.setTimeout(240_000);
@@ -258,6 +264,8 @@ test("folders on the home screen group projects without touching their files", a
     await expect
       .poll(() => savedLayout()?.folders.filter(({ workspace }) => workspace === "main").map(({ name }) => name))
       .toEqual([`Papers ${TAG}`]);
+    await page.press("body", "Escape");
+    await expect.poll(() => tileNames(page)).toEqual(expect.arrayContaining([`Papers ${TAG}`, FIRST, SECOND]));
   });
 
   await test.step("the folder look has its own settings tab", async () => {

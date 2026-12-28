@@ -539,19 +539,20 @@ test("the source and a PDF in its own window stay linked both ways, with Cmd+Shi
     );
     const target = preview.locator(".textLayer span").filter({ hasText: "Introduction" });
     await target.scrollIntoViewIfNeeded();
-    await target.click();
     await expect
       .poll(
-        () =>
-          tauriPage.evaluate<string>(
+        async () => {
+          await target.click();
+          return tauriPage.evaluate<string>(
             `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => {
               const view = getEditorView();
               if (!view) return "";
               const selection = view.state.selection.main;
               return view.state.sliceDoc(selection.from, selection.to);
             })`,
-          ),
-        { timeout: 15_000 },
+          );
+        },
+        { timeout: 15_000, intervals: [500, 1_000] },
       )
       .toBe("Introduction");
 

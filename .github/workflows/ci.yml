@@ -327,8 +327,9 @@ jobs:
     runs-on: windows-2022
     # The unit tests alone took 30 to 43 minutes on main in Nov 2026, and the
     # job spends about 15 more installing and building, so 55 cut the test
-    # step off before it finished.
-    timeout-minutes: 70
+    # step off before it finished. In Dec 2026 a slow machine reached 70 with
+    # 19 of 2,629 test files to go.
+    timeout-minutes: 90
     env:
       # The 0.4.8 vite build peaks near Node's default 4 GB heap (same
       # setting as release.yml).
