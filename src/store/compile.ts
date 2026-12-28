@@ -97,6 +97,7 @@ import {
   useIndexStore,
 } from "@/store/project-index";
 import { resolveCompileTarget } from "@/lib/tex-root";
+import { livePagesInFront, useLivePagesStore } from "@/features/live-pages/store";
 import { readStoredFlag, storeFlag } from "@/lib/stored-flag";
 import { documentFamily, mainDocumentMissing } from "@/lib/main-document";
 import { compiledHtmlOutput, notebookOutput, runsDocumentCode } from "@/lib/notebook-engines";
@@ -366,6 +367,12 @@ export interface CompileState {
   htmlOutput: CompiledHtmlOutput | null;
   autoCompile: boolean;
   setAutoCompile: (v: boolean) => void;
+  /** Live was chosen. A project that can't show live pages compiles as in Auto. */
+  live: boolean;
+  /** Live was just chosen, and the preview hasn't gone to it yet. */
+  liveTabRequested: boolean;
+  liveTabShown: () => void;
+  setCompileTiming: (timing: CompileTiming) => void;
   compileMode: CompileMode;
   setCompileMode: (mode: CompileMode) => void;
   checkSyntaxBeforeCompile: boolean;
@@ -396,6 +403,7 @@ export interface LivePreviewState {
 const AUTO_COMPILE_KEY = "oleafly:compile:auto";
 const COMPILE_MODE_KEY = "oleafly:compile:mode";
 const SYNTAX_CHECK_KEY = "oleafly:compile:syntax-check";
+const LIVE_KEY = "oleafly:compile:live";
 const STOP_ON_ERROR_KEY = "oleafly:compile:stop-on-first-error";
 const LEGACY_LIVE_PREVIEW_KEY = "oleafly:compile:typst-live:";
 
@@ -412,6 +420,9 @@ function dropLegacyLivePreviewFlags(): void {
   }
 }
 
+/** When the preview follows the text: on request, after a pause in typing, or as it is typed. */
+export type CompileTiming = "manual" | "auto" | "live";
+
 type FilesSnapshot = ReturnType<typeof useFilesStore.getState>;
 
 export function typstLivePreviewWanted(
@@ -420,6 +431,7 @@ export function typstLivePreviewWanted(
 ): boolean {
   return Boolean(
     autoCompile &&
+      !livePagesInFront(useLivePagesStore.getState()) &&
       files.projectId &&
       files.engineLoaded &&
       files.engine.id === "typst" &&
@@ -2456,7 +2468,18 @@ export const useCompileStore = create<CompileState>((set, get) => ({
   autoCompile: readStoredFlag(AUTO_COMPILE_KEY, false),
   setAutoCompile: (v) => {
     storeFlag(AUTO_COMPILE_KEY, v);
-    set({ autoCompile: v });
+    if (!v) storeFlag(LIVE_KEY, false);
+    set(v ? { autoCompile: true } : { autoCompile: false, live: false });
+    syncTypstLivePreview();
+  },
+  live: readStoredFlag(LIVE_KEY, false),
+  liveTabRequested: false,
+  liveTabShown: () => set({ liveTabRequested: false }),
+  setCompileTiming: (timing) => {
+    const live = timing === "live";
+    storeFlag(LIVE_KEY, live);
+    storeFlag(AUTO_COMPILE_KEY, timing !== "manual");
+    set({ autoCompile: timing !== "manual", live, liveTabRequested: live });
     syncTypstLivePreview();
   },
   compileMode: readStoredCompileMode(),

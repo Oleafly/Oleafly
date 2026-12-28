@@ -28,6 +28,7 @@ const WITHOUT_CODE_DOCUMENTS: readonly string[] = [
   "src/features/arxiv-typst.ts",
   "src/features/chapter-import.ts",
   "src/features/latex-to-typst-migration.ts",
+  "src/features/live-pages/latex/session.ts",
   "src/features/notation-table.ts",
   "src/lib/analysis/language-service-controller.ts",
   "src/lib/preflight-context.ts",

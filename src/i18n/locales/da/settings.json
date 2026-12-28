@@ -1278,6 +1278,14 @@
           "label": "Mørk tilstand for websider",
           "description": "Til Quarto-dokumenter, der bygger en webside. Med Følg appens tema bliver siden mørk, når appen er mørk, og billeder beholder deres farver. Knappen til at vende farverne om på forhåndsvisningens værktøjslinje sætter dette til Til eller Fra."
         }
+      },
+      "opensOn": {
+        "label": "Åbn projekter på",
+        "description": "Den fane, et projekt starter på, når det kan vise livesider.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Live"
+        }
       }
     },
     "sectionName": "Udseende",

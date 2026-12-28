@@ -81,11 +81,11 @@
   },
   "markdown": {
     "missing_glyphs_one": "W pliku PDF brakuje znaku {{sample}}, ponieważ używane czcionki go nie mają. Ustaw mainfont lub CJKmainfont w nagłówku YAML na czcionkę, która go ma, albo zastąp go obrazem.",
-    "missing_glyphs_few": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ używane czcionki ich nie mają. Ustaw mainfont lub CJKmainfont w nagłówku YAML na czcionkę, która je ma, albo zastąp je obrazami.",
-    "missing_glyphs_many": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ używane czcionki ich nie mają. Ustaw mainfont lub CJKmainfont w nagłówku YAML na czcionkę, która je ma, albo zastąp je obrazami.",
     "missing_glyphs_other": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ używane czcionki ich nie mają. Ustaw mainfont lub CJKmainfont w nagłówku YAML na czcionkę, która je ma, albo zastąp je obrazami.",
     "image_unsupported": "Obrazu {{path}} nie można umieścić w pliku PDF. Zapisz go jako PNG, JPG, PDF, SVG, GIF, WebP lub BMP, a potem skompiluj ponownie.",
-    "image_conversion_failed": "Oleafly nie mógł przekonwertować obrazu {{path}} na potrzeby pliku PDF. Sprawdź, czy plik się otwiera, albo zapisz go jako PNG lub PDF, a potem skompiluj ponownie."
+    "image_conversion_failed": "Oleafly nie mógł przekonwertować obrazu {{path}} na potrzeby pliku PDF. Sprawdź, czy plik się otwiera, albo zapisz go jako PNG lub PDF, a potem skompiluj ponownie.",
+    "missing_glyphs_few": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ używane czcionki ich nie mają. Ustaw mainfont lub CJKmainfont w nagłówku YAML na czcionkę, która je ma, albo zastąp je obrazami.",
+    "missing_glyphs_many": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ używane czcionki ich nie mają. Ustaw mainfont lub CJKmainfont w nagłówku YAML na czcionkę, która je ma, albo zastąp je obrazami."
   },
   "tex": {
     "no_host_binary": "TinyTeX nie ma pliku wykonywalnego {{name}} zgodnego z tym systemem.",
@@ -253,11 +253,11 @@
     "warning_image_missing": "Nie znaleziono obrazu {{name}}, więc brakuje go w eksporcie.",
     "warning_image_unconverted": "Nie udało się przekonwertować obrazu {{name}}, więc może się nie wyświetlać w tym formacie.",
     "warning_math_unconverted": "Ten wzór pozostał w TeX: {{formula}}",
+    "warning_other": "{{text}}",
+    "warning_references_unnumbered": "Niektóre odwołania nie mają jeszcze numeru. Skompiluj dokument, a potem wyeksportuj ponownie.",
     "warning_one": "{{text}}",
     "warning_few": "{{text}}",
-    "warning_many": "{{text}}",
-    "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Niektóre odwołania nie mają jeszcze numeru. Skompiluj dokument, a potem wyeksportuj ponownie."
+    "warning_many": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc nie mógł przekonwertować tego dokumentu.",
@@ -614,12 +614,8 @@
     "not_project_input": "Quarto nie uznaje tego pliku za część projektu w tym folderze. Pomija pliki i foldery, których nazwy zaczynają się od _, oraz pliki pominięte w project: render. Zmień nazwę pliku albo dodaj go do project: render w _quarto.yml, a potem skompiluj ponownie.",
     "would_overwrite": "Kompilacja zastąpiłaby {{file}}, ponieważ Quarto zapisuje swój plik roboczy pod tą nazwą. Zmień nazwę {{file}} lub przenieś go, a potem skompiluj ponownie.",
     "missing_glyphs_one": "W pliku PDF brakuje znaku {{sample}}, ponieważ czcionka nie ma dla niego glifu. Ustaw mainfont w nagłówku YAML na czcionkę, która go ma.",
-    "missing_glyphs_few": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ czcionka nie ma dla nich glifów. Ustaw mainfont w nagłówku YAML na czcionkę, która je ma.",
-    "missing_glyphs_many": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ czcionka nie ma dla nich glifów. Ustaw mainfont w nagłówku YAML na czcionkę, która je ma.",
     "missing_glyphs_other": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ czcionka nie ma dla nich glifów. Ustaw mainfont w nagłówku YAML na czcionkę, która je ma.",
     "missing_glyphs_cjk_one": "W pliku PDF brakuje znaku {{sample}}, ponieważ czcionka nie ma dla niego glifu. Dodaj CJKmainfont: {{font}} i pdf-engine: tectonic do nagłówka YAML, zezwól na kod w tym projekcie, a potem skompiluj ponownie.",
-    "missing_glyphs_cjk_few": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ czcionka nie ma dla nich glifów. Dodaj CJKmainfont: {{font}} i pdf-engine: tectonic do nagłówka YAML, zezwól na kod w tym projekcie, a potem skompiluj ponownie.",
-    "missing_glyphs_cjk_many": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ czcionka nie ma dla nich glifów. Dodaj CJKmainfont: {{font}} i pdf-engine: tectonic do nagłówka YAML, zezwól na kod w tym projekcie, a potem skompiluj ponownie.",
     "missing_glyphs_cjk_other": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ czcionka nie ma dla nich glifów. Dodaj CJKmainfont: {{font}} i pdf-engine: tectonic do nagłówka YAML, zezwól na kod w tym projekcie, a potem skompiluj ponownie.",
     "calepin_needs_typst": "Calepin wymaga Typst w wersji 0.15 lub nowszej. Oleafly przekazuje do Calepin własny Typst, więc zaktualizuj Oleafly albo zainstaluj nowszy Typst.",
     "calepin_chunk_skipped": "Język tego fragmentu nie jest zainstalowany albo Calepin nie mógł go znaleźć. Zainstaluj R, Pythona lub jądro Jupyter wskazane przez fragment, a potem skompiluj ponownie.",
@@ -634,7 +630,11 @@
     "download_failed": "Oleafly nie mógł pobrać narzędzia {{tool}}. Sprawdź połączenie, a potem spróbuj ponownie.",
     "install_failed": "Oleafly nie mógł zainstalować narzędzia {{tool}}.",
     "remove_failed": "Oleafly nie mógł usunąć narzędzia {{tool}}.",
-    "timed_out": "Notatnik działał dłużej niż {{minutes}} min, więc Oleafly go zatrzymał. Dziennik pokazuje komórkę, do której dotarł. Skróć tę komórkę lub zapisz jej wynik w pamięci podręcznej, a potem skompiluj ponownie."
+    "timed_out": "Notatnik działał dłużej niż {{minutes}} min, więc Oleafly go zatrzymał. Dziennik pokazuje komórkę, do której dotarł. Skróć tę komórkę lub zapisz jej wynik w pamięci podręcznej, a potem skompiluj ponownie.",
+    "missing_glyphs_few": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ czcionka nie ma dla nich glifów. Ustaw mainfont w nagłówku YAML na czcionkę, która je ma.",
+    "missing_glyphs_many": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ czcionka nie ma dla nich glifów. Ustaw mainfont w nagłówku YAML na czcionkę, która je ma.",
+    "missing_glyphs_cjk_few": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ czcionka nie ma dla nich glifów. Dodaj CJKmainfont: {{font}} i pdf-engine: tectonic do nagłówka YAML, zezwól na kod w tym projekcie, a potem skompiluj ponownie.",
+    "missing_glyphs_cjk_many": "W pliku PDF brakuje {{count}} znaków, na przykład {{sample}}, ponieważ czcionka nie ma dla nich glifów. Dodaj CJKmainfont: {{font}} i pdf-engine: tectonic do nagłówka YAML, zezwól na kod w tym projekcie, a potem skompiluj ponownie."
   },
   "attachments": {
     "too_large": "Ten plik jest większy niż {{max}} MB. Dołącz mniejszy plik.",
@@ -756,6 +756,16 @@
     "no_commits": "Repozytorium Git tego projektu nie ma jeszcze commitów. Zatwierdź raz swoje pliki i spróbuj ponownie albo wybierz Własna kopia.",
     "too_large": "Ten projekt jest za duży na własny obszar roboczy. Obszar roboczy czatu może zawierać maksymalnie {{files}} plików i {{gigabytes}} GB.",
     "missing": "Obszar roboczy tego czatu już nie istnieje. Możliwe, że został odrzucony."
+  },
+  "live_pages": {
+    "stopped": "Strony na żywo zostały zatrzymane. Spróbuj ponownie albo użyj karty PDF.",
+    "timed_out": "Strony na żywo trwały zbyt długo. Być może polecenie w dokumencie nigdy się nie kończy. Popraw je albo użyj karty PDF.",
+    "not_started": "Oleafly nie może uruchomić stron na żywo.",
+    "failed": "Strony na żywo nie mogły pokazać tego dokumentu.",
+    "not_installed": "TeXyoN nie jest zainstalowany. Aby go pobrać, wybierz Na żywo pod Kompiluj ponownie.",
+    "engine": "Strony na żywo działają tylko w projektach z wbudowanym silnikiem LaTeX.",
+    "typst_version": "Strony na żywo wymagają Typst 0.13 lub nowszego.",
+    "typst_error": "Typst znalazł błąd w dokumencie. Po kompilacji zobaczysz go w logach."
   },
   "actions": {
     "program_not_found": "Oleafly nie może znaleźć {{program}} na tym komputerze.",

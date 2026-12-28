@@ -251,9 +251,9 @@
     "warning_image_missing": "De afbeelding {{name}} is niet gevonden en ontbreekt daarom in de export.",
     "warning_image_unconverted": "De afbeelding {{name}} kon niet worden omgezet en wordt in dit formaat mogelijk niet getoond.",
     "warning_math_unconverted": "Deze wiskunde is als TeX blijven staan: {{formula}}",
-    "warning_one": "{{text}}",
     "warning_other": "{{text}}",
-    "warning_references_unnumbered": "Sommige verwijzingen hebben nog geen nummer. Compileer het document en exporteer daarna opnieuw."
+    "warning_references_unnumbered": "Sommige verwijzingen hebben nog geen nummer. Compileer het document en exporteer daarna opnieuw.",
+    "warning_one": "{{text}}"
   },
   "tools": {
     "conversion_failed": "Pandoc kon dit document niet omzetten.",
@@ -748,6 +748,16 @@
     "no_commits": "De Git-repository van dit project heeft nog geen commits. Commit je bestanden één keer en probeer het opnieuw, of kies Eigen kopie.",
     "too_large": "Dit project is te groot voor een eigen werkruimte. Een chatwerkruimte kan maximaal {{files}} bestanden en {{gigabytes}} GB bevatten.",
     "missing": "De werkruimte van deze chat bestaat niet meer. Mogelijk is hij weggegooid."
+  },
+  "live_pages": {
+    "stopped": "De live pagina's zijn gestopt. Probeer het opnieuw of gebruik het tabblad PDF.",
+    "timed_out": "De live pagina's deden er te lang over. Misschien eindigt een opdracht in het document nooit. Herstel die of gebruik het tabblad PDF.",
+    "not_started": "Oleafly kon de live pagina's niet starten.",
+    "failed": "De live pagina's konden dit document niet tonen.",
+    "not_installed": "TeXyoN is niet geïnstalleerd. Kies Live onder Opnieuw compileren om het te downloaden.",
+    "engine": "Live pagina's werken alleen in projecten met de ingebouwde LaTeX-engine.",
+    "typst_version": "Livepagina's vereisen Typst 0.13 of nieuwer.",
+    "typst_error": "Typst vond een fout in het document. De logs tonen de fout nadat je compileert."
   },
   "actions": {
     "program_not_found": "Oleafly kan {{program}} niet vinden op deze computer.",

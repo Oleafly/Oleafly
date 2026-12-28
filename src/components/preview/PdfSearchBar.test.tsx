@@ -69,6 +69,13 @@ describe("pdfSearchCounterLabel", () => {
 });
 
 describe("PdfSearchBar", () => {
+  it("says why a search failed instead of counting no matches", async () => {
+    render(<Harness state={searchState({ status: "error", message: "Search could not read every page." })} pdfRef={viewerRef().ref} />);
+    await userEvent.type(screen.getByLabelText(enPreview.search.input), QUERY);
+    expect(screen.getByRole("status")).toHaveTextContent("Search could not read every page.");
+    expect(screen.queryByText("0/0")).toBeNull();
+  });
+
   it("steps through matches from the buttons and the keyboard", async () => {
     const { ref, findNext, findPrevious } = viewerRef();
     render(<Harness state={searchState({ status: "success", current: 1, total: 4 })} pdfRef={ref} />);

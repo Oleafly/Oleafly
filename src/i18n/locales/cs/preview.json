@@ -96,8 +96,6 @@
     "installJapanese": "Nainstalovat podporu japonštiny (asi 450 MB)",
     "useCompiler": "Použít {{compiler}}",
     "installPackages_one": "Najít a nainstalovat {{name}}",
-    "installPackages_few": "Najít a nainstalovat {{count}} soubory",
-    "installPackages_many": "Najít a nainstalovat {{count}} souboru",
     "installPackages_other": "Najít a nainstalovat {{count}} souborů",
     "downloadTypst": "Stáhnout Typst {{version}}",
     "useTypst": "Použít Typst {{version}}",
@@ -111,7 +109,9 @@
     "saveHtml": "Uložit HTML do projektu",
     "downloadPageAsPdf": "Stáhnout zobrazenou stránku jako PDF",
     "copyPath": "Kopírovat cestu k výstupu",
-    "invertPage": "Invertovat barvy webové stránky"
+    "invertPage": "Invertovat barvy webové stránky",
+    "installPackages_few": "Najít a nainstalovat {{count}} soubory",
+    "installPackages_many": "Najít a nainstalovat {{count}} souboru"
   },
   "html": {
     "building": "Sestavuje se webová stránka",
@@ -310,6 +310,34 @@
   },
   "modes": {
     "label": "Režim náhledu",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Živě",
+    "pdfHint": "Zkompilované PDF, které sdílíte. Aktualizuje se, když na této kartě přestanete na chvíli psát.",
+    "liveHint": "Pracovní stránky, které {{engine}} kreslí při psaní. PDF vytvoříte volbou Kompilovat znovu."
+  },
+  "live": {
+    "label": "Živé stránky",
+    "page": "Živá stránka {{page}}",
+    "rest": "Sází se zbytek dokumentu",
+    "empty": "Dokument zatím nemá žádné stránky",
+    "failedTitle": "Živé stránky se zastavily",
+    "failedDetail": "Zkuste to znovu nebo použijte kartu PDF.",
+    "updating": "Stránky se aktualizují",
+    "steps": {
+      "engine": "Spouští se živý engine",
+      "engineStarting": "Spouští se {{engine}}",
+      "engineMayDownload": "Spouští se {{engine}}. Napoprvé se možná musí stáhnout.",
+      "downloading": "Stahuje se {{engine}}, {{percent}} %",
+      "installing": "Instaluje se {{engine}}",
+      "engineReady": "{{engine}} běží",
+      "files": "Čtou se vaše soubory",
+      "filesDetail": "Včetně neuložených změn",
+      "pages": "Sázejí se první stránky",
+      "pagesDetail": "Chybějící balíčky se napoprvé stáhnou",
+      "drawing": "Kreslí se stránky",
+      "drawingDetail": "Připravuje se stránka, na které jste byli"
+    },
+    "emptyOutline": "Tento dokument nemá osnovu.",
+    "unreadable": "Text tohoto dokumentu nelze na živých stránkách číst, takže hledání a osnova nefungují."
   }
 }

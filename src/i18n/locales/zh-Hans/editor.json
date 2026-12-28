@@ -2071,6 +2071,7 @@
     "info_other": "{{count}} 条信息",
     "zeroProblems": "0 个问题",
     "showLog": "显示编译日志",
+    "goToError": "转到第一个错误",
     "words_other": "<n>{{words}}</n> 字",
     "showProjectInfo": "显示项目信息",
     "spelling": "拼写 <n>{{issues}}</n>",

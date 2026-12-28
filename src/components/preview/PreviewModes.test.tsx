@@ -47,6 +47,16 @@ function testIds(): (string | null)[] {
 }
 
 describe("PreviewModes", () => {
+  it("offers the live pages only where the document has them", () => {
+    const { onModeChange, view } = renderModes({ live: "TeXyoN" });
+    expect(testIds()).toEqual(["preview-mode-logs", "preview-mode-pdf", "preview-mode-live"]);
+    fireEvent.click(screen.getByTestId("preview-mode-live"));
+    expect(onModeChange).toHaveBeenCalledExactlyOnceWith("live");
+    view.unmount();
+    renderModes();
+    expect(testIds()).toEqual(["preview-mode-logs", "preview-mode-pdf"]);
+  });
+
   it("reports a clean build with its duration inside the Logs tab, says the time in its tooltip, and opens the logs", async () => {
     const { onModeChange } = renderModes();
 

@@ -105,6 +105,7 @@ async fn an_external_preview_server_leaves_the_appimage_paths_behind() {
             program: server.path.clone(),
             root: PathBuf::from("."),
             main: PathBuf::from("main.typ"),
+            flags: Vec::new(),
             environment: vec![("PYTHONHOME".to_owned(), bundled.clone())],
             external,
         };
@@ -386,6 +387,7 @@ fn the_server_listens_on_loopback_for_both_planes() {
         program: PathBuf::from("tinymist"),
         root: PathBuf::from("/p"),
         main: PathBuf::from("/p/main.typ"),
+        flags: Vec::new(),
         environment: Vec::new(),
         external: false,
     };
@@ -409,6 +411,27 @@ fn the_server_listens_on_loopback_for_both_planes() {
     );
     let (data, control) = session::reserve_ports().unwrap();
     assert_ne!(data, control);
+}
+
+#[test]
+fn a_main_document_in_a_folder_reaches_the_server_without_backslashes_below_the_root() {
+    let root = PathBuf::from("project");
+    let spec = ServerSpec {
+        program: PathBuf::from("tinymist"),
+        main: root.join("template").join("main.typ"),
+        root: root.clone(),
+        flags: vec!["--input".to_owned(), "draft=true".to_owned()],
+        environment: Vec::new(),
+        external: false,
+    };
+    let args = session::server_args(&spec, 4001, 4002);
+    assert_eq!(
+        args[args.len() - 3..args.len() - 1],
+        ["--input", "draft=true"]
+    );
+    let main = args.last().unwrap().to_str().unwrap();
+    assert!(main.ends_with("template/main.typ"), "{main}");
+    assert_eq!(PathBuf::from(main), root.join("template").join("main.typ"));
 }
 
 const SERVER_TEXT: u8 = 0x1;
@@ -807,6 +830,7 @@ async fn open_connection(server: &FakeServer) -> (Connection, broadcast::Receive
         loopback(server.data_port),
         events,
         Duration::from_secs(2),
+        None,
     )
     .await
     .unwrap();
@@ -1094,6 +1118,7 @@ mod lifecycle {
             main: project.root.join(main),
             tinymist: "0.15.8".into(),
             environment: vec![("OLEAFLY_FAKE".into(), "1".into())],
+            missing: BTreeSet::new(),
         }
     }
 
@@ -1244,6 +1269,23 @@ mod lifecycle {
         tokio::time::sleep(Duration::from_millis(700)).await;
         assert!(gone(pid).await);
         assert_eq!(registry.running_pid("p1").await, None);
+    }
+
+    #[tokio::test]
+    async fn a_package_that_arrives_restarts_the_server_that_missed_it() {
+        let server = FakeServer::start().await;
+        let project = sleeper();
+        let registry = registry(&server, Duration::from_secs(60));
+        let arrived = target(&project, "p1", "main.typ");
+        let mut missing = arrived.clone();
+        missing.missing = [PackageSpec::parse("@preview/cetz:0.4.2").unwrap()].into();
+        let first = start(&registry, &missing, &project.program).await;
+        let again = start(&registry, &missing, &project.program).await;
+        assert_eq!(first, again);
+        let second = start(&registry, &arrived, &project.program).await;
+        assert_ne!(first, second);
+        assert!(gone(first).await);
+        registry.stop_all().await;
     }
 
     #[tokio::test]
@@ -1705,6 +1747,7 @@ async fn real_tinymist_syncs_a_research_seed_both_ways() {
         main: root.join("main.typ"),
         tinymist: "real".into(),
         environment: Vec::new(),
+        missing: BTreeSet::new(),
     };
     let registry = Registry::new(Config::default());
     let resolve = || std::future::ready(Ok::<PathBuf, String>(program.clone()));

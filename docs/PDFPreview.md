@@ -49,6 +49,34 @@ pending or has failed.
 - Password prompt for encrypted PDFs.
 - Stale-preview indicator when the visible artifact is not current.
 
+## Live pages
+
+With **Live pages** on in Settings > Experimentation, the Recompile menu offers
+**Live** beside Manual and Auto, in LaTeX projects on Tectonic and in Typst
+projects. Live adds a **Live** tab beside PDF and Logs, whose pages change on
+every edit, saved or not. The PDF tab stays as it was. How it works is in
+[CompilationEngines.md](CompilationEngines.md#live-pages).
+
+- A project opens on the tab chosen in Settings > Appearance > PDF, which is the
+  PDF at first. Picking Live goes to the Live tab.
+- Page number, zoom, fit, fullscreen, dark mode and the reading position work
+  as they do for the PDF. Dark mode inverts pictures too.
+- Text can be selected and copied, and search and the outline work. In LaTeX
+  they need a pause in typing first, and a document with EPS figures has them
+  only on the PDF tab.
+- Click a page to open its source line. The forward jump from the editor
+  scrolls to the line and marks it.
+- Links in the document and web links work.
+- A document that opens shows its steps, a page that isn't drawn yet shows a
+  spinner, and a note says when the rest of a long document is still coming.
+- The first error shows on the page and opens its line. The status bar counts
+  the errors on the live pages while they are on screen. Warnings stay in the
+  logs.
+- Annotations, PDF review, two-page layout, rotation, presenting, downloading
+  and the separate preview window need the PDF tab.
+- While the Live tab is on screen, automatic compiles rest. They catch up when
+  you go back to the PDF tab.
+
 ## Source navigation
 
 When the active engine emits valid SyncTeX data, forward SyncTeX moves from the

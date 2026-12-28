@@ -149,6 +149,26 @@ function backendEvent(
 }
 
 describe("TauriLanguageServiceTransport", () => {
+  it("says when nothing may be downloaded, as of each start", async () => {
+    let offline = true;
+    for (const expected of [true, undefined]) {
+      const harness = createHarness();
+      const transport = new TauriLanguageServiceTransport({
+        ...harness.options,
+        offline: () => offline,
+      });
+      await transport.start(
+        { kind: "tinymist", projectId: "paper" },
+        () => {},
+      );
+      const request = harness.invocations[0]?.args.request as {
+        offline?: boolean;
+      };
+      expect(request.offline).toBe(expected);
+      offline = false;
+    }
+  });
+
   it("uses the closed command DTOs and preserves the canonical backend identity", async () => {
     const harness = createHarness();
     const events: LanguageServiceTransportEvent[] = [];

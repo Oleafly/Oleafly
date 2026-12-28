@@ -1,3 +1,4 @@
+pub(crate) mod live;
 mod protocol;
 mod session;
 mod ws;
@@ -5,7 +6,7 @@ mod ws;
 #[cfg(test)]
 mod tests;
 
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::ffi::OsString;
 use std::future::Future;
 use std::path::{Path, PathBuf};
@@ -20,6 +21,7 @@ use tokio::sync::OwnedMutexGuard;
 
 use crate::project::ProjectMeta;
 use crate::synctex::{SynctexHit, SynctexRect};
+use crate::typst_packages::{Installer, PackageSpec};
 use protocol::DocumentPoint;
 use session::{KillSwitch, PortPicker, ServerSpec, Session, SessionKey, Timeouts};
 
@@ -68,6 +70,9 @@ pub(crate) struct Target {
     main: PathBuf,
     tinymist: String,
     environment: Vec<(String, OsString)>,
+    /// Packages that aren't on this computer yet. Tinymist remembers a package
+    /// it didn't find, so it starts again when one of them arrives.
+    missing: BTreeSet<PackageSpec>,
 }
 
 impl Target {
@@ -76,6 +81,7 @@ impl Target {
             root: self.root.clone(),
             main: self.main.clone(),
             tinymist: self.tinymist.clone(),
+            missing: self.missing.clone(),
         }
     }
 }
@@ -229,6 +235,7 @@ impl Registry {
                 program,
                 root: target.root.clone(),
                 main: target.main.clone(),
+                flags: Vec::new(),
                 environment: target.environment.clone(),
                 external: crate::language_service::external::is_configured(
                     crate::language_service::LanguageServiceKind::Tinymist,
@@ -354,7 +361,12 @@ fn canonical_root(root: &Path) -> Result<PathBuf, String> {
     ))
 }
 
-fn resolve_target(project_id: &str, main_doc: &str) -> Result<Option<Target>, String> {
+/// `sources` is the text in the editor, which may be newer than the files.
+fn resolve_target(
+    project_id: &str,
+    main_doc: &str,
+    sources: &BTreeMap<String, String>,
+) -> Result<Option<Target>, String> {
     crate::paths::validate_project_id(project_id)?;
     let meta = crate::project::read_meta(project_id)?;
     if !crate::typst_toolchain::is_typst_project(&meta) {
@@ -379,8 +391,16 @@ fn resolve_target(project_id: &str, main_doc: &str) -> Result<Option<Target>, St
     if original != root {
         roots.push(original);
     }
+    let missing = missing_packages(&meta, &root, &main, sources)?;
+    // Two Tinymists that fetch one package can leave it broken for good, and
+    // the editor's fetches too. This one only reads packages.
     let environment = crate::typst_packages::language_server_environment(project_id)
         .into_iter()
+        .chain(
+            crate::typst_packages::offline_environment()
+                .into_iter()
+                .map(|(name, value)| (name, value.into())),
+        )
         .map(|(name, value)| (name.to_owned(), value))
         .collect();
     Ok(Some(Target {
@@ -390,11 +410,33 @@ fn resolve_target(project_id: &str, main_doc: &str) -> Result<Option<Target>, St
         main,
         tinymist,
         environment,
+        missing,
     }))
 }
 
-async fn target_off_thread(project_id: String, main_doc: String) -> Result<Option<Target>, String> {
-    tokio::task::spawn_blocking(move || resolve_target(&project_id, &main_doc))
+fn missing_packages(
+    meta: &ProjectMeta,
+    root: &Path,
+    main: &Path,
+    sources: &BTreeMap<String, String>,
+) -> Result<BTreeSet<PackageSpec>, String> {
+    let Some(dirs) = crate::typst_packages::for_compile(meta, root)? else {
+        return Ok(BTreeSet::new());
+    };
+    let read = |path: &Path| {
+        protocol::relative_source(path, &[root.to_owned()])
+            .and_then(|relative| sources.get(&relative).cloned())
+            .or_else(|| read_disk_source(path))
+    };
+    Ok(Installer::new(dirs).missing(main, root, &read))
+}
+
+async fn target_off_thread(
+    project_id: String,
+    main_doc: String,
+    sources: BTreeMap<String, String>,
+) -> Result<Option<Target>, String> {
+    tokio::task::spawn_blocking(move || resolve_target(&project_id, &main_doc, &sources))
         .await
         .map_err(|error| error.to_string())?
 }
@@ -683,8 +725,12 @@ pub async fn typst_sync_forward(
     app: AppHandle,
     request: TypstSyncForwardRequest,
 ) -> Result<Option<SynctexRect>, String> {
-    let Some(target) =
-        target_off_thread(request.project_id.clone(), request.main_doc.clone()).await?
+    let Some(target) = target_off_thread(
+        request.project_id.clone(),
+        request.main_doc.clone(),
+        request.sources.clone(),
+    )
+    .await?
     else {
         return Ok(None);
     };
@@ -697,8 +743,12 @@ pub async fn typst_sync_forward_lines(
     app: AppHandle,
     request: TypstSyncForwardLinesRequest,
 ) -> Result<Vec<Option<SynctexRect>>, String> {
-    let Some(target) =
-        target_off_thread(request.project_id.clone(), request.main_doc.clone()).await?
+    let Some(target) = target_off_thread(
+        request.project_id.clone(),
+        request.main_doc.clone(),
+        request.sources.clone(),
+    )
+    .await?
     else {
         return Ok(Vec::new());
     };
@@ -711,8 +761,12 @@ pub async fn typst_sync_inverse(
     app: AppHandle,
     request: TypstSyncInverseRequest,
 ) -> Result<Option<SynctexHit>, String> {
-    let Some(target) =
-        target_off_thread(request.project_id.clone(), request.main_doc.clone()).await?
+    let Some(target) = target_off_thread(
+        request.project_id.clone(),
+        request.main_doc.clone(),
+        request.sources.clone(),
+    )
+    .await?
     else {
         return Ok(None);
     };
@@ -741,6 +795,7 @@ pub fn lifecycle_plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
         })
         .on_event(|_app, event| {
             if let RunEvent::Exit = event {
+                live::kill_all_now();
                 REGISTRY.kill_all_now();
             }
         })

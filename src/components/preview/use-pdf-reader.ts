@@ -199,6 +199,12 @@ export function usePdfReader({
     if (next.status === "ready") readyRotationRef.current = rotation;
   };
 
+  /** Pages that aren't a PDF are on screen, so they take over the reading position. */
+  const resumePosition = useRef(() => {});
+  resumePosition.current = () => pdfPosition.onLoad({ status: "ready", documentIdentity: "" });
+  const savedPage = useRef<() => number>(() => 1);
+  savedPage.current = pdfPosition.savedPage;
+
   const markPage = (current: number, total: number) => {
     pdfPosition.onPage();
     setPage(current);
@@ -346,6 +352,8 @@ export function usePdfReader({
     markLoadState,
     markPage,
     onScrollPosition: pdfPosition.onScroll,
+    resumePosition,
+    savedPage,
     isFs,
     fsToolbarHidden,
     setFsToolbarHidden,

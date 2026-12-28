@@ -72,6 +72,7 @@ mod language_tool;
 mod latex_build;
 mod latex_engine;
 mod latex_format;
+mod latex_live;
 mod latex_package_index;
 mod leftover_processes;
 mod legacy_files;
@@ -255,6 +256,8 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
             if let Some(project_id) = closed_project.filter(|_| other_project_windows(window) > 0) {
                 tauri::async_runtime::spawn(async move {
                     let _ = typst_watch::typst_watch_stop(project_id.clone()).await;
+                    let _ = latex_live::latex_live_stop(project_id.clone(), None).await;
+                    let _ = typst_sync::live::typst_live_stop(project_id.clone(), None).await;
                     let _ = typst_sync::typst_sync_stop(Some(project_id)).await;
                 });
             }
@@ -647,6 +650,7 @@ pub fn run() {
         .plugin(research_lifecycle::lifecycle_plugin())
         .plugin(typst_sync::lifecycle_plugin())
         .plugin(typst_watch::lifecycle_plugin())
+        .plugin(latex_live::lifecycle_plugin())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -1299,9 +1303,27 @@ pub fn run() {
             notebook_toolchain::runtimes::recheck_notebook_toolchain,
             html_preview::compiled_html_preview_url,
             html_preview::project_html_preview_url,
+            typst_sync::live::typst_live_start,
+            typst_sync::live::typst_live_edit,
+            typst_sync::live::typst_live_stop,
+            typst_sync::live::typst_live_page_of,
+            typst_sync::live::typst_live_source_of,
             typst_watch::typst_watch_start,
             typst_watch::typst_watch_compile,
             typst_watch::typst_watch_stop,
+            latex_live::toolchain::latex_live_status,
+            latex_live::toolchain::latex_live_install,
+            latex_live::toolchain::latex_live_remove,
+            latex_live::latex_live_start,
+            latex_live::latex_live_compile,
+            latex_live::latex_live_finish,
+            latex_live::latex_live_pass,
+            latex_live::latex_live_draw,
+            latex_live::latex_live_text,
+            latex_live::latex_live_cancel,
+            latex_live::latex_live_stop,
+            latex_live::latex_live_page_of,
+            latex_live::latex_live_source_of,
             typst_upgrade::typst_upgrade_check,
             pdf_viewer::open_in_pdf_viewer,
             pdf_viewer::pdf_viewers,

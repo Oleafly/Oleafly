@@ -14,6 +14,8 @@ vi.mock("@/lib/compile-preview", async (importOriginal) => ({
   showCompileLog: vi.fn(),
   showCompileOptions: vi.fn(),
 }));
+const openProjectLocation = vi.hoisted(() => vi.fn(async () => true));
+vi.mock("@/lib/open-location", () => ({ openProjectLocation }));
 const attention = vi.hoisted(() => ({ wanted: false }));
 const visualEditor = vi.hoisted(() => ({ editor: null as object | null, reveal: vi.fn((_editor: object, _wanted: (kind: string) => boolean) => false) }));
 vi.mock("@/components/editor/wysiwyg/controller", async (importOriginal) => ({
@@ -34,6 +36,7 @@ import { setEditorView } from "@/components/editor/cm/controller";
 import { cursorSignalExtension } from "@/components/editor/cm/cursor-signal";
 import { textWidth } from "@/components/ui/text-width";
 import { useToolbarFit } from "@/components/ui/toolbar-overflow";
+import { LIVE_PAGES_OFF, useLivePagesStore } from "@/features/live-pages/store";
 import { LATEX_ENGINE, UNKNOWN_ENGINE } from "@/lib/document-engine";
 import { showCompileLog, showCompileOptions } from "@/lib/compile-preview";
 import type { CompileError } from "@/lib/tauri";
@@ -339,6 +342,18 @@ describe("StatusLine items", () => {
 });
 
 describe("StatusLine clicks", () => {
+  it("counts the errors on the live pages while they are on screen, and goes to the first one", async () => {
+    const user = userEvent.setup();
+    const problem = { severity: "error" as const, path: "main.tex", line: 7, message: "Undefined control sequence." };
+    useLivePagesStore.setState({ shown: true, status: "ready", problems: [problem, { ...problem, severity: "warning" }] });
+    render(<StatusLine />);
+    await user.click(item("1 error, 5 warnings, and 0 info messages"));
+    await waitFor(() => expect(openProjectLocation).toHaveBeenCalledWith({ path: "main.tex", line: 7 }));
+    expect(showCompileLog).not.toHaveBeenCalled();
+    act(() => useLivePagesStore.setState(LIVE_PAGES_OFF));
+    expect(item("2 errors, 5 warnings, and 0 info messages")).toBeInTheDocument();
+  });
+
   it("opens the compile log from the problem counts and the compile options from the engine", async () => {
     const user = userEvent.setup();
     render(<StatusLine />);

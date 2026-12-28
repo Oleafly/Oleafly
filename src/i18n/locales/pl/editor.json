@@ -2173,6 +2173,7 @@
     "info_other": "{{count}} komunikatu informacyjnego",
     "zeroProblems": "0 problemów",
     "showLog": "Pokaż dziennik kompilacji",
+    "goToError": "Przejdź do pierwszego błędu",
     "words_one": "<n>{{words}}</n> słowo",
     "words_few": "<n>{{words}}</n> słowa",
     "words_many": "<n>{{words}}</n> słów",

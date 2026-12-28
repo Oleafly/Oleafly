@@ -45,6 +45,7 @@ describe("on/off preferences", () => {
     ["setShowPreflightHints", "showPreflightHints", "oleafly.preflight.editorHints"],
     ["setChatFloating", "chatFloating", "oleafly.ai.floating"],
     ["setLatexTools", "latexTools", "oleafly.latexTools"],
+    ["setLivePages", "livePages", "oleafly.livePages"],
     ["setNotes", "notes", "oleafly.notes"],
     ["setPdfReview", "pdfReview", "oleafly.pdfReview"],
     ["setAiCompletion", "aiCompletion", "oleafly.aiCompletion"],

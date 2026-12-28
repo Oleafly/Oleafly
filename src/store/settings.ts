@@ -111,6 +111,9 @@ export type OverleafDeletes = "ask" | "always" | "never";
 export const PDF_DARK_MODES = ["off", "on", "follow"] as const;
 export type PdfDarkMode = (typeof PDF_DARK_MODES)[number];
 const PDF_DARK_MODE_STORAGE_KEY = "oleafly.pdf.darkMode";
+export const PREVIEW_OPENS_ON = ["pdf", "live"] as const;
+export type PreviewOpensOn = (typeof PREVIEW_OPENS_ON)[number];
+const PREVIEW_OPENS_ON_STORAGE_KEY = "oleafly.preview.opensOn";
 const HTML_DARK_MODE_STORAGE_KEY = "oleafly.html.darkMode";
 type FileMarkers = "icons" | "badges";
 export type GrammarDialect =
@@ -1218,6 +1221,11 @@ interface SettingsState {
   setOverleafDeletes: (v: OverleafDeletes) => void;
   pdfReview: boolean;
   setPdfReview: (v: boolean) => void;
+  livePages: boolean;
+  setLivePages: (v: boolean) => void;
+  /** The tab a project opens on when it can show live pages. */
+  previewOpensOn: PreviewOpensOn;
+  setPreviewOpensOn: (v: PreviewOpensOn) => void;
   pdfBookSpreads: boolean;
   setPdfBookSpreads: (v: boolean) => void;
   aiCompletion: boolean;
@@ -1475,6 +1483,8 @@ const PREF_DEFAULTS = {
   overleafLive: false,
   overleafDeletes: "ask" as OverleafDeletes,
   pdfReview: true,
+  livePages: false,
+  previewOpensOn: "pdf" as PreviewOpensOn,
   pdfBookSpreads: true,
   aiCompletion: false,
   aiCompletionProvider: "",
@@ -1587,6 +1597,7 @@ export const SECTION_SETTINGS = {
     editorThemeDark: "oleafly.editorTheme.dark",
     editorColors: "oleafly.editor.colors",
     pdfDarkMode: PDF_DARK_MODE_STORAGE_KEY,
+    previewOpensOn: PREVIEW_OPENS_ON_STORAGE_KEY,
     htmlDarkMode: HTML_DARK_MODE_STORAGE_KEY,
     hiddenFilePatterns: "oleafly.fileTree.hiddenPatterns",
     defaultView: "oleafly.defaultView",
@@ -1613,6 +1624,7 @@ export const SECTION_SETTINGS = {
     notes: "oleafly.notes",
     overleafLive: "oleafly.overleafLive",
     overleafDeletes: "oleafly.overleafDeletes",
+    livePages: "oleafly.livePages",
     aiCompletion: "oleafly.aiCompletion",
     aiCompletionProvider: "oleafly.aiCompletion.provider",
     aiCompletionModel: "oleafly.aiCompletion.model",
@@ -2581,6 +2593,16 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   setPdfReview: (v) => {
     saveLs("oleafly.pdfReview", v ? "1" : "0");
     set({ pdfReview: v });
+  },
+  previewOpensOn: ls(PREVIEW_OPENS_ON_STORAGE_KEY, "pdf") === "live" ? "live" : "pdf",
+  setPreviewOpensOn: (v) => {
+    saveLs(PREVIEW_OPENS_ON_STORAGE_KEY, v);
+    set({ previewOpensOn: v });
+  },
+  livePages: ls("oleafly.livePages", "0") === "1",
+  setLivePages: (v) => {
+    saveLs("oleafly.livePages", v ? "1" : "0");
+    set({ livePages: v });
   },
   pdfBookSpreads: ls("oleafly.pdfBookSpreads", "1") !== "0",
   setPdfBookSpreads: (v) => {

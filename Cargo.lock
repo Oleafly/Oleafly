@@ -6690,6 +6690,7 @@ dependencies = [
  "oleafly-downloads",
  "oleafly-forge",
  "oleafly-history",
+ "oleafly-latex-live",
  "oleafly-live",
  "oleafly-online",
  "oleafly-ot",
@@ -6995,6 +6996,21 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.20",
  "zstd",
+]
+
+[[package]]
+name = "oleafly-latex-live"
+version = "0.1.0"
+dependencies = [
+ "oleafly-core",
+ "oleafly-sandbox",
+ "rmp-serde",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.20",
+ "tokio",
 ]
 
 [[package]]

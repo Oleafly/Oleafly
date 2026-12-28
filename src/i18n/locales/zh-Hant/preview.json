@@ -307,6 +307,34 @@
   },
   "modes": {
     "label": "預覽模式",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "即時",
+    "pdfHint": "編譯好的 PDF，用於分享。在此分頁中，停止輸入片刻後會更新。",
+    "liveHint": "輸入時由 {{engine}} 繪製的草稿頁面。按「重新編譯」產生 PDF。"
+  },
+  "live": {
+    "label": "即時頁面",
+    "page": "即時頁面第 {{page}} 頁",
+    "rest": "正在排版文件的其餘部分",
+    "empty": "文件還沒有頁面",
+    "failedTitle": "即時頁面已停止",
+    "failedDetail": "請重試，或使用 PDF 分頁。",
+    "updating": "正在更新頁面",
+    "steps": {
+      "engine": "正在啟動即時引擎",
+      "engineStarting": "正在啟動 {{engine}}",
+      "engineMayDownload": "正在啟動 {{engine}}。首次使用可能需要下載。",
+      "downloading": "正在下載 {{engine}}，{{percent}}%",
+      "installing": "正在安裝 {{engine}}",
+      "engineReady": "{{engine}} 正在執行",
+      "files": "正在讀取你的檔案",
+      "filesDetail": "包括未儲存的變更",
+      "pages": "正在排版前幾頁",
+      "pagesDetail": "缺少的套件會在首次使用時下載",
+      "drawing": "正在繪製頁面",
+      "drawingDetail": "正在準備你之前所在的頁面"
+    },
+    "emptyOutline": "這份文件沒有大綱。",
+    "unreadable": "無法在即時頁面上讀取這份文件的文字，因此無法使用搜尋和大綱。"
   }
 }

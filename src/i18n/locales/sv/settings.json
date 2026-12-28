@@ -1278,6 +1278,14 @@
           "label": "Mörkt läge för webbsidor",
           "description": "För Quarto-dokument som bygger en webbsida. Med Följ appens tema blir sidan mörk när appen är mörk, och bilder behåller sina färger. Knappen för att invertera färger i förhandsvisningens verktygsfält ställer om detta till På eller Av."
         }
+      },
+      "opensOn": {
+        "label": "Öppna projekt på",
+        "description": "Fliken som ett projekt börjar på när det kan visa livesidor.",
+        "tabs": {
+          "pdf": "PDF",
+          "live": "Live"
+        }
       }
     },
     "sectionName": "Utseende",

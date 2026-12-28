@@ -96,7 +96,6 @@
     "installJapanese": "Installer la prise en charge du japonais (environ 450 Mo)",
     "useCompiler": "Utiliser {{compiler}}",
     "installPackages_one": "Trouver et installer {{name}}",
-    "installPackages_many": "Trouver et installer {{count}} fichiers",
     "installPackages_other": "Trouver et installer {{count}} fichiers",
     "downloadTypst": "Télécharger Typst {{version}}",
     "useTypst": "Utiliser Typst {{version}}",
@@ -110,7 +109,8 @@
     "saveHtml": "Enregistrer le HTML dans le projet",
     "downloadPageAsPdf": "Télécharger la page affichée en PDF",
     "copyPath": "Copier le chemin du résultat",
-    "invertPage": "Inverser les couleurs de la page web"
+    "invertPage": "Inverser les couleurs de la page web",
+    "installPackages_many": "Trouver et installer {{count}} fichiers"
   },
   "html": {
     "building": "Génération de la page web",
@@ -309,6 +309,34 @@
   },
   "modes": {
     "label": "Mode d'aperçu",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "live": "Direct",
+    "pdfHint": "Le PDF compilé, celui que vous partagez. Il se met à jour quand vous faites une pause dans la saisie sur cet onglet.",
+    "liveHint": "Pages provisoires, dessinées par {{engine}} pendant la saisie. Recompiler crée le PDF."
+  },
+  "live": {
+    "label": "Pages en direct",
+    "page": "Page en direct {{page}}",
+    "rest": "Composition du reste du document",
+    "empty": "Le document n'a pas encore de pages",
+    "failedTitle": "Les pages en direct se sont arrêtées",
+    "failedDetail": "Réessayez ou utilisez l'onglet PDF.",
+    "updating": "Mise à jour des pages",
+    "steps": {
+      "engine": "Démarrage du moteur en direct",
+      "engineStarting": "Démarrage de {{engine}}",
+      "engineMayDownload": "Démarrage de {{engine}}. La première fois, un téléchargement peut être nécessaire.",
+      "downloading": "Téléchargement de {{engine}}, {{percent}} %",
+      "installing": "Installation de {{engine}}",
+      "engineReady": "{{engine}} est en marche",
+      "files": "Lecture de vos fichiers",
+      "filesDetail": "Modifications non enregistrées comprises",
+      "pages": "Composition des premières pages",
+      "pagesDetail": "Les paquets manquants se téléchargent la première fois",
+      "drawing": "Dessin des pages",
+      "drawingDetail": "Préparation de la page où vous étiez"
+    },
+    "emptyOutline": "Ce document n'a pas de plan.",
+    "unreadable": "Le texte de ce document ne peut pas être lu sur les pages en direct. La recherche et le plan ne fonctionnent donc pas."
   }
 }

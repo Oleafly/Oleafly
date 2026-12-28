@@ -749,6 +749,16 @@
     "too_large": "This project is too large for a workspace of its own. A chat workspace can hold up to {{files}} files and {{gigabytes}} GB.",
     "missing": "This chat's workspace is gone. It may have been discarded."
   },
+  "live_pages": {
+    "stopped": "The live pages stopped. Try again, or use the PDF tab.",
+    "timed_out": "The live pages took too long. A command in the document may never finish. Fix it, or use the PDF tab.",
+    "not_started": "Oleafly couldn't start the live pages.",
+    "failed": "The live pages couldn't show this document.",
+    "not_installed": "TeXyoN isn't installed. Pick Live under Recompile to download it.",
+    "engine": "Live pages only work in projects that use the built-in LaTeX engine.",
+    "typst_version": "Live pages need Typst 0.13 or newer.",
+    "typst_error": "Typst found an error in the document. Logs shows it after you compile."
+  },
   "actions": {
     "program_not_found": "Oleafly can't find {{program}} on this computer.",
     "powershell_script": "{{program}} is a PowerShell script. Run it with a script step, or start it with powershell -File.",
