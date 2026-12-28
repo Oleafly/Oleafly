@@ -9,6 +9,7 @@ import {
   DiscordBrandIcon,
   DiscordOnlineCount,
   XBrandIcon,
+  YouTubeBrandIcon,
 } from "@/components/community/DiscordJoin";
 import {
   BookOpen,
@@ -93,7 +94,7 @@ import {
   type RecycledProjectInfo,
 } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
-import { DISCORD_URL, useDiscordOnlineCount } from "@/lib/community";
+import { DISCORD_URL, TUTORIALS_URL, useDiscordOnlineCount, YOUTUBE_URL } from "@/lib/community";
 import { currentLocale, i18n, loadNamespace } from "@/i18n";
 import { formatBytes } from "@/lib/format-bytes";
 import {
@@ -1556,7 +1557,6 @@ function DictionarySection() {
 
 const REPO_URL = "https://github.com/Oleafly/Oleafly";
 const DOCS_URL = "https://oleafly.com/docs/";
-const LEARN_URL = "https://oleafly.com/learn/";
 const X_URL = "https://x.com/OleaflyHQ";
 const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 
@@ -1690,7 +1690,7 @@ function HelpSection() {
     {
       icon: GraduationCap,
       label: t(($) => $.shell.settings.help.resources.learn),
-      onClick: ext(LEARN_URL),
+      onClick: ext(TUTORIALS_URL),
       external: true,
     },
     {
@@ -1720,6 +1720,13 @@ function HelpSection() {
       label: t(($) => $.shell.about.links.discord.label),
       description: t(($) => $.shell.about.links.discord.description),
       onClick: ext(DISCORD_URL),
+    },
+    {
+      id: "youtube",
+      icon: YouTubeBrandIcon,
+      label: t(($) => $.shell.about.links.youtube.label),
+      description: t(($) => $.shell.about.links.youtube.description),
+      onClick: ext(YOUTUBE_URL),
     },
     {
       id: "social",

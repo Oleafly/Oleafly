@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { formatNumber } from "@/lib/intl";
 import { cn } from "@/lib/utils";
+import { YOUTUBE_PLAY_PATH, YOUTUBE_SCREEN_PATH } from "@/components/community/youtube-logo";
 
 export function DiscordBrandIcon({ className }: Readonly<{ className?: string }>) {
   return (
@@ -14,6 +15,14 @@ export function XBrandIcon({ className }: Readonly<{ className?: string }>) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="currentColor">
       <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+    </svg>
+  );
+}
+
+export function YouTubeBrandIcon({ className }: Readonly<{ className?: string }>) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="currentColor">
+      <path fillRule="evenodd" d={`${YOUTUBE_SCREEN_PATH}${YOUTUBE_PLAY_PATH}`} />
     </svg>
   );
 }

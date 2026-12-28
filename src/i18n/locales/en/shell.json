@@ -15,6 +15,10 @@
       "social": {
         "description": "Follow releases and development",
         "label": "Oleafly"
+      },
+      "youtube": {
+        "description": "Watch tutorials and feature tours",
+        "label": "YouTube"
       }
     },
     "star": "Star on GitHub",

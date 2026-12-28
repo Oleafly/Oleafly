@@ -15,6 +15,10 @@
       "social": {
         "description": "Seuraa julkaisuja ja kehitystä",
         "label": "Oleafly"
+      },
+      "youtube": {
+        "description": "Katso opetusvideoita ja ominaisuuksien esittelyjä",
+        "label": "YouTube"
       }
     },
     "star": "Tähditä GitHubissa",

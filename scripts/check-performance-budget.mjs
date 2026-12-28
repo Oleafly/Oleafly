@@ -86,8 +86,11 @@ const limits = {
   // its settings and command, and 3 KB of English strings. The engines, the
   // Typst renderers and the pages load on first use. A Windows build measures
   // 5,266,201 bytes.
-  largestJavaScript: 5_276_000,
-  entryJavaScript: 5_276_000,
+  // +5 KB: main measures 5,278,277 bytes since the feature observers of the
+  // usage counts landed, already over the old limit. The YouTube card in Help
+  // and About adds 744 bytes.
+  largestJavaScript: 5_281_000,
+  entryJavaScript: 5_281_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.

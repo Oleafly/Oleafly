@@ -1488,6 +1488,100 @@ fn destroy_refuses_a_non_store_directory_without_removing_it() {
     assert_eq!(fs::read(&sentinel).unwrap(), b"keep me");
 }
 
+#[test]
+fn destroy_removes_a_store_that_lost_its_operation_lock() {
+    let temp = tempdir().unwrap();
+    let history = temp.path().join("history");
+    drop(Store::open(&history).unwrap());
+    fs::remove_file(history.join("operation.lock")).unwrap();
+
+    let Err(error) = Store::open_existing(&history) else {
+        panic!("a store without its lock must not open");
+    };
+    assert!(error.to_string().contains("missing operation.lock"));
+    assert!(Store::destroy_if_empty(&history).is_err());
+    assert!(history.join("catalog.sqlite3").is_file());
+
+    assert!(Store::destroy(&history).unwrap());
+    assert!(!history.exists());
+    assert!(!Store::destroy(&history).unwrap());
+    assert!(Store::open(&history).unwrap().list().unwrap().is_empty());
+}
+
+#[test]
+fn destroy_without_an_operation_lock_still_refuses_what_is_not_a_store() {
+    for missing in ["format.json", "catalog.sqlite3", "packs", "staging"] {
+        let temp = tempdir().unwrap();
+        let history = temp.path().join("history");
+        drop(Store::open(&history).unwrap());
+        fs::remove_file(history.join("operation.lock")).unwrap();
+        let path = history.join(missing);
+        if path.is_dir() {
+            fs::remove_dir(&path).unwrap();
+        } else {
+            fs::remove_file(&path).unwrap();
+        }
+        assert!(Store::destroy(&history).is_err(), "{missing}");
+        assert!(history.is_dir(), "{missing}");
+    }
+
+    let temp = tempdir().unwrap();
+    let history = temp.path().join("history");
+    drop(Store::open(&history).unwrap());
+    fs::remove_file(history.join("operation.lock")).unwrap();
+    fs::create_dir(history.join("operation.lock")).unwrap();
+    assert!(Store::destroy(&history).is_err());
+    assert!(history.join("catalog.sqlite3").is_file());
+}
+
+#[cfg(unix)]
+#[test]
+fn destroy_never_follows_a_linked_operation_lock() {
+    use std::os::unix::fs::symlink;
+
+    let temp = tempdir().unwrap();
+    let history = temp.path().join("history");
+    drop(Store::open(&history).unwrap());
+    let lock = history.join("operation.lock");
+    let outside = temp.path().join("outside.lock");
+    for exists in [false, true] {
+        fs::remove_file(&lock).unwrap();
+        if exists {
+            fs::write(&outside, b"keep me").unwrap();
+        }
+        symlink(&outside, &lock).unwrap();
+        assert!(Store::destroy(&history).is_err());
+        assert!(history.join("catalog.sqlite3").is_file());
+    }
+    assert_eq!(fs::read(&outside).unwrap(), b"keep me");
+}
+
+#[cfg(unix)]
+#[test]
+fn destroy_waits_for_a_store_in_use_even_when_its_operation_lock_is_gone() {
+    let temp = tempdir().unwrap();
+    let history = temp.path().join("history");
+    let store = Store::open(&history).unwrap();
+    let in_use = store.lock_exclusive().unwrap();
+    fs::remove_file(history.join("operation.lock")).unwrap();
+
+    let (sent, received) = mpsc::channel();
+    let removed_history = history.clone();
+    let worker = thread::spawn(move || {
+        sent.send(Store::destroy(&removed_history)).unwrap();
+    });
+    assert!(matches!(
+        received.recv_timeout(Duration::from_millis(100)),
+        Err(mpsc::RecvTimeoutError::Timeout)
+    ));
+    assert!(history.join("catalog.sqlite3").is_file());
+
+    drop(in_use);
+    assert!(received.recv_timeout(WORKER_PATIENCE).unwrap().unwrap());
+    worker.join().unwrap();
+    assert!(!history.exists());
+}
+
 #[cfg(unix)]
 #[test]
 fn store_open_rejects_symlinked_roots_locks_and_internal_nodes() {

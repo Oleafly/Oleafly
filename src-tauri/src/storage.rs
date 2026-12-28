@@ -2437,6 +2437,29 @@ mod tests {
     }
 
     #[test]
+    fn pending_job_removes_a_checkpoint_store_that_lost_its_lock_file() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let directory = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", directory.path());
+        let project_id = "lost-lock-paper";
+        let checkpoint_store = crate::paths::checkpoint_store_dir(project_id).unwrap();
+        oleafly_history::Store::open(&checkpoint_store).unwrap();
+        std::fs::remove_file(checkpoint_store.join("operation.lock")).unwrap();
+        let job = PendingCheckpointCleanup {
+            version: CHECKPOINT_CLEANUP_VERSION,
+            project_id: project_id.to_string(),
+            recycle_id: "0".repeat(32),
+        };
+        write_cleanup_job(&job).unwrap();
+
+        retry_pending_checkpoint_cleanup().unwrap();
+
+        assert!(!checkpoint_store.exists());
+        assert!(pending_cleanup_jobs().unwrap().is_empty());
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
     fn pending_job_resumes_partial_recycle_removal_with_identity_evidence() {
         let _env_guard = crate::paths::data_dir_env_lock();
         let directory = tempfile::tempdir().unwrap();
