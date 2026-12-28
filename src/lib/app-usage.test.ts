@@ -81,6 +81,19 @@ describe("counting and flushing", () => {
     expect(record.mock.calls[0]?.[1]).toBeLessThanOrEqual(30);
   });
 
+  it("recovers focus on first input when launched hidden without a focus event", async () => {
+    vi.mocked(document.hasFocus).mockReturnValue(false);
+    const { usage } = await load();
+    usage.installAppUsage();
+    vi.advanceTimersByTime(30_000);
+    expect(record).not.toHaveBeenCalled();
+    vi.mocked(document.hasFocus).mockReturnValue(true);
+    window.dispatchEvent(new Event("wheel"));
+    vi.advanceTimersByTime(10_000);
+    usage.flushUse();
+    expect(record).toHaveBeenLastCalledWith({}, 10);
+  });
+
   it("batches structured events and flushes them", async () => {
     const { usage } = await load();
     usage.trackEvent("app.boot", "perf", { ok: true, durMs: 412.6, props: { mount_ms: 120, empty: "  " } });

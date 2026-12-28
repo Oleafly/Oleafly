@@ -3,10 +3,11 @@ import { appUsageCatalog, appUsageEvents, appUsageRecord, type RendererUsageEven
 
 const FLUSH_MS = 30_000;
 const IDLE_MS = 120_000;
+const WHEEL_THROTTLE_MS = 1_000;
 const MAX_PENDING_EVENTS = 200;
 const MAX_PROPS = 12;
 const KEY = /^[a-z0-9][a-z0-9._-]{0,63}$/;
-const INPUT_EVENTS = ["pointerdown", "keydown", "wheel"] as const;
+const INPUT_EVENTS = ["pointerdown", "keydown"] as const;
 
 const counts = new Map<string, number>();
 const pendingEvents: RendererUsageEvent[] = [];
@@ -125,9 +126,26 @@ function install(): void {
   lastInput = now;
   focused = document.hasFocus();
   const noteInput = () => {
-    lastInput = Date.now();
+    const t = Date.now();
+    lastInput = t;
+    if (!focused && document.hasFocus()) {
+      focused = true;
+      lastTick = t;
+    }
+  };
+  let lastWheel = 0;
+  const noteWheel = () => {
+    const t = Date.now();
+    if (t - lastWheel < WHEEL_THROTTLE_MS) return;
+    lastWheel = t;
+    lastInput = t;
+    if (!focused && document.hasFocus()) {
+      focused = true;
+      lastTick = t;
+    }
   };
   for (const type of INPUT_EVENTS) window.addEventListener(type, noteInput, { capture: true, passive: true });
+  window.addEventListener("wheel", noteWheel, { capture: true, passive: true });
   window.addEventListener("focus", () => {
     lastTick = Date.now();
     lastInput = lastTick;
