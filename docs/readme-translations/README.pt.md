@@ -44,7 +44,7 @@ Durante anos, a escrita científica foi alugada. Seu trabalho de pesquisa fica n
 - Um editor feito para documentos longos: completação de labels, citações e comandos, verificação de erros ao vivo, um esquema do projeto inteiro, atalhos do Vim e do Emacs, um modo visual e uma paleta pesquisável de 236 símbolos LaTeX.
 - Compile no seu próprio computador. Tectonic, Typst e Pandoc vêm integrados, e TeX Live, MacTeX, MiKTeX ou TinyTeX assumem quando um projeto precisa de uma distribuição completa.
 - Clique no PDF para ir à fonte e voltar, e o último PDF válido continua na tela enquanto você corrige um erro.
-- Cada projeto é um repositório Git que você pode enviar ao GitHub, GitLab, Gitea, Forgejo, Codeberg ou ao seu próprio servidor Git, e os checkpoints salvam um snapshot depois de cada compilação bem-sucedida.
+- Cada projeto é um repositório Git que você pode enviar ao GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode ou ao seu próprio servidor Git, e os checkpoints salvam um snapshot depois de cada compilação bem-sucedida.
 - Cite da sua biblioteca do Zotero enquanto digita e pesquise arXiv, Semantic Scholar, Crossref, PubMed e OpenAlex sem sair do editor.
 - A correção ortográfica e gramatical, ajustada para a escrita acadêmica, roda no seu computador.
 - O Preflight encontra referências quebradas, figuras ausentes, fontes que não foram incorporadas, falhas de acessibilidade e qualquer coisa que quebre o anonimato de uma revisão cega, antes de você submeter.
@@ -258,7 +258,7 @@ O visualizador de PDF tem busca, esquema do documento, visualização de uma ou 
 
 ## Git, histórico e um terminal
 
-Cada projeto é uma pasta comum com um repositório Git comum. Prepare arquivos, veja diffs, faça commit, push e pull e publique no GitHub, GitLab, Gitea, Forgejo, Codeberg ou no seu próprio servidor pelo painel Controle de versão, ou use seu próprio terminal, já que nada fica escondido dele. Os checkpoints salvam um snapshot local depois de cada compilação bem-sucedida, para que você possa voltar atrás sem fazer um commit.
+Cada projeto é uma pasta comum com um repositório Git comum. Prepare arquivos, veja diffs, faça commit, push e pull e publique no GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode ou no seu próprio servidor pelo painel Controle de versão, ou use seu próprio terminal, já que nada fica escondido dele. Os checkpoints salvam um snapshot local depois de cada compilação bem-sucedida, para que você possa voltar atrás sem fazer um commit.
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-history.webp" alt="Painel Controle de versão do Oleafly com um diff, o gráfico de commits e controles de commit" width="100%" />
@@ -283,7 +283,7 @@ Um terminal fica encaixado abaixo do editor, com até dez abas por projeto. Use 
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-hosting.webp" alt="Configurações de hospedagem Git do Oleafly com GitHub, GitLab, Codeberg e outro servidor para escolher" width="100%" />
       <h3>Seu serviço Git ou seu próprio servidor</h3>
-      Entre no GitHub, no GitLab ou no Codeberg, ou adicione o endereço de um servidor Gitea ou Forgejo que você executa. Depois faça push, pull e publique pelo painel Controle de versão.
+      Entre no GitHub, no GitLab, no Codeberg, no Gitee ou no GitCode, ou adicione o endereço de um servidor Gitea ou Forgejo que você executa. Depois faça push, pull e publique pelo painel Controle de versão.
     </td>
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/local-storage.webp" alt="Configurações de Armazenamento de dados do Oleafly mostrando quanto espaço ocupam os projetos, os PDFs, o histórico do Git e os dados do aplicativo" width="100%" />

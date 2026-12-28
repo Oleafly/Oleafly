@@ -44,7 +44,7 @@ Seit Jahren wird das Schreiben in der Forschung nur gemietet. Deine Forschungsar
 - Ein Editor für lange Dokumente: Vervollständigung für Labels, Zitate und Befehle, Fehlerprüfung während des Schreibens, eine Gliederung des ganzen Projekts, Vim- und Emacs-Tastenbelegung, ein visueller Modus und eine durchsuchbare Palette mit 236 LaTeX-Symbolen.
 - Kompiliere auf deinem eigenen Computer. Tectonic, Typst und Pandoc sind eingebaut, und TeX Live, MacTeX, MiKTeX oder TinyTeX übernehmen, wenn ein Projekt eine vollständige Distribution braucht.
 - Ein Klick ins PDF springt zum Quelltext und wieder zurück, und das letzte fehlerfreie PDF bleibt sichtbar, während du einen Fehler behebst.
-- Jedes Projekt ist ein Git-Repository, das du zu GitHub, GitLab, Gitea, Forgejo, Codeberg oder deinem eigenen Git-Server pushen kannst, und Checkpoints speichern nach jeder erfolgreichen Kompilierung einen Snapshot.
+- Jedes Projekt ist ein Git-Repository, das du zu GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode oder deinem eigenen Git-Server pushen kannst, und Checkpoints speichern nach jeder erfolgreichen Kompilierung einen Snapshot.
 - Zitiere beim Schreiben aus deiner Zotero-Bibliothek und durchsuche arXiv, Semantic Scholar, Crossref, PubMed und OpenAlex, ohne den Editor zu verlassen.
 - Rechtschreib- und Grammatikprüfung, abgestimmt auf wissenschaftliches Schreiben, laufen auf deinem Computer.
 - Preflight findet vor der Einreichung defekte Referenzen, fehlende Abbildungen, nicht eingebettete Schriften, Lücken bei der Barrierefreiheit und alles, was in einer Blindbegutachtung die Anonymität aufheben würde.
@@ -258,7 +258,7 @@ Die PDF-Vorschau hat Suche, eine Dokumentgliederung, Einzel- und Doppelseitenans
 
 ## Git, Historie und ein Terminal
 
-Jedes Projekt ist ein normaler Ordner mit einem normalen Git-Repository. Über das Source-Control-Panel kannst du Änderungen stagen, Diffs ansehen, committen, pushen, pullen und auf GitHub, GitLab, Gitea, Forgejo, Codeberg oder deinem eigenen Server veröffentlichen, oder du nutzt dein eigenes Terminal, denn vor ihm ist nichts verborgen. Checkpoints speichern nach jeder erfolgreichen Kompilierung einen lokalen Snapshot, sodass du zu einem früheren Stand zurückkehren kannst, ohne einen Commit zu machen.
+Jedes Projekt ist ein normaler Ordner mit einem normalen Git-Repository. Über das Source-Control-Panel kannst du Änderungen stagen, Diffs ansehen, committen, pushen, pullen und auf GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode oder deinem eigenen Server veröffentlichen, oder du nutzt dein eigenes Terminal, denn vor ihm ist nichts verborgen. Checkpoints speichern nach jeder erfolgreichen Kompilierung einen lokalen Snapshot, sodass du zu einem früheren Stand zurückkehren kannst, ohne einen Commit zu machen.
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-history.webp" alt="Oleafly-Source-Control-Panel mit einem Diff, dem Commit-Graphen und Commit-Steuerelementen" width="100%" />
@@ -283,7 +283,7 @@ Unter dem Editor sitzt ein Terminal-Dock mit bis zu zehn Tabs pro Projekt. Ein C
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-hosting.webp" alt="Oleafly-Einstellungen für Git-Hosting mit GitHub, GitLab, Codeberg und einem weiteren Server zur Auswahl" width="100%" />
       <h3>Dein Git-Host oder dein eigener Server</h3>
-      Melde dich bei GitHub, GitLab oder Codeberg an oder gib die Adresse eines Gitea- oder Forgejo-Servers an, den du betreibst. Danach pushst, pullst und veröffentlichst du aus dem Source-Control-Panel.
+      Melde dich bei GitHub, GitLab, Codeberg, Gitee oder GitCode an oder gib die Adresse eines Gitea- oder Forgejo-Servers an, den du betreibst. Danach pushst, pullst und veröffentlichst du aus dem Source-Control-Panel.
     </td>
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/local-storage.webp" alt="Oleafly-Einstellungen zum Datenspeicher, die zeigen, wie viel Platz Projekte, PDFs, Git-Historie und App-Daten belegen" width="100%" />

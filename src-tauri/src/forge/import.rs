@@ -5,7 +5,7 @@ use crate::git::{HistorySource, RemoteAuth};
 use oleafly_forge::address;
 use oleafly_forge::api::{self, Session, ARCHIVE_MAX_BYTES};
 use oleafly_forge::repo_path::RepoPath;
-use oleafly_forge::ForgeError;
+use oleafly_forge::{ForgeError, ForgeKind};
 
 #[tauri::command]
 pub async fn forge_import_repo(
@@ -19,6 +19,11 @@ pub async fn forge_import_repo(
     let host = host_label(&account.base);
     let fail = |error: ForgeError| app_error(&error, &host);
     let path = RepoPath::parse(account.kind, full_name.trim()).map_err(fail)?;
+    let remote_url = address::clone_url(&account.base, &path.full_name());
+    let auth = RemoteAuth::Account(credential_for(&account, &token)?);
+    if account.kind == ForgeKind::Gitee {
+        return crate::git::clone_project(&app, remote_url, auth, cancel).await;
+    }
     let session = Session {
         http: &http,
         kind: account.kind,
@@ -43,8 +48,6 @@ pub async fn forge_import_repo(
         downloaded = download => downloaded?,
         () = cancel.cancelled() => return Err(ImportCancel::error()),
     };
-    let remote_url = address::clone_url(&account.base, &path.full_name());
-    let auth = RemoteAuth::Account(credential_for(&account, &token)?);
     let name = path.name().to_string();
     let work = cancel.clone();
     let project_id = tauri::async_runtime::spawn_blocking(move || {

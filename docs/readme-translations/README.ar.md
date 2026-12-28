@@ -44,7 +44,7 @@ Oleafly مساحة عمل مجانية ومفتوحة المصدر لكتابة 
 - محرر مصنوع للمستندات الطويلة: إكمال للتسميات والاستشهادات والأوامر، وفحص مباشر للأخطاء، ومخطط للمشروع كله، ومفاتيح Vim وEmacs، ووضع مرئي، ولوحة قابلة للبحث تضم 236 رمزًا من رموز LaTeX.
 - جمّع على حاسوبك. تأتي Tectonic وTypst وPandoc مدمجة في التطبيق، ويتولى TeX Live أو MacTeX أو MiKTeX أو TinyTeX المهمة عندما يحتاج المشروع إلى توزيعة كاملة.
 - انقر في PDF للانتقال إلى المصدر ثم العودة، ويبقى آخر PDF سليم على الشاشة بينما تصلح خطأً.
-- كل مشروع مستودع Git يمكنك دفعه إلى GitHub أو GitLab أو Gitea أو Forgejo أو Codeberg أو خادم Git الخاص بك، وتحفظ نقاط التحقق لقطة بعد كل تجميع ناجح.
+- كل مشروع مستودع Git يمكنك دفعه إلى GitHub أو GitLab أو Gitea أو Forgejo أو Codeberg أو Gitee أو GitCode أو خادم Git الخاص بك، وتحفظ نقاط التحقق لقطة بعد كل تجميع ناجح.
 - استشهد من مكتبة Zotero الخاصة بك أثناء الكتابة، وابحث في arXiv وSemantic Scholar وCrossref وPubMed وOpenAlex من دون مغادرة المحرر.
 - يعمل على حاسوبك تدقيق إملائي ونحوي مضبوط للكتابة الأكاديمية.
 - يكتشف Preflight قبل التقديم المراجع المعطوبة، والأشكال المفقودة، والخطوط التي لم تُضمَّن، وثغرات إمكانية الوصول، وأي شيء قد يكشف هوية المؤلفين في مراجعة مجهولة.
@@ -258,7 +258,7 @@ curl -fsSL https://oleafly.com/server/install.sh | sudo sh
 
 ## Git والسجل وطرفية
 
-كل مشروع مجلد عادي فيه مستودع Git عادي. جهّز الملفات، واعرض الفروق، وأنشئ commit، وادفع واسحب وانشر إلى GitHub أو GitLab أو Gitea أو Forgejo أو Codeberg أو خادمك الخاص من لوحة التحكم بالمصدر، أو استخدم طرفيتك الخاصة، فلا شيء مخفي عنها. وتحفظ نقاط التحقق لقطة محلية بعد كل تجميع ناجح، لذلك يمكنك العودة إلى حالة سابقة من دون إنشاء commit.
+كل مشروع مجلد عادي فيه مستودع Git عادي. جهّز الملفات، واعرض الفروق، وأنشئ commit، وادفع واسحب وانشر إلى GitHub أو GitLab أو Gitea أو Forgejo أو Codeberg أو Gitee أو GitCode أو خادمك الخاص من لوحة التحكم بالمصدر، أو استخدم طرفيتك الخاصة، فلا شيء مخفي عنها. وتحفظ نقاط التحقق لقطة محلية بعد كل تجميع ناجح، لذلك يمكنك العودة إلى حالة سابقة من دون إنشاء commit.
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-history.webp" alt="لوحة التحكم بالمصدر في Oleafly مع فرق ورسم commits البياني وعناصر التحكم فيها" width="100%" />
@@ -283,7 +283,7 @@ curl -fsSL https://oleafly.com/server/install.sh | sudo sh
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-hosting.webp" alt="إعدادات استضافة Git في Oleafly مع GitHub وGitLab وCodeberg وخادم آخر للاختيار منها" width="100%" />
       <h3>مضيف Git الخاص بك، أو خادمك</h3>
-      سجّل الدخول إلى GitHub أو GitLab أو Codeberg، أو أضف عنوان خادم Gitea أو Forgejo تشغّله. ثم ادفع واسحب وانشر من لوحة التحكم بالمصدر.
+      سجّل الدخول إلى GitHub أو GitLab أو Codeberg أو Gitee أو GitCode، أو أضف عنوان خادم Gitea أو Forgejo تشغّله. ثم ادفع واسحب وانشر من لوحة التحكم بالمصدر.
     </td>
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/local-storage.webp" alt="إعدادات Data Storage في Oleafly تبيّن المساحة التي تشغلها المشروعات وملفات PDF وسجل Git وبيانات التطبيق" width="100%" />

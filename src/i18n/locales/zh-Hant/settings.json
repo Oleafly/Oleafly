@@ -2062,6 +2062,7 @@
       "otherServer": "其他伺服器",
       "replaces": "登入會取代 {{host}} 上的 {{login}}。",
       "scopesGitea": "授予它 repository 和 user 的讀寫權限。",
+      "scopesGitee": "授予它使用者資訊和專案的存取權限。",
       "scopesGithub": "授予它 repo 和 read:user 權限範圍。",
       "scopesGitlab": "授予它 api 和 write_repository 權限範圍。",
       "serverLabel": "伺服器位址",
@@ -2072,7 +2073,7 @@
       "useToken": "改用存取權杖"
     },
     "addAccount": "新增帳號",
-    "description": "登入後即可推送和提取、發布專案，以及匯入儲存庫。支援 GitHub、GitLab、Gitea、Forgejo 和 Codeberg，也支援你自己架設的伺服器。",
+    "description": "登入後即可推送和提取、發布專案，以及匯入儲存庫。支援 GitHub、GitLab、Gitea、Forgejo、Codeberg、Gitee 和 GitCode，也支援你自己架設的伺服器。",
     "device": {
       "open": "開啟 {{host}}",
       "opened": "Oleafly 已在你的瀏覽器中開啟 <verificationLink>{{url}}</verificationLink>。在那裡輸入代碼即可完成登入。",

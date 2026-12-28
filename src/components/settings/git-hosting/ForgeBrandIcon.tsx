@@ -1,7 +1,9 @@
 import {
   CodebergBrandIcon,
   ForgejoBrandIcon,
+  GitCodeBrandIcon,
   GiteaBrandIcon,
+  GiteeBrandIcon,
   GitHubBrandIcon,
   GitLabBrandIcon,
 } from "@/components/settings/IntegrationBrandIcons";
@@ -20,6 +22,9 @@ export function ForgeBrandIcon({
 }>) {
   if (kind === "github") return <GitHubBrandIcon className={className} />;
   if (kind === "gitlab") return <GitLabBrandIcon className={className} />;
+  if (kind === "gitee") {
+    return flavor === "gitcode" ? <GitCodeBrandIcon className={className} /> : <GiteeBrandIcon className={className} />;
+  }
   if (base && accountKey(base) === "codeberg.org") return <CodebergBrandIcon className={className} />;
   return flavor === "forgejo" ? <ForgejoBrandIcon className={className} /> : <GiteaBrandIcon className={className} />;
 }

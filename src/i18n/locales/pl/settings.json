@@ -2107,6 +2107,7 @@
       "otherServer": "Inny serwer",
       "replaces": "Zalogowanie zastąpi {{login}} na {{host}}.",
       "scopesGitea": "Nadaj mu uprawnienia do odczytu i zapisu dla repository i user.",
+      "scopesGitee": "Nadaj mu dostęp do informacji o użytkowniku i do Twoich projektów.",
       "scopesGithub": "Nadaj mu zakresy repo i read:user.",
       "scopesGitlab": "Nadaj mu zakresy api i write_repository.",
       "serverLabel": "Adres serwera",
@@ -2117,7 +2118,7 @@
       "useToken": "Użyj tokenu dostępu"
     },
     "addAccount": "Dodaj konto",
-    "description": "Zaloguj się, aby wypychać i pobierać zmiany, publikować projekty i importować repozytoria. Działa z GitHub, GitLab, Gitea, Forgejo i Codeberg, a także z serwerami, które prowadzisz samodzielnie.",
+    "description": "Zaloguj się, aby wypychać i pobierać zmiany, publikować projekty i importować repozytoria. Działa z GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee i GitCode, a także z serwerami, które prowadzisz samodzielnie.",
     "device": {
       "open": "Otwórz {{host}}",
       "opened": "Oleafly otworzył <verificationLink>{{url}}</verificationLink> w Twojej przeglądarce. Wpisz tam kod, aby dokończyć logowanie.",

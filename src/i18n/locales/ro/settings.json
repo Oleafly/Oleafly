@@ -2092,6 +2092,7 @@
       "otherServer": "Alt server",
       "replaces": "Autentificarea îl înlocuiește pe {{login}} pe {{host}}.",
       "scopesGitea": "Dă-i acces de citire și scriere pentru repository și user.",
+      "scopesGitee": "Dă-i acces la informațiile tale de utilizator și la proiectele tale.",
       "scopesGithub": "Dă-i permisiunile repo și read:user.",
       "scopesGitlab": "Dă-i permisiunile api și write_repository.",
       "serverLabel": "Adresa serverului",
@@ -2102,7 +2103,7 @@
       "useToken": "Folosește în schimb un token de acces"
     },
     "addAccount": "Adaugă un cont",
-    "description": "Autentifică-te ca să trimiți și să aduci modificări, să publici proiecte și să imporți depozite. Funcționează cu GitHub, GitLab, Gitea, Forgejo și Codeberg, precum și cu serverele pe care le administrezi tu.",
+    "description": "Autentifică-te ca să trimiți și să aduci modificări, să publici proiecte și să imporți depozite. Funcționează cu GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee și GitCode, precum și cu serverele pe care le administrezi tu.",
     "device": {
       "open": "Deschide {{host}}",
       "opened": "Oleafly a deschis <verificationLink>{{url}}</verificationLink> în browserul tău. Introdu codul acolo ca să termini autentificarea.",

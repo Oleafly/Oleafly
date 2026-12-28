@@ -24,8 +24,7 @@ impl std::fmt::Debug for ForgeHttp {
     }
 }
 
-/// How a token is presented. GitHub and GitLab take `Bearer`, Gitea takes
-/// `token`.
+/// How a token is presented. Gitea takes `token`, the others take `Bearer`.
 #[derive(Clone, Copy)]
 pub(crate) enum Credential<'a> {
     Bearer(&'a str),

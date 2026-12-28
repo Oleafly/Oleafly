@@ -44,7 +44,7 @@ Oleafly 是一个免费、开源的科学研究写作工作台。它包括：适
 - 专为长文档打造的编辑器：标签、引文和命令补全，实时错误检查，整个项目的大纲，Vim 和 Emacs 键位，可视化模式，以及包含 236 个 LaTeX 符号的可搜索面板。
 - 在你自己的电脑上编译。Tectonic、Typst 和 Pandoc 已经内置，项目需要完整发行版时，由 TeX Live、MacTeX、MiKTeX 或 TinyTeX 接手。
 - 在 PDF 中点击即可跳到源文件，也可以再跳回来。修复错误时，最后一次成功的 PDF 会一直留在屏幕上。
-- 每个项目都是可以推送到 GitHub、GitLab、Gitea、Forgejo、Codeberg 或你自己的 Git 服务器的 Git 仓库，每次成功编译后，检查点都会保存一份快照。
+- 每个项目都是可以推送到 GitHub、GitLab、Gitea、Forgejo、Codeberg、Gitee、GitCode 或你自己的 Git 服务器的 Git 仓库，每次成功编译后，检查点都会保存一份快照。
 - 输入时即可从 Zotero 文献库引用，不离开编辑器就能搜索 arXiv、Semantic Scholar、Crossref、PubMed 和 OpenAlex。
 - 针对学术写作调校的拼写和语法检查在你的电脑上运行。
 - 投稿之前，Preflight 会找出断裂的引用、缺失的图形、未嵌入的字体、无障碍缺陷，以及任何会破坏匿名评审的内容。
@@ -258,7 +258,7 @@ PDF 查看器支持搜索、文档大纲、单页和双页视图，以及适应�
 
 ## Git、历史和终端
 
-每个项目都是一个普通文件夹，里面是一个普通的 Git 仓库。在 Source Control 面板中暂存、查看 diff、提交、推送、拉取并发布到 GitHub、GitLab、Gitea、Forgejo、Codeberg 或你自己的服务器，也可以使用你自己的终端，因为没有任何内容对它隐藏。每次成功编译后，检查点会保存一份本地快照，因此你无需提交也能回滚。
+每个项目都是一个普通文件夹，里面是一个普通的 Git 仓库。在 Source Control 面板中暂存、查看 diff、提交、推送、拉取并发布到 GitHub、GitLab、Gitea、Forgejo、Codeberg、Gitee、GitCode 或你自己的服务器，也可以使用你自己的终端，因为没有任何内容对它隐藏。每次成功编译后，检查点会保存一份本地快照，因此你无需提交也能回滚。
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-history.webp" alt="Oleafly Source Control 面板，显示 diff、提交图和提交控件" width="100%" />
@@ -283,7 +283,7 @@ PDF 查看器支持搜索、文档大纲、单页和双页视图，以及适应�
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-hosting.webp" alt="Oleafly Git 托管设置，可选择 GitHub、GitLab、Codeberg 和另一台服务器" width="100%" />
       <h3>你的 Git 托管服务，或你自己的服务器</h3>
-      登录 GitHub、GitLab 或 Codeberg，或添加你自己运行的 Gitea 或 Forgejo 服务器的地址。然后在 Source Control 面板中推送、拉取和发布。
+      登录 GitHub、GitLab、Codeberg、Gitee 或 GitCode，或添加你自己运行的 Gitea 或 Forgejo 服务器的地址。然后在 Source Control 面板中推送、拉取和发布。
     </td>
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/local-storage.webp" alt="Oleafly 数据存储设置，显示项目、PDF、Git 历史和应用数据各占用多少空间" width="100%" />

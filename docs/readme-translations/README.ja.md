@@ -44,7 +44,7 @@ Oleaflyは、科学研究の執筆のための、無料でオープンソース�
 - 長い文書のために作られたエディタです。ラベル、引用、コマンドの補完、リアルタイムのエラーチェック、プロジェクト全体のアウトライン、VimとEmacsのキーバインド、ビジュアルモード、検索できる236個のLaTeX記号パレットを備えています。
 - 自分のコンピューターでコンパイルできます。Tectonic、Typst、Pandocを内蔵し、プロジェクトに完全なディストリビューションが必要なときはTeX Live、MacTeX、MiKTeX、TinyTeXが引き継ぎます。
 - PDFをクリックするとソースへ移動でき、ソースからPDFへ戻ることもできます。エラーを直している間も、最後に正常にコンパイルできたPDFが画面に残ります。
-- すべてのプロジェクトはGitHub、GitLab、Gitea、Forgejo、Codeberg、または自分のGitサーバーにpushできるGitリポジトリで、Checkpointsはコンパイルが成功するたびにスナップショットを保存します。
+- すべてのプロジェクトはGitHub、GitLab、Gitea、Forgejo、Codeberg、Gitee、GitCode、または自分のGitサーバーにpushできるGitリポジトリで、Checkpointsはコンパイルが成功するたびにスナップショットを保存します。
 - 入力しながらZoteroライブラリから引用でき、エディタを離れずにarXiv、Semantic Scholar、Crossref、PubMed、OpenAlexを検索できます。
 - 学術的な文章向けに調整されたスペルチェックと文法チェックが、自分のコンピューター上で動作します。
 - Preflightは、投稿前に壊れた参照、欠落した図、埋め込まれていないフォント、アクセシビリティの不備、匿名査読で著者が分かってしまう箇所を見つけます。
@@ -258,7 +258,7 @@ PDFビューアーには、検索、文書のアウトライン、1ページ表�
 
 ## Git、履歴、ターミナル
 
-すべてのプロジェクトは、普通のGitリポジトリを持つ普通のフォルダーです。Source Controlパネルから、ステージ、差分表示、コミット、push、pull、GitHub、GitLab、Gitea、Forgejo、Codeberg、または自分のサーバーへの公開ができます。ターミナルから隠しているものは何もないので、自分のターミナルを使うこともできます。Checkpointsはコンパイルが成功するたびにローカルスナップショットを保存するので、コミットを作らずに以前の状態に戻せます。
+すべてのプロジェクトは、普通のGitリポジトリを持つ普通のフォルダーです。Source Controlパネルから、ステージ、差分表示、コミット、push、pull、GitHub、GitLab、Gitea、Forgejo、Codeberg、Gitee、GitCode、または自分のサーバーへの公開ができます。ターミナルから隠しているものは何もないので、自分のターミナルを使うこともできます。Checkpointsはコンパイルが成功するたびにローカルスナップショットを保存するので、コミットを作らずに以前の状態に戻せます。
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-history.webp" alt="差分、コミットグラフ、コミット操作を表示するOleaflyのSource Controlパネル" width="100%" />
@@ -283,7 +283,7 @@ PDFビューアーには、検索、文書のアウトライン、1ページ表�
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-hosting.webp" alt="GitHub、GitLab、Codeberg、ほかのサーバーから選べるOleaflyのGitホスティング設定" width="100%" />
       <h3>好きなGitホスト、または自分のサーバー</h3>
-      GitHub、GitLab、Codebergにサインインするか、自分で運用するGiteaまたはForgejoサーバーのアドレスを追加します。その後は、Source Controlパネルからpush、pull、公開ができます。
+      GitHub、GitLab、Codeberg、Gitee、GitCodeにサインインするか、自分で運用するGiteaまたはForgejoサーバーのアドレスを追加します。その後は、Source Controlパネルからpush、pull、公開ができます。
     </td>
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/local-storage.webp" alt="プロジェクト、PDF、Git履歴、アプリデータがそれぞれどれだけの容量を使っているかを表示するOleaflyのデータストレージ設定" width="100%" />

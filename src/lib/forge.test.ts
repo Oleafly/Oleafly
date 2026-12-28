@@ -190,6 +190,9 @@ describe("labels", () => {
     expect(hostLabel("https://github.com")).toBe("GitHub");
     expect(hostLabel("git@gitlab.com:g/p.git")).toBe("GitLab");
     expect(hostLabel("https://codeberg.org/me/paper.git")).toBe("Codeberg");
+    expect(hostLabel("git@gitee.com:me/paper.git")).toBe("Gitee");
+    expect(hostLabel("https://gitcode.com/me/paper.git")).toBe("GitCode");
+    expect(hostLabel("https://atomgit.com/me/paper.git")).toBe("AtomGit");
     expect(hostLabel("https://git.example.org:8443/x")).toBe("git.example.org:8443");
     expect(hostLabel("https://example.org/gitlab")).toBe("example.org");
   });
@@ -199,9 +202,17 @@ describe("labels", () => {
     expect(kindLabel({ kind: "gitlab" })).toBe("GitLab");
     expect(kindLabel({ kind: "gitea" })).toBe("Gitea");
     expect(kindLabel({ kind: "gitea", flavor: "forgejo" })).toBe("Forgejo");
+    expect(kindLabel({ kind: "gitee" })).toBe("Gitee");
+    expect(kindLabel({ kind: "gitee", flavor: "gitcode" })).toBe("GitCode");
     expect(accountKey("https://github.com")).toBe("github.com");
     expect(accountKey("https://example.org/gitlab")).toBe("example.org/gitlab");
-    expect(FORGE_PRESETS.map((preset) => preset.id)).toEqual(["github", "gitlab", "codeberg"]);
+    expect(FORGE_PRESETS.map((preset) => preset.id)).toEqual([
+      "github",
+      "gitlab",
+      "codeberg",
+      "gitee",
+      "gitcode",
+    ]);
     expect(TOKEN_PLACEHOLDER.gitea).toBe("");
   });
 
@@ -214,6 +225,12 @@ describe("labels", () => {
     );
     expect(tokenPageUrl("https://codeberg.org", "gitea")).toBe(
       "https://codeberg.org/user/settings/applications",
+    );
+    expect(tokenPageUrl("https://gitee.com", "gitee", null)).toBe(
+      "https://gitee.com/profile/personal_access_tokens",
+    );
+    expect(tokenPageUrl("https://gitcode.com", "gitee", "gitcode")).toBe(
+      "https://gitcode.com/setting/token-classic",
     );
   });
 });

@@ -28,12 +28,10 @@ pub struct AccountCheck {
 }
 
 async fn flavor_for(http: &ForgeHttp, kind: ForgeKind, base: &str) -> Option<ServerFlavor> {
-    match kind {
-        ForgeKind::Gitea => Some(match preset(base) {
-            Some((_, Some(flavor))) => flavor,
-            _ => detect::gitea_flavor(http, base).await,
-        }),
-        ForgeKind::GitHub | ForgeKind::GitLab => None,
+    match (preset(base), kind) {
+        (Some((_, flavor)), _) => flavor,
+        (None, ForgeKind::Gitea) => Some(detect::gitea_flavor(http, base).await),
+        (None, _) => None,
     }
 }
 

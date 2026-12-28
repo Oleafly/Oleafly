@@ -2107,6 +2107,7 @@
       "otherServer": "Jiný server",
       "replaces": "Přihlášením nahradíte {{login}} na {{host}}.",
       "scopesGitea": "Udělte mu přístup pro čtení a zápis k repository a user.",
+      "scopesGitee": "Udělte mu přístup k informacím o uživateli a k vašim projektům.",
       "scopesGithub": "Udělte mu rozsahy repo a read:user.",
       "scopesGitlab": "Udělte mu rozsahy api a write_repository.",
       "serverLabel": "Adresa serveru",
@@ -2117,7 +2118,7 @@
       "useToken": "Použít přístupový token"
     },
     "addAccount": "Přidat účet",
-    "description": "Přihlaste se, abyste mohli odesílat a stahovat změny, publikovat projekty a importovat repozitáře. Funguje s GitHub, GitLab, Gitea, Forgejo a Codeberg i se servery, které provozujete sami.",
+    "description": "Přihlaste se, abyste mohli odesílat a stahovat změny, publikovat projekty a importovat repozitáře. Funguje s GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee a GitCode i se servery, které provozujete sami.",
     "device": {
       "open": "Otevřít {{host}}",
       "opened": "Oleafly otevřel <verificationLink>{{url}}</verificationLink> ve vašem prohlížeči. Zadejte tam kód a dokončete přihlášení.",

@@ -2077,6 +2077,7 @@
       "otherServer": "Another server",
       "replaces": "Signing in replaces {{login}} on {{host}}.",
       "scopesGitea": "Give it read and write access to repository and user.",
+      "scopesGitee": "Give it access to your user information and your projects.",
       "scopesGithub": "Give it the repo and read:user scopes.",
       "scopesGitlab": "Give it the api and write_repository scopes.",
       "serverLabel": "Server address",
@@ -2087,7 +2088,7 @@
       "useToken": "Use an access token instead"
     },
     "addAccount": "Add account",
-    "description": "Sign in to push and pull, publish projects and import repositories. Works with GitHub, GitLab, Gitea, Forgejo and Codeberg, and with servers you run yourself.",
+    "description": "Sign in to push and pull, publish projects and import repositories. Works with GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee and GitCode, and with servers you run yourself.",
     "device": {
       "open": "Open {{host}}",
       "opened": "Oleafly opened <verificationLink>{{url}}</verificationLink> in your browser. Enter the code there to finish signing in.",

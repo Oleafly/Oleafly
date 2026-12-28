@@ -44,7 +44,7 @@ Durante años, escribir investigación ha sido algo que se alquila. Tu trabajo d
 - Un editor pensado para documentos largos: completado de etiquetas, citas y comandos, comprobación de errores en directo, un esquema de todo el proyecto, combinaciones de teclas de Vim y Emacs, un modo visual y una paleta de 236 símbolos LaTeX en la que puedes buscar.
 - Compila en tu propio ordenador. Tectonic, Typst y Pandoc vienen integrados, y TeX Live, MacTeX, MiKTeX o TinyTeX toman el relevo cuando un proyecto necesita una distribución completa.
 - Haz clic en el PDF para saltar al código fuente y volver, y el último PDF correcto sigue en pantalla mientras corriges un error.
-- Cada proyecto es un repositorio de Git que puedes subir a GitHub, GitLab, Gitea, Forgejo, Codeberg o tu propio servidor Git, y Checkpoints guarda una instantánea después de cada compilación correcta.
+- Cada proyecto es un repositorio de Git que puedes subir a GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode o tu propio servidor Git, y Checkpoints guarda una instantánea después de cada compilación correcta.
 - Cita desde tu biblioteca de Zotero mientras escribes y busca en arXiv, Semantic Scholar, Crossref, PubMed y OpenAlex sin salir del editor.
 - La corrección ortográfica y gramatical, adaptada a la escritura académica, se ejecuta en tu ordenador.
 - Preflight detecta referencias rotas, figuras ausentes, fuentes que no se incrustaron, carencias de accesibilidad y cualquier cosa que rompa el anonimato de una revisión, antes de que hagas el envío.
@@ -258,7 +258,7 @@ El visor de PDF tiene búsqueda, un esquema del documento, vistas de una y dos p
 
 ## Git, historial y un terminal
 
-Cada proyecto es una carpeta normal con un repositorio de Git normal. Prepara archivos, compara diferencias, haz commit, push y pull, y publica en GitHub, GitLab, Gitea, Forgejo, Codeberg o tu propio servidor desde el panel Source Control, o usa tu propio terminal, ya que no se le oculta nada. Checkpoints guarda una instantánea local después de cada compilación correcta, así que puedes volver atrás sin hacer un commit.
+Cada proyecto es una carpeta normal con un repositorio de Git normal. Prepara archivos, compara diferencias, haz commit, push y pull, y publica en GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode o tu propio servidor desde el panel Source Control, o usa tu propio terminal, ya que no se le oculta nada. Checkpoints guarda una instantánea local después de cada compilación correcta, así que puedes volver atrás sin hacer un commit.
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-history.webp" alt="Panel Source Control de Oleafly con una diferencia, el grafo de commits y controles de commit" width="100%" />
@@ -283,7 +283,7 @@ Bajo el editor hay un terminal acoplado con hasta diez pestañas por proyecto. H
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-hosting.webp" alt="Ajustes de Git hosting de Oleafly con GitHub, GitLab, Codeberg y otro servidor para elegir" width="100%" />
       <h3>Tu host de Git, o tu propio servidor</h3>
-      Inicia sesión en GitHub, GitLab o Codeberg, o añade la dirección de un servidor Gitea o Forgejo que gestionas tú. Después haz push, pull y publica desde el panel Source Control.
+      Inicia sesión en GitHub, GitLab, Codeberg, Gitee o GitCode, o añade la dirección de un servidor Gitea o Forgejo que gestionas tú. Después haz push, pull y publica desde el panel Source Control.
     </td>
     <td width="50%" valign="top">
       <img src="https://cdn.oleafly.com/images/readme/0.5.0/local-storage.webp" alt="Ajustes de almacenamiento de datos de Oleafly con el espacio que ocupan los proyectos, los PDF, el historial de Git y los datos de la aplicación" width="100%" />

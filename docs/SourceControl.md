@@ -46,15 +46,19 @@ project already carries its own repository.
 
 ## Git hosting
 
-Source Control works with GitHub, GitLab, Gitea, Forgejo and Codeberg, and
-with servers you run yourself. Add accounts in Settings, under Integrations and
-then Git hosting. For github.com you can sign in with a one-time code in your
-browser. Every server also takes an access token.
+Source Control works with GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee and
+GitCode, and with servers you run yourself. Add accounts in Settings, under
+Integrations and then Git. For github.com you can sign in with a one-time code
+in your browser. Every server also takes an access token.
 
 **Publish** creates a repository on the account you pick and pushes the project
 to it, or links the project to one of your repositories. **Link by address**
 takes the HTTPS or SSH address of any repository and pushes there. Oleafly
 won't save an address that has a password or an access token in it.
+
+Gitee only lets apps create private repositories, so **Publish** keeps the
+private box checked there. GitCode is also called AtomGit. If your repositories
+are on `atomgit.com`, choose **Another server** and enter that address.
 
 Push, pull and fetch don't need an account in Oleafly. Over SSH, Git uses your
 own keys. Over HTTPS, Git uses the account saved for that server, or else your
@@ -103,8 +107,8 @@ instead of offering buttons that would fail:
 - Ahead and behind indicators for the configured remote.
 - The Explorer marks changed files with the same letters as Source Control (M,
   U, D and so on), and a folder that holds changes gets a dot.
-- Publish a project to GitHub, GitLab, Gitea, Forgejo, Codeberg or your own
-  server, or link it to any repository by address.
+- Publish a project to GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode
+  or your own server, or link it to any repository by address.
 - Continue editing from another editor or terminal without conversion.
 
 ## Safety boundaries

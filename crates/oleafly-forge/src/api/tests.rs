@@ -435,6 +435,99 @@ async fn gitlab_token_scopes_come_from_the_self_endpoint() {
     assert_eq!(token_scopes(&s).await.unwrap(), None);
 }
 
+#[tokio::test]
+async fn gitee_and_gitcode_repositories_map_to_forge_types() {
+    let server = MockServer::start(vec![
+        MockResponse::json(200, r#"{"id":"6","login":"zoe","name":"Zoe","avatar_url":""}"#),
+        MockResponse::raw(
+            200,
+            &[(
+                "link",
+                "<https://gitee.com/api/v5/user/repos?page=2&per_page=100>; rel='next', <https://gitee.com/api/v5/user/repos?page=5&per_page=100>; rel='last'",
+            )],
+            br#"[{"id":7,"full_name":"zoe/paper","name":"My Paper","private":true,"default_branch":"master"},{"id":8,"full_name":"lab/group/thesis","private":1},{"id":9,"full_name":"zoe/notes","private":0}]"#,
+        ),
+    ]);
+    let http = ForgeHttp::new(None).unwrap();
+    let base = server.url();
+    let s = session(&http, ForgeKind::Gitee, &base, "gitee-token-1234");
+    let user = current_user(&s).await.unwrap();
+    assert_eq!((user.login.as_str(), user.avatar_url), ("zoe", None));
+    let page = list_repos(&s, 1, None).await.unwrap();
+    assert_eq!(page.next_page, Some(2));
+    let rows: Vec<_> = page
+        .repos
+        .iter()
+        .map(|repo| (repo.name.as_str(), repo.clone_url.clone(), repo.private))
+        .collect();
+    assert_eq!(
+        rows,
+        vec![
+            ("paper", format!("{base}/zoe/paper.git"), true),
+            ("thesis", format!("{base}/lab/group/thesis.git"), true),
+            ("notes", format!("{base}/zoe/notes.git"), false),
+        ]
+    );
+    let requests = server.requests();
+    assert_eq!(requests[0].path, "/api/v5/user");
+    assert_eq!(
+        requests[0].header("authorization").as_deref(),
+        Some("Bearer gitee-token-1234")
+    );
+    assert_eq!(requests[0].header("x-github-api-version"), None);
+}
+
+#[tokio::test]
+async fn gitcode_pages_on_while_a_page_without_a_link_header_is_full() {
+    let rows = |count: usize| {
+        let repos: Vec<_> = (0..count)
+            .map(|id| serde_json::json!({ "id": id, "full_name": format!("zoe/r{id}") }))
+            .collect();
+        MockResponse::json(200, &serde_json::to_string(&repos).unwrap())
+    };
+    let server = MockServer::start(vec![rows(100), rows(3), rows(100)]);
+    let http = ForgeHttp::new(None).unwrap();
+    let base = server.url();
+    let gitcode = session(&http, ForgeKind::Gitee, &base, "gitcode-token-1234");
+    assert_eq!(
+        list_repos(&gitcode, 1, None).await.unwrap().next_page,
+        Some(2)
+    );
+    assert_eq!(list_repos(&gitcode, 2, None).await.unwrap().next_page, None);
+    let github = session(&http, ForgeKind::GitHub, &base, "gho_test1234");
+    assert_eq!(list_repos(&github, 1, None).await.unwrap().next_page, None);
+}
+
+#[tokio::test]
+async fn gitee_creates_repositories_and_reports_a_taken_name() {
+    let server = MockServer::start(vec![
+        MockResponse::json(201, r#"{"id":7,"full_name":"zoe/paper","private":true}"#),
+        MockResponse::json(400, r#"{"message":"已存在同地址仓库（忽略大小写）"}"#),
+        MockResponse::json(400, r#"{"message":"请先绑定手机号"}"#),
+    ]);
+    let http = ForgeHttp::new(None).unwrap();
+    let base = server.url();
+    let s = session(&http, ForgeKind::Gitee, &base, "gitee-token-1234");
+    let repo = create_repo(&s, "paper", true).await.unwrap();
+    assert_eq!(repo.clone_url, format!("{base}/zoe/paper.git"));
+    assert_eq!(server.requests()[0].path, "/api/v5/user/repos");
+    assert_eq!(
+        body_json(&server, 0),
+        serde_json::json!({ "name": "paper", "private": true, "auto_init": false })
+    );
+    assert_eq!(
+        create_repo(&s, "paper", true).await,
+        Err(ForgeError::Conflict)
+    );
+    assert_eq!(
+        create_repo(&s, "paper", true).await,
+        Err(ForgeError::Server {
+            status: 400,
+            detail: "请先绑定手机号".into(),
+        })
+    );
+}
+
 #[test]
 fn next_pages_come_from_the_link_header() {
     assert_eq!(
@@ -442,6 +535,10 @@ fn next_pages_come_from_the_link_header() {
             r#"<https://x.org/r?page=4&per_page=100>; rel="next", <https://x.org/r?page=9>; rel="last""#
         ),
         Some(4)
+    );
+    assert_eq!(
+        next_page_from_link("<https://x.org/r?page=2>; rel='next'"),
+        Some(2)
     );
     assert_eq!(
         next_page_from_link(r#"<https://x.org/r?page=1>; rel="prev""#),

@@ -9,7 +9,7 @@ preflight do not require an account.
 | Integration | Purpose | Boundary |
 | --- | --- | --- |
 | Online LaTeX service | Import projects, keep a project in two-way sync through the service's Git bridge, and edit it live with coauthors (experimental) | Network calls go only to the service address you sign in to. The sign-in and the Git token stay encrypted on this computer. Browser sign-in uses a separate window that Oleafly closes once you're in |
-| Git hosting (GitHub, GitLab, Gitea, Forgejo, Codeberg) | Sign-in with a browser code (github.com) or an access token, repository lists, publish, import, push and pull | Network calls go only to servers you add. Tokens stay in encrypted storage, and Git gets one only for that server's addresses |
+| Git hosting (GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee, GitCode) | Sign-in with a browser code (github.com) or an access token, repository lists, publish, import, push and pull | Network calls go only to servers you add. Tokens stay in encrypted storage, and Git gets one only for that server's addresses |
 | MCP | Expose project tools to external clients | Localhost HTTP with a bearer token you can regenerate, and the same approval model |
 | alphaXiv | Lets the assistant search papers, read them and use your alphaXiv library, through alphaXiv's MCP server | API key from alphaXiv; the assistant asks before each call, and a key alphaXiv refuses is not saved |
 | Zotero | Search the whole Zotero library while citing, add only the cited entries to the project's `.bib` and keep them up to date, or import a whole library | Read-only. Talks to Zotero on this computer through its local API with no account, or to zotero.org with an API key kept in encrypted storage that never reaches the webview |

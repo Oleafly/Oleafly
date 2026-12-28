@@ -2077,6 +2077,7 @@
       "otherServer": "Een andere server",
       "replaces": "Aanmelden vervangt {{login}} op {{host}}.",
       "scopesGitea": "Geef het lees- en schrijftoegang tot repository en user.",
+      "scopesGitee": "Geef het toegang tot je gebruikersgegevens en je projecten.",
       "scopesGithub": "Geef het de scopes repo en read:user.",
       "scopesGitlab": "Geef het de scopes api en write_repository.",
       "serverLabel": "Serveradres",
@@ -2087,7 +2088,7 @@
       "useToken": "Een toegangstoken gebruiken"
     },
     "addAccount": "Account toevoegen",
-    "description": "Meld je aan om te pushen en te pullen, projecten te publiceren en repository's te importeren. Werkt met GitHub, GitLab, Gitea, Forgejo en Codeberg, en met servers die je zelf beheert.",
+    "description": "Meld je aan om te pushen en te pullen, projecten te publiceren en repository's te importeren. Werkt met GitHub, GitLab, Gitea, Forgejo, Codeberg, Gitee en GitCode, en met servers die je zelf beheert.",
     "device": {
       "open": "{{host}} openen",
       "opened": "Oleafly heeft <verificationLink>{{url}}</verificationLink> in je browser geopend. Vul daar de code in om het aanmelden af te ronden.",
