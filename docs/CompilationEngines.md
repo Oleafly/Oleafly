@@ -107,6 +107,17 @@ and [Calepin](#calepin) for documents that run R, Python or Julia code.
   Latin Modern and keeps its letters. Sans and mono fonts that exist only in T1
   use T1 for themselves. The Vietnamese T5 encoding always becomes `TU`. Offline
   compiles skip this hook and `tex-defaults`.
+- **Cyrillic and Greek encodings:** `\usepackage[T2A]{fontenc}` needs font files
+  that the package bundle doesn't have, so
+  `crates/oleafly-core/resources/tex/letters.tex` turns T2A, T2B, T2C, X2 and
+  LCY into `TU` and defines commands such as `\cyra` there. If the document's
+  font has no Cyrillic letters, the Cyrillic parts print in New Computer Modern.
+  `tempora`, `PTSerif`, `PTSans` and `PTMono` use their own OpenType files. In
+  the Greek LGR encoding, Latin letters still stand for Greek ones, and typed
+  Greek letters print too. `babel` with a Cyrillic language or Greek works
+  without `fontenc`. A document whose own font has the letters isn't changed.
+  `mathtext` isn't loaded, because Cyrillic in formulas works without it. Offline
+  compiles use this as well.
 - **BibTeX:** Tectonic runs BibTeX only when the main `.aux` file contains
   `\bibdata`, and then on every `.aux` file. `\bibliography` in an `\include`d
   file, `chapterbib`, `bibunits` and `multibib` write it elsewhere, so the entry

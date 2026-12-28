@@ -331,6 +331,7 @@ fn the_entry_shim_neutralizes_pdftex_primitives_and_inputs_the_main_document() {
         [
             "\\ifdefined\\pdfglyphtounicode\\else\\def\\pdfglyphtounicode#1#2{}\\fi\n\\ifdefined\\pdfgentounicode\\else\\newcount\\pdfgentounicode\\fi\n\\ifdefined\\pdfminorversion\\else\\newcount\\pdfminorversion\\fi\n\\ifdefined\\pdfmajorversion\\else\\newcount\\pdfmajorversion\\fi\n\\ifdefined\\pdfcompresslevel\\else\\newcount\\pdfcompresslevel\\fi\n\\ifdefined\\pdfobjcompresslevel\\else\\newcount\\pdfobjcompresslevel\\fi\n\\ifdefined\\pdfsuppressptexinfo\\else\\newcount\\pdfsuppressptexinfo\\fi\n\\ifdefined\\pdfsuppresswarningpagegroup\\else\\newcount\\pdfsuppresswarningpagegroup\\fi\n\\ifdefined\\pdfinclusioncopyfonts\\else\\newcount\\pdfinclusioncopyfonts\\fi\n\\ifdefined\\pdfinclusionerrorlevel\\else\\newcount\\pdfinclusionerrorlevel\\fi\n\\ifdefined\\pdfimageresolution\\else\\newcount\\pdfimageresolution\\fi\n\\ifdefined\\pdfpkresolution\\else\\newcount\\pdfpkresolution\\fi\n\\ifdefined\\pdfdecimaldigits\\else\\newcount\\pdfdecimaldigits\\fi\n\\ifdefined\\pdfmapfile\\else\\def\\pdfmapfile#1{}\\fi\n\\ifdefined\\pdfmapline\\else\\def\\pdfmapline#1{}\\fi\n\\ifdefined\\pdftrailerid\\else\\def\\pdftrailerid#1{}\\fi\n\\ifdefined\\pdfinfo\\else\\def\\pdfinfo#1{}\\fi\n\\ifdefined\\DocumentMetadata\\else\\def\\DocumentMetadata#1{\\typeout{Tagging is off: tagged PDF needs LaTeX 2025-11-01 or newer.}}\\fi\n\\ifdefined\\pdfoutput\\AddToHook{package/iftex/before}{\\global\\pdfoutput=0 }\\fi\n",
             T1_ENCODING_SHIM,
+            LETTERS_SHIM,
             BIBLIOGRAPHY_SHIM,
             "\\input{\\detokenize{chapters/my paper.tex}}\n"
         ]
@@ -2303,6 +2304,73 @@ fn toolbar_marks_compile_to_pdf_with_the_bundled_tectonic() {
     }
 }
 
+fn latex_document(class: &str, preamble: &str, body: &str) -> String {
+    format!(
+        "\\documentclass{{{class}}}\n{preamble}\n\\begin{{document}}\n{body}\n\\end{{document}}\n"
+    )
+}
+
+type DocumentFiles = Vec<(&'static str, String)>;
+
+fn compile_with_the_bundled_tectonic(tectonic: &Path, name: &str, files: DocumentFiles) -> String {
+    let project = tempfile::tempdir().unwrap();
+    let elsewhere = tempfile::tempdir().unwrap();
+    for (path, text) in files {
+        let path = project.path().join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    let build = project.path().join(".oleafly").join("build");
+    std::fs::create_dir_all(&build).unwrap();
+    let entry = build.join(ENTRY_TEX);
+    std::fs::write(&entry, latex_entry_source("main.tex").unwrap()).unwrap();
+    let defaults = build.join(TEX_DEFAULTS_DIR);
+    write_tex_defaults(&defaults).unwrap();
+    let args = tectonic_args(
+        &build,
+        &[project.path(), &defaults],
+        &entry,
+        Some(&tex_bundle_url()),
+        EngineFlags::default(),
+    );
+    let compile = || {
+        let run = std::process::Command::new(tectonic)
+            .current_dir(elsewhere.path())
+            .args(&args)
+            .output()
+            .unwrap();
+        let printed = format!(
+            "{}{}",
+            String::from_utf8_lossy(&run.stdout),
+            String::from_utf8_lossy(&run.stderr)
+        );
+        (run.status.success(), printed)
+    };
+    let (mut built, mut printed) = compile();
+    for _ in 0..3 {
+        if built && !is_bundle_fetch_failure(&printed) && !printed.contains(" not loadable") {
+            break;
+        }
+        eprintln!("retrying {name} in case a file couldn't be fetched: {printed}");
+        (built, printed) = compile();
+    }
+    assert!(built, "{name}: {printed}");
+    assert!(build.join(format!("{ENTRY_STEM}.pdf")).is_file(), "{name}");
+    let log = std::fs::read(build.join(format!("{ENTRY_STEM}.log"))).unwrap();
+    let log = String::from_utf8_lossy(&log).into_owned();
+    for problem in [
+        "Missing character",
+        "undefined on input line",
+        "couldn't open",
+        "Access is denied",
+        "\n! ",
+    ] {
+        assert!(!log.contains(problem), "{name}: {printed}\n{log}");
+    }
+    assert!(!printed.contains("Access is denied"), "{name}: {printed}");
+    log
+}
+
 #[test]
 fn documents_that_used_to_lose_text_compile_with_the_bundled_tectonic() {
     let test = "documents_that_used_to_lose_text_compile_with_the_bundled_tectonic";
@@ -2310,18 +2378,14 @@ fn documents_that_used_to_lose_text_compile_with_the_bundled_tectonic() {
         eprintln!("{test}: skipped, no tectonic in src-tauri/binaries or on PATH");
         return;
     };
-    let document = |class: &str, preamble: &str, body: &str| {
-        format!(
-            "\\documentclass{{{class}}}\n{preamble}\n\\begin{{document}}\n{body}\n\\end{{document}}\n"
-        )
-    };
+    let document = latex_document;
     let entries = "@book{one, author = {A. Writer}, title = {First}, publisher = {P}, year = {2000}}\n@book{two, author = {B. Writer}, title = {Second}, publisher = {P}, year = {2001}}\n";
     let list = "\\bibliographystyle{plain}\n\\bibliography{references}\n";
     let chapter =
         |name: &str| format!("\\chapter{{Chapter {name}}}\nSee \\cite{{{name}}}.\n{list}");
     let letters = "Straße, naïve « ł » – it’s \\textbf{ß}";
     let only_in_t1 = "a main font that exists only in T1, after T1";
-    let cases: Vec<(&str, Vec<(&str, String)>)> = vec![
+    let cases: Vec<(&str, DocumentFiles)> = vec![
         (
             "T1 after a package that loads fontenc",
             vec![(
@@ -2428,65 +2492,139 @@ fn documents_that_used_to_lose_text_compile_with_the_bundled_tectonic() {
         ),
     ];
     for (name, files) in cases {
-        let project = tempfile::tempdir().unwrap();
-        let elsewhere = tempfile::tempdir().unwrap();
-        for (path, text) in files {
-            let path = project.path().join(path);
-            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-            std::fs::write(path, text).unwrap();
-        }
-        let build = project.path().join(".oleafly").join("build");
-        std::fs::create_dir_all(&build).unwrap();
-        let entry = build.join(ENTRY_TEX);
-        std::fs::write(&entry, latex_entry_source("main.tex").unwrap()).unwrap();
-        let defaults = build.join(TEX_DEFAULTS_DIR);
-        write_tex_defaults(&defaults).unwrap();
-        let args = tectonic_args(
-            &build,
-            &[project.path(), &defaults],
-            &entry,
-            Some(&tex_bundle_url()),
-            EngineFlags::default(),
-        );
-        let compile = || {
-            std::process::Command::new(&tectonic)
-                .current_dir(elsewhere.path())
-                .args(&args)
-                .output()
-                .unwrap()
-        };
-        let mut run = compile();
-        if !run.status.success() {
-            eprintln!(
-                "{test}: retrying {name} once in case the bundle fetch failed: {}",
-                String::from_utf8_lossy(&run.stderr)
-            );
-            run = compile();
-        }
-        let printed = format!(
-            "{}{}",
-            String::from_utf8_lossy(&run.stdout),
-            String::from_utf8_lossy(&run.stderr)
-        );
-        assert!(run.status.success(), "{name}: {printed}");
-        assert!(build.join(format!("{ENTRY_STEM}.pdf")).is_file(), "{name}");
-        let log = std::fs::read(build.join(format!("{ENTRY_STEM}.log"))).unwrap();
-        let log = String::from_utf8_lossy(&log);
-        for problem in [
-            "Missing character",
-            "undefined on input line",
-            "couldn't open",
-            "Access is denied",
-        ] {
-            assert!(!log.contains(problem), "{name}: {log}");
-        }
-        assert!(!printed.contains("Access is denied"), "{name}: {printed}");
+        let log = compile_with_the_bundled_tectonic(&tectonic, name, files);
         assert_eq!(
             log.contains("[Oleafly] T1 font encoding kept"),
             name == only_in_t1,
             "{name}: {log}"
         );
     }
+}
+
+#[test]
+fn cyrillic_and_greek_documents_compile_with_the_bundled_tectonic() {
+    let test = "cyrillic_and_greek_documents_compile_with_the_bundled_tectonic";
+    let Some(tectonic) = sidecar("tectonic") else {
+        eprintln!("{test}: skipped, no tectonic in src-tauri/binaries or on PATH");
+        return;
+    };
+    let same = "\\newcommand{\\same}[2]{\\setbox0\\hbox{#1}\\setbox2\\hbox{#2}\\ifdim\\wd0=\\wd2 \\else\\errmessage{Different: #2}\\fi\\box0 }\n\\newcommand{\\uses}{\\typeout{Uses \\fontname\\font}}\n";
+    let russian = "Привет, мир\\uses{} — «цитата». \\textbf{Жирный} \\textit{курсив} \\textsc{Капитель} \\textsf{рубленый} \\texttt{код\\uses}";
+    let shapes = format!("{russian} <<ёлки>> \\today");
+    let code = "\\lstset{basicstyle=\\ttfamily,extendedchars=\\true,literate={я}{{\\selectfont\\char255}}1}\n";
+    let article = |preamble: &str, body: &str| {
+        vec![(
+            "main.tex",
+            latex_document("article", &format!("{same}{preamble}"), body),
+        )]
+    };
+    let cases: Vec<(&str, DocumentFiles, &[&str])> = vec![
+        (
+            "Russian",
+            article(
+                &format!("\\usepackage{{mathtext}}\n\\usepackage[T1,T2A]{{fontenc}}\n\\usepackage[utf8]{{inputenc}}\n\\usepackage[english,russian]{{babel}}\n\\usepackage{{listings}}\n{code}"),
+                &format!("\\tableofcontents\n\\section{{Введение}}\n{shapes} \\same{{\\CYRZH\\cyryo\\textnumero}}{{Жё№}} $v_{{макс}} = \\mathrm{{путь}}$\n\\begin{{lstlisting}}\nint x; // моя цена\n\\end{{lstlisting}}\n\\selectlanguage{{english}} “Don’t” – naïve\n\\selectlanguage{{russian}}\\setbox0\\vbox{{\\hsize1pt \\hbadness10000 \\hfuzz\\maxdimen\\noindent\\hskip0pt электрификация}}\\ifdim\\ht0>4\\baselineskip\\typeout{{Hyphenated}}\\fi"),
+            ),
+            &["Hyphenated", "NewCM10-Regular", "NewCMMono10-Regular"],
+        ),
+        (
+            "Russian in an English document",
+            article(
+                "\\usepackage[T2A,T1]{fontenc}\n\\usepackage{fourier}\n\\usepackage[russian,english]{babel}",
+                &format!("Text \\foreignlanguage{{russian}}{{{russian}}} \\selectlanguage{{russian}}{shapes}"),
+            ),
+            &["[Oleafly] T1 font encoding kept"],
+        ),
+        (
+            "the other Cyrillic encodings",
+            article(
+                "\\usepackage[X2,T2C,T2B]{fontenc}",
+                &format!("{russian} Ұқсас {{\\fontencoding{{T2C}}\\selectfont {russian} \\same{{\\CYRABHHA}}{{Ҩ}}}} {{\\fontencoding{{X2}}\\selectfont {russian} \\same{{\\cyrizh}}{{ѵ}}}}"),
+            ),
+            &[],
+        ),
+        (
+            "a class that loads the encoding first",
+            vec![
+                (
+                    "main.tex",
+                    latex_document("report-ru", &format!("{same}\\usepackage[T2A]{{fontenc}}\n\\usepackage{{tempora}}\n\\usepackage[T2A]{{fontenc}}"), &shapes),
+                ),
+                (
+                    "report-ru.cls",
+                    "\\ProvidesClass{report-ru}\n\\LoadClass{article}\n\\RequirePackage[T2A]{fontenc}\n\\RequirePackage[russian]{babel}\n".to_owned(),
+                ),
+            ],
+            &["Tempora-Regular"],
+        ),
+        (
+            "babel alone, with a package that loads fontspec",
+            article(
+                "\\usepackage[russian]{babel}\n\\usepackage{fontawesome}\n\\newcommand{\\C}{\\mathbf{C}}",
+                &format!("{shapes} \\faHome{{}} $\\C_{{макс}}$"),
+            ),
+            &["NewCM10-Regular"],
+        ),
+        (
+            "a font package whose code font has no Cyrillic",
+            article(
+                "\\usepackage[T2A]{fontenc}\n\\usepackage[russian]{babel}\n\\usepackage{libertinus}",
+                &format!("{russian} $x_{{макс}}$"),
+            ),
+            &["LibertinusSerif-Regular", "NewCMMono10-Regular"],
+        ),
+        (
+            "Greek in its own encoding",
+            article(
+                "\\usepackage[LGR,T1]{fontenc}\n\\usepackage[greek,english]{babel}",
+                "Text \\textgreek{abc\\uses{} «Καλημέρα» ἐν ἀρχῇ} \\foreignlanguage{greek}{κόσμε\\uses{} \\textbf{ναι}} “text”",
+            ),
+            &["grmn1000", "NewCM10-Regular"],
+        ),
+        (
+            "Greek with babel alone",
+            article(
+                "\\usepackage[greek]{babel}",
+                "\\tableofcontents\n\\section{Εισαγωγή}\nΚαλημέρα\\uses{} \\textsf{κόσμε} \\today",
+            ),
+            &["NewCM10-Regular"],
+        ),
+        (
+            "a font of its own with Cyrillic letters",
+            article(
+                "\\usepackage[russian]{babel}\n\\usepackage{fontspec}\n\\setmainfont{LibertinusSerif-Regular.otf}\n\\usepackage{unicode-math}",
+                "Привет\\uses{} $a$",
+            ),
+            &["LibertinusSerif-Regular", "latinmodern-math"],
+        ),
+    ];
+    let cases = std::sync::Mutex::new(cases.into_iter());
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| loop {
+                let case = cases.lock().unwrap().next();
+                let Some((name, files, expected)) = case else {
+                    break;
+                };
+                let log = compile_with_the_bundled_tectonic(&tectonic, name, files);
+                for text in expected {
+                    assert!(log.contains(text), "{name}: no {text} in {log}");
+                }
+            });
+        }
+    });
+}
+
+#[test]
+fn cyrillic_and_greek_letters_print_offline_too() {
+    for t1_shim in [true, false] {
+        let entry = latex_entry_source_with("main.tex", None, t1_shim).unwrap();
+        assert!(entry.contains(LETTERS_SHIM));
+        assert!(entry.find(LETTERS_SHIM).unwrap() < entry.find("\\input{\\detokenize").unwrap());
+    }
+    assert!(LETTERS_SHIM.starts_with("\\makeatletter\n"));
+    assert!(LETTERS_SHIM.ends_with("\\makeatother\n"));
+    assert!(!LETTERS_SHIM.lines().any(|line| line.starts_with('%')));
 }
 
 #[test]

@@ -63,6 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On the built-in engine, a bibliography in a file loaded with `\include` now prints. Every citation used to come out as "?", with no reference list and no error. `chapterbib`, `bibunits`, `multibib` and `bibentry` work too, so each chapter can have its own list.
 - `\usepackage[T1]{fontenc}` no longer damages text on the built-in engine when a class or a font package such as Lato, Raleway or Roboto loaded `fontenc` first. "ß" printed as "SS", quotes and dashes disappeared, and the text fell back to Computer Modern. A code font such as Bera Mono or Inconsolata no longer takes the rest of the document with it.
+- Russian, Ukrainian, Bulgarian and other Cyrillic documents with `\usepackage[T2A]{fontenc}` now build on the built-in engine. They used to stop with "Metric (TFM) file or installed font not found". With `babel` alone, every Cyrillic letter was missing from the PDF, and that works now too. So do Cyrillic letters in formulas, code listings with Russian comments, and the `tempora` and PT fonts.
+- Greek text prints on the built-in engine with `babel` or `\usepackage[LGR]{fontenc}`. Typed Greek letters used to disappear.
 - Vietnamese documents with `\usepackage[utf8]{vietnam}` keep all their letters on the built-in engine.
 - On Windows, a folder no longer hides a file of the same name from the built-in engine. A project with a folder called `LaTeX` didn't build at all, `references.bib` wasn't found next to a folder `references`, and `\input{intro}` failed next to a folder `intro`.
 - Fast math works at the start of a line inside `\[ \]`, `$$` and `equation`. Triggers such as `bmat` did nothing there.
