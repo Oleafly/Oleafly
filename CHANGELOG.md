@@ -64,16 +64,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fast math works at the start of a line inside `\[ \]`, `$$` and `equation`. Triggers such as `bmat` did nothing there.
+- Every template in the template packs now works, in the app and in the CLI. About 4,100 of the 5,190 downloaded and then never appeared in New project, and `oleafly new` stopped with "The downloaded template isn't usable." That was all of the Typst and university packs and part of the community ones. Get and create project, where Open in Oleafly on the website takes you, now opens New project with that template picked. Templates you already downloaded work without downloading them again. (#690)
+- `oleafly new` now downloads the fonts a template needs. It used to stop and send you to Settings > Downloads in the app.
+- A downloaded template that Oleafly can't read is downloaded again when you get it. If it still can't be used, the CLI says why and the app writes the reason to its log.
 - On the built-in engine, a bibliography in a file loaded with `\include` now prints. Every citation used to come out as "?", with no reference list and no error. `chapterbib`, `bibunits`, `multibib` and `bibentry` work too, so each chapter can have its own list.
 - `\usepackage[T1]{fontenc}` no longer damages text on the built-in engine when a class or a font package such as Lato, Raleway or Roboto loaded `fontenc` first. "ß" printed as "SS", quotes and dashes disappeared, and the text fell back to Computer Modern. A code font such as Bera Mono or Inconsolata no longer takes the rest of the document with it.
 - Russian, Ukrainian, Bulgarian and other Cyrillic documents with `\usepackage[T2A]{fontenc}` now build on the built-in engine. They used to stop with "Metric (TFM) file or installed font not found". With `babel` alone, every Cyrillic letter was missing from the PDF, and that works now too. So do Cyrillic letters in formulas, code listings with Russian comments, and the `tempora` and PT fonts.
 - Greek text prints on the built-in engine with `babel` or `\usepackage[LGR]{fontenc}`. Typed Greek letters used to disappear.
 - Vietnamese documents with `\usepackage[utf8]{vietnam}` keep all their letters on the built-in engine.
 - On Windows, a folder no longer hides a file of the same name from the built-in engine. A project with a folder called `LaTeX` didn't build at all, `references.bib` wasn't found next to a folder `references`, and `\input{intro}` failed next to a folder `intro`.
-- Fast math works at the start of a line inside `\[ \]`, `$$` and `equation`. Triggers such as `bmat` did nothing there.
-- Every template in the template packs now works, in the app and in the CLI. About 4,100 of the 5,190 downloaded and then never appeared in New project, and `oleafly new` stopped with "The downloaded template isn't usable." That was all of the Typst and university packs and part of the community ones. Get and create project, where Open in Oleafly on the website takes you, now opens New project with that template picked. Templates you already downloaded work without downloading them again. (#690)
-- `oleafly new` now downloads the fonts a template needs. It used to stop and send you to Settings > Downloads in the app.
-- A downloaded template that Oleafly can't read is downloaded again when you get it. If it still can't be used, the CLI says why and the app writes the reason to its log.
 - Inserting a snippet from the command palette no longer deletes the selected text when the snippet has no `$SELECTION`. The text goes into its first empty field.
 - With nothing selected, a snippet such as `\hl{$SELECTION}` leaves the cursor between the braces instead of behind them.
 - Changing a snippet that wraps text as you type its letter over a selection no longer turns that off.
