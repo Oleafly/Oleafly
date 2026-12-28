@@ -13,6 +13,6 @@
   "dependencies": {
     "@oleafly/backend-port": "workspace:*",
     "@oleafly/latex": "workspace:*",
-    "fflate": "0.8.3"
+    "fflate": "0.8.4"
   }
 }
