@@ -3,6 +3,8 @@ import type { CompileError } from "@/lib/tauri";
 
 const mocks = vi.hoisted(() => ({
   errors: [] as CompileError[],
+  lastAttemptIdentity: null as { mainDocument: string } | null,
+  mainDoc: "" as string,
   open: {} as Record<string, { content: string }>,
   disk: {} as Record<string, string>,
   ensure: vi.fn(async () => true),
@@ -10,10 +12,12 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/store/compile", () => ({
-  useCompileStore: { getState: () => ({ errors: mocks.errors }) },
+  useCompileStore: {
+    getState: () => ({ errors: mocks.errors, lastAttemptIdentity: mocks.lastAttemptIdentity }),
+  },
 }));
 vi.mock("@/store/files", () => ({
-  useFilesStore: { getState: () => ({ files: mocks.open }) },
+  useFilesStore: { getState: () => ({ files: mocks.open, mainDoc: mocks.mainDoc }) },
 }));
 vi.mock("@/lib/tauri", () => ({
   readFileContent: vi.fn((_projectId: string, path: string) =>
@@ -27,8 +31,16 @@ vi.mock("@/features/assistant-handoff", () => ({
 }));
 
 import { COMPILE_ERRORS_CONTEXT } from "@/lib/assistant-profile";
-import { type ComposerContextItem, expandComposerContext } from "@/lib/composer-context";
-import { askAiAboutCompileErrors, COMPILE_FIX_REQUEST } from "./ask-ai-compile-errors";
+import {
+  composerContextInfo,
+  type ComposerContextItem,
+  expandComposerContext,
+} from "@/lib/composer-context";
+import {
+  askAiAboutCompileErrors,
+  COMPILE_FIX_REQUEST,
+  compileErrorsWithSources,
+} from "./ask-ai-compile-errors";
 
 const LATEX = [
   "\\begin{equation}",
@@ -62,6 +74,8 @@ describe("askAiAboutCompileErrors", () => {
     mocks.handoff.mockClear();
     mocks.ensure.mockClear();
     mocks.errors = [];
+    mocks.lastAttemptIdentity = null;
+    mocks.mainDoc = "";
     mocks.open = {};
     mocks.disk = {};
   });
@@ -175,6 +189,106 @@ describe("askAiAboutCompileErrors", () => {
     mocks.errors = [];
     await askAiAboutCompileErrors();
     expect((await handedOff()).text).toContain("Read the log with get_log.");
+  });
+
+  it("normalizes Windows paths, falls back to the main document, and shows referenced input lines", async () => {
+    const longLatex = [
+      "\\documentclass{article}",
+      "\\begin{document}",
+      "\\begin{itemize}",
+      "  \\item One",
+      ...Array.from({ length: 20 }, (_, i) => `Line ${i + 5}`),
+      "\\end{document}",
+    ].join("\n");
+    mocks.mainDoc = "main.tex";
+    mocks.open = { "main.tex": { content: longLatex } };
+    mocks.disk = { "chapters/intro.tex": "a\n\\badcmd\nc\n" };
+    mocks.errors = [
+      {
+        line: 25,
+        file: ".\\main.tex",
+        message: "\\begin{itemize} on input line 3 ended by \\end{document}.",
+        kind: "error",
+        explanation: null,
+      },
+      {
+        line: 2,
+        file: "chapters\\intro.tex",
+        message: "Undefined control sequence.",
+        kind: "error",
+        explanation: null,
+      },
+      {
+        line: 4,
+        file: null,
+        message: "Missing $ inserted.",
+        kind: "error",
+        explanation: null,
+      },
+      {
+        line: 2,
+        file: "C:\\Users\\test\\main.tex",
+        message: "Absolute Windows path error",
+        kind: "error",
+        explanation: null,
+        source_line: "\\broken",
+        column: 1,
+      },
+    ];
+    const text = await compileErrorsWithSources("project-1", mocks.errors);
+    expect(text).toContain(">  3 | \\begin{itemize}");
+    expect(text).toContain("...");
+    expect(text).toContain("> 25 | \\end{document}");
+    expect(text).toContain("> 2 | \\badcmd");
+    expect(text).toContain("> 4 |   \\item One");
+    expect(text).toContain("2 | \\broken");
+  });
+
+  it("rejects absolute and parent-traversal paths, shows forward referenced lines, and previews snapshots", async () => {
+    const longLatex = Array.from({ length: 20 }, (_, i) => `Line ${i + 1}`).join("\n");
+    mocks.mainDoc = "main.tex";
+    mocks.open = { "main.tex": { content: longLatex } };
+    mocks.errors = [
+      {
+        line: 2,
+        file: "main.tex",
+        message: "Mismatch on input line 18.",
+        kind: "error",
+        explanation: null,
+      },
+      {
+        line: 3,
+        file: "../outside.tex",
+        message: "Traversal path error",
+        kind: "error",
+        explanation: null,
+        source_line: "\\outside",
+        column: 1,
+      },
+      {
+        line: 4,
+        file: "/etc/passwd",
+        message: "Absolute Unix path error",
+        kind: "error",
+        explanation: null,
+        source_line: "\\abs",
+        column: 1,
+      },
+    ];
+    const text = await compileErrorsWithSources("project-1", mocks.errors);
+    expect(text).toContain(">  2 | Line 2");
+    expect(text).toContain("...");
+    expect(text).toContain("> 18 | Line 18");
+    expect(text).toContain("\\outside");
+    expect(text).not.toContain("> 3 | Line 3");
+    expect(text).toContain("\\abs");
+    expect(text).not.toContain("> 4 | Line 4");
+
+    await askAiAboutCompileErrors();
+    const [, options] = mocks.handoff.mock.calls[0] as [string, HandedOff["options"]];
+    const preview = composerContextInfo(COMPILE_ERRORS_CONTEXT).preview;
+    expect(preview?.(options.context[0].refId)).toContain("main.tex:2: Mismatch on input line 18.");
+    expect(preview?.("missing")).toBeNull();
   });
 
   it("does nothing until an AI provider is configured", async () => {
