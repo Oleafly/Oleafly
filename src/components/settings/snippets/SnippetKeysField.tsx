@@ -2,8 +2,9 @@ import type { SnippetRecord } from "@oleafly/snippets";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { KeysField } from "@/components/settings/automation/KeysField";
-import { keysKeptBy, keysTakenFrom, rivalForKeys } from "@/features/snippets/key-bindings";
+import { keysKeptBy, keysTakenFrom } from "@/features/snippets/key-bindings";
 import { snippetName } from "@/features/snippets/records";
+import { rivalForKeys } from "@/features/snippets/rival-keys";
 import type { ShortcutBinding } from "@/store/shortcuts";
 
 /** `scope` is the snippet as it would be saved. It says where the shortcut works, so what it shares keys with. */

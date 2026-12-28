@@ -4,6 +4,7 @@ export { bodyUses, escapeBodyText, parseBody, serializeBody } from "./body";
 export { parseCodeMirrorTemplate } from "./codemirror-template";
 export { isEnvironmentList, type LanguageName, languageNames, parseSnippetFile, readLanguageNames, serializeSnippetFile } from "./file";
 export * from "./keys";
+export { sharesDocuments } from "./shares";
 export { type KeyedSnippet, snippetsFromKeybindings } from "./vscode-keys";
 export { applyHelper, applyRegexTransform, formatDate, mirrorText } from "./helpers";
 export { parseJsonc } from "./jsonc";

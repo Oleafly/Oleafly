@@ -1,5 +1,4 @@
 import type { SnippetRecord } from "@oleafly/snippets";
-import { sharesDocuments } from "@oleafly/snippets/keys";
 import { builtInLabel } from "@/components/settings/shortcuts/key-labels";
 import { actionWithKeys, bindingOf, changeableOwner } from "@/features/actions/key-bindings";
 import { BUILT_IN_KEYS, type BuiltInKeyId, type BuiltInKeyLanguage } from "@/lib/built-in-keys";
@@ -58,9 +57,4 @@ export function snippetKeysToImport(keys: string, taken: Set<string>): string {
   if (taken.has(own)) return "";
   taken.add(own);
   return own;
-}
-
-/** Another snippet that these keys could mean in the same place. */
-export function rivalForKeys(record: SnippetRecord, binding: ShortcutBinding): SnippetRecord | undefined {
-  return snippetWithKeys(binding, (other) => !(other.id === record.id && other.collection === record.collection) && sharesDocuments(record, other));
 }
