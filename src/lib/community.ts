@@ -5,6 +5,8 @@ import { useSettingsStore } from "@/store/settings";
 export type { DiscordCommunityStats };
 
 export const DISCORD_URL = "https://oleafly.com/discord";
+export const YOUTUBE_URL = "https://www.youtube.com/@Oleafly_com";
+export const TUTORIALS_URL = `${YOUTUBE_URL}/playlists`;
 
 let communityStatsRequest: Promise<DiscordCommunityStats> | null = null;
 

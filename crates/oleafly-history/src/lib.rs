@@ -925,7 +925,10 @@ impl Store {
             return Ok(Some(removed));
         }
         validate_real_directory(&root, "checkpoint store root")?;
-        validate_regular_file(&root.join(OPERATION_LOCK_FILE), "checkpoint operation lock")?;
+        let operation_lock = root.join(OPERATION_LOCK_FILE);
+        if only_if_empty || !is_missing(&operation_lock) {
+            validate_regular_file(&operation_lock, "checkpoint operation lock")?;
+        }
         validate_existing_format(&root)?;
         validate_regular_file(&root.join("catalog.sqlite3"), "checkpoint catalog")?;
         validate_real_directory(&root.join("packs"), "checkpoint packs directory")?;
@@ -3971,6 +3974,10 @@ fn validate_real_directory(path: &Path, label: &str) -> Result<()> {
         )));
     }
     Ok(())
+}
+
+fn is_missing(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_err_and(|error| error.kind() == io::ErrorKind::NotFound)
 }
 
 fn validate_regular_file(path: &Path, label: &str) -> Result<()> {

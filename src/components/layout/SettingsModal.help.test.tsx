@@ -105,6 +105,17 @@ describe("Settings Help & About support callout", () => {
     await waitFor(() => {
       expect(mocks.open).toHaveBeenCalledWith("https://x.com/OleaflyHQ");
     });
+
+    const youtube = screen.getByRole("button", { name: /^YouTube/ });
+    expect(youtube.previousElementSibling).toBe(screen.getByRole("button", { name: /^Discord/ }));
+    fireEvent.click(youtube);
+    await waitFor(() => {
+      expect(mocks.open).toHaveBeenLastCalledWith("https://www.youtube.com/@Oleafly_com");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Learn" }));
+    await waitFor(() => {
+      expect(mocks.open).toHaveBeenLastCalledWith("https://www.youtube.com/@Oleafly_com/playlists");
+    });
   });
 
   it("pins community, docs and release-notes icon buttons under the navigation, and keeps the Discord row", async () => {

@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A form field can be a slider with `kind = "scale"`, for a value on a scale. It needs `min` and `max`, takes `step` and `default`, and writes the value once, when you let go.
 - A form field can hold images with `kind = "image"`: a preview with Replace and a remove button, or with `multiple = true` thumbnails you add from the project, drag into order and remove, limited by `min-items` and `max-items`. Each image has an Alt text box, written as `alt:` in its `image()` call. With `caption = true`, each image also has a caption, and the value is a dictionary, `(image: image("/photos/gate.jpg"), caption: [Entry gate])`. Picked images are written from the project root.
 - The command palette (Ctrl+K, Cmd+K on a Mac) starts a blank project in one step. Type `new` and pick a blank LaTeX, Typst, Markdown, Quarto or Calepin project. It opens right away as Untitled, and the kinds you used last are listed under Recent. The template gallery has blank Quarto and Calepin documents too. (#698)
+- Settings > Help & About links to Oleafly's YouTube channel, and Learn there opens the tutorial playlists.
 
 ### Changed
 
@@ -104,6 +105,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On Linux, the PDF preview no longer draws the rest of a page tiny after some figures. With WebKitGTK 2.52, everything after an image could end up shrunk into the figure's corner while the link boxes stayed where they belong.
 - On Linux, a highlight in the PDF preview no longer covers the text it marks. Comments, annotations and AI findings could show up as solid blocks of color, and with dark PDF pages on, whole pages could lose their text the same way.
 - Files and folders dragged from Finder, File Explorer or a Linux file manager can be dropped on the terminal, which types their paths. Claude Code and other agents running there can then open the document or screenshot you dropped. Until now the terminal only took files from the file tree. (#697)
+- Oleafly can remove a project's checkpoints when their lock file is missing. Before, deleting such a project left its checkpoints on disk and logged an error at every start, and resetting checkpoints failed too.
 
 ## [0.5.0] - 2026-12-20
 

@@ -15,6 +15,10 @@
       "social": {
         "description": "Sledujte vydání a vývoj",
         "label": "Oleafly"
+      },
+      "youtube": {
+        "description": "Sledujte návody a ukázky funkcí",
+        "label": "YouTube"
       }
     },
     "star": "Dát hvězdu na GitHubu",
