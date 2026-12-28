@@ -111,7 +111,9 @@ and [Calepin](#calepin) for documents that run R, Python or Julia code.
   that the package bundle doesn't have, so
   `crates/oleafly-core/resources/tex/letters.tex` turns T2A, T2B, T2C, X2 and
   LCY into `TU` and defines commands such as `\cyra` there. If the document's
-  font has no Cyrillic letters, the Cyrillic parts print in New Computer Modern.
+  font has no Cyrillic letters, the Cyrillic parts print in New Computer Modern
+  (falling back to the prefetched Computer Modern Unicode fonts offline if New
+  Computer Modern isn't cached yet).
   `tempora`, `PTSerif`, `PTSans` and `PTMono` use their own OpenType files. In
   the Greek LGR encoding, Latin letters still stand for Greek ones, and typed
   Greek letters print too. `babel` with a Cyrillic language or Greek works

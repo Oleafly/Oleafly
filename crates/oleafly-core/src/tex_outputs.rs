@@ -416,6 +416,7 @@ pub struct BibtexRun<'a> {
     pub before: &'a BuildBefore,
     pub stem: &'a str,
     pub fails_build: bool,
+    pub engine_output: &'a str,
 }
 
 fn is_relative_aux_stem(name: &str) -> bool {
@@ -466,7 +467,7 @@ fn bibtex_logs(run: BibtexRun<'_>, log: &str) -> Vec<String> {
         return main.into_iter().collect();
     }
     let mut parts: Vec<&str> = Vec::new();
-    for line in log.lines() {
+    for line in run.engine_output.lines().chain(log.lines()) {
         let Some((_, file)) = line.split_once(BIBTEX_RUN) else {
             continue;
         };
@@ -1091,6 +1092,7 @@ mod tests {
                 before: &BuildBefore::default(),
                 stem: "job",
                 fails_build,
+                engine_output: "",
             },
             READS_BBL,
         )
@@ -1183,6 +1185,7 @@ mod tests {
                 before: &BuildBefore::default(),
                 stem: "job",
                 fails_build: true,
+                engine_output: "",
             },
             "(./main.tex)\n",
         );
@@ -1200,6 +1203,7 @@ mod tests {
                     before: &before,
                     stem: "job",
                     fails_build: true,
+                    engine_output: "",
                 },
                 READS_BBL,
             )
@@ -1252,7 +1256,9 @@ mod tests {
     const RUN_ON_PARTS: &str = "note: Running BibTeX on job.aux ...\nnote: Running BibTeX on one.aux ...\nnote: Running BibTeX on parts/two.aux ...\n";
 
     fn run_with_parts(project: &Path, package: &str, fails_build: bool) -> Vec<String> {
-        let log = format!("Package: {package} 2010/09/18 x\n{READS_BBL}{RUN_ON_PARTS}");
+        // On a successful Tectonic compile the `.log` file does not include
+        // Tectonic's stdout/stderr ("Running BibTeX on ..."), so pass them separately.
+        let log = format!("Package: {package} 2010/09/18 x\n{READS_BBL}");
         let findings = bibtex_findings(
             BibtexRun {
                 folders: BuildFolders {
@@ -1263,6 +1269,7 @@ mod tests {
                 before: &BuildBefore::default(),
                 stem: "job",
                 fails_build,
+                engine_output: RUN_ON_PARTS,
             },
             &log,
         );
@@ -1325,10 +1332,11 @@ mod tests {
         );
         let project = project(&[("outside.blg", outside), ("build/job.blg", "")]);
         let absolute = project.path().join("outside");
-        let log = format!(
-            "Package: multibib 2010/09/18 x\n{READS_BBL}note: Running BibTeX on ../outside.aux ...\nnote: Running BibTeX on {}.aux ...\n",
+        let engine_output = format!(
+            "note: Running BibTeX on ../outside.aux ...\nnote: Running BibTeX on {}.aux ...\n",
             absolute.display()
         );
+        let log = format!("Package: multibib 2010/09/18 x\n{READS_BBL}");
         let findings = bibtex_findings(
             BibtexRun {
                 folders: BuildFolders {
@@ -1339,6 +1347,7 @@ mod tests {
                 before: &BuildBefore::default(),
                 stem: "job",
                 fails_build: false,
+                engine_output: &engine_output,
             },
             &log,
         );
@@ -1364,6 +1373,7 @@ mod tests {
                 before: &BuildBefore::default(),
                 stem: "job",
                 fails_build: true,
+                engine_output: "",
             },
             READS_BBL,
         );
@@ -1397,6 +1407,7 @@ mod tests {
                 before: &BuildBefore::default(),
                 stem: "job",
                 fails_build: false,
+                engine_output: "",
             },
             "(./build/job.bbl)\nLaTeX Warning: Citation `cited' on page 1 undefined on input line 5.\n",
         );

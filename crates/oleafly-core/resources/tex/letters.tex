@@ -22,6 +22,9 @@
   \OleaflyFontFiles{OleaflyRoman}{mapping=tex-text;}{<-8.5>\OleaflyFile{NewCM08-Regular}<8.5->\OleaflyFile{NewCM10-Regular}}{<-8.5>\OleaflyFile{NewCM08-Italic}<8.5->\OleaflyFile{NewCM10-Italic}}{<->\OleaflyFile{NewCM10-Bold}}{<->\OleaflyFile{NewCM10-BoldItalic}}%
   \OleaflyFontFiles{OleaflySans}{mapping=tex-text;}{<-8.5>\OleaflyFile{NewCMSans08-Regular}<8.5->\OleaflyFile{NewCMSans10-Regular}}{<-8.5>\OleaflyFile{NewCMSans08-Oblique}<8.5->\OleaflyFile{NewCMSans10-Oblique}}{<->\OleaflyFile{NewCMSans10-Bold}}{<->\OleaflyFile{NewCMSans10-BoldOblique}}%
   \OleaflyFontFiles{OleaflyMono}{}{<->\OleaflyFile{NewCMMono10-Regular}}{<->\OleaflyFile{NewCMMono10-Italic}}{<->\OleaflyFile{NewCMMono10-Bold}}{<->\OleaflyFile{NewCMMono10-BoldOblique}}%
+  \OleaflyFontFiles{OleaflyCmuRoman}{mapping=tex-text;}{<->\OleaflyFile{cmunrm.otf}}{<->\OleaflyFile{cmunti.otf}}{<->\OleaflyFile{cmunbx.otf}}{<->\OleaflyFile{cmunbi.otf}}%
+  \OleaflyFontFiles{OleaflyCmuSans}{mapping=tex-text;}{<->\OleaflyFile{cmunss.otf}}{<->\OleaflyFile{cmunsi.otf}}{<->\OleaflyFile{cmunsx.otf}}{<->\OleaflyFile{cmunso.otf}}%
+  \OleaflyFontFiles{OleaflyCmuMono}{}{<->\OleaflyFile{cmuntt.otf}}{<->\OleaflyFile{cmunit.otf}}{<->\OleaflyFile{cmuntb.otf}}{<->\OleaflyFile{cmuntx.otf}}%
   \OleaflyPackageFont{Tempora-TLF}{Tempora}{Tempora-Regular}{Tempora-Italic}{Tempora-Bold}{Tempora-BoldItalic}%
   \OleaflyPackageFont{Tempora-TOsF}{Tempora}{Tempora-Regular}{Tempora-Italic}{Tempora-Bold}{Tempora-BoldItalic}%
   \OleaflyPackageFont{PTSerif-TLF}{PTSerif}{PTF55F.ttf}{PTF56F.ttf}{PTF75F.ttf}{PTF76F.ttf}%
@@ -31,6 +34,9 @@
 \@namedef{Oleafly font cmss}{OleaflySans}
 \@namedef{Oleafly font lmtt}{OleaflyMono}
 \@namedef{Oleafly font cmtt}{OleaflyMono}
+\@namedef{Oleafly fallback OleaflyRoman}{OleaflyCmuRoman}
+\@namedef{Oleafly fallback OleaflySans}{OleaflyCmuSans}
+\@namedef{Oleafly fallback OleaflyMono}{OleaflyCmuMono}
 \def\OleaflySetUpLetters{%
   \let\OleaflySetUpLetters\relax
   \OleaflyDeclareFonts
@@ -52,10 +58,12 @@
 \def\OleaflyKeepLetter{\ifx\f@encoding\OleaflyUnicode\ifcsname Oleafly letter \encodingdefault\endcsname\edef\OleaflyLetter{\csname Oleafly letter \encodingdefault\endcsname}\fi\fi}
 \def\OleaflyIfLetter#1#2{%
   \begingroup
+    \suppressfontnotfounderror\@ne
     \let\OleaflyLetter\undefined
     \OleaflyFontEncoding{TU}\fontfamily{#1}\fontseries{m}\fontshape{n}\selectfont
     \iffontchar\font#2 \aftergroup\@firstoftwo\else\aftergroup\@secondoftwo\fi
   \endgroup}
+\def\OleaflyFallbackFamily#1{\ifcsname Oleafly fallback #1\endcsname\csname Oleafly fallback #1\endcsname\else OleaflyCmuRoman\fi}
 \def\OleaflyChangeFont{%
   \let\OleaflyKeptFamily\f@family
   \let\OleaflyKeptLetter\OleaflyLetter
@@ -71,7 +79,14 @@
       \edef\f@family{\OleaflyFamilyLike\f@family}%
     \fi
   \fi
+  \edef\OleaflySavedSuppress{\the\suppressfontnotfounderror}%
+  \suppressfontnotfounderror\@ne
   \selectfont
+  \iffontchar\font\OleaflyKeptLetter\else
+    \edef\f@family{\OleaflyFallbackFamily\f@family}%
+    \selectfont
+  \fi
+  \suppressfontnotfounderror\OleaflySavedSuppress\relax
   \let\f@family\OleaflyKeptFamily
   \let\OleaflyLetter\OleaflyKeptLetter}
 \def\OleaflyFamilyLike#1{\ifcsname Oleafly font #1\endcsname\csname Oleafly font #1\endcsname\else OleaflyRoman\fi}
@@ -83,9 +98,11 @@
   \lowercase\expandafter{\expandafter\InputIfFileExists\expandafter{\LastDeclaredEncoding enc.dfu}{}{}}%
   \let\DeclareUnicodeCharacter\OleaflyKeptDeclaration
   \OleaflyRestoreAt}
+\def\OleaflyLcyEncoding{LCY}
 \def\OleaflyCyrillicLoaded{%
   \OleaflySetUpLetters
   \edef\OleaflyCyrillic{\LastDeclaredEncoding}%
+  \ifx\OleaflyCyrillic\OleaflyLcyEncoding\else\let\OleaflyCyrillicChar\relax\fi
   \expandafter\def\csname Oleafly letter \OleaflyCyrillic\endcsname{1072 }%
   \@for\OleaflyDefault:=cmr,cmss,cmtt\do{%
     \expandafter\OleaflyDirectFont\expandafter{\OleaflyDefault}}%
@@ -117,15 +134,15 @@
       \edef\OleaflyCyrillicText{\ifdefined\OleaflyCyrillic\OleaflyCyrillic\else OleaflyCyrillic\fi}%
     \fi
   \fi
-  \ifdefined\OleaflyCyrillic
-    \OleaflyPrepareCyrillic
-  \else
-    \OleaflyIfLetter{\familydefault}{1072}{\let\OleaflyCyrillicText\OleaflyUnicode}{\OleaflyPrepareCyrillic}%
-  \fi}
+  \OleaflyPrepareCyrillic}
 \def\OleaflyPrepareCyrillic{%
   \DeclareTextSymbol{\cyrdash}{TU}{"2014}%
   \ifdefined\SOUL@tt
-    \global\font\SOUL@tt="[NewCMMono10-Regular]" at 10pt
+    \begingroup
+      \suppressfontnotfounderror\@ne
+      \global\font\SOUL@tt="[NewCMMono10-Regular]" at 10pt
+      \ifx\SOUL@tt\nullfont\global\font\SOUL@tt="[cmuntt.otf]" at 10pt\fi
+    \endgroup
     \setbox\z@\hbox{\SOUL@tt-}%
     \SOUL@ttwidth\wd\z@
   \fi
@@ -133,7 +150,7 @@
   \OleaflyMathLetters
   \@ifpackageloaded{unicode-math}{\OleaflyHideEncoding}{}}
 \def\OleaflyMathLetters{%
-  \OleaflyIfLetter{\rmdefault}{1072}{\edef\OleaflyFace{\rmdefault}}{\def\OleaflyFace{OleaflyRoman}}%
+  \OleaflyIfLetter{\rmdefault}{1072}{\edef\OleaflyFace{\rmdefault}}{\OleaflyIfLetter{OleaflyRoman}{1072}{\def\OleaflyFace{OleaflyRoman}}{\def\OleaflyFace{OleaflyCmuRoman}}}%
   \DeclareSymbolFont{OleaflyLetters}{TU}{\OleaflyFace}{m}{n}%
   \SetSymbolFont{OleaflyLetters}{bold}{TU}{\OleaflyFace}{bx}{n}%
   \count@"400
@@ -156,17 +173,17 @@
   \AddToHook{begindocument/end}{\OleaflyWireGreek}}
 \def\OleaflyWireGreekClass#1{%
   \ifnum#1=\OleaflyGreekClass\else\ifnum#1=\OleaflySignClass\else
-    \XeTeXinterchartoks#1\OleaflyGreekClass{\OleaflyOpenGreek}%
-    \XeTeXinterchartoks#1\OleaflySignClass{\OleaflyOpenSign}%
-    \XeTeXinterchartoks\OleaflyGreekClass#1{\OleaflyCloseGreek}%
-    \XeTeXinterchartoks\OleaflySignClass#1{\OleaflyCloseGreek}%
+    \XeTeXinterchartoks#1\OleaflyGreekClass=\expandafter{\the\XeTeXinterchartoks#1\OleaflyGreekClass\OleaflyOpenGreek}%
+    \XeTeXinterchartoks#1\OleaflySignClass=\expandafter{\the\XeTeXinterchartoks#1\OleaflySignClass\OleaflyOpenSign}%
+    \XeTeXinterchartoks\OleaflyGreekClass#1=\expandafter{\expandafter\OleaflyCloseGreek\the\XeTeXinterchartoks\OleaflyGreekClass#1}%
+    \XeTeXinterchartoks\OleaflySignClass#1=\expandafter{\expandafter\OleaflyCloseGreek\the\XeTeXinterchartoks\OleaflySignClass#1}%
   \fi\fi}
 \def\OleaflyWireGreek{%
-  \ifdefined\e@alloc@intercharclass@count
+  \ifdefined\xe@alloc@intercharclass
     \count@\z@
     \loop
       \OleaflyWireGreekClass\count@
-    \ifnum\count@<\e@alloc@intercharclass@count
+    \ifnum\count@<\xe@alloc@intercharclass
       \advance\count@\@ne
     \repeat
   \else
@@ -230,7 +247,7 @@
     \advance\count@\@ne
   \repeat
   \edef\OleaflyListingTable{\OleaflyListingTable\Ucharcat\z@12}%
-  \lst@AddToHook{Init}{\let\lst@ifec\iftrue\ifnum0\ifdefined\OleaflyLetter\OleaflyLetter\fi=1072 \let\char\OleaflyChar\fi}}
+  \lst@AddToHook{Init}{\let\lst@ifec\iftrue\ifdefined\OleaflyCyrillicChar\ifnum0\ifdefined\OleaflyLetter\OleaflyLetter\fi=1072 \let\char\OleaflyChar\fi\fi}}
 \let\OleaflyPrimitiveChar\char
 \def\OleaflyChar{\begingroup\afterassignment\OleaflyPrintChar\count@}
 \def\OleaflyPrintChar{%

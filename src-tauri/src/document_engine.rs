@@ -2443,8 +2443,13 @@ async fn finish_compile(
         build_before,
         woven: woven.as_ref().map(|woven| woven.places.clone()),
     };
-    let mut log =
-        combined_compile_log(&spec, stdout_buf, exit_code, &biber_notes, &pythontex_notes);
+    let mut log = combined_compile_log(
+        &spec,
+        &stdout_buf,
+        exit_code,
+        &biber_notes,
+        &pythontex_notes,
+    );
     let (code_log, code_notes) = woven
         .map(|woven| (woven.log, woven.notes))
         .unwrap_or_default();
@@ -2488,6 +2493,7 @@ async fn finish_compile(
             &spec,
             &findings.build_before,
             failed,
+            &stdout_buf,
             &mut log,
             &mut errors,
         );
@@ -2563,6 +2569,7 @@ fn append_tex_output_notes(
     spec: &EngineCompileSpec,
     before: &oleafly_core::source_places::BuildBefore,
     failed: bool,
+    engine_output: &str,
     log: &mut String,
     errors: &mut Vec<CompileError>,
 ) -> Vec<oleafly_core::LogDiagnostic> {
@@ -2587,6 +2594,7 @@ fn append_tex_output_notes(
                 before,
                 stem: crate::paths::ENTRY_STEM,
                 fails_build: engine == DocumentEngineId::Latexmk,
+                engine_output,
             },
             log,
         )
@@ -2958,7 +2966,7 @@ fn settle_latexmk_run(
 
 fn combined_compile_log(
     spec: &EngineCompileSpec,
-    stdout: String,
+    stdout: &str,
     exit_code: Option<i32>,
     biber_notes: &str,
     pythontex_notes: &str,
@@ -2972,13 +2980,13 @@ fn combined_compile_log(
         Some(file_log) => {
             let mut log = append_engine_output_on_failure(
                 reserve_log_budget(file_log, LOG_NOTES_RESERVE_BYTES),
-                &stdout,
+                stdout,
                 exit_code,
             );
-            append_bundle_fetch_notes(&mut log, &stdout, exit_code);
+            append_bundle_fetch_notes(&mut log, stdout, exit_code);
             log
         }
-        None => reserve_log_budget(stdout, LOG_NOTES_RESERVE_BYTES),
+        None => reserve_log_budget(stdout.to_owned(), LOG_NOTES_RESERVE_BYTES),
     };
     append_bounded(&mut log, biber_notes.as_bytes());
     append_bounded(&mut log, pythontex_notes.as_bytes());
@@ -4863,7 +4871,7 @@ pub(crate) fn search_compile_directory_first(
             );
             spec.args
                 .retain(|argument| !argument.starts_with("--hide="));
-            let search_paths: Vec<PathBuf> = spec
+            let mut search_paths: Vec<PathBuf> = spec
                 .args
                 .windows(2)
                 .filter_map(|pair| {
@@ -4872,6 +4880,17 @@ pub(crate) fn search_compile_directory_first(
                         .flatten()
                 })
                 .collect();
+            if let Some(entry_dir) = spec
+                .args
+                .last()
+                .and_then(|entry| Path::new(entry).parent())
+                .filter(|dir| !dir.as_os_str().is_empty())
+            {
+                search_paths.push(entry_dir.to_path_buf());
+            }
+            if !spec.artifacts.output_dir.as_os_str().is_empty() {
+                search_paths.push(spec.artifacts.output_dir.clone());
+            }
             let roots: Vec<&Path> = search_paths.iter().map(PathBuf::as_path).collect();
             let hidden: Vec<String> = oleafly_core::tectonic_folders::hide_arguments(&roots)
                 .into_iter()
@@ -5655,7 +5674,7 @@ mod tests {
         let fetch = "warning: failure fetching \"biblatex.sty\" from network (1/3)\ncaused by: unexpected HTTP response code 403 Forbidden for URL https://x/y.tar\nwarning: open of input biblatex.sty failed\ncaused by: failed to download \"biblatex.sty\"; please check your network connection.\n";
         let stdout = format!("{fetch}{}", "tex output line\n".repeat(2000));
         assert!(stdout.len() > ENGINE_OUTPUT_TAIL_BYTES + fetch.len());
-        let log = combined_compile_log(&spec, stdout, Some(0), "", "");
+        let log = combined_compile_log(&spec, &stdout, Some(0), "", "");
         assert!(log.contains("please check your network connection"));
         assert!(log.contains("response code 403"));
         assert!(!log.contains("tex output line"));
@@ -5685,7 +5704,7 @@ mod tests {
             "{}note: Running TeX ...\n",
             oleafly_core::engine_spec::BUNDLE_FALLBACK_NOTE
         );
-        let log = combined_compile_log(&spec, stdout, Some(0), "", "");
+        let log = combined_compile_log(&spec, &stdout, Some(0), "", "");
         assert!(log.contains(oleafly_core::engine_spec::BUNDLE_FALLBACK_NOTE));
         assert!(!log.contains("note: Running TeX"));
     }
@@ -5734,7 +5753,7 @@ mod tests {
             working_dir: root.path().to_owned(),
             environment: EngineEnvironment::default(),
         };
-        let log = combined_compile_log(&spec, "note: fine\n".into(), Some(0), "", "");
+        let log = combined_compile_log(&spec, "note: fine\n", Some(0), "", "");
         assert_eq!(log, "This is the file log\n");
     }
 
@@ -6285,15 +6304,17 @@ mod tests {
             "paper/refs.bib",
             "paper/refs/a.pdf",
             "LaTeX/b.txt",
+            ".oleafly/build/chapters/ch1.aux",
         ] {
             let file = project.path().join(file);
             std::fs::create_dir_all(file.parent().unwrap()).unwrap();
             std::fs::write(file, "x").unwrap();
         }
+        let build = project.path().join(".oleafly").join("build");
         let spec = engine_for("xetex", "paper/main.tex")
             .unwrap()
             .compile_spec(
-                &project.path().join(".oleafly").join("build"),
+                &build,
                 project.path(),
                 CompileTarget::Main {
                     main_document: "paper/main.tex",
@@ -6302,7 +6323,11 @@ mod tests {
             )
             .unwrap();
         let args = search_compile_directory_first(spec, project.path(), &paper).args;
-        for folder in [project.path().join("latex"), paper.join("refs")] {
+        for folder in [
+            project.path().join("latex"),
+            paper.join("refs"),
+            build.join("chapters"),
+        ] {
             let hidden = format!("--hide={}", folder.display());
             let count = args.iter().filter(|argument| **argument == hidden).count();
             assert_eq!(count, usize::from(cfg!(windows)), "{hidden} in {args:?}");
@@ -10879,7 +10904,7 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let (spec, log, code) =
             real_latexmk_compile(&project, &out, LatexmkFlavor::Pdflatex, &[]).await;
         assert_ne!(code, Some(0), "{log}");
-        let combined = combined_compile_log(&spec, log, code, "", "");
+        let combined = combined_compile_log(&spec, &log, code, "", "");
         assert!(!combined.contains("I couldn't open database file"));
         let error = bibtex_folder_brace_error(&spec, code).unwrap();
         assert_eq!(error.code.as_deref(), Some("tex.bibtex_folder_brace"));

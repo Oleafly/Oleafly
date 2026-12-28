@@ -2363,6 +2363,7 @@ fn compile_with_the_bundled_tectonic(tectonic: &Path, name: &str, files: Documen
         "undefined on input line",
         "couldn't open",
         "Access is denied",
+        "occurred inside a group",
         "\n! ",
     ] {
         assert!(!log.contains(problem), "{name}: {printed}\n{log}");
@@ -2592,10 +2593,18 @@ fn cyrillic_and_greek_documents_compile_with_the_bundled_tectonic() {
         (
             "a font of its own with Cyrillic letters",
             article(
-                "\\usepackage[russian]{babel}\n\\usepackage{fontspec}\n\\setmainfont{LibertinusSerif-Regular.otf}\n\\usepackage{unicode-math}",
-                "Привет\\uses{} $a$",
+                "\\usepackage[russian]{babel}\n\\usepackage{fontspec}\n\\setmainfont{LibertinusSerif-Regular.otf}\n\\usepackage{unicode-math}\n\\usepackage{listings}\n\\lstset{basicstyle=\\ttfamily}",
+                "Привет\\uses{} $a + v_{макс} = \\mathrm{путь}$\n\\begin{lstlisting}\nint x; // моя цена\n\\end{lstlisting}",
             ),
             &["LibertinusSerif-Regular", "latinmodern-math"],
+        ),
+        (
+            "LCY encoding does not shift listing character codes as T2A",
+            article(
+                "\\usepackage[LCY]{fontenc}\n\\usepackage{listings}\n\\lstset{basicstyle=\\ttfamily,literate={é}{{\\char233}}1}",
+                "Привет\n\\begin{lstlisting}\n// café\n\\end{lstlisting}",
+            ),
+            &[],
         ),
         (
             "T2A after T1 and a T1-only font does not revert to T1",
@@ -2606,12 +2615,28 @@ fn cyrillic_and_greek_documents_compile_with_the_bundled_tectonic() {
             &["NewCM10-Regular"],
         ),
         (
-            "Greek alongside another XeTeX interchar class",
+            "Greek alongside another XeTeX interchar class with its own groups",
             article(
-                "\\usepackage[LGR,T1]{fontenc}\n\\usepackage[greek,english]{babel}\n\\newXeTeXintercharclass\\TestOtherClass\n\\XeTeXcharclass`Z=\\TestOtherClass",
-                "Text \\textgreek{Καλημέρα}Z\\textgreek{κόσμε} Z\\textgreek{ναι}Z end",
+                concat!(
+                    "\\usepackage[LGR,T1]{fontenc}\n",
+                    "\\usepackage[greek,english]{babel}\n",
+                    "\\newXeTeXintercharclass\\TestOtherClass\n",
+                    "\\XeTeXcharclass`Z=\\TestOtherClass\n",
+                    "\\makeatletter\n",
+                    "\\AddToHook{begindocument}{%\n",
+                    "  \\XeTeXinterchartoks0\\TestOtherClass{\\begingroup\\typeout{OTHER_OPEN}}%\n",
+                    "  \\XeTeXinterchartoks4095\\TestOtherClass{\\begingroup\\typeout{OTHER_OPEN}}%\n",
+                    "  \\XeTeXinterchartoks\\OleaflyGreekClass\\TestOtherClass{\\begingroup\\typeout{OTHER_OPEN}}%\n",
+                    "  \\XeTeXinterchartoks\\TestOtherClass 0{\\typeout{OTHER_CLOSE}\\endgroup}%\n",
+                    "  \\XeTeXinterchartoks\\TestOtherClass 4095{\\typeout{OTHER_CLOSE}\\endgroup}%\n",
+                    "  \\XeTeXinterchartoks\\TestOtherClass\\OleaflyGreekClass{\\typeout{OTHER_CLOSE}\\endgroup}%\n",
+                    "  \\XeTeXinterchartokenstate=1\n",
+                    "}\n",
+                    "\\makeatother",
+                ),
+                "ZΚαλημέραZ Text \\textgreek{Καλημέρα}Z\\textgreek{κόσμε} Z\\textgreek{ναι}Z end",
             ),
-            &[],
+            &["OTHER_OPEN", "OTHER_CLOSE"],
         ),
     ];
     let cases = std::sync::Mutex::new(cases.into_iter());
@@ -2626,9 +2651,124 @@ fn cyrillic_and_greek_documents_compile_with_the_bundled_tectonic() {
                 for text in expected {
                     assert!(log.contains(text), "{name}: no {text} in {log}");
                 }
+                if name.contains("interchar class") {
+                    assert_eq!(
+                        log.matches("OTHER_OPEN").count(),
+                        log.matches("OTHER_CLOSE").count(),
+                        "{name}: unbalanced interchar groups in {log}"
+                    );
+                }
             });
         }
     });
+}
+
+#[test]
+fn chapterbib_part_diagnostics_work_from_real_tectonic_output() {
+    let test = "chapterbib_part_diagnostics_work_from_real_tectonic_output";
+    let Some(tectonic) = sidecar("tectonic") else {
+        eprintln!("{test}: skipped, no tectonic in src-tauri/binaries or on PATH");
+        return;
+    };
+    let project = tempfile::tempdir().unwrap();
+    let elsewhere = tempfile::tempdir().unwrap();
+    let list = "\\bibliographystyle{plain}\n\\bibliography{references}\n";
+    let files = [
+        (
+            "main.tex",
+            latex_document(
+                "report",
+                "\\usepackage{chapterbib}",
+                "\\include{a}\n\\include{b}",
+            ),
+        ),
+        (
+            "a.tex",
+            format!("\\chapter{{One}}\nSee \\cite{{one}}.\n{list}"),
+        ),
+        (
+            "b.tex",
+            format!("\\chapter{{Two}}\nSee \\cite{{missing_key}}.\n{list}"),
+        ),
+        (
+            "references.bib",
+            "@book{one, author = {A. Writer}, title = {First}, publisher = {P}, year = {2000}}\n"
+                .to_owned(),
+        ),
+    ];
+    for (path, text) in files {
+        std::fs::write(project.path().join(path), text).unwrap();
+    }
+    let build = project.path().join(".oleafly").join("build");
+    std::fs::create_dir_all(&build).unwrap();
+    let entry = build.join(ENTRY_TEX);
+    std::fs::write(&entry, latex_entry_source("main.tex").unwrap()).unwrap();
+    let defaults = build.join(TEX_DEFAULTS_DIR);
+    write_tex_defaults(&defaults).unwrap();
+    let args = tectonic_args(
+        &build,
+        &[project.path(), &defaults],
+        &entry,
+        Some(&tex_bundle_url()),
+        EngineFlags::default(),
+    );
+    let compile = || {
+        let run = std::process::Command::new(&tectonic)
+            .current_dir(elsewhere.path())
+            .args(&args)
+            .output()
+            .unwrap();
+        let printed = format!(
+            "{}{}",
+            String::from_utf8_lossy(&run.stdout),
+            String::from_utf8_lossy(&run.stderr)
+        );
+        (run.status.success(), printed)
+    };
+    let (mut built, mut printed) = compile();
+    for _ in 0..3 {
+        if built && !is_bundle_fetch_failure(&printed) {
+            break;
+        }
+        (built, printed) = compile();
+    }
+    assert!(built, "{printed}");
+    let log =
+        String::from_utf8_lossy(&std::fs::read(build.join(format!("{ENTRY_STEM}.log"))).unwrap())
+            .into_owned();
+    assert!(
+        !log.contains("Running BibTeX on "),
+        "file log unexpectedly had driver stderr"
+    );
+    assert!(printed.contains("Running BibTeX on b.aux"), "{printed}");
+    // Strip the LaTeX citation line to prove bibtex_findings reads b.blg via engine_output.
+    let log_without_latex_cite = log
+        .lines()
+        .filter(|line| !line.contains("Citation `missing_key'"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let findings = crate::tex_outputs::bibtex_findings(
+        crate::tex_outputs::BibtexRun {
+            folders: crate::source_places::BuildFolders {
+                project_dir: project.path(),
+                compile_dir: project.path(),
+                out_dir: &build,
+            },
+            before: &crate::source_places::BuildBefore::default(),
+            stem: ENTRY_STEM,
+            fails_build: false,
+            engine_output: &printed,
+        },
+        &log_without_latex_cite,
+    );
+    assert!(
+        findings
+            .diagnostics
+            .iter()
+            .any(|row| row.message.contains("missing_key")),
+        "expected missing_key from b.blg in {:?}",
+        findings.diagnostics
+    );
 }
 
 #[test]
@@ -2641,6 +2781,89 @@ fn cyrillic_and_greek_letters_print_offline_too() {
     assert!(LETTERS_SHIM.starts_with("\\makeatletter\n"));
     assert!(LETTERS_SHIM.ends_with("\\makeatother\n"));
     assert!(!LETTERS_SHIM.lines().any(|line| line.starts_with('%')));
+
+    let Some(tectonic) = sidecar("tectonic") else {
+        eprintln!(
+            "cyrillic_and_greek_letters_print_offline_too: skipped live compile, no tectonic"
+        );
+        return;
+    };
+    let doc = latex_document(
+        "article",
+        "\\usepackage[T2A]{fontenc}\n\\usepackage[russian]{babel}\n\\newcommand{\\uses}{\\typeout{Uses \\fontname\\font}}",
+        "Привет\\uses{} \\textbf{Жирный} \\textsf{рубленый} \\texttt{код\\uses} $v_{макс}$",
+    );
+    // Prime the online cache once (as after a normal compile + prefetch), then
+    // verify an offline (--only-cached) build with both cached NewCM and CMU fallback.
+    let _ = compile_with_the_bundled_tectonic(
+        &tectonic,
+        "prime offline cache (NewCM)",
+        vec![("main.tex", doc.clone())],
+    );
+    let _ = compile_with_the_bundled_tectonic(
+        &tectonic,
+        "prime offline cache (CMU)",
+        vec![(
+            "main.tex",
+            latex_document(
+                "article",
+                "\\usepackage{fontspec}\n\\setmainfont{cmunrm.otf}\n\\setsansfont{cmunss.otf}\n\\setmonofont{cmuntt.otf}",
+                "Привет \\textbf{Жирный} \\textsf{рубленый} \\texttt{код}",
+            ),
+        )],
+    );
+
+    for (name, extra_entry, expected_font) in [
+        ("offline with cached NewCM", "", "NewCM10-Regular"),
+        (
+            "offline fallback to prefetched CMU when NewCM is missing",
+            "\\makeatletter\\AddToHook{file/t2aenc.def/after}{\\OleaflyFontFiles{OleaflyRoman}{mapping=tex-text;}{<->\\OleaflyFile{MissingNewCM}}{<->\\OleaflyFile{MissingNewCM}}{<->\\OleaflyFile{MissingNewCM}}{<->\\OleaflyFile{MissingNewCM}}\\OleaflyFontFiles{OleaflySans}{mapping=tex-text;}{<->\\OleaflyFile{MissingNewCM}}{<->\\OleaflyFile{MissingNewCM}}{<->\\OleaflyFile{MissingNewCM}}{<->\\OleaflyFile{MissingNewCM}}\\OleaflyFontFiles{OleaflyMono}{}{<->\\OleaflyFile{MissingNewCM}}{<->\\OleaflyFile{MissingNewCM}}{<->\\OleaflyFile{MissingNewCM}}{<->\\OleaflyFile{MissingNewCM}}}\\makeatother",
+            "cmunrm",
+        ),
+    ] {
+        let project = tempfile::tempdir().unwrap();
+        let elsewhere = tempfile::tempdir().unwrap();
+        std::fs::write(project.path().join("main.tex"), &doc).unwrap();
+        let build = project.path().join(".oleafly").join("build");
+        std::fs::create_dir_all(&build).unwrap();
+        let entry = build.join(ENTRY_TEX);
+        let source = latex_entry_source_after(
+            "main.tex",
+            None,
+            false,
+            (!extra_entry.is_empty()).then_some(extra_entry),
+        )
+        .unwrap();
+        std::fs::write(&entry, source).unwrap();
+        let args = tectonic_args(
+            &build,
+            &[project.path()],
+            &entry,
+            Some(&tex_bundle_url()),
+            EngineFlags {
+                offline: true,
+                ..EngineFlags::default()
+            },
+        );
+        let run = std::process::Command::new(&tectonic)
+            .current_dir(elsewhere.path())
+            .args(&args)
+            .output()
+            .unwrap();
+        let printed = format!(
+            "{}{}",
+            String::from_utf8_lossy(&run.stdout),
+            String::from_utf8_lossy(&run.stderr)
+        );
+        assert!(run.status.success(), "{name}: {printed}");
+        let log = String::from_utf8_lossy(
+            &std::fs::read(build.join(format!("{ENTRY_STEM}.log"))).unwrap(),
+        )
+        .into_owned();
+        assert!(!log.contains("Missing character"), "{name}: {log}");
+        assert!(!log.contains("\n! "), "{name}: {log}");
+        assert!(log.contains(expected_font), "{name}: no {expected_font} in {log}");
+    }
 }
 
 #[test]

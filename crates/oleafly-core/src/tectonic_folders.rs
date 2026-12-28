@@ -7,7 +7,9 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 const FORMAT_NAME: &str = "latex";
-const BARE_NAME_EXTENSIONS: [&str; 3] = ["tex", "bib", "bst"];
+const BARE_NAME_EXTENSIONS: [&str; 10] = [
+    "tex", "bib", "bst", "sty", "cls", "pdf", "png", "jpg", "jpeg", "eps",
+];
 const MAX_FOLDERS: usize = 1_000;
 // Windows CreateProcessW allows 32,767 characters for the entire command line.
 const MAX_ARGUMENT_CHARS: usize = 12_000;
@@ -181,10 +183,16 @@ mod tests {
             "chapters/intro.tex",
             "chapters/intro/figure.png",
             "chapters/method/plot.png",
+            "figures/plot.pdf",
+            "figures/plot/raw.csv",
+            "styles/theme.sty",
+            "styles/theme/logo.png",
         ]);
         let hidden = hidden(&directory);
         assert!(hidden.contains(&"thesis".to_owned()));
         assert!(hidden.contains(&"chapters/intro".to_owned()));
+        assert!(hidden.contains(&"figures/plot".to_owned()));
+        assert!(hidden.contains(&"styles/theme".to_owned()));
         assert!(!hidden.contains(&"chapters/method".to_owned()));
     }
 

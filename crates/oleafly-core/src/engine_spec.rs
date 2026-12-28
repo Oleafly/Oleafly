@@ -380,7 +380,14 @@ pub fn tectonic_args(
         value.push(path.as_os_str());
         args.extend(["-Z".into(), value]);
     }
-    args.extend(crate::tectonic_folders::hide_arguments(search_paths));
+    let mut hide_roots: Vec<&Path> = search_paths.to_vec();
+    if let Some(entry_dir) = entry.parent().filter(|dir| !dir.as_os_str().is_empty()) {
+        hide_roots.push(entry_dir);
+    }
+    if !out_dir.as_os_str().is_empty() {
+        hide_roots.push(out_dir);
+    }
+    args.extend(crate::tectonic_folders::hide_arguments(&hide_roots));
     args.push(entry.as_os_str().to_owned());
     args
 }
