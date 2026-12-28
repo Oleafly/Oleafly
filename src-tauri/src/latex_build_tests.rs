@@ -348,19 +348,20 @@ async fn real_latexmk_runs_code_first_reads_the_projects_rc_and_takes_arguments(
 
 #[test]
 fn a_bibliography_program_that_is_not_installed_is_named() {
+    let program = "oleafly-test-bibtex";
     let folder = tempfile::tempdir().unwrap();
     let project = tempfile::tempdir().unwrap();
     let latexmk = folder.path().join(crate::tex_distro::exe("latexmk"));
     std::fs::write(&latexmk, "").unwrap();
-    let missing = require_bibliography_program("upbibtex", project.path(), &latexmk).unwrap_err();
+    let missing = require_bibliography_program(program, project.path(), &latexmk).unwrap_err();
     assert_eq!(code(&missing), "tex.bib_program_missing");
-    assert!(missing.contains("upbibtex"), "{missing}");
-    let program = folder.path().join(crate::tex_distro::exe("upbibtex"));
-    std::fs::write(&program, "").unwrap();
+    assert!(missing.contains(program), "{missing}");
+    let installed = folder.path().join(crate::tex_distro::exe(program));
+    std::fs::write(&installed, "").unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::set_permissions(&installed, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
-    assert!(require_bibliography_program("upbibtex", project.path(), &latexmk).is_ok());
+    assert!(require_bibliography_program(program, project.path(), &latexmk).is_ok());
 }

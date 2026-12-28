@@ -15,6 +15,10 @@
       "social": {
         "description": "Стежте за випусками і розробкою",
         "label": "Oleafly"
+      },
+      "youtube": {
+        "description": "Дивіться уроки й огляди можливостей",
+        "label": "YouTube"
       }
     },
     "star": "Поставити зірку на GitHub",

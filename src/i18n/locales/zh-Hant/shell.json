@@ -15,6 +15,10 @@
       "social": {
         "description": "關注版本發布與開發動態",
         "label": "Oleafly"
+      },
+      "youtube": {
+        "description": "觀看教學和功能介紹影片",
+        "label": "YouTube"
       }
     },
     "star": "在 GitHub 上加星號",

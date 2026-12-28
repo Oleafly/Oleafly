@@ -15,6 +15,10 @@
       "social": {
         "description": "リリースと開発の様子をフォローできます",
         "label": "Oleafly"
+      },
+      "youtube": {
+        "description": "チュートリアルや機能紹介の動画を見られます",
+        "label": "YouTube"
       }
     },
     "star": "GitHub でスターを付ける",

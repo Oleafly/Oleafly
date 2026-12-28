@@ -15,6 +15,10 @@
       "social": {
         "description": "Suivez les versions et le développement",
         "label": "Oleafly"
+      },
+      "youtube": {
+        "description": "Regardez des tutoriels et des présentations de fonctionnalités",
+        "label": "YouTube"
       }
     },
     "star": "Mettre une étoile sur GitHub",

@@ -15,6 +15,10 @@
       "social": {
         "description": "Sürümleri ve geliştirmeyi takip edin",
         "label": "Oleafly"
+      },
+      "youtube": {
+        "description": "Eğitimleri ve özellik tanıtımlarını izleyin",
+        "label": "YouTube"
       }
     },
     "star": "GitHub'da yıldız verin",
