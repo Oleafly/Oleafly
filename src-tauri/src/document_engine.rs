@@ -4854,20 +4854,33 @@ pub(crate) fn search_compile_directory_first(
     let project = format!("search-path={}", project_dir.to_string_lossy());
     if let Some(position) = spec.args.iter().position(|argument| *argument == project) {
         if position > 0 && spec.args[position - 1] == "-Z" {
-            let hidden = oleafly_core::tectonic_folders::hide_arguments(&[compile_dir]);
             spec.args.splice(
                 position - 1..position - 1,
                 [
                     "-Z".to_string(),
                     format!("search-path={}", compile_dir.to_string_lossy()),
-                ]
-                .into_iter()
-                .chain(
-                    hidden
-                        .into_iter()
-                        .map(|argument| argument.to_string_lossy().into_owned()),
-                ),
+                ],
             );
+            spec.args
+                .retain(|argument| !argument.starts_with("--hide="));
+            let search_paths: Vec<PathBuf> = spec
+                .args
+                .windows(2)
+                .filter_map(|pair| {
+                    (pair[0] == "-Z")
+                        .then(|| pair[1].strip_prefix("search-path=").map(PathBuf::from))
+                        .flatten()
+                })
+                .collect();
+            let roots: Vec<&Path> = search_paths.iter().map(PathBuf::as_path).collect();
+            let hidden: Vec<String> = oleafly_core::tectonic_folders::hide_arguments(&roots)
+                .into_iter()
+                .map(|argument| argument.to_string_lossy().into_owned())
+                .collect();
+            if !hidden.is_empty() && !spec.args.is_empty() {
+                let before_entry = spec.args.len() - 1;
+                spec.args.splice(before_entry..before_entry, hidden);
+            }
         }
     }
     spec
@@ -6291,11 +6304,8 @@ mod tests {
         let args = search_compile_directory_first(spec, project.path(), &paper).args;
         for folder in [project.path().join("latex"), paper.join("refs")] {
             let hidden = format!("--hide={}", folder.display());
-            assert_eq!(
-                args.contains(&hidden),
-                cfg!(windows),
-                "{hidden} in {args:?}"
-            );
+            let count = args.iter().filter(|argument| **argument == hidden).count();
+            assert_eq!(count, usize::from(cfg!(windows)), "{hidden} in {args:?}");
         }
     }
 

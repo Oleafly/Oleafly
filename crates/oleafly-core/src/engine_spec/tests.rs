@@ -2597,6 +2597,22 @@ fn cyrillic_and_greek_documents_compile_with_the_bundled_tectonic() {
             ),
             &["LibertinusSerif-Regular", "latinmodern-math"],
         ),
+        (
+            "T2A after T1 and a T1-only font does not revert to T1",
+            article(
+                "\\usepackage[T1]{fontenc}\n\\usepackage{fourier}\n\\usepackage[T2A]{fontenc}\n\\usepackage[russian]{babel}",
+                &shapes,
+            ),
+            &["NewCM10-Regular"],
+        ),
+        (
+            "Greek alongside another XeTeX interchar class",
+            article(
+                "\\usepackage[LGR,T1]{fontenc}\n\\usepackage[greek,english]{babel}\n\\newXeTeXintercharclass\\TestOtherClass\n\\XeTeXcharclass`Z=\\TestOtherClass",
+                "Text \\textgreek{Καλημέρα}Z\\textgreek{κόσμε} Z\\textgreek{ναι}Z end",
+            ),
+            &[],
+        ),
     ];
     let cases = std::sync::Mutex::new(cases.into_iter());
     std::thread::scope(|scope| {

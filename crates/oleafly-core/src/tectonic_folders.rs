@@ -1,19 +1,17 @@
 //! On Windows, Tectonic stops looking for a file when a folder has the name it
-//! asks for. It wants `references`, opens the folder `references/`, gets
-//! "Access is denied" and never tries `references.bib`. A `LaTeX/` folder even
-//! hides its own `latex` format, so nothing builds. Its `--hide` option skips a
-//! path before opening it.
+//! asks for ("Access is denied"), and a `LaTeX/` folder hides the `latex` format.
+//! Tectonic's `--hide` option compares paths case-sensitively and skips them.
 
 use std::collections::{HashSet, VecDeque};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 const FORMAT_NAME: &str = "latex";
-/// The kinds of file TeX and BibTeX ask for without an extension.
 const BARE_NAME_EXTENSIONS: [&str; 3] = ["tex", "bib", "bst"];
 const MAX_FOLDERS: usize = 1_000;
-/// Windows allows 32,767 characters for a whole command line.
+// Windows CreateProcessW allows 32,767 characters for the entire command line.
 const MAX_ARGUMENT_CHARS: usize = 12_000;
+const ARGUMENT_OVERHEAD: usize = 3;
 
 #[derive(Default)]
 struct Found {
@@ -26,6 +24,66 @@ fn same_name(left: &str, right: &str) -> bool {
     left == right || left.to_lowercase() == right.to_lowercase()
 }
 
+fn bare_name_stem(name: &str) -> Option<String> {
+    let (stem, extension) = name.rsplit_once('.')?;
+    BARE_NAME_EXTENSIONS
+        .iter()
+        .any(|known| extension.eq_ignore_ascii_case(known))
+        .then(|| stem.to_owned())
+}
+
+fn scan_directory(
+    dir: &Path,
+    relative: &Path,
+    queue: &mut VecDeque<PathBuf>,
+) -> (Vec<String>, Vec<String>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return (Vec::new(), Vec::new());
+    };
+    let mut folders = Vec::new();
+    let mut stems = Vec::new();
+    for entry in entries.flatten() {
+        let Ok(name) = entry.file_name().into_string() else {
+            continue;
+        };
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
+        let linked_folder = kind.is_symlink() && entry.path().is_dir();
+        if kind.is_dir() || linked_folder {
+            if name.starts_with('.') {
+                continue;
+            }
+            if !linked_folder {
+                queue.push_back(relative.join(&name));
+            }
+            folders.push(name);
+        } else if let Some(stem) = bare_name_stem(&name) {
+            stems.push(stem);
+        }
+    }
+    (folders, stems)
+}
+
+fn record_folder(root: &Path, relative: &Path, name: String, stems: &[String], found: &mut Found) {
+    let folder_path = root.join(relative);
+    let mut has_twin = false;
+    for stem in stems.iter().filter(|stem| same_name(stem, &name)) {
+        has_twin = true;
+        found.beside_a_file.push(folder_path.join(stem));
+    }
+    if has_twin {
+        found.beside_a_file.push(folder_path.join(&name));
+    }
+    if relative.as_os_str().is_empty() {
+        if same_name(&name, FORMAT_NAME) {
+            found.format.push(root.join(FORMAT_NAME));
+        }
+        found.at_the_top.push(root.join(name.to_lowercase()));
+        found.at_the_top.push(root.join(name));
+    }
+}
+
 fn look_in(root: &Path, found: &mut Found) {
     let mut queue = VecDeque::from([PathBuf::new()]);
     let mut visited = 0;
@@ -34,59 +92,14 @@ fn look_in(root: &Path, found: &mut Found) {
         if visited > MAX_FOLDERS {
             return;
         }
-        let Ok(entries) = std::fs::read_dir(root.join(&relative)) else {
-            continue;
-        };
-        let mut folders = Vec::new();
-        let mut stems = Vec::new();
-        for entry in entries.flatten() {
-            let Ok(name) = entry.file_name().into_string() else {
-                continue;
-            };
-            let Ok(kind) = entry.file_type() else {
-                continue;
-            };
-            let linked_folder = kind.is_symlink() && entry.path().is_dir();
-            if kind.is_dir() || linked_folder {
-                if name.starts_with('.') {
-                    continue;
-                }
-                if !linked_folder {
-                    queue.push_back(relative.join(&name));
-                }
-                folders.push(name);
-            } else if let Some((stem, extension)) = name.rsplit_once('.') {
-                if BARE_NAME_EXTENSIONS
-                    .iter()
-                    .any(|known| extension.eq_ignore_ascii_case(known))
-                {
-                    stems.push(stem.to_owned());
-                }
-            }
-        }
-        let folder_path = root.join(&relative);
+        let (folders, stems) = scan_directory(&root.join(&relative), &relative, &mut queue);
         for name in folders {
-            let twins: Vec<&String> = stems.iter().filter(|stem| same_name(stem, &name)).collect();
-            if !twins.is_empty() {
-                found
-                    .beside_a_file
-                    .extend(twins.into_iter().map(|stem| folder_path.join(stem)));
-                found.beside_a_file.push(folder_path.join(&name));
-            }
-            if relative.as_os_str().is_empty() {
-                if same_name(&name, FORMAT_NAME) {
-                    found.format.push(root.join(FORMAT_NAME));
-                }
-                found.at_the_top.push(root.join(name.to_lowercase()));
-                found.at_the_top.push(root.join(name));
-            }
+            record_folder(root, &relative, name, &stems, found);
         }
     }
 }
 
-/// The folders under `roots` whose name TeX could ask for as a file, spelled as
-/// a document would. Tectonic compares these with letter case.
-fn folders_to_hide(roots: &[&Path]) -> Vec<PathBuf> {
+fn folders_to_hide(roots: &[&Path], prefix_len: usize) -> Vec<PathBuf> {
     let mut found = Found::default();
     for root in roots {
         look_in(root, &mut found);
@@ -100,26 +113,28 @@ fn folders_to_hide(roots: &[&Path]) -> Vec<PathBuf> {
         .chain(found.at_the_top)
         .filter(|path| seen.insert(path.clone()))
         .take_while(|path| {
-            length += path.as_os_str().len() + "--hide ".len();
+            length += path.as_os_str().len() + prefix_len + ARGUMENT_OVERHEAD;
             length <= MAX_ARGUMENT_CHARS
         })
         .collect()
 }
 
-/// `--hide=<folder>` arguments for the search folders in `roots`. Only Windows
-/// needs them.
-pub fn hide_arguments(roots: &[&Path]) -> Vec<OsString> {
+pub fn hide_arguments_with_prefix(roots: &[&Path], prefix: &str) -> Vec<OsString> {
     if !cfg!(windows) {
         return Vec::new();
     }
-    folders_to_hide(roots)
+    folders_to_hide(roots, prefix.len())
         .into_iter()
         .map(|folder| {
-            let mut argument = OsString::from("--hide=");
+            let mut argument = OsString::from(prefix);
             argument.push(folder);
             argument
         })
         .collect()
+}
+
+pub fn hide_arguments(roots: &[&Path]) -> Vec<OsString> {
+    hide_arguments_with_prefix(roots, "--hide=")
 }
 
 #[cfg(test)]
@@ -137,7 +152,7 @@ mod tests {
     }
 
     fn hidden(directory: &tempfile::TempDir) -> Vec<String> {
-        folders_to_hide(&[directory.path()])
+        folders_to_hide(&[directory.path()], "--hide=".len())
             .iter()
             .map(|path| {
                 path.strip_prefix(directory.path())
@@ -177,7 +192,7 @@ mod tests {
     fn hidden_and_missing_folders_add_nothing() {
         let directory = project(&["main.tex", ".git/config", ".oleafly/build/x.aux"]);
         assert!(hidden(&directory).is_empty());
-        assert!(folders_to_hide(&[Path::new("/no/such/project")]).is_empty());
+        assert!(folders_to_hide(&[Path::new("/no/such/project")], "--hide=".len()).is_empty());
     }
 
     #[test]
@@ -187,10 +202,26 @@ mod tests {
             .chain(["zz/a.png".to_owned(), "zz.tex".to_owned()])
             .collect();
         let directory = project(&names.iter().map(String::as_str).collect::<Vec<_>>());
-        let paths = folders_to_hide(&[directory.path()]);
-        let length: usize = paths.iter().map(|path| path.as_os_str().len() + 7).sum();
+        let prefix = "--pdf-engine-opt=--hide=";
+        let paths = folders_to_hide(&[directory.path()], prefix.len());
+        let length: usize = paths
+            .iter()
+            .map(|path| path.as_os_str().len() + prefix.len() + ARGUMENT_OVERHEAD)
+            .sum();
         assert!(length <= MAX_ARGUMENT_CHARS && paths.len() > 20);
         assert_eq!(paths[0], directory.path().join("zz"));
+    }
+
+    #[test]
+    fn overlapping_roots_are_deduplicated_within_one_budget() {
+        let directory = project(&["paper/refs.bib", "paper/refs/a.pdf"]);
+        let paper = directory.path().join("paper");
+        let paths = folders_to_hide(&[&paper, directory.path()], "--hide=".len());
+        let refs_count = paths
+            .iter()
+            .filter(|path| **path == paper.join("refs"))
+            .count();
+        assert_eq!(refs_count, 1);
     }
 
     #[test]

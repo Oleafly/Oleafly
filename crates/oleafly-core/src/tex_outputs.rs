@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Component, Path};
 
 use crate::engine_spec::{discover_bibliographies, validate_latex_main_document, ENTRY_STEM};
 use crate::source_places::{BuildBefore, BuildFolders};
@@ -418,21 +418,43 @@ pub struct BibtexRun<'a> {
     pub fails_build: bool,
 }
 
+fn is_relative_aux_stem(name: &str) -> bool {
+    if name.is_empty() {
+        return false;
+    }
+    let normalized = name.replace('\\', "/");
+    let mut has_normal = false;
+    for component in Path::new(&normalized).components() {
+        match component {
+            Component::Normal(_) => has_normal = true,
+            Component::CurDir => {}
+            Component::Prefix(_) | Component::RootDir | Component::ParentDir => return false,
+        }
+    }
+    has_normal
+}
+
 // Biber writes its log under the same `.blg` name, without this banner.
 fn bibtex_log_of(run: BibtexRun<'_>, name: &str) -> Option<String> {
-    let written = run.folders.out_dir.join(format!("{name}.blg"));
-    if run.before.left_untouched(&written) {
+    if !is_relative_aux_stem(name) {
         return None;
     }
-    let blg = source_head(&written)?;
+    let out_root = run.folders.out_dir.canonicalize().ok()?;
+    let written = run.folders.out_dir.join(format!("{name}.blg"));
+    let canonical = written.canonicalize().ok()?;
+    if !canonical.starts_with(&out_root) {
+        return None;
+    }
+    if run.before.left_untouched(&canonical) {
+        return None;
+    }
+    let blg = source_head(&canonical)?;
     let banner = blg.lines().next()?;
     (banner.starts_with("This is ") && banner.contains("BibTeX")).then_some(blg)
 }
 
-/// The BibTeX logs worth reading. Tectonic runs BibTeX on every .aux file. With
-/// one reference list per chapter or unit, the messages are in the logs of the
-/// parts. The main log then has none, or complains about each list after the
-/// first.
+// Tectonic runs BibTeX on every .aux file; with one reference list per chapter
+// or unit, the main log either has no \bibdata or complains about later lists.
 fn bibtex_logs(run: BibtexRun<'_>, log: &str) -> Vec<String> {
     let loaded = |package: &str| log.lines().any(|line| line.starts_with(package));
     let several = !run.fails_build && SEVERAL_LISTS.into_iter().any(loaded);
@@ -1293,6 +1315,35 @@ mod tests {
                 ["No bib entry found for 'lost'"]
             );
         }
+    }
+
+    #[test]
+    fn part_names_outside_the_build_folder_are_ignored() {
+        let outside = concat!(
+            "This is BibTeX, Version 0.99d\n",
+            "Warning--I didn't find a database entry for \"leaked\"\n",
+        );
+        let project = project(&[("outside.blg", outside), ("build/job.blg", "")]);
+        let absolute = project.path().join("outside");
+        let log = format!(
+            "Package: multibib 2010/09/18 x\n{READS_BBL}note: Running BibTeX on ../outside.aux ...\nnote: Running BibTeX on {}.aux ...\n",
+            absolute.display()
+        );
+        let findings = bibtex_findings(
+            BibtexRun {
+                folders: BuildFolders {
+                    project_dir: project.path(),
+                    compile_dir: project.path(),
+                    out_dir: &project.path().join("build"),
+                },
+                before: &BuildBefore::default(),
+                stem: "job",
+                fails_build: false,
+            },
+            &log,
+        );
+        assert!(findings.diagnostics.is_empty());
+        assert!(findings.errors.is_empty());
     }
 
     #[test]

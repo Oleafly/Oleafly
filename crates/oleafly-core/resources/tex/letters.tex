@@ -153,14 +153,29 @@
   \newXeTeXintercharclass\OleaflySignClass
   \OleaflyGreekRange{"370}{"3FF}%
   \OleaflyGreekRange{"1F00}{"1FFF}%
-  \@for\OleaflyDefault:=\z@,\e@alloc@intercharclass@top\do{%
-    \XeTeXinterchartoks\OleaflyDefault\OleaflyGreekClass{\OleaflyOpenGreek}%
-    \XeTeXinterchartoks\OleaflyDefault\OleaflySignClass{\OleaflyOpenSign}%
-    \XeTeXinterchartoks\OleaflyGreekClass\OleaflyDefault{\endgroup}%
-    \XeTeXinterchartoks\OleaflySignClass\OleaflyDefault{\endgroup}}%
-  \XeTeXinterchartoks\OleaflyGreekClass\OleaflySignClass{\endgroup\OleaflyOpenSign}%
-  \XeTeXinterchartoks\OleaflySignClass\OleaflyGreekClass{\endgroup\OleaflyOpenGreek}%
-  \AddToHook{begindocument/end}{\ifnum\XeTeXinterchartokenstate=\z@\XeTeXinterchartokenstate\@ne\fi}}
+  \AddToHook{begindocument/end}{\OleaflyWireGreek}}
+\def\OleaflyWireGreekClass#1{%
+  \ifnum#1=\OleaflyGreekClass\else\ifnum#1=\OleaflySignClass\else
+    \XeTeXinterchartoks#1\OleaflyGreekClass{\OleaflyOpenGreek}%
+    \XeTeXinterchartoks#1\OleaflySignClass{\OleaflyOpenSign}%
+    \XeTeXinterchartoks\OleaflyGreekClass#1{\OleaflyCloseGreek}%
+    \XeTeXinterchartoks\OleaflySignClass#1{\OleaflyCloseGreek}%
+  \fi\fi}
+\def\OleaflyWireGreek{%
+  \ifdefined\e@alloc@intercharclass@count
+    \count@\z@
+    \loop
+      \OleaflyWireGreekClass\count@
+    \ifnum\count@<\e@alloc@intercharclass@count
+      \advance\count@\@ne
+    \repeat
+  \else
+    \OleaflyWireGreekClass\z@
+  \fi
+  \OleaflyWireGreekClass\e@alloc@intercharclass@top
+  \XeTeXinterchartoks\OleaflyGreekClass\OleaflySignClass{\OleaflyCloseGreek\OleaflyOpenSign}%
+  \XeTeXinterchartoks\OleaflySignClass\OleaflyGreekClass{\OleaflyCloseGreek\OleaflyOpenGreek}%
+  \ifnum\XeTeXinterchartokenstate=\z@\XeTeXinterchartokenstate\@ne\fi}
 \def\OleaflyGreekRange#1#2{%
   \count@#1
   \loop
@@ -168,8 +183,9 @@
   \ifnum\count@<#2
     \advance\count@\@ne
   \repeat}
-\def\OleaflyOpenGreek{\begingroup\iffontchar\font945 \ifx\f@encoding\OleaflyGreekEncoding\OleaflyGreekFont\fi\else\OleaflyGreekFont\fi}
-\def\OleaflyOpenSign{\begingroup\ifx\f@encoding\OleaflyGreekEncoding\OleaflyGreekFont\fi}
+\def\OleaflyOpenGreek{\ifdefined\OleaflyInGreek\else\begingroup\let\OleaflyInGreek\relax\fi\iffontchar\font945 \ifx\f@encoding\OleaflyGreekEncoding\OleaflyGreekFont\fi\else\OleaflyGreekFont\fi}
+\def\OleaflyOpenSign{\ifdefined\OleaflyInGreek\else\begingroup\let\OleaflyInGreek\relax\fi\ifx\f@encoding\OleaflyGreekEncoding\OleaflyGreekFont\fi}
+\def\OleaflyCloseGreek{\ifdefined\OleaflyInGreek\endgroup\fi}
 \def\OleaflyGreekFont{\OleaflyFontEncoding{TU}\def\OleaflyLetter{945 }\selectfont}
 \def\OleaflyGreekSign#1#2{%
   \ifnum"#1<256
@@ -210,7 +226,7 @@
   \count@"400
   \loop
     \edef\OleaflyListingTable{\OleaflyListingTable\Ucharcat\count@12}%
-  \ifnum\count@<"4FF
+  \ifnum\count@<"52F
     \advance\count@\@ne
   \repeat
   \edef\OleaflyListingTable{\OleaflyListingTable\Ucharcat\z@12}%
