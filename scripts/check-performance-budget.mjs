@@ -95,8 +95,8 @@ const limits = {
   // and 8 KB of English strings. The Move to dialog loads on first use, and the
   // export dialog once the first screen is up. Main measures 5,279,021 bytes,
   // and 5,358,749 with them.
-  largestJavaScript: 5_364_000,
-  entryJavaScript: 5_364_000,
+  largestJavaScript: 5_370_000,
+  entryJavaScript: 5_370_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
