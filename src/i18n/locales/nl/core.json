@@ -419,6 +419,7 @@
     "updatedYesterday": "Gisteren bijgewerkt",
     "autosaveFailed": "Kon je wijzigingen niet opslaan. Ze staan nog in de editor.",
     "openFileFailed": "Kan \"{{path}}\" niet openen. Zie het app-logboek voor details.",
+    "openFileGone": "\"{{path}}\" staat niet meer in de projectmap. Misschien is het bestand verplaatst of verwijderd.",
     "changedOnDiskElsewhere": "{{path}} is op schijf gewijzigd, dus Oleafly heeft het niet opgeslagen. Open het om te kiezen welke versie je wilt houden."
   },
   "projectDiagnostics": {

@@ -50,7 +50,7 @@ import {
 } from "@/lib/tauri";
 import { UNKNOWN_ENGINE } from "@/lib/document-engine";
 import { i18n } from "@/i18n";
-import { logError } from "@/lib/log";
+import { logError, logInfo, logWarning } from "@/lib/log";
 import { claimProjectWindow, settleProjectWindow } from "@/lib/project-window";
 import { notifyError, toast } from "@/lib/toast";
 import { decodeAppError, SHELL_ESCAPE_DECLINED } from "@/lib/app-error";
@@ -368,9 +368,20 @@ function sameTreeEntries(left: readonly FileEntry[], right: readonly FileEntry[]
   );
 }
 
+const FILE_IS_GONE = /\(os error [23]\)/u;
+
 function reportFileOpenFailure(projectId: string, path: string, error: unknown): void {
-  void logError("open file", error);
+  const gone = FILE_IS_GONE.test(String(error));
+  void (gone ? logWarning : logError)("open file", error);
   if (useFilesStore.getState().projectId !== projectId) return;
+  if (gone) {
+    toast.errorUnique(`open-file:${projectId}\0${path}`, i18n.t(($) => $.core.project.openFileGone, { path }));
+    void useFilesStore
+      .getState()
+      .refreshTree({ keepUnchanged: true })
+      .catch((failure) => logError("list files after one was gone", failure));
+    return;
+  }
   if (String(error).includes(UNSUPPORTED_ENCODING)) {
     useLegacyFilesStore.getState().open({ projectId, path });
     return;
@@ -1250,12 +1261,12 @@ function rememberCompatibilityFindings(
   }
   if (findings.some((finding) => finding.level === "blocker")) {
     openCompatibilityFindings.set(id, findings);
-    void logError("project compatibility", `engine gaps found on open: ${findingIds(findings)}`);
+    void logInfo("project compatibility", `engine gaps found on open: ${findingIds(findings)}`);
     return;
   }
   const warnings = findings.filter((finding) => finding.level === "warning");
   if (warnings.length === 0) return;
-  void logError("project compatibility", `import notes found on open: ${findingIds(warnings)}`);
+  void logInfo("project compatibility", `import notes found on open: ${findingIds(warnings)}`);
   dismissEngineHint(id, warnings);
 }
 

@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
     gatherCloudSettings: vi.fn(async () => ({ general: { language: "system" } })),
     applyCloudSettings: vi.fn(async () => ({ general: { language: "system" } })),
   },
+  log: { logError: vi.fn(async () => undefined), logWarning: vi.fn(async () => undefined) },
   toast: {
     success: vi.fn(),
     info: vi.fn(),
@@ -35,6 +36,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/cloud", () => mocks.cloud);
 vi.mock("@/lib/cloud-settings", () => mocks.settings);
 vi.mock("@/lib/toast", () => ({ toast: mocks.toast }));
+vi.mock("@/lib/log", () => mocks.log);
 vi.mock("@tauri-apps/plugin-shell", () => ({ open: vi.fn(async () => undefined) }));
 
 import { nextCheckDelay, waitRetryDelay } from "@/components/cloud/cloud-schedule";
@@ -242,6 +244,24 @@ describe("CloudSyncKeeper", () => {
     expect(mocks.cloud.cloudWaitForChanges).toHaveBeenCalledTimes(2);
     await advance(1);
     expect(mocks.cloud.cloudWaitForChanges).toHaveBeenCalledTimes(3);
+  });
+
+  it("warns about an outage while waiting and reports anything else as an error", async () => {
+    const unreadable = '@oleafly/error:{"code":"cloud.remote_unreadable","params":{}}';
+    for (const [failure, expected, other] of [
+      [NETWORK, mocks.log.logWarning, mocks.log.logError],
+      [unreadable, mocks.log.logError, mocks.log.logWarning],
+      ["the cloud answered nonsense", mocks.log.logError, mocks.log.logWarning],
+    ] as const) {
+      expected.mockClear();
+      other.mockClear();
+      mocks.cloud.cloudWaitForChanges.mockRejectedValueOnce(failure);
+      const { unmount } = await mountKeeper();
+      await advance(0);
+      expect(expected).toHaveBeenCalledWith("cloud wait for changes", failure);
+      expect(other).not.toHaveBeenCalled();
+      unmount();
+    }
   });
 
   it("stays quiet while sync is off on this computer or access ended", async () => {

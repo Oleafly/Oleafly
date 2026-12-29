@@ -419,6 +419,7 @@
     "updatedYesterday": "Dün güncellendi",
     "autosaveFailed": "Değişiklikleriniz kaydedilemedi. Hâlâ düzenleyicide duruyorlar.",
     "openFileFailed": "\"{{path}}\" açılamadı. Ayrıntılar için uygulama günlüğüne bakın.",
+    "openFileGone": "\"{{path}}\" artık proje klasöründe değil. Taşınmış ya da silinmiş olabilir.",
     "changedOnDiskElsewhere": "{{path}} diskte değişti, bu yüzden Oleafly onu kaydetmedi. Hangi sürümü tutacağınızı seçmek için dosyayı açın."
   },
   "projectDiagnostics": {

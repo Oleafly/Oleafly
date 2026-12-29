@@ -1,7 +1,5 @@
 use crate::project_location::{ProjectKind, ProjectLocation};
-use oleafly_core::linked_capture::{
-    self, is_left_out_quietly, is_reparse_point, is_skipped_directory,
-};
+use oleafly_core::linked_capture::{self, is_left_out_quietly, is_skipped_directory};
 use oleafly_history::{CaptureInput, CheckpointFile, ContentHash, DETACHED_MANIFEST_PATH};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -455,7 +453,7 @@ fn decide_entry(
     if metadata.file_type().is_symlink() {
         return EntryDecision::Skip(SkipKind::Link);
     }
-    if is_reparse_point(&metadata) || probe(&path, &metadata) == EntryProbe::Placeholder {
+    if probe(&path, &metadata) == EntryProbe::Placeholder {
         return EntryDecision::Skip(SkipKind::Cloud);
     }
     if metadata.is_dir() {
@@ -505,7 +503,6 @@ fn forced_entry(
         current.push(part);
         let metadata = std::fs::symlink_metadata(&current).ok()?;
         if metadata.file_type().is_symlink()
-            || is_reparse_point(&metadata)
             || probe(&current, &metadata) == EntryProbe::Placeholder
         {
             return None;

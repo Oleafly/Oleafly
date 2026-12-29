@@ -419,6 +419,7 @@
     "updatedYesterday": "Päivitetty eilen",
     "autosaveFailed": "Muutoksia ei voitu tallentaa. Ne ovat yhä editorissa.",
     "openFileFailed": "Tiedostoa ”{{path}}” ei voitu avata. Katso lisätiedot sovelluksen lokista.",
+    "openFileGone": "Tiedosto ”{{path}}” ei ole enää projektikansiossa. Se on ehkä siirretty tai poistettu.",
     "changedOnDiskElsewhere": "{{path}} muuttui levyllä, joten Oleafly ei tallentanut sitä. Avaa se ja valitse, kumman version pidät."
   },
   "projectDiagnostics": {

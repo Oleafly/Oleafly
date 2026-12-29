@@ -21,7 +21,7 @@ vi.mock("@/features/custom-templates", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/custom-templates")>()),
   firstPagePng: vi.fn(async () => "data:image/png;base64,QUJD"),
 }));
-vi.mock("@/lib/log", () => ({ logError: vi.fn(async () => {}) }));
+vi.mock("@/lib/log", () => ({ logError: vi.fn(async () => {}), logWarning: vi.fn(async () => {}) }));
 
 import enLibrary from "@/i18n/locales/en/library.json" with { type: "json" };
 import { firstPagePng } from "@/features/custom-templates";

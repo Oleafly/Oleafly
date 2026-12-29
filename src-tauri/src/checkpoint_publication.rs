@@ -425,8 +425,13 @@ async fn publish_once<R: tauri::Runtime>(
         ))
     };
     let elapsed_ms = started.elapsed().as_millis();
+    let gone = lane_started && result.is_err() && main_document_is_gone(request).await;
     let summary = match &result {
         Err(_) if !lane_started => "was cancelled before it started".to_owned(),
+        Err(_) if gone => format!(
+            "stopped after {elapsed_ms} ms: {} is no longer in the folder",
+            request.main_document
+        ),
         Err(failure) => format!("failed after {elapsed_ms} ms: {}", failure.detail),
         Ok(CheckpointPublicationOutcome::Published {
             snapshot_root,
@@ -447,7 +452,10 @@ async fn publish_once<R: tauri::Runtime>(
         }
         Ok(_) => format!("unchanged after {elapsed_ms} ms"),
     };
-    let outcome = result.unwrap_or_else(outcome_from_failure);
+    let outcome = match result {
+        Err(_) if gone => CheckpointPublicationOutcome::Unchanged,
+        result => result.unwrap_or_else(outcome_from_failure),
+    };
     let _ = crate::project::append_app_log(format!(
         "Checkpoint publication for project {} {summary}",
         request.project_id
@@ -458,6 +466,13 @@ async fn publish_once<R: tauri::Runtime>(
         request,
         PublicationPhase::Finished { outcome: &outcome },
     );
+}
+
+async fn main_document_is_gone(request: &PublicationRequest) -> bool {
+    let main_document = request.project_root.join(&request.main_document);
+    tokio::fs::symlink_metadata(main_document)
+        .await
+        .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
 }
 
 async fn wait_for_lane_start(
@@ -2117,6 +2132,47 @@ mod tests {
             CheckpointPublicationOutcome::Unchanged
         );
         assert!(crate::checkpoint_capture::read_capture_notice(&id).is_none());
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn a_main_document_renamed_after_its_compile_is_no_failure() {
+        use tauri::Listener as _;
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempdir().unwrap();
+        let folders = tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let (id, folder) = linked_folder(folders.path());
+        fs::write(folder.join("chapter.tex"), b"\\documentclass{article}").unwrap();
+        let app = tauri::test::mock_app();
+        let outcomes = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let seen = Arc::clone(&outcomes);
+        app.listen(super::PUBLICATION_EVENT, move |event| {
+            let payload: serde_json::Value = serde_json::from_str(event.payload()).unwrap();
+            if payload["phase"] == "finished" {
+                let status = payload["outcome"]["status"].clone();
+                seen.lock().unwrap().push(status);
+            }
+        });
+
+        let publish = |main_document: &str| {
+            publication_runtime().block_on(super::publish_once(
+                app.handle(),
+                &publication_request(&id, &folder, "latex", main_document),
+                &crate::state::CompileCancel::default(),
+            ));
+        };
+        publish("main.tex");
+        fs::create_dir(folder.join("main.tex")).unwrap();
+        publish("main.tex");
+
+        assert_eq!(*outcomes.lock().unwrap(), ["unchanged", "failed"]);
+        let log = crate::project::read_app_log(64 * 1024).unwrap();
+        assert!(
+            log.contains("ms: main.tex is no longer in the folder"),
+            "{log}"
+        );
+        assert_eq!(log.matches("failed after").count(), 1, "{log}");
         std::env::remove_var("OLEAFLY_DATA_DIR");
     }
 

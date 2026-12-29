@@ -6762,7 +6762,6 @@ dependencies = [
  "agent-client-protocol",
  "agent-client-protocol-schema",
  "base64 0.23.1",
- "encoding_rs",
  "futures",
  "libc",
  "libtest-mimic",
@@ -6773,7 +6772,6 @@ dependencies = [
  "tempfile",
  "tokio",
  "url",
- "windows-sys 0.61.2",
  "zeroize",
 ]
 
@@ -6996,6 +6994,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "thiserror 2.0.20",
+ "windows-sys 0.61.2",
  "zstd",
 ]
 

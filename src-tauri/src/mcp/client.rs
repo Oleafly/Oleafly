@@ -457,10 +457,11 @@ impl RemoteTransport {
                 .map_err(|_| protocol_error("a configured header value is invalid"))?;
             request_headers.insert(key, value);
         }
-        let client = reqwest::Client::builder()
+        let builder = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(5))
-            .timeout(timeout)
+            .timeout(timeout);
+        let client = oleafly_agent::skip_proxy_on_this_computer(builder, &url)
             .build()
             .map_err(|_| protocol_error("remote HTTP client could not be created"))?;
         Ok(Self {
@@ -1133,7 +1134,7 @@ fn normalize_server_config_with_stored_values(
             if !matches!(parsed.scheme(), "http" | "https") {
                 return Err("Remote URL must use http or https.".into());
             }
-            if parsed.scheme() == "http" && !is_loopback_url(&parsed) {
+            if parsed.scheme() == "http" && !oleafly_agent::is_this_computer(&parsed) {
                 return Err("Remote URL must use HTTPS unless it points to localhost.".into());
             }
             if !parsed.username().is_empty() || parsed.password().is_some() {
@@ -1147,17 +1148,6 @@ fn normalize_server_config_with_stored_values(
         }
     }
     Ok(server)
-}
-
-fn is_loopback_url(url: &reqwest::Url) -> bool {
-    let Some(host) = url.host_str() else {
-        return false;
-    };
-    host.eq_ignore_ascii_case("localhost")
-        || host
-            .trim_matches(['[', ']'])
-            .parse::<std::net::IpAddr>()
-            .is_ok_and(|address| address.is_loopback())
 }
 
 fn normalize_server_name(name: &str) -> Result<String, String> {

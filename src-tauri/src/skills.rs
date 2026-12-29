@@ -390,7 +390,7 @@ pub(crate) fn managed_skills_root(root: &Path) -> Result<PathBuf, String> {
                 && !is_reparse_point(&metadata) => {}
         Ok(_) => return Err("The skills path is not a real directory.".into()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            std::fs::create_dir(&skills)
+            std::fs::create_dir_all(&skills)
                 .map_err(|error| format!("Could not create the skills directory: {error}"))?;
         }
         Err(error) => return Err(format!("Could not inspect the skills directory: {error}")),
@@ -1506,10 +1506,7 @@ pub(crate) fn copy_tree(
     }
     let source_metadata = std::fs::symlink_metadata(source)
         .map_err(|error| format!("Could not inspect a skill folder: {error}"))?;
-    if !source_metadata.is_dir()
-        || source_metadata.file_type().is_symlink()
-        || is_reparse_point(&source_metadata)
-    {
+    if !source_metadata.is_dir() || source_metadata.file_type().is_symlink() {
         return Err("Skill folder contains a linked directory.".into());
     }
     let resolved_source = source
@@ -1538,7 +1535,7 @@ pub(crate) fn copy_tree(
         let target = destination.join(entry.file_name());
         let metadata = std::fs::symlink_metadata(&path)
             .map_err(|error| format!("Could not inspect a skill entry: {error}"))?;
-        if metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if metadata.file_type().is_symlink() {
             return Err(format!(
                 "Skill folder contains a linked entry: {}",
                 entry.file_name().to_string_lossy()
@@ -1571,7 +1568,7 @@ pub(crate) fn copy_tree(
         let opened = input
             .metadata()
             .map_err(|error| format!("Could not inspect an opened skill file: {error}"))?;
-        if !opened.is_file() || is_reparse_point(&opened) || opened.len() != metadata.len() {
+        if !opened.is_file() || opened.len() != metadata.len() {
             return Err("A skill file changed while it was being copied.".into());
         }
         let mut output = std::fs::OpenOptions::new()
@@ -2718,6 +2715,28 @@ mod tests {
             tier: Some(SkillTier::Shelf),
             phase: Some("research".into()),
             origin: None,
+        }
+    }
+
+    #[test]
+    fn calls_that_create_the_skills_folder_together_all_get_it() {
+        const CALLS: usize = 8;
+        for _ in 0..50 {
+            let root = tempfile::tempdir().unwrap();
+            let start = std::sync::Barrier::new(CALLS);
+            std::thread::scope(|scope| {
+                let calls: Vec<_> = (0..CALLS)
+                    .map(|_| {
+                        scope.spawn(|| {
+                            start.wait();
+                            managed_skills_root(root.path())
+                        })
+                    })
+                    .collect();
+                for call in calls {
+                    assert!(call.join().unwrap().unwrap().ends_with("skills"));
+                }
+            });
         }
     }
 

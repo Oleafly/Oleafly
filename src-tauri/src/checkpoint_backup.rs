@@ -27,7 +27,7 @@ fn archive_source(source: &str) -> Result<(File, u64), String> {
     }
     let metadata = fs::symlink_metadata(path)
         .map_err(|error| format!("could not inspect the Checkpoints archive: {error}"))?;
-    if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_file() || metadata.file_type().is_symlink() {
         return Err("the Checkpoints archive must be a regular file".into());
     }
     let mut options = OpenOptions::new();
@@ -51,22 +51,10 @@ fn archive_source(source: &str) -> Result<(File, u64), String> {
     let opened_metadata = file
         .metadata()
         .map_err(|error| format!("could not inspect the open Checkpoints archive: {error}"))?;
-    if !opened_metadata.is_file() || is_reparse_point(&opened_metadata) {
+    if !opened_metadata.is_file() {
         return Err("the Checkpoints archive must be a regular file".into());
     }
     Ok((file, opened_metadata.len()))
-}
-
-#[cfg(windows)]
-fn is_reparse_point(metadata: &fs::Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt as _;
-
-    metadata.file_attributes() & 0x400 != 0
-}
-
-#[cfg(not(windows))]
-fn is_reparse_point(_metadata: &fs::Metadata) -> bool {
-    false
 }
 
 fn require_available_space(path: &Path, required: u64, operation: &str) -> Result<(), String> {

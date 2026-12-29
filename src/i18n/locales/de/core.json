@@ -419,6 +419,7 @@
     "updatedYesterday": "Gestern aktualisiert",
     "autosaveFailed": "Ihre Änderungen konnten nicht gespeichert werden. Sie sind noch im Editor.",
     "openFileFailed": "„{{path}}“ konnte nicht geöffnet werden. Einzelheiten stehen im Protokoll der App.",
+    "openFileGone": "„{{path}}“ ist nicht mehr im Projektordner. Die Datei wurde möglicherweise verschoben oder gelöscht.",
     "changedOnDiskElsewhere": "{{path}} wurde auf dem Datenträger geändert, daher hat Oleafly die Datei nicht gespeichert. Öffnen Sie sie, um zu wählen, welche Version bleibt."
   },
   "projectDiagnostics": {

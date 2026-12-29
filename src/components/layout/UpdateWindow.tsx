@@ -5,7 +5,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
 import { UpdateDialog, type UpdatePhase } from "@/components/layout/UpdateDialog";
 import { loadReleaseNotesRenderer, openableReleaseLink } from "@/components/layout/ReleaseNotes";
-import { findUpdate, installUpdate, openSoftwareCenter, updateRoute } from "@/lib/updater";
+import { findUpdate, installUpdate, logCheckFailure, openSoftwareCenter, updateRoute } from "@/lib/updater";
 import { tauriReleasePageFetcher, useReleaseHistory } from "@/lib/release-history";
 import { decodeAppError, describeError } from "@/lib/app-error";
 import { logError } from "@/lib/log";
@@ -83,7 +83,7 @@ export function UpdateWindow() {
         void getCurrentWindow().close();
       }
     } catch (e) {
-      await logError("updater", e);
+      await logCheckFailure(e);
       if (!stale()) {
         setErrorMessage(String(e));
         setPhase("error");

@@ -2,7 +2,7 @@ import { i18n } from "@/i18n";
 import { check, type DownloadEvent, type Update } from "@tauri-apps/plugin-updater";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { logError } from "@/lib/log";
+import { logError, logWarning } from "@/lib/log";
 import { type UpdateRoute, useUpdatesStore } from "@/store/updates";
 
 const UPDATE_WINDOW_LABEL = "update";
@@ -50,6 +50,11 @@ export async function findUpdate(): Promise<Update | null> {
   return checking;
 }
 
+export function logCheckFailure(error: unknown): Promise<void> {
+  const unreachable = String(error).includes("error sending request");
+  return (unreachable ? logWarning : logError)("updater", error);
+}
+
 export async function installUpdate(
   update: Update,
   onProgress?: (percent: number) => void,
@@ -90,7 +95,7 @@ export async function runUpdateCheck({ rethrow = false }: { rethrow?: boolean } 
       return update;
     } catch (error) {
       store.setFailed();
-      void logError("updater", error).catch(() => {});
+      void logCheckFailure(error).catch(() => {});
       throw error;
     }
   })().finally(() => { inFlight = null; });

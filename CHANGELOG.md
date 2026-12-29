@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Ollama and other model servers on your own computer work when Windows or macOS is set to use a proxy. Oleafly sent those requests to the proxy, which answered "502 Bad Gateway". MCP servers and LanguageTool running on your computer had the same problem.
+- On Windows, jumping between the source and the PDF works when the project folder has a name in Chinese, Japanese or another script that TeX writes in the Windows code page.
+- On Windows, version history includes files in OneDrive and other synced folders once they are downloaded. It could take them for links and leave them out.
+- If you rename or delete the main document right after it compiles, version history skips that compile and doesn't report a failure.
+- When you open a file that was moved or deleted outside Oleafly, the message says it's gone and the file list updates.
+- Skills load the first time you start Oleafly. They could stop with "Could not create the skills directory".
+
 ## [0.6.0] - 2026-12-28
 
 ![The Actions menu open over a paper, with your own actions first, then Build and Check. Below it, the output of Pack for the journal lists its four steps, each one finished.](https://cdn.oleafly.com/images/changelog/0.6.0/cover-1024.webp)

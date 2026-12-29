@@ -431,6 +431,7 @@
     "updatedYesterday": "Mis à jour hier",
     "autosaveFailed": "Impossible d'enregistrer vos modifications. Elles sont toujours dans l'éditeur.",
     "openFileFailed": "Impossible d’ouvrir « {{path}} ». Consultez le journal de l’application pour plus de détails.",
+    "openFileGone": "« {{path}} » n’est plus dans le dossier du projet. Le fichier a peut-être été déplacé ou supprimé.",
     "changedOnDiskElsewhere": "{{path}} a été modifié sur le disque, Oleafly ne l'a donc pas enregistré. Ouvrez-le pour choisir la version à garder."
   },
   "projectDiagnostics": {

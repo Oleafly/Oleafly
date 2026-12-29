@@ -443,6 +443,7 @@
     "updatedYesterday": "Aktualizováno včera",
     "autosaveFailed": "Změny se nepodařilo uložit. Pořád je máte v editoru.",
     "openFileFailed": "Soubor „{{path}}“ nelze otevřít. Podrobnosti najdete v protokolu aplikace.",
+    "openFileGone": "Soubor „{{path}}“ už ve složce projektu není. Mohl být přesunut nebo smazán.",
     "changedOnDiskElsewhere": "Soubor {{path}} se na disku změnil, proto ho Oleafly neuložil. Otevřete ho a vyberte, kterou verzi ponechat."
   },
   "projectDiagnostics": {
