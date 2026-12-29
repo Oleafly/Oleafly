@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When you open a file that was moved or deleted outside Oleafly, the message says it's gone and the file list updates.
 - Skills load the first time you start Oleafly. They could stop with "Could not create the skills directory".
 - The texts for making Oleafly the default app for your files, and for running a project's code, are translated. They were in English in every language.
+- Glossaries that use `bib2gls` now build with the TeX Live that comes with Ubuntu 22.04, Ubuntu 24.04 and Debian 12. The older `bib2gls` in those releases couldn't work in Oleafly's build folder, so the compile failed and the glossary was missing from the PDF.
 
 ## [0.6.0] - 2026-12-28
 
