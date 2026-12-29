@@ -1,21 +1,15 @@
 mod people;
+mod polling;
 
 use std::collections::HashMap;
 use std::time::Duration;
 
 use loro::{ExportMode, LoroDoc, LoroList, LoroMap, LoroValue};
-use oleafly_collab_protocol::auth::{challenge_message, ChallengePurpose};
-use oleafly_collab_protocol::capabilities::PROTOCOL_VERSION;
 use oleafly_collab_protocol::frames::{ClientFrame, FrameErrorCode, ServerFrame};
 use oleafly_collab_protocol::ids::SharedProjectId;
-use oleafly_collab_protocol::poll::{
-    PollBatch, PollFrames, PollReplies, DEVICE_HEADER, NONCE_HEADER, POLL_KEY_HEADER,
-    PROTOCOL_HEADER, SIGNATURE_HEADER,
-};
 use oleafly_collab_protocol::projects::{ProjectRole, ProjectSummary};
 use oleafly_server::role_guard::{RoleRule, RoleVerdict};
 use oleafly_server::snapshots::Budget;
-use oleafly_server::test_support::challenge_nonce;
 use oleafly_server::test_support::suggestions::{
     file_text, remove_suggestion, suggest_delete, suggest_insert,
 };
@@ -23,6 +17,7 @@ use people::{
     call, connect, first_snapshot, grant, next_frame, raw_envelope, read, seeded, send_update,
     share_project, stage, subscribe, Person, Socket, Stage,
 };
+use polling::opened;
 use reqwest::{Method, StatusCode};
 use serde_json::json;
 
@@ -649,47 +644,11 @@ async fn reviewers_and_commenters_can_be_granted_linked_and_invited() {
     assert_eq!(unknown.status(), StatusCode::BAD_REQUEST);
 }
 
-async fn post_over_long_poll(
-    stage: &Stage,
-    person: &Person,
-    project: SharedProjectId,
-    update: Vec<u8>,
-) -> Vec<ServerFrame> {
-    let server = &stage.server;
-    let nonce = challenge_nonce(server).await;
-    let signature = person.device.sign_b64(&challenge_message(
-        ChallengePurpose::Socket,
-        server.state().server_id,
-        &nonce,
-    ));
-    let response = reqwest::Client::new()
-        .get(format!("{}/api/v1/projects/{project}/poll", server.url()))
-        .query(&[("since", "0")])
-        .bearer_auth(person.token())
-        .header(DEVICE_HEADER, person.tokens.device_id.to_string())
-        .header(NONCE_HEADER, nonce)
-        .header(SIGNATURE_HEADER, signature)
-        .header(PROTOCOL_HEADER, PROTOCOL_VERSION.to_string())
-        .send()
-        .await
-        .expect("open request");
-    assert_eq!(response.status(), StatusCode::OK);
-    let batch: PollBatch = response.json().await.expect("poll batch");
-    let response = reqwest::Client::new()
-        .post(format!("{}/api/v1/projects/{project}/frames", server.url()))
-        .header(POLL_KEY_HEADER, batch.key.expect("an open session"))
-        .json(&PollFrames {
-            frames: vec![ClientFrame::Update {
-                project_id: project,
-                envelope: raw_envelope(person, project, &update),
-            }],
-        })
-        .send()
-        .await
-        .expect("frames request");
-    assert_eq!(response.status(), StatusCode::OK);
-    let replies: PollReplies = response.json().await.expect("replies");
-    replies.frames
+fn posted(person: &Person, project: SharedProjectId, update: &[u8]) -> Vec<ClientFrame> {
+    vec![ClientFrame::Update {
+        project_id: project,
+        envelope: raw_envelope(person, project, update),
+    }]
 }
 
 fn update_on(known: &[Vec<u8>], peer: u64, change: impl FnOnce(&LoroDoc)) -> Vec<u8> {
@@ -714,7 +673,10 @@ async fn over_long_poll_a_reviewer_is_held_to_suggestions_too() {
     let typed = update_on(&shared.known, 51, |doc| {
         file_text(doc, FILE).insert(0, "x").unwrap();
     });
-    let replies = post_over_long_poll(&stage, &stage.alice, shared.project, typed).await;
+    let alice = opened(&stage.server, &stage.alice, shared.project).await;
+    let replies = alice
+        .post(posted(&stage.alice, shared.project, &typed))
+        .await;
     assert!(
         matches!(replies.as_slice(), [reply] if forbidden(reply)),
         "{replies:?}"
@@ -722,10 +684,45 @@ async fn over_long_poll_a_reviewer_is_held_to_suggestions_too() {
     let suggested = update_on(&shared.known, 52, |doc| {
         suggest_insert(doc, "s1", FILE, 0, "x", &me);
     });
-    let replies = post_over_long_poll(&stage, &stage.alice, shared.project, suggested).await;
+    let replies = alice
+        .post(posted(&stage.alice, shared.project, &suggested))
+        .await;
     assert!(
         matches!(replies.as_slice(), [reply] if stored(reply)),
         "{replies:?}"
+    );
+}
+
+#[tokio::test]
+async fn a_change_posted_over_long_poll_is_stored_even_when_its_sender_leaves_during_the_check() {
+    let stage = stage().await;
+    let shared = shared_with(&stage, &stage.alice, ProjectRole::Reviewer).await;
+    let me = account(&stage.alice);
+    let mut bob = connect(&stage.server, &stage.bob).await;
+    subscribe(&mut bob, shared.project, 1).await;
+    let suggested = update_on(&shared.known, 52, |doc| {
+        suggest_insert(doc, "s1", FILE, 0, "x", &me);
+    });
+    let state = stage.server.state();
+    let gate = state.comment_guard.hold_role_checks();
+    let alice = opened(&stage.server, &stage.alice, shared.project).await;
+    let frames = posted(&stage.alice, shared.project, &suggested);
+    let sender = tokio::spawn(async move { alice.post_with(&alice.key, frames).await });
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while state.polls.active_requests() == 0 {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("the server took the post");
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    sender.abort();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    gate.add_permits(16);
+    let frame = next_frame(&mut bob).await;
+    assert!(
+        matches!(frame, Some(ServerFrame::Update { seq: 2, .. })),
+        "{frame:?}"
     );
 }
 
