@@ -2,13 +2,16 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
+use block2::RcBlock;
 use objc2::runtime::AnyObject;
 use objc2::{msg_send, sel};
-use tauri::webview::{PageLoadEvent, PlatformWebview};
-use tauri::{AppHandle, Manager, Runtime, Webview};
+use objc2_foundation::NSString;
+use tauri::webview::PlatformWebview;
+use tauri::{AppHandle, Manager, Runtime, Url, Webview};
 
 use super::watchdog::{
-    self, CpuSamples, Observation, UiPulse, Verdict, CPU_WINDOW, PROBE_INTERVAL, TICK,
+    self, unanswered_line, CpuSamples, Observation, Page, UiPulse, Verdict, CPU_WINDOW,
+    PROBE_INTERVAL, START_LIMIT, TICK, UNANSWERED_LIMIT,
 };
 use super::{
     ended_line, report, KillBudget, KillPlan, ReloadBudget, RestoreAfterReload, MAX_WATCHDOG_KILLS,
@@ -24,8 +27,8 @@ pub(crate) struct Watchdogs {
 }
 
 impl Watchdogs {
-    fn start(&self, label: &str) -> Arc<Mutex<Watch>> {
-        let watch = Arc::new(Mutex::new(Watch::default()));
+    fn start(&self, label: &str, address: Option<Url>) -> Arc<Mutex<Watch>> {
+        let watch = Arc::new(Mutex::new(Watch::new(address, Instant::now())));
         lock(&self.watches).insert(label.to_owned(), Arc::clone(&watch));
         watch
     }
@@ -61,15 +64,39 @@ impl Watchdogs {
     }
 }
 
-#[derive(Default)]
 struct Watch {
-    loaded_at: Option<Instant>,
+    page: Page,
     probe: Option<Probe>,
     next_probe: u64,
     last_probe_at: Option<Instant>,
     pid: Option<i32>,
     ui: UiPulse,
     cpu: CpuSamples,
+    reported: bool,
+}
+
+impl Watch {
+    fn new(address: Option<Url>, now: Instant) -> Self {
+        Self {
+            page: Page::opened(address, now),
+            probe: None,
+            next_probe: 0,
+            last_probe_at: None,
+            pid: None,
+            ui: UiPulse::default(),
+            cpu: CpuSamples::default(),
+            reported: false,
+        }
+    }
+
+    fn settle(&mut self, id: u64) -> bool {
+        let settled = self.probe.as_ref().is_some_and(|probe| probe.id == id);
+        if settled {
+            self.probe = None;
+            self.cpu.clear();
+        }
+        settled
+    }
 }
 
 struct Probe {
@@ -89,7 +116,7 @@ pub(crate) fn plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
             Ok(())
         })
         .on_webview_ready(|webview| watch(&webview))
-        .on_page_load(|webview, payload| page_load(webview, payload.event()))
+        .on_page_load(|webview, _payload| page_load(webview))
         .build()
 }
 
@@ -107,7 +134,7 @@ fn watch<R: Runtime>(webview: &Webview<R>) {
         return;
     };
     let label = webview.label().to_owned();
-    let watch = watchdogs.start(&label);
+    let watch = watchdogs.start(&label, webview.url().ok());
     let app = webview.app_handle().clone();
     tauri::async_runtime::spawn(async move {
         let mut ticker = tokio::time::interval(TICK);
@@ -121,7 +148,7 @@ fn watch<R: Runtime>(webview: &Webview<R>) {
     });
 }
 
-fn page_load<R: Runtime>(webview: &Webview<R>, event: PageLoadEvent) {
+fn page_load<R: Runtime>(webview: &Webview<R>) {
     let Some(watch) = webview
         .try_state::<Watchdogs>()
         .and_then(|watchdogs| watchdogs.current(webview.label()))
@@ -132,10 +159,8 @@ fn page_load<R: Runtime>(webview: &Webview<R>, event: PageLoadEvent) {
     watch.probe = None;
     watch.cpu.clear();
     watch.last_probe_at = None;
-    watch.loaded_at = match event {
-        PageLoadEvent::Started => None,
-        PageLoadEvent::Finished => Some(Instant::now()),
-    };
+    watch.reported = false;
+    watch.page.committed(Instant::now());
 }
 
 fn tick<R: Runtime>(app: &AppHandle<R>, label: &str, watch: &Arc<Mutex<Watch>>) -> bool {
@@ -158,25 +183,56 @@ fn tick<R: Runtime>(app: &AppHandle<R>, label: &str, watch: &Arc<Mutex<Watch>>) 
 
     let now = Instant::now();
     let mut state = lock(watch);
-    let Some(loaded_at) = state.loaded_at else {
-        return true;
-    };
     let Some(probe) = state.probe.as_ref() else {
-        let due = state.last_probe_at.unwrap_or(loaded_at);
-        if now.saturating_duration_since(due) >= PROBE_INTERVAL {
-            if let Some(pid) = state.pid.filter(|pid| *pid > 0) {
-                let id = state.next_probe;
-                state.next_probe += 1;
-                state.last_probe_at = Some(now);
-                state.probe = Some(Probe {
-                    id,
-                    pid,
-                    sent_at: now,
-                });
-                state.cpu.clear();
+        let waiting = state.page.unprobed_for(state.last_probe_at, now);
+        if waiting < PROBE_INTERVAL {
+            return true;
+        }
+        if let Some(pid) = state.pid {
+            let id = state.next_probe;
+            state.next_probe += 1;
+            state.last_probe_at = Some(now);
+            state.probe = Some(Probe {
+                id,
+                pid,
+                sent_at: now,
+            });
+            state.cpu.clear();
+            drop(state);
+            send_probe(&webview, watch, id);
+            return true;
+        }
+        let ui_alive = state.ui.alive_for(now);
+        if let Some(address) = state.page.failed_start(waiting, ui_alive).cloned() {
+            if watchdogs.spend_kill(label, now) == KillPlan::GiveUp {
                 drop(state);
-                send_probe(&webview, watch, id);
+                give_up(label);
+                return false;
             }
+            state.last_probe_at = None;
+            state.page.restarted(now);
+            drop(state);
+            report(crate::logsafe::warning, format!(
+                "webview: the {label} window's web content process has not started after {} s; opening the page in a new one",
+                waiting.as_secs()
+            ));
+            open_in_new_process(&webview, address);
+            return true;
+        }
+        if waiting >= START_LIMIT && !state.reported {
+            state.reported = true;
+            let observation = Observation {
+                unanswered: Some(waiting),
+                ui_alive,
+                cpu_in_window: None,
+                same_process: false,
+                budget_left: false,
+            };
+            drop(state);
+            report(
+                crate::logsafe::warning,
+                unanswered_line(label, None, &observation),
+            );
         }
         return true;
     };
@@ -191,12 +247,18 @@ fn tick<R: Runtime>(app: &AppHandle<R>, label: &str, watch: &Arc<Mutex<Watch>>) 
         budget_left: watchdogs.kill_room(label, now),
     };
     match watchdog::verdict(observation) {
+        Verdict::Wait if unanswered >= UNANSWERED_LIMIT && !state.reported => {
+            state.reported = true;
+            drop(state);
+            report(
+                crate::logsafe::warning,
+                unanswered_line(label, Some(pid), &observation),
+            );
+            true
+        }
         Verdict::Healthy | Verdict::Wait => true,
         Verdict::Reset => {
-            if state.probe.as_ref().is_some_and(|probe| probe.id == id) {
-                state.probe = None;
-                state.cpu.clear();
-            }
+            state.settle(id);
             true
         }
         Verdict::Kill => {
@@ -206,9 +268,9 @@ fn tick<R: Runtime>(app: &AppHandle<R>, label: &str, watch: &Arc<Mutex<Watch>>) 
                 give_up(label);
                 return false;
             }
-            state.probe = None;
-            state.loaded_at = None;
-            state.cpu.clear();
+            state.settle(id);
+            state.last_probe_at = None;
+            state.page.restarted(now);
             drop(state);
             let into = if plan == KillPlan::Library {
                 " into the library"
@@ -242,20 +304,48 @@ fn give_up(label: &str) {
 }
 
 fn send_probe<R: Runtime>(webview: &Webview<R>, watch: &Arc<Mutex<Watch>>, id: u64) {
-    let answered = Arc::clone(watch);
-    let sent = webview.eval_with_callback("0", move |_| {
-        let mut watch = lock(&answered);
-        if watch.probe.as_ref().is_some_and(|probe| probe.id == id) {
-            watch.probe = None;
-            watch.cpu.clear();
+    let probed = Arc::clone(watch);
+    let sent = webview.with_webview(move |platform| {
+        let view = platform.inner().cast::<AnyObject>();
+        if view.is_null() {
+            lock(&probed).settle(id);
+            return;
+        }
+        let answer = RcBlock::new(move |_result: *mut AnyObject, _error: *mut AnyObject| {
+            let mut watch = lock(&probed);
+            if watch.settle(id) {
+                watch.reported = false;
+            }
+        });
+        unsafe {
+            let _: () = msg_send![
+                &*view,
+                evaluateJavaScript: &*NSString::from_str("0"),
+                completionHandler: &*answer
+            ];
         }
     });
     if sent.is_err() {
-        let mut watch = lock(watch);
-        if watch.probe.as_ref().is_some_and(|probe| probe.id == id) {
-            watch.probe = None;
-        }
+        lock(watch).settle(id);
     }
+}
+
+fn open_in_new_process<R: Runtime>(webview: &Webview<R>, address: Url) {
+    let _ = webview.with_webview(|platform| {
+        let view = platform.inner().cast::<AnyObject>();
+        if view.is_null() {
+            return;
+        }
+        unsafe {
+            let view = &*view;
+            let responds: bool =
+                msg_send![view, respondsToSelector: sel!(_killWebContentProcessAndResetState)];
+            if responds {
+                let _: () = msg_send![view, _killWebContentProcessAndResetState];
+            }
+        }
+    });
+    let _ = webview.navigate(address);
 }
 
 pub(crate) fn on_web_content_process_terminate(webview: &Webview) {
@@ -273,9 +363,16 @@ pub(crate) fn on_web_content_process_terminate(webview: &Webview) {
         crate::logsafe::warning,
         ended_line(label, "ended", reload, plan),
     );
-    if reload {
-        let _ = webview.reload();
+    if !reload {
+        return;
     }
+    let unopened = watchdogs
+        .and_then(|watchdogs| watchdogs.current(label))
+        .and_then(|watch| lock(&watch).page.never_committed_address().cloned());
+    let _ = match unopened {
+        Some(address) => webview.navigate(address),
+        None => webview.reload(),
+    };
 }
 
 fn web_content_pid(platform: &PlatformWebview) -> Option<i32> {

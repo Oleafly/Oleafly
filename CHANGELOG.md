@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- On a Mac, a window that opens blank and gets stuck there now recovers within a minute. Oleafly already did this for a page that had finished loading, but not for one that froze while loading. The log in Settings > Logs now also says when a window stops answering.
+
 ## [0.6.0] - 2026-12-28
 
 ![The Actions menu open over a paper, with your own actions first, then Build and Check. Below it, the output of Pack for the journal lists its four steps, each one finished.](https://cdn.oleafly.com/images/changelog/0.6.0/cover-1024.webp)
