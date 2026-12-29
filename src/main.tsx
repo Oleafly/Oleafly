@@ -34,11 +34,14 @@ import { extraUsageCatalog, installAppUsageObservers } from "@/lib/app-usage-obs
 
 markBootStage("entry-evaluated");
 
-// Vibrancy blur exists only on macOS and Windows. Anywhere else (Linux, a
-// plain browser tab) the translucent app surface would sit over the desktop
-// or the page background with no blur, so paint it solid instead.
+// Vibrancy blur exists only on macOS and on Windows builds that window_frost.rs
+// frosts. Anywhere else (older Windows, Linux, a plain browser tab) the
+// translucent app surface would sit over the desktop or the page background
+// with no blur, so paint it solid instead.
 const vibrancyCapable =
-  isTauri() && (isMac || navigator.userAgent.includes("Windows"));
+  isTauri() &&
+  (isMac || navigator.userAgent.includes("Windows")) &&
+  (window as { __OLEAFLY_WINDOW_FROST__?: boolean }).__OLEAFLY_WINDOW_FROST__ !== false;
 if (!vibrancyCapable) {
   document.documentElement.style.setProperty("--app-surface", "var(--background)");
 }

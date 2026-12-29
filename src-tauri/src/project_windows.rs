@@ -658,7 +658,7 @@ pub(crate) fn build_reserved<R: Runtime>(
     let _ = window.set_decorations(false);
     let frame = window.as_ref().window();
     place_new(&frame, saved, from);
-    crate::frost_window(&window);
+    crate::window_frost::frost_window(&window);
     reveal(&frame);
     reelect(app);
     save_soon();

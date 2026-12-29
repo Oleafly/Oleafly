@@ -1010,7 +1010,8 @@
     overflow: hidden;
     cursor: default;
   }
-  html[data-window-surface="solid"] #root {
+  html[data-window-surface="solid"] #root,
+  html[data-window-frost="none"] #root {
     background-color: var(--background);
   }
   html[data-window-corners="round"] body {

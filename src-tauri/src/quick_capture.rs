@@ -304,7 +304,7 @@ fn build<R: Runtime>(app: &AppHandle<R>, visible: bool) -> tauri::Result<()> {
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     let builder = builder.transparent(true);
     let window = frameless(builder).build()?;
-    crate::frost_window(&window);
+    crate::window_frost::frost_window(&window);
     #[cfg(target_os = "macos")]
     panel::make_panel(&window);
     let handle = window.clone();

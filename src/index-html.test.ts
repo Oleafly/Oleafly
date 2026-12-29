@@ -83,3 +83,46 @@ describe("index.html splash quill", () => {
     expect(splashQuill(null)).toEqual({ fill: "#34B44A", stops: [] });
   });
 });
+
+describe("index.html window surface", () => {
+  const themeScript = [...new DOMParser().parseFromString(html, "text/html").scripts].find((element) =>
+    element.textContent?.includes("data-window-surface"),
+  )?.textContent;
+  if (!themeScript) throw new Error("index.html has no window surface script");
+
+  function frostOf(search: string, frost: boolean | undefined): string | null {
+    document.documentElement.removeAttribute("data-window-frost");
+    history.replaceState(null, "", `/index.html${search}`);
+    const run = document.createElement("script");
+    run.textContent = `window.__OLEAFLY_WINDOW_FROST__ = ${frost};${themeScript}`;
+    document.body.append(run);
+    return document.documentElement.getAttribute("data-window-frost");
+  }
+
+  afterEach(() => {
+    document.documentElement.removeAttribute("data-window-frost");
+    history.replaceState(null, "", "/");
+  });
+
+  it("is painted in the windows Windows can't blur behind", () => {
+    for (const search of ["", "?project=a", "?view=capture", "?view=capture&x=1"]) {
+      expect(frostOf(search, false), search).toBe("none");
+    }
+  });
+
+  it("stays as it is everywhere else", () => {
+    for (const search of ["?view=update", "?view=update&manual=1", "?view=preview", "?view=captured"]) {
+      expect(frostOf(search, false), search).toBeNull();
+    }
+    expect(frostOf("", undefined)).toBeNull();
+    expect(frostOf("", true)).toBeNull();
+  });
+
+  it("covers the page root and the splash, since the dark theme leaves the body see-through", () => {
+    const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
+    expect(read("src/styles/globals.css")).toContain('html[data-window-frost="none"] #root');
+    const splash = read("src/styles/splash.css");
+    expect(splash).toContain('html[data-window-frost="none"] #oleafly-splash');
+    expect(splash).toContain('html.dark[data-window-frost="none"] #oleafly-splash');
+  });
+});

@@ -102,7 +102,8 @@ A small window that floats over the desktop, like quick capture, is painted
 with `WINDOW_GLASS` from `lib/utils`. The window itself does the blur: it is
 created transparent and given the system's frosted material by `frost_window`
 on macOS and Windows. `WINDOW_GLASS` only tints it.
-On Linux, where there is no blur, the app surface stays solid.
+On Linux, and on Windows before Windows 11 22H2, there is no blur and the app
+surface stays solid. `window_frost.rs` tells the page when Windows has none.
 
 Zoom controls are a `ZoomBar` from `ui/zoom-bar.tsx`: a `FloatingBar` with a
 minus button, the level as a percentage, a plus button and a reset. `value` is

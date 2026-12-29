@@ -194,10 +194,13 @@ mod web_process;
 mod webview_focus;
 #[cfg(any(target_os = "macos", test))]
 mod webview_frame;
+#[cfg(windows)]
+mod webview_size;
 #[cfg(any(target_os = "macos", test))]
 mod webview_user_agent;
 mod window_commands;
 mod window_frame;
+mod window_frost;
 mod window_placement;
 mod worktree_lock;
 mod zotero;
@@ -364,38 +367,6 @@ fn quick_capture_state() -> quick_capture::QuickCaptureState {
     state
 }
 
-pub(crate) fn frost_window<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) {
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
-    {
-        let target = window.clone();
-        let queued = window.run_on_main_thread(move || {
-            #[cfg(target_os = "macos")]
-            let frosted = window_vibrancy::apply_vibrancy(
-                &target,
-                window_vibrancy::NSVisualEffectMaterial::UnderWindowBackground,
-                Some(window_vibrancy::NSVisualEffectState::Active),
-                None,
-            );
-            #[cfg(target_os = "windows")]
-            let frosted = window_vibrancy::apply_acrylic(&target, Some((18, 18, 18, 125)));
-            if let Err(error) = frosted {
-                let _ = crate::project::append_app_log(format!(
-                    "Could not blur the {} window: {error}",
-                    target.label()
-                ));
-            }
-        });
-        if let Err(error) = queued {
-            let _ = crate::project::append_app_log(format!(
-                "Could not blur the {} window: {error}",
-                window.label()
-            ));
-        }
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    let _ = window;
-}
-
 fn prepare_main_window(app: &mut tauri::App) {
     use tauri::Manager;
     let hidden = quick_capture::background_launch(&std::env::args().collect::<Vec<_>>());
@@ -416,7 +387,7 @@ fn prepare_main_window(app: &mut tauri::App) {
             window_placement::apply(&window.as_ref().window());
         }
     }
-    frost_window(&window);
+    window_frost::frost_window(&window);
 }
 
 fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
@@ -680,6 +651,8 @@ pub fn run() {
         builder = builder
             .plugin(native_drop::plugin())
             .plugin(webview_focus::plugin())
+            .plugin(webview_size::plugin())
+            .plugin(window_frost::plugin())
             .plugin(app_icon::plugin());
     }
     #[cfg(target_os = "linux")]
