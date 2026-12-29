@@ -35,6 +35,7 @@ use std::time::Duration;
 
 use oleafly_collab::CollabError;
 use oleafly_collab_protocol::projects::ProjectRole;
+use oleafly_live::live::AssistantWrite;
 use oleafly_live::overleaf as shared;
 use oleafly_online::live::doc::Origin;
 use oleafly_online::live::journal::{self, Holder, HolderKind, JournalError};
@@ -470,6 +471,7 @@ impl OverleafLive {
         path: &str,
         base: Option<&str>,
         text: &str,
+        by_assistant: bool,
     ) -> Result<WriteOutcome, CollabError> {
         let Some(doc) = self.doc_at(path) else {
             return Ok(WriteOutcome {
@@ -478,7 +480,8 @@ impl OverleafLive {
             });
         };
         let text = lf_text(text);
-        match self.edit_toward(&doc, path, base, &text)? {
+        let by_assistant = by_assistant.then_some(AssistantWrite::Change);
+        match self.edit_toward(&doc, path, base, &text, by_assistant)? {
             Edit::Live => {}
             Edit::NotLive => {
                 return Ok(WriteOutcome {

@@ -4,7 +4,10 @@ mod tests;
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use oleafly_ot::{diff, rebase, utf16_len, Bias, Component, OtError, TextOperation};
+use oleafly_ot::{
+    diff, rebase, rebase_change, replacing, utf16_len, Bias, Component, OtError, Rebased,
+    TextOperation,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
@@ -110,6 +113,16 @@ pub enum Origin {
     Redo,
     Cut,
     Paste,
+    Assistant,
+}
+
+impl Origin {
+    fn text_kind(origin: Option<Origin>) -> TextKind {
+        TextKind {
+            undo: origin == Some(Origin::Undo),
+            suggested: origin == Some(Origin::Assistant),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -191,10 +204,22 @@ impl ReviewOp {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct TextKind {
+    undo: bool,
+    suggested: bool,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 enum Unit {
-    Text { op: TextOperation, undo: bool },
+    Text { op: TextOperation, kind: TextKind },
     Review(ReviewOp),
+}
+
+impl Unit {
+    fn is_suggested(&self) -> bool {
+        matches!(self, Unit::Text { kind, .. } if kind.suggested)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -256,6 +281,7 @@ struct Inflight {
     echo: Echo,
     doubt: bool,
     decided: Option<ReviewOp>,
+    suggested: bool,
     landed: bool,
 }
 
@@ -466,16 +492,18 @@ impl OverleafDoc {
                 echo: Echo::restored(format, inflight)?,
                 doubt: false,
                 decided: inflight.decided.clone(),
+                suggested: inflight.suggested,
                 landed: false,
             });
             doc.last_sent = Some(inflight.base_version);
         }
         let pending = diff(&after, &record.local_text);
         if !pending.is_noop() {
-            doc.outgoing.push(Unit::Text {
-                op: pending,
-                undo: false,
-            });
+            let kind = TextKind {
+                suggested: record.suggested,
+                ..TextKind::default()
+            };
+            doc.outgoing.push(Unit::Text { op: pending, kind });
         }
         doc.outgoing
             .extend(record.queued.iter().cloned().map(Unit::Review));
@@ -498,6 +526,7 @@ impl OverleafDoc {
                         .copied()
                         .unwrap_or(self.version),
                     decided: inflight.decided.clone(),
+                    suggested: inflight.suggested,
                     ..InflightRecord::default()
                 };
                 inflight.echo.record_into(&mut record)?;
@@ -515,6 +544,7 @@ impl OverleafDoc {
             provisional: self.provisional,
             path: None,
             queued: self.queued_in_local_space(),
+            suggested: self.suggests(),
         })
     }
 
@@ -601,6 +631,18 @@ impl OverleafDoc {
         self.inflight.is_none() && self.outgoing.is_empty()
     }
 
+    pub fn suggests(&self) -> bool {
+        self.outgoing.iter().any(Unit::is_suggested)
+    }
+
+    pub fn holds_changes_by(&self, user: &str) -> bool {
+        self.suggests()
+            || self
+                .review_in_confirmed()
+                .iter()
+                .any(|change| change.user.as_deref() == Some(user))
+    }
+
     pub fn has_unsent_text(&self) -> bool {
         self.outgoing
             .iter()
@@ -662,27 +704,28 @@ impl OverleafDoc {
         let sanitized = self.format.sanitize(&op);
         let local = sanitized.send.apply(&self.local).map_err(DocError::Local)?;
         self.remember_removed(&sanitized.send, origin);
-        self.push_text(sanitized.send.clone(), origin == Some(Origin::Undo))?;
+        let kind = Origin::text_kind(origin);
+        self.push_text(sanitized.send.clone(), kind)?;
         self.local = local;
         self.move_marks(&sanitized.send);
-        if matches!(origin, Some(Origin::Paste | Origin::Undo)) {
+        if kind.undo || origin == Some(Origin::Paste) {
             self.restore_removed(&sanitized.send, origin == Some(Origin::Paste));
         }
         Ok(sanitized.correction)
     }
 
-    fn push_text(&mut self, op: TextOperation, undo: bool) -> Result<(), DocError> {
+    fn push_text(&mut self, op: TextOperation, kind: TextKind) -> Result<(), DocError> {
         match self.outgoing.last_mut() {
             Some(Unit::Text {
                 op: last,
-                undo: flagged,
-            }) if *flagged == undo => {
+                kind: before,
+            }) if *before == kind => {
                 *last = last.compose(&op).map_err(|_| DocError::OutOfStep)?;
                 if last.is_noop() {
                     self.outgoing.pop();
                 }
             }
-            _ => self.outgoing.push(Unit::Text { op, undo }),
+            _ => self.outgoing.push(Unit::Text { op, kind }),
         }
         Ok(())
     }
@@ -1051,9 +1094,25 @@ impl OverleafDoc {
         mode: &SendMode,
         now: Instant,
     ) -> Result<Option<OutgoingUpdate>, DocError> {
+        self.next_update_with(on, mode, mode, now)
+    }
+
+    pub fn next_update_with(
+        &mut self,
+        on: &PublicId,
+        own: &SendMode,
+        assistant: &SendMode,
+        now: Instant,
+    ) -> Result<Option<OutgoingUpdate>, DocError> {
         if self.provisional {
             return Ok(None);
         }
+        let mode_for = |suggested: bool| if suggested { assistant } else { own };
+        let mode = mode_for(
+            self.inflight
+                .as_ref()
+                .is_some_and(|inflight| inflight.suggested),
+        );
         match self.resend(on, mode, now) {
             Resend::Wait => return Ok(None),
             Resend::Resync => return Err(DocError::OutOfStep),
@@ -1066,9 +1125,15 @@ impl OverleafDoc {
             }
             Resend::Nothing => {}
         }
+        let me = [own, assistant]
+            .into_iter()
+            .find_map(SendMode::tracking)
+            .map_or("", |tracking| tracking.user_id.as_str());
         loop {
+            let suggested = self.outgoing.first().is_some_and(Unit::is_suggested);
+            let mode = mode_for(suggested);
             self.ready_decision(mode);
-            let built = match self.build(mode) {
+            let built = match self.build(mode, me) {
                 Ok(built) => built,
                 Err(_) if self.head_is_review() => Built::Dead,
                 Err(error) => return Err(error),
@@ -1093,6 +1158,7 @@ impl OverleafDoc {
                         Ok(update) => {
                             if let Some(inflight) = self.inflight.as_mut() {
                                 inflight.decided = decided;
+                                inflight.suggested = suggested;
                             }
                             self.outgoing.drain(..consumed);
                             if shown {
@@ -1170,17 +1236,17 @@ impl OverleafDoc {
             .is_none_or(|pieces| ranges.rejects_cleanly(&keys, &pieces))
     }
 
-    fn build(&self, mode: &SendMode) -> Result<Built, DocError> {
+    fn build(&self, mode: &SendMode, me: &str) -> Result<Built, DocError> {
         let Some(head) = self.outgoing.first() else {
             return Ok(Built::Waits);
         };
         let hold = *mode == SendMode::Hold;
         match head {
-            Unit::Text { op, undo } => {
+            Unit::Text { op, kind } => {
                 if hold {
                     return Ok(Built::Waits);
                 }
-                self.build_text(op, *undo, mode)
+                self.build_text(op, kind.undo.then_some(me), mode)
             }
             Unit::Review(ReviewOp::Anchor { thread, ranges, .. }) => {
                 self.build_anchor(thread, ranges)
@@ -1204,12 +1270,15 @@ impl OverleafDoc {
     fn build_text(
         &self,
         op: &TextOperation,
-        undo: bool,
+        undoes: Option<&str>,
         mode: &SendMode,
     ) -> Result<Built, DocError> {
+        let sharejs = self.format.format() == DocFormat::ShareJs;
         let mut extra = Extra {
-            undo: undo && self.format.format() == DocFormat::ShareJs,
-            unhide: undo && mode.may_edit() && self.format.format() == DocFormat::HistoryOt,
+            undo: undoes.is_some() && sharejs,
+            unhide: undoes
+                .filter(|_| mode.may_edit() && !sharejs)
+                .map(str::to_string),
             ..Extra::default()
         };
         let mut consumed = 1;
@@ -1241,11 +1310,7 @@ impl OverleafDoc {
                 let tracking = mode.tracking().map(|tracking| {
                     json!({ "type": "insert", "userId": tracking.user_id, "ts": tracking.ts })
                 });
-                let unhide = extra.unhide.then(|| {
-                    mode.tracking()
-                        .map_or("", |tracking| tracking.user_id.as_str())
-                });
-                let sent = raw.encode_with(op, tracking.as_ref(), unhide)?;
+                let sent = raw.encode_with(op, tracking.as_ref(), extra.unhide.as_deref())?;
                 let mut after: RawDoc = raw.clone();
                 after.apply(&sent)?;
                 let resolved = raw.comment(thread).is_some_and(|comment| comment.resolved);
@@ -1640,6 +1705,7 @@ impl OverleafDoc {
                     echo: encoded.echo,
                     doubt: false,
                     decided: None,
+                    suggested: false,
                     landed: false,
                 });
             }
@@ -1922,6 +1988,32 @@ impl OverleafDoc {
         found
     }
 
+    fn suggested_since(&self, base: &str) -> Option<TextOperation> {
+        let inflight = self
+            .inflight
+            .as_ref()
+            .filter(|_| base == self.confirmed)
+            .map(|inflight| (&inflight.op, inflight.suggested));
+        let unsent: Vec<(&TextOperation, bool)> = inflight
+            .into_iter()
+            .chain(self.outgoing.iter().filter_map(|unit| match unit {
+                Unit::Text { op, kind } => Some((op, kind.suggested)),
+                Unit::Review(_) => None,
+            }))
+            .collect();
+        if !unsent.iter().any(|(_, suggested)| *suggested) {
+            return None;
+        }
+        let whole = unsent
+            .iter()
+            .try_fold(identity(utf16_len(base)), |whole, (op, _)| {
+                whole.compose(op)
+            })
+            .ok()
+            .filter(|whole| whole.apply(base).is_ok_and(|text| text == self.local));
+        Some(whole.unwrap_or_else(|| diff(base, &self.local)))
+    }
+
     fn rejoin_onto(
         &mut self,
         version: u64,
@@ -1929,6 +2021,7 @@ impl OverleafDoc {
         format: FormatState,
         base: String,
     ) -> Rejoin {
+        let suggested = self.suggested_since(&base);
         let mine = std::mem::take(&mut self.local);
         let mut carried = self.queued_in_local_space();
         let unsent: Vec<ReviewOp> = self
@@ -1976,11 +2069,23 @@ impl OverleafDoc {
             carry(self, &op, carried);
             return Rejoin::Clean(op);
         }
+        let kind = TextKind {
+            suggested: suggested.is_some(),
+            ..TextKind::default()
+        };
+        let onto = |rebased: Rebased| {
+            let merged = rebased.operation.apply(&self.local).ok()?;
+            Some((rebased.operation, merged))
+        };
         let rebased = rebase(&base, &mine, &self.local)
             .filter(|rebased| !rebased.overlapped)
-            .and_then(|rebased| {
-                let merged = rebased.operation.apply(&self.local).ok()?;
-                Some((rebased.operation, merged))
+            .and_then(onto)
+            .map(|(operation, merged)| {
+                suggested
+                    .and_then(|change| rebase_change(change, &base, &self.local))
+                    .and_then(onto)
+                    .filter(|(_, reviewed)| *reviewed == merged)
+                    .unwrap_or((operation, merged))
             });
         let Some((operation, merged)) = rebased else {
             carry(self, &diff(&mine, &self.local), carried);
@@ -1994,12 +2099,18 @@ impl OverleafDoc {
         if !operation.is_noop() {
             self.outgoing.push(Unit::Text {
                 op: operation,
-                undo: false,
+                kind,
             });
         }
         carry(self, &op, carried);
         Rejoin::Merged(op)
     }
+}
+
+pub fn whole_changes(path: &str, before: &str, after: &str) -> Option<TextOperation> {
+    let units = oleafly_core::changes::split(path, before, after).units;
+    let pairs = units.into_iter().map(|unit| (unit.before, unit.after));
+    replacing(before, after, pairs)
 }
 
 fn format_has(format: &FormatState, thread: &str) -> bool {

@@ -104,6 +104,8 @@
     "placing": "Select the passage on the PDF, then choose Place here.",
     "placeAgain": "Place again",
     "include": "Include annotation {{number}}",
+    "includeSection": "Include every open annotation in {{section}}",
+    "sendSection": "Send every open annotation in {{section}} to the assistant ({{n}})",
     "resolve": "Mark annotation {{number}} resolved",
     "reopen": "Reopen annotation {{number}}",
     "delete": "Delete annotation {{number}}",

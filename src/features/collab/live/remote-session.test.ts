@@ -150,6 +150,33 @@ describe("RemoteDocumentSession", () => {
     expect(editor.doc).toBe(">abcdef");
   });
 
+  it("keeps whose change it was when the shared document resets or opens again", async () => {
+    const channel = new FakeChannel("abc");
+    const { editor, id } = await opened(channel);
+    editor.type([{ from: 3, to: 3, insert: "d" }], "assistant");
+    channel.refuseChanges = true;
+    channel.remote(insertAt(0, ">", 3));
+    channel.receiveOne();
+    channel.refuseChanges = false;
+    channel.drain();
+    expect(channel.text).toBe(">abcd");
+    expect(channel.sent.at(-1)?.origin).toBe("assistant");
+
+    editor.type([{ from: 0, to: 0, insert: "<" }]);
+    editor.type([{ from: 1, to: 2, insert: "" }], "undo");
+    channel.inbox.length = 0;
+    channel.remote(insertAt(5, "!", 5));
+    const outbox = channel.clients.get(id)?.outbox ?? [];
+    outbox[0] = { ...outbox[0], length: 99 } as CollabDocMessage;
+    channel.deliverOne(id);
+    await flush();
+    channel.drain();
+    expect(channel.opens).toHaveLength(2);
+    expect(channel.text).toBe("<abcd!");
+    expect(channel.sent.at(-1)?.origin).toBe("undo");
+    expect(editor.doc).toBe("<abcd!");
+  });
+
   it("sends only the committed text of an input method composition, as one change", async () => {
     const channel = new FakeChannel("ab");
     const { session, editor, id } = await opened(channel);
@@ -903,10 +930,10 @@ describe("RemoteDocumentSession recovery", () => {
     const editor = new Editor(session);
     const opening = session.open();
     editor.type([{ from: 3, to: 3, insert: "d" }]);
-    editor.type([{ from: 0, to: 0, insert: ">" }]);
+    editor.type([{ from: 0, to: 0, insert: ">" }], "assistant");
     release({ file_id: "file-0", rev: channel.rev, text: channel.text, session: 4 });
     await opening;
-    expect(channel.sent).toEqual([{ client: "file-0", rev: 0, op: [">", 3, "d"] }]);
+    expect(channel.sent).toEqual([{ client: "file-0", rev: 0, op: [">", 3, "d"], origin: "assistant" }]);
     channel.drain();
     expect(channel.text).toBe(">abcd");
   });

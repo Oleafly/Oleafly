@@ -1271,6 +1271,7 @@
     "fileActions": "{{file}} dosyasındaki öneriler",
     "pendingCount": "Bekleyen öneriler: {{number}}",
     "loadFailed": "Bu dosyanın önerileri yüklenemedi.",
+    "assistantNotSuggested": "Asistanın {{path}} dosyasındaki değişikliği öneri olamayacak kadar uzundu, bu yüzden doğrudan metne işlendi.",
     "acceptOffServer": "Bu Overleaf sunucusu bu dosyadaki izlenen değişiklikleri kabul edemiyor. Yine de onları reddedebilirsiniz.",
     "rejectAllConfirm": {
       "title": "{{file}} dosyasındaki tüm öneriler reddedilsin mi?",
@@ -1296,6 +1297,8 @@
         "plan": "Bu projenin Overleaf planı değişiklik izlemeyi içermiyor",
         "server": "Bu Overleaf sunucusu değişiklik izlemeyi açıp kapatamıyor"
       },
+      "options": "Öneri seçenekleri",
+      "assistant": "Asistanın değişikliklerini öneri yap",
       "others": "Başkaları için değişiklik izleme",
       "forEveryone": "Herkes için",
       "forGuests": "Bağlantıyla katılanlar için"

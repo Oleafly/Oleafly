@@ -22,6 +22,7 @@ use oleafly_collab::CollabError;
 use oleafly_collab_protocol::projects::ProjectRole;
 use oleafly_core::app_log::AppLog;
 use oleafly_online::git::MirrorGit;
+use oleafly_online::live::doc::Origin;
 use oleafly_online::live::journal::{self, DocRecord, Journal};
 use oleafly_online::live::session::{
     LiveError, OutsideText, OverleafSession, Seed, Seeded, SessionConfig,
@@ -38,9 +39,10 @@ pub use port::MirrorPort;
 pub use tree_events::{TreeNotice, TreeNoticeKind, TREE_EVENT};
 
 use crate::disk::{read_text, sha256_hex, with_line_endings, DiskState};
-use crate::live::bases::{merged_onto, WrittenTexts};
+use crate::live::bases::{merged_onto, reviewed_onto, WrittenTexts};
 use crate::live::downloads::FigureHost;
 use crate::live::host::DiskHost;
+use crate::live::import::AssistantWrite;
 use crate::live::live_disk::{writer_loop, LiveWriter, Mirrored};
 use crate::live::live_tree::LiveTree;
 use crate::live::payloads::{KeptFile, StatusPayload};
@@ -323,8 +325,11 @@ impl Mirror {
             return None;
         }
         let base = guard(&self.disk.bases).latest_settled(path).cloned();
+        let disk = &self.disk;
+        let write = disk.host.suggested_write(&disk.project_id, path, &hash);
+        let origin = write.map(Origin::from);
         self.adopt(path, &text, hash);
-        Some(OutsideText { base, text })
+        Some(OutsideText { base, text, origin })
     }
 
     fn adopt(&self, path: &str, text: &str, hash: String) {
@@ -578,6 +583,8 @@ struct Opening<'a> {
     git: Option<&'a GitBase>,
     journaled: &'a BTreeMap<DocId, DocRecord>,
     log: &'a AppLog,
+    project_id: &'a str,
+    host: &'a dyn DiskHost,
 }
 
 fn open_mirror(
@@ -629,11 +636,15 @@ fn go_live_bases(opening: &Opening<'_>, disk: &mut DiskState) -> GoLive {
             continue;
         }
         if journaled.is_none() {
+            let write = opening
+                .host
+                .suggested_write(opening.project_id, &path, &hash);
             found.seeds.push(Seed {
                 path: path.clone(),
                 doc,
                 base,
                 local: text.clone(),
+                origin: write.map(Origin::from),
             });
         }
         found.start.found.insert(path, Found { text, hash });
@@ -696,6 +707,7 @@ impl OverleafLive {
             blobs,
         ) = {
             let (disk_file, root, log) = (disk_file.clone(), root.clone(), log.clone());
+            let (project_id, host) = (project_id.clone(), Arc::clone(&host));
             let journaled = journal.docs().clone();
             off_runtime(move || {
                 let opening = Opening {
@@ -704,6 +716,8 @@ impl OverleafLive {
                     git: git.as_ref(),
                     journaled: &journaled,
                     log: &log,
+                    project_id: &project_id,
+                    host: host.as_ref(),
                 };
                 open_mirror(&opening, &disk_file)
             })
@@ -787,14 +801,19 @@ impl OverleafLive {
         path: &str,
         base: Option<&str>,
         text: &str,
+        by_assistant: Option<AssistantWrite>,
     ) -> Result<Edit, CollabError> {
         if self.session.text(doc).is_none() && guard(&self.mirror.disk.bases).latest(path).is_none()
         {
             return Ok(Edit::NotLive);
         }
-        let edited = self.session.local_edit_with(doc, |current| {
+        let origin = by_assistant.map(Origin::from);
+        let edited = self.session.local_edit_from(doc, origin, |current| {
             if current == text {
                 return None;
+            }
+            if origin.is_some() {
+                return Some(reviewed_onto(path, base, text, current));
             }
             let op = base
                 .and_then(|base| merged_onto(base, text, current))

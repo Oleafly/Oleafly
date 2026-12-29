@@ -92,7 +92,9 @@ describe("cm/controller mode-aware routing", () => {
 
   it("falls through to the CodeMirror core when wysiwyg is not active", () => {
     insertAtCursor("\\alpha");
-    expect(core.insertAtCursor).toHaveBeenCalledWith("\\alpha");
+    expect(core.insertAtCursor).toHaveBeenCalledWith("\\alpha", undefined);
+    insertAtCursor("x", { byAssistant: true });
+    expect(core.insertAtCursor).toHaveBeenLastCalledWith("x", { byAssistant: true });
 
     wrapSelectionOrPlaceholder("\\textbf{", "}", "text");
     expect(core.wrapSelectionOrPlaceholder).toHaveBeenCalledWith("\\textbf{", "}", "text");
@@ -163,7 +165,7 @@ describe("cm/controller mode-aware routing", () => {
   it("falls back to CodeMirror when wysiwyg is marked active but no editor is registered", () => {
     setWysiwygVisible(true);
     insertAtCursor("\\alpha");
-    expect(core.insertAtCursor).toHaveBeenCalledWith("\\alpha");
+    expect(core.insertAtCursor).toHaveBeenCalledWith("\\alpha", undefined);
   });
 
   it("undo and redo delegate to CodeMirror without rebuilding editor compartments", () => {
@@ -193,7 +195,7 @@ describe("cm/controller mode-aware routing", () => {
 
   it("inserts plain text and list environments through the source editor", () => {
     insertText("plain");
-    expect(core.insertAtCursor).toHaveBeenCalledWith("plain");
+    expect(core.insertAtCursor).toHaveBeenCalledWith("plain", undefined);
     insertListEnvironment("itemize");
     expect(core.insertListEnvironment).toHaveBeenCalledWith("itemize");
   });
@@ -202,7 +204,7 @@ describe("cm/controller mode-aware routing", () => {
     const editor = activateVisualEditor();
     setWysiwygInsertions(null);
     insertAtCursor("\\alpha");
-    expect(core.insertAtCursor).toHaveBeenCalledWith("\\alpha");
+    expect(core.insertAtCursor).toHaveBeenCalledWith("\\alpha", undefined);
     expect(latexOf(editor)).toBe("Hello\n");
   });
 

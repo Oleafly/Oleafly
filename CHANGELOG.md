@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Send every open PDF annotation in a section to the assistant at once. Each section in the Annotations list has a send button that shows how many will go, subsections included, and a box that ticks or unticks them all. (#620)
+- In shared projects, your co-authors now get the assistant's changes as suggestions, and can accept or reject each one. Until now they went in as plain edits. It works for the built-in assistant, inline AI edits, edits applied from the PDF review and CLI agents, on an Oleafly Server and in live editing with your online LaTeX service. If you want the assistant to edit directly, open Suggesting options in the editor toolbar and turn off Suggest the assistant's changes. (#620)
+
 ## [0.6.0] - 2026-12-28
 
 ![The Actions menu open over a paper, with your own actions first, then Build and Check. Below it, the output of Pack for the journal lists its four steps, each one finished.](https://cdn.oleafly.com/images/changelog/0.6.0/cover-1024.webp)

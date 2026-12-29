@@ -1271,6 +1271,7 @@
     "fileActions": "Návrhy v souboru {{file}}",
     "pendingCount": "Čekající návrhy: {{number}}",
     "loadFailed": "Návrhy k tomuto souboru se nepodařilo načíst.",
+    "assistantNotSuggested": "Změna asistenta v souboru {{path}} byla na návrh příliš dlouhá, takže se zapsala přímo do textu.",
     "acceptOffServer": "Tento server Overleaf neumí přijímat sledované změny v tomto souboru. Odmítnout je ale pořád můžete.",
     "rejectAllConfirm": {
       "title": "Odmítnout všechny návrhy v souboru {{file}}?",
@@ -1296,6 +1297,8 @@
         "plan": "Tarif Overleaf tohoto projektu nezahrnuje sledování změn",
         "server": "Tento server Overleaf neumí zapínat ani vypínat sledování změn"
       },
+      "options": "Možnosti navrhování",
+      "assistant": "Zapisovat změny asistenta jako návrhy",
       "others": "Sledování změn pro ostatní",
       "forEveryone": "Pro všechny",
       "forGuests": "Pro ty, kdo se připojili přes odkaz"

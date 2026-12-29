@@ -125,6 +125,8 @@ pub struct PdfAnnotationApplied {
     path: String,
     before: String,
     after: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    by_assistant: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -1091,6 +1093,7 @@ mod tests {
             path: "main.tex".to_owned(),
             before: before.to_owned(),
             after: after.to_owned(),
+            by_assistant: false,
         }
     }
 
@@ -1730,7 +1733,7 @@ mod tests {
                 "category": "missingCitation",
                 "model": "second-model",
                 "decision": "rejected",
-                "applied": { "path": "chapters/intro.tex", "before": "a", "after": "b" },
+                "applied": { "path": "chapters/intro.tex", "before": "a", "after": "b", "byAssistant": true },
             }])),
         )
         .unwrap()
@@ -1739,6 +1742,7 @@ mod tests {
             path: "chapters/intro.tex".to_owned(),
             before: "a".to_owned(),
             after: "b".to_owned(),
+            by_assistant: true,
         };
         assert_eq!(
             review_fields(&set[0]),
@@ -1753,6 +1757,7 @@ mod tests {
         );
         assert_eq!(set[0].comment, "one");
         assert!(set[0].extra.is_empty());
+        assert_eq!(project.saved()["items"][0]["applied"]["byAssistant"], true);
 
         let kept = update(
             project.id,

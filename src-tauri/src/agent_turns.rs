@@ -8,7 +8,10 @@ mod tests;
 #[cfg(test)]
 mod accepted_tests;
 
+use crate::agent_writes;
+use crate::collab::disk::sha256_hex;
 use oleafly_core::changes::{self, UnitState};
+use oleafly_live::live::AssistantWrite;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -238,7 +241,7 @@ pub(crate) fn valid_snapshot_id(id: &str) -> bool {
             .all(|byte| byte.is_ascii_digit() || byte.is_ascii_lowercase() || byte == b'-')
 }
 
-fn normalize_relative(path: &str) -> String {
+pub(crate) fn normalize_relative(path: &str) -> String {
     let path = if cfg!(windows) {
         path.replace('\\', "/")
     } else {
@@ -258,9 +261,11 @@ fn ancestors(path: &str) -> impl Iterator<Item = &str> {
 
 struct OpenTurn {
     snapshot_id: String,
+    window: Option<String>,
     opened: Instant,
     app_writes: BTreeSet<String>,
     overlapped: bool,
+    _working: agent_writes::Working,
 }
 
 static OPEN_TURNS: Mutex<BTreeMap<String, Vec<OpenTurn>>> = Mutex::new(BTreeMap::new());
@@ -269,7 +274,7 @@ fn open_turns() -> MutexGuard<'static, BTreeMap<String, Vec<OpenTurn>>> {
     OPEN_TURNS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-fn open_turn(project_id: &str, snapshot_id: &str) {
+fn open_turn(project_id: &str, snapshot_id: &str, window: Option<&str>) {
     let mut open = open_turns();
     let turns = open.entry(project_id.to_owned()).or_default();
     turns.retain(|turn| turn.opened.elapsed() < ABANDONED_TURN);
@@ -279,9 +284,11 @@ fn open_turn(project_id: &str, snapshot_id: &str) {
     }
     turns.push(OpenTurn {
         snapshot_id: snapshot_id.to_owned(),
+        window: window.map(str::to_owned),
         opened: Instant::now(),
         app_writes: BTreeSet::new(),
         overlapped,
+        _working: agent_writes::working(project_id),
     });
 }
 
@@ -298,9 +305,17 @@ fn close_turn(project_id: &str, snapshot_id: &str) -> Option<(BTreeSet<String>, 
     Some((turn.app_writes, turn.overlapped))
 }
 
+pub(crate) fn release_window(label: &str) {
+    open_turns().retain(|_, turns| {
+        turns.retain(|turn| turn.window.as_deref() != Some(label));
+        !turns.is_empty()
+    });
+}
+
 #[derive(Default)]
 pub(crate) struct BeginTicket {
     state: Mutex<TicketState>,
+    window: Option<String>,
 }
 
 #[derive(Default)]
@@ -324,7 +339,7 @@ impl BeginTicket {
         if matches!(*state, TicketState::Abandoned) {
             return false;
         }
-        open_turn(project_id, snapshot_id);
+        open_turn(project_id, snapshot_id, self.window.as_deref());
         *state = TicketState::Opened {
             project_id: project_id.to_owned(),
             snapshot_id: snapshot_id.to_owned(),
@@ -431,6 +446,7 @@ fn manifest_is_managed(location: &crate::project_location::ProjectLocation) -> b
     )
 }
 
+#[cfg(test)]
 pub(crate) fn begin(project_id: &str, label: &str) -> TurnBegin {
     begin_for(project_id, label, &BeginTicket::default())
 }
@@ -785,6 +801,7 @@ fn compare_turn(
         ));
         TurnUnavailable::Error
     })?;
+    let working = agent_writes::working(project_id);
     let _worktree = worktree_shared(project_id, deadline)?;
     let (app_writes, overlapped) = close_turn(project_id, snapshot_id).unwrap_or_default();
     let store = lock_store_for_turn(project_id, deadline, false)?.ok_or(TurnUnavailable::Error)?;
@@ -812,6 +829,7 @@ fn compare_turn(
     let (record, index) = match result {
         Ok(done) => done,
         Err(code) => {
+            working.settle();
             snapshot.before.clear();
             snapshot.folders.clear();
             snapshot.finish = Some(FinishRecord {
@@ -824,6 +842,15 @@ fn compare_turn(
     };
     if let Err(error) = store.save_index(&index) {
         log(format!("Could not save the Undo file index: {error}"));
+    }
+    for change in record.changes.iter().filter(|change| !change.build) {
+        if let Some(hash) = change
+            .after
+            .as_ref()
+            .and_then(|side| side.sha256.as_deref())
+        {
+            agent_writes::turn_changed(project_id, &change.path, hash);
+        }
     }
     let changes = payload(snapshot_id, &record);
     snapshot.before.clear();
@@ -1828,7 +1855,7 @@ fn apply_changes(
                     applied.skipped.push(skip(TurnRevertSkipReason::Expired));
                     continue;
                 };
-                write_file(project_id, &target, &change.path, &bytes)
+                write_file(project_id, &target, &change.path, &bytes, direction)
             }
         };
         match outcome {
@@ -1999,6 +2026,7 @@ fn apply_units(
             &turn.target,
             &turn.path,
             rewritten.text.as_bytes(),
+            direction,
         ) {
             log(format!("Could not undo a change inside a file: {error}"));
             skipped.extend(ids(&rewritten.done, TurnRevertSkipReason::WriteFailed));
@@ -2020,7 +2048,18 @@ fn apply_units(
     })
 }
 
-fn write_file(project_id: &str, target: &Path, relative: &str, bytes: &[u8]) -> Result<(), String> {
+fn write_file(
+    project_id: &str,
+    target: &Path,
+    relative: &str,
+    bytes: &[u8],
+    direction: Direction,
+) -> Result<(), String> {
+    let write = match direction {
+        Direction::Undo => AssistantWrite::Undo,
+        Direction::Redo => AssistantWrite::Change,
+    };
+    agent_writes::assistant_wrote(project_id, relative, &sha256_hex(bytes), write);
     let _writable = WritableWhileSaving::new(target);
     crate::project::write_project_bytes(project_id, target, relative, bytes).map(|_| ())
 }
@@ -2109,6 +2148,7 @@ pub(crate) fn remove_project(project_id: &str) {
 fn remove_project_store(project_id: &str) -> Result<(), String> {
     let dir = store::store_dir(project_id)?;
     open_turns().remove(project_id);
+    agent_writes::forget(project_id);
     let _guard =
         store::StoreGuard::acquire(project_id, Instant::now() + STORE_WAIT).ok_or(STORE_BUSY)?;
     match std::fs::remove_dir_all(&dir) {
@@ -2127,8 +2167,16 @@ async fn blocking<T: Send + 'static>(
 }
 
 #[tauri::command]
-pub async fn agent_turn_begin(project_id: String, label: String) -> Result<TurnBegin, String> {
-    blocking(move || begin(&project_id, &label)).await
+pub async fn agent_turn_begin(
+    window: tauri::Window,
+    project_id: String,
+    label: String,
+) -> Result<TurnBegin, String> {
+    let ticket = BeginTicket {
+        window: Some(window.label().to_owned()),
+        ..BeginTicket::default()
+    };
+    blocking(move || begin_for(&project_id, &label, &ticket)).await
 }
 
 #[tauri::command]

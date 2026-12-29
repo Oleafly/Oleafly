@@ -104,6 +104,8 @@
     "placing": "Vyberte pasáž v PDF a pak zvolte Umístit sem.",
     "placeAgain": "Umístit znovu",
     "include": "Zahrnout anotaci {{number}}",
+    "includeSection": "Zahrnout všechny otevřené anotace: {{section}}",
+    "sendSection": "Odeslat asistentovi všechny otevřené anotace: {{section}} ({{n}})",
     "resolve": "Označit anotaci {{number}} jako vyřešenou",
     "reopen": "Znovu otevřít anotaci {{number}}",
     "delete": "Smazat anotaci {{number}}",

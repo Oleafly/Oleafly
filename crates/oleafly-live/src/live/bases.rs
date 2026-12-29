@@ -4,7 +4,9 @@ use std::sync::Mutex;
 
 use oleafly_collab::doc::NodeKind;
 use oleafly_collab::live::LiveProject;
-use oleafly_ot::TextOperation;
+use oleafly_collab::suggestions::MAX_DELETED_CHARS;
+use oleafly_online::live::doc::whole_changes;
+use oleafly_ot::{Component, TextOperation};
 
 use super::session::guard;
 use crate::disk::{as_text, safe_target, sha256_hex, written_as, DiskState};
@@ -195,9 +197,24 @@ pub fn merged_onto(base: &str, disk: &str, current: &str) -> Option<TextOperatio
     oleafly_ot::rebase(base, disk, current).map(|rebased| rebased.operation)
 }
 
+fn reviewed(path: &str, before: &str, after: &str) -> TextOperation {
+    let too_long =
+        |part: &Component| matches!(part, Component::Delete(count) if *count > MAX_DELETED_CHARS);
+    whole_changes(path, before, after)
+        .filter(|change| !change.components().iter().any(too_long))
+        .unwrap_or_else(|| oleafly_ot::diff(before, after))
+}
+
+pub fn reviewed_onto(path: &str, base: Option<&str>, text: &str, current: &str) -> TextOperation {
+    let merged = base
+        .and_then(|base| merged_onto(base, text, current))
+        .and_then(|change| change.apply(current).ok());
+    reviewed(path, current, merged.as_deref().unwrap_or(text))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::WrittenTexts;
+    use super::{reviewed_onto, WrittenTexts};
     use crate::disk::sha256_hex;
 
     const MAIN: &str = "main.tex";
@@ -218,5 +235,57 @@ mod tests {
             Some("outside")
         );
         assert!(bases.kept(MAIN).all(|text| text != "next"));
+    }
+
+    #[test]
+    fn a_reviewed_change_replaces_whole_words_and_lands_on_what_coauthors_typed_since() {
+        use oleafly_ot::Component;
+
+        let base = "The results are good 😀.\nSecond line.\n";
+        let text = "The findings look good 😀.\nSecond line.\n";
+        let words = |operation: &oleafly_ot::TextOperation| -> Vec<Component> {
+            operation.components().to_vec()
+        };
+        let plain = reviewed_onto(MAIN, None, text, base);
+        assert_eq!(
+            words(&plain),
+            vec![
+                Component::Retain(4),
+                Component::Insert("findings look".to_owned()),
+                Component::Delete(11),
+                Component::Retain(23),
+            ]
+        );
+        let current = "Intro. The results are good 😀.\nSecond line, longer.\n";
+        let merged = reviewed_onto(MAIN, Some(base), text, current);
+        assert_eq!(
+            merged.apply(current).unwrap(),
+            "Intro. The findings look good 😀.\nSecond line, longer.\n"
+        );
+        assert!(words(&merged).contains(&Component::Insert("findings look".to_owned())));
+        let long = "x".repeat(super::MAX_DELETED_CHARS + 1);
+        let huge = reviewed_onto(MAIN, None, &format!("{long}y"), &long);
+        assert_eq!(huge.apply(&long).unwrap(), format!("{long}y"));
+        assert!(!words(&huge)
+            .iter()
+            .any(|part| matches!(part, Component::Delete(count) if *count > 20_000)));
+    }
+
+    #[test]
+    fn a_reviewed_entry_keeps_what_a_coauthor_typed_inside_it_meanwhile() {
+        let path = "refs.bib";
+        let base = "@book{a,\n  title = {Old},\n  year = {2019},\n}\n";
+        let text = "@book{a,\n  title = {New},\n  year = {2019},\n}\n";
+        let current = "@book{a,\n  title = {Old},\n  year = {2019},\n  note = {Kept},\n}\n";
+        let merged = reviewed_onto(path, Some(base), text, current);
+        assert_eq!(
+            merged.apply(current).unwrap(),
+            "@book{a,\n  title = {New},\n  year = {2019},\n  note = {Kept},\n}\n"
+        );
+        let undone = reviewed_onto(path, Some(text), base, &merged.apply(current).unwrap());
+        assert_eq!(
+            undone.apply(&merged.apply(current).unwrap()).unwrap(),
+            current
+        );
     }
 }

@@ -181,7 +181,7 @@ pub fn accepted_pieces(accepts: &[Accepted]) -> Vec<Piece> {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Extra {
     pub undo: bool,
-    pub unhide: bool,
+    pub unhide: Option<String>,
     pub comments: Vec<SentComment>,
     pub edits: Vec<Edit>,
     pub fixed: Option<RawOp>,
@@ -683,11 +683,9 @@ impl FormatState {
                         }),
                     ) if *before == tracked_by => (sent.clone(), false),
                     _ => {
-                        let unhide = extra
-                            .unhide
-                            .then(|| tracking.map_or("", |tracking| tracking.user_id.as_str()));
                         let props = tracking.map(tracking_props);
-                        (raw.encode_with(op, props.as_ref(), unhide)?, false)
+                        let sent = raw.encode_with(op, props.as_ref(), extra.unhide.as_deref())?;
+                        (sent, false)
                     }
                 };
                 let mut wire = Vec::with_capacity(1 + extra.edits.len());

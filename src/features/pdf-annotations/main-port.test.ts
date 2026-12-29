@@ -12,7 +12,7 @@ vi.mock("@/features/synctex", () => ({ sourceText: mocks.sourceText }));
 vi.mock("@/store/pdf-annotations", () => ({ usePdfAnnotationsStore: { getState: () => ({ load: mocks.load }) } }));
 
 import { useFilesStore } from "@/store/files";
-import { editInSource, mainAnnotationPort, mainSectionHeadings } from "./main-port";
+import { editInSource, mainAnnotationPort } from "./main-port";
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -38,11 +38,27 @@ describe("the main window's annotation port", () => {
     expect(mocks.editAnnotation).not.toHaveBeenCalled();
   });
 
-  it("names the section a line sits in from the open source, and nothing for a file it can't read", async () => {
-    mocks.sourceText.mockImplementation((path) => (path === "main.tex" ? "\\section{Methods}\nWe measure.\n" : null));
-    const headings = await mainSectionHeadings();
-    expect(headings("main.tex", 2)).toBe("Methods");
-    expect(headings("missing.tex", 2)).toBeNull();
-    expect(await mainAnnotationPort.sectionHeadings()).toEqual(expect.any(Function));
+  it("lists the headings of LaTeX, Typst and Markdown sources, and none for a file it can't read", async () => {
+    const texts: Record<string, string> = {
+      "main.tex": "\\section{The \\emph{good} part}\n% \\section{Draft}\n\\subsection*[Short]{Setup}\nWe measure.\n",
+      "notes.typ": "= Results\n\n== Speed\n",
+      "notes.md": "# Method\n\n## Data ##\n",
+    };
+    mocks.sourceText.mockImplementation((path) => texts[path] ?? null);
+    await expect(mainAnnotationPort.outlines("p", [...Object.keys(texts), "missing.tex"])).resolves.toEqual({
+      "main.tex": [
+        { line: 1, level: 2, title: "The good part" },
+        { line: 3, level: 3, title: "Setup" },
+      ],
+      "notes.typ": [
+        { line: 1, level: 0, title: "Results" },
+        { line: 3, level: 1, title: "Speed" },
+      ],
+      "notes.md": [
+        { line: 1, level: 0, title: "Method" },
+        { line: 3, level: 1, title: "Data" },
+      ],
+      "missing.tex": [],
+    });
   });
 });

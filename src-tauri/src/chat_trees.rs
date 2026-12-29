@@ -8,6 +8,7 @@ mod worktree;
 #[cfg(test)]
 mod tests;
 
+use oleafly_live::live::AssistantWrite;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -756,6 +757,12 @@ fn failed(error: String) -> (ChatTreeConflictReason, Option<String>) {
 
 fn write_project(project_id: &str, path: &str, bytes: &[u8], generation: Option<u64>) -> ApplyStep {
     crate::collab::suggesting::tree_change_refused(project_id, &[path]).map_err(failed)?;
+    crate::agent_writes::assistant_wrote(
+        project_id,
+        path,
+        &crate::collab::disk::sha256_hex(bytes),
+        AssistantWrite::Change,
+    );
     crate::project::admit_project_file_write(project_id.to_owned(), path.to_owned(), generation)
         .and_then(|write| write.write(bytes))
         .map(|_| ())

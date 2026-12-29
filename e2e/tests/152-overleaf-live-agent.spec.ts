@@ -1,3 +1,5 @@
+import type { AcpEvent, AcpSnapshot } from "../../src/lib/acp";
+import { acp, askAgent, fixtureAgent, idleAgent } from "../acp-fixture";
 import { test, expect } from "../fixtures";
 import {
   createBlankProject,
@@ -13,12 +15,15 @@ import {
 } from "../helpers";
 import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
 import {
+  changedBy,
   leaveOverleafLive,
   OverleafStack,
   overleafLiveState,
   reopenOverleafProjectLive,
+  until,
   type OverleafReady,
 } from "../overleaf-stack";
+import { scriptValue } from "../script-value";
 
 const STACK = process.env.OLEAFLY_E2E_OVERLEAF_STACK ?? "";
 const BASE = "Agent Live Base";
@@ -27,6 +32,9 @@ const MAIN = "main.tex";
 const TA = '[data-testid="ai-composer-input"]';
 const COAUTHOR = "COAUTHOR-AGENT-OL ";
 const AGENT = " AGENT-WROTE-OL";
+const CLI = "e2e-live-agent";
+const CLI_SUGGESTED = "CLI-SUGGESTED-OL";
+const CLI_DIRECT = "CLI-DIRECT-OL";
 
 // Ignored on purpose outside CI without OLEAFLY_E2E_OVERLEAF_STACK, because the spec drives the mock server it names.
 test.skip(
@@ -109,6 +117,28 @@ async function sameEverywhere(page: Page, needles: string[]): Promise<string> {
   }
 }
 
+async function revertLastTurn(page: Page, sessionId: string): Promise<void> {
+  await idleAgent(page, liveProjectId, sessionId);
+  const turns = (events: AcpEvent[]) => events.filter((event) => event.kind === "turn_changes");
+  const events = await until(
+    "the changes of the CLI agent's last turn",
+    () => acp<AcpEvent[]>(page, "acpSessionEventsAll", liveProjectId, sessionId),
+    (found) => turns(found).length > 0,
+    30_000,
+  );
+  const turn = { projectId: liveProjectId, snapshotId: turns(events).at(-1)?.data.snapshotId, indices: null };
+  const { reverted } = await page.evaluate<{ reverted: number[] }>(
+    `import("/src/store/files.ts").then(({ useFilesStore }) => useFilesStore.getState().runExternalProjectMutation(${scriptValue(liveProjectId)}, (expectedGeneration) => window.__TAURI_INTERNALS__.invoke("agent_turn_revert", { ...${scriptValue(turn)}, expectedGeneration })))`,
+  );
+  expect(reverted).toEqual([0]);
+}
+
+async function suggestAssistantChanges(page: Page, on: boolean): Promise<void> {
+  await page.evaluate(
+    `import("/src/lib/tauri-collab.ts").then((collab) => collab.collabAssistantSuggestsSet(${scriptValue(liveProjectId)}, ${on}))`,
+  );
+}
+
 test("the assistant opens an Overleaf project live after the user approves it", async ({ tauriPage: page }) => {
   test.setTimeout(240_000);
   const ready = await stack.ready;
@@ -135,9 +165,51 @@ test("the assistant opens an Overleaf project live after the user approves it", 
   ai.setToolCall(null);
 });
 
+test("a CLI agent's edits on disk reach Overleaf as tracked changes until that is switched off", async ({ tauriPage: page }) => {
+  test.setTimeout(240_000);
+  const { users } = await stack.ready;
+  await reopenOverleafProjectLive(page, liveProjectId, MAIN);
+  await acp(page, "acpRegister", JSON.stringify(fixtureAgent(CLI, "E2E live agent")));
+  const { session } = await acp<AcpSnapshot>(page, "acpStart", liveProjectId, CLI);
+  const tracked = (kind: "insert" | "delete", text: string) =>
+    until(
+      `${text} as the app's tracked ${kind}`,
+      () => stack.ranges(MAIN),
+      (ranges) => changedBy(ranges, kind, users.alice, text),
+      60_000,
+    );
+
+  try {
+    await askAgent(page, liveProjectId, session.id, `edit ${MAIN} ${CLI_SUGGESTED}`);
+    await tracked("insert", CLI_SUGGESTED);
+    await askAgent(page, liveProjectId, session.id, `swap ${MAIN} article=report`);
+    await tracked("delete", "article");
+    await tracked("insert", "report");
+
+    await revertLastTurn(page, session.id);
+    await stack.textShows(MAIN, "{article}", 60_000);
+    await until(
+      "no tracked change left from the reverted turn",
+      () => stack.ranges(MAIN),
+      (ranges) => !changedBy(ranges, "delete", users.alice, "article") && !changedBy(ranges, "insert", users.alice, "report"),
+      60_000,
+    );
+
+    await suggestAssistantChanges(page, false);
+    await askAgent(page, liveProjectId, session.id, `edit ${MAIN} ${CLI_DIRECT}`);
+    await stack.textShows(MAIN, CLI_DIRECT, 60_000);
+    expect(changedBy(await stack.ranges(MAIN), "insert", users.alice, CLI_DIRECT)).toBe(false);
+    await sameEverywhere(page, [CLI_SUGGESTED, "{article}", CLI_DIRECT]);
+  } finally {
+    await suggestAssistantChanges(page, true);
+    await acp(page, "acpDisconnect", liveProjectId, session.id);
+    await acp(page, "acpRemoveAgent", CLI);
+  }
+});
+
 test("an MCP write made before a coauthor's edit is refused, and the retry keeps both edits", async ({ tauriPage: page }) => {
   test.setTimeout(240_000);
-  const { server, project } = await stack.ready;
+  const { server, project, users } = await stack.ready;
   await reopenOverleafProjectLive(page, liveProjectId, MAIN);
   const connection = await startMcpServer(page, "ask");
 
@@ -182,6 +254,7 @@ test("an MCP write made before a coauthor's edit is refused, and the retry keeps
     const merged = await sameEverywhere(page, [COAUTHOR, `Hello${AGENT}`]);
     expect(merged.split(COAUTHOR)).toHaveLength(2);
     expect(merged.split(AGENT)).toHaveLength(2);
+    expect(changedBy(await stack.ranges(MAIN), "insert", users.alice, AGENT)).toBe(true);
   } finally {
     await page.evaluate(`import("/src/lib/tauri.ts").then(({ mcpSetEnabled }) => mcpSetEnabled(false))`);
     await leaveOverleafLive(page);

@@ -1,7 +1,7 @@
 import { EmptyState } from "@/components/ui/empty";
 import { EmptyArt } from "@/components/ui/empty-art";
 import { pressedKey } from "@oleafly/editor/pressed-key";
-import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FileTextSparkles, PencilSparkles } from "@/components/ui/extra-icons";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -9,6 +9,7 @@ import { AlertTriangle, CheckCheck, CircleFadingPlus, Crosshair, FileDown, Penci
 import { LiveActivityRow } from "@/components/ai/work/LiveActivityRow";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { SidebarSection } from "@/components/layout/SidebarSection";
 import { CommentBody } from "@/components/ui/comments/comment-body";
 import { CommentComposer } from "@/components/ui/comments/comment-composer";
@@ -23,9 +24,10 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import type { EditMode } from "@/features/pdf-annotations/apply";
 import { annotationTone, isDone, lineSpan } from "@/features/pdf-annotations/model";
-import type { SectionHeadings } from "@/features/pdf-annotations/port";
+import type { SectionOutlines } from "@/features/pdf-annotations/port";
 import type { AiReviewDone, AiReviewStatus } from "@/features/pdf-review/ai-review-run";
 import { typingIn } from "@/features/pdf-review/review-keys";
+import { ancestorsAtLine, type SectionHeading } from "@/lib/index/outline";
 import { readJson, writeJson } from "@/lib/local-storage";
 import { toast } from "@/lib/toast";
 import type { PdfAnnotation, PdfAnnotationUpdate } from "@/lib/tauri";
@@ -55,6 +57,7 @@ type Folded = Readonly<Record<string, Readonly<Partial<Record<Group, boolean>>>>
 const GROUPS: readonly Group[] = ["ai", "mine", "placing", "done"];
 const FOLDED_KEY = "oleafly.pdfAnnotations.folded";
 const NO_MEMBERS: never[] = [];
+const NO_OUTLINES: SectionOutlines = {};
 const LONG_NOTE = 160;
 
 interface Taken {
@@ -64,7 +67,8 @@ interface Taken {
 
 interface Section {
   key: string;
-  label: string | null;
+  file: string | null;
+  title: string | null;
   members: PdfAnnotation[];
 }
 
@@ -124,18 +128,54 @@ function placeIn(ordered: readonly PdfAnnotation[], active: PdfAnnotation | unde
   return direction === 1 && after >= 0 ? after - 1 : after;
 }
 
-export function sectionsOf(members: readonly PdfAnnotation[], headings: SectionHeadings | null): Section[] {
-  const sections: Section[] = [];
-  for (const item of [...members].sort(byPlace)) {
-    const source = item.source;
-    const heading = source ? headings?.(source.path, source.startLine) : null;
-    const label = source ? [fileOf(source.path), heading].filter(Boolean).join(" · ") : null;
-    const key = label ?? "";
-    const last = sections.at(-1);
-    if (last?.key === key) last.members.push(item);
-    else sections.push({ key, label, members: [item] });
+function trailOf({ source }: PdfAnnotation, outlines: SectionOutlines): SectionHeading[] {
+  return source ? ancestorsAtLine(outlines[source.path] ?? [], source.startLine) : [];
+}
+
+function sectionKey({ source }: PdfAnnotation, heading: SectionHeading | undefined): string {
+  return source ? `${source.path}:${heading?.line ?? 0}` : "";
+}
+
+function sectionFor(item: PdfAnnotation, heading: SectionHeading | undefined): Section {
+  return {
+    key: sectionKey(item, heading),
+    file: item.source ? fileOf(item.source.path) : null,
+    title: heading?.title || null,
+    members: [],
+  };
+}
+
+export function sectionsOf(members: readonly PdfAnnotation[], outlines: SectionOutlines): Section[] {
+  const placed = [...members].sort(byPlace).map((item) => ({ item, trail: trailOf(item, outlines) }));
+  const parts = new Map<string, Set<number>>();
+  for (const { item, trail } of placed) {
+    for (const [index, heading] of trail.slice(0, -1).entries()) {
+      const key = sectionKey(item, heading);
+      parts.set(key, (parts.get(key) ?? new Set()).add(trail[index + 1].line));
+    }
   }
-  return sections;
+  const sections = new Map<string, Section>();
+  for (const { item, trail } of placed) {
+    const parents = trail.slice(0, -1).filter((heading) => (parts.get(sectionKey(item, heading))?.size ?? 0) > 1);
+    for (const heading of [...parents, trail.at(-1)]) {
+      const section = sectionFor(item, heading);
+      if (!sections.has(section.key)) sections.set(section.key, section);
+    }
+    sections.get(sectionKey(item, trail.at(-1)))?.members.push(item);
+  }
+  return [...sections.values()];
+}
+
+export function openBySection(items: readonly PdfAnnotation[], outlines: SectionOutlines): Map<string, PdfAnnotation[]> {
+  const open = new Map<string, PdfAnnotation[]>();
+  for (const item of items) {
+    if (!item.source || isDone(item)) continue;
+    for (const heading of [undefined, ...trailOf(item, outlines)]) {
+      const key = sectionKey(item, heading);
+      open.set(key, [...(open.get(key) ?? []), item]);
+    }
+  }
+  return open;
 }
 
 function pageOf(item: PdfAnnotation): string {
@@ -512,6 +552,49 @@ function AnnotationCard({
   );
 }
 
+function SectionRow({
+  section,
+  open,
+  isPicked,
+  onPick,
+  onSend,
+}: Readonly<{
+  section: Section;
+  open: PdfAnnotation[];
+  isPicked: (item: PdfAnnotation) => boolean;
+  onPick: (picked: boolean) => void;
+  onSend: () => void;
+}>) {
+  const { t } = useTranslation(["annotations"]);
+  if (section.file === null) return null;
+  const label = [section.file, section.title].filter(Boolean).join(" · ");
+  const heading = <p className="min-w-0 flex-1 truncate text-[0.6875rem] font-medium text-muted-foreground">{label}</p>;
+  if (open.length === 0) return <div className="flex px-2.5 pb-0.5 pt-1.5">{heading}</div>;
+  const name = section.title ?? section.file;
+  const picked = open.filter(isPicked).length;
+  const include = t(($) => $.annotations.panel.includeSection, { section: name });
+  const send = t(($) => $.annotations.panel.sendSection, { section: name, n: open.length });
+  return (
+    <div data-section-actions="" className="flex items-center gap-2 pb-0.5 pl-2.5 pr-2 pt-1">
+      <Tooltip label={include} side="left" className="h-fit shrink-0">
+        <Checkbox
+          className="size-[1.125rem]"
+          aria-label={include}
+          checked={picked === open.length || (picked > 0 && "indeterminate")}
+          onCheckedChange={(checked) => onPick(checked === true)}
+        />
+      </Tooltip>
+      {heading}
+      <Tooltip label={send} side="top" className="h-fit shrink-0">
+        <Button type="button" size="xs" variant="ghost" className="gap-1 tabular-nums" aria-label={send} onClick={onSend}>
+          <Send aria-hidden />
+          {open.length}
+        </Button>
+      </Tooltip>
+    </div>
+  );
+}
+
 type PanelT = TFunction<["annotations", "common"]>;
 
 function counted(t: PanelT, files: number, findings: number) {
@@ -630,7 +713,7 @@ export function PdfAnnotationsPanel({
   open,
   placingId,
   revising = [],
-  headings = null,
+  outlines = NO_OUTLINES,
   onClose,
   onShow,
   onPlaceAgain,
@@ -646,7 +729,7 @@ export function PdfAnnotationsPanel({
   open: boolean;
   placingId: string | null;
   revising?: readonly string[];
-  headings?: SectionHeadings | null;
+  outlines?: SectionOutlines;
   onClose: () => void;
   onPlaceAgain: (annotation: PdfAnnotation | null) => void;
   onSend: (annotations: PdfAnnotation[]) => void;
@@ -686,11 +769,12 @@ export function PdfAnnotationsPanel({
     if (!shownIn(filter, groupOf(activeItem))) setFilter("all");
   }
   const openCount = items.filter((item) => !isDone(item)).length;
+  const openIn = useMemo(() => openBySection(items, outlines), [items, outlines]);
   const findings = items.filter((item) => item.origin === "aiReview");
   const sections = GROUPS.filter((group) => shownIn(filter, group))
     .map((group) => ({ group, members: items.filter((item) => groupOf(item) === group) }))
     .filter(({ group, members }) => members.length > 0 || (group === "ai" && (aiReview !== null || aiDone !== null)));
-  const ordered = sections.flatMap(({ group, members }) => (groups.isOpen(group) ? sectionsOf(members, headings).flatMap((section) => section.members) : []));
+  const ordered = sections.flatMap(({ group, members }) => (groups.isOpen(group) ? sectionsOf(members, outlines).flatMap((section) => section.members) : []));
 
   const revealedFor = useRef<string | null>(null);
   useEffect(() => {
@@ -719,6 +803,11 @@ export function PdfAnnotationsPanel({
       label: t(($) => $.annotations.composer.restore),
       onClick: () => void store().restore(targets),
     });
+  };
+
+  const pickSection = (section: Section, next: boolean) => {
+    const members = openIn.get(section.key) ?? NO_MEMBERS;
+    setPicked((current) => ({ ...current, ...Object.fromEntries(members.map((item) => [item.id, next])) }));
   };
 
   const clearAll = async () => {
@@ -805,6 +894,7 @@ export function PdfAnnotationsPanel({
     if (typingIn(event.target) || event.defaultPrevented) return;
     const action = keyAction(event);
     if (!action) return;
+    if (action === "show" && event.target instanceof Element && event.target.closest("[data-section-actions]")) return;
     if (runKey(action, activeItem)) event.preventDefault();
   };
 
@@ -886,12 +976,16 @@ export function PdfAnnotationsPanel({
                 onRejectAll={rejectAll}
               />
             ) : null}
-            {sectionsOf(members, headings).map((section) => (
+            {sectionsOf(members, outlines).map((section) => (
               <div key={section.key || "none"}>
-                {section.label ? (
-                  <p className="truncate px-2.5 pt-1.5 pb-0.5 text-[0.6875rem] font-medium text-muted-foreground">{section.label}</p>
-                ) : null}
-                <ul className="pb-1">
+                <SectionRow
+                  section={section}
+                  open={group === "done" ? NO_MEMBERS : (openIn.get(section.key) ?? NO_MEMBERS)}
+                  isPicked={isPicked}
+                  onPick={(next) => pickSection(section, next)}
+                  onSend={() => onSend(openIn.get(section.key) ?? NO_MEMBERS)}
+                />
+                <ul className="pb-1 empty:hidden">
                   {section.members.map((item) => (
                     <AnnotationCard
                       key={item.id}

@@ -262,13 +262,13 @@ impl ReviewWorker {
         let chat = paged_chat.or(chat).unwrap_or(true);
         let unsure = threads.is_none();
         let threads = threads.unwrap_or_else(|| self.page.has_track_changes_feature());
-        if unsure && !threads {
-            self.probe_again.failed(self.retry);
-        } else {
+        let asking = unsure && !threads && !self.probe_again.failed(self.retry);
+        if !unsure || threads {
             self.probe_again.settled();
         }
         self.shared.with(|state| {
             state.set_review_support(threads);
+            state.set_review_asking(asking);
             state.set_chat_support(chat);
             if unsure {
                 state.review_trouble(PROBE_UNSURE.to_string());

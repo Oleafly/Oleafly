@@ -8,7 +8,7 @@ use oleafly_collab::CollabError;
 
 pub use oleafly_live::live::import::*;
 
-use super::bases::{merged_onto, WrittenTexts};
+use super::bases::{merged_onto, reviewed_onto, WrittenTexts};
 use super::kept;
 use crate::collab::disk::{follow_layout, moved_key, rekey_moved, DiskState, FoundPaths};
 
@@ -56,14 +56,15 @@ pub(super) fn import_renaming(
         }
         match placed.get(&path).cloned() {
             Some((theirs, NodeKind::Text, _))
-                if kept::take_replaced_arrival(
-                    root,
-                    live,
-                    bases.latest(&path).map(String::as_str),
-                    &path,
-                    &theirs,
-                    &text,
-                ) =>
+                if live.can_edit()
+                    && kept::take_replaced_arrival(
+                        root,
+                        live,
+                        bases.latest(&path).map(String::as_str),
+                        &path,
+                        &theirs,
+                        &text,
+                    ) =>
             {
                 let parent = ensure_dir(live, &mut placed, parent_of(&path))?;
                 let ours = live.doc_mut().add_node(
@@ -80,13 +81,29 @@ pub(super) fn import_renaming(
             }
             Some((id, NodeKind::Text, _)) => {
                 let current = live.doc().text(&id)?;
-                let merged = bases
-                    .base_for(&path, &text)
-                    .and_then(|base| merged_onto(base, &text, &current));
-                changed |= match merged {
-                    Some(operation) => live.local_operation(&id, &operation)?,
-                    None => live.local_text(&id, &text)?,
+                let base = bases.base_for(&path, &text).map(String::as_str);
+                let write = import.by_assistant.get(&path);
+                let suggested = match write {
+                    Some(AssistantWrite::Change) => true,
+                    Some(AssistantWrite::Undo) => !live.can_edit(),
+                    None => false,
                 };
+                if suggested {
+                    let operation = reviewed_onto(&path, base, &text, &current);
+                    match live.assistant_import(&id, &operation) {
+                        Ok(imported) => changed |= imported,
+                        Err(CollabError::Api { .. }) => continue,
+                        Err(error) => return Err(error),
+                    }
+                } else if write.is_some() || live.doc().holds_suggestions(&id) {
+                    let operation = reviewed_onto(&path, base, &text, &current);
+                    changed |= live.local_operation(&id, &operation)?;
+                } else {
+                    changed |= match base.and_then(|base| merged_onto(base, &text, &current)) {
+                        Some(operation) => live.local_operation(&id, &operation)?,
+                        None => live.local_text(&id, &text)?,
+                    };
+                }
                 if live.doc().text(&id)? != text {
                     live.mark_dirty(&id);
                     changed = true;

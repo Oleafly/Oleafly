@@ -1,5 +1,6 @@
 import { EditorState, Text } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
+import { byAssistant, localOrigin } from "@oleafly/editor/collaboration";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PdfAnnotation } from "@/lib/tauri";
 
@@ -55,8 +56,11 @@ function note(patch: Partial<PdfAnnotation> = {}): PdfAnnotation {
 function editorOf(doc: string) {
   const view = {
     state: EditorState.create({ doc }),
+    origins: [] as ReturnType<typeof localOrigin>[],
     dispatch: vi.fn((spec: Parameters<EditorState["update"]>[0]) => {
-      view.state = view.state.update(spec).state;
+      const transaction = view.state.update(spec);
+      view.origins.push(localOrigin(transaction));
+      view.state = transaction.state;
     }),
   };
   return view as typeof view & EditorView;
@@ -69,6 +73,7 @@ function deps(view: EditorView | null, patch: Partial<EditDeps> = {}): EditDeps 
     select: vi.fn(),
     rangeOf: vi.fn(() => ({ from: 3, to: 9 })),
     update: vi.fn(async () => true),
+    byAssistant: vi.fn(byAssistant),
     ...patch,
   } as never;
 }
@@ -168,15 +173,24 @@ describe("editing the source from an annotation", () => {
     ]);
     expect(use.update.mock.calls[0][0][0]).not.toHaveProperty("decision");
 
-    const finding = deps(editorOf(SOURCE));
+    expect(view.origins).toEqual([undefined]);
+
+    const reviewed = editorOf(SOURCE);
+    const finding = deps(reviewed);
     await editAnnotation(note({ origin: "aiReview" }), "apply", finding);
-    expect(finding.update.mock.calls[0][0][0]).toMatchObject({ decision: "accepted" });
+    expect(finding.update.mock.calls[0][0][0]).toMatchObject({ decision: "accepted", applied: { byAssistant: true } });
+    expect(reviewed.origins).toEqual(["assistant"]);
   });
 
   it("takes the edit back out when the annotation cannot record it", async () => {
     const view = editorOf(SOURCE);
     await expect(editAnnotation(note(), "apply", deps(view, { update: vi.fn(async () => false) }))).rejects.toThrow();
     expect(view.state.doc.toString()).toBe(SOURCE);
+    expect(view.origins).toEqual([undefined, undefined]);
+    const finding = editorOf(SOURCE);
+    const unsaved = deps(finding, { update: vi.fn(async () => false) });
+    await expect(editAnnotation(note({ origin: "aiReview" }), "apply", unsaved)).rejects.toThrow();
+    expect(finding.origins).toEqual(["assistant", "undo"]);
 
     const moved = editorOf(SOURCE);
     const typed = async () => {
@@ -199,7 +213,7 @@ describe("editing the source from an annotation", () => {
     expect(use.update).not.toHaveBeenCalled();
     settle({ accepted: true, original: "a", proposed: "b" });
     expect(use.update).toHaveBeenCalledWith([
-      { id: "a1", status: "addressed", applied: { path: "main.tex", before: "a", after: "b" } },
+      { id: "a1", status: "addressed", applied: { path: "main.tex", before: "a", after: "b", byAssistant: true } },
     ]);
 
     const busy = deps(editorOf(SOURCE), { inline: vi.fn(() => false) });
@@ -235,6 +249,10 @@ describe("editing the source from an annotation", () => {
     await expect(editAnnotation(note({ applied, status: "addressed" }), "revert", use)).resolves.toBe("applied");
     expect(view.state.doc.toString()).toBe("We show that the result holds for every n.");
     expect(use.update).toHaveBeenCalledWith([{ id: "a1", status: "draft", applied: null, decision: null }]);
+    expect(view.origins).toEqual([undefined]);
+    const revised = editorOf("We show that the is true for every n.");
+    await editAnnotation(note({ applied: { ...applied, byAssistant: true } }), "revert", deps(revised));
+    expect(revised.origins).toEqual(["undo"]);
 
     await expect(editAnnotation(note(), "revert", use)).resolves.toBe("changed");
     await expect(editAnnotation(note({ applied, source: null }), "revert", deps(null))).resolves.toBe("noSource");

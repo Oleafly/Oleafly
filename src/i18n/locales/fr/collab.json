@@ -1271,6 +1271,7 @@
     "fileActions": "Suggestions dans {{file}}",
     "pendingCount": "Suggestions en attente : {{number}}",
     "loadFailed": "Impossible de charger les suggestions de ce fichier.",
+    "assistantNotSuggested": "La modification de l'assistant dans {{path}} était trop longue pour une suggestion, elle a donc été appliquée directement au texte.",
     "acceptOffServer": "Ce serveur Overleaf ne peut pas accepter les modifications suivies dans ce fichier. Vous pouvez quand même les refuser.",
     "rejectAllConfirm": {
       "title": "Refuser toutes les suggestions dans {{file}} ?",
@@ -1296,6 +1297,8 @@
         "plan": "L'abonnement Overleaf de ce projet n'inclut pas le suivi des modifications",
         "server": "Ce serveur Overleaf ne peut ni activer ni désactiver le suivi des modifications"
       },
+      "options": "Options de suggestion",
+      "assistant": "Suggérer les modifications de l'assistant",
       "others": "Suivi des modifications pour les autres",
       "forEveryone": "Pour tout le monde",
       "forGuests": "Pour les personnes qui ont rejoint le projet par un lien"

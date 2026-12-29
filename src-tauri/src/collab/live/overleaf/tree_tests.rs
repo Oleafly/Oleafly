@@ -1682,7 +1682,11 @@ fn a_viewers_save_is_refused_as_read_only() {
     run(async {
         let rig = ready(OverleafRig::start_as(project(), DISK, "vera").await).await;
         eventually("notes is drawn", || rig.live.doc_at(NOTES).is_some()).await;
-        let outcome = rig.live.write_text(NOTES, None, "Changed\n").await.unwrap();
+        let outcome = rig
+            .live
+            .write_text(NOTES, None, "Changed\n", false)
+            .await
+            .unwrap();
         assert!(!outcome.handled);
         assert_eq!(outcome.reason.as_deref(), Some("read_only"));
         rig.finish().await;

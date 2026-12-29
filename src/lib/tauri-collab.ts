@@ -343,8 +343,20 @@ export function onCollabPresenceLeft(
   return listen<CollabPresenceLeft>(COLLAB_PRESENCE_LEFT_EVENT, ({ payload }) => handler(payload));
 }
 
-export const collabWriteText = (projectId: string, path: string, base: string | null, text: string) =>
-  invoke<import("@oleafly/backend-port").CollabWriteOutcome>("collab_write_text", { projectId, path, base, text });
+export const collabWriteText = (
+  projectId: string,
+  path: string,
+  base: string | null,
+  text: string,
+  byAssistant?: boolean,
+) =>
+  invoke<import("@oleafly/backend-port").CollabWriteOutcome>("collab_write_text", {
+    projectId,
+    path,
+    base,
+    text,
+    byAssistant,
+  });
 
 export const COLLAB_LIVE_RENAMED_EVENT = "collab-live-renamed";
 
@@ -697,6 +709,8 @@ export const collabEditModeGet = (projectId: string) =>
   invoke<CollabEditModeState>("collab_edit_mode_get", { projectId });
 export const collabEditModeSet = (projectId: string, mode: CollabEditMode, scope: CollabEditModeScope = "me") =>
   invoke<void>("collab_edit_mode_set", { projectId, mode, scope });
+export const collabAssistantSuggestsSet = (projectId: string, on: boolean) =>
+  invoke<void>("collab_assistant_suggests_set", { projectId, on });
 export const collabSuggestionList = (projectId: string, path: string) =>
   invoke<CollabSuggestionList>("collab_suggestion_list", { projectId, path });
 export const collabSuggestionCounts = (projectId: string) =>
@@ -730,7 +744,7 @@ export const COLLAB_SUGGESTION_REFUSED_EVENT = "collab://suggestion-refused";
 export interface CollabSuggestionRefused {
   projectId: string;
   path: string;
-  code: CollabErrorCode;
+  code: CollabErrorCode | "assistant_edit_not_suggested";
 }
 
 export function onCollabSuggestionRefused(handler: (payload: CollabSuggestionRefused) => void): Promise<UnlistenFn> {
