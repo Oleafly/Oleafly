@@ -372,8 +372,9 @@ const FILE_IS_GONE = /\(os error [23]\)/u;
 
 function reportFileOpenFailure(projectId: string, path: string, error: unknown): void {
   const gone = FILE_IS_GONE.test(String(error));
-  void (gone ? logWarning : logError)("open file", error);
-  if (useFilesStore.getState().projectId !== projectId) return;
+  const folderGone = reportLocationError(projectId, error);
+  void (gone || folderGone ? logWarning : logError)("open file", error);
+  if (folderGone || useFilesStore.getState().projectId !== projectId) return;
   if (gone) {
     toast.errorUnique(`open-file:${projectId}\0${path}`, i18n.t(($) => $.core.project.openFileGone, { path }));
     void useFilesStore

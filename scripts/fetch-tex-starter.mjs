@@ -20,6 +20,8 @@ const CONCURRENCY = 16;
 const ATTEMPTS = 4;
 const TIMEOUT_MS = 60_000;
 
+export const listNames = (text) => text.split(/\r?\n/u).filter(Boolean);
+
 export function parseIndex(text) {
   const files = new Map();
   for (const line of text.split("\n")) {
@@ -137,7 +139,7 @@ async function main() {
     console.log(`✓ ${PACK}`);
     return;
   }
-  const names = (await readFile(LIST, "utf8")).split("\n").filter(Boolean);
+  const names = listNames(await readFile(LIST, "utf8"));
   const source = await readFile(BUNDLE_SOURCE, "utf8");
   const origins = [bundleFiles(source)[0].url, UPSTREAM_URL.exec(source)[1]];
   const failures = [];

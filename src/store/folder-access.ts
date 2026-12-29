@@ -11,6 +11,7 @@ import {
   type TrustScope,
 } from "@/lib/tauri";
 import { notifyError } from "@/lib/toast";
+import { reportLocationError } from "@/store/project-availability";
 
 type TerminalStart = "unsettled" | "limited";
 
@@ -137,7 +138,7 @@ async function readFolderStatus(projectId: string): Promise<FolderStatus | null 
   try {
     return await projectFolderStatus(projectId);
   } catch (error) {
-    void logError("read folder status", error);
+    if (!reportLocationError(projectId, error)) void logError("read folder status", error);
     return undefined;
   }
 }

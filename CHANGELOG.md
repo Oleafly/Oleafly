@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Suggestions, hover help and error checks in Typst and LaTeX files keep working when you type an emoji. Some emoji could stop them.
 - On Windows, a save goes through when another program has the file open for a moment. It could fail with error 1175.
 - With TinyTeX, documents in Russian, Ukrainian, Bulgarian and Vietnamese compile once you accept the package offers. Oleafly missed some of the packages they need. For Russian and Ukrainian it also asked TeX Live for a language file that doesn't exist.
+- With TinyTeX, documents in Chinese that use `ctex` install and compile. The install could end in an error with every package in place, and the document never got a PDF. If that happened to you, compile again and accept any package Oleafly still offers.
+- A document that asks for the Fandol fonts says what to do about it. TeX Live no longer has them, and Oleafly kept offering to install them.
+- On Windows, Oleafly tells you when a file name has a character Windows doesn't allow, such as `:` or `?`. It used to say only that the file couldn't be renamed.
 - Downloading a template pack tries again when the server is busy. One busy answer used to stop the whole download.
 - If you rename or delete the main document right after it compiles, version history skips that compile and doesn't report a failure.
 - When you open a file that was moved or deleted outside Oleafly, the message says it's gone and the file list updates.

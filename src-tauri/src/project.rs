@@ -1938,6 +1938,19 @@ fn mutation_relative_path(
     refuse_internal_mutation_path(normalized, managed)
 }
 
+fn refuse_name_windows_cannot_store(path: &str) -> Result<(), String> {
+    path.split(['/', '\\'])
+        .filter(|name| !matches!(*name, "" | "." | ".."))
+        .find(|name| oleafly_core::portable::windows_name(name) != *name)
+        .map_or(Ok(()), |name| {
+            Err(
+                crate::app_error::AppError::new("project.name_not_allowed_windows")
+                    .param("name", name)
+                    .into(),
+            )
+        })
+}
+
 fn reserved_project_internal_path(path: &str) -> bool {
     path.split('/').next().is_some_and(|component| {
         component.eq_ignore_ascii_case(".git") || component.eq_ignore_ascii_case(".oleafly")
@@ -2745,6 +2758,9 @@ pub fn create_file(
     expected_generation: Option<u64>,
 ) -> Result<CreateFileResult, String> {
     crate::collab::suggesting::tree_change_refused(&project_id, &[&path])?;
+    if cfg!(windows) {
+        refuse_name_windows_cannot_store(&path)?;
+    }
     let relative = mutation_relative_path(&project_id, &path, false)?;
     let scope = MutationScope::subtree(mutation_parent_path(&relative));
     let admission = admit_mutation(&project_id, vec![scope], expected_generation)?;
@@ -2910,6 +2926,9 @@ pub(crate) fn rename_file_blocking(
     conflict_strategy: Option<FileConflictStrategy>,
     expected_generation: Option<u64>,
 ) -> Result<RenameFileResult, String> {
+    if cfg!(windows) {
+        refuse_name_windows_cannot_store(&to)?;
+    }
     let source_rel = mutation_relative_path(&project_id, &from, false)?;
     let destination_rel = mutation_relative_path(&project_id, &to, false)?;
     let destination_scope = MutationScope::subtree(mutation_parent_path(&destination_rel));
@@ -9571,14 +9590,15 @@ mod tests {
         import_project_zip_bytes_with, infer_main_document, is_table_import_extension,
         list_projects_blocking, normalize_loaded_tex_flavor, normalize_relative, note_asset_name,
         note_asset_path, note_origin_path, pandoc_asset_for, pandoc_version_supported, read_meta,
-        read_picked_file_bytes, rel_slash, rename_exclusive, rename_path_in_project,
-        safe_ad_hoc_project_path, search_docs, set_main_doc_synchronized, set_main_doc_unlocked,
-        set_note_related_project_blocking, text_head, try_reserve_project_directory,
-        try_reserve_project_directory_adopting, validate_conversion_export, validate_tex_flavor,
-        write_meta_at, write_project_zip, AdHocProjectFile, CreateAdHocProjectRequest,
-        CreateFileResult, FileConflictStrategy, MutationScope, NoteAssetCopy, NoteAssetOrigin,
-        PdfConversionFigure, ProjectMeta, RenameFileResult, SearchHit, TexSpec, NOTE_FILE,
-        NOTE_HEAD_BYTES, NOTE_KIND, SCRATCH_PROJECT_ID, TABLE_IMPORT_ALLOWLIST_LIMIT,
+        read_picked_file_bytes, refuse_name_windows_cannot_store, rel_slash, rename_exclusive,
+        rename_path_in_project, safe_ad_hoc_project_path, search_docs, set_main_doc_synchronized,
+        set_main_doc_unlocked, set_note_related_project_blocking, text_head,
+        try_reserve_project_directory, try_reserve_project_directory_adopting,
+        validate_conversion_export, validate_tex_flavor, write_meta_at, write_project_zip,
+        AdHocProjectFile, CreateAdHocProjectRequest, CreateFileResult, FileConflictStrategy,
+        MutationScope, NoteAssetCopy, NoteAssetOrigin, PdfConversionFigure, ProjectMeta,
+        RenameFileResult, SearchHit, TexSpec, NOTE_FILE, NOTE_HEAD_BYTES, NOTE_KIND,
+        SCRATCH_PROJECT_ID, TABLE_IMPORT_ALLOWLIST_LIMIT,
     };
     use std::collections::HashMap;
     use std::io::Write;
@@ -15209,6 +15229,45 @@ mod tests {
             "a file"
         );
         std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn names_windows_cannot_store_are_refused_with_the_name() {
+        for (path, name) in [
+            ("figures/fig:1.tex", "fig:1.tex"),
+            ("what?.tex", "what?.tex"),
+            ("chapters/notes.", "notes."),
+            ("aux.tex", "aux.tex"),
+            ("a|b/main.tex", "a|b"),
+        ] {
+            let error = refuse_name_windows_cannot_store(path).unwrap_err();
+            let error: serde_json::Value =
+                serde_json::from_str(error.strip_prefix("@oleafly/error:").unwrap()).unwrap();
+            assert_eq!(error["code"], "project.name_not_allowed_windows");
+            assert_eq!(error["params"]["name"], name);
+        }
+        let long_chinese_name = format!("章节/{}.tex", "引".repeat(100));
+        for path in ["main.tex", "a\\b.tex", ".latexmkrc", &long_chinese_name] {
+            assert_eq!(refuse_name_windows_cannot_store(path), Ok(()), "{path}");
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_file_with_a_name_windows_cannot_store_is_never_created() {
+        let error =
+            crate::project::create_file("missing".into(), "fig:1.tex".into(), false, None, None)
+                .err();
+        assert!(error.is_some_and(|error| error.contains("project.name_not_allowed_windows")));
+        let error = crate::project::rename_file_blocking(
+            "missing".into(),
+            "main.tex".into(),
+            "fig:1.tex".into(),
+            None,
+            None,
+        )
+        .err();
+        assert!(error.is_some_and(|error| error.contains("project.name_not_allowed_windows")));
     }
 
     #[test]

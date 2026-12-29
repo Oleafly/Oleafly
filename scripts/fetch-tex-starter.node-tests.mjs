@@ -4,9 +4,14 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { buildTar, PACK, parseIndex, planRanges } from "./fetch-tex-starter.mjs";
+import { buildTar, listNames, PACK, parseIndex, planRanges } from "./fetch-tex-starter.mjs";
 
-const lines = async (path) => (await readFile(new URL(path, import.meta.url), "utf8")).split("\n").filter(Boolean);
+const lines = async (path) => listNames(await readFile(new URL(path, import.meta.url), "utf8"));
+
+test("a list checked out with Windows line ends names the same files", () => {
+  assert.deepEqual(listNames("8r.enc\r\na.sty\r\n"), ["8r.enc", "a.sty"]);
+  assert.deepEqual(listNames("8r.enc\na.sty\n"), ["8r.enc", "a.sty"]);
+});
 
 test("the bundle index gives each file its place", () => {
   assert.deepEqual([...parseIndex("a.sty 512 6\nb.sty 1536 41\n").values()], [

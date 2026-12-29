@@ -286,7 +286,7 @@ fn parse_search_result(stdout: &str) -> Result<SearchResult, String> {
 }
 
 pub(super) fn package_command_error(output: &TexUtilityOutput, fallback: &str) -> String {
-    let detail = format!("{}\n{}", output.stdout.trim(), output.stderr.trim());
+    let detail = format!("{}\n{}", output.stderr.trim(), output.stdout.trim());
     if detail.trim().is_empty() {
         fallback.into()
     } else {
@@ -348,6 +348,9 @@ fn resolve_providers(result: SearchResult, files: &[String]) -> Result<Vec<Strin
         match providers.as_slice() {
             [name] => {
                 packages.insert(name.clone());
+            }
+            [] if file.starts_with("Fandol") => {
+                return Err(AppError::new("tex.fandol_fonts_removed").into())
             }
             [] => {
                 return Err(AppError::new("tex.package_no_provider")
@@ -546,8 +549,7 @@ mod tests {
             stderr: "permission denied".into(),
         };
         let error = package_command_error(&output, "Install failed.");
-        assert!(error.contains("repository details"));
-        assert!(error.contains("permission denied"));
+        assert_eq!(error, "permission denied\nrepository details");
         let empty = TexUtilityOutput {
             success: false,
             stdout: String::new(),
@@ -837,6 +839,12 @@ mod tests {
             "{none}"
         );
         assert!(none.contains("\"file\":\"thesis.cls\""), "{none}");
+        let fandol = ["FandolSong-Regular.otf".into()];
+        let removed = resolve_providers(results(serde_json::json!({})), &fandol).unwrap_err();
+        assert!(
+            removed.contains("\"code\":\"tex.fandol_fonts_removed\""),
+            "{removed}"
+        );
         let result = results(serde_json::json!({
             "a": ["texmf-dist/tex/latex/a/thesis.cls"],
             "b": ["texmf-dist/tex/latex/b/thesis.cls"]

@@ -1764,6 +1764,15 @@ describe("a project folder that goes away", () => {
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
+  it("opens nothing and says so once, through the folder notice, when the folder is gone", async () => {
+    mocks.readFileContent.mockRejectedValue(missing);
+    await useFilesStore.getState().openFile("intro.tex");
+    expect(useProjectAvailabilityStore.getState().availability).toBe("missing");
+    expect(mocks.logWarning).toHaveBeenCalledWith("open file", missing);
+    expect(mocks.logError).not.toHaveBeenCalled();
+    expect(mocks.toastErrorUnique).not.toHaveBeenCalled();
+  });
+
   it("blocks closing with unsaved edits without writing to the missing folder", async () => {
     useFilesStore.setState({ files: { "main.tex": { content: "typed\n", dirty: true } } });
     useProjectAvailabilityStore.getState().report("linked-a", "missing");

@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "プロジェクト名は空にできません。",
     "name_conflict": "{{name}} という名前のプロジェクトはすでに存在します。",
+    "name_not_allowed_windows": "Windows では「{{name}}」という名前を使えません。< > : \" | ? * と末尾のピリオドやスペースを取り除き、CON や AUX などの予約名は避けてください。",
     "import_failed": "Pandoc がこの文書を読み込めませんでした。",
     "folder_unavailable": "新しいプロジェクトフォルダを確保できませんでした。",
     "not_found": "このプロジェクトはライブラリにもうありません。",
@@ -173,6 +174,7 @@
     "missing_files_count": "見つからない LaTeX ファイルを 1 個以上 8 個以下で選んでください。",
     "invalid_package_file": "Oleafly は {{file}} を LaTeX のパッケージファイルとして検索できません。",
     "package_no_provider": "{{file}} を提供する TeX Live のパッケージはありません。このファイルが大学や出版社のテンプレートのものである場合は、元のテンプレートからプロジェクトに追加してください。",
+    "fandol_fonts_removed": "TeX Live には Fandol フォントが含まれなくなりました。文書の fontset=fandol を fontset=yinshui に変更するか、このプロジェクトを Fandol が残っている Tectonic に切り替えてください。",
     "package_several_providers": "{{file}} を提供する TeX Live のパッケージが複数あります: {{packages}}。設定 > エンジン > LaTeX で検索し、テンプレートに必要なものをインストールしてください。",
     "package_install_had_no_effect": "パッケージはインストールされましたが、{{files}} はまだ見つかりません。お使いの TeX ディストリビューション自身のパッケージマネージャーでインストールしてから、もう一度コンパイルしてください。",
     "explain": {

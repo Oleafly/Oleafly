@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "Proje adı boş olamaz.",
     "name_conflict": "{{name}} adlı bir proje zaten var.",
+    "name_not_allowed_windows": "Windows \"{{name}}\" adına izin vermiyor. < > : \" | ? * karakterlerini ve sondaki noktayı ya da boşluğu çıkarın, CON veya AUX gibi ayrılmış adlardan kaçının.",
     "import_failed": "Pandoc bu belgeyi içe aktaramadı.",
     "folder_unavailable": "Yeni bir proje klasörü ayrılamadı.",
     "not_found": "Bu proje artık kitaplığınızda değil.",
@@ -174,6 +175,7 @@
     "missing_files_count": "Bir ile sekiz arasında eksik LaTeX dosyası seçin.",
     "invalid_package_file": "Oleafly {{file}} dosyasını bir LaTeX paket dosyası olarak arayamaz.",
     "package_no_provider": "TeX Live'da {{file}} dosyasını sağlayan bir paket yok. Bu dosya üniversitenizin ya da yayıncınızın şablonuna aitse onu özgün şablondan projeye ekleyin.",
+    "fandol_fonts_removed": "TeX Live'da artık Fandol yazı tipleri yok. Belgenizde fontset=fandol yerine fontset=yinshui yazın veya bu projeyi, bu yazı tiplerini hâlâ içeren Tectonic'e geçirin.",
     "package_several_providers": "Birkaç TeX Live paketi {{file}} dosyasını sağlıyor: {{packages}}. Bunları Ayarlar > Motorlar > LaTeX bölümünde arayın ve şablonunuzun ihtiyaç duyduğunu kurun.",
     "package_install_had_no_effect": "Paket kuruldu, ancak {{files}} hâlâ bulunamıyor. TeX dağıtımınızın kendi paket yöneticisiyle kurun, sonra yeniden derleyin.",
     "explain": {
