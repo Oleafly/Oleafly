@@ -130,6 +130,9 @@ fn export_store_to_path(store: &Store, destination: &str, password: &str) -> Res
     if stats.checkpoint_count == 0 {
         return Err("This project does not have any Checkpoints to export.".into());
     }
+    if !stats.fits_archive {
+        return Err(AppError::new("checkpoint.archive_too_large").into());
+    }
     let destination = validated_export_destination(store, destination)?;
     let parent = destination
         .parent()
@@ -691,6 +694,30 @@ mod tests {
 
         assert!(export_store_to_path(&source, archive.to_str().unwrap(), "short").is_err());
         assert_eq!(fs::read(archive).unwrap(), b"existing archive");
+    }
+
+    #[test]
+    fn a_history_too_large_for_one_archive_says_so_and_writes_nothing() {
+        let directory = tempdir().unwrap();
+        let source = populated_store(
+            &directory.path().join("source-history"),
+            &directory.path().join("project"),
+        );
+        rusqlite::Connection::open(source.root().join("catalog.sqlite3"))
+            .unwrap()
+            .execute("UPDATE checkpoints SET logical_bytes = 1 << 40", [])
+            .unwrap();
+        let archive = directory.path().join("paper.oleafly-checkpoints");
+
+        let error = export_store_to_path(
+            &source,
+            archive.to_str().unwrap(),
+            "correct horse battery staple",
+        )
+        .unwrap_err();
+
+        assert!(error.contains("checkpoint.archive_too_large"), "{error}");
+        assert!(!archive.exists());
     }
 
     #[test]

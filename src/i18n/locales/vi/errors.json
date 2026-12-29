@@ -360,7 +360,8 @@
   "checkpoint": {
     "library_history_for_folder": "Lịch sử điểm lưu này đến từ một dự án trong Thư viện Oleafly, nên không thể dùng với thư mục mở tại chỗ.",
     "folder_history_for_library": "Lịch sử điểm lưu này đến từ thư mục mở tại chỗ, nên không thể dùng với dự án trong Thư viện Oleafly.",
-    "restore_path_blocked": "Oleafly không thể khôi phục {{path}} vì có liên kết hoặc thứ khác không phải tệp chắn đường. Hãy di chuyển nó và thử lại."
+    "restore_path_blocked": "Oleafly không thể khôi phục {{path}} vì có liên kết hoặc thứ khác không phải tệp chắn đường. Hãy di chuyển nó và thử lại.",
+    "archive_too_large": "Lịch sử điểm lưu này quá lớn để chứa trong một kho lưu trữ. Hãy xóa các điểm lưu cũ hơn, rồi xuất lại."
   },
   "acp": {
     "program": {

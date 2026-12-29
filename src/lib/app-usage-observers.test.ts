@@ -1,3 +1,4 @@
+import type { LibraryLayout } from "@oleafly/backend-port";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const countUse = vi.fn();
@@ -17,9 +18,24 @@ vi.mock("@/lib/theme", () => ({
   getStoredPreference: () => "dark",
 }));
 
+vi.mock("@/lib/tauri", async (original) => ({
+  ...(await original<typeof import("@/lib/tauri")>()),
+  libraryLayoutLoad: vi.fn(),
+  libraryLayoutSave: vi.fn(),
+}));
+
+vi.mock("@/lib/log", () => ({ logError: vi.fn() }));
+
 import { extraUsageCatalog, installAppUsageObservers, resetAppUsageObserversForTests } from "./app-usage-observers";
 import { LIVE_PAGES_OFF, useLivePagesStore } from "@/features/live-pages/store";
-import { EMPTY_LAYOUT } from "@/lib/library-layout";
+import {
+  createFolder,
+  createWorkspace,
+  EMPTY_LAYOUT,
+  removeFolder,
+  topOf,
+} from "@/lib/library-layout";
+import { libraryLayoutLoad, libraryLayoutSave } from "@/lib/tauri";
 import { useDiffStore } from "@/store/diff";
 import { useHomeViewStore } from "@/store/home-view";
 import { useInlineEditStore } from "@/store/inlineEdit";
@@ -222,39 +238,89 @@ describe("installAppUsageObservers", () => {
       props: { engine: "latex", compiler: "texyon" },
     });
 
-    useLibraryLayoutStore.setState({
-      layout: {
-        ...EMPTY_LAYOUT,
-        revision: 1,
-        workspaces: [...EMPTY_LAYOUT.workspaces, { id: "w2", name: "Lab" }],
-        folders: [{ id: "f1", workspace: "main", parent: null, name: "Papers", color: "#fff" }],
-      },
-      place: { workspace: "w2", folder: "f1" },
-    });
-    expect(countUse).toHaveBeenCalledWith("workspace.create");
-    expect(countUse).toHaveBeenCalledWith("folder.create");
-    expect(countUse).toHaveBeenCalledWith("folder.open");
-
-    useLibraryLayoutStore.setState({
-      layout: {
-        ...EMPTY_LAYOUT,
-        revision: 2,
-        workspaces: [...EMPTY_LAYOUT.workspaces, { id: "w2", name: "Lab" }],
-        folders: [
-          { id: "f1", workspace: "main", parent: null, name: "Papers", color: "#fff" },
-          { id: "f2", workspace: "main", parent: "f1", name: "2026", color: "#fff" },
-        ],
-      },
-      place: { workspace: "main", folder: "f2" },
-    });
-    expect(countUse).toHaveBeenCalledWith("workspace.switch");
-    expect(trackEvent).toHaveBeenCalledWith("folder.create", "workspace", {
-      props: { nested: true, total: 2 },
-    });
-
     useLivePagesStore.setState({ shown: true, projectId: "p2", engine: "typst" });
     expect(trackEvent).toHaveBeenCalledWith("live.pages", "live", {
       props: { engine: "typst", compiler: "tinymist" },
+    });
+  });
+
+  describe("library folders and workspaces", () => {
+    const PAPERS = { id: "papers", workspace: "main", parent: null, name: "Papers", color: "#fff" };
+    const YEAR = { id: "year", workspace: "main", parent: "papers", name: "2026", color: "#fff" };
+    const layouts = () => useLibraryLayoutStore.getState();
+    const uses = (key: string) => countUse.mock.calls.filter(([used]) => used === key).length;
+    const saved = () => vi.waitFor(() => expect(layouts().layout).toBe(disk));
+    let disk: LibraryLayout;
+
+    beforeEach(() => {
+      disk = { ...EMPTY_LAYOUT, revision: 5 };
+      vi.mocked(libraryLayoutLoad).mockReset().mockImplementation(async () => ({ layout: disk, writable: true }));
+      vi.mocked(libraryLayoutSave)
+        .mockReset()
+        .mockImplementation(async (revision, layout) => {
+          disk = { ...layout, revision: revision + 1 };
+          return { saved: true, layout: disk };
+        });
+      layouts().adopt({ layout: EMPTY_LAYOUT, writable: true });
+      installAppUsageObservers();
+    });
+
+    it("counts each folder and workspace someone makes once", async () => {
+      layouts().adopt({ layout: disk, writable: true });
+      layouts().change(createFolder(PAPERS));
+      await saved();
+      layouts().change(createFolder(YEAR));
+      layouts().change(createWorkspace({ id: "lab", name: "Lab" }));
+      await saved();
+      layouts().open({ workspace: "main", folder: "year" });
+      layouts().open(topOf("lab"));
+
+      expect(uses("folder.create")).toBe(2);
+      expect(uses("workspace.create")).toBe(1);
+      expect(uses("folder.open")).toBe(1);
+      expect(uses("workspace.switch")).toBe(1);
+      expect(trackEvent).toHaveBeenCalledWith("folder.create", "workspace", {
+        props: { nested: false, total: 1 },
+      });
+      expect(trackEvent).toHaveBeenCalledWith("folder.create", "workspace", {
+        props: { nested: true, total: 2 },
+      });
+    });
+
+    it("doesn't count a folder that comes back when its removal is undone", async () => {
+      layouts().adopt({ layout: { ...disk, folders: [PAPERS] }, writable: true });
+      const undoRemoval = layouts().change(removeFolder("papers"));
+      await saved();
+      undoRemoval?.();
+      await saved();
+
+      expect(layouts().layout.folders).toEqual([PAPERS]);
+      expect(uses("folder.create")).toBe(0);
+    });
+
+    it("doesn't count folders and workspaces that were loaded", async () => {
+      layouts().adopt({ layout: { ...disk, folders: [PAPERS] }, writable: true });
+      disk = {
+        ...disk,
+        revision: 6,
+        workspaces: [...disk.workspaces, { id: "lab", name: "Lab" }],
+        folders: [PAPERS, YEAR],
+      };
+      layouts().noteRevision(6);
+      await saved();
+
+      expect(uses("folder.create")).toBe(0);
+      expect(uses("workspace.create")).toBe(0);
+    });
+
+    it("counts a folder once when saving it fails", async () => {
+      layouts().adopt({ layout: disk, writable: true });
+      vi.mocked(libraryLayoutSave).mockRejectedValueOnce(new Error("the disk is full"));
+      layouts().change(createFolder(PAPERS));
+      await vi.waitFor(() => expect(layouts().layout.folders).toEqual([]));
+      layouts().noteRevision(5);
+
+      expect(uses("folder.create")).toBe(1);
     });
   });
 

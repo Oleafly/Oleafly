@@ -362,7 +362,8 @@
   "checkpoint": {
     "library_history_for_folder": "Deze checkpointgeschiedenis komt uit een project in je Oleafly-bibliotheek en kan daarom niet worden gebruikt met een map die op zijn eigen locatie is geopend.",
     "folder_history_for_library": "Deze checkpointgeschiedenis komt uit een map die op zijn eigen locatie is geopend en kan daarom niet worden gebruikt met een project in je Oleafly-bibliotheek.",
-    "restore_path_blocked": "Oleafly kan {{path}} niet terugzetten, omdat er een link of iets anders dat geen bestand is in de weg staat. Verplaats het en probeer het opnieuw."
+    "restore_path_blocked": "Oleafly kan {{path}} niet terugzetten, omdat er een link of iets anders dat geen bestand is in de weg staat. Verplaats het en probeer het opnieuw.",
+    "archive_too_large": "Deze checkpointgeschiedenis is te groot voor één archief. Verwijder oudere checkpoints en exporteer daarna opnieuw."
   },
   "acp": {
     "program": {

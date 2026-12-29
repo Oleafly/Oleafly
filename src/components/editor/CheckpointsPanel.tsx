@@ -1392,7 +1392,11 @@ export function CheckpointsPanel({
       toast.success(t(($) => $.editor.checkpoints.toast.exported));
     } catch (error) {
       if (!isCurrentAction(action)) return;
-      notifyError("export checkpoints", error, t(($) => $.editor.checkpoints.toast.exportFailed));
+      notifyError(
+        "export checkpoints",
+        error,
+        decodeAppError(error) ? undefined : t(($) => $.editor.checkpoints.toast.exportFailed),
+      );
     } finally {
       if (isCurrentAction(action)) setBusyAction(null);
     }

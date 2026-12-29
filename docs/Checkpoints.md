@@ -120,8 +120,13 @@ of the Versioning window.
 
 History is stored outside the project in a per-project content-addressed store
 under the Oleafly data directory. Duplicate content is stored once for the same
-project. Capture is streamed with bounded memory and explicit file, checkpoint,
-and chunk-reference limits, and a capture that exceeds them is not published.
+project, so saving a large folder many times takes up little extra space.
+Capture is streamed with bounded memory. A project's history can hold 4,096
+checkpoints, 256 MB of file lists and 250,000 chunk references. Every file in
+every checkpoint takes at least one reference. When the history is full, Oleafly
+says so and saves nothing new until you delete older checkpoints. It never
+deletes one by itself.
+
 Deleting a project permanently removes its checkpoint data. Moving a project to
 the Recycle Bin keeps the history recoverable. A duplicated project receives a
 new identity and starts with empty history.
@@ -132,6 +137,10 @@ Export and import use a password-encrypted history archive. Oleafly streams
 the records through authenticated encryption, so plaintext history is never
 written to a temporary file, and import verifies the complete archive before
 any new record becomes visible.
+
+An archive holds every checkpoint in full, so it can be much larger than the
+history on disk. The limit is 128 GB. When a history is over it, delete older
+checkpoints before you export.
 
 An archive keeps each checkpoint's version number. Import gives a checkpoint
 its number back and puts it back in its place in the timeline. If another
