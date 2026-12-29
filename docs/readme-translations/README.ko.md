@@ -24,7 +24,7 @@ Oleafly는 과학 연구 글쓰기를 위한 무료 오픈 소스 작업 공간�
 </p>
 
 
-영원히 무료 · 오픈 소스 · Oleafly 계정 없음 · 추적 없음
+영원히 무료 · 오픈 소스 · Oleafly 계정 없음
 
 </div>
 
@@ -34,7 +34,7 @@ Oleafly는 과학 연구 글쓰기를 위한 무료 오픈 소스 작업 공간�
 
 ## Oleafly를 선택하는 이유
 
-수년 동안 연구 글쓰기는 빌려 쓰는 것이었습니다. 연구 작업은 남의 서버에 놓이고, 연구자에게 가장 필요한 기능은 유료 요금제 뒤에 잠겨 있습니다. Oleafly에서는 이 모두를 무료로 쓸 수 있습니다. 초대한 공동 저자 모두와 하는 실시간 협업, 전체 버전 이력, 모든 Git 호스트와의 동기화, Zotero, 문법 검사, 그리고 연구실이 운영하는 서버에서 내 로그인이나 키로 쓰는 AI 에이전트가 그렇습니다. 계정이 필요 없고, 텔레메트리를 보내지 않으며, 오프라인에서도 작동합니다.
+수년 동안 연구 글쓰기는 빌려 쓰는 것이었습니다. 연구 작업은 남의 서버에 놓이고, 연구자에게 가장 필요한 기능은 유료 요금제 뒤에 잠겨 있습니다. Oleafly에서는 이 모두를 무료로 쓸 수 있습니다. 초대한 공동 저자 모두와 하는 실시간 협업, 전체 버전 이력, 모든 Git 호스트와의 동기화, Zotero, 문법 검사, 그리고 연구실이 운영하는 서버에서 내 로그인이나 키로 쓰는 AI 에이전트가 그렇습니다. 계정이 필요 없고, 오프라인에서도 작동합니다.
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/hero.webp" alt="LaTeX 연구 논문이 열린 Oleafly: 왼쪽의 파일 트리, 개요 및 구조, 공동 저자 다섯 명의 커서와 강조 표시된 댓글이 있는 소스, 그리고 컴파일된 PDF" width="100%" />
@@ -542,7 +542,7 @@ Oleafly 계정은 필요하지 않습니다. 어디에도 로그인하지 않고
 
 [Discord의 Oleafly 커뮤니티](https://oleafly.com/discord)에 참여해 질문하고, 잘 풀리지 않는 빌드에 도움을 받고, 쓰고 있는 글을 공유하고, 다음에 만들 기능에 투표하세요. 무료이며 누구나 참여할 수 있습니다. GitHub가 더 편하다면 [GitHub Issues](https://github.com/Oleafly/Oleafly/issues)에서 버그를 신고하거나 기능을 요청하세요.
 
-Oleafly는 텔레메트리를 수집하지 않으므로 누가 쓰는지는 직접 알려 주기 전까지 아무도 모릅니다. 학위 논문이나 연구실의 논문을 Oleafly로 쓰고 있나요? [Who's using Oleafly?](https://github.com/Oleafly/Oleafly/discussions/502)에서 인사를 남겨 주세요.
+학위 논문이나 연구실의 논문을 Oleafly로 쓰고 있나요? [Who's using Oleafly?](https://github.com/Oleafly/Oleafly/discussions/502)에서 인사를 남겨 주세요.
 
 Oleafly는 [Prajwal Murthy](https://github.com/prajwal-svm)와 기여자가 만들고 있습니다. 코드, 템플릿, 문서 및 피드백에 대한 기여를 환영합니다. 참여하려면 [기여 가이드](../../CONTRIBUTING.md)를 읽어 보세요.
 

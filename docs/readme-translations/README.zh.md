@@ -24,7 +24,7 @@ Oleafly 是一个免费、开源的科学研究写作工作台。它包括：适
 </p>
 
 
-永久免费 · 开源 · 无需 Oleafly 账户 · 无跟踪
+永久免费 · 开源 · 无需 Oleafly 账户
 
 </div>
 
@@ -34,7 +34,7 @@ Oleafly 是一个免费、开源的科学研究写作工作台。它包括：适
 
 ## 为什么选择 Oleafly
 
-多年来，科研写作一直是租来的。你的研究工作放在别人的服务器上，研究者最需要的功能被锁在付费方案之后。有了 Oleafly，这些都是免费的。这包括：与你邀请的任意数量合作者实时协作、完整的版本历史、与任何 Git 托管服务同步、Zotero、语法检查，以及使用你自己的登录或密钥的 AI 代理，服务器由你的实验室运行。它无需账户，不发送遥测数据，离线也能使用。
+多年来，科研写作一直是租来的。你的研究工作放在别人的服务器上，研究者最需要的功能被锁在付费方案之后。有了 Oleafly，这些都是免费的。这包括：与你邀请的任意数量合作者实时协作、完整的版本历史、与任何 Git 托管服务同步、Zotero、语法检查，以及使用你自己的登录或密钥的 AI 代理，服务器由你的实验室运行。它无需账户，离线也能使用。
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/hero.webp" alt="Oleafly 中打开的一篇 LaTeX 研究论文：左侧是文件树、大纲和结构，旁边是带有五位合作者光标和高亮评论的源文件，以及编译后的 PDF" width="100%" />
@@ -542,7 +542,7 @@ Linux 软件包需要 glibc 2.35 或更高版本（Ubuntu 22.04、Debian 12 或�
 
 欢迎加入 [Discord 上的 Oleafly 社区](https://oleafly.com/discord)：提问、为难缠的编译问题寻求帮助、展示你正在写的内容，并为接下来要开发的功能投票。社区免费，向所有人开放。更习惯用 GitHub？可以在 [GitHub Issues](https://github.com/Oleafly/Oleafly/issues) 报告错误或请求功能。
 
-Oleafly 不收集遥测数据，所以在你主动说出来之前，没有人知道谁在使用它。正在用它写学位论文或实验室的论文？欢迎到[谁在使用 Oleafly？](https://github.com/Oleafly/Oleafly/discussions/502)打个招呼。
+正在用 Oleafly 写学位论文或实验室的论文？欢迎到[谁在使用 Oleafly？](https://github.com/Oleafly/Oleafly/discussions/502)打个招呼。
 
 Oleafly 由 [Prajwal Murthy](https://github.com/prajwal-svm) 和贡献者共同构建。代码、模板、文档和反馈方面的贡献都很欢迎。阅读[贡献指南](../../CONTRIBUTING.md)参与项目。
 

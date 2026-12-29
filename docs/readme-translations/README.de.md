@@ -24,7 +24,7 @@ Oleafly ist ein kostenloser Open-Source-Arbeitsbereich für das wissenschaftlich
 </p>
 
 
-Für immer kostenlos · Open Source · Kein Oleafly-Konto · Kein Tracking
+Für immer kostenlos · Open Source · Kein Oleafly-Konto
 
 </div>
 
@@ -34,7 +34,7 @@ Für immer kostenlos · Open Source · Kein Oleafly-Konto · Kein Tracking
 
 ## Warum Oleafly
 
-Seit Jahren wird das Schreiben in der Forschung nur gemietet. Deine Forschungsarbeit liegt auf dem Server von jemand anderem, und was Forschende am meisten brauchen, steckt hinter einem Bezahltarif. Mit Oleafly bekommst du das alles kostenlos. Das heißt Zusammenarbeit in Echtzeit mit so vielen Mitautor:innen, wie du einlädst, vollständige Versionshistorie, Synchronisierung mit jedem Git-Host, Zotero, Grammatikprüfung und KI-Agenten mit deiner eigenen Anmeldung oder deinem eigenen Schlüssel, auf einem Server, den deine Arbeitsgruppe betreibt. Es braucht kein Konto, sendet keine Telemetrie und funktioniert offline.
+Seit Jahren wird das Schreiben in der Forschung nur gemietet. Deine Forschungsarbeit liegt auf dem Server von jemand anderem, und was Forschende am meisten brauchen, steckt hinter einem Bezahltarif. Mit Oleafly bekommst du das alles kostenlos. Das heißt Zusammenarbeit in Echtzeit mit so vielen Mitautor:innen, wie du einlädst, vollständige Versionshistorie, Synchronisierung mit jedem Git-Host, Zotero, Grammatikprüfung und KI-Agenten mit deiner eigenen Anmeldung oder deinem eigenen Schlüssel, auf einem Server, den deine Arbeitsgruppe betreibt. Es braucht kein Konto und funktioniert offline.
 
 <p align="center">
   <img src="https://cdn.oleafly.com/images/readme/0.5.0/hero.webp" alt="Oleafly mit einem geöffneten LaTeX-Forschungspaper: links Dateibaum, Gliederung und Struktur, daneben der Quelltext mit den Cursorn und hervorgehobenen Kommentaren von fünf Mitautor:innen sowie das kompilierte PDF" width="100%" />
@@ -542,7 +542,7 @@ Danke an alle, die einen Pull Request geschickt haben, und an die Menschen, dere
 
 Tritt der [Oleafly-Community auf Discord](https://oleafly.com/discord) bei: Stelle Fragen, hol dir Hilfe bei einem störrischen Build, zeig, woran du schreibst, und stimme darüber ab, was als Nächstes gebaut wird. Kostenlos und offen für alle. Lieber auf GitHub? Melde einen Fehler oder wünsche dir eine Funktion in den [GitHub Issues](https://github.com/Oleafly/Oleafly/issues).
 
-Oleafly sammelt keine Telemetrie, also weiß niemand, wer es nutzt, bis du es sagst. Schreibst du deine Dissertation oder die Paper deiner Arbeitsgruppe damit? Sag Hallo in [Wer nutzt Oleafly?](https://github.com/Oleafly/Oleafly/discussions/502).
+Schreibst du deine Dissertation oder die Paper deiner Arbeitsgruppe mit Oleafly? Sag Hallo in [Wer nutzt Oleafly?](https://github.com/Oleafly/Oleafly/discussions/502).
 
 Oleafly wird von [Prajwal Murthy](https://github.com/prajwal-svm) und Mitwirkenden entwickelt. Beiträge zu Code, Vorlagen, Dokumentation und Feedback sind willkommen. Lies den [Leitfaden zum Mitwirken](../../CONTRIBUTING.md), wenn du dich beteiligen möchtest.
 
