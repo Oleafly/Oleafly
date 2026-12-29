@@ -303,12 +303,12 @@ describe("installAppUsageObservers", () => {
 
     useVisualModeStore.setState({
       files: { "main.tex": "code" },
-      markdownSplitLayout: "preview",
+      markdownSplitLayout: "stacked",
     });
     useVisualModeStore.setState({
       files: { "main.tex": "code" },
     });
-    expect(countUse).toHaveBeenCalledWith("editor.md_layout.preview");
+    expect(countUse).toHaveBeenCalledWith("editor.md_layout.stacked");
 
     useHomeViewStore.setState({ page: "reference", activeReferenceTool: "bibtex" as never });
     expect(countUse).toHaveBeenCalledWith("tool.page.reference");
