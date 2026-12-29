@@ -34,13 +34,15 @@ export function RenameField({
     onDone(name, end, target);
   };
   const leave = (target: EventTarget | null) => finish(buttonsCancel && movedToButton(target) ? null : value, "blur", target);
+  const latestLeave = useRef(leave);
+  latestLeave.current = leave;
   useEffect(() => {
     const onPointerDown = ({ target }: PointerEvent) => {
-      if (target instanceof Node && !ref.current?.contains(target)) leave(target);
+      if (target instanceof Node && !ref.current?.contains(target)) latestLeave.current(target);
     };
     window.addEventListener("pointerdown", onPointerDown, true);
     return () => window.removeEventListener("pointerdown", onPointerDown, true);
-  });
+  }, [ref]);
   return (
     <Input
       ref={ref}

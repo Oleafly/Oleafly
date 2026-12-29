@@ -2,6 +2,7 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { loadNamespace } from "@/i18n";
 import { useSettingsStore } from "@/store/settings";
 
 const imported = vi.hoisted(() => ({ collaboration: false }));
@@ -62,6 +63,7 @@ describe("warming the settings tabs", () => {
     preloadIntent("settings");
     await idle(2_000, () => imported.collaboration);
     expect(imported.collaboration).toBe(true);
+    await Promise.all([import("@/features/collab/CollaborationSection"), loadNamespace("collab")]);
     await idle(2);
     stopWarming();
     vi.useRealTimers();

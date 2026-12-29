@@ -1828,7 +1828,7 @@ async fn folders_travel_with_a_sync_and_downloads_land_in_them() {
 
     let state = crate::cloud::state::snapshot().unwrap().layout;
     assert_eq!(state.error, None);
-    assert_eq!(state.known.len(), 2);
+    assert_eq!(state.clouds.len(), 2);
 
     harness
         .fake
@@ -1843,6 +1843,78 @@ async fn folders_travel_with_a_sync_and_downloads_land_in_them() {
         harness.remote(LAYOUT_REMOTE).as_deref(),
         Some(r#"{"version":9}"#)
     );
+}
+
+#[tokio::test]
+async fn folders_missing_from_an_old_local_backup_come_back_from_the_cloud() {
+    let harness = Harness::new().await;
+    harness.connect().await;
+    harness.project("thesis", "Thesis", &[("main.tex", "thesis")]);
+    harness.project("grant", "Grant", &[("main.tex", "grant")]);
+    arrange(|layout| put_in_folder(layout, "f-phd", "PhD", "thesis"));
+    sync().await;
+    let root = harness._dir.path();
+    let backup = std::fs::read(root.join("library-layout.backup.json")).unwrap();
+    arrange(|layout| put_in_folder(layout, "f-money", "Money", "grant"));
+    cloud_layout_sync(false).await.unwrap();
+
+    std::fs::write(root.join("library-layout.backup.json"), backup).unwrap();
+    std::fs::write(root.join("library-layout.json"), "{").unwrap();
+    assert_eq!(folder_named(&arranged(), "grant"), None);
+    for name in ["Doctorate", "Doctoral work"] {
+        arrange(|layout| layout["folders"][0]["name"] = json!(name));
+    }
+    cloud_layout_sync(false).await.unwrap();
+    assert_eq!(folder_named(&arranged(), "grant").as_deref(), Some("Money"));
+    let sent: Value = serde_json::from_str(&harness.remote(LAYOUT_REMOTE).unwrap()).unwrap();
+    let grant = cloud_of("grant").to_string();
+    assert_eq!(folder_named(&sent, &grant).as_deref(), Some("Money"));
+}
+
+#[tokio::test]
+async fn an_arrangement_from_a_newer_version_stays_reported_and_is_not_backed_up_cut_down() {
+    let harness = Harness::new().await;
+    harness.connect().await;
+    harness.project("thesis", "Thesis", &[("main.tex", "thesis")]);
+    arrange(|layout| put_in_folder(layout, "f-phd", "PhD", "thesis"));
+    sync().await;
+    let newer = br#"{"version":9}"#;
+    harness
+        .fake
+        .with(|dropbox| dropbox.write(LAYOUT_REMOTE, newer.to_vec()));
+    sync().await;
+    let problem = || crate::cloud::state::snapshot().unwrap().layout.error;
+    assert!(problem().is_some());
+    arrange(|layout| {
+        layout["projects"]["only-here"] = json!({"workspace": "main", "folder": "f-phd"});
+    });
+    cloud_layout_sync(false).await.unwrap();
+    assert!(problem().is_some());
+    assert_eq!(harness.remote(LAYOUT_REMOTE).unwrap().as_bytes(), newer);
+
+    let path = harness._dir.path().join("library-layout.json");
+    let mut local: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    local["version"] = json!(9);
+    std::fs::write(&path, local.to_string()).unwrap();
+    cloud_backup_set_settings(
+        serde_json::from_value(json!({"everyHours": 24, "keep": 5, "includeProjects": true}))
+            .unwrap(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        view(cloud_backup_run(false).await.unwrap())["error"],
+        Value::Null
+    );
+    let backup = view(cloud_backup_list().await.unwrap())[0].clone();
+    let set = harness
+        .remote(&format!(
+            "/backups/{}/sets/{}.json",
+            text(&backup["device"]),
+            text(&backup["id"])
+        ))
+        .unwrap();
+    assert!(!set.contains("library_layout"));
 }
 
 #[tokio::test]

@@ -600,13 +600,17 @@ async fn finish_connect(provider: ProviderKind, tokens: TokenSet) -> Result<Conn
     })
 }
 
-async fn refresh_access_token(expected: Option<&str>) -> Result<String, String> {
+fn account_changed() -> String {
+    AppError::new("cloud.network")
+        .detail("the cloud account changed")
+        .into()
+}
+
+async fn refresh_access_token(expected: &str) -> Result<String, String> {
     let file = read_connection()?.ok_or_else(not_connected)?;
     let account = file.account.ok_or_else(not_connected)?;
-    if expected.is_some_and(|expected| expected != account.account_id) {
-        return Err(AppError::new("cloud.network")
-            .detail("the cloud account changed")
-            .into());
+    if expected != account.account_id {
+        return Err(account_changed());
     }
     let Some(refresh) =
         crate::secrets::get_cloud_secret(account.provider.secret_account(), account.backend)?
@@ -622,6 +626,9 @@ async fn refresh_access_token(expected: Option<&str>) -> Result<String, String> 
         }
         Err(error) => return Err(app_error(&error)),
     };
+    if !connected_to(expected) {
+        return Err(account_changed());
+    }
     cache_tokens(&tokens);
     Ok(tokens.access_token)
 }
@@ -635,12 +642,13 @@ fn cached_token() -> Option<String> {
         .map(|cached| cached.access_token.clone())
 }
 
-async fn access_token() -> Result<String, String> {
+async fn access_token(account_id: &str) -> Result<String, String> {
     let _gate = refresh_gate().lock().await;
-    if let Some(token) = cached_token() {
-        return Ok(token);
+    match cached_token() {
+        Some(token) if connected_to(account_id) => Ok(token),
+        Some(_) => Err(account_changed()),
+        None => refresh_access_token(account_id).await,
     }
-    refresh_access_token(None).await
 }
 
 fn connected_to(account_id: &str) -> bool {
@@ -659,15 +667,13 @@ async fn forced_refresh(expected: String, stale: String) -> Result<String, Store
         }
     }
     clear_token_cache();
-    refresh_access_token(Some(&expected))
-        .await
-        .map_err(|error| {
-            if error.contains("cloud.revoked") {
-                StoreError::Revoked
-            } else {
-                StoreError::Network("the cloud sign-in could not be renewed".into())
-            }
-        })
+    refresh_access_token(&expected).await.map_err(|error| {
+        if error.contains("cloud.revoked") {
+            StoreError::Revoked
+        } else {
+            StoreError::Network("the cloud sign-in could not be renewed".into())
+        }
+    })
 }
 
 pub(crate) fn refresher(account_id: &str) -> TokenRefresher {
@@ -678,14 +684,14 @@ pub(crate) fn refresher(account_id: &str) -> TokenRefresher {
 async fn active_store(account: &ConnectedAccount) -> Result<AnyStore, String> {
     match account.provider {
         ProviderKind::Dropbox => {
-            let token = access_token().await?;
+            let token = access_token(&account.account_id).await?;
             Ok(AnyStore::Dropbox(DropboxStore::new(
                 token,
                 Some(refresher(&account.account_id)),
             )))
         }
         ProviderKind::GoogleDrive => {
-            let token = access_token().await?;
+            let token = access_token(&account.account_id).await?;
             Ok(AnyStore::Drive(super::drive::DriveStore::new(
                 token,
                 Some(refresher(&account.account_id)),
@@ -731,10 +737,6 @@ pub(crate) async fn backup_target() -> Result<BackupTarget, String> {
     })
 }
 
-pub(crate) fn backup_failed(error: &RoundError, account_id: &str) {
-    note_error(error, account_id);
-}
-
 fn connected_account() -> Result<(ConnectionFile, ConnectedAccount), String> {
     let file = read_connection()?.ok_or_else(not_connected)?;
     let account = file.account.clone().ok_or_else(not_connected)?;
@@ -757,7 +759,11 @@ fn require_usable() -> Result<(ConnectionFile, ConnectedAccount), String> {
     Ok((file, account))
 }
 
-fn note_error(error: &RoundError, account_id: &str) {
+pub(crate) fn in_use(account_id: &str) -> bool {
+    require_usable().is_ok_and(|(_, current)| current.account_id == account_id)
+}
+
+pub(crate) fn note_error(error: &RoundError, account_id: &str) {
     if matches!(error, RoundError::Store(StoreError::Revoked)) {
         mark_revoked(account_id);
     }
@@ -1335,7 +1341,8 @@ pub async fn cloud_disconnect() -> Result<DisconnectDone, String> {
     let mut remote_revoked = true;
     if let Some(account) = file.account.clone() {
         if !account.revoked && account.provider.oauth().is_some() {
-            remote_revoked = match (access_token().await, auth_client(account.provider)) {
+            let token = access_token(&account.account_id).await;
+            remote_revoked = match (token, auth_client(account.provider)) {
                 (Ok(token), Ok(client)) => client.revoke(&token).await.is_ok(),
                 _ => false,
             };
@@ -1713,9 +1720,7 @@ async fn sweep_library(
         quota_hit: !allow_uploads,
     };
     for project in library {
-        let still_usable =
-            require_usable().is_ok_and(|(_, current)| current.account_id == account.account_id);
-        if preempted() || !still_usable {
+        if preempted() || !in_use(&account.account_id) {
             break;
         }
         let skip = state::read(|state| {
@@ -2209,8 +2214,10 @@ pub async fn cloud_download_project(
 pub async fn cloud_layout_sync(look: bool) -> Result<(), String> {
     let (_, account) = require_usable()?;
     state::update(|state| {
-        state.adopt_account(&account.account_id);
-        state.layout.changes += u64::from(look);
+        if in_use(&account.account_id) {
+            state.adopt_account(&account.account_id);
+            state.layout.changes += u64::from(look);
+        }
     })?;
     let store = active_store(&account).await?;
     layout::sync(&store, &account.account_id).await;
@@ -2227,7 +2234,11 @@ struct SettingsContext {
 
 async fn settings_context() -> Result<SettingsContext, String> {
     let (file, account) = require_usable()?;
-    state::update(|state| state.adopt_account(&account.account_id))?;
+    state::update(|state| {
+        if in_use(&account.account_id) {
+            state.adopt_account(&account.account_id);
+        }
+    })?;
     let store = active_store(&account).await?;
     let (hlc, settings) = state::read(|state| (state.hlc, state.settings.clone()))?;
     Ok(SettingsContext {
@@ -2568,6 +2579,119 @@ mod tests {
         assert!(!revoked());
         note_error(&RoundError::Store(StoreError::Revoked), "gdrive:new");
         assert!(revoked());
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    fn connect_to(account_id: &str, enabled: bool) {
+        let provider = if account_id.starts_with("dbid:") {
+            ProviderKind::Dropbox
+        } else {
+            ProviderKind::S3
+        };
+        super::update_connection(|file| {
+            file.account = Some(super::ConnectedAccount {
+                provider,
+                account_id: account_id.into(),
+                email: "ada@example.org".into(),
+                display_name: "Ada".into(),
+                backend: crate::secrets::cloud_secret_backend().backend,
+                enabled,
+                revoked: false,
+                config: None,
+            });
+            Ok(())
+        })
+        .unwrap();
+        crate::cloud::state::update(|state| state.adopt_account(account_id)).unwrap();
+    }
+
+    fn sync_layout(store: &crate::cloud::tests::memory::MemoryStore, account_id: &str) {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+            .block_on(crate::cloud::layout::sync(store, account_id));
+    }
+
+    #[tokio::test]
+    #[allow(clippy::await_holding_lock)]
+    async fn a_sign_in_renewed_for_an_account_that_was_replaced_is_not_kept() {
+        use crate::cloud::tests::fake_dropbox::{point_at, FakeDropbox};
+        let _env = crate::paths::data_dir_env_lock();
+        let directory = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", directory.path());
+        let fake = FakeDropbox::start().await;
+        let _pointed = point_at(fake.endpoints());
+        let refresh = fake.with(|dropbox| dropbox.mint_refresh());
+        crate::secrets::set_cloud_secret(ProviderKind::Dropbox.secret_account(), &refresh).unwrap();
+        super::clear_token_cache();
+        connect_to("dbid:old", true);
+        let account = super::connected_account().unwrap().1;
+        fake.with(|dropbox| {
+            dropbox.during_token = Some(Box::new(|| connect_to("dbid:new", true)));
+        });
+        assert!(super::active_store(&account).await.is_err());
+        assert!(super::cached_token().is_none());
+        assert!(super::active_store(&super::connected_account().unwrap().1)
+            .await
+            .is_ok());
+        assert!(super::active_store(&account).await.is_err());
+        super::clear_token_cache();
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn an_arrangement_still_on_its_way_when_the_account_goes_is_dropped() {
+        use crate::cloud::layout::LAYOUT_REMOTE;
+        use crate::cloud::tests::memory::MemoryStore;
+        let _env = crate::paths::data_dir_env_lock();
+        let directory = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", directory.path());
+        let store = MemoryStore::default();
+        store.overwrite(
+            LAYOUT_REMOTE,
+            br#"{"version":1,"workspaces":[{"id":"main","name":"Old account"}]}"#,
+        );
+        let workspace = || {
+            let layout = crate::library_layout::load().unwrap().layout;
+            layout.workspaces[0].name.clone()
+        };
+        let goes: [fn(); 3] = [
+            || connect_to("s3:new", true),
+            || connect_to("s3:old", false),
+            || {
+                super::update_connection(|file| {
+                    file.account = None;
+                    Ok(())
+                })
+                .unwrap();
+            },
+        ];
+        for go in goes {
+            connect_to("s3:old", true);
+            store.with(|inner| inner.during_get = Some(Box::new(go)));
+            sync_layout(&store, "s3:old");
+            assert_eq!(workspace(), "");
+            let kept = crate::cloud::state::snapshot().unwrap().layout;
+            assert_eq!((kept.base, kept.checked), (None, None));
+        }
+        connect_to("s3:old", true);
+        sync_layout(&store, "s3:old");
+        assert_eq!(workspace(), "Old account");
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn a_refused_arrangement_sync_marks_the_account_as_signed_out() {
+        let _env = crate::paths::data_dir_env_lock();
+        let directory = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", directory.path());
+        connect_to("s3:old", true);
+        let store = crate::cloud::tests::memory::MemoryStore::default();
+        store.with(|inner| inner.revoked = true);
+        sync_layout(&store, "s3:old");
+        let account = super::read_connection().unwrap().unwrap().account.unwrap();
+        assert!(account.revoked);
         std::env::remove_var("OLEAFLY_DATA_DIR");
     }
 

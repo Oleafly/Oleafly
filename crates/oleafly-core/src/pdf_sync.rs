@@ -5,9 +5,7 @@ use unicode_normalization::char::is_combining_mark;
 
 use crate::portable::{is_windows_reserved_component, relative_problem};
 
-const MANIFEST_FILE: &str = "project.json";
 const MANIFEST_FIELD: &str = "pdf_sync";
-const MAX_MANIFEST_BYTES: u64 = 4 * 1024 * 1024;
 const FALLBACK_STEM: &str = "document";
 const MAX_STEM_BYTES: usize = 120;
 pub const TARGET_EXTENSIONS: [&str; 2] = ["pdf", "html"];
@@ -98,11 +96,7 @@ pub fn target_in_manifest(manifest: &serde_json::Value) -> Option<String> {
 }
 
 pub fn target_in_folder(root: &Path) -> Option<String> {
-    let path = root.join(MANIFEST_FILE);
-    if std::fs::metadata(&path).ok()?.len() > MAX_MANIFEST_BYTES {
-        return None;
-    }
-    target_in_manifest(&serde_json::from_slice(&std::fs::read(path).ok()?).ok()?)
+    target_in_manifest(&crate::read_project_json::<serde_json::Value>(root)?)
 }
 
 #[cfg(test)]
@@ -213,7 +207,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         assert_eq!(target_in_folder(folder.path()), None);
         std::fs::write(
-            folder.path().join(MANIFEST_FILE),
+            folder.path().join("project.json"),
             r#"{"pdf_sync":{"enabled":true,"stem":"T","path":"T.pdf"}}"#,
         )
         .unwrap();

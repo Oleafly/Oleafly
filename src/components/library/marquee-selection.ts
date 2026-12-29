@@ -1,4 +1,5 @@
 import { type RefObject, useEffect } from "react";
+import { isMac } from "@/lib/utils";
 import { isSelectionModifier, useLibrarySelectionStore } from "@/store/library-selection";
 
 export const LIBRARY_ITEM = "data-library-item";
@@ -25,6 +26,10 @@ export function edgeScrollStep(pointer: number, start: number, end: number): num
   if (pointer < start + EDGE) return -Math.ceil(MAX_SCROLL_STEP * Math.min(1, (start + EDGE - pointer) / EDGE));
   if (pointer > end - EDGE) return Math.ceil(MAX_SCROLL_STEP * Math.min(1, (pointer - end + EDGE) / EDGE));
   return 0;
+}
+
+export function isMainPress(event: PointerEvent): boolean {
+  return event.button === 0 && !(isMac && event.ctrlKey);
 }
 
 type Drag = {
@@ -89,7 +94,7 @@ export function useMarqueeSelection(scrollRef: RefObject<HTMLElement | null>, en
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (event.button !== 0 || drag) return;
+      if (!isMainPress(event) || drag) return;
       const target = event.target;
       if (!(target instanceof Element) || target.closest(IGNORED)) return;
       const bounds = scroller.getBoundingClientRect();

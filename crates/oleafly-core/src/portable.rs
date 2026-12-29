@@ -1,5 +1,7 @@
 use unicode_normalization::UnicodeNormalization;
 
+const MAX_COMPONENT_BYTES: usize = 255;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PortableProblem {
     NotPortable,
@@ -22,7 +24,7 @@ pub fn fold(path: &str) -> String {
 
 pub fn is_windows_reserved_component(component: &str) -> bool {
     let stem = component.split('.').next().unwrap_or_default();
-    let upper = stem.to_ascii_uppercase();
+    let upper = stem.trim_end_matches(' ').to_ascii_uppercase();
     matches!(upper.as_str(), "CON" | "PRN" | "AUX" | "NUL")
         || upper
             .strip_prefix("COM")
@@ -31,6 +33,59 @@ pub fn is_windows_reserved_component(component: &str) -> bool {
                 matches!(suffix, "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9")
                     || matches!(suffix, "\u{b9}" | "\u{b2}" | "\u{b3}")
             })
+}
+
+pub fn is_windows_forbidden(character: char) -> bool {
+    character.is_control()
+        || matches!(
+            character,
+            '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*'
+        )
+}
+
+pub fn is_portable_component(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= MAX_COMPONENT_BYTES
+        && !name.ends_with(['.', ' '])
+        && !name.contains(is_windows_forbidden)
+        && !is_windows_reserved_component(name)
+}
+
+pub fn windows_name(name: &str) -> String {
+    let mut local = name.replace(is_windows_forbidden, "_");
+    let kept = local.trim_end_matches(['.', ' ']).len();
+    if kept < local.len() {
+        local.truncate(kept);
+        local.push('_');
+    }
+    if is_windows_reserved_component(&local) {
+        let stem = local.split(['.', ' ']).next().map_or(0, str::len);
+        local.insert(stem, '_');
+    }
+    local
+}
+
+pub fn shortened_name(name: &str, limit: usize, unit: fn(char) -> usize) -> String {
+    let length = |text: &str| text.chars().map(unit).sum::<usize>();
+    if length(name) <= limit {
+        return name.to_string();
+    }
+    let (stem, extension) = match name.rfind('.') {
+        Some(at) if at > 0 && length(&name[at..]) <= limit / 2 => name.split_at(at),
+        _ => (name, ""),
+    };
+    let mut room = limit.saturating_sub(length(extension));
+    let kept: String = stem
+        .chars()
+        .map_while(|character| {
+            room = room.checked_sub(unit(character))?;
+            Some(character)
+        })
+        .collect();
+    match kept.trim_end_matches(['.', ' ']) {
+        "" => format!("_{extension}"),
+        kept => format!("{kept}{extension}"),
+    }
 }
 
 /// Whether `folded` is a Windows short name (8.3 alias) of a name starting
@@ -51,12 +106,7 @@ pub fn safe_stem(text: &str, limit: usize, reserved_suffix: &str) -> String {
         .nfc()
         .filter(|c| !is_ignorable_code_point(*c))
         .map(|c| {
-            if c.is_control()
-                || matches!(
-                    c,
-                    '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' | '#' | '^' | '[' | ']'
-                )
-            {
+            if is_windows_forbidden(c) || matches!(c, '#' | '^' | '[' | ']') {
                 ' '
             } else {
                 c
@@ -64,8 +114,8 @@ pub fn safe_stem(text: &str, limit: usize, reserved_suffix: &str) -> String {
         })
         .collect();
     let collapsed = cleaned.split_whitespace().collect::<Vec<_>>().join(" ");
-    let cut = crate::encoding::truncate_utf8(collapsed.trim_start_matches('.'), limit);
-    let stem = cut.trim().trim_end_matches('.').trim().to_string();
+    let cut = crate::encoding::truncate_utf8(collapsed.trim_start_matches(['.', ' ']), limit);
+    let stem = cut.trim_end_matches(['.', ' ']).to_string();
     let (first, rest) = stem
         .split_once('.')
         .map_or((stem.as_str(), None), |(first, rest)| (first, Some(rest)));
@@ -140,7 +190,10 @@ pub fn synced_path_problem(path: &str) -> Option<PortableProblem> {
 
 #[cfg(test)]
 mod tests {
-    use super::{fold, relative_problem, safe_stem, synced_path_problem, PortableProblem};
+    use super::{
+        fold, is_portable_component, relative_problem, safe_stem, shortened_name,
+        synced_path_problem, windows_name, PortableProblem,
+    };
 
     #[test]
     fn safe_stems_work_on_every_platform() {
@@ -148,8 +201,51 @@ mod tests {
         assert_eq!(safe_stem("..x.", 200, "_"), "x");
         assert_eq!(safe_stem(" \u{200b} ", 200, "_"), "");
         assert_eq!(safe_stem("nul.txt", 200, "_"), "nul_.txt");
+        assert_eq!(safe_stem("Draft . .", 200, "_"), "Draft");
+        assert_eq!(safe_stem(". .hidden", 200, "_"), "hidden");
         assert_eq!(safe_stem("Cafe\u{301}", 4, "_"), "Caf");
         assert_eq!(safe_stem("Cafe\u{301}", 5, "_"), "Caf\u{e9}");
+    }
+
+    #[test]
+    fn windows_gets_a_name_it_accepts_close_to_the_one_it_refuses() {
+        for (name, expected) in [
+            ("fig:1.pdf", "fig_1.pdf"),
+            ("a/b\\c", "a_b_c"),
+            ("end. .", "end_"),
+            ("...", "_"),
+            ("C:", "C_"),
+            ("aux.tex", "aux_.tex"),
+            ("CON .tex", "CON_ .tex"),
+            ("COM1.foo.tex", "COM1_.foo.tex"),
+        ] {
+            assert_eq!(windows_name(name), expected);
+            assert!(!is_portable_component(name), "{name:?}");
+            assert!(is_portable_component(expected), "{expected:?}");
+        }
+        for name in ["", "x\u{7f}", &"x".repeat(256)] {
+            assert!(!is_portable_component(name), "{name:?}");
+        }
+        for name in ["console.tex", ".latexmkrc", "\u{e9}t\u{e9} 1.txt"] {
+            assert!(is_portable_component(name), "{name:?}");
+            assert_eq!(windows_name(name), name);
+        }
+    }
+
+    #[test]
+    fn a_long_name_is_cut_but_keeps_its_extension() {
+        let long = |stem: &str, count: usize| format!("{}.tex", stem.repeat(count));
+        let cut = |name: &str, limit| shortened_name(name, limit, char::len_utf8);
+        assert_eq!(cut("main.tex", 8), "main.tex");
+        assert_eq!(cut(&long("x", 300), 240), long("x", 236));
+        assert_eq!(cut(&long("\u{7814}", 100), 240), long("\u{7814}", 78));
+        assert_eq!(
+            shortened_name(&long("\u{7814}", 100), 240, char::len_utf16),
+            long("\u{7814}", 100)
+        );
+        assert_eq!(cut(&format!("a.{}", "x".repeat(300)), 10), "a.xxxxxxxx");
+        assert_eq!(cut("abc   def", 5), "abc");
+        assert_eq!(cut("......x.tex", 8), "_.tex");
     }
 
     #[test]
@@ -179,6 +275,7 @@ mod tests {
             "space ",
             "CON",
             "aux.tex",
+            "CON .tex",
             "lpt9.txt",
             "COM\u{b9}.tex",
             "lpt\u{b3}",

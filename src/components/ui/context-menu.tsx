@@ -48,7 +48,7 @@ const ContextMenuSubTrigger = React.forwardRef<
   <ContextMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      `flex select-none items-center whitespace-nowrap rounded-sm px-2 py-1.5 text-sm ${MENU_ROW_HIGHLIGHT} ${MENU_OPEN_SUBMENU}`,
+      `flex select-none items-center whitespace-nowrap rounded-sm px-2 py-1.5 text-sm ${MENU_ROW_HIGHLIGHT} ${MENU_OPEN_SUBMENU} data-[disabled]:pointer-events-none data-[disabled]:opacity-50`,
       inset && "pl-8",
       className
     )}

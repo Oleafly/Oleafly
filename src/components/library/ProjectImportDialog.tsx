@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { pickOpenPath } from "@/lib/native-file-dialog";
+import { givenName } from "@/components/library/library-organize";
 import {
   IMPORT_FILE_SOURCES,
   cloneRepository,
@@ -134,6 +135,8 @@ export function ProjectImportDialog({
   );
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const [archive, setArchive] = useState<ProjectArchive | null>(initialArchive);
+  const [unpacking, setUnpacking] = useState(false);
+  const locked = unpacking && view === "archive";
   const [arxivId, setArxivId] = useState("");
   const [busy, setBusy] = useState(false);
   const [busyKind, setBusyKind] = useState<ProjectImportFileKind | null>(null);
@@ -297,7 +300,7 @@ export function ProjectImportDialog({
     arxiv: t(($) => $.library.import.arxivDescription),
     overleaf: t(($) => $.library.import.overleaf.description),
     archive: archive?.arrangement
-      ? t(($) => $.library.import.arranged[archive.arrangement?.kind ?? "workspace"], { name: archive.arrangement.name })
+      ? t(($) => $.library.import.arranged[archive.arrangement?.kind ?? "workspace"], { name: givenName(archive.arrangement) })
       : t(($) => $.library.import.archiveDescription),
   };
 
@@ -313,6 +316,8 @@ export function ProjectImportDialog({
           <ArchiveImportView
             key={archive.path}
             archive={archive}
+            importing={unpacking}
+            onImporting={setUnpacking}
             onOpenProject={openImported}
             onDone={() => {
               onImported?.();
@@ -508,7 +513,7 @@ export function ProjectImportDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (next) return;
+        if (next || locked) return;
         if (!busyRef.current) {
           onClose();
         } else if (cancellableRef.current) {
@@ -519,6 +524,7 @@ export function ProjectImportDialog({
     >
       <DialogContent
         data-testid="project-import-dialog"
+        closeDisabled={locked}
         className={cn(
           "flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-hidden",
           VIEW_WIDTH[view],
@@ -531,7 +537,7 @@ export function ProjectImportDialog({
                 type="button"
                 aria-label={t(($) => $.library.import.back)}
                 data-testid="project-import-back"
-                disabled={busy}
+                disabled={busy || locked}
                 onClick={() => { setView("sources"); setErrorMessage(null); setPendingPath(null); setArchive(null); }}
                 className="rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
               >

@@ -6,6 +6,7 @@ import {
   addWorkspace,
   changeWorkspaceName,
   turnWorkspaceIntoFolder,
+  useCanOrganize,
 } from "@/components/library/library-organize";
 import { DROP_TARGET, SWITCHER_TARGET, workspaceTarget } from "@/components/library/library-drag";
 import { WorkspaceShelf } from "@/components/library/WorkspaceShelf";
@@ -13,6 +14,7 @@ import { MenuKeys } from "@/components/ui/kbd";
 import { MenuRow } from "@/components/ui/menu-row";
 import { Popover } from "@/components/ui/popover";
 import { RenameField } from "@/components/ui/rename-field";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { MAX_NAME_CHARS } from "@/lib/library-layout";
 import { cn } from "@/lib/utils";
 import { useIsDropTarget, useLibraryDragStore } from "@/store/library-drag";
@@ -24,6 +26,7 @@ export interface WorkspaceInfo {
   name: string;
   projects: number;
   covers: readonly CoverProject[];
+  exportable: boolean;
 }
 
 const ROW = "gap-3 rounded-lg px-2.5 py-2";
@@ -42,6 +45,7 @@ function WorkspaceRow({
       type="button"
       {...{ [DROP_TARGET]: workspaceTarget(workspace.id) }}
       aria-current={current ? "true" : undefined}
+      aria-keyshortcuts={ariaKeyShortcuts(keys)}
       onClick={onOpen}
       className={cn(
         "flex w-full items-center text-left transition-colors hover:bg-primary/10 focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
@@ -79,6 +83,7 @@ export function WorkspaceSwitcher({
   const target = useIsDropTarget(SWITCHER_TARGET);
   const naming = useLibraryOrganizeStore((state) => state.naming);
   const setNaming = useLibraryOrganizeStore((state) => state.nameWorkspace);
+  const canChange = useCanOrganize();
   const current = workspaces.find((workspace) => workspace.id === place.workspace) ?? workspaces[0];
   const close = () => setOpen(false);
   const run = (action: () => void) => () => {
@@ -92,8 +97,14 @@ export function WorkspaceSwitcher({
     if (typed) close();
     else setNaming(null);
   };
-  const action = (icon: ReactNode, label: string, onClick: () => void) => (
-    <MenuRow icon={<span className="flex w-[22px] justify-center [&_svg]:size-4">{icon}</span>} label={label} onClick={onClick} className={ROW} />
+  const action = (icon: ReactNode, label: string, offered: boolean, onClick: () => void) => (
+    <MenuRow
+      icon={<span className="flex w-[22px] justify-center [&_svg]:size-4">{icon}</span>}
+      label={label}
+      disabled={!offered}
+      onClick={onClick}
+      className={ROW}
+    />
   );
   return (
     <div {...{ [DROP_TARGET]: SWITCHER_TARGET }} className="flex min-w-0">
@@ -141,13 +152,14 @@ export function WorkspaceSwitcher({
           />
         ) : (
           <>
-            {action(<Plus />, t(($) => $.library.organize.workspace.create), () => setNaming("new"))}
-            {action(<Pencil />, t(($) => $.library.organize.workspace.rename), () => setNaming("rename"))}
-            {action(<FolderDown />, t(($) => $.library.organize.workspace.export), run(() => onExport(current)))}
+            {action(<Plus />, t(($) => $.library.organize.workspace.create), canChange, () => setNaming("new"))}
+            {action(<Pencil />, t(($) => $.library.organize.workspace.rename), canChange, () => setNaming("rename"))}
+            {action(<FolderDown />, t(($) => $.library.organize.workspace.export), current.exportable, run(() => onExport(current)))}
             {workspaces.length > 1
               ? action(
                   <FolderInput />,
                   t(($) => $.library.organize.workspace.toFolder),
+                  canChange,
                   run(() => turnWorkspaceIntoFolder(current.id)),
                 )
               : null}

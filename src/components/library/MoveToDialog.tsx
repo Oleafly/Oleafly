@@ -5,13 +5,14 @@ import { FolderPlus } from "lucide-react";
 import { type UIEvent, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FolderMark } from "@/components/library/FolderMark";
-import { type FolderInfo, itemsOf } from "@/components/library/library-items";
+import { workspaceTarget } from "@/components/library/library-drag";
+import { type FolderInfo, folderKey, itemsOf } from "@/components/library/library-items";
 import { movePrompt, moveTo, moveToNewFolder, placeName, placePath } from "@/components/library/library-organize";
 import type { WorkspaceInfo } from "@/components/library/WorkspaceSwitcher";
 import { WorkspaceShelf } from "@/components/library/WorkspaceShelf";
 import { COMMAND_ITEM, COMMAND_ROW, CommandDialogShell } from "@/components/ui/command-dialog";
 import { useModalLayer } from "@/components/ui/use-modal-accessibility";
-import { canMove, folderHome, indexLibrary, MAX_NAME_CHARS, movesTo, topOf } from "@/lib/library-layout";
+import { canMove, folderHome, foldersWithin, indexLibrary, MAX_NAME_CHARS, movesTo, topOf } from "@/lib/library-layout";
 import { cn } from "@/lib/utils";
 import { useLibraryLayoutStore } from "@/store/library-layout";
 import { useLibraryOrganizeStore } from "@/store/library-organize";
@@ -38,7 +39,7 @@ function destinationsIn(layout: LibraryLayout, first: string): Destination[] {
       .forEach((folder) => {
         const inside = { workspace: folder.workspace, folder: folder.id };
         const words = `${above}\n${normalizeText(folder.name)}`;
-        list.push({ value: folder.id, name: folder.name, place: inside, depth, folder, words });
+        list.push({ value: folderKey(folder.id), name: folder.name, place: inside, depth, folder, words });
         visit(inside, depth + 1, words);
       });
   };
@@ -46,7 +47,7 @@ function destinationsIn(layout: LibraryLayout, first: string): Destination[] {
   for (const { id } of workspaces) {
     const place = topOf(id);
     const name = placeName(layout, place);
-    list.push({ value: id, name, place, depth: 0, folder: null, words: normalizeText(name) });
+    list.push({ value: workspaceTarget(id), name, place, depth: 0, folder: null, words: normalizeText(name) });
     visit(place, 1, "");
   }
   return list;
@@ -72,6 +73,7 @@ export function MoveToDialog({
   const all = useMemo(() => destinationsIn(layout, here.workspace), [layout, here.workspace]);
   const typed = query.trim().slice(0, MAX_NAME_CHARS);
   const words = normalizeText(typed);
+  const inside = useMemo(() => foldersWithin(layout, items.folders), [layout, items]);
   const movable = useMemo(() => {
     const moves = movesTo(layout, items);
     return new Set(all.filter(({ place }) => moves(place)).map(({ value }) => value));
@@ -120,6 +122,7 @@ export function MoveToDialog({
       </Command.Empty>
       {rows.map(({ value, name, place, depth, folder }) => {
         const enabled = movable.has(value);
+        const isHere = !enabled && !inside.has(place.folder ?? "");
         return (
           <Command.Item
             key={value}
@@ -133,15 +136,15 @@ export function MoveToDialog({
               {folder ? (
                 <FolderMark color={folder.color} projects={infoOf(folder).covers} className="h-[22px] w-[17px]" />
               ) : (
-                <WorkspaceShelf projects={workspaces.find(({ id }) => id === value)?.covers ?? []} />
+                <WorkspaceShelf projects={workspaces.find(({ id }) => id === place.workspace)?.covers ?? []} />
               )}
             </span>
             <span className={cn("min-w-0 truncate", !folder && "font-medium")}>{name}</span>
-            {enabled ? null : (
+            {isHere ? (
               <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                 {t(($) => $.library.organize.move.here)}
               </span>
-            )}
+            ) : null}
             {enabled && words && folder ? (
               <span className="ml-auto max-w-[50%] shrink-0 truncate pl-3 text-xs text-muted-foreground">
                 {placePath(layout, folderHome(folder))}

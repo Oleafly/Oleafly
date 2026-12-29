@@ -912,6 +912,25 @@ describe("native events", () => {
     board.remove();
   });
 
+  it("leaves the key alone when the owner of the history says it is not for it", async () => {
+    await renderApp();
+    const run = vi.fn(() => false);
+    const stop = ownHistory(document.body, run);
+    const code = document.createElement("div");
+    code.className = "cm-content";
+    code.tabIndex = -1;
+    const dialog = document.createElement("div");
+    dialog.append(code);
+    document.body.append(dialog);
+    act(() => useFilesStore.setState({ projectId: null }));
+    code.focus();
+    const undo = keydown(code, { key: "z", metaKey: true });
+    expect(run).toHaveBeenCalledWith(false);
+    expect(undo.defaultPrevented).toBe(false);
+    stop();
+    dialog.remove();
+  });
+
   it("keeps menu history in the Markdown visual editor on the document", async () => {
     await renderApp();
     await waitFor(() => expect(mocks.listeners.has("menu://undo")).toBe(true));

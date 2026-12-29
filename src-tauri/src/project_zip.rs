@@ -1,28 +1,40 @@
 use crate::app_error::AppError;
-use oleafly_core::portable::is_windows_reserved_component;
-use std::collections::HashMap;
+use crate::linked_copy::{foreign_manifest_name, not_cancelled};
+use crate::project::MAX_WALK_DEPTH;
+use crate::project_location::MANIFEST_FILE;
+use oleafly_core::portable::{fold, shortened_name, windows_name};
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{BufReader, ErrorKind, Read as _, Seek, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
 use unicode_normalization::UnicodeNormalization as _;
 use zip::write::SimpleFileOptions;
 
-pub(crate) const MAX_IMPORT_ENTRIES: usize = 5000;
 pub(crate) const MAX_IMPORT_BYTES: u64 = 2 * 1024 * 1024 * 1024;
-pub(crate) const MAX_IMPORT_DEPTH: usize = 16;
-const MAX_NAME_ATTEMPTS: usize = 10_000;
+pub(crate) const MAX_ARCHIVE_ENTRIES: usize = 500_000;
+const MAX_GROWTH: u64 = 100;
+const MAX_LISTING_BYTES: u64 = 512 * 1024 * 1024;
+const LISTING_HEAD_BYTES: u64 = 512 * 1024;
+const MAX_NAME_ATTEMPTS: usize = 1_000;
+const MAX_NAME_LENGTH: usize = 255;
+const CUT_NAME_LENGTH: usize = 240;
+const NAME_UNIT: fn(char) -> usize = if cfg!(any(target_os = "macos", windows)) {
+    char::len_utf16
+} else {
+    char::len_utf8
+};
 const LARGE_FILE_BYTES: u64 = 0xF000_0000;
 const COMPRESSED_EXTENSIONS: [&str; 22] = [
     "7z", "avif", "bz2", "docx", "epub", "gif", "gz", "heic", "jpeg", "jpg", "m4a", "mov", "mp3",
     "mp4", "pdf", "png", "pptx", "webm", "webp", "xlsx", "xz", "zip",
 ];
 
-fn not_cancelled(cancel: &AtomicBool) -> Result<(), String> {
-    if cancel.load(Ordering::SeqCst) {
-        return Err(AppError::new("project.copy_cancelled").into());
-    }
-    Ok(())
+pub(crate) fn too_deep() -> String {
+    AppError::new("project.too_deep")
+        .param("limit", MAX_WALK_DEPTH)
+        .into()
 }
 
 fn split_path(path: &str) -> (&str, &str) {
@@ -59,6 +71,29 @@ impl ProjectFiles {
         Ok(files)
     }
 
+    pub(crate) fn count(&self) -> usize {
+        self.items.len()
+    }
+
+    pub(crate) fn set_manifest_aside(&mut self) -> Result<(), String> {
+        let mut taken = self
+            .items
+            .iter()
+            .map(|item| match item {
+                Item::Folder(name) | Item::File { name, .. } => name.to_ascii_lowercase(),
+            })
+            .collect::<HashSet<_>>();
+        for item in &mut self.items {
+            if let Item::File { name, .. } = item {
+                if name.eq_ignore_ascii_case(MANIFEST_FILE) {
+                    *name = foreign_manifest_name(|name| taken.contains(name))?;
+                    taken.insert(name.clone());
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn add_folder(
         &mut self,
         folder: &Path,
@@ -66,11 +101,8 @@ impl ProjectFiles {
         depth: usize,
         cancel: &AtomicBool,
     ) -> Result<(), String> {
-        if depth >= crate::project::MAX_WALK_DEPTH {
-            return Err(format!(
-                "project archive exceeds the maximum folder depth of {}",
-                crate::project::MAX_WALK_DEPTH
-            ));
+        if depth >= MAX_WALK_DEPTH {
+            return Err(too_deep());
         }
         let unreadable = |path: &Path, error: std::io::Error| {
             format!("could not read {}: {error}", path.display())
@@ -83,10 +115,7 @@ impl ProjectFiles {
             not_cancelled(cancel)?;
             let file_name = entry.file_name();
             let file_name = file_name.to_string_lossy();
-            if file_name == ".oleafly"
-                || file_name == ".git"
-                || oleafly_core::exclude::is_calepin_entry_name(&file_name)
-            {
+            if is_left_out(&file_name) || oleafly_core::exclude::is_calepin_entry_name(&file_name) {
                 continue;
             }
             let Ok(kind) = entry.file_type() else {
@@ -130,8 +159,7 @@ impl ProjectFiles {
                 Item::Folder(name) => writer
                     .add_directory(joined(folder, name), options(name, 0))
                     .map_err(|error| error.to_string())?,
-                Item::File { name, .. }
-                    if manifest.is_some() && name == crate::project_location::MANIFEST_FILE => {}
+                Item::File { name, .. } if manifest.is_some() && name == MANIFEST_FILE => {}
                 Item::File { path, name, bytes } => {
                     writer
                         .start_file(joined(folder, name), options(name, *bytes))
@@ -143,7 +171,7 @@ impl ProjectFiles {
             }
         }
         if let Some(manifest) = manifest {
-            let name = joined(folder, crate::project_location::MANIFEST_FILE);
+            let name = joined(folder, MANIFEST_FILE);
             write_entry(writer, &name, manifest)?;
         }
         Ok(())
@@ -187,7 +215,7 @@ pub(crate) fn write_entry<W: Write + Seek>(
         .map_err(|error| error.to_string())
 }
 
-fn entry_path(name: &str) -> Option<String> {
+pub(crate) fn entry_path(name: &str) -> Option<String> {
     if name.contains('\0') || name.starts_with(['/', '\\']) {
         return None;
     }
@@ -214,27 +242,12 @@ pub(crate) fn is_left_out(path: &str) -> bool {
 
 fn local_name(name: &str, windows: bool) -> String {
     let name: String = name.nfc().collect();
-    if !windows {
+    let allowed = |name: String| if windows { windows_name(&name) } else { name };
+    let name = allowed(name);
+    if name.chars().map(NAME_UNIT).sum::<usize>() <= MAX_NAME_LENGTH {
         return name;
     }
-    let mut local: String = name
-        .chars()
-        .map(|character| match character {
-            '<' | '>' | ':' | '"' | '|' | '?' | '*' => '_',
-            character if character.is_control() => '_',
-            character => character,
-        })
-        .collect();
-    let kept = local.trim_end_matches(['.', ' ']).len();
-    if kept < local.len() {
-        local.truncate(kept);
-        local.push('_');
-    }
-    if is_windows_reserved_component(&local) {
-        let stem = local.find('.').unwrap_or(local.len());
-        local.insert(stem, '_');
-    }
-    local
+    allowed(shortened_name(&name, CUT_NAME_LENGTH, NAME_UNIT))
 }
 
 #[derive(Debug, Default)]
@@ -244,44 +257,55 @@ pub(crate) struct Extracted {
 }
 
 impl Extracted {
-    pub(crate) fn new_path(&self, path: &str) -> Option<String> {
-        self.placed.get(path).cloned()
-    }
-
-    pub(crate) fn path_of(&self, project: &Path, path: &str) -> String {
-        let below = |path: &str| path.split_once('/').map(|(_, inner)| inner.to_string());
-        self.new_path(path)
-            .or_else(|| project.join(path).is_file().then(|| path.to_string()))
-            .or_else(|| {
-                self.placed
-                    .iter()
-                    .find(|(from, _)| below(from).as_deref() == Some(path))
-                    .and_then(|(_, to)| below(to))
-            })
-            .unwrap_or_else(|| path.to_string())
+    pub(crate) fn path_of(&self, path: &str) -> Option<String> {
+        let path = entry_path(path)?;
+        let placed = self.placed.get(&path.nfc().collect::<String>()).cloned();
+        Some(placed.unwrap_or(path))
     }
 }
 
 struct Extraction<'a> {
     destination: &'a Path,
     windows: bool,
+    merges_folders: bool,
     folders: HashMap<String, String>,
+    numbered: HashMap<String, usize>,
     result: Extracted,
 }
 
-impl Extraction<'_> {
+impl<'a> Extraction<'a> {
+    fn new(destination: &'a Path, windows: bool) -> Self {
+        Self {
+            destination,
+            windows,
+            merges_folders: true,
+            folders: HashMap::new(),
+            numbered: HashMap::new(),
+            result: Extracted::default(),
+        }
+    }
+
     fn first_free<T>(
-        &self,
+        &mut self,
         parent: &str,
         name: &str,
         mut make: impl FnMut(&Path) -> std::io::Result<Option<T>>,
     ) -> Result<(String, T), String> {
         let name = local_name(name, self.windows);
-        for attempt in 1..=MAX_NAME_ATTEMPTS {
-            let candidate = joined(parent, &crate::buffer_copy::numbered_name(&name, attempt));
+        let short = shortened_name(&name, CUT_NAME_LENGTH, NAME_UNIT);
+        let last = self
+            .numbered
+            .entry(fold(&joined(parent, &name)))
+            .or_insert(1);
+        for attempt in *last..*last + MAX_NAME_ATTEMPTS {
+            let candidate = match attempt {
+                1 => joined(parent, &name),
+                _ => joined(parent, &crate::buffer_copy::numbered_name(&short, attempt)),
+            };
             let made = make(&self.destination.join(&candidate))
                 .map_err(|error| format!("could not write {candidate}: {error}"))?;
             if let Some(made) = made {
+                *last = attempt;
                 return Ok((candidate, made));
             }
         }
@@ -297,11 +321,12 @@ impl Extraction<'_> {
         }
         let (parent, name) = split_path(path);
         let parent = self.folder(parent)?;
+        let merges = self.merges_folders;
         let (placed, ()) =
             self.first_free(&parent, name, |path| match std::fs::create_dir(path) {
                 Ok(()) => Ok(Some(())),
                 Err(error) if error.kind() == ErrorKind::AlreadyExists => {
-                    Ok(path.is_dir().then_some(()))
+                    Ok((merges && path.is_dir()).then_some(()))
                 }
                 Err(error) => Err(error),
             })?;
@@ -325,43 +350,104 @@ impl Extraction<'_> {
                     Err(error) => Err(error),
                 }
             })?;
-        if placed != path {
-            self.result.renamed += usize::from(placed != path.nfc().collect::<String>());
-            self.result.placed.insert(path.to_string(), placed);
-        }
+        self.result.renamed += usize::from(placed != path);
+        self.result.placed.entry(path.to_string()).or_insert(placed);
         Ok(file)
     }
 }
 
 pub(crate) type ZipEntry = (usize, String, bool);
 
+struct Contents {
+    entries: Vec<ZipEntry>,
+    left: AtomicU64,
+}
+
+struct Budgeted<'a> {
+    file: File,
+    left: &'a AtomicU64,
+}
+
+impl Write for Budgeted<'_> {
+    fn write(&mut self, buffer: &[u8]) -> std::io::Result<usize> {
+        let written = self.file.write(buffer)?;
+        self.left
+            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |left| {
+                left.checked_sub(written as u64)
+            })
+            .map_err(|_| {
+                std::io::Error::other(AppError::new("project.archive_too_large").to_string())
+            })?;
+        Ok(written)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.file.flush()
+    }
+}
+
 pub(crate) struct ProjectArchive {
     zip: zip::ZipArchive<BufReader<File>>,
-    entries: Vec<ZipEntry>,
+    contents: Arc<Contents>,
+}
+
+fn open_zip(path: &Path) -> Result<zip::ZipArchive<BufReader<File>>, String> {
+    let file = File::open(path).map_err(|error| format!("failed to open archive: {error}"))?;
+    zip::ZipArchive::new(BufReader::new(file))
+        .map_err(|error| format!("not a readable ZIP: {error}"))
 }
 
 impl ProjectArchive {
     pub(crate) fn open(path: &Path) -> Result<Self, String> {
-        let file = File::open(path).map_err(|error| format!("failed to open archive: {error}"))?;
-        let zip = zip::ZipArchive::new(BufReader::new(file))
-            .map_err(|error| format!("not a readable ZIP: {error}"))?;
+        Self::open_within(path, MAX_ARCHIVE_ENTRIES)
+    }
+
+    fn open_within(path: &Path, max_entries: usize) -> Result<Self, String> {
+        let zip = open_zip(path)?;
+        if zip.len() > max_entries {
+            return Err(AppError::new("project.archive_too_many_files").into());
+        }
         let entries = (0..zip.len())
             .filter_map(|index| {
                 let name = zip.name_for_index(index)?.ok()?;
                 let folder = name.ends_with(['/', '\\']);
                 let path = entry_path(&name).filter(|path| !is_left_out(path))?;
-                Some((index, path, folder))
+                Some((index, path.nfc().collect(), folder))
             })
             .collect();
-        Ok(Self { zip, entries })
+        let packed = std::fs::metadata(path).map_or(0, |metadata| metadata.len());
+        let left = MAX_IMPORT_BYTES.saturating_add(packed.saturating_mul(MAX_GROWTH));
+        Ok(Self {
+            zip,
+            contents: Arc::new(Contents {
+                entries,
+                left: AtomicU64::new(left),
+            }),
+        })
+    }
+
+    pub(crate) fn another_reader(&self, path: &Path) -> Result<Self, String> {
+        Ok(Self {
+            zip: open_zip(path)?,
+            contents: Arc::clone(&self.contents),
+        })
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.zip.len()
     }
 
     pub(crate) fn paths(&self) -> impl Iterator<Item = &str> {
-        self.entries.iter().map(|(_, path, _)| path.as_str())
+        self.contents
+            .entries
+            .iter()
+            .filter(|(_, _, folder)| !folder)
+            .map(|(_, path, _)| path.as_str())
     }
 
     pub(crate) fn read(&mut self, wanted: &str, limit: u64) -> Result<Option<Vec<u8>>, String> {
         let Some(index) = self
+            .contents
             .entries
             .iter()
             .find_map(|(index, path, folder)| (!folder && path == wanted).then_some(*index))
@@ -376,7 +462,11 @@ impl ProjectArchive {
         name: &str,
         limit: u64,
     ) -> Result<Option<Vec<u8>>, String> {
-        let Some(index) = self.zip.index_for_name(name) else {
+        let decomposed = name.nfd().collect::<String>();
+        let Some(index) = [name, &decomposed]
+            .into_iter()
+            .find_map(|name| self.zip.index_for_name(name))
+        else {
             return Ok(None);
         };
         self.read_entry(index, name, limit).map(Some)
@@ -396,17 +486,18 @@ impl ProjectArchive {
         Ok(contents)
     }
 
-    pub(crate) fn extract(
-        &mut self,
-        destination: &Path,
-        place: impl Fn(&str) -> Option<String>,
-    ) -> Result<Extracted, String> {
-        let wanted = self
-            .entries
-            .iter()
-            .filter_map(|(index, path, folder)| Some((*index, place(path)?, *folder)))
-            .collect::<Vec<_>>();
-        self.extract_entries(destination, &wanted, cfg!(windows))
+    fn write_entry_to(&mut self, index: usize, file: File, limit: u64) -> Result<(), String> {
+        let entry = self
+            .zip
+            .by_index(index)
+            .map_err(|error| error.to_string())?;
+        let mut output = Budgeted {
+            file,
+            left: &self.contents.left,
+        };
+        std::io::copy(&mut entry.take(limit), &mut output)
+            .map(|_| ())
+            .map_err(|error| error.to_string())
     }
 
     pub(crate) fn extract_entries(
@@ -415,39 +506,43 @@ impl ProjectArchive {
         wanted: &[ZipEntry],
         windows: bool,
     ) -> Result<Extracted, String> {
-        if wanted.len() > MAX_IMPORT_ENTRIES {
-            return Err(format!(
-                "archive has too many entries ({} > {MAX_IMPORT_ENTRIES})",
-                wanted.len()
-            ));
-        }
-        let mut extraction = Extraction {
-            destination,
-            windows,
-            folders: HashMap::new(),
-            result: Extracted::default(),
-        };
-        let mut left = MAX_IMPORT_BYTES;
+        let mut extraction = Extraction::new(destination, windows);
         for (index, path, folder) in wanted {
-            if path.split('/').count() > MAX_IMPORT_DEPTH {
-                continue;
+            if path.split('/').count() > MAX_WALK_DEPTH {
+                return Err(too_deep());
             }
             if *folder {
                 extraction.folder(path)?;
-                continue;
+            } else {
+                self.write_entry_to(*index, extraction.file(path)?, u64::MAX)?;
             }
-            let entry = self
-                .zip
-                .by_index(*index)
-                .map_err(|error| error.to_string())?;
-            let mut output = extraction.file(path)?;
-            let copied = std::io::copy(&mut entry.take(left + 1), &mut output)
-                .map_err(|error| error.to_string())?;
-            left = left
-                .checked_sub(copied)
-                .ok_or("archive is larger than the 2 GB import limit")?;
         }
         Ok(extraction.result)
+    }
+
+    pub(crate) fn extract_heads(
+        &mut self,
+        destination: &Path,
+        wanted: impl Fn(&str) -> bool,
+    ) -> Result<Vec<(String, PathBuf)>, String> {
+        let contents = Arc::clone(&self.contents);
+        contents.left.fetch_min(MAX_LISTING_BYTES, Ordering::SeqCst);
+        let mut extraction = Extraction {
+            merges_folders: false,
+            ..Extraction::new(destination, cfg!(windows))
+        };
+        for (index, path, folder) in &contents.entries {
+            if !folder && wanted(path) && path.split('/').count() <= MAX_WALK_DEPTH {
+                self.write_entry_to(*index, extraction.file(path)?, LISTING_HEAD_BYTES)?;
+            }
+        }
+        let mut folders = extraction
+            .folders
+            .into_iter()
+            .map(|(path, placed)| (path, destination.join(placed)))
+            .collect::<Vec<_>>();
+        folders.sort_by(|(one, _), (other, _)| one.split('/').cmp(other.split('/')));
+        Ok(folders)
     }
 
     pub(crate) fn split(&self, folders: &[String]) -> Vec<Vec<ZipEntry>> {
@@ -457,7 +552,7 @@ impl ProjectArchive {
             .map(|(index, folder)| (folder.as_str(), index))
             .collect::<HashMap<_, _>>();
         let mut parts = vec![Vec::new(); folders.len()];
-        for (index, path, folder) in &self.entries {
+        for (index, path, folder) in &self.contents.entries {
             let inside = path
                 .match_indices('/')
                 .find_map(|(at, _)| Some((*wanted.get(&path[..at])?, &path[at + 1..])));
@@ -467,10 +562,34 @@ impl ProjectArchive {
         }
         parts
     }
+
+    fn single_root(&self) -> Option<&str> {
+        let mut roots = self.contents.entries.iter().map(|(_, path, folder)| {
+            path.split_once('/')
+                .map_or((path.as_str(), *folder), |(root, _)| (root, true))
+        });
+        let first = roots.next().filter(|(_, folder)| *folder)?;
+        roots.all(|next| next == first).then_some(first.0)
+    }
+
+    fn unwrapped(&self) -> Vec<ZipEntry> {
+        match self.single_root() {
+            Some(root) => self.split(&[root.to_string()]).remove(0),
+            None => self.contents.entries.clone(),
+        }
+    }
 }
 
 pub(crate) fn extract_all(archive: &Path, destination: &Path) -> Result<Extracted, String> {
-    ProjectArchive::open(archive)?.extract(destination, |path| Some(path.to_string()))
+    let mut archive = ProjectArchive::open(archive)?;
+    let contents = Arc::clone(&archive.contents);
+    archive.extract_entries(destination, &contents.entries, cfg!(windows))
+}
+
+pub(crate) fn extract_unwrapped(archive: &Path, destination: &Path) -> Result<Extracted, String> {
+    let mut archive = ProjectArchive::open(archive)?;
+    let entries = archive.unwrapped();
+    archive.extract_entries(destination, &entries, cfg!(windows))
 }
 
 #[cfg(test)]
@@ -478,7 +597,7 @@ mod tests {
     use super::*;
     use std::collections::BTreeSet;
 
-    fn archive(files: &[(&str, &str)]) -> (tempfile::TempDir, ProjectArchive) {
+    fn packed(files: &[(&str, &str)]) -> (tempfile::TempDir, PathBuf) {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("in.zip");
         let mut writer = zip::ZipWriter::new(File::create(&path).unwrap());
@@ -492,17 +611,18 @@ mod tests {
             }
         }
         finish(writer).unwrap();
-        let archive = ProjectArchive::open(&path).unwrap();
-        (dir, archive)
+        (dir, path)
     }
 
-    fn extract(
-        files: &[(&str, &str)],
-        windows: bool,
-    ) -> (tempfile::TempDir, Extracted, BTreeSet<(String, String)>) {
+    fn archive(files: &[(&str, &str)]) -> (tempfile::TempDir, ProjectArchive) {
+        let (dir, path) = packed(files);
+        (dir, ProjectArchive::open(&path).unwrap())
+    }
+
+    fn extract(files: &[(&str, &str)], windows: bool) -> (Extracted, BTreeSet<(String, String)>) {
         let (_source, mut archive) = archive(files);
         let out = tempfile::tempdir().unwrap();
-        let entries = archive.entries.clone();
+        let entries = archive.unwrapped();
         let extracted = archive
             .extract_entries(out.path(), &entries, windows)
             .unwrap();
@@ -525,7 +645,7 @@ mod tests {
                 }
             }
         }
-        (out, extracted, found)
+        (extracted, found)
     }
 
     fn pairs(files: &[(&str, &str)]) -> BTreeSet<(String, String)> {
@@ -540,18 +660,20 @@ mod tests {
         let files = [
             ("fig:1.pdf", "a"),
             ("aux.tex", "b"),
+            ("CON .tex", "h"),
             ("notes./con", "c"),
             ("why?.txt", "d"),
             ("why*.txt", "e"),
             ("end ", "f"),
             ("fine.tex", "g"),
         ];
-        let (out, extracted, found) = extract(&files, true);
+        let (extracted, found) = extract(&files, true);
         assert_eq!(
             found,
             pairs(&[
                 ("fig_1.pdf", "a"),
                 ("aux_.tex", "b"),
+                ("CON_ .tex", "h"),
                 ("notes_/con_", "c"),
                 ("why_.txt", "d"),
                 ("why_ 2.txt", "e"),
@@ -559,33 +681,75 @@ mod tests {
                 ("fine.tex", "g"),
             ])
         );
-        assert_eq!(extracted.renamed, 6);
-        let path_of = |path: &str| extracted.path_of(out.path(), path);
-        assert_eq!(path_of("aux.tex"), "aux_.tex");
-        assert_eq!(path_of("con"), "con_");
-        assert_eq!(path_of("fine.tex"), "fine.tex");
+        assert_eq!(extracted.renamed, 7);
+        let path_of = |path: &str| extracted.path_of(path);
+        assert_eq!(path_of("aux.tex").as_deref(), Some("aux_.tex"));
+        assert_eq!(path_of("notes.\\con").as_deref(), Some("notes_/con_"));
+        assert_eq!(path_of("./fine.tex").as_deref(), Some("fine.tex"));
+        assert_eq!(path_of("not there.tex").as_deref(), Some("not there.tex"));
+        assert_eq!(path_of("/etc/passwd"), None);
+        assert_eq!(path_of("../other/main.tex"), None);
         if cfg!(unix) {
-            let (_out, extracted, found) = extract(&files, false);
+            let (extracted, found) = extract(&files, false);
             assert_eq!((found, extracted.renamed), (pairs(&files), 0));
         }
     }
 
     #[test]
     fn a_renamed_chapter_never_takes_the_place_of_the_main_document() {
-        let files = [
-            ("why_.tex", "a"),
-            ("parts/why?.tex", "b"),
-            ("parts/why_.tex", "c"),
+        for wrapper in ["", "paper/"] {
+            let names = ["why?.tex", "why_.tex", "parts/why?.tex", "parts/why_.tex"]
+                .map(|name| format!("{wrapper}{name}"));
+            let files = names.each_ref().map(|name| (name.as_str(), name.as_str()));
+            let (extracted, found) = extract(&files, true);
+            for (name, text) in files {
+                let inside = name.strip_prefix(wrapper).unwrap();
+                let placed = extracted.path_of(inside).unwrap();
+                assert!(found.contains(&(placed, text.to_string())), "{name}");
+            }
+            assert_eq!(extracted.path_of("why_.tex").unwrap(), "why_ 2.tex");
+        }
+    }
+
+    #[test]
+    fn only_one_folder_around_everything_is_taken_off() {
+        for files in [
+            &[("main.tex", "a")][..],
+            &[("a/main.tex", "a"), ("b/main.tex", "b")],
+            &[("a/main.tex", "a"), ("notes.txt", "b")],
+        ] {
+            assert_eq!(extract(files, false).1, pairs(files));
+        }
+        let wrapped = [
+            ("a/", ""),
+            ("a/a/main.tex", "a"),
+            ("a/b.txt", "b"),
+            ("__MACOSX/a/._b.txt", "junk"),
         ];
-        let (out, extracted, _) = extract(&files, true);
-        assert_eq!(extracted.path_of(out.path(), "why_.tex"), "why_.tex");
         assert_eq!(
-            extracted.new_path("parts/why_.tex").as_deref(),
-            Some("parts/why_ 2.tex")
+            extract(&wrapped, false).1,
+            pairs(&[("a/main.tex", "a"), ("b.txt", "b")])
         );
-        let files = [("wrap/aux.tex", "a")];
-        let (out, extracted, _) = extract(&files, true);
-        assert_eq!(extracted.path_of(out.path(), "aux.tex"), "aux_.tex");
+    }
+
+    #[test]
+    fn names_longer_than_a_disk_allows_are_cut_and_stay_apart() {
+        let long = |end: &str| format!("{}{end}", "x".repeat(300));
+        let names = [long("1.tex"), long("2.tex"), long("/a.txt")];
+        let files = names.each_ref().map(|name| (name.as_str(), name.as_str()));
+        for windows in [false, true] {
+            let (extracted, found) = extract(&files, windows);
+            assert_eq!((extracted.renamed, found.len()), (3, 3));
+            for (name, text) in files {
+                let placed = extracted.path_of(name).unwrap();
+                assert!(found.contains(&(placed, text.to_string())), "{name}");
+            }
+        }
+        let widest = format!("{}.tex", "x".repeat(251));
+        let (extracted, found) =
+            extract(&[(&widest, "one"), (&format!("./{widest}"), "two")], true);
+        assert_eq!((extracted.renamed, found.len()), (1, 2));
+        assert_eq!(extracted.path_of(&widest), Some(widest));
     }
 
     #[test]
@@ -600,7 +764,7 @@ mod tests {
             ("plot", "seven"),
             ("Plot/x.txt", "eight"),
         ];
-        let (_out, extracted, found) = extract(&files, false);
+        let (extracted, found) = extract(&files, false);
         let texts = found
             .iter()
             .map(|(_, text)| text.as_str())
@@ -626,9 +790,6 @@ mod tests {
         ] {
             assert_eq!(entry_path(bad), None, "{bad:?}");
         }
-        assert_eq!(local_name("C:", true), "C_");
-        assert_eq!(local_name("...", true), "_");
-        assert_eq!(local_name("COM1.foo.tex", true), "COM1_.foo.tex");
         for junk in [
             "__MACOSX/main.tex",
             "figures/.DS_Store",
@@ -666,15 +827,72 @@ mod tests {
     }
 
     #[test]
-    fn a_project_with_too_many_files_is_refused_without_touching_the_limit_of_others() {
-        let many = (0..=MAX_IMPORT_ENTRIES)
-            .map(|index| (index, format!("{index}.txt"), false))
-            .collect::<Vec<_>>();
-        let (_dir, mut archive) = archive(&[("a.txt", "")]);
+    fn every_reader_of_an_archive_spends_the_same_budget() {
+        let (_dir, path) = packed(&[
+            ("a/big.csv", &"1".repeat(600)),
+            ("b/big.csv", &"2".repeat(600)),
+        ]);
+        let mut first = ProjectArchive::open(&path).unwrap();
+        let mut second = first.another_reader(&path).unwrap();
+        let packed = std::fs::metadata(&path).unwrap().len();
+        assert_eq!(
+            first.contents.left.swap(1000, Ordering::SeqCst),
+            MAX_IMPORT_BYTES + packed * MAX_GROWTH
+        );
+        let parts = first.split(&["a".into(), "b".into()]);
         let out = tempfile::tempdir().unwrap();
-        let error = archive
-            .extract_entries(out.path(), &many, false)
+        assert!(first.extract_entries(out.path(), &parts[0], false).is_ok());
+        let other = tempfile::tempdir().unwrap();
+        let error = second
+            .extract_entries(other.path(), &parts[1], false)
             .unwrap_err();
-        assert!(error.contains("too many entries"), "{error}");
+        assert!(error.contains("project.archive_too_large"), "{error}");
+    }
+
+    #[test]
+    fn an_archive_with_too_many_entries_or_folders_in_folders_is_refused() {
+        let (_dir, path) = packed(&[("a.txt", ""), ("b.txt", ""), ("c.txt", "")]);
+        assert_eq!(ProjectArchive::open_within(&path, 3).unwrap().len(), 3);
+        let error = ProjectArchive::open_within(&path, 2).err().unwrap();
+        assert!(error.contains("project.archive_too_many_files"), "{error}");
+
+        let nested = |depth: usize| format!("a/{}x.txt", "d/".repeat(depth - 1));
+        extract(&[(&nested(MAX_WALK_DEPTH), "deep")], false);
+        let (_dir, mut archive) =
+            archive(&[(&nested(MAX_WALK_DEPTH + 1), "deeper"), ("b.txt", "")]);
+        let out = tempfile::tempdir().unwrap();
+        let entries = archive.unwrapped();
+        let error = archive
+            .extract_entries(out.path(), &entries, false)
+            .unwrap_err();
+        assert!(error.contains("project.too_deep"), "{error}");
+    }
+
+    #[test]
+    fn listing_reads_only_the_start_of_a_document_and_keeps_every_folder_apart() {
+        let long = "x".repeat(LISTING_HEAD_BYTES as usize + 10);
+        let (_dir, mut archive) = archive(&[
+            ("Notes/main.md", &long),
+            ("notes/main.md", "b"),
+            ("notes/data.bin", "c"),
+        ]);
+        let out = tempfile::tempdir().unwrap();
+        let folders = archive
+            .extract_heads(out.path(), |path| path.ends_with(".md"))
+            .unwrap();
+        let read = folders
+            .iter()
+            .map(|(path, folder)| {
+                let text = std::fs::read_to_string(folder.join("main.md")).unwrap();
+                (path.as_str(), text.len(), folder.join("data.bin").exists())
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            read,
+            [
+                ("Notes", LISTING_HEAD_BYTES as usize, false),
+                ("notes", 1, false)
+            ]
+        );
     }
 }

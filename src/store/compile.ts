@@ -61,6 +61,7 @@ import {
   texSetupReason,
   RECIPE_NEEDS_PERMISSION,
 } from "@/lib/compile-error-codes";
+import { isHayagrivaPath } from "@/lib/citation/hayagriva";
 import { compileHooks, compileHooksActive } from "@/lib/compile-hooks";
 import {
   locationErrorAvailability,
@@ -91,9 +92,11 @@ import {
   notifyCompileSucceeded,
 } from "@/lib/cross-window";
 import {
+  candidateSourcePaths,
   currentProjectSourcePaths,
   projectFilesystemEpoch,
-  readProjectSources,
+  projectSourcesIndexed,
+  readIndexSources,
   useIndexStore,
 } from "@/store/project-index";
 import { resolveCompileTarget } from "@/lib/tex-root";
@@ -242,10 +245,13 @@ export function isCompileOutputStillWanted(
   return storedMain !== undefined && storedMain === useFilesStore.getState().mainDoc;
 }
 
-function currentSourcePaths(projectId: string): string[] | null {
+function openSourcePaths(
+  projectId: string,
+  list: (mainDoc: string) => readonly string[],
+): readonly string[] | null {
   const files = useFilesStore.getState();
   if (files.projectId !== projectId || files.loading) return null;
-  return currentProjectSourcePaths(resolveCompileTarget().mainDoc);
+  return list(resolveCompileTarget().mainDoc);
 }
 
 function samePaths(
@@ -261,14 +267,14 @@ function samePaths(
 export async function captureCompileSourceSnapshot(
   projectId: string,
 ): Promise<CompileSourceSnapshot | null> {
-  const paths = currentSourcePaths(projectId);
+  const paths = openSourcePaths(projectId, candidateSourcePaths);
   if (!paths) return null;
   const epoch = projectFilesystemEpoch();
-  const loaded = await readProjectSources(projectId, paths, {
+  const loaded = await readIndexSources(projectId, paths, {
     diskForDirty: true,
   });
   if (loaded.unreadable.size > 0) return null;
-  const currentPaths = currentSourcePaths(projectId);
+  const currentPaths = openSourcePaths(projectId, candidateSourcePaths);
   if (
     !currentPaths ||
     !samePaths(paths, currentPaths) ||
@@ -286,12 +292,14 @@ function sourceSnapshotMatchesCurrent(
   snapshot: CompileSourceSnapshot,
   projectId: string,
 ): boolean {
-  const paths = currentSourcePaths(projectId);
+  const paths = openSourcePaths(projectId, currentProjectSourcePaths);
   if (!paths) return false;
-  const snapshotPaths = Object.keys(snapshot.texts).sort((a, b) => Number(a > b) - Number(a < b));
+  const indexed = useIndexStore.getState();
+  const snapshotPaths = Object.keys(snapshot.texts)
+    .filter((path) => !isHayagrivaPath(path) || indexed.texts[path] !== undefined || projectSourcesIndexed())
+    .sort((a, b) => Number(a > b) - Number(a < b));
   if (!samePaths(paths, snapshotPaths)) return false;
 
-  const indexed = useIndexStore.getState();
   if (projectFilesystemEpoch() !== snapshot.fsEpoch) {
     return false;
   }
@@ -303,6 +311,13 @@ function sourceSnapshotMatchesCurrent(
       current !== undefined &&
       current === snapshot.texts[path]
     );
+  });
+}
+
+function editedSince(snapshot: CompileSourceSnapshot | null): boolean {
+  return Object.entries(useFilesStore.getState().files).some(([path, { content, dirty }]) => {
+    const built = snapshot?.texts[path];
+    return dirty || (built !== undefined && built !== content);
   });
 }
 
@@ -2572,7 +2587,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
     const checkpoint = createCompileSuccessCheckpoint({
       projectId,
       mainDocument: mainDoc,
-      projectRevision: projectRevisionFor(projectId),
+      projectRevision: editedSince(compiledSources) ? 0 : projectRevisionFor(projectId),
       outputKind: "standard",
       producerId: currentCompileProducerId(),
       outputRevision: validated.output_revision,

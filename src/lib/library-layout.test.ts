@@ -14,6 +14,7 @@ import {
   placeProject,
   removeFolder,
   renameFolder,
+  renameWorkspace,
   revertOf,
   setFolderColor,
   settledPlace,
@@ -154,6 +155,10 @@ describe("folders and workspaces", () => {
     const layout = createWorkspace({ id: "new", name: "New" })(LAYOUT);
     expect(workspaceToFolder("new", folder("kept"), [])(layout)).toEqual(LAYOUT);
   });
+
+  it("makes no folder for a workspace another window already removed", () => {
+    expect(workspaceToFolder("gone", folder("kept"), ["loose"])(LAYOUT)).toBe(LAYOUT);
+  });
 });
 
 describe("undo", () => {
@@ -165,6 +170,9 @@ describe("undo", () => {
     ["a new workspace", createWorkspace({ id: "new", name: "New" })],
     ["a workspace turned into a folder", workspaceToFolder("phd", folder("kept", null, "own"), ["loose"])],
     ["a color", setFolderColor("talks", "#ffffff")],
+    ["a name with spaces around it", renameFolder("talks", "  Posters ")],
+    ["a workspace name that is too long", renameWorkspace("own", "𝒳".repeat(300))],
+    ["a project whose ID is an object method", placeProject("constructor", at("talks"))],
   ];
 
   it.each(changes)("puts back %s", (_name, change) => {
@@ -176,6 +184,18 @@ describe("undo", () => {
       [...LAYOUT.folders].sort((a, b) => a.id.localeCompare(b.id)),
     );
     expect(undone.projects).toEqual(LAYOUT.projects);
+  });
+
+  it("keeps the names the file will hold, so an undo still finds them", () => {
+    const long = "𝒳".repeat(300);
+    const next = [
+      renameFolder("talks", "  Posters "),
+      createFolder({ ...folder("new"), name: ` ${long}` }),
+      createWorkspace({ id: "lab", name: long }),
+    ].reduce((layout, change) => change(layout), LAYOUT);
+    expect(next.folders.find(({ id }) => id === "talks")?.name).toBe("Posters");
+    expect(next.folders.at(-1)?.name).toBe("𝒳".repeat(200));
+    expect(next.workspaces.at(-1)?.name).toBe("𝒳".repeat(200));
   });
 
   it("keeps what another window changed in the meantime", () => {

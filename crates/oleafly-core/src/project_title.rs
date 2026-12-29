@@ -4,6 +4,8 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use crate::manifest::read_project_json;
+
 const TITLE_READ_BYTES: u64 = 256 * 1024;
 const TITLE_MAX_CHARS: usize = 120;
 
@@ -16,8 +18,7 @@ pub fn found_title(dir: &Path, main_doc: Option<&str>) -> Option<String> {
 }
 
 pub fn project_json_name(dir: &Path) -> Option<String> {
-    let raw = std::fs::read_to_string(dir.join("project.json")).ok()?;
-    let value: serde_json::Value = serde_json::from_str(&raw).ok()?;
+    let value: serde_json::Value = read_project_json(dir)?;
     usable(value.get("name")?.as_str()?)
 }
 
@@ -218,6 +219,17 @@ mod tests {
         assert_eq!(cleaned_name("  "), "Imported project");
         assert_eq!(cleaned_name("Root Paper"), "Root Paper");
         assert_eq!(cleaned_name("thesis draft"), "Thesis draft");
+    }
+
+    #[test]
+    fn a_huge_project_file_is_not_read_into_memory() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("project.json");
+        std::fs::write(&file, r#"{"name":"Paper"}"#).unwrap();
+        assert_eq!(project_json_name(dir.path()).as_deref(), Some("Paper"));
+        let padding = " ".repeat(crate::MAX_MANIFEST_BYTES as usize);
+        std::fs::write(&file, format!(r#"{{"name":"Paper"}}{padding}"#)).unwrap();
+        assert_eq!(project_json_name(dir.path()), None);
     }
 
     #[test]

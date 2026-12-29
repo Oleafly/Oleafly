@@ -88,6 +88,7 @@ export function slideFolder(
   const hiding: Animation[] = [];
   const covered = new Set<HTMLElement>();
   const cover = (rows: readonly HTMLElement[]) => {
+    if (!layer.isConnected) return;
     const first = rows.findIndex((row) => row.getAttribute(LIBRARY_ITEM) === toggle.folder) + 1;
     for (const row of first === 0 ? [] : rows.slice(first)) {
       if (covered.has(row)) continue;

@@ -80,9 +80,10 @@ vi.mock("@/store/files", () => ({
   useFilesStore: { getState: () => mocks.files, subscribe: () => () => {} },
 }));
 vi.mock("@/store/project-index", () => ({
+  candidateSourcePaths: () => [mocks.files.mainDoc],
   currentProjectSourcePaths: () => [mocks.files.mainDoc],
   projectFilesystemEpoch: () => 0,
-  readProjectSources: vi.fn(async (_projectId: string, paths: readonly string[]) => ({
+  readIndexSources: vi.fn(async (_projectId: string, paths: readonly string[]) => ({
     texts: Object.fromEntries(paths.map((path) => [path, mocks.files.files[path]?.content ?? ""])),
     unreadable: new Set<string>(),
   })),

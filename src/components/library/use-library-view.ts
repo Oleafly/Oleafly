@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { CollectionView } from "@/components/library/CollectionMotion";
 import {
+  canExport,
   coversOf,
   describeFolders,
   entriesAt,
@@ -71,6 +72,7 @@ export function useLibraryView({
           name: workspace.name || t(($) => $.library.organize.firstWorkspace),
           projects: inside.length,
           covers: coversOf(inside, modified, colorOf),
+          exportable: canExport(inside),
         };
       }),
     [layout.workspaces, index, modified, colorOf, t],
@@ -112,6 +114,14 @@ export function useShowRenamedFolder(entries: readonly LibraryEntry[], leaveSear
     leaveSearch();
     open(folderHome(folder));
   }, [renaming, entries]);
+}
+
+export function useCloseOnLeave(onLibrary: boolean): void {
+  useEffect(() => {
+    if (!onLibrary) return;
+    return () =>
+      useLibraryOrganizeStore.setState({ renaming: null, moving: null, switching: false, naming: null, importing: false });
+  }, [onLibrary]);
 }
 
 export function useLayoutNotice(): void {

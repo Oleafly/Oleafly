@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
-import { brightness, inkOn, shade } from "@/components/library/Book";
+import { brightness, inkOn, safeBookColor, shade } from "@/components/library/Book";
 import {
   type CoverSpot,
   coverSpots,
@@ -18,6 +18,7 @@ export interface CoverProject {
   id: string;
   name: string;
   color: string;
+  locked?: boolean;
 }
 
 export type FolderPose = "closed" | "open" | "drop";
@@ -145,7 +146,7 @@ function FolderFront({
 
 export function FolderCover({
   name,
-  color,
+  color: wanted,
   projects,
   look,
   pose = "closed",
@@ -167,6 +168,7 @@ export function FolderCover({
   dimmedProjects?: ReadonlySet<string>;
 }>) {
   const { t } = useTranslation(["library"]);
+  const color = safeBookColor(wanted);
   const shown = projects.slice(0, MAX_FOLDER_COVERS);
   const spots = coverSpots(look, shown.length);
   const spine = look.folderContents === "bookshelf";
@@ -212,7 +214,7 @@ export function FolderCover({
             type="button"
             tabIndex={-1}
             aria-label={t(($) => $.library.projects.open, { name: project.name })}
-            data-folder-project={project.id}
+            data-folder-project={project.locked ? undefined : project.id}
             onClick={(event) => onOpenProject(project.id, event)}
             className={cn(className, "cursor-pointer")}
             style={style}

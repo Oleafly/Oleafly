@@ -1,8 +1,9 @@
 import type { LibraryFolder, LibraryPlace, LibraryWorkspace } from "@oleafly/backend-port";
-import { workspaceName } from "@/components/library/library-organize";
+import { safeBookColor } from "@/components/library/Book";
+import { givenName, shownProjects, workspaceName } from "@/components/library/library-organize";
 import type { ProjectArchive } from "@/features/project-import";
 import { placeImported, topOf } from "@/lib/library-layout";
-import { useFilesStore } from "@/store/files";
+import type { LibraryArrangement } from "@/lib/tauri";
 import { useLibraryLayoutStore } from "@/store/library-layout";
 
 export interface ImportTarget {
@@ -11,11 +12,12 @@ export interface ImportTarget {
   folders: readonly LibraryFolder[];
 }
 
-function newWorkspace(wanted: string): LibraryWorkspace {
+function newWorkspace(arrangement: LibraryArrangement): LibraryWorkspace {
   const { workspaces, folders } = useLibraryLayoutStore.getState().layout;
   const [only] = workspaces;
   const untouched = workspaces.length === 1 && !only.name && folders.length === 0;
-  if (untouched && useFilesStore.getState().projects.length === 0) return { id: only.id, name: wanted };
+  if (untouched && shownProjects().length === 0) return { id: only.id, name: arrangement.name.trim() };
+  const wanted = givenName(arrangement);
   const taken = new Set(workspaces.map(workspaceName));
   let name = wanted;
   for (let number = 2; taken.has(name); number += 1) name = `${wanted} ${number}`;
@@ -25,15 +27,15 @@ function newWorkspace(wanted: string): LibraryWorkspace {
 export function importTarget({ arrangement }: ProjectArchive): ImportTarget {
   const { place } = useLibraryLayoutStore.getState();
   if (!arrangement) return { home: place, workspace: null, folders: [] };
-  const workspace = arrangement.kind === "workspace" ? newWorkspace(arrangement.name) : null;
+  const workspace = arrangement.kind === "workspace" ? newWorkspace(arrangement) : null;
   const root: LibraryFolder | null = workspace
     ? null
     : {
         id: crypto.randomUUID(),
         workspace: place.workspace,
         parent: place.folder,
-        name: arrangement.name,
-        color: arrangement.color,
+        name: givenName(arrangement),
+        color: safeBookColor(arrangement.color),
       };
   const home = workspace ? topOf(workspace.id) : { workspace: place.workspace, folder: root?.id ?? place.folder };
   const folders: LibraryFolder[] = [];
@@ -42,8 +44,8 @@ export function importTarget({ arrangement }: ProjectArchive): ImportTarget {
       id: crypto.randomUUID(),
       workspace: home.workspace,
       parent: parent === null ? home.folder : (folders[parent]?.id ?? home.folder),
-      name,
-      color,
+      name: givenName({ kind: "folder", name }),
+      color: safeBookColor(color),
     });
   }
   return { home, workspace, folders: root ? [root, ...folders] : folders };
@@ -76,14 +78,14 @@ export function finishImport(
     }
   }
   const { change, open } = useLibraryLayoutStore.getState();
-  change(
+  const placed = change(
     placeImported({
       workspace: target.workspace,
       folders: everything ? target.folders : target.folders.filter(({ id }) => needed.has(id)),
       projects,
     }),
   );
-  if (archive.arrangement) open(target.home);
+  if (placed && archive.arrangement) open(target.home);
 }
 
 export function archiveFolderPath({ arrangement }: ProjectArchive, folder: number | null): string | undefined {
@@ -91,7 +93,7 @@ export function archiveFolderPath({ arrangement }: ProjectArchive, folder: numbe
   for (let at = folder; at !== null; ) {
     const entry: { name: string; parent: number | null } | undefined = arrangement?.folders[at];
     if (!entry) break;
-    names.unshift(entry.name);
+    names.unshift(givenName({ kind: "folder", name: entry.name }));
     at = entry.parent;
   }
   return names.length > 0 ? names.join(" › ") : undefined;

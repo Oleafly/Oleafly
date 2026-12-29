@@ -118,8 +118,9 @@ export class CollectionMotion extends Component<Props> {
 
   override getSnapshotBeforeUpdate({ view: before }: Props): Before | null {
     const { view, listRef } = this.props;
-    if (before.searching || view.searching || sameEntries(before.entries, view.entries)) return null;
+    if (sameEntries(before.entries, view.entries)) return null;
     const slide = this.stopSlide();
+    if (before.searching || view.searching) return null;
     const items = itemsIn(listRef.current);
     if (typeof items[0]?.animate !== "function" || prefersReducedMotion()) return null;
     return { rows: rowsOf(items), slide };

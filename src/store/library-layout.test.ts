@@ -68,6 +68,47 @@ describe("library layout store", () => {
     expect(load).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["reads", async (older: LibraryLayout) => ({ layout: older, writable: true })],
+    ["fails to read", async () => Promise.reject(new Error("the file is busy"))],
+  ])("loads again when a newer save is announced while it %s the older one", async (_how, answer) => {
+    const older = { ...disk, revision: 6 };
+    load.mockImplementationOnce(async () => {
+      disk = { ...disk, revision: 7, folders: [FOLDER] };
+      store().noteRevision(7);
+      return answer(older);
+    });
+    store().noteRevision(6);
+    await vi.waitFor(() => expect(store().layout.revision).toBe(7));
+    expect(store().layout.folders).toEqual([FOLDER]);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("turns read-only, keeps the undo and says why when a newer Oleafly saved the layout", async () => {
+    store().change(createFolder(FOLDER));
+    await vi.waitFor(() => expect(disk.folders).toEqual([FOLDER]));
+    disk = { ...disk, revision: 9 };
+    load.mockImplementation(async () => ({ layout: disk, writable: false }));
+    store().noteRevision(9);
+    await vi.waitFor(() => expect(store().locked).toBe("newer"));
+    expect(store().notice).toBe("newer");
+    expect(store().undo()).toBe(true);
+    expect(store().undoable).toBe(1);
+    expect(store().layout.folders).toEqual([FOLDER]);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(useToastStore.getState().toasts).toHaveLength(1);
+  });
+
+  it("looks at the disk again after a save is refused", async () => {
+    save.mockRejectedValue(new Error("saved by a newer version"));
+    load.mockImplementation(async () => ({ layout: { ...disk, revision: 3, folders: [FOLDER] }, writable: false }));
+    store().change(createFolder({ ...FOLDER, id: "talks" }));
+    await vi.waitFor(() => expect(store().locked).toBe("newer"));
+    expect(store().layout.folders).toEqual([FOLDER]);
+    expect(store().change(renameFolder("thesis", "Dissertation"))).toBeNull();
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
   it("goes back to the saved layout and says so when a save fails", async () => {
     save.mockRejectedValue(new Error("disk full"));
     store().change(createFolder(FOLDER));
@@ -129,5 +170,33 @@ describe("library layout store", () => {
     disk = { ...layout, revision: 10, folders: [] };
     store().noteRevision(10);
     await vi.waitFor(() => expect(store().place).toEqual(topOf("main")));
+  });
+
+  it.each([
+    [{ workspace: "teach", folders: { teach: "talks" } }, { workspace: "teach", folder: "talks" }],
+    [{ workspace: "teach", folders: { teach: "gone" } }, topOf("teach")],
+    [{ workspace: "teach", folders: null }, topOf("teach")],
+    [{ workspace: 4, folders: { teach: "talks" } }, topOf("main")],
+    ["teach", topOf("main")],
+    [null, topOf("main")],
+  ])("opens where the person left off, whatever was kept: %j", async (kept, expected) => {
+    localStorage.setItem("oleafly.library.place", JSON.stringify(kept));
+    sessionStorage.clear();
+    vi.resetModules();
+    const { useLibraryLayoutStore: fresh } = await import("./library-layout");
+    const layout: LibraryLayout = {
+      ...EMPTY_LAYOUT,
+      workspaces: [...EMPTY_LAYOUT.workspaces, { id: "teach", name: "Teaching" }],
+      folders: [{ ...FOLDER, id: "talks", workspace: "teach" }],
+    };
+    fresh.getState().adopt({ layout, writable: true });
+    expect(fresh.getState().place).toEqual(expected);
+  });
+
+  it("starts empty and read-only when the arrangement could not be loaded", () => {
+    store().adopt(undefined);
+    expect(store().locked).toBeNull();
+    store().adopt(null);
+    expect([store().layout, store().locked, store().notice]).toEqual([EMPTY_LAYOUT, "unreadable", "unreadable"]);
   });
 });

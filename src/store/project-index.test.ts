@@ -40,7 +40,10 @@ import { indexFromSymbols } from "@/lib/index/build";
 import { resetProjectSourcesCache } from "@/lib/project-sources";
 import {
   bibliographyEntryDetails,
+  candidateSourcePaths,
   currentProjectSourcePaths,
+  projectSourcesIndexed,
+  readIndexSources,
   readProjectSources,
   useIndexStore,
 } from "./project-index";
@@ -286,6 +289,24 @@ describe("snapshot install", () => {
       ["author", "title", "year", "note"],
     ]);
     await expect(bibliographyEntryDetails(snapshot, [])).resolves.toEqual([]);
+  });
+
+  it("counts a YAML bibliography as a source once it was read, and never other YAML", async () => {
+    diskTexts["refs.yml"] = "smith2020:\n  type: article\n  title: A Paper\n  author: Smith, Jane\n";
+    diskTexts["ci.yml"] = "jobs:\n  build: {}\n";
+    const paths = ["ci.yml", "main.tex", "refs.bib", "refs.yml"];
+    useFilesStore.setState({ tree: paths.map((path) => ({ path, is_dir: false })) });
+    expect(projectSourcesIndexed()).toBe(false);
+    expect(candidateSourcePaths()).toEqual(paths);
+    expect(currentProjectSourcePaths()).toEqual(["main.tex", "refs.bib"]);
+    const read = await readIndexSources("project", candidateSourcePaths(), { diskForDirty: true });
+    expect(Object.keys(read.texts).sort()).toEqual(["main.tex", "refs.bib", "refs.yml"]);
+
+    await useIndexStore.getState().rebuildFromDisk();
+    expect(projectSourcesIndexed()).toBe(true);
+    expect(currentProjectSourcePaths()).toEqual(["main.tex", "refs.bib", "refs.yml"]);
+    delete diskTexts["refs.yml"];
+    delete diskTexts["ci.yml"];
   });
 
   it("never reads or lists the vendored Typst packages", async () => {

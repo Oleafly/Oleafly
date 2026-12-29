@@ -34,7 +34,7 @@ export type ImportItemProps = Readonly<{
   busy: boolean;
   onToggle?: (id: string) => void;
   onOpen: (projectId: string) => void;
-  onRetry: (id: string) => void;
+  onRetry?: (id: string) => void;
   onOpenLive?: (id: string) => void;
 }>;
 
@@ -105,7 +105,8 @@ function ImportStatus({
         <button
           type="button"
           aria-label={named(tryAgain)}
-          onClick={() => (progress.opening ? onOpenLive?.(item.id) : onRetry(item.id))}
+          disabled={!progress.opening && !onRetry}
+          onClick={() => (progress.opening ? onOpenLive?.(item.id) : onRetry?.(item.id))}
           className={LINK_BUTTON}
         >
           {tryAgain}

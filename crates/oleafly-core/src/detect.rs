@@ -5,6 +5,7 @@ pub use quarto::PROJECT_FILES as QUARTO_PROJECT_FILES;
 #[cfg(test)]
 mod tests;
 
+use crate::manifest::MANIFEST_FILE;
 use crate::tex_flavor::{branches_on_engine, followed_file_flavor};
 use crate::{
     is_cloud_placeholder, is_skipped_scan_directory, sniff_oleafly_manifest, source_tex_flavor,
@@ -43,7 +44,6 @@ const FLAVOR_READ_BYTES: u64 = 512 * 1024;
 const FLAVOR_FOLLOW_DEPTH: usize = 2;
 const FLAVOR_FOLLOW_FILES: usize = 32;
 const UTF8_BOM: [u8; 3] = [0xEF, 0xBB, 0xBF];
-const MANIFEST_FILE: &str = "project.json";
 const TYPST_VENDOR_DIRECTORY: &str = "typst-packages";
 const SOURCE_SUFFIXES: [&str; 8] = [
     ".tex",

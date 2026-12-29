@@ -451,13 +451,15 @@ function runDocumentMenuHistory(active: HTMLElement | null, redo: boolean): void
   else editorUndo();
 }
 
+function ranOwnHistory(active: Element | null, redo: boolean): boolean {
+  if (inPlainField(active)) return false;
+  const run = noteHistoryAt(active) ?? historyOwnerAt(active);
+  return run !== null && run(redo) !== false;
+}
+
 function runMenuHistory(redo: boolean): void {
   const active = document.activeElement as HTMLElement | null;
-  const ownHistory = inPlainField(active) ? null : (noteHistoryAt(active) ?? historyOwnerAt(active));
-  if (ownHistory) {
-    ownHistory(redo);
-    return;
-  }
+  if (ranOwnHistory(active, redo)) return;
   const richText = separateRichTextEditor(active);
   if (richText) {
     runRichTextHistory(richText, redo);
@@ -970,11 +972,9 @@ function AppContent() {
       const isRedo = command === "redo";
       if (useTourStore.getState().activeTourId) return;
       const focused = document.activeElement;
-      const ownHistory = focused?.closest(".ProseMirror") || inPlainField(focused) ? null : (noteHistoryAt(focused) ?? historyOwnerAt(focused));
-      if (ownHistory) {
+      if (!focused?.closest(".ProseMirror") && ranOwnHistory(focused, isRedo)) {
         e.preventDefault();
         e.stopPropagation();
-        ownHistory(isRedo);
         return;
       }
       if (!useFilesStore.getState().projectId || projectCovered()) return;

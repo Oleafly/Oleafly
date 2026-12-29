@@ -93,6 +93,14 @@ describe("slideFolder", () => {
     expect(started.every(({ animation }) => animation.cancel.mock.calls.length === 1)).toBe(true);
   });
 
+  it("leaves rows that the list adds after the slide visible", () => {
+    const slide = slideFolder(toggle(true), show(CLOSED), show(OPEN), list, scroller, null);
+    started.find(({ element }) => element === layer()?.firstElementChild)?.animation.onfinish?.();
+    started.length = 0;
+    slide?.cover(show(OPEN).map(({ element }) => element));
+    expect(started).toEqual([]);
+  });
+
   it("goes back from where it is when the folder is closed again half way", () => {
     const before = show(OPEN);
     const after = show(CLOSED);

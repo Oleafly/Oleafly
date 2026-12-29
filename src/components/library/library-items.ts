@@ -15,6 +15,7 @@ export interface FolderInfo {
   folders: number;
   projects: number;
   covers: readonly CoverProject[];
+  exportable: boolean;
   updatedAt: number;
 }
 
@@ -101,6 +102,10 @@ export function entryHome(layout: LibraryLayout, entry: LibraryEntry): LibraryPl
   return entry.kind === "folder" ? folderHome(entry.folder) : placeOf(layout, entry.project.id);
 }
 
+export function canExport(projects: readonly ProjectInfo[]): boolean {
+  return projects.some((project) => !project.recovery_pending);
+}
+
 export function describeFolders(
   index: LibraryIndex<ProjectInfo>,
   modified: Readonly<Record<string, number>>,
@@ -116,6 +121,7 @@ export function describeFolders(
       folders: index.folders(place).length,
       projects: index.projects(place).length,
       covers: coversOf(within, modified, colorOf),
+      exportable: canExport(within),
       updatedAt: within.reduce((latest, project) => Math.max(latest, projectUpdatedAt(project, modified)), 0),
     };
     known.set(folder.id, info);
@@ -130,5 +136,10 @@ export function coversOf(
 ): CoverProject[] {
   return sortByActivity(projects, modified)
     .slice(0, MAX_FOLDER_COVERS)
-    .map((project) => ({ id: project.id, name: project.name, color: colorOf(project) }));
+    .map((project) => ({
+      id: project.id,
+      name: project.name,
+      color: colorOf(project),
+      locked: project.recovery_pending,
+    }));
 }

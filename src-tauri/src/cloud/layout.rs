@@ -1,3 +1,4 @@
+use super::commands::{in_use, note_error};
 use super::engine::RoundError;
 use super::state;
 use super::store::{CloudStore, StoreError, WriteMode};
@@ -5,7 +6,7 @@ use crate::library_layout::{self, joined, merged, Layout, Parsed};
 use crate::project_ids::ProjectBinding;
 use oleafly_core::ids::ProjectId;
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 pub(crate) const LAYOUT_REMOTE: &str = "/projects/library/version.json";
 const ELSEWHERE: &str = "cloud:";
@@ -19,7 +20,7 @@ pub(crate) struct SharedLayout {
     pub(crate) rev: Option<String>,
     pub(crate) origin: String,
     pub(crate) revision: u64,
-    pub(crate) known: BTreeSet<String>,
+    pub(crate) clouds: Clouds,
     pub(crate) changes: u64,
     pub(crate) checked: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -97,17 +98,10 @@ fn for_this_computer(layout: Layout, local: &Layout) -> Layout {
     }
 }
 
-fn with_arrivals(
-    local: &Layout,
-    base: &Layout,
-    known: &BTreeSet<String>,
-    clouds: &Clouds,
-) -> Layout {
+fn with_arrivals(local: &Layout, base: &Layout, before: &Clouds, clouds: &Clouds) -> Layout {
     let mut ours = local.clone();
     for (key, place) in &base.projects {
-        let arrived = key.starts_with(ELSEWHERE)
-            || clouds.get(key).is_some_and(|cloud| !known.contains(cloud));
-        if arrived {
+        if key.starts_with(ELSEWHERE) || before.get(key) != clouds.get(key) {
             ours.projects
                 .entry(key.clone())
                 .or_insert_with(|| place.clone());
@@ -171,11 +165,10 @@ pub(crate) async fn settle<S: CloudStore>(
     clouds: &Clouds,
     local_projects: &[String],
 ) -> Result<Option<Settled>, RoundError> {
-    let known = clouds.values().cloned().collect::<BTreeSet<_>>();
     if shared.checked == Some(shared.changes)
         && shared.origin == local.origin
         && shared.revision == local.revision
-        && shared.known == known
+        && &shared.clouds == clouds
     {
         return Ok(None);
     }
@@ -185,7 +178,7 @@ pub(crate) async fn settle<S: CloudStore>(
             rev,
             origin: layout.origin.clone(),
             revision: layout.revision,
-            known: known.clone(),
+            clouds: clouds.clone(),
             changes: shared.changes,
             checked: Some(shared.changes),
             error: None,
@@ -199,7 +192,7 @@ pub(crate) async fn settle<S: CloudStore>(
         let remote = remote_layout(store, shared, attempt == 1).await?;
         let ours = base.as_ref().map_or_else(
             || local.clone(),
-            |base| with_arrivals(local, base, &shared.known, clouds),
+            |base| with_arrivals(local, base, &shared.clouds, clouds),
         );
         let (next, mode, in_cloud) = match remote {
             Remote::Missing if local.is_plain() && base.is_none() => {
@@ -220,8 +213,7 @@ pub(crate) async fn settle<S: CloudStore>(
         let rev = match in_cloud {
             Some((remote, rev)) if remote.same_content(&to_cloud) => rev,
             _ => {
-                let bytes = serde_json::to_vec(&to_cloud)
-                    .map_err(|error| RoundError::Local(error.to_string()))?;
+                let bytes = library_layout::encoded(&to_cloud).map_err(RoundError::Local)?;
                 match store.put(LAYOUT_REMOTE, bytes, mode).await {
                     Ok(rev) => rev,
                     Err(StoreError::Conflict) if attempt < ATTEMPTS => continue,
@@ -240,6 +232,9 @@ pub(crate) async fn settle<S: CloudStore>(
 pub(crate) fn rebased(from: &Layout, now: &Layout, to: &Layout) -> Result<Layout, String> {
     if now.revision == from.revision && now.origin == from.origin {
         return Ok(to.clone());
+    }
+    if !from.origin.is_empty() && now.origin != from.origin {
+        return Err("the library layout was restored while it was syncing".into());
     }
     merged(from, now, to)
 }
@@ -278,7 +273,7 @@ fn inputs(account_id: &str) -> Result<Option<Inputs>, String> {
     let shared = state::read(|state| {
         (state.account.as_deref() == Some(account_id)).then(|| state.layout.clone())
     })?;
-    let Some(shared) = shared else {
+    let Some(shared) = shared.filter(|_| in_use(account_id)) else {
         return Ok(None);
     };
     let library = library_layout::load()?;
@@ -304,7 +299,18 @@ fn inputs(account_id: &str) -> Result<Option<Inputs>, String> {
 
 fn keep(account_id: &str, local: &Layout, settled: Settled) -> Result<(), String> {
     let Settled { layout, mut shared } = settled;
-    let saved = library_layout::update(|now| rebased(local, now, &layout))?;
+    let mut ours = true;
+    let saved = library_layout::update(|now| {
+        ours = in_use(account_id);
+        if ours {
+            rebased(local, now, &layout)
+        } else {
+            Ok(now.clone())
+        }
+    })?;
+    if !ours {
+        return Ok(());
+    }
     shared.origin.clone_from(&saved.origin);
     shared.revision = if saved.same_content(&layout) {
         saved.revision
@@ -320,6 +326,7 @@ fn keep(account_id: &str, local: &Layout, settled: Settled) -> Result<(), String
 }
 
 fn note(account_id: &str, error: &RoundError) {
+    note_error(error, account_id);
     let text = error.to_string();
     let newer = matches!(error, RoundError::NewerVersion);
     let fresh = state::update(|state| {
@@ -328,6 +335,7 @@ fn note(account_id: &str, error: &RoundError) {
         }
         if newer {
             state.layout.checked = Some(state.layout.changes);
+            state.layout.rev = None;
         }
         state.layout.error.replace(text.clone()).as_ref() != Some(&text)
     });

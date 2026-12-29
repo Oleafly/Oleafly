@@ -544,7 +544,8 @@ test("a reopened project with several files shows its last PDF linked to the sou
       { timeout: 30_000 },
     )
     .toBe(true);
-  await openProject(tauriPage, "E2E Doc");
+  await tauriPage.click('[data-toolbar-part="home"][aria-label="Home"]');
+  await openOrCreateE2eDoc(tauriPage);
   await openProject(tauriPage, name);
   await showView(tauriPage, "split");
   await tauriPage.waitForFunction(

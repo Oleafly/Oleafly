@@ -26,4 +26,13 @@ describe("MenuRow", () => {
     expect(row).not.toHaveClass("text-sm");
     expect(screen.getByTestId("row-icon").parentElement).toHaveClass("text-muted-foreground");
   });
+
+  it("does nothing while it is disabled", () => {
+    const onClick = vi.fn();
+    render(<MenuRow icon={null} label={LABEL} disabled onClick={onClick} />);
+    const row = screen.getByRole("button", { name: LABEL });
+    fireEvent.click(row);
+    expect(row).toBeDisabled();
+    expect(onClick).not.toHaveBeenCalled();
+  });
 });

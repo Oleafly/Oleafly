@@ -7,6 +7,7 @@ export function MenuRow({
   icon,
   label,
   keys,
+  disabled,
   onClick,
   onMouseDown,
   className,
@@ -14,6 +15,7 @@ export function MenuRow({
   icon: ReactNode;
   label: ReactNode;
   keys?: string;
+  disabled?: boolean;
   onClick: () => void;
   onMouseDown?: MouseEventHandler<HTMLButtonElement>;
   className?: string;
@@ -21,11 +23,12 @@ export function MenuRow({
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={onClick}
       onMouseDown={onMouseDown}
       aria-keyshortcuts={ariaKeyShortcuts(keys)}
       className={cn(
-        "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-foreground transition-colors hover:bg-primary/20 focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
+        "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-foreground transition-colors hover:bg-primary/20 focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
     >

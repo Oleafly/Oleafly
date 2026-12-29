@@ -75,6 +75,12 @@ function replay(changes: readonly LayoutChange[]): LibraryLayout {
   return changes.reduce((next, change) => change(next), confirmed);
 }
 
+export function mayOrganize(): boolean {
+  const { locked } = useLibraryLayoutStore.getState();
+  if (locked) toast.infoUnique("library-layout-locked", i18n.t(($) => $.library.organize.locked[locked]));
+  return locked === null;
+}
+
 export const useLibraryLayoutStore = create<LibraryLayoutStore>((set, get) => {
   const show = (layout: LibraryLayout) => {
     const { place } = get();
@@ -104,27 +110,38 @@ export const useLibraryLayoutStore = create<LibraryLayoutStore>((set, get) => {
     }
   };
 
+  const settleRevision = (seen: number) => {
+    if (newestRevision === seen) newestRevision = confirmed.revision;
+  };
+
   const reload = async () => {
+    const seen = newestRevision;
     const state = await libraryLayoutLoad();
     confirmed = state.layout;
-    newestRevision = confirmed.revision;
-    set({ locked: lockOf(state) });
+    settleRevision(seen);
+    const locked = lockOf(state);
+    set({ locked, notice: (locked === get().locked ? null : locked) ?? state.recovery ?? get().notice });
     show(replay(pending));
   };
 
   const sync = async () => {
     while (pending.length > 0 || newestRevision > confirmed.revision) {
+      const seen = newestRevision;
       try {
         await save();
         if (newestRevision > confirmed.revision) await reload();
       } catch (error) {
         const lost = pending.length > 0;
         pending = [];
-        newestRevision = confirmed.revision;
+        settleRevision(seen);
         setUndo([]);
         show(confirmed);
-        if (lost) notifyError("save the library layout", error, i18n.t(($) => $.library.organize.saveFailed));
-        else void logError("reload the library layout", error);
+        if (!lost) {
+          void logError("reload the library layout", error);
+          continue;
+        }
+        notifyError("save the library layout", error, i18n.t(($) => $.library.organize.saveFailed));
+        await reload().catch((error_) => void logError("reload the library layout", error_));
       }
     }
     syncing = false;
@@ -137,13 +154,9 @@ export const useLibraryLayoutStore = create<LibraryLayoutStore>((set, get) => {
   };
 
   const apply = (change: LayoutChange): LayoutChange | null => {
-    const { layout, locked } = get();
+    const { layout } = get();
     const next = change(layout);
-    if (next === layout) return null;
-    if (locked) {
-      toast.infoUnique("library-layout-locked", i18n.t(($) => $.library.organize.locked[locked]));
-      return null;
-    }
+    if (next === layout || !mayOrganize()) return null;
     pending.push(change);
     show(next);
     flush();
@@ -181,7 +194,7 @@ export const useLibraryLayoutStore = create<LibraryLayoutStore>((set, get) => {
       if (!revert) return null;
       setUndo([...undoStack, revert].slice(-UNDO_LIMIT));
       return () => {
-        if (!undoStack.includes(revert)) return;
+        if (!undoStack.includes(revert) || !mayOrganize()) return;
         setUndo(undoStack.filter((entry) => entry !== revert));
         apply(revert);
       };
@@ -190,6 +203,7 @@ export const useLibraryLayoutStore = create<LibraryLayoutStore>((set, get) => {
     undo() {
       const revert = undoStack.at(-1);
       if (!revert) return false;
+      if (!mayOrganize()) return true;
       setUndo(undoStack.slice(0, -1));
       apply(revert);
       return true;

@@ -1,6 +1,12 @@
 use super::{repaired, Folder, Layout, Placement, Workspace, FIRST_WORKSPACE};
 use std::collections::{HashMap, HashSet};
 
+#[derive(Clone)]
+struct Home {
+    folder: String,
+    workspace: String,
+}
+
 type FolderSpot = (String, Option<String>, String);
 
 fn value_of(layout: &Layout) -> Result<serde_json::Value, String> {
@@ -77,8 +83,8 @@ fn join_folders(
     let known = next
         .folders
         .iter()
-        .map(|folder| folder.id.clone())
-        .collect::<HashSet<_>>();
+        .map(|folder| (folder.id.clone(), folder.workspace.clone()))
+        .collect::<HashMap<_, _>>();
     let mut spots: HashMap<FolderSpot, String> = next
         .folders
         .iter()
@@ -100,29 +106,38 @@ fn join_folders(
             .push(folder);
     }
     let mut ids = HashMap::new();
-    let mut waiting = vec![(None, None::<String>)];
-    while let Some((from, parent)) = waiting.pop() {
+    let mut waiting = vec![(None, None::<Home>)];
+    while let Some((from, home)) = waiting.pop() {
+        let parent = home.as_ref().map(|home| home.folder.clone());
         for folder in children.remove(&from).unwrap_or_default() {
-            let workspace = workspaces
-                .get(folder.workspace.as_str())
-                .cloned()
-                .unwrap_or_else(|| next.top().workspace);
+            let mut workspace = match &home {
+                Some(home) => home.workspace.clone(),
+                None => workspaces
+                    .get(folder.workspace.as_str())
+                    .cloned()
+                    .unwrap_or_else(|| next.top().workspace),
+            };
             let name = folded(&folder.name);
             let spot = (workspace.clone(), parent.clone(), name.clone());
-            let id = if known.contains(&folder.id) {
+            let id = if let Some(own) = known.get(&folder.id) {
+                workspace.clone_from(own);
                 folder.id.clone()
             } else if let Some(same) = (!name.is_empty()).then(|| spots.remove(&spot)).flatten() {
                 same
             } else {
                 next.folders.push(Folder {
-                    workspace,
+                    workspace: workspace.clone(),
                     parent: parent.clone(),
                     ..folder.clone()
                 });
                 folder.id.clone()
             };
             ids.insert(folder.id.clone(), id.clone());
-            waiting.push((Some(folder.id.as_str()), Some(id)));
+            let inside = Home {
+                folder: id,
+                workspace,
+            };
+            waiting.push((Some(folder.id.as_str()), Some(inside)));
         }
     }
     ids

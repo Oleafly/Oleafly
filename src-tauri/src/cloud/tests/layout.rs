@@ -48,6 +48,7 @@ enum Crash {
 
 struct Computer {
     layout: Layout,
+    before: Layout,
     shared: SharedLayout,
     clouds: Clouds,
 }
@@ -56,6 +57,7 @@ impl Computer {
     fn new() -> Self {
         Self {
             layout: Layout::plain(),
+            before: Layout::plain(),
             shared: SharedLayout::default(),
             clouds: BTreeMap::new(),
         }
@@ -80,10 +82,19 @@ impl Computer {
         } else {
             self.layout.origin.clone()
         };
-        self.layout = Layout {
+        let next = Layout {
             revision: self.layout.revision + 1,
             origin,
             ..next
+        };
+        self.before = std::mem::replace(&mut self.layout, next);
+    }
+
+    fn restore_old_backup(&mut self) {
+        self.layout = Layout {
+            revision: self.layout.revision + 1,
+            origin: oleafly_core::ids::random_uuid(),
+            ..self.before.clone()
         };
     }
 
@@ -210,6 +221,89 @@ fn a_downloaded_project_lands_in_its_folder_and_an_idle_sync_makes_no_request() 
     assert_eq!(laptop.folder_of("laptop-one").as_deref(), Some("Chapters"));
     assert!(!laptop.sync_with(&store, Crash::Never, |_| {}).unwrap());
     assert_eq!(cloud_calls(&store), before);
+}
+
+#[test]
+fn a_project_deleted_and_downloaded_again_goes_back_to_its_folder() {
+    let store = MemoryStore::default();
+    let project = ProjectId::new();
+    let mut desk = thesis_computer(project);
+    desk.sync(&store);
+    let mut laptop = Computer::new();
+    laptop.add("laptop-one", project);
+    laptop.sync(&store);
+
+    laptop.clouds.remove("laptop-one");
+    laptop.add("laptop-again", project);
+    laptop.sync_with(&store, Crash::Never, |_| {}).unwrap();
+    assert_eq!(
+        laptop.folder_of("laptop-again").as_deref(),
+        Some("Chapters")
+    );
+    laptop.edit(|layout| layout.workspaces[0].name = "PhD".into());
+    laptop.sync(&store);
+    desk.sync(&store);
+    assert_eq!(desk.folder_of("desk-one").as_deref(), Some("Chapters"));
+}
+
+#[test]
+fn a_folder_made_on_one_computer_follows_a_parent_the_other_one_moved() {
+    let store = MemoryStore::default();
+    let mut desk = thesis_computer(ProjectId::new());
+    desk.sync(&store);
+    let mut laptop = Computer::new();
+    laptop.sync(&store);
+    desk.edit(|layout| {
+        layout.workspaces.push(workspace("own", "Personal"));
+        for folder in &mut layout.folders {
+            folder.workspace = "own".into();
+        }
+    });
+    laptop.edit(|layout| {
+        layout
+            .folders
+            .push(folder("drafts", "main", Some("thesis"), "Drafts"));
+    });
+    for _ in 0..2 {
+        desk.sync(&store);
+        laptop.sync(&store);
+    }
+    for computer in [&desk, &laptop] {
+        let drafts = computer
+            .layout
+            .folders
+            .iter()
+            .find(|one| one.id == "drafts");
+        assert_eq!(
+            drafts,
+            Some(&folder("drafts", "own", Some("thesis"), "Drafts"))
+        );
+    }
+}
+
+#[test]
+fn a_layout_too_large_to_read_back_is_never_uploaded() {
+    let store = MemoryStore::default();
+    let mut desk = Computer::new();
+    desk.edit(|layout| {
+        for number in 0..9 {
+            let id = format!("{number}{}", "x".repeat(1024 * 1024));
+            layout.folders.push(folder(&id, "main", None, "Large"));
+        }
+    });
+    let result = desk.sync_with(&store, Crash::Never, |_| {});
+    assert!(matches!(result, Err(RoundError::Local(_))));
+    assert!(store.read(LAYOUT_REMOTE).is_none());
+}
+
+#[test]
+fn a_layout_restored_during_a_sync_is_never_merged_as_if_it_was_edited() {
+    let store = MemoryStore::default();
+    let mut desk = thesis_computer(ProjectId::new());
+    desk.sync(&store);
+    let synced = desk.layout.clone();
+    desk.restore_old_backup();
+    assert!(rebased(&synced, &desk.layout, &synced).is_err());
 }
 
 #[test]
@@ -458,6 +552,7 @@ fn chaos(seed: u64) {
         let at = random.gen_range(0..computers.len());
         let which = random.gen_range(0..projects.len());
         match random.gen_range(0..20) {
+            0 if random.gen_bool(0.5) => computers[at].restore_old_backup(),
             0 => computers[at].layout = Layout::plain(),
             1 => store.overwrite(LAYOUT_REMOTE, b"{\"version\":1,\"fold"),
             2 => store.remove(LAYOUT_REMOTE),
@@ -470,8 +565,11 @@ fn chaos(seed: u64) {
             }
             5 => {
                 let locals = computers[at].clouds.keys().cloned().collect::<Vec<_>>();
-                if let Some(gone) = pick(&mut random, &locals) {
-                    computers[at].clouds.remove(&gone);
+                let gone =
+                    pick(&mut random, &locals).and_then(|gone| computers[at].clouds.remove(&gone));
+                if let Some(cloud) = gone.filter(|_| random.gen_bool(0.5)) {
+                    let again = format!("c{at}-again-{step}");
+                    computers[at].clouds.insert(again, cloud);
                 }
             }
             6..=12 => random_edit(&mut random, &mut computers[at], step),

@@ -3,6 +3,7 @@ import { act, render } from "@testing-library/react";
 import { type RefObject, StrictMode, useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  type RowRange,
   UNMEASURED_ROW_COUNT,
   rowRange,
   useRowWindow,
@@ -95,12 +96,15 @@ describe("useRowWindow without layout", () => {
   });
 });
 
+let ranges: RowRange[] = [];
+
 function WindowedList({
   count,
   scrollRef,
 }: Readonly<{ count: number; scrollRef: RefObject<HTMLDivElement | null> }>) {
   const listRef = useRef<HTMLDivElement>(null);
   const rows = useRowWindow({ count, scrollRef, listRef });
+  ranges.push({ start: rows.start, end: rows.end });
   return (
     <div
       ref={listRef}
@@ -129,6 +133,17 @@ function ScrolledRows({
       <section>
         <WindowedList count={count} scrollRef={scrollRef} />
       </section>
+    </div>
+  );
+}
+
+function LateRows({ count, listed = false }: Readonly<{ count: number; listed?: boolean }>) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  useRowWindow({ count, scrollRef, listRef });
+  return (
+    <div ref={scrollRef} data-testid="scroller">
+      {listed ? <div ref={listRef} data-testid="list" /> : null}
     </div>
   );
 }
@@ -200,6 +215,7 @@ function laidOutRows(
 describe("useRowWindow with layout", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("measures and follows scrolling when a parent's scroller mounts in the same render as the list", () => {
@@ -269,6 +285,44 @@ describe("useRowWindow with layout", () => {
 
     expect(view.getAllByText(/^row /).length).toBeGreaterThan(0);
     expect(errors).not.toHaveBeenCalledWith(expect.stringContaining("Maximum update depth"));
+  });
+
+  it("has the rows that come into view in the same render that adds them", () => {
+    laidOutRows(20, 200);
+    const view = render(<ScrolledRows count={3} />);
+    ranges = [];
+    view.rerender(<ScrolledRows count={400} />);
+    expect(new Set(ranges.map(({ start, end }) => `${start}-${end}`))).toEqual(new Set(["0-22"]));
+  });
+
+  it("stays inside the list when it shrinks above the scroll position", () => {
+    const layout = laidOutRows(20, 200);
+    const view = render(<ScrolledRows count={1_000} />);
+    layout.scrollTo(view.getByTestId("scroller"), 4_000);
+    ranges = [];
+    view.rerender(<ScrolledRows count={30} />);
+    expect(new Set(ranges.map(({ start, end }) => `${start}-${end}`))).toEqual(new Set(["18-30"]));
+  });
+
+  it("follows the size of a list element that mounts later", () => {
+    const observed: Element[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe(element: Element) {
+          observed.push(element);
+        }
+        disconnect() {
+          observed.length = 0;
+        }
+      },
+    );
+    laidOutRows(20, 200);
+    const view = render(<LateRows count={3} />);
+    const scroller = view.getByTestId("scroller");
+    expect(observed).toEqual([scroller]);
+    view.rerender(<LateRows count={3} listed />);
+    expect(observed).toEqual([scroller, view.getByTestId("list")]);
   });
 
   it("follows a row that grows in place, such as after a font size change", () => {

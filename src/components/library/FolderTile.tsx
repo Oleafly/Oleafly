@@ -1,6 +1,7 @@
 import type { LibraryFolder } from "@oleafly/backend-port";
 import { ChevronRight, Info } from "lucide-react";
 import { memo, type ReactNode, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { TileCaption } from "@/components/library/Book";
 import {
@@ -21,13 +22,14 @@ import {
 import { FolderCover, type FolderPose } from "@/components/library/FolderCover";
 import { FolderMark } from "@/components/library/FolderMark";
 import { type FolderInfo, folderKey } from "@/components/library/library-items";
-import { swallowNextClick } from "@/components/library/library-drag";
+import { swallowGestureClick } from "@/components/library/library-drag";
 import { finishFolderRename } from "@/components/library/library-organize";
 import { LIBRARY_ITEM } from "@/components/library/marquee-selection";
 import { FolderMenuItems, SelectionMenuItems, useManySelected } from "@/components/library/OrganizeMenuItems";
 import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { lastInputWasKeys } from "@/components/ui/focus-history";
 import { CONTEXT_MENU_KIT, DROPDOWN_MENU_KIT } from "@/components/ui/menu-kit";
 import { RenameField } from "@/components/ui/rename-field";
 import { ROW_WINDOW_ITEM } from "@/hooks/use-row-window";
@@ -65,27 +67,34 @@ export function useFolderCounts(): (info: Pick<FolderInfo, "folders" | "projects
   };
 }
 
+function backToFolder(finish: () => void): void {
+  const around = document.activeElement?.closest(`[${LIBRARY_ITEM}], nav`);
+  flushSync(finish);
+  around?.querySelector<HTMLElement>("[data-folder-open], [aria-haspopup]")?.focus({ preventScroll: true });
+}
+
 export function FolderNameField({ folder, className }: Readonly<{ folder: LibraryFolder; className?: string }>) {
   const { t } = useTranslation(["library"]);
+  const [byKeys] = useState(lastInputWasKeys);
   return (
     <RenameField
       initial={folder.name}
       label={t(($) => $.library.organize.folderName)}
       maxLength={MAX_NAME_CHARS}
       className={cn("border-0 bg-current/10 px-2 py-0 focus-visible:bg-current/10", className)}
-      onDone={(name, _end, target) => {
-        if (target instanceof Element && target.closest(`[${LIBRARY_ITEM}="${folderKey(folder.id)}"]`)) swallowNextClick();
-        finishFolderRename(folder.id, name);
+      onDone={(name, end, target) => {
+        if (target instanceof Element && target.closest(`[${LIBRARY_ITEM}="${folderKey(folder.id)}"]`)) swallowGestureClick();
+        const finish = () => finishFolderRename(folder.id, name);
+        if (byKeys && end === "key") backToFolder(finish);
+        else finish();
       }}
     />
   );
 }
 
-function FolderMenuButton({
-  folder,
-  className,
-  actions,
-}: Readonly<{ folder: LibraryFolder; className: string; actions: FolderActions }>) {
+type FolderMenuProps = Pick<FolderProps, "folder" | "info" | "actions">;
+
+function FolderMenuButton({ folder, info, className, actions }: FolderMenuProps & Readonly<{ className: string }>) {
   const { t } = useTranslation(["library"]);
   return (
     <DropdownMenu>
@@ -101,6 +110,7 @@ function FolderMenuButton({
       <DropdownMenuContent align="end" className="w-52">
         <FolderMenuItems
           folder={folder}
+          exportable={info.exportable}
           kit={DROPDOWN_MENU_KIT}
           onOpen={actions.open}
           onExport={actions.exportFolder}
@@ -110,11 +120,7 @@ function FolderMenuButton({
   );
 }
 
-function FolderContextMenu({
-  folder,
-  actions,
-  children,
-}: Readonly<{ folder: LibraryFolder; actions: FolderActions; children: ReactNode }>) {
+function FolderContextMenu({ folder, info, actions, children }: FolderMenuProps & Readonly<{ children: ReactNode }>) {
   const key = folderKey(folder.id);
   const many = useManySelected(key);
   return (
@@ -126,6 +132,7 @@ function FolderContextMenu({
         ) : (
           <FolderMenuItems
             folder={folder}
+            exportable={info.exportable}
             kit={CONTEXT_MENU_KIT}
             onOpen={actions.open}
             onExport={actions.exportFolder}
@@ -172,7 +179,7 @@ export const FolderGridCard = memo(function FolderGridCard({
   if (target) pose = "drop";
   else if (peeking && dragged.size === 0) pose = "open";
   return (
-    <FolderContextMenu folder={folder} actions={actions}>
+    <FolderContextMenu folder={folder} info={info} actions={actions}>
       <div {...{ [ROW_WINDOW_ITEM]: "" }} className={cn("flex justify-center", !lastRow && "pb-14 xl:pb-16")}>
         <div {...selectionItem(key, selected)} className={cn(lifted && LIFTED)}>
           <div className="group relative w-[180px] shrink-0 rounded-md" {...watch}>
@@ -207,7 +214,7 @@ export const FolderGridCard = memo(function FolderGridCard({
             <TileCaption
               line={<span className="truncate">{counts(info)}</span>}
               note={found ?? projectModifiedLabel(info.updatedAt) ?? "\u00a0"}
-              menu={<FolderMenuButton folder={folder} className={TILE_MENU_BUTTON} actions={actions} />}
+              menu={<FolderMenuButton folder={folder} info={info} className={TILE_MENU_BUTTON} actions={actions} />}
             />
           </div>
         </div>
@@ -238,7 +245,7 @@ export const FolderListRow = memo(function FolderListRow({
     </span>
   );
   return (
-    <FolderContextMenu folder={folder} actions={actions}>
+    <FolderContextMenu folder={folder} info={info} actions={actions}>
       <div
         {...{ [ROW_WINDOW_ITEM]: "" }}
         {...selectionItem(key, selected)}
@@ -275,6 +282,7 @@ export const FolderListRow = memo(function FolderListRow({
           ) : (
             <button
               type="button"
+              data-folder-open=""
               aria-label={t(($) => $.library.organize.openFolder, { name: folder.name })}
               onClick={(event) => {
                 if (!toggleSelected(event, key)) actions.open(folder);
@@ -297,7 +305,7 @@ export const FolderListRow = memo(function FolderListRow({
           {projectModifiedLabel(info.updatedAt)}
         </span>
         <span className="flex items-center justify-end">
-          <FolderMenuButton folder={folder} className={ROW_MENU_BUTTON} actions={actions} />
+          <FolderMenuButton folder={folder} info={info} className={ROW_MENU_BUTTON} actions={actions} />
         </span>
       </div>
     </FolderContextMenu>

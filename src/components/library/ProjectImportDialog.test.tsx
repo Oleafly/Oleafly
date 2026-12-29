@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ArchiveContents, ArchiveImportStep, ForgeAccount, ForgeRepo, ForgeRepoPage } from "@/lib/tauri";
@@ -299,6 +299,83 @@ describe("ProjectImportDialog", () => {
     expect(await screen.findByTestId("archive-run-summary")).toHaveTextContent("Imported 2 projects.");
     fireEvent.click(within(screen.getByTestId("archive-status-one")).getByRole("button", { name: `${enLibrary.import.overleaf.open} First paper` }));
     expect(filesActions.openProject).toHaveBeenCalledWith("project-one");
+  });
+
+  it("starts nothing for a file or an archive that is found after the dialog closed", async () => {
+    const answers: ((value: unknown) => void)[] = [];
+    vi.mocked(pickOpenPath).mockImplementationOnce(() => new Promise((resolve) => { answers.push(resolve as never); }));
+    const props = { onClose: vi.fn(), onImported: vi.fn() };
+    const view = render(<ProjectImportDialog open {...props} />);
+    const reopen = () => {
+      view.rerender(<ProjectImportDialog open={false} {...props} />);
+      view.rerender(<ProjectImportDialog open {...props} />);
+    };
+    fireEvent.click(screen.getByTestId("project-import-project"));
+    reopen();
+    await act(async () => answers[0]("/tmp/paper.zip"));
+    expect(tauriMocks.listArchiveProjects).not.toHaveBeenCalled();
+    tauriMocks.listArchiveProjects.mockImplementationOnce(() => new Promise((resolve) => { answers.push(resolve); }));
+    fireEvent.click(await screen.findByTestId("project-import-project"));
+    await waitFor(() => expect(answers).toHaveLength(2));
+    reopen();
+    await act(async () => answers[1]({
+      projects: [
+        { path: "one", name: "First paper", folder: null },
+        { path: "two", name: "Second paper", folder: null },
+      ],
+      arrangement: null,
+    }));
+    expect(screen.queryByTestId("archive-import-view")).not.toBeInTheDocument();
+    expect(importSelectedFile).not.toHaveBeenCalled();
+    expect(props.onClose).not.toHaveBeenCalled();
+  });
+
+  it("names an exported folder that has no name of its own", async () => {
+    tauriMocks.listArchiveProjects.mockResolvedValueOnce({
+      projects: [{ path: "one", name: "First paper", folder: null }],
+      arrangement: { kind: "folder", name: "", color: "", folders: [] },
+    } satisfies ArchiveContents);
+    render(<ProjectImportDialog open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("project-import-project"));
+    await screen.findByTestId("archive-import-view");
+    expect(screen.getByTestId("project-import-dialog")).toHaveTextContent("“New folder”");
+  });
+
+  it("stays open and starts nothing twice while an archive is imported", async () => {
+    tauriMocks.listArchiveProjects.mockResolvedValueOnce({
+      projects: [
+        { path: "one", name: "First paper", folder: null },
+        { path: "two", name: "Second paper", folder: null },
+      ],
+      arrangement: null,
+    } satisfies ArchiveContents);
+    const failed: ArchiveImportStep = { phase: "failed", path: "one", error: "no document to compile" };
+    let finish = (_steps: ArchiveImportStep[]) => {};
+    tauriMocks.importArchiveProjects.mockImplementationOnce((_path, _paths, onStep) => {
+      onStep(failed);
+      return new Promise((resolve) => {
+        finish = resolve;
+      });
+    });
+    const onClose = vi.fn();
+    render(<ProjectImportDialog open onClose={onClose} />);
+    fireEvent.click(screen.getByTestId("project-import-project"));
+    fireEvent.click(await screen.findByTestId("archive-import-selected"));
+
+    const retry = await screen.findByRole("button", { name: `${enLibrary.import.tryAgain} First paper` });
+    expect(retry).toBeDisabled();
+    fireEvent.click(retry);
+    fireEvent.keyDown(screen.getByTestId("project-import-dialog"), { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByTestId("project-import-back")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Close" })).toBeDisabled();
+
+    filesActions.refreshProjects.mockRejectedValueOnce(new Error("busy disk"));
+    await act(async () => finish([failed, { phase: "done", path: "two", projectId: "project-two", renamed: 0 }]));
+    expect(tauriMocks.importArchiveProjects).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: `${enLibrary.import.tryAgain} First paper` })).toBeEnabled();
+    fireEvent.keyDown(screen.getByTestId("project-import-dialog"), { key: "Escape" });
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("lists repositories behind the Git step and imports the chosen one", async () => {

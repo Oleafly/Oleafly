@@ -19,13 +19,17 @@ import {
   Undo2,
 } from "lucide-react";
 import { BOOK_COLOR_OPTIONS, bookColorLabels } from "@/components/library/Book";
-import { folderKey, itemsOf } from "@/components/library/library-items";
+import { canExport, folderKey, itemsOf } from "@/components/library/library-items";
 import {
+  canOrganize,
   newFolder,
   newFolderInside,
   placePath,
   removeLibraryFolder,
+  shownProjects,
+  startFolderRename,
   startMove,
+  startMoveOf,
   startNewProject,
   turnWorkspaceIntoFolder,
   workspaceName,
@@ -33,8 +37,7 @@ import {
 import type { PaletteAction, PaletteEntry } from "@/components/layout/palette-entry";
 import { ColorDot } from "@/components/ui/color-swatch";
 import { i18n } from "@/i18n";
-import { folderById, folderHome, folderPath, placeOf, setFolderColor } from "@/lib/library-layout";
-import { useFilesStore } from "@/store/files";
+import { folderById, folderHome, folderPath, indexLibrary, placeOf, setFolderColor } from "@/lib/library-layout";
 import { useHomeViewStore } from "@/store/home-view";
 import { exportFolder, exportWorkspace } from "@/store/library-export";
 import { useLibraryLayoutStore } from "@/store/library-layout";
@@ -46,7 +49,6 @@ const KEYWORDS = "workspace folder library home organize organise group move col
 
 const layoutNow = () => useLibraryLayoutStore.getState();
 const organize = () => useLibraryOrganizeStore.getState();
-const projects = () => useFilesStore.getState().projects;
 const selected = () => useLibrarySelectionStore.getState().ids;
 const showingLibrary = () => useHomeViewStore.getState().page === "library";
 
@@ -54,12 +56,25 @@ export const onHome = (ctx: AppContext): boolean => ctx.projectId === null;
 
 function hasLibrary(): boolean {
   const { workspaces, folders } = layoutNow().layout;
-  return projects().length > 0 || folders.length > 0 || workspaces.length > 1;
+  return shownProjects().length > 0 || folders.length > 0 || workspaces.length > 1;
 }
 
 function openFolderHere(): LibraryFolder | undefined {
   const { layout, place } = layoutNow();
   return showingLibrary() ? folderById(layout, place.folder) : undefined;
+}
+
+function movableProjects() {
+  return shownProjects().filter((project) => !project.recovery_pending);
+}
+
+function folderExportable(folder: LibraryFolder): boolean {
+  return canExport(indexLibrary(layoutNow().layout, shownProjects()).within(folder.id));
+}
+
+function workspaceExportable(): boolean {
+  const { layout, place } = layoutNow();
+  return canExport(indexLibrary(layout, shownProjects()).inWorkspace(place.workspace));
 }
 
 function inLibrary(action: () => void): () => void {
@@ -115,7 +130,7 @@ function folderChoices(): readonly CommandChoice[] {
 }
 
 function projectChoices(): readonly CommandChoice[] {
-  return [...projects()]
+  return movableProjects()
     .sort((left, right) => right.updated_at - left.updated_at)
     .map(({ id, name }) => ({ id, label: name, icon: <FolderOpen />, run: inLibrary(() => startMove(id)) }));
 }
@@ -140,13 +155,21 @@ function folderActions(folder: LibraryFolder): readonly PaletteAction[] {
     closes: true,
     run: inLibrary(run),
   });
-  return [
+  const changes = [
     action("project", i18n.t(($) => $.library.organize.menu.newProjectInside), () => startNewProject(inside)),
     action("folder", i18n.t(($) => $.library.organize.menu.newFolderInside), () => newFolderInside(inside)),
-    action("rename", i18n.t(($) => $.library.organize.menu.rename), () => organize().rename(folder.id)),
+    action("rename", i18n.t(($) => $.library.organize.menu.rename), () => startFolderRename(folder.id)),
     action("move", i18n.t(($) => $.library.organize.menu.moveTo), () => startMove(folderKey(folder.id))),
-    action("export", i18n.t(($) => $.library.organize.menu.exportFolder), () => exportFolder(folder, projects())),
-    action("remove", i18n.t(($) => $.library.organize.menu.remove), () => removeLibraryFolder(folder.id)),
+  ];
+  const exportZip = action("export", i18n.t(($) => $.library.organize.menu.exportFolder), () =>
+    exportFolder(folder, shownProjects()),
+  );
+  const remove = action("remove", i18n.t(($) => $.library.organize.menu.remove), () => removeLibraryFolder(folder.id));
+  const canChange = canOrganize();
+  return [
+    ...(canChange ? changes : []),
+    ...(folderExportable(folder) ? [exportZip] : []),
+    ...(canChange ? [remove] : []),
   ];
 }
 
@@ -178,14 +201,17 @@ export function projectDetails(projectId: string): Pick<PaletteEntry, "hint" | "
   const place = placeOf(layoutNow().layout, projectId);
   return {
     hint: place.folder === null ? undefined : insidePath(place),
-    actions: () => [
-      {
-        id: "move",
-        label: i18n.t(($) => $.library.organize.menu.moveTo),
-        closes: true,
-        run: inLibrary(() => startMove(projectId)),
-      },
-    ],
+    actions: () =>
+      canOrganize() && movableProjects().some(({ id }) => id === projectId)
+        ? [
+            {
+              id: "move",
+              label: i18n.t(($) => $.library.organize.menu.moveTo),
+              closes: true,
+              run: inLibrary(() => startMove(projectId)),
+            },
+          ]
+        : [],
   };
 }
 
@@ -205,11 +231,13 @@ export function registerLibraryCommands() {
       when: (ctx) => onHome(ctx) && (when?.() ?? true),
       run,
     });
+  const change = ({ when, ...rest }: LibraryCommand) =>
+    command({ ...rest, when: () => canOrganize() && (when?.() ?? true) });
   const severalWorkspaces = () => layoutNow().layout.workspaces.length > 1;
   const inFolder = () => openFolderHere() !== undefined;
   const hasSelection = () => showingLibrary() && selected().size > 0;
 
-  command({
+  change({
     id: "library.new-folder",
     label: () =>
       hasSelection()
@@ -218,7 +246,7 @@ export function registerLibraryCommands() {
     icon: () => <FolderPlus className="size-4" />,
     run: inLibrary(() => newFolder(layoutNow().place, itemsOf(selected()))),
   });
-  command({
+  change({
     id: "library.new-workspace",
     label: () => i18n.t(($) => $.library.organize.workspace.create),
     icon: () => <Plus className="size-4" />,
@@ -249,30 +277,30 @@ export function registerLibraryCommands() {
     when: inFolder,
     run: onFolder((folder) => layoutNow().open(folderHome(folder))),
   });
-  command({
+  change({
     id: "library.move-selected",
     label: () => i18n.t(($) => $.library.organize.move.selected),
     icon: () => <FolderSymlink className="size-4" />,
     keys: "m",
     when: hasSelection,
-    run: () => organize().move([...selected()]),
+    run: () => startMoveOf([...selected()]),
   });
-  command({
+  change({
     id: "library.move-project",
     label: () => i18n.t(($) => $.library.organize.command.moveProject),
     icon: () => <FolderSymlink className="size-4" />,
-    when: () => projects().length > 0,
+    when: () => movableProjects().length > 0,
     choices: projectChoices,
     run: () => {},
   });
-  command({
+  change({
     id: "library.rename-folder",
     label: () => i18n.t(($) => $.library.organize.command.renameFolder),
     icon: () => <Pencil className="size-4" />,
     when: inFolder,
-    run: onFolder((folder) => organize().rename(folder.id)),
+    run: onFolder((folder) => startFolderRename(folder.id)),
   });
-  command({
+  change({
     id: "library.color-folder",
     label: () => i18n.t(($) => $.library.organize.menu.color),
     icon: () => <Palette className="size-4" />,
@@ -280,7 +308,7 @@ export function registerLibraryCommands() {
     choices: colorChoices,
     run: () => {},
   });
-  command({
+  change({
     id: "library.move-folder",
     label: () => i18n.t(($) => $.library.organize.command.moveFolder),
     icon: () => <FolderSymlink className="size-4" />,
@@ -291,17 +319,20 @@ export function registerLibraryCommands() {
     id: "library.export-folder",
     label: () => i18n.t(($) => $.library.organize.menu.exportFolder),
     icon: () => <FolderDown className="size-4" />,
-    when: inFolder,
-    run: onFolder((folder) => exportFolder(folder, projects())),
+    when: () => {
+      const folder = openFolderHere();
+      return folder !== undefined && folderExportable(folder);
+    },
+    run: onFolder((folder) => exportFolder(folder, shownProjects())),
   });
-  command({
+  change({
     id: "library.remove-folder",
     label: () => i18n.t(($) => $.library.organize.menu.remove),
     icon: () => <FolderMinus className="size-4" />,
     when: inFolder,
     run: onFolder((folder) => removeLibraryFolder(folder.id)),
   });
-  command({
+  change({
     id: "library.rename-workspace",
     label: () => i18n.t(($) => $.library.organize.workspace.rename),
     icon: () => <Pencil className="size-4" />,
@@ -312,14 +343,14 @@ export function registerLibraryCommands() {
     id: "library.export-workspace",
     label: () => i18n.t(($) => $.library.organize.workspace.export),
     icon: () => <FolderDown className="size-4" />,
-    when: hasLibrary,
+    when: workspaceExportable,
     run: () => {
       const { layout, place } = layoutNow();
       const workspace = layout.workspaces.find(({ id }) => id === place.workspace);
-      if (workspace) exportWorkspace({ id: workspace.id, name: workspaceName(workspace) }, projects());
+      if (workspace) exportWorkspace({ id: workspace.id, name: workspaceName(workspace) }, shownProjects());
     },
   });
-  command({
+  change({
     id: "library.workspace-to-folder",
     label: () => i18n.t(($) => $.library.organize.command.workspaceToFolder),
     icon: () => <FolderInput className="size-4" />,
@@ -332,7 +363,7 @@ export function registerLibraryCommands() {
     icon: () => <FolderInput className="size-4" />,
     run: inLibrary(() => organize().setImporting(true)),
   });
-  command({
+  change({
     id: "library.undo",
     label: () => i18n.t(($) => $.library.organize.command.undo),
     icon: () => <Undo2 className="size-4" />,

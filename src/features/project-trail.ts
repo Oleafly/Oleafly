@@ -13,11 +13,11 @@ interface WayBack {
 }
 
 export function wayBack(): WayBack | null {
-  const { projects } = useFilesStore.getState();
+  const { projects, projectId } = useFilesStore.getState();
   const { layout } = useLibraryLayoutStore.getState();
   for (const stop of [...useProjectTrailStore.getState().stops].reverse()) {
     if (stop.kind === "project") {
-      const project = projects.find(({ id }) => id === stop.id);
+      const project = stop.id === projectId ? undefined : projects.find(({ id }) => id === stop.id);
       if (project) return { stop, name: project.name };
     } else if (stop.page !== "library") {
       return { stop, name: stop.name };

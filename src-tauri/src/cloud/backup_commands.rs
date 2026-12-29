@@ -2,7 +2,7 @@ use super::backup::{
     self, BackupEntry, BackupItem, BackupOutcome, BackupSettings, BackupSummary, ItemKind, Library,
     Run, Source,
 };
-use super::commands::{backup_failed, backup_target, BackupTarget};
+use super::commands::{backup_target, note_error, BackupTarget};
 use super::engine::{now_ms, RoundError};
 use super::store::CloudStore;
 use crate::app_error::AppError;
@@ -256,7 +256,7 @@ fn dirs() -> Result<Dirs, String> {
 }
 
 fn failed(target: &BackupTarget, error: &RoundError) -> String {
-    backup_failed(error, &target.account_id);
+    note_error(error, &target.account_id);
     error.to_app_error()
 }
 
@@ -298,6 +298,7 @@ pub async fn cloud_backup_run(scheduled: bool) -> Result<BackupRunView, String> 
     let started = now_ms();
     let layout = blocking(crate::library_layout::snapshot)
         .await?
+        .filter(|library| library.writable)
         .map(|library| library.layout)
         .filter(|layout| !layout.is_plain());
     let run = Run {

@@ -6,7 +6,7 @@ use crate::app_error::AppError;
 const MAX_COPY_FILES: usize = 5_000;
 const MAX_COPY_BYTES: usize = 256 * 1024 * 1024;
 const MAX_NAME_ATTEMPTS: usize = 100;
-const MAX_NAME_CHARS: usize = 80;
+const MAX_NAME_BYTES: usize = 120;
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -23,27 +23,11 @@ pub struct SavedBufferCopy {
 }
 
 pub(crate) fn copy_folder_name(project_name: &str, suffix: &str) -> String {
-    let cleaned: String = project_name
-        .chars()
-        .map(|character| {
-            if character.is_control()
-                || matches!(
-                    character,
-                    '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|'
-                )
-            {
-                '-'
-            } else {
-                character
-            }
-        })
-        .take(MAX_NAME_CHARS)
-        .collect();
-    let trimmed = cleaned.trim().trim_matches('.').trim();
-    let base = if trimmed.is_empty() {
+    let stem = oleafly_core::portable::safe_stem(project_name, MAX_NAME_BYTES, "_");
+    let base = if stem.is_empty() {
         "Oleafly project"
     } else {
-        trimmed
+        &stem
     };
     format!("{base} {suffix}")
 }
@@ -352,12 +336,13 @@ mod tests {
     fn copy_folder_names_are_safe_on_every_platform() {
         assert_eq!(
             copy_folder_name("My: Thesis/2026", "copy"),
-            "My- Thesis-2026 copy"
+            "My Thesis 2026 copy"
         );
+        assert_eq!(copy_folder_name("aux", "copy"), "aux_ copy");
         assert_eq!(copy_folder_name("  ..  ", "copy"), "Oleafly project copy");
         assert_eq!(
-            copy_folder_name(&"x".repeat(200), "copy").chars().count(),
-            85
+            copy_folder_name(&"\u{7814}".repeat(200), "copy"),
+            format!("{} copy", "\u{7814}".repeat(40))
         );
     }
 }

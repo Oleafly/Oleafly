@@ -31,7 +31,16 @@ describe("RenameField", () => {
     document.body.addEventListener("keydown", outer);
     fireEvent.keyDown(field, { key: "Escape" });
     document.body.removeEventListener("keydown", outer);
+    expect(outer).not.toHaveBeenCalled();
     expect(onDone.mock.calls).toEqual([[null, "key", null]]);
+  });
+
+  it("listens to presses once, however often the name changes", () => {
+    const added = vi.spyOn(window, "addEventListener");
+    const { field } = open();
+    fireEvent.change(field, { target: { value: "Last" } });
+    expect(added.mock.calls.filter(([type]) => type === "pointerdown")).toHaveLength(1);
+    added.mockRestore();
   });
 
   it("leaves Enter to an input method that is still composing", () => {

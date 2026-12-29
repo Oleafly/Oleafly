@@ -13,7 +13,7 @@ export function historyCommand(event: KeyboardEvent): HistoryCommand | null {
 const WIDGET_FIELDS = "input, textarea, select";
 const VISUAL_FORM = "[data-ofl-visual-form]";
 
-export type HistoryRun = (redo: boolean) => void;
+export type HistoryRun = (redo: boolean) => unknown;
 
 const historyOwners = new WeakMap<Element, HistoryRun>();
 

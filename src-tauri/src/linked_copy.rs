@@ -56,6 +56,13 @@ enum Planned {
     GitConfig(PathBuf, u64),
 }
 
+pub(crate) fn not_cancelled(cancel: &AtomicBool) -> Result<(), String> {
+    if cancel.load(Ordering::SeqCst) {
+        return Err(AppError::new("project.copy_cancelled").into());
+    }
+    Ok(())
+}
+
 struct Reporter<'a> {
     sink: &'a mut dyn FnMut(CopyProgress),
     cancel: &'a AtomicBool,
@@ -67,10 +74,7 @@ struct Reporter<'a> {
 
 impl Reporter<'_> {
     fn check(&self) -> Result<(), String> {
-        if self.cancel.load(Ordering::SeqCst) {
-            return Err(AppError::new("project.copy_cancelled").into());
-        }
-        Ok(())
+        not_cancelled(self.cancel)
     }
 
     fn report(&mut self, progress: CopyProgress, force: bool) {
@@ -441,25 +445,26 @@ fn copy_planned(
     Ok(())
 }
 
+pub(crate) fn foreign_manifest_name(taken: impl Fn(&str) -> bool) -> Result<String, String> {
+    (1..=1_000_u32)
+        .map(|attempt| match attempt {
+            1 => format!("{FOREIGN_MANIFEST_STEM}.json"),
+            _ => format!("{FOREIGN_MANIFEST_STEM}-{attempt}.json"),
+        })
+        .find(|name| !taken(name))
+        .ok_or_else(|| "could not find a free name for the folder's project.json".into())
+}
+
 fn set_foreign_manifest_aside(destination_root: &Path) -> Result<(), String> {
     let manifest = destination_root.join(crate::project_location::MANIFEST_FILE);
     if !manifest.is_file() {
         return Ok(());
     }
-    for attempt in 1..=1_000_u32 {
-        let name = if attempt == 1 {
-            format!("{FOREIGN_MANIFEST_STEM}.json")
-        } else {
-            format!("{FOREIGN_MANIFEST_STEM}-{attempt}.json")
-        };
-        let target = destination_root.join(name);
-        if std::fs::symlink_metadata(&target).is_ok() {
-            continue;
-        }
-        return std::fs::rename(&manifest, &target)
-            .map_err(|error| format!("could not set the folder's project.json aside: {error}"));
-    }
-    Err("could not find a free name for the folder's project.json".into())
+    let name = foreign_manifest_name(|name| {
+        std::fs::symlink_metadata(destination_root.join(name)).is_ok()
+    })?;
+    std::fs::rename(&manifest, destination_root.join(name))
+        .map_err(|error| format!("could not set the folder's project.json aside: {error}"))
 }
 
 pub(crate) fn copy_folder_into_library(
@@ -564,12 +569,12 @@ pub(crate) struct CopyOperation {
 impl CopyOperation {
     pub(crate) fn begin(id: String) -> Result<Self, String> {
         if !valid_operation_id(&id) {
-            return Err("this copy has an invalid operation id".into());
+            return Err("the operation id is not valid".into());
         }
         let cancel = Arc::new(AtomicBool::new(false));
         let mut running = running().lock().unwrap_or_else(PoisonError::into_inner);
         if running.contains_key(&id) {
-            return Err("this copy is already running".into());
+            return Err("this operation is already running".into());
         }
         running.insert(id.clone(), Arc::clone(&cancel));
         Ok(Self { id, cancel })

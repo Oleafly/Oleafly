@@ -369,7 +369,7 @@ describe("LivePagesSurface", () => {
     expect(layPageText).toHaveBeenCalledExactlyOnceWith(await text.read.mock.results[0]?.value, expect.objectContaining({ page: 1, scale: 1 }));
     const [, { t }] = layPageText.mock.lastCall as [object, { t: (key: string, params: object) => string }];
     expect(t("a11y.textLayer", { page: 1 })).toBe(enPreview.package.a11y.textLayer.replace("{{page}}", "1"));
-    expect(laid[0]?.mark).toHaveBeenLastCalledWith([]);
+    await waitFor(() => expect(laid[0]?.mark).toHaveBeenLastCalledWith([]));
     newText(reads(null));
     expect(laid[0]?.remove).toHaveBeenCalledOnce();
     expect(screen.queryByRole("button", { name: "https://example.org/b", hidden: true })).toBeNull();

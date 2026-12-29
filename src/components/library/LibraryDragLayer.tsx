@@ -1,4 +1,3 @@
-import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
@@ -34,20 +33,13 @@ function DraggedCard({ itemKey, infoOf }: Readonly<{ itemKey: string; infoOf: In
   return <Book title={project.name} color={project.color} kind={projectKindLabel(t, kind)} width={178} />;
 }
 
-export function LibraryDragLayer({
-  infoOf,
-  scrollRef,
-}: Readonly<{ infoOf: InfoOf; scrollRef: RefObject<HTMLElement | null> }>) {
+export function LibraryDragLayer({ infoOf }: Readonly<{ infoOf: InfoOf }>) {
   const keys = useLibraryDragStore((state) => state.keys);
   const hint = useLibraryDragStore((state) => state.hint);
   if (keys.size === 0) return null;
   const stack = [...keys].slice(0, STACKED);
   return createPortal(
-    <div
-      {...{ [DRAG_LAYER]: "" }}
-      className="fixed inset-0 z-[200] cursor-grabbing overflow-hidden"
-      onWheel={(event) => scrollRef.current?.scrollBy({ top: event.deltaY })}
-    >
+    <div {...{ [DRAG_LAYER]: "" }} className="fixed inset-0 z-[200] cursor-grabbing overflow-hidden">
       <div ref={attachGhost} className="pointer-events-none absolute left-0 top-0 will-change-transform">
         <div
           inert

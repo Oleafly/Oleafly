@@ -426,7 +426,14 @@ mod with_an_engine {
         assert!(open_session(PROJECT, first).is_err());
         let new = open_session(PROJECT, second).unwrap();
         stop_all().await;
-        assert!(!old.session.running() && !new.session.running());
+        assert!(!new.session.running());
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while old.session.running() {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .unwrap();
         assert!(open_session(PROJECT, second).is_err());
     }
 

@@ -18,10 +18,11 @@ import {
   topOf,
   workspaceToFolder,
 } from "@/lib/library-layout";
-import type { ProjectInfo } from "@/lib/tauri";
+import { libraryProjects } from "@/lib/library-projects";
+import type { LibraryArrangement, ProjectInfo } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
 import { useFilesStore } from "@/store/files";
-import { useLibraryLayoutStore } from "@/store/library-layout";
+import { mayOrganize, useLibraryLayoutStore } from "@/store/library-layout";
 import { useLibraryOrganizeStore } from "@/store/library-organize";
 import { useLibrarySelectionStore } from "@/store/library-selection";
 import { projectColorOf } from "@/store/project-colors";
@@ -31,6 +32,11 @@ const NOTHING: LibraryItems = { folders: [], projects: [] };
 
 export function workspaceName(workspace: LibraryWorkspace | undefined): string {
   return workspace?.name || i18n.t(($) => $.library.organize.firstWorkspace);
+}
+
+export function givenName({ kind, name }: Pick<LibraryArrangement, "kind" | "name">): string {
+  if (name.trim()) return name.trim();
+  return kind === "folder" ? i18n.t(($) => $.library.organize.newFolder) : workspaceName(undefined);
 }
 
 export function placeName(layout: LibraryLayout, place: LibraryPlace): string {
@@ -48,6 +54,18 @@ export function placePath(layout: LibraryLayout, place: LibraryPlace): string {
 
 function current() {
   return useLibraryLayoutStore.getState();
+}
+
+export function canOrganize(): boolean {
+  return current().locked === null;
+}
+
+export function useCanOrganize(): boolean {
+  return useLibraryLayoutStore((state) => state.locked === null);
+}
+
+export function shownProjects(): readonly ProjectInfo[] {
+  return libraryProjects(useFilesStore.getState().projects, useSettingsStore.getState().notes);
 }
 
 function done(message: string, undo: (() => void) | null): void {
@@ -76,7 +94,7 @@ export function movePrompt(items: LibraryItems): string {
 function freeColor(place: LibraryPlace, items: LibraryItems): string {
   const { layout } = current();
   const projects = projectsById();
-  const beside = [...projects.values()].filter((project) => samePlace(placeOf(layout, project.id), place));
+  const beside = shownProjects().filter((project) => samePlace(placeOf(layout, project.id), place));
   const inside = items.projects.flatMap((id) => projects.get(id) ?? []);
   const used = new Set([
     ...[...beside, ...inside].map(projectColorOf),
@@ -135,6 +153,7 @@ export function newFolder(place: LibraryPlace, items: LibraryItems = NOTHING): v
 }
 
 export function newFolderInside(place: LibraryPlace): void {
+  if (!mayOrganize()) return;
   current().open(place);
   newFolder(place);
 }
@@ -166,7 +185,7 @@ export function removeLibraryFolder(id: string): void {
   if (!folder) return;
   const kept =
     layout.folders.some((child) => child.parent === id) ||
-    useFilesStore.getState().projects.some((project) => placeOf(layout, project.id).folder === id);
+    shownProjects().some((project) => placeOf(layout, project.id).folder === id);
   const undo = change(removeFolder(id));
   done(
     kept
@@ -193,7 +212,7 @@ export function turnWorkspaceIntoFolder(id: string): void {
   const name = workspaceName(workspace);
   const home = topOf(target.id);
   const folder = { id: crypto.randomUUID(), workspace: target.id, parent: null, name, color: freeColor(home, NOTHING) };
-  const projectIds = useFilesStore.getState().projects.map((project) => project.id);
+  const projectIds = shownProjects().map((project) => project.id);
   const undo = change(workspaceToFolder(id, folder, projectIds));
   if (!undo) return;
   open(home);
@@ -211,7 +230,15 @@ export function startNewProject(place: LibraryPlace): void {
   useSettingsStore.getState().setNewProjectOpen(true);
 }
 
+export function startMoveOf(keys: readonly string[]): void {
+  if (mayOrganize()) useLibraryOrganizeStore.getState().move(keys);
+}
+
 export function startMove(key: string): void {
   const { ids } = useLibrarySelectionStore.getState();
-  useLibraryOrganizeStore.getState().move(ids.has(key) ? [...ids] : [key]);
+  startMoveOf(ids.has(key) ? [...ids] : [key]);
+}
+
+export function startFolderRename(id: string): void {
+  if (mayOrganize()) useLibraryOrganizeStore.getState().rename(id);
 }
