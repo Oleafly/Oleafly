@@ -165,13 +165,13 @@ fn real_latexmk_takes_the_compiler_options_set_in_the_app() {
     if !real_tex_ready() {
         return;
     }
-    let word = "word ".repeat(40);
+    let digits = "0123456789";
     let (scratch, root) = project(
         "options",
         serde_json::json!({"name": "options", "main_doc": "main.tex", "engine": "latexmk", "tex_flavor": "pdflatex"}),
         &[(
             "main.tex",
-            &format!("\\documentclass{{article}}\n\\begin{{document}}\n\\typeout{{{word}}}Text.\n\\undefinedmacro\n\\end{{document}}\n"),
+            &format!("\\documentclass{{article}}\n\\begin{{document}}\n\\typeout{{{}}}Text.\n\\undefinedmacro\n\\end{{document}}\n", digits.repeat(20)),
         )],
     );
     let data = scratch.path().join("data");
@@ -183,17 +183,18 @@ fn real_latexmk_takes_the_compiler_options_set_in_the_app() {
         assert_eq!(value["ok"], false, "{value:#}");
         value["build"]["log"].as_str().unwrap().to_owned()
     };
+    let breaks_at_60 = |log: &str| log.lines().any(|line| line == digits.repeat(6));
     let plain = log_with(serde_json::json!({}));
     assert!(plain.contains("! Undefined control sequence"), "{plain}");
-    assert!(!plain.contains(word.trim_end()), "{plain}");
+    assert!(!breaks_at_60(&plain), "{plain}");
     let options = log_with(serde_json::json!({
         "latexmk": "-silent",
-        "pdflatex": "-file-line-error -cnf-line=max_print_line=400 -shell-escape",
+        "pdflatex": "-file-line-error -cnf-line=max_print_line=60 -shell-escape",
         "xelatex": "-made-up",
     }));
     assert!(
         options.contains("main.tex:4: Undefined control sequence"),
         "{options}"
     );
-    assert!(options.contains(word.trim_end()), "{options}");
+    assert!(breaks_at_60(&options), "{options}");
 }
