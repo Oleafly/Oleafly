@@ -78,6 +78,7 @@
     "downloadImage": "Lataa kuva",
     "downloadPdf": "Lataa PDF",
     "downloadStalePdf": "Lataa vanhentunut, ei ajantasainen PDF",
+    "downloadPartialPdf": "Lataa osittainen PDF",
     "saveImage": "Tallenna kuva projektiin",
     "savePdf": "Tallenna PDF projektiin",
     "invert": "Käännä PDF-esikatselun värit",
@@ -92,6 +93,7 @@
     "fullscreen": "Koko näytön esikatselu",
     "exitFullscreen": "Poistu koko näytöstä",
     "retryCompile": "Käännä uudelleen",
+    "compileDespiteErrors": "Käännä virheistä huolimatta",
     "chooseEngine": "Valitse moottori",
     "installJapanese": "Asenna japanin tuki (noin 450 MB)",
     "useCompiler": "Käytä kääntäjää {{compiler}}",
@@ -127,11 +129,19 @@
     "syncTexAvailable": "Lähdesynkronointi käyttää muokkauksissa lähintä muuttumatonta riviä.",
     "syncTexUnavailable": "Lähdesynkronointi vaatii ajantasaisen käännöksen."
   },
+  "partial": {
+    "badge": "Osittainen PDF",
+    "badgeLabel": "Osittainen PDF. Avaa loki.",
+    "explanation": "Käännöksessä oli virheitä, joten osia tästä PDF:stä voi puuttua tai näyttää vääriltä.",
+    "edited": "Lähdekoodi on muuttunut sen jälkeen.",
+    "openLog": "Avaa loki napsauttamalla."
+  },
   "save": {
     "title": "Tallenna PDF projektiin",
     "imageTitle": "Tallenna kuva projektiin",
     "close": "Sulje tallennusikkuna",
     "staleDescription": "Tallentaa näytössä olevan vanhentuneen PDF:n projektipuuhun. Se ei vastaa aktiivista versiota.",
+    "partialDescription": "Tallentaa näytetyn osittaisen PDF:n projektipuuhun. Käännöksessä oli virheitä, joten osia voi puuttua.",
     "description": "Tallentaa näytössä olevan PDF:n projektipuuhun (vahvistetaan Git-tietovarastoon).",
     "nameLabel": "Tallennusnimi projektissa",
     "namePlaceholder": "dokumentti.pdf",

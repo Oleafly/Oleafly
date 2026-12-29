@@ -869,6 +869,7 @@ pub(crate) fn requested_compile_options(
         typst_packages: None,
         typst_settings: None,
         latex_recipe: None,
+        compiler_options: Default::default(),
         whole_project: false,
         from_scratch: false,
     }
@@ -925,6 +926,7 @@ impl MainCompile {
                 .and_then(crate::document_engine::LatexmkFlavor::parse),
             allow_shell_escape: root.allow_shell_escape,
             latex_recipe: crate::latex_build::for_compile(&root)?,
+            compiler_options: crate::config::compiler_options().into(),
             external_build: location.kind == crate::project_location::ProjectKind::Linked,
             typst_packages: crate::typst_packages::for_compile(&root, &project_dir)?,
             typst_settings,
@@ -1209,6 +1211,7 @@ pub async fn compile_isolated(
                 .as_deref()
                 .and_then(crate::document_engine::LatexmkFlavor::parse),
             external_build: location.kind == crate::project_location::ProjectKind::Linked,
+            compiler_options: crate::config::compiler_options().into(),
             ..Default::default()
         },
         cancel: Some(&state.figure_cancel),

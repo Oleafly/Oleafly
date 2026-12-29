@@ -151,6 +151,14 @@
       "keywords": "recipe build latexmkrc arguments draft steps",
       "label": "Edit build recipes"
     },
+    "compilerOptions": {
+      "label": "Edit compiler options",
+      "keywords": "compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Compile despite errors",
+      "keywords": "compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "format tidy indent typstyle typst",
       "label": "Format document"
@@ -549,12 +557,16 @@
       "tectonic": "Tectonic <note>[built in]</note>",
       "title": "Compiler (this project)",
       "uplatex": "upLaTeX <note>[system TeX]</note>",
-      "xelatex": "XeLaTeX <note>[system TeX]</note>"
+      "xelatex": "XeLaTeX <note>[system TeX]</note>",
+      "options": "Compiler options"
     },
     "errors": {
       "continue": "Try to compile despite errors",
+      "defaultContinue": "Default (try despite errors)",
+      "defaultStop": "Default (stop on first error)",
+      "help": "Default follows Settings > Engines > LaTeX. A choice you make here applies to this project on this computer. When Oleafly tries despite errors, it shows the PDF that comes out and marks it as partial.",
       "stop": "Stop on first error",
-      "title": "Compile error handling"
+      "title": "Compile errors (this project)"
     },
     "fromScratch": "Recompile from scratch",
     "wholeProject": "Render the whole Quarto project",

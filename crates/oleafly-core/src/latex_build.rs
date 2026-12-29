@@ -181,7 +181,7 @@ impl LatexRecipe {
     }
 }
 
-fn one_line(text: &str) -> String {
+pub(crate) fn one_line(text: &str) -> String {
     text.trim().replace(['\r', '\n', '\0'], " ")
 }
 
@@ -336,15 +336,17 @@ impl BuildStep {
     pub fn shown(&self) -> String {
         std::iter::once(&self.program)
             .chain(&self.arguments)
-            .map(|word| {
-                if word.is_empty() || word.contains(char::is_whitespace) {
-                    format!("\"{word}\"")
-                } else {
-                    word.clone()
-                }
-            })
+            .map(|word| shown_word(word))
             .collect::<Vec<_>>()
             .join(" ")
+    }
+}
+
+pub(crate) fn shown_word(word: &str) -> String {
+    if word.is_empty() || word.contains(char::is_whitespace) {
+        format!("\"{word}\"")
+    } else {
+        word.to_owned()
     }
 }
 
@@ -369,20 +371,27 @@ pub fn wrap_latexmk_main(args: &mut [String], run_first: &str) -> Option<String>
 
 const RECIPE_MARKER: &str = ".oleafly-latex-recipe";
 
-pub fn recipe_changed(out_dir: &Path, recipe: Option<&LatexRecipe>) -> bool {
-    let kept = std::fs::read_to_string(out_dir.join(RECIPE_MARKER)).unwrap_or_default();
-    kept.trim() != recipe.map(LatexRecipe::identity).unwrap_or_default()
+fn build_identity(recipe: Option<&LatexRecipe>, options: &[String]) -> String {
+    let recipe = recipe.map(LatexRecipe::identity).unwrap_or_default();
+    if options.is_empty() {
+        return recipe;
+    }
+    let text = format!("{recipe}\n{}", options.join("\n"));
+    crate::content::ContentHash::digest(text.as_bytes()).to_string()
 }
 
-pub fn record_recipe(out_dir: &Path, recipe: Option<&LatexRecipe>) {
+pub fn build_changed(out_dir: &Path, recipe: Option<&LatexRecipe>, options: &[String]) -> bool {
+    let kept = std::fs::read_to_string(out_dir.join(RECIPE_MARKER)).unwrap_or_default();
+    kept.trim() != build_identity(recipe, options)
+}
+
+pub fn record_build(out_dir: &Path, recipe: Option<&LatexRecipe>, options: &[String]) {
     let marker = out_dir.join(RECIPE_MARKER);
-    match recipe {
-        Some(recipe) => {
-            let _ = crate::atomic::write_owned_file(&marker, recipe.identity().as_bytes());
-        }
-        None => {
-            let _ = std::fs::remove_file(marker);
-        }
+    let identity = build_identity(recipe, options);
+    if identity.is_empty() {
+        let _ = std::fs::remove_file(marker);
+    } else {
+        let _ = crate::atomic::write_owned_file(&marker, identity.as_bytes());
     }
 }
 
@@ -411,8 +420,7 @@ pub fn add_latexmk_options(
         inserted.extend(compiler.iter().cloned());
         args.splice(outdir..outdir, inserted);
     }
-    let last = args.len().saturating_sub(1);
-    args.splice(last..last, extra);
+    crate::compiler_options::insert_before_document(args, extra);
     true
 }
 

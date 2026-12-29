@@ -3,7 +3,8 @@ import { i18n } from "@/i18n";
 import { getEditorView } from "@/components/editor/cm/controller";
 import { withoutCompileHooks } from "@/lib/compile-hooks";
 import { revealPreviewForCompile, showCompileLog, showPreviewPane } from "@/lib/compile-preview";
-import { useCompileStore } from "@/store/compile";
+import type { CompileResult } from "@/lib/tauri";
+import { type RecompileOptions, useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { openCompiledPdf } from "./ipc";
 
@@ -29,7 +30,16 @@ function compileIdle(stopped: () => boolean): Promise<void> {
   });
 }
 
-async function recompile(fromScratch: boolean, projectId: string, stopped: () => boolean): Promise<string | null> {
+const RECOMPILES = {
+  recompile: {},
+  "recompile-from-scratch": { fromScratch: true },
+  "recompile-despite-errors": { despiteErrors: true },
+} satisfies Partial<Record<AppCommandId, RecompileOptions>>;
+
+const madePdf = (result: CompileResult, options: RecompileOptions): boolean =>
+  result.ok || (options.despiteErrors === true && result.has_pdf);
+
+async function recompile(options: RecompileOptions, projectId: string, stopped: () => boolean): Promise<string | null> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await compileIdle(stopped);
     if (stopped() || useFilesStore.getState().projectId !== projectId) return null;
@@ -39,8 +49,8 @@ async function recompile(fromScratch: boolean, projectId: string, stopped: () =>
       clearInterval(watch);
       void useCompileStore.getState().stopCompile();
     }, STOP_CHECK_MS);
-    const result = await withoutCompileHooks(() => useCompileStore.getState().recompile({ fromScratch })).finally(() => clearInterval(watch));
-    if (result) return result.ok ? null : i18n.t(($) => $.automation.run.compileFailed);
+    const result = await withoutCompileHooks(() => useCompileStore.getState().recompile(options)).finally(() => clearInterval(watch));
+    if (result) return madePdf(result, options) ? null : i18n.t(($) => $.automation.run.compileFailed);
     if (useCompileStore.getState().status !== "compiling") break;
   }
   return i18n.t(($) => $.automation.run.compileDidNotRun);
@@ -50,7 +60,8 @@ export async function runAppCommand(command: AppCommandId, projectId: string, st
   switch (command) {
     case "recompile":
     case "recompile-from-scratch":
-      return recompile(command === "recompile-from-scratch", projectId, stopped);
+    case "recompile-despite-errors":
+      return recompile(RECOMPILES[command], projectId, stopped);
     case "save-all":
       await useFilesStore.getState().saveAllDirty();
       return null;

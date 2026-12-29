@@ -1856,6 +1856,33 @@ export const latexEngineInfo = (rescan?: EngineRescan) =>
   invoke<EngineInfo>("latex_engine_info", { rescan });
 export const setPhitexEnabled = (enabled: boolean) =>
   invoke<void>("set_phitex_enabled", { enabled });
+export type CompilerId = TexFlavor | "latexmk" | "tectonic";
+export type CompilerLines = Partial<Record<CompilerId, string>>;
+export type CompilerOptionUse =
+  | "added"
+  | "unknown"
+  | "not_here"
+  | "already_on"
+  | "set_by_oleafly"
+  | "error_setting"
+  | "runs_programs"
+  | "needs_value"
+  | "needs_number"
+  | "no_effect"
+  | "loses_sync"
+  | "other_task"
+  | "characters"
+  | "not_an_option";
+export interface CheckedCompilerOptions {
+  problem: "open_quote" | "too_long" | null;
+  options: { text: string; use: CompilerOptionUse }[];
+  command: { text: string; yours: boolean }[];
+}
+export const compilerOptions = () => invoke<CompilerLines>("compiler_options");
+export const checkCompilerOptions = (lines: CompilerLines, haltOnError: boolean) =>
+  invoke<Record<CompilerId, CheckedCompilerOptions>>("check_compiler_options", { lines, haltOnError });
+export const setCompilerOptions = (lines: CompilerLines) =>
+  invoke<CompilerLines>("set_compiler_options", { lines });
 export const hasTaggingEngine = () => invoke<boolean>("has_tagging_engine");
 export const installTinytex = () => invoke<EngineInfo>("install_tinytex");
 export const cancelTinytexInstall = () => invoke<void>("cancel_tinytex_install");

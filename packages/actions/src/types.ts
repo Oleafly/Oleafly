@@ -18,6 +18,7 @@ export const ACTION_TRIGGERS: readonly ActionTrigger[] = ["manual", "beforeCompi
 export const APP_COMMANDS = [
   "recompile",
   "recompile-from-scratch",
+  "recompile-despite-errors",
   "save-all",
   "show-pdf",
   "go-to-pdf",

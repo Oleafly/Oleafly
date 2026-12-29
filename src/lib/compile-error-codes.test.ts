@@ -170,6 +170,13 @@ describe("explainCodedCompileErrors", () => {
     ]);
   });
 
+  it("names the compiler option a compiler refused", () => {
+    const [error] = explainCodedCompileErrors([
+      { ...warning("tex.compiler_option_refused"), params: { options: "-nosuch" } },
+    ]);
+    expect(error.explanation).toBe(enErrors.tex.compiler_option_refused.replace("{{options}}", "-nosuch"));
+  });
+
   it("explains latexmk stopping early, bib2gls and a pinned compiler with their own words", () => {
     const coded = (code: string, params: Record<string, string>) => ({ ...warning(code), params });
     const pinned = { declared: "LuaLaTeX", compiler: "pdfLaTeX" };

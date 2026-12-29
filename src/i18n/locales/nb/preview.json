@@ -78,6 +78,7 @@
     "downloadImage": "Last ned bildet",
     "downloadPdf": "Last ned PDF-en",
     "downloadStalePdf": "Last ned den utdaterte PDF-en",
+    "downloadPartialPdf": "Last ned ufullstendig PDF",
     "saveImage": "Lagre bildet i prosjektet",
     "savePdf": "Lagre PDF-en i prosjektet",
     "invert": "Inverter fargene i PDF-forhåndsvisningen",
@@ -92,6 +93,7 @@
     "fullscreen": "Forhåndsvisning i fullskjerm",
     "exitFullscreen": "Avslutt fullskjerm",
     "retryCompile": "Kompiler på nytt",
+    "compileDespiteErrors": "Kompiler tross feil",
     "chooseEngine": "Velg motor",
     "installJapanese": "Installer støtte for japansk (ca. 450 MB)",
     "useCompiler": "Bruk {{compiler}}",
@@ -127,11 +129,19 @@
     "syncTexAvailable": "Kildesynkronisering bruker den nærmeste uendrede linjen ved redigering.",
     "syncTexUnavailable": "Kildesynkronisering krever en oppdatert kompilering."
   },
+  "partial": {
+    "badge": "Ufullstendig PDF",
+    "badgeLabel": "Ufullstendig PDF. Åpne loggen.",
+    "explanation": "Kompileringen hadde feil, så deler av denne PDF-en kan mangle eller se feil ut.",
+    "edited": "Kildekoden er endret siden den gang.",
+    "openLog": "Klikk for å åpne loggen."
+  },
   "save": {
     "title": "Lagre PDF-en i prosjektet",
     "imageTitle": "Lagre bildet i prosjektet",
     "close": "Lukk lagringsdialogen",
     "staleDescription": "Lagrer den utdaterte PDF-en som vises, i prosjekttreet. Den viser ikke den aktive revisjonen.",
+    "partialDescription": "Lagrer den viste ufullstendige PDF-en i prosjekttreet. Kompileringen hadde feil, så deler kan mangle.",
     "description": "Lagrer PDF-en som vises, i prosjekttreet (og committer den med Git).",
     "nameLabel": "Navn på filen i prosjektet",
     "namePlaceholder": "dokument.pdf",

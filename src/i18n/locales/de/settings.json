@@ -1826,6 +1826,67 @@
         "name": "Tectonic (eingebaut)"
       }
     },
+    "compiling": {
+      "heading": "Kompilieren",
+      "despiteErrors": {
+        "label": "Trotz Fehlern zu kompilieren versuchen",
+        "description": "Macht nach LaTeX-Fehlern weiter und zeigt das entstandene PDF, als unvollständig gekennzeichnet. Schalten Sie dies aus, um beim ersten Fehler anzuhalten. Jedes Projekt kann im Kompiliermenü selbst wählen."
+      },
+      "checkSyntax": {
+        "label": "Syntax vor dem Kompilieren prüfen",
+        "description": "Sucht vor dem Start des Compilers nach nicht geschlossenen Umgebungen, Klammern und Formeln. Wird etwas gefunden, wird erst kompiliert, wenn Sie es beheben oder „Trotz Fehlern kompilieren“ wählen."
+      },
+      "options": {
+        "title": "Compiler-Optionen",
+        "description": "Zusätzliche Optionen für jeden Compiler. Sie gelten für alle Projekte auf diesem Computer.",
+        "none": "Keine zusätzlichen Optionen",
+        "inputLabel": "Optionen für {{compiler}}",
+        "add": "Option für {{compiler}} hinzufügen",
+        "useful": "Nützliche Optionen",
+        "reset": "{{compiler}} zurücksetzen",
+        "resetAll": "Alles zurücksetzen",
+        "systemTex": "System-TeX: {{distribution}}",
+        "noSystemTex": "System-TeX (auf diesem Computer nicht gefunden)",
+        "systemTexHelp": "latexmk führt den Compiler aus, den Sie im Kompiliermenü wählen. Die eigenen Optionen von latexmk gelten für alle.",
+        "yourDistribution": "Ihre TeX-Distribution",
+        "command": "Befehl für {{compiler}}",
+        "commandHelp": "Das führt Oleafly aus, mit gekürzten Pfaden. Ihre Optionen sind hervorgehoben.",
+        "oneProject": "Um Optionen nur in einem Projekt zu verwenden, legen Sie in dessen Kompiliermenü ein Build-Rezept an.",
+        "phitex": "PhiTeX kann diese Optionen nicht verwenden. Wenn Sie welche für pdfLaTeX oder XeLaTeX festlegen, kompiliert stattdessen Ihre TeX-Distribution diese Dokumente.",
+        "saveFailed": "Die Compiler-Optionen konnten nicht gespeichert werden.",
+        "lineErrors": {
+          "open_quote": "Diese Zeile enthält ein Anführungszeichen, das nicht geschlossen wird, und wird deshalb nicht gespeichert.",
+          "too_long": "Diese Zeile ist zu lang und wird deshalb nicht gespeichert."
+        },
+        "benefits": {
+          "a4Pages": "A4-Seiten erzeugen, wenn kein Paket das Seitenformat festlegt",
+          "fileAndLine": "Jeden Fehler im Protokoll mit Datei und Zeile beginnen",
+          "installPackages": "Fehlende Pakete beim Kompilieren installieren",
+          "keepTabs": "Tabulatoren in Code-Listings erhalten, statt ^^I zu drucken",
+          "moreMemory": "TeX mehr Speicher geben, wenn es mit „TeX capacity exceeded“ abbricht",
+          "moreRuns": "TeX nach dem ersten Lauf noch dreimal ausführen",
+          "noBibliography": "BibTeX und Biber nie ausführen",
+          "shiftJis": "Als Shift JIS gespeicherte Dokumente lesen",
+          "shortLog": "Das Kompilierprotokoll kurz halten",
+          "stepTimes": "Die Dauer jedes Schritts anzeigen"
+        },
+        "uses": {
+          "unknown": "Oleafly kennt diese Option nicht. Sie wird so übergeben, wie Sie sie eingegeben haben, und der Compiler lehnt sie vielleicht ab.",
+          "not_here": "Nicht übergeben. {{distribution}} hat diese Option nicht.",
+          "already_on": "Ist bei jedem Kompilieren bereits aktiv.",
+          "set_by_oleafly": "Nicht übergeben. Oleafly legt dies selbst fest, damit es das PDF und das Protokoll findet.",
+          "error_setting": "Nicht übergeben. Das steuert die Einstellung „{{setting}}“.",
+          "runs_programs": "Nicht übergeben, weil damit Programme auf diesem Computer ausgeführt werden können. Wenn ein Projekt externe Befehle braucht, fragt Oleafly Sie vorher.",
+          "needs_value": "Nicht übergeben. Diese Option braucht einen Wert.",
+          "needs_number": "Nicht übergeben. Diese Option braucht eine ganze Zahl.",
+          "loses_sync": "Wird übergeben. Damit können Klicks nicht zwischen Quelltext und PDF springen.",
+          "no_effect": "Nicht übergeben. Die Option zählt nur beim Erstellen der TeX-Formate. Verwenden Sie stattdessen {{option}}.",
+          "other_task": "Nicht übergeben. Die Option hilft nicht beim Erstellen des PDFs.",
+          "characters": "Nicht übergeben. Eine Option darf nur Buchstaben, Ziffern und diese Zeichen enthalten: - _ . , / : = + @",
+          "not_an_option": "Weggelassen. Nur Optionen, die mit einem Bindestrich beginnen, werden übergeben."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Standard-Engine zum Kompilieren",
       "tooltip": "Gilt für neue Projekte. Jedes Projekt fixiert seine eigene Engine in project.json, damit Mitarbeitende dasselbe Projekt unabhängig von dieser Einstellung gleich kompilieren."

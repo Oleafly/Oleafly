@@ -183,6 +183,8 @@ const EXPLANATIONS: Readonly<Record<string, Explain>> = {
   "tex.latexmk_biber_mismatch": () => i18n.t(($) => $.errors.tex.latexmk_biber_mismatch),
   "tex.latexmk_stopped": (params) =>
     i18n.t(($) => $.errors.tex.latexmk_stopped, { line: params.line ?? "" }),
+  "tex.compiler_option_refused": (params) =>
+    i18n.t(($) => $.errors.tex.compiler_option_refused, { options: params.options ?? "" }),
   "tex.bib2gls_needs_java": () => i18n.t(($) => $.errors.tex.bib2gls_needs_java),
   "tex.glossary_resources_not_built": () =>
     i18n.t(($) => $.errors.tex.glossary_resources_not_built),

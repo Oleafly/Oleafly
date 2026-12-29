@@ -5,20 +5,25 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { labelWidth } from "@/components/ui/text-width";
 import { ToolbarMenuItem, ToolbarMore, useToolbarFit, type ToolbarControl } from "@/components/ui/toolbar-overflow";
+import type { CompileOfferChoice } from "@/lib/compile-offer-view";
 import { CompileOfferItem, useCompileOffers } from "./CompileOfferButton";
 
 const ICON_ROOM = 20;
 
-export function PreviewLogActions({ onAskAi }: Readonly<{ onAskAi: (() => void) | null }>) {
+export function PreviewLogActions({ onAskAi, onOffer }: Readonly<{ onAskAi: (() => void) | null; onOffer: () => void }>) {
   const { t } = useTranslation(["preview"]);
   const { offers, run } = useCompileOffers("log");
+  const accept = (offer: CompileOfferChoice) => {
+    onOffer();
+    run(offer);
+  };
   const askAi = t(($) => $.preview.toolbar.askAi);
   const controls: ToolbarControl[] = offers.map((offer) => ({
     id: `offer${offer.suffix}`,
     width: labelWidth(offer.label),
-    render: () => <CompileOfferItem placement="log" offer={offer} onRun={run} />,
+    render: () => <CompileOfferItem placement="log" offer={offer} onRun={accept} />,
     renderMenu: () => (
-      <DropdownMenuItem key={offer.suffix} disabled={offer.disabled} onSelect={() => run(offer)}>
+      <DropdownMenuItem key={offer.suffix} disabled={offer.disabled} onSelect={() => accept(offer)}>
         {offer.label}
       </DropdownMenuItem>
     ),

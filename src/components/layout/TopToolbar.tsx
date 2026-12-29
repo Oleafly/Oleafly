@@ -58,6 +58,7 @@ import { ForkProjectDialog } from "@/components/layout/ForkProjectDialog";
 import "./top-toolbar.css";
 import { engineErrorMessage, useFilesStore } from "@/store/files";
 import { useCompileStore } from "@/store/compile";
+import { shownPdfBytes } from "@/lib/compile-checkpoint";
 import { useProjectColorOf } from "@/store/project-colors";
 import { useSaveAsTemplateStore } from "@/store/save-as-template";
 import { useSettingsStore, type LayoutPreset, type ViewMode } from "@/store/settings";
@@ -412,7 +413,7 @@ export function TopToolbar() {
   const refreshProjects = useFilesStore((s) => s.refreshProjects);
   const openProject = useFilesStore((s) => s.openProject);
   const renameProject = useFilesStore((s) => s.renameProject);
-  const pdfBytes = useCompileStore((s) => s.pdfBytes);
+  const pdfBytes = useCompileStore(shownPdfBytes);
   const pageExport = engine.id === "quarto" && notebookOutput(engine) === "html";
   const sidebarToggleHere = useSidebarTogglePane() === null;
   const paneLayoutMoved = usePaneLayoutStore((s) => !isDefaultPaneLayout(s.layout));

@@ -152,6 +152,14 @@
       "keywords": "receta compilación latexmkrc argumentos borrador pasos",
       "label": "Editar las recetas de compilación"
     },
+    "compilerOptions": {
+      "label": "Editar las opciones del compilador",
+      "keywords": "compilador opciones indicadores argumentos línea de comandos pdflatex xelatex lualatex latexmk tectonic compiler options flags arguments command line"
+    },
+    "despiteErrors": {
+      "label": "Compilar a pesar de los errores",
+      "keywords": "compilar recompilar a pesar de errores forzar pdf parcial compile recompile despite errors force partial"
+    },
     "formatDocument": {
       "keywords": "formatear ordenar sangría typstyle typst format tidy indent",
       "label": "Formatear el documento"
@@ -550,12 +558,16 @@
       "tectonic": "Tectonic <note>[incluido]</note>",
       "title": "Compilador (este proyecto)",
       "uplatex": "upLaTeX <note>[TeX del sistema]</note>",
-      "xelatex": "XeLaTeX <note>[TeX del sistema]</note>"
+      "xelatex": "XeLaTeX <note>[TeX del sistema]</note>",
+      "options": "Opciones del compilador"
     },
     "errors": {
       "continue": "Intentar compilar a pesar de los errores",
+      "defaultContinue": "Predeterminado (intentar a pesar de los errores)",
+      "defaultStop": "Predeterminado (parar en el primer error)",
+      "help": "La opción Predeterminado sigue Ajustes > Motores > LaTeX. Lo que elijas aquí se aplica a este proyecto en este equipo. Cuando Oleafly compila a pesar de los errores, muestra el PDF resultante y lo marca como parcial.",
       "stop": "Parar en el primer error",
-      "title": "Tratamiento de los errores de compilación"
+      "title": "Errores de compilación (este proyecto)"
     },
     "fromScratch": "Recompilar desde cero",
     "wholeProject": "Renderizar todo el proyecto de Quarto",

@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
     engine: { id: "latex", source_format: "latex", typst_options: null },
   },
   pdfBytes: new Uint8Array([1, 2]) as Uint8Array | null, exportPdf: vi.fn(), exportProjectImage: vi.fn(),
-  compileStatus: "success" as string, checkpointCurrent: true, checkpoint: null as { mainDocument: string } | null, pdfPageToPng: vi.fn(),
+  compileStatus: "success" as string, partialOutput: null as object | null, checkpointCurrent: true, checkpoint: null as { mainDocument: string } | null, pdfPageToPng: vi.fn(),
   pickSavePath: vi.fn(), ensurePandoc: vi.fn(), exportDocument: vi.fn(), downloadProjectZip: vi.fn(),
   revealInDir: vi.fn(), cancelCompile: vi.fn(async () => true), renderNotebookPdf: vi.fn(),
   exportLog: [] as ((chunk: string) => void)[],
@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => mocks.state } }));
 vi.mock("@/store/compile", () => ({
   isCompileCheckpointCurrent: () => mocks.checkpointCurrent,
-  useCompileStore: { getState: () => ({ pdfBytes: mocks.pdfBytes, status: mocks.compileStatus, lastCompileCheckpoint: mocks.checkpoint }) },
+  useCompileStore: { getState: () => ({ pdfBytes: mocks.pdfBytes, status: mocks.compileStatus, lastCompileCheckpoint: mocks.checkpoint, partialOutput: mocks.partialOutput }) },
 }));
 vi.mock("@/lib/tex-root", () => ({ resolveEffectiveMainDoc: () => ({ mainDoc: "chapters/main.tex" }) }));
 vi.mock("@/features/pandoc", () => ({ ensurePandoc: mocks.ensurePandoc }));
@@ -72,6 +72,7 @@ beforeEach(() => {
   mocks.downloadProjectZip.mockResolvedValue({ skippedLinks: 0 });
   mocks.pdfPageToPng.mockResolvedValue("data:image/png;base64,AQ==");
   mocks.compileStatus = "success";
+  mocks.partialOutput = null;
   mocks.checkpointCurrent = true;
   mocks.checkpoint = null;
   usePdfViewStore.setState({ page: 1 });
@@ -478,6 +479,16 @@ describe("stale and failed compiles", () => {
 
   it.each(["error", "unavailable"])("warns that a %s compile may have left an incomplete file", async (status) => {
     mocks.compileStatus = status;
+    await exportCurrentPdf();
+
+    expect(notices()).toEqual([
+      i18n.t(($) => $.core.export.savedAfterFailedCompile, { kind: "PDF", fileName: "paper.typ" }),
+    ]);
+  });
+
+  it("warns about a partial PDF while the next compile runs", async () => {
+    mocks.compileStatus = "compiling";
+    mocks.partialOutput = { bytes: new Uint8Array([1]) };
     await exportCurrentPdf();
 
     expect(notices()).toEqual([

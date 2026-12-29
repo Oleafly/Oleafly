@@ -74,6 +74,7 @@ describe("PreviewPane empty state", () => {
       log: "",
       errors: [],
       pdfBytes: null,
+      partialOutput: null,
       lastAttemptIdentity: null,
       lastCompileCheckpoint: null,
       failureReason: null,
@@ -165,6 +166,38 @@ describe("PreviewPane empty state", () => {
     render(<PreviewPane />);
     expect(screen.getByTestId("mock-pdf-viewer")).toBeInTheDocument();
     expect(screen.getByTestId("preview-stale-badge")).toBeInTheDocument();
+  });
+
+  it("shows the PDF of a first compile that failed, marked partial, and opens the log from it", async () => {
+    const attempt = { projectId: "preview-empty-fixture", mainDocument: "main.tex", projectRevision: 2, requestGeneration: 1 };
+    render(<PreviewPane />);
+    act(() =>
+      useCompileStore.setState({
+        status: "error",
+        failureReason: enPreview.empty.compileFailed,
+        errors: [{ line: 5, file: "main.tex", message: "Unicode character", kind: "error", explanation: null }],
+        lastAttemptIdentity: attempt,
+        partialOutput: {
+          bytes: new Uint8Array([1, 2, 3]),
+          sources: null,
+          checkpoint: {
+            ...attempt,
+            version: 1,
+            outputKind: "partial",
+            producerId: "test",
+            outputRevision: 0,
+            outputId: "pdf-v1:3:0000000000000000",
+            completedAt: 1,
+          },
+        },
+      }),
+    );
+
+    expect(screen.getByTestId("mock-pdf-viewer")).toBeInTheDocument();
+    expect(screen.queryByTestId("preview-stale-badge")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("preview-partial-badge"));
+    expect(await screen.findByTestId("mock-log-pane")).toBeInTheDocument();
+    expect(recompile).not.toHaveBeenCalled();
   });
 
   it("never mounts output that belongs to another main document", () => {

@@ -9,6 +9,7 @@ pub mod build_output;
 pub mod changes;
 pub mod compile_limit;
 mod compile_log;
+pub mod compiler_options;
 pub mod content;
 pub mod context;
 mod detect;

@@ -78,6 +78,7 @@
     "downloadImage": "Bild herunterladen",
     "downloadPdf": "PDF herunterladen",
     "downloadStalePdf": "Veraltetes, nicht aktuelles PDF herunterladen",
+    "downloadPartialPdf": "Unvollständiges PDF herunterladen",
     "saveImage": "Bild im Projekt speichern",
     "savePdf": "PDF im Projekt speichern",
     "invert": "Farben der PDF-Vorschau umkehren",
@@ -92,6 +93,7 @@
     "fullscreen": "Vorschau im Vollbild",
     "exitFullscreen": "Vollbild verlassen",
     "retryCompile": "Erneut kompilieren",
+    "compileDespiteErrors": "Trotz Fehlern kompilieren",
     "chooseEngine": "Engine wählen",
     "installJapanese": "Japanische Unterstützung installieren (rund 450 MB)",
     "useCompiler": "{{compiler}} verwenden",
@@ -127,11 +129,19 @@
     "syncTexAvailable": "Die Quellsynchronisierung nutzt für Änderungen die nächstgelegene unveränderte Zeile.",
     "syncTexUnavailable": "Die Quellsynchronisierung braucht eine aktuelle Kompilierung."
   },
+  "partial": {
+    "badge": "Unvollständiges PDF",
+    "badgeLabel": "Unvollständiges PDF. Protokoll öffnen.",
+    "explanation": "Beim Kompilieren traten Fehler auf, deshalb können Teile dieses PDFs fehlen oder falsch aussehen.",
+    "edited": "Der Quelltext wurde seitdem geändert.",
+    "openLog": "Klicken, um das Protokoll zu öffnen."
+  },
   "save": {
     "title": "PDF im Projekt speichern",
     "imageTitle": "Bild im Projekt speichern",
     "close": "Speicherdialog schließen",
     "staleDescription": "Speichert das angezeigte veraltete PDF im Projektbaum. Es gibt nicht die aktive Fassung wieder.",
+    "partialDescription": "Speichert das angezeigte unvollständige PDF im Projektbaum. Beim Kompilieren traten Fehler auf, deshalb können Teile fehlen.",
     "description": "Speichert das angezeigte PDF im Projektbaum (per Git eingecheckt).",
     "nameLabel": "Name zum Speichern im Projekt",
     "namePlaceholder": "dokument.pdf",

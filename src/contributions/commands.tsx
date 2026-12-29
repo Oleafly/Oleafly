@@ -106,6 +106,7 @@ import { sectionActionsAvailable } from "@/lib/section-moves";
 import { cursorInTable, runTableAction, TABLE_ACTION_GROUPS } from "@/lib/table-tools";
 import { useReplaceInProject } from "@/store/replace-in-project";
 import { useBuildRecipesStore } from "@/store/build-recipes";
+import { openCompilerOptionsSettings } from "@/store/compiler-options";
 import { useCompileStore } from "@/store/compile";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 import { useCitationStore } from "@/store/citation";
@@ -337,6 +338,8 @@ const ENGLISH_KEYWORDS = {
   tableTools: "table tabular row column cell align border booktabs",
   openPdfElsewhere: "external pdf viewer sumatrapdf skim okular zathura open",
   buildRecipes: "recipe build latexmkrc arguments arara make draft steps toolchain",
+  compilerOptions: "compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic",
+  despiteErrors: "compile recompile despite errors force partial pdf nonstopmode",
   surroundEnvironment: "surround wrap environment begin end latex",
   appearance: "theme appearance mode",
   saveSettingsToFolder: "save project settings folder project.json share main document engine",
@@ -951,6 +954,26 @@ export function registerPaletteCommands() {
     keys: () => shortcutKey("recompile"),
     order: 200,
     run: () => void useCompileStore.getState().recompile(),
+  });
+  palette({
+    id: "palette.recompile-despite-errors",
+    group: () => i18n.t(($) => $.shell.commandGroups.compile),
+    label: () => i18n.t(($) => $.shell.commands.despiteErrors.label),
+    keywords: () => `${i18n.t(($) => $.shell.commands.despiteErrors.keywords)} ${ENGLISH_KEYWORDS.despiteErrors}`,
+    icon: () => <Play className="size-4" />,
+    order: 201,
+    when: (ctx) => !!ctx.projectId && engineLoaded() && engine().source_format === "latex",
+    run: () => void useCompileStore.getState().recompile({ despiteErrors: true }),
+  });
+  palette({
+    id: "palette.compiler-options",
+    group: () => i18n.t(($) => $.shell.commandGroups.compile),
+    label: () => i18n.t(($) => $.shell.commands.compilerOptions.label),
+    keywords: () => `${i18n.t(($) => $.shell.commands.compilerOptions.keywords)} ${ENGLISH_KEYWORDS.compilerOptions}`,
+    icon: () => <SlidersHorizontal className="size-4" />,
+    order: 213,
+    when: (ctx) => !!ctx.projectId && engineLoaded() && engine().source_format === "latex",
+    run: openCompilerOptionsSettings,
   });
   palette({
     id: "palette.build-recipes",

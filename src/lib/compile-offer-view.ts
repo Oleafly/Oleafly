@@ -56,6 +56,7 @@ export type CompileOfferView = readonly CompileOfferChoice[];
 type Store = "engine" | "typst" | "notebook";
 
 function offerMatchesEngine(offer: CompileOffer, engineId: string): boolean {
+  if (offer.kind === "despite-errors") return true;
   return offer.kind === "engine-gap" ? engineId === "latex" : engineId === "latexmk";
 }
 
@@ -184,6 +185,7 @@ function texChoices(projectId: string, offerTectonic: boolean): CompileOfferChoi
 }
 
 function genericLabel(offer: CompileOffer): string {
+  if (offer.kind === "despite-errors") return i18n.t(($) => $.preview.actions.compileDespiteErrors);
   if (offer.kind === "missing-packages") {
     return i18n.t(($) => $.preview.actions.installPackages, { count: offer.packages.length, name: offer.packages[0] });
   }

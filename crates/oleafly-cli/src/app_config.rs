@@ -2,6 +2,7 @@ use std::fs::OpenOptions;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use oleafly_core::compiler_options::CompilerOptions;
 use serde_json::{Map, Value};
 
 use crate::contract::{CliError, ErrorKind};
@@ -61,6 +62,13 @@ pub fn latex_default_engine(data_root: &Path) -> Option<String> {
 
 pub fn tex_distribution(data_root: &Path) -> Option<String> {
     trimmed_text(&read_app_config(data_root)?, "tex_distribution")
+}
+
+pub(crate) fn compiler_options(data_root: &Path) -> CompilerOptions {
+    read_app_config(data_root)
+        .and_then(|mut config| config.remove("compiler_options"))
+        .and_then(|options| serde_json::from_value(options).ok())
+        .unwrap_or_default()
 }
 
 pub(crate) struct ConfigLock {
@@ -144,6 +152,7 @@ pub fn update_app_config(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use oleafly_core::TexFlavor;
 
     #[test]
     fn defaults_are_read_trimmed_and_latexmk_only() {
@@ -178,6 +187,26 @@ mod tests {
         );
         std::fs::write(data.path().join(CONFIG_FILE), "{not json").unwrap();
         assert_eq!(read_app_config(data.path()), None);
+    }
+
+    #[test]
+    fn compiler_options_come_from_the_app_and_a_broken_entry_adds_none() {
+        let data = tempfile::tempdir().unwrap();
+        assert!(compiler_options(data.path()).is_empty());
+        for (config, options) in [
+            (
+                r#"{"compiler_options":{"latexmk":"-time"}}"#,
+                vec!["-time".to_owned()],
+            ),
+            (r#"{"compiler_options":["-time"]}"#, Vec::new()),
+        ] {
+            std::fs::write(data.path().join(CONFIG_FILE), config).unwrap();
+            assert_eq!(
+                compiler_options(data.path()).for_latexmk(TexFlavor::Pdflatex, ""),
+                options,
+                "{config}"
+            );
+        }
     }
 
     #[test]

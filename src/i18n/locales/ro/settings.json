@@ -1838,6 +1838,67 @@
         "name": "Tectonic (inclus)"
       }
     },
+    "compiling": {
+      "heading": "Compilare",
+      "despiteErrors": {
+        "label": "Încearcă să compilezi în ciuda erorilor",
+        "description": "Trece peste erorile LaTeX și arată PDF-ul rezultat, marcat ca parțial. Dezactivează opțiunea ca să se oprească la prima eroare. Fiecare proiect poate alege separat din meniul de compilare."
+      },
+      "checkSyntax": {
+        "label": "Verifică sintaxa înainte de compilare",
+        "description": "Caută medii, acolade și formule neînchise înainte să ruleze compilatorul. Când găsește una, nu se compilează nimic până nu o corectezi sau alegi Compilează în ciuda erorilor."
+      },
+      "options": {
+        "title": "Opțiuni de compilator",
+        "description": "Opțiuni suplimentare pentru fiecare compilator. Se aplică tuturor proiectelor de pe acest computer.",
+        "none": "Nicio opțiune suplimentară",
+        "inputLabel": "Opțiuni pentru {{compiler}}",
+        "add": "Adaugă o opțiune pentru {{compiler}}",
+        "useful": "Opțiuni utile",
+        "reset": "Resetează {{compiler}}",
+        "resetAll": "Resetează tot",
+        "systemTex": "TeX din sistem: {{distribution}}",
+        "noSystemTex": "TeX din sistem (negăsit pe acest computer)",
+        "systemTexHelp": "latexmk rulează compilatorul pe care îl alegi în meniul de compilare. Opțiunile proprii ale latexmk se aplică tuturor compilatoarelor.",
+        "yourDistribution": "Distribuția ta TeX",
+        "command": "Comanda pentru {{compiler}}",
+        "commandHelp": "Aceasta este comanda pe care o rulează Oleafly, cu căi prescurtate. Opțiunile tale sunt evidențiate.",
+        "oneProject": "Ca să folosești opțiuni într-un singur proiect, creează o rețetă de compilare din meniul lui de compilare.",
+        "phitex": "PhiTeX nu poate primi aceste opțiuni. Dacă setezi opțiuni pentru pdfLaTeX sau XeLaTeX, acele documente sunt compilate de distribuția ta TeX.",
+        "saveFailed": "Opțiunile de compilator nu au putut fi salvate.",
+        "lineErrors": {
+          "open_quote": "Această linie are o ghilimea care nu este închisă, așa că nu este salvată.",
+          "too_long": "Această linie este prea lungă, așa că nu este salvată."
+        },
+        "benefits": {
+          "a4Pages": "Creează pagini A4 când niciun pachet nu stabilește dimensiunea paginii",
+          "fileAndLine": "Începe fiecare eroare din jurnal cu fișierul și linia ei",
+          "installPackages": "Instalează pachetele lipsă în timpul compilării",
+          "keepTabs": "Păstrează tabulatoarele în listările de cod care afișează ^^I",
+          "moreMemory": "Dă-i lui TeX mai multă memorie când se oprește cu \"TeX capacity exceeded\"",
+          "moreRuns": "Rulează TeX încă de trei ori după prima rulare",
+          "noBibliography": "Nu rula niciodată BibTeX sau Biber",
+          "shiftJis": "Citește documentele salvate în Shift JIS",
+          "shortLog": "Păstrează scurt jurnalul de compilare",
+          "stepTimes": "Arată cât durează fiecare pas"
+        },
+        "uses": {
+          "unknown": "Oleafly nu cunoaște această opțiune. Este transmisă așa cum ai scris-o, iar compilatorul o poate refuza.",
+          "not_here": "Netransmisă. {{distribution}} nu are această opțiune.",
+          "already_on": "Este deja activată la fiecare compilare.",
+          "set_by_oleafly": "Netransmisă. Oleafly stabilește singur acest lucru, ca să poată găsi PDF-ul și jurnalul.",
+          "error_setting": "Netransmisă. Setarea „{{setting}}” controlează acest lucru.",
+          "runs_programs": "Netransmisă, pentru că poate rula programe pe acest computer. Când un proiect are nevoie de comenzi externe, Oleafly te întreabă mai întâi.",
+          "needs_value": "Netransmisă. Această opțiune are nevoie de o valoare.",
+          "needs_number": "Netransmisă. Această opțiune are nevoie de un număr întreg.",
+          "loses_sync": "Transmisă. Cu ea, clicurile nu mai pot sări între sursă și PDF.",
+          "no_effect": "Netransmisă. Contează doar când se construiesc formatele TeX. Folosește în schimb {{option}}.",
+          "other_task": "Netransmisă. Nu ajută la crearea PDF-ului.",
+          "characters": "Netransmisă. O opțiune poate avea doar litere, cifre și aceste caractere: - _ . , / : = + @",
+          "not_an_option": "Omisă. Se transmit doar opțiunile care încep cu cratimă."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Motorul de compilare implicit",
       "tooltip": "Se aplică proiectelor noi. Fiecare proiect își fixează propriul motor în project.json, așa că cine deschide același proiect îl compilează la fel, indiferent de această setare."

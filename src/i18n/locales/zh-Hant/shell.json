@@ -150,6 +150,14 @@
       "keywords": "建置 配方 編譯 引數 參數 草稿 步驟 recipe build latexmkrc arguments draft steps",
       "label": "編輯建置配方"
     },
+    "compilerOptions": {
+      "label": "編輯編譯器選項",
+      "keywords": "編譯器 選項 旗標 引數 參數 命令列 compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "即使有錯誤也編譯",
+      "keywords": "編譯 重新編譯 錯誤 忽略 強制 不完整 PDF compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "格式化 整理 縮排 typstyle typst format tidy indent",
       "label": "格式化文件"
@@ -548,12 +556,16 @@
       "tectonic": "Tectonic <note>[內建]</note>",
       "title": "編譯器（本專案）",
       "uplatex": "upLaTeX <note>[系統 TeX]</note>",
-      "xelatex": "XeLaTeX <note>[系統 TeX]</note>"
+      "xelatex": "XeLaTeX <note>[系統 TeX]</note>",
+      "options": "編譯器選項"
     },
     "errors": {
       "continue": "即使有錯誤也嘗試編譯",
+      "defaultContinue": "預設（即使有錯誤也嘗試編譯）",
+      "defaultStop": "預設（遇到第一個錯誤就停止）",
+      "help": "「預設」會跟隨設定 > 引擎 > LaTeX。你在這裡的選擇適用於這台電腦上的這個專案。當 Oleafly 在有錯誤時仍嘗試編譯，會顯示產生的 PDF，並標示為不完整 PDF。",
       "stop": "遇到第一個錯誤就停止",
-      "title": "編譯錯誤處理"
+      "title": "編譯錯誤（本專案）"
     },
     "fromScratch": "從頭重新編譯",
     "wholeProject": "轉譯整個 Quarto 專案",

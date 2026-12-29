@@ -25,22 +25,30 @@ export function previewWindowState(
   identity: CompileState["lastAttemptIdentity"],
   checkpoint: CompileSuccessCheckpoint | null,
   message: string | null,
+  partial: CompileSuccessCheckpoint | null = null,
 ): PreviewWindowStateInput | undefined {
   const note = message ? { message } : {};
-  if (status === "success") {
-    if (!checkpoint) return undefined;
-    const own = checkpointIdentity(checkpoint);
-    const reused = identity && !sameIdentity(identity, own) ? { attempt: identity } : {};
-    return { identity: own, status, checkpoint, ...reused, ...note };
+  const windowStatus = status === "idle" ? "not_run" : status;
+  const shown = status === "success" ? checkpoint : partial;
+  if (shown) {
+    const own = checkpointIdentity(shown);
+    const newer = identity && !sameIdentity(identity, own) ? { attempt: identity } : {};
+    return { identity: own, status: windowStatus, checkpoint: shown, ...newer, ...note };
   }
+  if (status === "success") return undefined;
   const resolved = identity ?? (checkpoint ? checkpointIdentity(checkpoint) : null);
-  if (!resolved) return undefined;
-  return { identity: resolved, status: status === "idle" ? "not_run" : status, checkpoint: null, ...note };
+  return resolved ? { identity: resolved, status: windowStatus, checkpoint: null, ...note } : undefined;
 }
 
 export function mainPreviewWindowState(): PreviewWindowStateInput | undefined {
   const compile = useCompileStore.getState();
-  return previewWindowState(compile.status, compile.lastAttemptIdentity, compile.lastCompileCheckpoint, compile.failureReason);
+  return previewWindowState(
+    compile.status,
+    compile.lastAttemptIdentity,
+    compile.lastCompileCheckpoint,
+    compile.failureReason,
+    compile.partialOutput?.checkpoint,
+  );
 }
 
 export function previewStateKey(state: PreviewWindowState): string {

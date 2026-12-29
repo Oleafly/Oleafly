@@ -7,9 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A LaTeX compile with errors now shows the PDF it still made, including the first time you compile a project. A Partial PDF label on the preview opens the log, and the errors stay in the Logs tab. Your last good PDF is still the one that Oleafly shares, keeps in versions and copies with Sync PDF on compiles. (#689)
+- Try to compile despite errors is now a default for all your projects, in Settings > Engines > LaTeX. Any project can choose for itself in the compile menu. (#689)
+- When a compile stops at the first error or at the syntax check and there is no PDF to show, Compile despite errors makes one from what works. It is also in the command palette, and an action can run it, so it can have a shortcut. (#689)
+- Compiler options: add your own options to Tectonic, pdfLaTeX, XeLaTeX, LuaLaTeX, upLaTeX, pLaTeX and latexmk in Settings > Engines > LaTeX, such as `-file-line-error`, more memory for TeX or a short log. Each option is checked as you type against the TeX distribution you use, the plus button lists useful ones, and you see the full command with your options highlighted. You can paste a whole command from another editor. Options that run programs, such as `-shell-escape`, stay behind the permission each project already has. (#689)
+- Import from another editor, in Settings > Automation > Actions, also brings over the options you added to the compile commands in TeXstudio or Texmaker. (#689)
+
+### Changed
+
+- With system TeX, a document that has errors compiles again up to three times faster, because Oleafly keeps the helper files when the compile made a PDF.
+
 ### Fixed
 
 - Glossaries that use `bib2gls` now build with the TeX Live that comes with Ubuntu 22.04, Ubuntu 24.04 and Debian 12. The older `bib2gls` in those releases couldn't work in Oleafly's build folder, so the compile failed and the glossary was missing from the PDF.
+- upLaTeX and pLaTeX documents compile with MiKTeX. MiKTeX doesn't have the SyncTeX option for them that TeX Live has, and Oleafly passed it anyway.
+- A build recipe that fails no longer shows the PDF of an earlier run as if it were new.
 
 ## [0.6.0] - 2026-12-28
 

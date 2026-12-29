@@ -78,6 +78,7 @@
     "downloadImage": "Tải hình ảnh",
     "downloadPdf": "Tải PDF",
     "downloadStalePdf": "Tải PDF cũ, không phải bản hiện tại",
+    "downloadPartialPdf": "Tải PDF chưa đầy đủ",
     "saveImage": "Lưu hình ảnh vào dự án",
     "savePdf": "Lưu PDF vào dự án",
     "invert": "Đảo màu bản xem trước PDF",
@@ -92,6 +93,7 @@
     "fullscreen": "Xem trước toàn màn hình",
     "exitFullscreen": "Thoát toàn màn hình",
     "retryCompile": "Thử biên dịch lại",
+    "compileDespiteErrors": "Biên dịch dù có lỗi",
     "chooseEngine": "Chọn engine",
     "installJapanese": "Cài hỗ trợ tiếng Nhật (khoảng 450 MB)",
     "useCompiler": "Dùng {{compiler}}",
@@ -126,11 +128,19 @@
     "syncTexAvailable": "Đồng bộ mã nguồn dùng dòng gần nhất không thay đổi cho các chỉnh sửa.",
     "syncTexUnavailable": "Đồng bộ mã nguồn cần một lần biên dịch hiện tại."
   },
+  "partial": {
+    "badge": "PDF chưa đầy đủ",
+    "badgeLabel": "PDF chưa đầy đủ. Mở nhật ký.",
+    "explanation": "Lần biên dịch có lỗi, nên một số phần của PDF này có thể bị thiếu hoặc hiển thị sai.",
+    "edited": "Mã nguồn đã thay đổi từ lúc đó.",
+    "openLog": "Nhấp để mở nhật ký."
+  },
   "save": {
     "title": "Lưu PDF vào dự án",
     "imageTitle": "Lưu hình ảnh vào dự án",
     "close": "Đóng hộp thoại lưu",
     "staleDescription": "Lưu PDF cũ đang hiển thị vào cây dự án. Nó không đại diện cho bản sửa đổi đang hoạt động.",
+    "partialDescription": "Lưu PDF chưa đầy đủ đang hiển thị vào cây dự án. Lần biên dịch của nó có lỗi, nên có thể thiếu một số phần.",
     "description": "Lưu PDF đang hiển thị vào cây dự án (được commit qua Git).",
     "nameLabel": "Tên lưu trong dự án",
     "namePlaceholder": "document.pdf",

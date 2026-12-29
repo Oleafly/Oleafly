@@ -78,6 +78,7 @@
     "downloadImage": "Télécharger l'image",
     "downloadPdf": "Télécharger le PDF",
     "downloadStalePdf": "Télécharger le PDF obsolète, non à jour",
+    "downloadPartialPdf": "Télécharger le PDF partiel",
     "saveImage": "Enregistrer l'image dans le projet",
     "savePdf": "Enregistrer le PDF dans le projet",
     "invert": "Inverser les couleurs de l'aperçu PDF",
@@ -92,6 +93,7 @@
     "fullscreen": "Aperçu en plein écran",
     "exitFullscreen": "Quitter le plein écran",
     "retryCompile": "Relancer la compilation",
+    "compileDespiteErrors": "Compiler malgré les erreurs",
     "chooseEngine": "Choisir un moteur",
     "installJapanese": "Installer la prise en charge du japonais (environ 450 Mo)",
     "useCompiler": "Utiliser {{compiler}}",
@@ -128,11 +130,19 @@
     "syncTexAvailable": "La synchronisation avec le source utilise la ligne inchangée la plus proche pour les modifications.",
     "syncTexUnavailable": "La synchronisation avec le source exige une compilation à jour."
   },
+  "partial": {
+    "badge": "PDF partiel",
+    "badgeLabel": "PDF partiel. Ouvrir le journal.",
+    "explanation": "La compilation a rencontré des erreurs, des parties de ce PDF peuvent donc manquer ou être mal affichées.",
+    "edited": "La source a changé depuis.",
+    "openLog": "Cliquez pour ouvrir le journal."
+  },
   "save": {
     "title": "Enregistrer le PDF dans le projet",
     "imageTitle": "Enregistrer l'image dans le projet",
     "close": "Fermer la boîte de dialogue d'enregistrement",
     "staleDescription": "Enregistre dans l'arborescence du projet le PDF obsolète affiché. Il ne représente pas la révision active.",
+    "partialDescription": "Enregistre dans l'arborescence du projet le PDF partiel affiché. Sa compilation a rencontré des erreurs, des parties peuvent donc manquer.",
     "description": "Enregistre le PDF affiché dans l'arborescence du projet (avec un commit Git).",
     "nameLabel": "Nom d'enregistrement dans le projet",
     "namePlaceholder": "document.pdf",

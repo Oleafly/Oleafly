@@ -1850,6 +1850,67 @@
         "name": "Tectonic (wbudowany)"
       }
     },
+    "compiling": {
+      "heading": "Kompilowanie",
+      "despiteErrors": {
+        "label": "Próbuj kompilować mimo błędów",
+        "description": "Kontynuuje mimo błędów LaTeX i pokazuje powstały PDF, oznaczony jako częściowy. Wyłącz, aby zatrzymywać na pierwszym błędzie. Każdy projekt może wybrać własne zachowanie w menu kompilacji."
+      },
+      "checkSyntax": {
+        "label": "Sprawdź składnię przed kompilacją",
+        "description": "Przed uruchomieniem kompilatora szuka niezamkniętych środowisk, nawiasów klamrowych i trybów matematycznych. Gdy coś znajdzie, nic się nie skompiluje, dopóki tego nie poprawisz lub nie wybierzesz Kompiluj mimo błędów."
+      },
+      "options": {
+        "title": "Opcje kompilatora",
+        "description": "Dodatkowe opcje dla każdego kompilatora. Dotyczą wszystkich projektów na tym komputerze.",
+        "none": "Brak dodatkowych opcji",
+        "inputLabel": "Opcje kompilatora {{compiler}}",
+        "add": "Dodaj opcję kompilatora {{compiler}}",
+        "useful": "Przydatne opcje",
+        "reset": "Resetuj opcje kompilatora {{compiler}}",
+        "resetAll": "Zresetuj wszystko",
+        "systemTex": "Systemowy TeX: {{distribution}}",
+        "noSystemTex": "Systemowy TeX (nie znaleziono na tym komputerze)",
+        "systemTexHelp": "latexmk uruchamia kompilator wybrany w menu kompilacji. Jego własne opcje dotyczą wszystkich z nich.",
+        "yourDistribution": "Twoja dystrybucja TeX",
+        "command": "Polecenie dla kompilatora {{compiler}}",
+        "commandHelp": "To właśnie uruchamia Oleafly, tu ze skróconymi ścieżkami. Twoje opcje są wyróżnione.",
+        "oneProject": "Aby używać opcji tylko w jednym projekcie, utwórz przepis kompilacji w jego menu kompilacji.",
+        "phitex": "PhiTeX nie obsługuje tych opcji. Jeśli ustawisz je dla pdfLaTeX lub XeLaTeX, te dokumenty skompiluje zamiast niego Twoja dystrybucja TeX.",
+        "saveFailed": "Nie udało się zapisać opcji kompilatora.",
+        "lineErrors": {
+          "open_quote": "W tym wierszu jest niezamknięty cudzysłów, więc nie zostanie zapisany.",
+          "too_long": "Ten wiersz jest zbyt długi, więc nie zostanie zapisany."
+        },
+        "benefits": {
+          "a4Pages": "Twórz strony A4, gdy żaden pakiet nie ustawia rozmiaru strony",
+          "fileAndLine": "Zaczynaj każdy błąd w dzienniku od pliku i numeru wiersza",
+          "installPackages": "Instaluj brakujące pakiety podczas kompilacji",
+          "keepTabs": "Zachowuj tabulatory w listingach kodu, które drukują się jako ^^I",
+          "moreMemory": "Daj TeX więcej pamięci, gdy zatrzymuje się z komunikatem „TeX capacity exceeded”",
+          "moreRuns": "Uruchom TeX jeszcze trzy razy po pierwszym przebiegu",
+          "noBibliography": "Nigdy nie uruchamiaj BibTeX ani Biber",
+          "shiftJis": "Odczytuj dokumenty zapisane w kodowaniu Shift JIS",
+          "shortLog": "Zachowuj krótki dziennik kompilacji",
+          "stepTimes": "Pokazuj czas trwania każdego kroku"
+        },
+        "uses": {
+          "unknown": "Oleafly nie zna tej opcji. Zostanie przekazana tak, jak ją wpisano, a kompilator może ją odrzucić.",
+          "not_here": "Nieprzekazywana. Dystrybucja {{distribution}} nie ma tej opcji.",
+          "already_on": "Jest już włączona przy każdej kompilacji.",
+          "set_by_oleafly": "Nieprzekazywana. Oleafly ustawia to samodzielnie, aby znaleźć PDF i dziennik.",
+          "error_setting": "Nieprzekazywana. Steruje tym ustawienie „{{setting}}”.",
+          "runs_programs": "Nieprzekazywana, ponieważ może uruchamiać programy na tym komputerze. Gdy projekt wymaga poleceń zewnętrznych, Oleafly najpierw pyta Cię o zgodę.",
+          "needs_value": "Nieprzekazywana. Ta opcja wymaga wartości.",
+          "needs_number": "Nieprzekazywana. Ta opcja wymaga liczby całkowitej.",
+          "loses_sync": "Przekazywana. Przy niej kliknięcia nie pozwalają przeskakiwać między źródłem a PDF.",
+          "no_effect": "Nieprzekazywana. Działa tylko podczas budowania formatów TeX. Zamiast niej użyj opcji {{option}}.",
+          "other_task": "Nieprzekazywana. Nie pomaga w utworzeniu PDF.",
+          "characters": "Nieprzekazywana. Opcja może zawierać tylko litery, cyfry i te znaki: - _ . , / : = + @",
+          "not_an_option": "Pominięto. Przekazywane są tylko opcje zaczynające się od łącznika."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Domyślny silnik kompilacji",
       "tooltip": "Dotyczy nowych projektów. Każdy projekt przypina własny silnik w project.json, więc współpracownicy otwierający ten sam projekt kompilują go tak samo, niezależnie od tego ustawienia."

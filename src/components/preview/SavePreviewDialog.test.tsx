@@ -45,6 +45,12 @@ describe("SavePreviewDialog", () => {
     expect(screen.getByText(copy.staleDescription)).toBeInTheDocument();
   });
 
+  it("says a partial PDF may be missing parts, even once the source has changed", () => {
+    renderDialog({ pdfIsStale: true, pdfIsPartial: true });
+
+    expect(screen.getByText(copy.partialDescription)).toBeInTheDocument();
+  });
+
   it("blocks saving while a save runs or with nothing to save", () => {
     const props = renderDialog({ saving: true });
 

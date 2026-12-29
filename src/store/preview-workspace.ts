@@ -7,7 +7,7 @@ import { i18n } from "@/i18n";
 import type { LanguageServiceReadiness, ProjectAnalysisStatus } from "@/lib/analysis/project-snapshot";
 import { type AnalysisReason, type AnalysisReasonKey, analysisReasonText } from "@/lib/analysis/reason";
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";
-import type { CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
+import { type CompileSuccessCheckpoint, shownCheckpoint, shownPdfBytes } from "@/lib/compile-checkpoint";
 import type { CompileOfferAction, CompileOfferView, compileOfferView } from "@/lib/compile-offer-view";
 import { shownHtmlOutput } from "@/lib/notebook-engines";
 import type { PreviewEnvelope } from "@/lib/preview-protocol";
@@ -77,7 +77,8 @@ export interface PreviewWorkspace extends Partial<Omit<PreviewEnvelope, "project
   compileMode: "normal" | "fast";
   compileRevision?: number;
   checkSyntaxBeforeCompile?: boolean;
-  stopOnFirstError?: boolean;
+  stopOnFirstError?: boolean | null;
+  stopOnErrorByDefault?: boolean;
   systemTexLocked?: boolean;
   typstVariant?: string | null;
   livePreview?: LivePreviewState;
@@ -94,14 +95,15 @@ export interface PreviewWorkspace extends Partial<Omit<PreviewEnvelope, "project
 
 export type PreviewWorkspaceCommand =
   | { action: "compile"; fromScratch?: boolean }
-  | { action: "stop" | "ready" | "pdf-settings" | "refresh-files" | "ask-ai" | "trust-folder" | "clear-log" | "load-stores" }
+  | { action: "stop" | "ready" | "pdf-settings" | "compiler-options" | "refresh-files" | "ask-ai" | "trust-folder" | "clear-log" | "load-stores" }
   | { action: "shortcut"; id: MainShortcut }
   | { action: "revealed"; reveal: string; ok: boolean }
   | { action: "install-font-pack"; pack: string }
   | { action: "offer"; offer: CompileOfferAction }
   | { action: "export-page-pdf"; mainDocument: string }
   | { action: "preview-page"; page: number }
-  | { action: "auto-compile" | "syntax-check" | "stop-on-error" | "code-execution"; value: boolean }
+  | { action: "auto-compile" | "syntax-check" | "code-execution"; value: boolean }
+  | { action: "stop-on-error"; value: boolean | null }
   | { action: "compile-mode"; value: "normal" | "fast" }
   | { action: "engine"; engine: string; flavor?: TexFlavor | null }
   | { action: "typst-version"; version: string | null }
@@ -171,7 +173,7 @@ export function buildPreviewWorkspace(): PreviewWorkspace | null {
   if (!projectId) return null;
   const compile = useCompileStore.getState();
   const target = resolveCompileTarget();
-  const checkpoint = compile.lastCompileCheckpoint;
+  const checkpoint = shownCheckpoint(compile);
   const htmlOutput = shownHtmlOutput(compile.htmlOutput, files, target.mainDoc);
   const fonts = useFontPacksStore.getState();
   const logCleared = compileLogCleared(compile);
@@ -197,7 +199,7 @@ export function buildPreviewWorkspace(): PreviewWorkspace | null {
     checkpoint,
     checkpointCurrent: isCompileCheckpointCurrent(checkpoint),
     syncTex: canUseSyncTexForCheckpoint(checkpoint),
-    hasPdf: compile.pdfBytes !== null,
+    hasPdf: shownPdfBytes(compile) !== null,
     autoCompile: compile.autoCompile,
     compileMode: compile.compileMode,
     htmlOutput,

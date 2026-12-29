@@ -153,6 +153,14 @@
       "keywords": "рецепт сборка latexmkrc аргументы черновик шаги recipe build arguments draft steps",
       "label": "Изменить рецепты сборки"
     },
+    "compilerOptions": {
+      "label": "Изменить параметры компилятора",
+      "keywords": "компилятор параметры опции флаги аргументы командная строка compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Скомпилировать несмотря на ошибки",
+      "keywords": "скомпилировать перекомпилировать несмотря на ошибки принудительно неполный частичный pdf compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "форматировать упорядочить отступ typstyle typst format tidy indent",
       "label": "Форматировать документ"
@@ -551,12 +559,16 @@
       "tectonic": "Tectonic <note>[встроенный]</note>",
       "title": "Компилятор (этот проект)",
       "uplatex": "upLaTeX <note>[системный TeX]</note>",
-      "xelatex": "XeLaTeX <note>[системный TeX]</note>"
+      "xelatex": "XeLaTeX <note>[системный TeX]</note>",
+      "options": "Параметры компилятора"
     },
     "errors": {
       "continue": "Пробовать компилировать несмотря на ошибки",
+      "defaultContinue": "По умолчанию (пробовать несмотря на ошибки)",
+      "defaultStop": "По умолчанию (останавливаться на первой ошибке)",
+      "help": "Пункт «По умолчанию» берёт значение из раздела Настройки > Движки > LaTeX. Выбор, сделанный здесь, действует для этого проекта на этом компьютере. Когда Oleafly компилирует несмотря на ошибки, он показывает получившийся PDF и помечает его как неполный.",
       "stop": "Останавливаться на первой ошибке",
-      "title": "Обработка ошибок компиляции"
+      "title": "Ошибки компиляции (этот проект)"
     },
     "fromScratch": "Скомпилировать с нуля",
     "wholeProject": "Собрать весь проект Quarto",

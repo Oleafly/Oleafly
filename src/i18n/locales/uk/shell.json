@@ -153,6 +153,14 @@
       "keywords": "рецепт збірка latexmkrc аргументи чернетка кроки",
       "label": "Змінити рецепти збірки"
     },
+    "compilerOptions": {
+      "label": "Змінити параметри компілятора",
+      "keywords": "компілятор параметри опції прапорці аргументи командний рядок compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Скомпілювати попри помилки",
+      "keywords": "скомпілювати перекомпілювати попри помилки примусово неповний частковий pdf compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "форматувати впорядкувати відступ typstyle typst",
       "label": "Форматувати документ"
@@ -551,12 +559,16 @@
       "tectonic": "Tectonic <note>[вбудований]</note>",
       "title": "Компілятор (цей проєкт)",
       "uplatex": "upLaTeX <note>[системний TeX]</note>",
-      "xelatex": "XeLaTeX <note>[системний TeX]</note>"
+      "xelatex": "XeLaTeX <note>[системний TeX]</note>",
+      "options": "Параметри компілятора"
     },
     "errors": {
       "continue": "Намагатися компілювати попри помилки",
+      "defaultContinue": "Типово (намагатися попри помилки)",
+      "defaultStop": "Типово (зупинятися на першій помилці)",
+      "help": "Варіант «Типово» бере значення з розділу Налаштування > Рушії > LaTeX. Вибір, зроблений тут, діє для цього проєкту на цьому комп’ютері. Коли Oleafly компілює попри помилки, він показує отриманий PDF і позначає його як неповний.",
       "stop": "Зупинятися на першій помилці",
-      "title": "Обробка помилок компіляції"
+      "title": "Помилки компіляції (цей проєкт)"
     },
     "fromScratch": "Скомпілювати з нуля",
     "wholeProject": "Зібрати весь проєкт Quarto",

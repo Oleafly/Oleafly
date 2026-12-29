@@ -61,10 +61,11 @@ export function looksLegacy(command: string): boolean {
   return LEGACY.test(maskTokens(command));
 }
 
-function baseName(command: string): string {
+export function programAndArguments(command: string): [program: string, args: string] {
   const first = /^\s*(?:"([^"]+)"|(\S+))/u.exec(command);
   const path = (first?.[1] ?? first?.[2] ?? "").replaceAll("\\", "/");
-  return path.slice(path.lastIndexOf("/") + 1).replace(/\.exe$/iu, "").toLowerCase();
+  const program = path.slice(path.lastIndexOf("/") + 1).replace(/\.exe$/iu, "").toLowerCase();
+  return [program, command.slice(first?.[0].length ?? 0).trim()];
 }
 
 const ESCAPES: readonly (readonly [RegExp, string, string])[] = [
@@ -123,7 +124,7 @@ function convertOne(source: string): Step {
     const target = program === "makeindex" || program === "texindy" ? `${v("BUILD_NAME")}.idx` : v("BUILD_NAME");
     return programStep(BUILD_TOOLS.has(program) ? `${program} ${args ? `${args} ` : ""}${target}` : `${program} ${args}`.trim(), { folder: BUILD_TOOLS.has(program) ? "build" : "project", output });
   }
-  const program = baseName(text);
+  const [program] = programAndArguments(text);
   if (COMPILERS.has(program) && !OWN_COMPILE.test(text)) return { kind: "app", command: "recompile" };
   const inBuild = BUILD_TOOLS.has(program);
   const stem = v(inBuild ? "BUILD_NAME" : "MAIN_NAME");

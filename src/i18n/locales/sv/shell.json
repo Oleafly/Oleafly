@@ -151,6 +151,14 @@
       "keywords": "recept byggrecept bygga latexmkrc argument utkast steg",
       "label": "Redigera byggrecept"
     },
+    "compilerOptions": {
+      "label": "Redigera kompilatoralternativ",
+      "keywords": "kompilator alternativ flaggor argument kommandorad compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Kompilera trots fel",
+      "keywords": "kompilera om trots fel tvinga ofullständig pdf compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "formatera snygga till indrag typstyle typst format",
       "label": "Formatera dokumentet"
@@ -549,12 +557,16 @@
       "tectonic": "Tectonic <note>[inbyggd]</note>",
       "title": "Kompilator (det här projektet)",
       "uplatex": "upLaTeX <note>[systemets TeX]</note>",
-      "xelatex": "XeLaTeX <note>[systemets TeX]</note>"
+      "xelatex": "XeLaTeX <note>[systemets TeX]</note>",
+      "options": "Kompilatoralternativ"
     },
     "errors": {
       "continue": "Försök kompilera trots fel",
+      "defaultContinue": "Standard (försök trots fel)",
+      "defaultStop": "Standard (stoppa vid första felet)",
+      "help": "Standard följer Inställningar > Motorer > LaTeX. Ett val du gör här gäller det här projektet på den här datorn. När Oleafly försöker trots fel visas PDF-filen som skapas, märkt som ofullständig.",
       "stop": "Stoppa vid första felet",
-      "title": "Hantering av kompileringsfel"
+      "title": "Kompileringsfel (det här projektet)"
     },
     "fromScratch": "Kompilera om från grunden",
     "wholeProject": "Rendera hela Quarto-projektet",

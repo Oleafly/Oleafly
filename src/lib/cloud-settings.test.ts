@@ -28,6 +28,12 @@ describe("settings that stay on each computer", () => {
     expect(read.changed).toEqual(["experimentation.latexTools"]);
   });
 
+  it("keeps compiler options on each computer, since each TeX distribution accepts its own", () => {
+    expect(
+      withoutLocalOnlySettings({ engine: { compilerOptions: { pdflatex: "-enable-installer" }, compile: { stopOnFirstError: true } } }),
+    ).toEqual({ engine: { compile: { stopOnFirstError: true } } });
+  });
+
   it("applies a 0.4.7 cloud document and drops its browser keys", () => {
     useSettingsStore.setState({ latexTools: false });
     const read = readCloudSettings(

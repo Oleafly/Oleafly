@@ -1850,6 +1850,67 @@
         "name": "Tectonic (vestavěný)"
       }
     },
+    "compiling": {
+      "heading": "Kompilace",
+      "despiteErrors": {
+        "label": "Zkusit kompilovat i přes chyby",
+        "description": "Po chybách LaTeXu pokračuje dál a zobrazí výsledné PDF označené jako částečné. Po vypnutí se kompilace zastaví u první chyby. Každý projekt si může v nabídce kompilace zvolit vlastní chování."
+      },
+      "checkSyntax": {
+        "label": "Zkontrolovat syntaxi před kompilací",
+        "description": "Před spuštěním překladače hledá neuzavřená prostředí, složené závorky a matematiku. Když něco najde, nic se nezkompiluje, dokud to neopravíte nebo nezvolíte Kompilovat i přes chyby."
+      },
+      "options": {
+        "title": "Volby překladače",
+        "description": "Další volby pro jednotlivé překladače. Platí pro všechny projekty v tomto počítači.",
+        "none": "Žádné další volby",
+        "inputLabel": "Volby překladače {{compiler}}",
+        "add": "Přidat volbu pro překladač {{compiler}}",
+        "useful": "Užitečné volby",
+        "reset": "Obnovit volby překladače {{compiler}}",
+        "resetAll": "Obnovit vše",
+        "systemTex": "Systémový TeX: {{distribution}}",
+        "noSystemTex": "Systémový TeX (v tomto počítači nenalezen)",
+        "systemTexHelp": "latexmk spouští překladač, který vyberete v nabídce kompilace. Jeho vlastní volby platí pro všechny.",
+        "yourDistribution": "Vaše distribuce TeXu",
+        "command": "Příkaz pro překladač {{compiler}}",
+        "commandHelp": "Toto Oleafly spouští, jen s kratšími cestami. Vaše volby jsou zvýrazněné.",
+        "oneProject": "Chcete-li volby použít jen v jednom projektu, vytvořte v jeho nabídce kompilace recept sestavení.",
+        "phitex": "PhiTeX tyto volby neumí použít. Pokud nějaké nastavíte pro pdfLaTeX nebo XeLaTeX, zkompiluje tyto dokumenty místo něj vaše distribuce TeXu.",
+        "saveFailed": "Volby překladače se nepodařilo uložit.",
+        "lineErrors": {
+          "open_quote": "Tento řádek obsahuje neuzavřenou uvozovku, proto se neuloží.",
+          "too_long": "Tento řádek je příliš dlouhý, proto se neuloží."
+        },
+        "benefits": {
+          "a4Pages": "Vytvářet stránky A4, když velikost stránky nenastaví žádný balíček",
+          "fileAndLine": "Uvést na začátku každé chyby v protokolu soubor a řádek",
+          "installPackages": "Instalovat chybějící balíčky během kompilace",
+          "keepTabs": "Zachovat tabulátory ve výpisech kódu, které se tisknou jako ^^I",
+          "moreMemory": "Přidat TeXu paměť, když se zastaví s hlášením „TeX capacity exceeded“",
+          "moreRuns": "Spustit TeX po prvním běhu ještě třikrát",
+          "noBibliography": "Nikdy nespouštět BibTeX ani Biber",
+          "shiftJis": "Číst dokumenty uložené v kódování Shift JIS",
+          "shortLog": "Udržovat protokol kompilace stručný",
+          "stepTimes": "Ukazovat, jak dlouho trvá každý krok"
+        },
+        "uses": {
+          "unknown": "Oleafly tuto volbu nezná. Předá ji tak, jak jste ji napsali, a překladač ji může odmítnout.",
+          "not_here": "Nepředává se. Distribuce {{distribution}} tuto volbu nemá.",
+          "already_on": "Už je zapnutá při každé kompilaci.",
+          "set_by_oleafly": "Nepředává se. Oleafly to nastavuje sám, aby našel PDF a protokol.",
+          "error_setting": "Nepředává se. Toto řídí nastavení „{{setting}}“.",
+          "runs_programs": "Nepředává se, protože může spouštět programy v tomto počítači. Když projekt potřebuje externí příkazy, Oleafly se vás nejdřív zeptá.",
+          "needs_value": "Nepředává se. Tato volba potřebuje hodnotu.",
+          "needs_number": "Nepředává se. Tato volba potřebuje celé číslo.",
+          "loses_sync": "Předává se. S touto volbou nelze kliknutím přeskakovat mezi zdrojovým kódem a PDF.",
+          "no_effect": "Nepředává se. Uplatní se jen při sestavování formátů TeXu. Místo ní použijte volbu {{option}}.",
+          "other_task": "Nepředává se. S vytvořením PDF nepomáhá.",
+          "characters": "Nepředává se. Volba smí obsahovat jen písmena, číslice a tyto znaky: - _ . , / : = + @",
+          "not_an_option": "Vynecháno. Předávají se jen volby začínající spojovníkem."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Výchozí engine kompilace",
       "tooltip": "Platí pro nové projekty. Každý projekt si svůj engine připíná v project.json, takže spolupracovníci, kteří otevřou stejný projekt, jej zkompilují stejně bez ohledu na toto nastavení."

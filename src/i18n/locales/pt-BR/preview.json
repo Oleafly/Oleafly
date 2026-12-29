@@ -78,6 +78,7 @@
     "downloadImage": "Baixar imagem",
     "downloadPdf": "Baixar PDF",
     "downloadStalePdf": "Baixar o PDF desatualizado, que não é o atual",
+    "downloadPartialPdf": "Baixar o PDF parcial",
     "saveImage": "Salvar a imagem no projeto",
     "savePdf": "Salvar o PDF no projeto",
     "invert": "Inverter as cores da visualização do PDF",
@@ -92,6 +93,7 @@
     "fullscreen": "Visualização em tela cheia",
     "exitFullscreen": "Sair da tela cheia",
     "retryCompile": "Compilar de novo",
+    "compileDespiteErrors": "Compilar apesar dos erros",
     "chooseEngine": "Escolher motor",
     "installJapanese": "Instalar suporte a japonês (cerca de 450 MB)",
     "useCompiler": "Usar {{compiler}}",
@@ -128,11 +130,19 @@
     "syncTexAvailable": "A sincronização com o código usa a linha inalterada mais próxima para as edições.",
     "syncTexUnavailable": "A sincronização com o código exige uma compilação atual."
   },
+  "partial": {
+    "badge": "PDF parcial",
+    "badgeLabel": "PDF parcial. Abrir o log.",
+    "explanation": "A compilação teve erros, então partes deste PDF podem estar faltando ou com aparência errada.",
+    "edited": "O código mudou desde então.",
+    "openLog": "Clique para abrir o log."
+  },
   "save": {
     "title": "Salvar o PDF no projeto",
     "imageTitle": "Salvar a imagem no projeto",
     "close": "Fechar a caixa de diálogo de salvamento",
     "staleDescription": "Salva o PDF desatualizado que está sendo exibido na árvore do projeto. Ele não representa a revisão ativa.",
+    "partialDescription": "Salva o PDF parcial exibido na árvore do projeto. A compilação dele teve erros, então pode haver partes faltando.",
     "description": "Salva o PDF exibido na árvore do projeto (com commit pelo Git).",
     "nameLabel": "Nome com que salvar no projeto",
     "namePlaceholder": "documento.pdf",

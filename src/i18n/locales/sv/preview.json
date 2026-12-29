@@ -78,6 +78,7 @@
     "downloadImage": "Ladda ner bild",
     "downloadPdf": "Ladda ner PDF",
     "downloadStalePdf": "Ladda ner den inaktuella PDF:en",
+    "downloadPartialPdf": "Ladda ner ofullständig PDF",
     "saveImage": "Spara bilden i projektet",
     "savePdf": "Spara PDF:en i projektet",
     "invert": "Invertera färgerna i PDF-förhandsvisningen",
@@ -92,6 +93,7 @@
     "fullscreen": "Förhandsvisning i helskärm",
     "exitFullscreen": "Lämna helskärm",
     "retryCompile": "Kompilera igen",
+    "compileDespiteErrors": "Kompilera trots fel",
     "chooseEngine": "Välj motor",
     "installJapanese": "Installera stöd för japanska (cirka 450 MB)",
     "useCompiler": "Använd {{compiler}}",
@@ -127,11 +129,19 @@
     "syncTexAvailable": "Källsynkroniseringen använder närmaste oförändrade rad vid ändringar.",
     "syncTexUnavailable": "Källsynkroniseringen kräver en aktuell kompilering."
   },
+  "partial": {
+    "badge": "Ofullständig PDF",
+    "badgeLabel": "Ofullständig PDF. Öppna loggen.",
+    "explanation": "Kompileringen hade fel, så delar av den här PDF-filen kan saknas eller se fel ut.",
+    "edited": "Källkoden har ändrats sedan dess.",
+    "openLog": "Klicka för att öppna loggen."
+  },
   "save": {
     "title": "Spara PDF:en i projektet",
     "imageTitle": "Spara bilden i projektet",
     "close": "Stäng spardialogen",
     "staleDescription": "Sparar den visade inaktuella PDF:en i projektträdet. Den motsvarar inte den aktiva revisionen.",
+    "partialDescription": "Sparar den visade ofullständiga PDF-filen i projektträdet. Kompileringen hade fel, så delar kan saknas.",
     "description": "Sparar den visade PDF:en i projektträdet (checkas in via Git).",
     "nameLabel": "Namn att spara i projektet",
     "namePlaceholder": "dokument.pdf",

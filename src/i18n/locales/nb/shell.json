@@ -151,6 +151,14 @@
       "keywords": "oppskrift byggeoppskrift bygg latexmkrc argumenter utkast trinn recipe build arguments draft steps",
       "label": "Rediger byggeoppskrifter"
     },
+    "compilerOptions": {
+      "label": "Rediger kompilatorvalg",
+      "keywords": "kompilator valg alternativer flagg argumenter kommandolinje compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Kompiler tross feil",
+      "keywords": "kompiler på nytt tross feil tving ufullstendig pdf compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "formater rydd innrykk typstyle typst format tidy indent",
       "label": "Formater dokumentet"
@@ -549,12 +557,16 @@
       "tectonic": "Tectonic <note>[følger med]</note>",
       "title": "Kompilator (dette prosjektet)",
       "uplatex": "upLaTeX <note>[system-TeX]</note>",
-      "xelatex": "XeLaTeX <note>[system-TeX]</note>"
+      "xelatex": "XeLaTeX <note>[system-TeX]</note>",
+      "options": "Kompilatorvalg"
     },
     "errors": {
       "continue": "Prøv å kompilere tross feil",
+      "defaultContinue": "Standard (prøv tross feil)",
+      "defaultStop": "Standard (stopp ved første feil)",
+      "help": "Standard følger Innstillinger > Motorer > LaTeX. Et valg du gjør her, gjelder for dette prosjektet på denne datamaskinen. Når Oleafly prøver tross feil, vises PDF-en som kommer ut, merket som ufullstendig.",
       "stop": "Stopp ved første feil",
-      "title": "Håndtering av kompileringsfeil"
+      "title": "Kompileringsfeil (dette prosjektet)"
     },
     "fromScratch": "Kompiler på nytt fra bunnen",
     "wholeProject": "Gjengi hele Quarto-prosjektet",

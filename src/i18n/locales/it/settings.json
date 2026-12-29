@@ -1838,6 +1838,67 @@
         "name": "Tectonic (integrato)"
       }
     },
+    "compiling": {
+      "heading": "Compilazione",
+      "despiteErrors": {
+        "label": "Prova a compilare nonostante gli errori",
+        "description": "Prosegue oltre gli errori di LaTeX e mostra il PDF che ne risulta, contrassegnato come parziale. Disattivala per fermarti al primo errore. Ogni progetto può scegliere per sé nel menu di compilazione."
+      },
+      "checkSyntax": {
+        "label": "Controlla la sintassi prima di compilare",
+        "description": "Cerca ambienti, parentesi graffe e formule non chiusi prima di avviare il compilatore. Se ne trova uno, non compila nulla finché non lo correggi o scegli “Compila nonostante gli errori”."
+      },
+      "options": {
+        "title": "Opzioni del compilatore",
+        "description": "Opzioni aggiuntive per ogni compilatore. Valgono per tutti i progetti su questo computer.",
+        "none": "Nessuna opzione aggiuntiva",
+        "inputLabel": "Opzioni per {{compiler}}",
+        "add": "Aggiungi un'opzione per {{compiler}}",
+        "useful": "Opzioni utili",
+        "reset": "Reimposta {{compiler}}",
+        "resetAll": "Reimposta tutto",
+        "systemTex": "TeX di sistema: {{distribution}}",
+        "noSystemTex": "TeX di sistema (non trovato su questo computer)",
+        "systemTexHelp": "latexmk esegue il compilatore che scegli nel menu di compilazione. Le sue opzioni valgono per tutti.",
+        "yourDistribution": "La tua distribuzione TeX",
+        "command": "Comando per {{compiler}}",
+        "commandHelp": "Questo è ciò che Oleafly esegue, con percorsi abbreviati. Le tue opzioni sono evidenziate.",
+        "oneProject": "Per usare opzioni in un solo progetto, crea una ricetta di compilazione nel suo menu di compilazione.",
+        "phitex": "PhiTeX non può usare queste opzioni. Se ne imposti per pdfLaTeX o XeLaTeX, quei documenti vengono compilati dalla tua distribuzione TeX.",
+        "saveFailed": "Impossibile salvare le opzioni del compilatore.",
+        "lineErrors": {
+          "open_quote": "Questa riga contiene una virgoletta che non viene mai chiusa, quindi non viene salvata.",
+          "too_long": "Questa riga è troppo lunga, quindi non viene salvata."
+        },
+        "benefits": {
+          "a4Pages": "Crea pagine A4 quando nessun pacchetto imposta il formato",
+          "fileAndLine": "Inizia ogni errore nel log con file e riga",
+          "installPackages": "Installa i pacchetti mancanti durante la compilazione",
+          "keepTabs": "Mantieni le tabulazioni nei listati di codice invece di stampare ^^I",
+          "moreMemory": "Dai più memoria a TeX quando si ferma con “TeX capacity exceeded”",
+          "moreRuns": "Esegui TeX altre tre volte dopo la prima",
+          "noBibliography": "Non eseguire mai BibTeX o Biber",
+          "shiftJis": "Leggi i documenti salvati in Shift JIS",
+          "shortLog": "Mantieni breve il log di compilazione",
+          "stepTimes": "Mostra la durata di ogni passaggio"
+        },
+        "uses": {
+          "unknown": "Oleafly non conosce questa opzione. Viene passata come l'hai scritta e il compilatore potrebbe rifiutarla.",
+          "not_here": "Non passata. {{distribution}} non ha questa opzione.",
+          "already_on": "Già attiva in ogni compilazione.",
+          "set_by_oleafly": "Non passata. La imposta Oleafly, per poter trovare il PDF e il log.",
+          "error_setting": "Non passata. Se ne occupa l'impostazione “{{setting}}”.",
+          "runs_programs": "Non passata, perché può eseguire programmi su questo computer. Quando un progetto richiede comandi esterni, Oleafly te lo chiede prima.",
+          "needs_value": "Non passata. Questa opzione richiede un valore.",
+          "needs_number": "Non passata. Questa opzione richiede un numero intero.",
+          "loses_sync": "Passata. Con questa opzione i clic non permettono di saltare tra sorgente e PDF.",
+          "no_effect": "Non passata. Conta solo mentre vengono creati i formati di TeX. Usa invece {{option}}.",
+          "other_task": "Non passata. Non serve a produrre il PDF.",
+          "characters": "Non passata. Un'opzione può contenere solo lettere, numeri e questi caratteri: - _ . , / : = + @",
+          "not_an_option": "Esclusa. Vengono passate solo le opzioni che iniziano con un trattino."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Motore di compilazione predefinito",
       "tooltip": "Vale per i nuovi progetti. Ogni progetto fissa il proprio motore in project.json, così chi apre lo stesso progetto lo compila allo stesso modo, indipendentemente da questa impostazione."

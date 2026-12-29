@@ -1826,6 +1826,67 @@
         "name": "Tectonic (ingebouwd)"
       }
     },
+    "compiling": {
+      "heading": "Compileren",
+      "despiteErrors": {
+        "label": "Toch proberen te compileren bij fouten",
+        "description": "Gaat door na LaTeX-fouten en toont de PDF die eruit komt, gemarkeerd als onvolledig. Zet dit uit om bij de eerste fout te stoppen. Elk project kan zelf kiezen in het compileermenu."
+      },
+      "checkSyntax": {
+        "label": "Syntaxis controleren voor het compileren",
+        "description": "Zoekt naar niet-gesloten omgevingen, accolades en wiskunde voordat de compiler start. Wordt er iets gevonden, dan wordt er niets gecompileerd totdat je het herstelt of Compileren ondanks fouten kiest."
+      },
+      "options": {
+        "title": "Compileropties",
+        "description": "Extra opties voor elke compiler. Ze gelden voor alle projecten op deze computer.",
+        "none": "Geen extra opties",
+        "inputLabel": "Opties voor {{compiler}}",
+        "add": "Een optie toevoegen voor {{compiler}}",
+        "useful": "Handige opties",
+        "reset": "{{compiler}} herstellen",
+        "resetAll": "Alles resetten",
+        "systemTex": "Systeem-TeX: {{distribution}}",
+        "noSystemTex": "Systeem-TeX (niet gevonden op deze computer)",
+        "systemTexHelp": "latexmk voert de compiler uit die je in het compileermenu kiest. De eigen opties van latexmk gelden voor allemaal.",
+        "yourDistribution": "Je TeX-distributie",
+        "command": "Opdracht voor {{compiler}}",
+        "commandHelp": "Dit is wat Oleafly uitvoert, met kortere paden. Jouw opties zijn gemarkeerd.",
+        "oneProject": "Wil je opties in maar één project gebruiken, maak dan een buildrecept in het compileermenu van dat project.",
+        "phitex": "PhiTeX kan deze opties niet gebruiken. Stel je er een paar in voor pdfLaTeX of XeLaTeX, dan compileert je TeX-distributie die documenten.",
+        "saveFailed": "Kon de compileropties niet opslaan.",
+        "lineErrors": {
+          "open_quote": "Deze regel bevat een aanhalingsteken dat nergens wordt gesloten en wordt daarom niet opgeslagen.",
+          "too_long": "Deze regel is te lang en wordt daarom niet opgeslagen."
+        },
+        "benefits": {
+          "a4Pages": "A4-pagina's maken als geen pakket het paginaformaat instelt",
+          "fileAndLine": "Elke fout in het logboek laten beginnen met bestand en regel",
+          "installPackages": "Ontbrekende pakketten installeren tijdens het compileren",
+          "keepTabs": "Tabs behouden in codelistings die ^^I afdrukken",
+          "moreMemory": "TeX meer geheugen geven als het stopt met “TeX capacity exceeded”",
+          "moreRuns": "TeX na de eerste run nog drie keer uitvoeren",
+          "noBibliography": "Nooit BibTeX of Biber uitvoeren",
+          "shiftJis": "Documenten lezen die als Shift JIS zijn opgeslagen",
+          "shortLog": "Het compileerlogboek kort houden",
+          "stepTimes": "Tonen hoelang elke stap duurt"
+        },
+        "uses": {
+          "unknown": "Oleafly kent deze optie niet. Ze wordt doorgegeven zoals je haar hebt getypt, en de compiler kan haar weigeren.",
+          "not_here": "Niet doorgegeven. {{distribution}} heeft deze optie niet.",
+          "already_on": "Staat al aan bij elke compilatie.",
+          "set_by_oleafly": "Niet doorgegeven. Oleafly stelt dit zelf in om de PDF en het logboek te kunnen vinden.",
+          "error_setting": "Niet doorgegeven. De instelling “{{setting}}” regelt dit.",
+          "runs_programs": "Niet doorgegeven, omdat deze optie programma's op deze computer kan uitvoeren. Als een project externe opdrachten nodig heeft, vraagt Oleafly dat eerst aan je.",
+          "needs_value": "Niet doorgegeven. Deze optie heeft een waarde nodig.",
+          "needs_number": "Niet doorgegeven. Deze optie heeft een geheel getal nodig.",
+          "loses_sync": "Wordt doorgegeven. Hiermee kun je niet meer met een klik tussen de brontekst en de PDF springen.",
+          "no_effect": "Niet doorgegeven. Dit telt alleen tijdens het bouwen van de TeX-formaten. Gebruik in plaats daarvan {{option}}.",
+          "other_task": "Niet doorgegeven. Deze optie helpt niet bij het maken van de PDF.",
+          "characters": "Niet doorgegeven. Een optie mag alleen letters, cijfers en deze tekens bevatten: - _ . , / : = + @",
+          "not_an_option": "Weggelaten. Alleen opties die met een koppelteken beginnen, worden doorgegeven."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Standaard compileerengine",
       "tooltip": "Geldt voor nieuwe projecten. Elk project zet zijn eigen engine vast in project.json, zodat medewerkers die hetzelfde project openen het op dezelfde manier compileren, ongeacht deze instelling."

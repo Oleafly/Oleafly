@@ -6,8 +6,12 @@ import {
   fingerprintCompileOutput,
   hasCompileCheckpointAdvanced,
   isCompileSuccessCheckpoint,
+  isCompileSucceededEvent,
   isNewerCompileCheckpoint,
   nextSuccessfulCompileTimestamp,
+  shownCheckpoint,
+  shownPdfBytes,
+  shownSources,
 } from "./compile-checkpoint";
 
 const checkpoint = (
@@ -57,6 +61,38 @@ describe("compile success checkpoint contract", () => {
     expect(
       isCompileSuccessCheckpoint({ ...checkpoint(1), outputId: "stale" }),
     ).toBe(false);
+  });
+
+  it("accepts a partial PDF only without a revision, and never as a finished compile", () => {
+    const partial = { ...checkpoint(1), outputKind: "partial", outputRevision: 0 };
+    expect(isCompileSuccessCheckpoint(partial)).toBe(true);
+    expect(isCompileSuccessCheckpoint({ ...partial, outputRevision: 3 })).toBe(false);
+    expect(isCompileSuccessCheckpoint({ ...checkpoint(1), outputRevision: 0 })).toBe(false);
+    expect(isCompileSucceededEvent({ checkpoint: checkpoint(1), projectStateRevision: 0 })).toBe(true);
+    expect(isCompileSucceededEvent({ checkpoint: partial, projectStateRevision: 0 })).toBe(false);
+  });
+
+  it("shows the partial PDF first, then falls back to the last good one", () => {
+    const good = {
+      pdfBytes: new Uint8Array([1]),
+      lastCompileCheckpoint: checkpoint(1),
+      compiledSources: { fsEpoch: 0, texts: {} },
+      partialOutput: null,
+    } as unknown as Parameters<typeof shownPdfBytes>[0] &
+      Parameters<typeof shownCheckpoint>[0] &
+      Parameters<typeof shownSources>[0];
+    const partial = {
+      bytes: new Uint8Array([2]),
+      checkpoint: { ...checkpoint(2), outputKind: "partial", outputRevision: 0 },
+      sources: { fsEpoch: 1, texts: {} },
+    } as never;
+    expect(shownPdfBytes(good)).toBe(good.pdfBytes);
+    expect(shownCheckpoint(good)).toBe(good.lastCompileCheckpoint);
+    expect(shownSources(good)).toBe(good.compiledSources);
+    const withPartial = { ...good, partialOutput: partial as NonNullable<typeof good.partialOutput> };
+    expect(shownPdfBytes(withPartial)).toEqual(new Uint8Array([2]));
+    expect(shownCheckpoint(withPartial)?.outputKind).toBe("partial");
+    expect(shownSources(withPartial)).toEqual({ fsEpoch: 1, texts: {} });
   });
 
   it("orders outputs by the backend revision, not event arrival time", () => {

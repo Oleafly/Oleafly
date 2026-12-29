@@ -153,6 +153,14 @@
       "keywords": "przepis kompilacja latexmkrc argumenty szkic kroki",
       "label": "Edytuj przepisy kompilacji"
     },
+    "compilerOptions": {
+      "label": "Edytuj opcje kompilatora",
+      "keywords": "kompilator opcje flagi argumenty wiersz poleceń compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Kompiluj mimo błędów",
+      "keywords": "kompiluj skompiluj ponownie mimo błędów wymuś częściowy pdf compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "formatuj porządkuj wcięcia typstyle typst",
       "label": "Formatuj dokument"
@@ -551,12 +559,16 @@
       "tectonic": "Tectonic <note>[wbudowany]</note>",
       "title": "Kompilator (ten projekt)",
       "uplatex": "upLaTeX <note>[systemowy TeX]</note>",
-      "xelatex": "XeLaTeX <note>[systemowy TeX]</note>"
+      "xelatex": "XeLaTeX <note>[systemowy TeX]</note>",
+      "options": "Opcje kompilatora"
     },
     "errors": {
       "continue": "Próbuj kompilować mimo błędów",
+      "defaultContinue": "Domyślnie (próbuj mimo błędów)",
+      "defaultStop": "Domyślnie (zatrzymaj na pierwszym błędzie)",
+      "help": "Opcja domyślna podąża za wartością z sekcji Ustawienia > Silniki > LaTeX. Wybór dokonany tutaj dotyczy tego projektu na tym komputerze. Gdy Oleafly próbuje kompilować mimo błędów, pokazuje powstały PDF i oznacza go jako częściowy.",
       "stop": "Zatrzymaj na pierwszym błędzie",
-      "title": "Obsługa błędów kompilacji"
+      "title": "Błędy kompilacji (ten projekt)"
     },
     "fromScratch": "Kompiluj ponownie od zera",
     "wholeProject": "Renderuj cały projekt Quarto",

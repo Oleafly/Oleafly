@@ -1838,6 +1838,67 @@
         "name": "Tectonic (intégré)"
       }
     },
+    "compiling": {
+      "heading": "Compilation",
+      "despiteErrors": {
+        "label": "Tenter de compiler malgré les erreurs",
+        "description": "Continue après les erreurs LaTeX et affiche le PDF obtenu, signalé comme partiel. Désactivez cette option pour vous arrêter à la première erreur. Chaque projet peut faire son propre choix dans le menu de compilation."
+      },
+      "checkSyntax": {
+        "label": "Vérifier la syntaxe avant de compiler",
+        "description": "Recherche les environnements, accolades et formules non fermés avant le lancement du compilateur. S'il en trouve un, rien n'est compilé tant que vous ne l'avez pas corrigé ou choisi « Compiler malgré les erreurs »."
+      },
+      "options": {
+        "title": "Options du compilateur",
+        "description": "Options supplémentaires pour chaque compilateur. Elles s'appliquent à tous les projets sur cet ordinateur.",
+        "none": "Aucune option supplémentaire",
+        "inputLabel": "Options pour {{compiler}}",
+        "add": "Ajouter une option pour {{compiler}}",
+        "useful": "Options utiles",
+        "reset": "Réinitialiser {{compiler}}",
+        "resetAll": "Tout réinitialiser",
+        "systemTex": "TeX système : {{distribution}}",
+        "noSystemTex": "TeX système (introuvable sur cet ordinateur)",
+        "systemTexHelp": "latexmk lance le compilateur que vous choisissez dans le menu de compilation. Ses propres options s'appliquent à tous.",
+        "yourDistribution": "Votre distribution TeX",
+        "command": "Commande pour {{compiler}}",
+        "commandHelp": "Voici ce qu'Oleafly exécute, avec des chemins raccourcis. Vos options sont mises en évidence.",
+        "oneProject": "Pour utiliser des options dans un seul projet, créez une recette de compilation dans son menu de compilation.",
+        "phitex": "PhiTeX n'accepte pas ces options. Si vous en définissez pour pdfLaTeX ou XeLaTeX, c'est votre distribution TeX qui compile ces documents.",
+        "saveFailed": "Impossible d'enregistrer les options du compilateur.",
+        "lineErrors": {
+          "open_quote": "Cette ligne contient un guillemet qui n'est jamais fermé, elle n'est donc pas enregistrée.",
+          "too_long": "Cette ligne est trop longue, elle n'est donc pas enregistrée."
+        },
+        "benefits": {
+          "a4Pages": "Produire des pages A4 quand aucun paquet ne fixe le format",
+          "fileAndLine": "Commencer chaque erreur du journal par son fichier et sa ligne",
+          "installPackages": "Installer les paquets manquants pendant la compilation",
+          "keepTabs": "Conserver les tabulations dans les listings de code au lieu d'afficher ^^I",
+          "moreMemory": "Donner plus de mémoire à TeX quand il s'arrête sur « TeX capacity exceeded »",
+          "moreRuns": "Exécuter TeX trois fois de plus après la première passe",
+          "noBibliography": "Ne jamais lancer BibTeX ni Biber",
+          "shiftJis": "Lire les documents enregistrés en Shift JIS",
+          "shortLog": "Garder un journal de compilation court",
+          "stepTimes": "Afficher la durée de chaque étape"
+        },
+        "uses": {
+          "unknown": "Oleafly ne connaît pas cette option. Elle est transmise telle que vous l'avez saisie, et le compilateur peut la refuser.",
+          "not_here": "Non transmise. {{distribution}} ne propose pas cette option.",
+          "already_on": "Déjà activée pour chaque compilation.",
+          "set_by_oleafly": "Non transmise. Oleafly règle cela lui-même pour pouvoir trouver le PDF et le journal.",
+          "error_setting": "Non transmise. Le réglage « {{setting}} » s'en charge.",
+          "runs_programs": "Non transmise, car elle peut lancer des programmes sur cet ordinateur. Quand un projet a besoin de commandes externes, Oleafly vous demande d'abord.",
+          "needs_value": "Non transmise. Cette option demande une valeur.",
+          "needs_number": "Non transmise. Cette option demande un nombre entier.",
+          "loses_sync": "Transmise. Avec elle, les clics ne permettent plus de passer de la source au PDF et inversement.",
+          "no_effect": "Non transmise. Elle ne compte que lors de la construction des formats TeX. Utilisez plutôt {{option}}.",
+          "other_task": "Non transmise. Elle n'aide pas à produire le PDF.",
+          "characters": "Non transmise. Une option ne peut contenir que des lettres, des chiffres et ces caractères : - _ . , / : = + @",
+          "not_an_option": "Ignorée. Seules les options qui commencent par un trait d'union sont transmises."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Moteur de compilation par défaut",
       "tooltip": "S'applique aux nouveaux projets. Chaque projet épingle son propre moteur dans project.json : vos collaborateurs qui ouvrent le même projet le compilent donc de la même façon, quel que soit ce réglage."

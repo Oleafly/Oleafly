@@ -49,6 +49,7 @@ beforeEach(() => {
   mocks.invoke.mockImplementation(async (command: string) => {
     if (command === "typst_toolchain_status") return status;
     if (command === "tlmgr_installed" || command === "tex_distributions") return [];
+    if (command === "compiler_options") return {};
     if (command === "tinytex_install_state") return { partial_download_bytes: 0 };
     return null;
   });

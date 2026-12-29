@@ -152,6 +152,14 @@
       "keywords": "rețetă compilare latexmkrc argumente ciornă pași",
       "label": "Editează rețetele de compilare"
     },
+    "compilerOptions": {
+      "label": "Editează opțiunile de compilator",
+      "keywords": "opțiuni compilator parametri argumente linie de comandă compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Compilează în ciuda erorilor",
+      "keywords": "compilează recompilează în ciuda erorilor forțează pdf parțial compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "formatează aranjează indentare typstyle typst",
       "label": "Formatează documentul"
@@ -550,12 +558,16 @@
       "tectonic": "Tectonic <note>[inclus]</note>",
       "title": "Compilator (acest proiect)",
       "uplatex": "upLaTeX <note>[TeX din sistem]</note>",
-      "xelatex": "XeLaTeX <note>[TeX din sistem]</note>"
+      "xelatex": "XeLaTeX <note>[TeX din sistem]</note>",
+      "options": "Opțiuni de compilator"
     },
     "errors": {
       "continue": "Încearcă să compilezi în ciuda erorilor",
+      "defaultContinue": "Implicit (încearcă în ciuda erorilor)",
+      "defaultStop": "Implicit (oprește la prima eroare)",
+      "help": "Opțiunea Implicit urmează Setări > Motoare > LaTeX. Alegerea făcută aici se aplică acestui proiect pe acest computer. Când Oleafly încearcă să compileze în ciuda erorilor, arată PDF-ul rezultat și îl marchează ca parțial.",
       "stop": "Oprește la prima eroare",
-      "title": "Tratarea erorilor de compilare"
+      "title": "Erori de compilare (acest proiect)"
     },
     "fromScratch": "Recompilează de la zero",
     "wholeProject": "Randează întregul proiect Quarto",

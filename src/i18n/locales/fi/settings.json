@@ -1826,6 +1826,67 @@
         "name": "Tectonic (sisäänrakennettu)"
       }
     },
+    "compiling": {
+      "heading": "Kääntäminen",
+      "despiteErrors": {
+        "label": "Yritä kääntää virheistä huolimatta",
+        "description": "Jatkaa LaTeX-virheiden yli ja näyttää syntyvän PDF:n osittaiseksi merkittynä. Poista käytöstä, jos haluat pysähtyä ensimmäiseen virheeseen. Jokainen projekti voi valita itse käännösvalikossa."
+      },
+      "checkSyntax": {
+        "label": "Tarkista syntaksi ennen kääntämistä",
+        "description": "Etsii sulkematta jääneet ympäristöt, aaltosulkeet ja matematiikkatilat ennen kuin kääntäjä käynnistyy. Jos sellainen löytyy, mitään ei käännetä, ennen kuin korjaat sen tai valitset Käännä virheistä huolimatta."
+      },
+      "options": {
+        "title": "Kääntäjän valitsimet",
+        "description": "Lisävalitsimet kullekin kääntäjälle. Ne koskevat kaikkia tämän tietokoneen projekteja.",
+        "none": "Ei lisävalitsimia",
+        "inputLabel": "Kääntäjän {{compiler}} valitsimet",
+        "add": "Lisää valitsin kääntäjälle {{compiler}}",
+        "useful": "Hyödyllisiä valitsimia",
+        "reset": "Palauta kääntäjä {{compiler}}",
+        "resetAll": "Palauta kaikki",
+        "systemTex": "Järjestelmän TeX: {{distribution}}",
+        "noSystemTex": "Järjestelmän TeX (ei löytynyt tältä tietokoneelta)",
+        "systemTexHelp": "latexmk suorittaa käännösvalikosta valitsemasi kääntäjän. Ohjelman latexmk omat valitsimet koskevat niitä kaikkia.",
+        "yourDistribution": "TeX-jakelusi",
+        "command": "Kääntäjän {{compiler}} komento",
+        "commandHelp": "Tämän Oleafly suorittaa, polut lyhennettyinä. Omat valitsimesi on korostettu.",
+        "oneProject": "Jos haluat käyttää valitsimia vain yhdessä projektissa, luo käännösresepti sen käännösvalikossa.",
+        "phitex": "PhiTeX ei voi käyttää näitä valitsimia. Jos asetat valitsimia kääntäjälle pdfLaTeX tai XeLaTeX, TeX-jakelusi kääntää kyseiset dokumentit sen sijaan.",
+        "saveFailed": "Kääntäjän valitsimia ei voitu tallentaa.",
+        "lineErrors": {
+          "open_quote": "Tällä rivillä on lainausmerkki, jota ei suljeta, joten riviä ei tallenneta.",
+          "too_long": "Tämä rivi on liian pitkä, joten sitä ei tallenneta."
+        },
+        "benefits": {
+          "a4Pages": "Tee A4-sivuja, kun mikään paketti ei määritä sivukokoa",
+          "fileAndLine": "Aloita jokainen lokin virhe tiedoston nimellä ja rivinumerolla",
+          "installPackages": "Asenna puuttuvat paketit kääntämisen aikana",
+          "keepTabs": "Säilytä sarkaimet koodilistauksissa, joissa näkyy ^^I",
+          "moreMemory": "Anna TeXille lisää muistia, kun se pysähtyy ilmoitukseen ”TeX capacity exceeded”",
+          "moreRuns": "Aja TeX vielä kolme kertaa ensimmäisen ajon jälkeen",
+          "noBibliography": "Älä koskaan aja ohjelmia BibTeX tai Biber",
+          "shiftJis": "Lue Shift JIS -muodossa tallennetut dokumentit",
+          "shortLog": "Pidä käännösloki lyhyenä",
+          "stepTimes": "Näytä, kuinka kauan kukin vaihe kestää"
+        },
+        "uses": {
+          "unknown": "Oleafly ei tunne tätä valitsinta. Se välitetään sellaisena kuin kirjoitit sen, ja kääntäjä voi hylätä sen.",
+          "not_here": "Ei välitetä. Jakelussa {{distribution}} ei ole tätä valitsinta.",
+          "already_on": "On jo käytössä jokaisessa käännöksessä.",
+          "set_by_oleafly": "Ei välitetä. Oleafly asettaa tämän itse, jotta se löytää PDF:n ja lokin.",
+          "error_setting": "Ei välitetä. Tätä ohjaa asetus ”{{setting}}”.",
+          "runs_programs": "Ei välitetä, koska se voi suorittaa ohjelmia tällä tietokoneella. Kun projekti tarvitsee ulkoisia komentoja, Oleafly kysyy ensin sinulta.",
+          "needs_value": "Ei välitetä. Tämä valitsin tarvitsee arvon.",
+          "needs_number": "Ei välitetä. Tämä valitsin tarvitsee kokonaisluvun.",
+          "loses_sync": "Välitetään. Sen kanssa napsauttamalla ei voi siirtyä lähdekoodin ja PDF:n välillä.",
+          "no_effect": "Ei välitetä. Sillä on merkitystä vain, kun TeXin formaatteja muodostetaan. Käytä sen sijaan valitsinta {{option}}.",
+          "other_task": "Ei välitetä. Se ei auta PDF:n tekemisessä.",
+          "characters": "Ei välitetä. Valitsimessa voi olla vain kirjaimia, numeroita ja nämä merkit: - _ . , / : = + @",
+          "not_an_option": "Jätetty pois. Vain yhdysmerkillä alkavat valitsimet välitetään."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Oletuskäännösmoottori",
       "tooltip": "Koskee uusia projekteja. Jokainen projekti kiinnittää oman moottorinsa tiedostoon project.json, joten saman projektin avaavat yhteistyökumppanit kääntävät sen samalla tavalla tästä asetuksesta riippumatta."

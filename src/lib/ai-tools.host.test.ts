@@ -49,6 +49,7 @@ const mocks = vi.hoisted(() => ({
     status: "idle" as string,
     lastCompiledAt: null as number | null,
     htmlOutput: null as { path: string } | null,
+    partialOutput: null as object | null,
     failureReason: null as string | null,
     offer: null as { kind: string } | null,
     errors: [] as unknown[],
@@ -296,6 +297,7 @@ describe("the agent's compile", () => {
     mocks.compile.status = "idle";
     mocks.compile.lastCompiledAt = null;
     mocks.compile.htmlOutput = null;
+    mocks.compile.partialOutput = null;
     mocks.compile.failureReason = null;
     mocks.compile.offer = null;
     mocks.compile.errors = [];
@@ -385,6 +387,20 @@ describe("the agent's compile", () => {
     await expect(host().recompile()).resolves.toMatchObject({ ok: true, has_pdf: true, reason: null });
   });
 
+  it.each([
+    ["counts the partial PDF a queued compile made", true],
+    ["leaves out a partial PDF from before", false],
+  ])("%s", async (_title, isNew) => {
+    mocks.compile.partialOutput = { made: "before" };
+    mocks.compile.status = "error";
+    mocks.compile.recompile.mockResolvedValue(undefined);
+    mocks.compileBusy.mockImplementation(() => {
+      if (isNew) mocks.compile.partialOutput = { made: "now" };
+      return false;
+    });
+    await expect(host().recompile()).resolves.toMatchObject({ ok: false, has_pdf: isNew });
+  });
+
   it("does not report an earlier success as the agent's own", async () => {
     mocks.compile.status = "success";
     mocks.compile.lastCompiledAt = 9;
@@ -403,6 +419,8 @@ describe("the agent's compile", () => {
     expect(h.getLastCompileFailure?.()).toEqual({ reason: "Compile failed", ran: true });
     mocks.compile.status = "unavailable";
     expect(h.getLastCompileFailure?.()).toEqual({ reason: "Compile failed", ran: false });
+    Object.assign(mocks.compile, { status: "idle", failureReason: null, partialOutput: { bytes: new Uint8Array([1]) } });
+    expect(h.getLastCompileFailure?.()).toEqual({ reason: null, ran: true });
   });
 });
 

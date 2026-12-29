@@ -150,6 +150,14 @@
       "keywords": "công thức build recipe dựng latexmkrc đối số bản nháp bước",
       "label": "Sửa công thức build"
     },
+    "compilerOptions": {
+      "label": "Sửa tuỳ chọn trình biên dịch",
+      "keywords": "tuỳ chọn trình biên dịch cờ tham số đối số dòng lệnh compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Biên dịch dù có lỗi",
+      "keywords": "biên dịch lại dù có lỗi bắt buộc pdf chưa đầy đủ compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "định dạng gọn gàng thụt lề typstyle typst",
       "label": "Định dạng tài liệu"
@@ -548,12 +556,16 @@
       "tectonic": "Tectonic <note>[tích hợp sẵn]</note>",
       "title": "Trình biên dịch (dự án này)",
       "uplatex": "upLaTeX <note>[TeX hệ thống]</note>",
-      "xelatex": "XeLaTeX <note>[TeX hệ thống]</note>"
+      "xelatex": "XeLaTeX <note>[TeX hệ thống]</note>",
+      "options": "Tuỳ chọn trình biên dịch"
     },
     "errors": {
       "continue": "Vẫn biên dịch dù có lỗi",
+      "defaultContinue": "Mặc định (vẫn thử dù có lỗi)",
+      "defaultStop": "Mặc định (dừng ở lỗi đầu tiên)",
+      "help": "Tuỳ chọn Mặc định làm theo Cài đặt > Engine > LaTeX. Lựa chọn của bạn ở đây áp dụng cho dự án này trên máy tính này. Khi Oleafly vẫn thử biên dịch dù có lỗi, nó hiển thị PDF thu được và đánh dấu là chưa đầy đủ.",
       "stop": "Dừng ở lỗi đầu tiên",
-      "title": "Xử lý lỗi biên dịch"
+      "title": "Lỗi biên dịch (dự án này)"
     },
     "fromScratch": "Biên dịch lại từ đầu",
     "wholeProject": "Kết xuất toàn bộ dự án Quarto",

@@ -151,6 +151,14 @@
       "keywords": "rezept build erstellen latexmkrc argumente entwurf schritte",
       "label": "Build-Rezepte bearbeiten"
     },
+    "compilerOptions": {
+      "label": "Compiler-Optionen bearbeiten",
+      "keywords": "compiler optionen schalter argumente befehlszeile kommandozeile pdflatex xelatex lualatex latexmk tectonic options flags arguments command line"
+    },
+    "despiteErrors": {
+      "label": "Trotz Fehlern kompilieren",
+      "keywords": "kompilieren neu trotz fehlern erzwingen unvollständiges pdf compile recompile despite errors force partial"
+    },
     "formatDocument": {
       "keywords": "formatieren aufräumen einrücken typstyle typst format tidy indent",
       "label": "Dokument formatieren"
@@ -549,12 +557,16 @@
       "tectonic": "Tectonic <note>[eingebaut]</note>",
       "title": "Compiler (dieses Projekt)",
       "uplatex": "upLaTeX <note>[System-TeX]</note>",
-      "xelatex": "XeLaTeX <note>[System-TeX]</note>"
+      "xelatex": "XeLaTeX <note>[System-TeX]</note>",
+      "options": "Compiler-Optionen"
     },
     "errors": {
       "continue": "Trotz Fehlern zu kompilieren versuchen",
+      "defaultContinue": "Standard (trotz Fehlern versuchen)",
+      "defaultStop": "Standard (beim ersten Fehler anhalten)",
+      "help": "„Standard“ folgt Einstellungen > Engines > LaTeX. Eine Auswahl hier gilt für dieses Projekt auf diesem Computer. Wenn Oleafly trotz Fehlern kompiliert, zeigt es das entstandene PDF und kennzeichnet es als unvollständig.",
       "stop": "Beim ersten Fehler anhalten",
-      "title": "Umgang mit Kompilierfehlern"
+      "title": "Kompilierfehler (dieses Projekt)"
     },
     "fromScratch": "Von Grund auf neu kompilieren",
     "wholeProject": "Gesamtes Quarto-Projekt rendern",

@@ -1,7 +1,9 @@
+import type { CompileSourceSnapshot, CompileState } from "@/store/compile";
+
 export const COMPILE_SUCCEEDED_EVENT = "compile:succeeded";
 export const COMPILE_CHECKPOINT_VERSION = 1 as const;
 
-export type CompileOutputKind = "standard" | "tagged";
+export type CompileOutputKind = "standard" | "tagged" | "partial";
 
 export interface CompileSuccessCheckpoint {
   version: typeof COMPILE_CHECKPOINT_VERSION;
@@ -19,6 +21,28 @@ export interface CompileSuccessCheckpoint {
 export interface CompileSucceededEvent {
   projectStateRevision: number;
   checkpoint: CompileSuccessCheckpoint;
+}
+
+export interface PartialCompileOutput {
+  readonly bytes: Uint8Array;
+  readonly checkpoint: CompileSuccessCheckpoint;
+  readonly sources: CompileSourceSnapshot | null;
+}
+
+type ShownOutput = Pick<CompileState, "partialOutput" | "pdfBytes" | "lastCompileCheckpoint" | "compiledSources">;
+
+export function shownPdfBytes(state: Pick<ShownOutput, "partialOutput" | "pdfBytes">): Uint8Array | null {
+  return state.partialOutput?.bytes ?? state.pdfBytes;
+}
+
+export function shownCheckpoint(
+  state: Pick<ShownOutput, "partialOutput" | "lastCompileCheckpoint">,
+): CompileSuccessCheckpoint | null {
+  return state.partialOutput?.checkpoint ?? state.lastCompileCheckpoint;
+}
+
+export function shownSources(state: Pick<ShownOutput, "partialOutput" | "compiledSources">): CompileSourceSnapshot | null {
+  return state.partialOutput ? state.partialOutput.sources : state.compiledSources;
 }
 
 export function sameCompileOutput(
@@ -137,12 +161,14 @@ export function isCompileSuccessCheckpoint(
     typeof candidate.requestGeneration === "number" &&
     Number.isSafeInteger(candidate.requestGeneration) &&
     candidate.requestGeneration >= 0 &&
-    (candidate.outputKind === "standard" || candidate.outputKind === "tagged") &&
+    (candidate.outputKind === "partial"
+      ? candidate.outputRevision === 0
+      : (candidate.outputKind === "standard" || candidate.outputKind === "tagged") && candidate.outputRevision !== 0) &&
     typeof candidate.producerId === "string" &&
     candidate.producerId.length > 0 &&
     typeof candidate.outputRevision === "number" &&
     Number.isSafeInteger(candidate.outputRevision) &&
-    candidate.outputRevision > 0 &&
+    candidate.outputRevision >= 0 &&
     typeof candidate.outputId === "string" &&
     /^pdf-v1:\d+:[0-9a-f]{16}$/u.test(candidate.outputId) &&
     typeof candidate.completedAt === "number" &&
@@ -160,7 +186,8 @@ export function isCompileSucceededEvent(
     typeof candidate.projectStateRevision === "number" &&
     Number.isSafeInteger(candidate.projectStateRevision) &&
     candidate.projectStateRevision >= 0 &&
-    isCompileSuccessCheckpoint(candidate.checkpoint)
+    isCompileSuccessCheckpoint(candidate.checkpoint) &&
+    candidate.checkpoint.outputKind !== "partial"
   );
 }
 

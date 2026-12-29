@@ -921,6 +921,7 @@ export interface SavedInstruction {
     text: string;
 }
 export interface AppConfig {
+    compiler_options?: Record<string, string>;
     github_token: string;
     github_user: string;
     github_connected: boolean;

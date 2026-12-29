@@ -68,6 +68,8 @@ arguments, the same `project.json` and the same build folder.
   waits for the first, up to the timeout.
 - latexmk projects use the TeX distribution you picked under Settings ›
   Engines › LaTeX › Manage TeX distributions.
+- LaTeX projects use the options you set under Settings › Engines › LaTeX ›
+  Compiler options.
 - A failed build keeps the last good PDF.
 - `-o <file or folder>` copies the PDF somewhere else after a good build.
 - Unlike the app, `oleafly build` always blocks LaTeX shell commands, even for

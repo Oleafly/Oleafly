@@ -39,6 +39,7 @@ mod commands;
 mod community;
 mod compile_fingerprint;
 mod compiled_output;
+mod compiler_options;
 mod config;
 mod connectors;
 mod conversion;
@@ -1311,6 +1312,9 @@ pub fn run() {
             pdf_viewer::pdf_viewers,
             latex_build::set_latex_build,
             latex_build::set_latex_recipe,
+            compiler_options::compiler_options,
+            compiler_options::check_compiler_options,
+            compiler_options::set_compiler_options,
             typst_options::typst_project_options,
             typst_options::set_typst_project_options,
             typst_options::typst_project_fonts,

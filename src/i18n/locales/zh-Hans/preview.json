@@ -78,6 +78,7 @@
     "downloadImage": "下载图片",
     "downloadPdf": "下载 PDF",
     "downloadStalePdf": "下载过期（非当前）的 PDF。",
+    "downloadPartialPdf": "下载不完整 PDF",
     "saveImage": "将图片保存到项目",
     "savePdf": "将 PDF 保存到项目",
     "invert": "反转 PDF 预览颜色。",
@@ -92,6 +93,7 @@
     "fullscreen": "全屏预览",
     "exitFullscreen": "退出全屏",
     "retryCompile": "重试编译",
+    "compileDespiteErrors": "忽略错误编译",
     "chooseEngine": "选择引擎",
     "installJapanese": "安装日文支持（约 450 MB）",
     "useCompiler": "使用 {{compiler}}",
@@ -126,11 +128,19 @@
     "syncTexAvailable": "对已编辑的内容，源码同步会使用最近的未更改行。",
     "syncTexUnavailable": "源码同步需要最新的编译结果。"
   },
+  "partial": {
+    "badge": "不完整 PDF",
+    "badgeLabel": "不完整 PDF。打开日志。",
+    "explanation": "编译时出现错误，因此这个 PDF 的部分内容可能缺失或显示异常。",
+    "edited": "此后源文件已更改。",
+    "openLog": "点击打开日志。"
+  },
   "save": {
     "title": "将 PDF 保存到项目",
     "imageTitle": "将图片保存到项目",
     "close": "关闭保存对话框",
     "staleDescription": "将显示的过期 PDF 保存到项目文件树。它并不代表项目的当前版本。",
+    "partialDescription": "将当前显示的不完整 PDF 保存到项目文件树。编译时出现错误，因此部分内容可能缺失。",
     "description": "将显示的 PDF 保存到项目文件树（通过 Git 提交）。",
     "nameLabel": "项目保存名称",
     "namePlaceholder": "文档.pdf",
