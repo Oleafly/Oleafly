@@ -618,6 +618,7 @@ pub fn run() {
         open_request::OpenSource::Launch,
     );
     i18n::startup();
+    app_usage::prepare();
     let mut context = tauri::generate_context!();
     if quick_capture::background_launch(&std::env::args().collect::<Vec<_>>()) {
         if let Some(main) = context

@@ -94,4 +94,33 @@ describe("choosing a page layout", () => {
     act(() => result.current.markPage(3, 5));
     expect(calls).toEqual([]);
   });
+
+  it("restores pre-fullscreen zoom after leaving fullscreen", () => {
+    const { result } = reading(2, { page: 2, fraction: 0 });
+    const root = document.createElement("div");
+    let fullscreenElement: Element | null = null;
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      get: () => fullscreenElement,
+    });
+    act(() => {
+      result.current.rootRef.current = root;
+      result.current.setClampedScale(1.2);
+    });
+    act(() => {
+      fullscreenElement = root;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    expect(result.current.isFs).toBe(true);
+    act(() => {
+      result.current.setClampedScale(2.42);
+    });
+    expect(result.current.scale).toBe(2.42);
+    act(() => {
+      fullscreenElement = null;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    expect(result.current.isFs).toBe(false);
+    expect(result.current.scale).toBe(1.2);
+  });
 });

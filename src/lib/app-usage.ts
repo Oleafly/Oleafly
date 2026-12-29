@@ -5,7 +5,7 @@ const FLUSH_MS = 30_000;
 const IDLE_MS = 120_000;
 const WHEEL_THROTTLE_MS = 1_000;
 const MAX_PENDING_EVENTS = 200;
-const MAX_PROPS = 12;
+const MAX_PROPS = 24;
 const KEY = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const INPUT_EVENTS = ["pointerdown", "keydown"] as const;
 
@@ -60,7 +60,7 @@ export function trackEvent(
         const propKey = usageKey(k);
         if (!propKey) continue;
         if (typeof v === "string") {
-          const trimmed = v.trim().slice(0, 64);
+          const trimmed = v.trim().slice(0, 128);
           if (!trimmed) continue;
           cleaned[propKey] = trimmed;
           added += 1;

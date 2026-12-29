@@ -29,6 +29,7 @@ const MAX_PROBLEMS: usize = 200;
 const MIN_SCALE: f32 = 0.1;
 const MAX_SCALE: f32 = 8.0;
 const MAX_RASTER_PAGES: usize = 8;
+const LIVE_REPORT_INTERVAL: Duration = Duration::from_secs(30);
 
 struct Open {
     serial: u64,
@@ -38,6 +39,7 @@ struct Open {
     build_dir: PathBuf,
     problems: Mutex<Option<Vec<Problem>>>,
     touched: Mutex<Instant>,
+    reported_compile: Mutex<Option<Instant>>,
 }
 
 static SESSIONS: LazyLock<Mutex<HashMap<String, Arc<Open>>>> = LazyLock::new(Mutex::default);
@@ -434,6 +436,7 @@ async fn open_document(
         build_dir: main.build_dir,
         problems: Mutex::default(),
         touched: Mutex::new(Instant::now()),
+        reported_compile: Mutex::new(None),
     })
 }
 
@@ -493,6 +496,19 @@ pub async fn latex_live_start(
         old.session.stop();
     }
     stop_when_idle(project_id, started.session);
+    crate::app_usage::feature_event(
+        "compile.live.texyon",
+        "compile.live_start",
+        "compile",
+        Some(true),
+        None,
+        &[
+            ("engine", oleafly_usage::Prop::Str("latex".into())),
+            ("compiler", oleafly_usage::Prop::Str("texyon".into())),
+            ("distro", oleafly_usage::Prop::Str("texyon".into())),
+            ("mode", oleafly_usage::Prop::Str("live".into())),
+        ],
+    );
     Ok(started)
 }
 
@@ -506,12 +522,44 @@ pub async fn latex_live_compile(
 ) -> Result<Response, String> {
     let open = open_session(&project_id, session)?;
     let sources = sources.inside(&open);
-    let frame = on_session(
+    let started = Instant::now();
+    let answered = on_session(
         &project_id,
         &open,
         open.session.compile(&sources, view.into()),
     )
-    .await?;
+    .await;
+    let duration_ms = started.elapsed().as_millis() as u64;
+    let ok = answered.is_ok();
+    let should_report = {
+        let mut last = lock(&open.reported_compile);
+        let due = !ok
+            || last
+                .as_ref()
+                .is_none_or(|t| t.elapsed() >= LIVE_REPORT_INTERVAL);
+        if due {
+            *last = Some(Instant::now());
+        }
+        due
+    };
+    if should_report {
+        crate::app_usage::compile_finished(crate::app_usage::CompileReport {
+            engine: DocumentEngineId::Latex,
+            compiler: "texyon",
+            distro: Some("texyon"),
+            version: None,
+            flavor: Some("xetex"),
+            recipe: None,
+            mode: "live",
+            offline: false,
+            shell_escape: false,
+            ok,
+            duration_ms,
+            error_count: usize::from(!ok),
+            warning_count: 0,
+        });
+    }
+    let frame = answered?;
     open.reply(frame, None).await
 }
 

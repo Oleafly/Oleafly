@@ -1,4 +1,5 @@
 import type { AppConfig } from "@oleafly/backend-port";
+import { useLivePagesStore } from "@/features/live-pages/store";
 import { countUse, trackEvent } from "@/lib/app-usage";
 import { getSnapshotConfig } from "@/lib/initial-state";
 import { getStoredPreference } from "@/lib/theme";
@@ -7,6 +8,7 @@ import { viewKind } from "@/lib/wysiwyg-mode";
 import { diffKey, useDiffStore } from "@/store/diff";
 import { useHomeViewStore, type HomePage } from "@/store/home-view";
 import { useInlineEditStore } from "@/store/inlineEdit";
+import { useLibraryLayoutStore } from "@/store/library-layout";
 import { usePlanModeStore } from "@/store/plan-mode";
 import { useSettingsStore } from "@/store/settings";
 import { useTourStore } from "@/store/tours";
@@ -19,6 +21,7 @@ type SettingsState = ReturnType<typeof useSettingsStore.getState>;
 const EXPERIMENTAL_FLAGS: readonly [keyof SettingsState, string][] = [
   ["aiCompletion", "ai_completion"],
   ["latexTools", "tools"],
+  ["livePages", "live_pages"],
   ["notes", "notes"],
   ["overleafLive", "remote_live"],
   ["pdfReview", "pdf_review"],
@@ -42,6 +45,7 @@ const FEATURE_FLAGS: readonly [keyof SettingsState, string][] = [
   ["typstInlayHints", "typst_inlay_hints"],
   ["typstLint", "typst_lint"],
   ["pdfBookSpreads", "pdf_book_spreads"],
+  ["pdfSyncByDefault", "pdf_sync_default"],
   ["chatFloating", "chat_floating"],
 ];
 
@@ -50,6 +54,7 @@ const ENUM_SETTINGS: readonly [keyof SettingsState, string, string][] = [
   ["editorKeymap", "cfg.keymap", "keymap"],
   ["pdfDarkMode", "cfg.pdf_dark", "pdf_dark"],
   ["pdfViewer", "cfg.ext_pdf_viewer", "pdf_viewer"],
+  ["previewOpensOn", "cfg.preview_opens_on", "preview_opens_on"],
 ];
 
 const MODAL_FLAGS: readonly [keyof SettingsState, string][] = [
@@ -91,6 +96,7 @@ const STATIC_CATALOG: readonly string[] = [
   "editor.view.editor",
   "editor.view.split",
   "editor.view.pdf",
+  "editor.preview.live",
   "editor.zen",
   "editor.diff.working",
   "editor.diff.staged",
@@ -110,11 +116,16 @@ const STATIC_CATALOG: readonly string[] = [
   "editor.assistant_open",
   "exp.ai_completion",
   "exp.tools",
+  "exp.live_pages",
   "exp.notes",
   "exp.remote_live",
   "exp.pdf_review",
   "exp.research_tasks",
   "exp.cua_driver",
+  "workspace.create",
+  "workspace.switch",
+  "folder.create",
+  "folder.open",
   "ai.completion.request",
   "ai.completion.shown",
   "ai.completion.accept",
@@ -204,6 +215,7 @@ function recordLaunchSnapshot(settings: SettingsState, config: AppConfig | null)
   countUse(`cfg.latex_engine.${settings.defaultLatexEngine}`);
   countUse(`cfg.keymap.${settings.editorKeymap}`);
   countUse(`cfg.pdf_dark.${settings.pdfDarkMode}`);
+  countUse(`cfg.preview_opens_on.${settings.previewOpensOn}`);
   if (settings.pdfViewer && settings.pdfViewer !== "none") {
     countUse(`cfg.ext_pdf_viewer.${settings.pdfViewer}`);
   }
@@ -229,7 +241,9 @@ function recordLaunchSnapshot(settings: SettingsState, config: AppConfig | null)
       keymap: settings.editorKeymap,
       ai_completion: settings.aiCompletion,
       tools: settings.latexTools,
+      live_pages: settings.livePages,
       notes: settings.notes,
+      pdf_sync_default: settings.pdfSyncByDefault,
       vim: settings.vim,
       spellcheck: settings.spellcheck,
       harper: settings.harper,
@@ -379,6 +393,51 @@ function subscribeZotero(): () => void {
   });
 }
 
+function subscribeLivePages(): () => void {
+  return useLivePagesStore.subscribe((next, prev) => {
+    const activated =
+      next.shown &&
+      next.engine !== null &&
+      (!prev.shown || next.engine !== prev.engine || next.projectId !== prev.projectId);
+    if (!activated || !next.engine) return;
+    const compiler = next.engine === "latex" ? "texyon" : "tinymist";
+    countUse("editor.preview.live");
+    trackEvent("live.pages", "live", {
+      props: { engine: next.engine, compiler },
+    });
+  });
+}
+
+function subscribeLibraryLayout(): () => void {
+  return useLibraryLayoutStore.subscribe((next, prev) => {
+    if (next.layout.revision !== prev.layout.revision) {
+      if (next.layout.workspaces.length > prev.layout.workspaces.length) {
+        countUse("workspace.create");
+        trackEvent("workspace.create", "workspace", {
+          props: { total: next.layout.workspaces.length },
+        });
+      }
+      if (next.layout.folders.length > prev.layout.folders.length) {
+        const added = next.layout.folders.find(
+          (folder) => !prev.layout.folders.some((old) => old.id === folder.id),
+        );
+        countUse("folder.create");
+        trackEvent("folder.create", "workspace", {
+          props: { nested: added?.parent !== null, total: next.layout.folders.length },
+        });
+      }
+    }
+    if (next.place.workspace !== prev.place.workspace && prev.layout.revision > 0) {
+      countUse("workspace.switch");
+      trackEvent("workspace.switch", "workspace");
+    }
+    if (next.place.folder !== prev.place.folder && next.place.folder !== null) {
+      countUse("folder.open");
+      trackEvent("folder.open", "workspace");
+    }
+  });
+}
+
 export function installAppUsageObservers(): void {
   if (installed) return;
   installed = true;
@@ -394,6 +453,8 @@ export function installAppUsageObservers(): void {
       subscribePlanMode(),
       subscribeTours(),
       subscribeZotero(),
+      subscribeLivePages(),
+      subscribeLibraryLayout(),
     ];
   } catch {}
 }

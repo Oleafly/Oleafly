@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 
 use aho_corasick::AhoCorasick;
@@ -9,6 +10,7 @@ use serde_json::Value;
 use crate::document_engine::DocumentEngineId;
 
 static USAGE: OnceLock<oleafly_usage::Usage> = OnceLock::new();
+static STARTED: AtomicBool = AtomicBool::new(false);
 static ERROR_MATCHER: OnceLock<Option<AhoCorasick>> = OnceLock::new();
 
 const UNINSTALL_FLAG: &str = "--report-uninstall";
@@ -26,20 +28,7 @@ const ERROR_MARKS: [&str; 12] = [
     "crashed",
     "timed out",
 ];
-const RENDERER_PREFIXES: [&str; 19] = [
-    "cmd.",
-    "tab.",
-    "project.",
-    "actions.",
-    "editor.",
-    "exp.",
-    "cfg.",
-    "tool.",
-    "doc.",
-    "integ.",
-    "collab.",
-    "sync.",
-    "onboarding.",
+const RENDERER_AI_PREFIXES: [&str; 6] = [
     "ai.completion.",
     "ai.inline_edit.",
     "ai.pdf_review",
@@ -47,29 +36,14 @@ const RENDERER_PREFIXES: [&str; 19] = [
     "ai.plan_mode",
     "ai.ask_",
 ];
-const RENDERER_EVENT_PREFIXES: [&str; 15] = [
-    "app.",
-    "feature.",
-    "view.",
-    "project.",
-    "action.",
-    "export.",
-    "sync.",
-    "onboarding.",
-    "editor.",
-    "setting.",
-    "tool.",
-    "doc.",
-    "ai.",
-    "collab.",
-    "integ.",
-];
-const RENDERER_CATEGORIES: [&str; 12] = [
-    "fpti", "perf", "project", "action", "sync", "ai", "agent", "editor", "tool", "collab", "doc",
-    "config",
-];
-const SAFE_ERROR_PROPS: [&str; 14] = [
+const SAFE_ERROR_PROPS: [&str; 20] = [
     "engine",
+    "compiler",
+    "distro",
+    "version",
+    "flavor",
+    "recipe",
+    "mode",
     "duration_ms",
     "errors",
     "warnings",
@@ -87,7 +61,9 @@ const SAFE_ERROR_PROPS: [&str; 14] = [
 const MAX_RENDERER_KEYS: usize = 500;
 const MAX_RENDERER_COUNT: u64 = 10_000;
 const MAX_RENDERER_EVENTS: usize = 200;
-const MAX_RENDERER_PROPS: usize = 12;
+const MAX_RENDERER_PROPS: usize = 24;
+const MAX_KEY_LEN: usize = 64;
+const MAX_CAT_LEN: usize = 32;
 
 #[derive(Deserialize)]
 #[serde(untagged)]
@@ -117,14 +93,25 @@ fn config() -> Option<oleafly_usage::Config> {
     })
 }
 
-pub fn start() {
+pub fn prepare() {
+    if USAGE.get().is_some() {
+        return;
+    }
     let Some(config) = config() else {
         return;
     };
     let usage = oleafly_usage::Usage::start(config);
-    if USAGE.set(usage.clone()).is_ok() {
+    if USAGE.set(usage).is_ok() {
         report_panics();
-        tauri::async_runtime::spawn(usage.run());
+    }
+}
+
+pub fn start() {
+    prepare();
+    if let Some(usage) = USAGE.get() {
+        if !STARTED.swap(true, Ordering::AcqRel) {
+            tauri::async_runtime::spawn(usage.clone().run());
+        }
     }
 }
 
@@ -280,22 +267,126 @@ fn agent_key(agent_id: &str) -> String {
     format!("agent.{}", if known { agent_id } else { "custom" })
 }
 
-pub fn compile_finished(engine: DocumentEngineId, ok: bool, duration_ms: u64, error_count: usize) {
-    count(&compile_key(engine, ok));
+pub struct CompileReport<'a> {
+    pub engine: DocumentEngineId,
+    pub compiler: &'a str,
+    pub distro: Option<&'a str>,
+    pub version: Option<&'a str>,
+    pub flavor: Option<&'a str>,
+    pub recipe: Option<&'a str>,
+    pub mode: &'a str,
+    pub offline: bool,
+    pub shell_escape: bool,
+    pub ok: bool,
+    pub duration_ms: u64,
+    pub error_count: usize,
+    pub warning_count: usize,
+}
+
+fn sanitize_key_segment(raw: &str) -> String {
+    let clean: String = raw
+        .trim()
+        .to_ascii_lowercase()
+        .chars()
+        .map(|c| {
+            if c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_' | '-') {
+                c
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    clean.trim_matches('.').to_string()
+}
+
+pub fn compile_finished(report: CompileReport<'_>) {
+    let outcome = if report.ok { "ok" } else { "fail" };
+    count(&compile_key(report.engine, report.ok));
+    let compiler = sanitize_key_segment(report.compiler);
+    if !compiler.is_empty() {
+        count(&format!("compile.compiler.{compiler}.{outcome}"));
+    }
+    if let Some(distro) = report
+        .distro
+        .map(sanitize_key_segment)
+        .filter(|d| !d.is_empty())
+    {
+        count(&format!("compile.distro.{distro}"));
+    }
+    if report.engine == DocumentEngineId::Typst {
+        if let Some(version) = report
+            .version
+            .map(sanitize_key_segment)
+            .filter(|v| !v.is_empty())
+        {
+            count(&format!("compile.typst.{version}"));
+        }
+    }
+    let mode = sanitize_key_segment(report.mode);
+    if !mode.is_empty() && mode != "full" {
+        count(&format!("compile.mode.{mode}"));
+    }
     if let Some(usage) = USAGE.get() {
+        let mut props: Vec<(&str, Prop)> = vec![
+            ("engine", Prop::Str(report.engine.as_str().to_string())),
+            (
+                "compiler",
+                Prop::Str(if compiler.is_empty() {
+                    report.engine.as_str().to_string()
+                } else {
+                    compiler
+                }),
+            ),
+            (
+                "mode",
+                Prop::Str(if mode.is_empty() {
+                    "full".to_string()
+                } else {
+                    mode
+                }),
+            ),
+            (
+                "errors",
+                Prop::Int(report.error_count.min(i64::MAX as usize) as i64),
+            ),
+        ];
+        if report.warning_count > 0 {
+            props.push((
+                "warnings",
+                Prop::Int(report.warning_count.min(i64::MAX as usize) as i64),
+            ));
+        }
+        if let Some(distro) = report.distro.filter(|s| !s.is_empty()) {
+            props.push(("distro", Prop::Str(distro.to_string())));
+        }
+        if let Some(version) = report.version.filter(|s| !s.is_empty()) {
+            props.push(("version", Prop::Str(version.to_string())));
+        }
+        if let Some(flavor) = report.flavor.filter(|s| !s.is_empty()) {
+            props.push(("flavor", Prop::Str(flavor.to_string())));
+        }
+        if let Some(recipe) = report.recipe.filter(|s| !s.is_empty()) {
+            props.push(("recipe", Prop::Str(recipe.to_string())));
+        }
+        if report.offline {
+            props.push(("offline", Prop::Bool(true)));
+        }
+        if report.shell_escape {
+            props.push(("shell_escape", Prop::Bool(true)));
+        }
         usage.event(
             "compile.finish",
             "compile",
-            Some(ok),
-            Some(duration_ms),
-            &[
-                ("engine", Prop::Str(engine.as_str().to_string())),
-                (
-                    "errors",
-                    Prop::Int(error_count.min(i64::MAX as usize) as i64),
-                ),
-            ],
+            Some(report.ok),
+            Some(report.duration_ms),
+            &props,
         );
+    }
+}
+
+pub fn event(name: &str, cat: &str, ok: Option<bool>, dur_ms: Option<u64>, props: &[(&str, Prop)]) {
+    if let Some(usage) = USAGE.get() {
+        usage.event(name, cat, ok, dur_ms, props);
     }
 }
 
@@ -338,16 +429,14 @@ pub fn feature(key: &str) {
 
 pub fn feature_event(
     key: &str,
-    event: &str,
+    event_name: &str,
     cat: &str,
     ok: Option<bool>,
     dur_ms: Option<u64>,
     props: &[(&str, Prop)],
 ) {
     count(key);
-    if let Some(usage) = USAGE.get() {
-        usage.event(event, cat, ok, dur_ms, props);
-    }
+    event(event_name, cat, ok, dur_ms, props);
 }
 
 pub fn setting_toggle(key: &str, counter: Option<&str>, enabled: bool) {
@@ -370,17 +459,48 @@ pub fn setting_toggle(key: &str, counter: Option<&str>, enabled: bool) {
     }
 }
 
+fn is_valid_key(key: &str) -> bool {
+    let bytes = key.as_bytes();
+    !bytes.is_empty()
+        && bytes.len() <= MAX_KEY_LEN
+        && bytes
+            .first()
+            .is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        && bytes.iter().all(|b| {
+            b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'_' | b'-')
+        })
+}
+
+fn is_valid_category(cat: &str) -> bool {
+    cat.len() <= MAX_CAT_LEN && is_valid_key(cat)
+}
+
 fn from_renderer(key: &str) -> bool {
-    RENDERER_PREFIXES
-        .iter()
-        .any(|prefix| key.starts_with(prefix))
+    if !is_valid_key(key) || !key.contains('.') {
+        return false;
+    }
+    if key.starts_with("lifecycle.")
+        || key.starts_with("compile.")
+        || key.starts_with("error.")
+        || key.starts_with("agent.")
+    {
+        return false;
+    }
+    if key.starts_with("ai.") {
+        return RENDERER_AI_PREFIXES
+            .iter()
+            .any(|prefix| key.starts_with(prefix));
+    }
+    true
 }
 
 fn allowed_renderer_event(name: &str, cat: &str) -> bool {
-    RENDERER_EVENT_PREFIXES
-        .iter()
-        .any(|prefix| name.starts_with(prefix))
-        && RENDERER_CATEGORIES.contains(&cat)
+    if !is_valid_key(name) || !name.contains('.') || !is_valid_category(cat) {
+        return false;
+    }
+    !name.starts_with("lifecycle.")
+        && !name.starts_with("compile.")
+        && !matches!(cat, "lifecycle" | "compile" | "error")
 }
 
 fn native_catalog() -> Vec<String> {
@@ -415,6 +535,45 @@ fn native_catalog() -> Vec<String> {
                 "doc.git.push",
                 "doc.git.pull",
                 "doc.pdf.annotate",
+                "doc.pdf_sync",
+                "cfg.pdf_sync_default",
+                "compile.compiler.tectonic.ok",
+                "compile.compiler.tectonic.fail",
+                "compile.compiler.pdflatex.ok",
+                "compile.compiler.pdflatex.fail",
+                "compile.compiler.xelatex.ok",
+                "compile.compiler.xelatex.fail",
+                "compile.compiler.lualatex.ok",
+                "compile.compiler.lualatex.fail",
+                "compile.compiler.uplatex.ok",
+                "compile.compiler.uplatex.fail",
+                "compile.compiler.platex.ok",
+                "compile.compiler.platex.fail",
+                "compile.compiler.phitex.ok",
+                "compile.compiler.phitex.fail",
+                "compile.compiler.texyon.ok",
+                "compile.compiler.texyon.fail",
+                "compile.compiler.typst.ok",
+                "compile.compiler.typst.fail",
+                "compile.compiler.pandoc.ok",
+                "compile.compiler.pandoc.fail",
+                "compile.compiler.quarto.ok",
+                "compile.compiler.quarto.fail",
+                "compile.compiler.calepin.ok",
+                "compile.compiler.calepin.fail",
+                "compile.distro.bundled",
+                "compile.distro.downloaded",
+                "compile.distro.system",
+                "compile.distro.tinytex",
+                "compile.distro.texlive",
+                "compile.distro.miktex",
+                "compile.distro.phitex",
+                "compile.distro.texyon",
+                "compile.live.texyon",
+                "compile.live.tinymist",
+                "compile.mode.fast",
+                "compile.mode.live",
+                "compile.mode.watch",
                 "integ.terminal.open",
                 "integ.mcp.call",
                 "ai.dictation",
@@ -658,8 +817,12 @@ mod tests {
         assert!(allowed_renderer_event("setting.toggle", "config"));
         assert!(allowed_renderer_event("tool.open", "tool"));
         assert!(allowed_renderer_event("doc.export", "doc"));
-        assert!(!allowed_renderer_event("evil.event", "editor"));
-        assert!(!allowed_renderer_event("editor.mode", "unknown"));
+        assert!(allowed_renderer_event("workspace.create", "workspace"));
+        assert!(allowed_renderer_event("live.pages", "live"));
+        assert!(!allowed_renderer_event("plain", "editor"));
+        assert!(!allowed_renderer_event("lifecycle.first_run", "fpti"));
+        assert!(!allowed_renderer_event("compile.finish", "fpti"));
+        assert!(!allowed_renderer_event("editor.mode", "Bad Category!"));
     }
 
     #[test]
@@ -685,7 +848,21 @@ mod tests {
         assert!(caught.is_err());
         assert!(USAGE.get().is_some());
         assert!(seen.lock().unwrap().iter().any(|text| text == "boom"));
-        compile_finished(DocumentEngineId::Typst, false, 200, 1);
+        compile_finished(CompileReport {
+            engine: DocumentEngineId::Typst,
+            compiler: "typst",
+            distro: Some("bundled"),
+            version: Some("0.15.1"),
+            flavor: None,
+            recipe: None,
+            mode: "full",
+            offline: false,
+            shell_escape: false,
+            ok: false,
+            duration_ms: 200,
+            error_count: 1,
+            warning_count: 0,
+        });
         plain_log("app", "export failed");
         error_structured("app", "build failed", &json!({ "engine": "typst" }));
         app_usage_record(HashMap::from([("cmd.a".to_string(), 1)]), 5);
@@ -707,7 +884,21 @@ mod tests {
 
     #[test]
     fn calls_before_start_do_nothing() {
-        compile_finished(DocumentEngineId::Typst, true, 120, 0);
+        compile_finished(CompileReport {
+            engine: DocumentEngineId::Typst,
+            compiler: "typst",
+            distro: Some("bundled"),
+            version: Some("0.15.1"),
+            flavor: None,
+            recipe: None,
+            mode: "full",
+            offline: false,
+            shell_escape: false,
+            ok: true,
+            duration_ms: 120,
+            error_count: 0,
+            warning_count: 0,
+        });
         ai_turn("openai", true);
         agent_session("codex");
         error("ui", "boom");

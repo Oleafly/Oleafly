@@ -482,6 +482,8 @@ fn a_live_pdf_goes_up_under_the_project_engine_and_main_document() {
         build_deps: None,
         engine_name: "typst".into(),
         toolchain_identity: "typst 0.15.1".into(),
+        typst_version: "0.15.1".into(),
+        typst_source: "bundled",
         glyph_check: None,
         packages: None,
     };
@@ -598,6 +600,8 @@ done
                 build_deps: None,
                 engine_name: "typst".into(),
                 toolchain_identity: "typst 0.15.1".into(),
+                typst_version: "0.15.1".into(),
+                typst_source: "bundled",
                 glyph_check: None,
                 packages: None,
             };
@@ -1001,6 +1005,8 @@ async fn real_typst_watch_recompiles_a_research_seed_after_each_edit() {
         build_deps: None,
         engine_name: "typst".into(),
         toolchain_identity: format!("typst {version}"),
+        typst_version: version.to_string(),
+        typst_source: "bundled",
         glyph_check: None,
         packages: None,
     };

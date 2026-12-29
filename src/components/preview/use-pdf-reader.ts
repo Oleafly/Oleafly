@@ -138,6 +138,9 @@ export function usePdfReader({
   const userAdjustedZoomRef = useRef(false);
   const scaleRef = useRef(scale);
   scaleRef.current = scale;
+  const fitModeRef = useRef(fitMode);
+  fitModeRef.current = fitMode;
+  const preFsRef = useRef<{ scale: number; fitMode: PdfFitMode | null } | null>(null);
   const onUserZoomRef = useRef(onUserZoom);
   onUserZoomRef.current = onUserZoom;
 
@@ -212,14 +215,36 @@ export function usePdfReader({
   };
 
   useEffect(() => {
+    let restoreFrame = 0;
     const onChange = () => {
       const fullscreen = document.fullscreenElement === rootRef.current;
       setIsFs(fullscreen);
-      if (!fullscreen) setFsToolbarHidden(false);
+      if (fullscreen) {
+        preFsRef.current = { scale: scaleRef.current, fitMode: fitModeRef.current };
+        return;
+      }
+      setFsToolbarHidden(false);
+      const prior = preFsRef.current;
+      preFsRef.current = null;
+      if (!prior) return;
+      if (prior.fitMode) {
+        const mode = prior.fitMode;
+        if (restoreFrame) cancelAnimationFrame(restoreFrame);
+        restoreFrame = requestAnimationFrame(() => {
+          restoreFrame = 0;
+          fitPreview(mode);
+        });
+      } else {
+        setFitMode(null);
+        setClampedScale(prior.scale);
+      }
     };
     document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      if (restoreFrame) cancelAnimationFrame(restoreFrame);
+    };
+  }, [fitPreview, setClampedScale]);
 
   useEffect(() => {
     setPageInput(String(page));

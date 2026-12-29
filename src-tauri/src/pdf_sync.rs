@@ -741,6 +741,7 @@ pub async fn pdf_sync_set(
             .await
             .map_err(|error| format!("PDF sync task failed: {error}"))??;
     report(&app, &project_id, outcome);
+    crate::app_usage::setting_toggle("doc.pdf_sync", Some("doc.pdf_sync"), enabled);
     tauri::async_runtime::spawn_blocking(move || status(&project_id))
         .await
         .map_err(|error| format!("PDF sync status task failed: {error}"))?
@@ -748,9 +749,19 @@ pub async fn pdf_sync_set(
 
 #[tauri::command]
 pub async fn pdf_sync_set_default(enabled: bool) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || crate::config::set_pdf_sync_by_default(enabled))
-        .await
-        .map_err(|error| format!("PDF sync default task failed: {error}"))?
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        crate::config::set_pdf_sync_by_default(enabled)
+    })
+    .await
+    .map_err(|error| format!("PDF sync default task failed: {error}"))?;
+    if result.is_ok() {
+        crate::app_usage::setting_toggle(
+            "cfg.pdf_sync_default",
+            Some("cfg.pdf_sync_default"),
+            enabled,
+        );
+    }
+    result
 }
 
 #[tauri::command]

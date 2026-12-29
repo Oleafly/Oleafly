@@ -18,9 +18,12 @@ vi.mock("@/lib/theme", () => ({
 }));
 
 import { extraUsageCatalog, installAppUsageObservers, resetAppUsageObserversForTests } from "./app-usage-observers";
+import { LIVE_PAGES_OFF, useLivePagesStore } from "@/features/live-pages/store";
+import { EMPTY_LAYOUT } from "@/lib/library-layout";
 import { useDiffStore } from "@/store/diff";
 import { useHomeViewStore } from "@/store/home-view";
 import { useInlineEditStore } from "@/store/inlineEdit";
+import { useLibraryLayoutStore } from "@/store/library-layout";
 import { usePlanModeStore } from "@/store/plan-mode";
 import { useSettingsStore } from "@/store/settings";
 import { useVisualModeStore } from "@/store/visual-mode";
@@ -47,9 +50,12 @@ beforeEach(() => {
   useSettingsStore.setState({
     aiCompletion: false,
     latexTools: false,
+    livePages: false,
     notes: false,
     overleafLive: false,
     pdfReview: false,
+    pdfSyncByDefault: false,
+    previewOpensOn: "pdf",
     vim: false,
     spellcheck: true,
     harper: true,
@@ -70,6 +76,11 @@ beforeEach(() => {
   useDiffStore.setState({ diffs: [], activeKey: null, mode: "unified" });
   usePlanModeStore.setState({ enabledByProject: {}, loaded: {} });
   useZoteroConnectorStore.setState({ connected: false });
+  useLivePagesStore.setState(LIVE_PAGES_OFF);
+  useLibraryLayoutStore.setState({
+    layout: EMPTY_LAYOUT,
+    place: { workspace: "main", folder: null },
+  });
 });
 
 afterEach(() => {
@@ -193,5 +204,33 @@ describe("installAppUsageObservers", () => {
 
     useZoteroConnectorStore.setState({ connected: true });
     expect(countUse).toHaveBeenCalledWith("integ.zotero.connect");
+
+    useSettingsStore.getState().setLivePages(true);
+    expect(countUse).toHaveBeenCalledWith("exp.live_pages");
+    expect(trackEvent).toHaveBeenCalledWith("setting.toggle", "config", {
+      props: { key: "exp.live_pages", on: true },
+    });
+
+    useSettingsStore.getState().setPdfSyncByDefault(true);
+    expect(countUse).toHaveBeenCalledWith("cfg.pdf_sync_default");
+
+    useLivePagesStore.setState({ shown: true, projectId: "p1", engine: "latex" });
+    expect(countUse).toHaveBeenCalledWith("editor.preview.live");
+    expect(trackEvent).toHaveBeenCalledWith("live.pages", "live", {
+      props: { engine: "latex", compiler: "texyon" },
+    });
+
+    useLibraryLayoutStore.setState({
+      layout: {
+        ...EMPTY_LAYOUT,
+        revision: 1,
+        workspaces: [...EMPTY_LAYOUT.workspaces, { id: "w2", name: "Lab" }],
+        folders: [{ id: "f1", workspace: "main", parent: null, name: "Papers", color: "#fff" }],
+      },
+      place: { workspace: "w2", folder: "f1" },
+    });
+    expect(countUse).toHaveBeenCalledWith("workspace.create");
+    expect(countUse).toHaveBeenCalledWith("folder.create");
+    expect(countUse).toHaveBeenCalledWith("folder.open");
   });
 });

@@ -290,6 +290,8 @@ pub(crate) struct WatchTarget {
     pub(crate) build_deps: Option<PathBuf>,
     pub(crate) engine_name: String,
     pub(crate) toolchain_identity: String,
+    pub(crate) typst_version: String,
+    pub(crate) typst_source: &'static str,
     pub(crate) glyph_check: Option<crate::typst_options::GlyphCheck>,
     /// Where to complete packages when a build fails inside one. None when
     /// nothing may be downloaded.
@@ -1260,6 +1262,11 @@ async fn prepare_target(
         || oleafly_core::typst_toolchain::bundled_typst_version().clone(),
         |typst| typst.version.clone(),
     );
+    let typst_source = main
+        .options
+        .typst
+        .as_ref()
+        .map_or("bundled", |typst| typst.source.as_str());
     let build = main.engine.artifacts(
         &main.build_dir,
         CompileTarget::Main {
@@ -1304,6 +1311,8 @@ async fn prepare_target(
         build_deps: deps.map(|(_, build)| build),
         engine_name: main.root.engine.clone(),
         toolchain_identity: main.toolchain_identity(),
+        typst_version: version.to_string(),
+        typst_source,
         glyph_check,
         packages: packages.and(main.options.typst_packages.clone()),
     })
@@ -1367,6 +1376,26 @@ impl WatchHost for AppHost {
     }
 
     fn compiled(&self, target: &WatchTarget, result: &LiveCompileResult) {
+        let warning_count = result
+            .diagnostics
+            .iter()
+            .filter(|d| d.severity == oleafly_core::LogSeverity::Warning)
+            .count();
+        crate::app_usage::compile_finished(crate::app_usage::CompileReport {
+            engine: DocumentEngineId::Typst,
+            compiler: "typst",
+            distro: Some(target.typst_source),
+            version: Some(&target.typst_version),
+            flavor: None,
+            recipe: None,
+            mode: "watch",
+            offline: false,
+            shell_escape: false,
+            ok: result.ok,
+            duration_ms: result.compile_time_ms,
+            error_count: result.errors.len(),
+            warning_count,
+        });
         if let Some(compiled) = shared_output(target, result) {
             crate::collab::output::upload_after_compile(&self.app, compiled);
         }

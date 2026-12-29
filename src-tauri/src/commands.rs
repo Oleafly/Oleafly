@@ -552,12 +552,33 @@ pub async fn compile_project(
                 .push_str("\nOleafly stopped the compile on request.\n");
         }
     } else {
-        crate::app_usage::compile_finished(
+        let details = describe_compile_usage(
             engine.id(),
-            result.ok,
-            result.compile_time_ms,
-            result.errors.len(),
+            &prepared_spec,
+            &options,
+            &project_dir,
+            &main_doc,
         );
+        let warning_count = result
+            .diagnostics
+            .iter()
+            .filter(|d| d.severity == oleafly_core::LogSeverity::Warning)
+            .count();
+        crate::app_usage::compile_finished(crate::app_usage::CompileReport {
+            engine: engine.id(),
+            compiler: &details.compiler,
+            distro: details.distro.as_deref(),
+            version: details.version.as_deref(),
+            flavor: details.flavor.as_deref(),
+            recipe: details.recipe.as_deref(),
+            mode: if options.fast { "fast" } else { "full" },
+            offline: options.offline,
+            shell_escape: options.allow_shell_escape,
+            ok: result.ok,
+            duration_ms: result.compile_time_ms,
+            error_count: result.errors.len(),
+            warning_count,
+        });
     }
     crate::pdf_review::note_compile(
         &project_id,
@@ -619,6 +640,115 @@ pub async fn compile_project(
         result.ok, result.compile_time_ms
     );
     Ok(result)
+}
+
+struct CompileUsageDetails {
+    compiler: String,
+    distro: Option<String>,
+    version: Option<String>,
+    flavor: Option<String>,
+    recipe: Option<String>,
+}
+
+fn describe_compile_usage(
+    engine: crate::document_engine::DocumentEngineId,
+    spec: &crate::document_engine::EngineCompileSpec,
+    options: &crate::document_engine::CompileOptions,
+    project_dir: &std::path::Path,
+    main_doc: &str,
+) -> CompileUsageDetails {
+    use crate::document_engine::{DocumentEngineId, EngineExecutable};
+    let recipe = options.latex_recipe.as_deref().map(|r| {
+        if r.use_steps {
+            "steps".to_string()
+        } else if r.use_latexmkrc {
+            "latexmkrc".to_string()
+        } else {
+            "custom".to_string()
+        }
+    });
+    match engine {
+        DocumentEngineId::Latex => CompileUsageDetails {
+            compiler: "tectonic".to_string(),
+            distro: Some("bundled".to_string()),
+            version: None,
+            flavor: Some("xetex".to_string()),
+            recipe,
+        },
+        DocumentEngineId::Latexmk => {
+            let flavor = options.latex_flavor.unwrap_or_else(|| {
+                oleafly_core::project_tex_flavor(project_dir, &project_dir.join(main_doc))
+            });
+            let is_phitex = match &spec.executable {
+                EngineExecutable::ExternalPath(path) => path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .is_some_and(|stem| stem.eq_ignore_ascii_case("phitex")),
+                EngineExecutable::BundledSidecar(_) => false,
+            };
+            let (compiler, distro) = if is_phitex {
+                ("phitex".to_string(), Some("phitex".to_string()))
+            } else {
+                let distro = match &spec.executable {
+                    EngineExecutable::ExternalPath(path) => {
+                        Some(crate::tex_distro::distribution_kind_for_tool(path))
+                    }
+                    EngineExecutable::BundledSidecar(_) => Some("bundled".to_string()),
+                };
+                (flavor.as_str().to_string(), distro)
+            };
+            CompileUsageDetails {
+                compiler,
+                distro,
+                version: None,
+                flavor: Some(flavor.as_str().to_string()),
+                recipe,
+            }
+        }
+        DocumentEngineId::Typst => {
+            let (version, distro) = match options.typst.as_deref() {
+                Some(resolved) => (
+                    Some(resolved.version.to_string()),
+                    Some(resolved.source.as_str().to_string()),
+                ),
+                None => (
+                    Some(oleafly_core::typst_toolchain::bundled_typst_version().to_string()),
+                    Some("bundled".to_string()),
+                ),
+            };
+            CompileUsageDetails {
+                compiler: "typst".to_string(),
+                distro,
+                version,
+                flavor: None,
+                recipe: None,
+            }
+        }
+        DocumentEngineId::Markdown => CompileUsageDetails {
+            compiler: "pandoc".to_string(),
+            distro: Some(match &spec.executable {
+                EngineExecutable::BundledSidecar(_) => "bundled".to_string(),
+                EngineExecutable::ExternalPath(_) => "system".to_string(),
+            }),
+            version: None,
+            flavor: None,
+            recipe: None,
+        },
+        DocumentEngineId::Quarto => CompileUsageDetails {
+            compiler: "quarto".to_string(),
+            distro: Some("system".to_string()),
+            version: None,
+            flavor: None,
+            recipe: None,
+        },
+        DocumentEngineId::Calepin => CompileUsageDetails {
+            compiler: "calepin".to_string(),
+            distro: Some("system".to_string()),
+            version: None,
+            flavor: None,
+            recipe: None,
+        },
+    }
 }
 
 #[derive(serde::Serialize)]
