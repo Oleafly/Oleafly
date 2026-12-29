@@ -403,12 +403,12 @@
     "grammarEnglishOnly": "Grammaticacontrole werkt alleen voor Engelse documenten.",
     "spellLanguageNotDownloaded": "{{name}} (niet gedownload)",
     "code": {
-      "title": "Code on this computer",
-      "run": "Run this project's code when compiling",
-      "hint": "R, Python and Julia chunks and LaTeX shell commands run with your permissions. Oleafly keeps this choice until you turn it off here.",
-      "restrictedHint": "Trust this folder first. Code never runs in a folder you haven't trusted.",
-      "trust": "Trust this folder",
-      "stopTrusting": "Stop trusting this folder"
+      "title": "Code op deze computer",
+      "run": "Code van dit project uitvoeren bij het compileren",
+      "hint": "Chunks in R, Python en Julia en shell-opdrachten van LaTeX worden uitgevoerd met jouw rechten. Oleafly onthoudt deze keuze totdat je hem hier uitzet.",
+      "restrictedHint": "Vertrouw eerst deze map. Code wordt nooit uitgevoerd in een map die je niet vertrouwt.",
+      "trust": "Deze map vertrouwen",
+      "stopTrusting": "Deze map niet meer vertrouwen"
     }
   },
   "table": {

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - If you rename or delete the main document right after it compiles, version history skips that compile and doesn't report a failure.
 - When you open a file that was moved or deleted outside Oleafly, the message says it's gone and the file list updates.
 - Skills load the first time you start Oleafly. They could stop with "Could not create the skills directory".
+- The texts for making Oleafly the default app for your files, and for running a project's code, are translated. They were in English in every language.
 
 ## [0.6.0] - 2026-12-28
 

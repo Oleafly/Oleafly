@@ -406,12 +406,12 @@
     "grammarEnglishOnly": "A verificação gramatical só funciona em documentos em inglês.",
     "spellLanguageNotDownloaded": "{{name}} (não baixado)",
     "code": {
-      "title": "Code on this computer",
-      "run": "Run this project's code when compiling",
-      "hint": "R, Python and Julia chunks and LaTeX shell commands run with your permissions. Oleafly keeps this choice until you turn it off here.",
-      "restrictedHint": "Trust this folder first. Code never runs in a folder you haven't trusted.",
-      "trust": "Trust this folder",
-      "stopTrusting": "Stop trusting this folder"
+      "title": "Código neste computador",
+      "run": "Executar o código deste projeto ao compilar",
+      "hint": "Os blocos de código em R, Python e Julia e os comandos de shell do LaTeX são executados com as suas permissões. O Oleafly mantém essa escolha até você desativá-la aqui.",
+      "restrictedHint": "Primeiro, confie nesta pasta. O código nunca é executado em uma pasta em que você não confia.",
+      "trust": "Confiar nesta pasta",
+      "stopTrusting": "Deixar de confiar nesta pasta"
     }
   },
   "table": {
