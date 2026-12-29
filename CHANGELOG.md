@@ -7,25 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+![The Actions menu open over a paper, with your own actions first, then Build and Check. Below it, the output of Pack for the journal lists its four steps, each one finished.](https://cdn.oleafly.com/images/changelog/0.6.0/cover-1024.webp)
+
 ### Added
 
-- Pages can now change while you type, in LaTeX and Typst projects. Turn on Live pages in Settings > Experimentation, then pick Live under Recompile. A Live tab beside the PDF usually shows an edit within a tenth of a second, because only what you changed is typeset again. You can select and copy text, search, use the outline, follow links, and click a page to go to its source. While a document opens, the tab shows each step, like the PDF does. Recompile still makes the PDF, and that is the file you download and share. Projects open on the PDF tab unless you choose Live in Settings > Appearance > PDF. LaTeX pages are drawn by [TeXyoN](https://github.com/texyon-org/texyon), a separate open-source engine that downloads the first time you pick Live, for Windows, Linux on Intel or AMD, and Macs with Apple silicon. Typst pages are drawn from Tinymist, from Typst 0.13 on. It's off by default while in beta. (#610)
+- Pages can now change while you type, in LaTeX and Typst projects. Turn on Live pages in Settings > Experimentation, then pick Live under Recompile. A Live tab beside the PDF usually shows an edit within a tenth of a second, because only what you changed is typeset again. You can select and copy text, search, use the outline, follow links, and click a page to go to its source. While a document opens, the tab shows each step, like the PDF does. Recompile still makes the PDF, and that is the file you download and share. Projects open on the PDF tab unless you choose Live in Settings > Appearance > PDF Preview. LaTeX pages are drawn by [TeXyoN](https://github.com/texyon-org/texyon), a separate open-source engine that downloads the first time you pick Live, for Windows, Linux on Intel or AMD, and Macs with Apple silicon. Typst pages are drawn from Tinymist, from Typst 0.13 on. It's off by default while in beta. (#610)
+
+  ![A Typst file on the left and the Live tab on the right, with the table from the code already set on the page.](https://cdn.oleafly.com/images/changelog/0.6.0/live-1024.webp)
 - The choices for automatic compiling under Recompile now say when they compile and with which program: Manual, when you press Recompile, or Auto, when you pause typing. Your setting stays as it was.
 - The home screen has workspaces and folders. Drag one project onto another to make a folder, drag projects and folders in and out, and put folders inside folders. A folder is the same size as a project and shows the five projects you used last, and clicking one of them opens it. Switch workspaces beside the Oleafly name or with Ctrl+1 to Ctrl+9 (Cmd on a Mac). Select several items to move them together, press M to type where they should go, and press Ctrl+Z to take a move back. Your project files stay where they are on disk, because Oleafly only remembers how you arranged them. After you update, every project is where it was until you make a folder.
+
+  ![The home screen in the Research workspace, with folders and projects in a grid and the workspace menu open: Research, Teaching and Lab admin, then New workspace, Rename workspace, Export workspace as zip and Turn into a folder.](https://cdn.oleafly.com/images/changelog/0.6.0/home-1024.webp)
 - Folders and workspaces go to your other computers with cloud sync, and backups keep them too.
 - Export workspace as zip saves a whole workspace, or one folder, in a single zip. Import it in Oleafly on Windows, macOS or Linux and you get the same folders, names, colors and PDF annotations.
 - Ctrl+K (Cmd+K on a Mac) works with workspaces and folders on the home screen. Make, find, open, move, rename, color, export and remove them without the mouse.
 - When you open a project from a folder, Notes, a tool or another project, point at the Oleafly name to go back there or straight to the home screen. Each window remembers its own way back.
 - Settings > Appearance > Folders changes how folders look: a curved or flat front, projects stacked or on a bookshelf, and names that always show or appear when you point at a folder.
 - Snippets can have their own shortcuts, such as Shift+F1 or Ctrl+Alt+H. Select text and press one to wrap it in `\hl{}`, `\textcolor{red}{}`, `#highlight[]` or whatever the snippet writes, and press it again to take that off. With nothing selected, the cursor lands inside. Set a shortcut in Settings > Automation or while saving a selection as a snippet. It works in Code and Visual mode and with several selections, and snippets for different languages, or for text and math, can share one. (#674)
+
+  ![The snippet editor in Settings > Automation, with the shortcut Shift+F2 and the text it writes: \textcolor{red} around your selection.](https://cdn.oleafly.com/images/changelog/0.6.0/snippets-1024.webp)
 - The Wrap text collection has ready-made snippets for selected text in LaTeX, Typst, Markdown, Quarto and Calepin: highlight, color, strikethrough, small caps, quotation marks, footnotes, block quotes, bold symbols, braces, callouts, code cells and more. Find them with Wrap with in the editor's context menu, with F9 or in the command palette, or give the ones you use a shortcut.
 - Macros and tags from TeXstudio and Texmaker keep their shortcuts when you import them, and wrap the selected text as they did there. A VS Code `keybindings.json` brings over the shortcuts that insert a snippet.
 - A snippet can be for Quarto or Calepin documents only.
 - Settings > Keyboard Shortcuts now has profiles. Pick TeXstudio or Texmaker, and F5 or F1 compiles, Ctrl+Shift+M writes inline math, Ctrl+T comments a line, and the rest of the keys you know work too, on Windows, macOS and Linux. You can change any key in a profile, save your own profiles, and export one to use on another computer. Each profile keeps its changes while you use another, and one click puts the original keys back. Change keyboard profile in the command palette switches as well. (#670)
+
+  ![Settings > Keyboard Shortcuts with the TeXstudio profile picked and the profile menu open: Oleafly, TeXstudio, Texmaker, Save as new profile, From a file, From VS Code and Export.](https://cdn.oleafly.com/images/changelog/0.6.0/profiles-1024.webp)
 - Shortcuts you set in VS Code can become a profile. Choose From VS Code in the profile menu, pick a `keybindings.json` file, look over what Oleafly can use, and import it. It knows VS Code's own commands and those of LaTeX Workshop.
 - Many more editor actions can have a key: inline and display math, numbered equation, fractions, square root, subscript, superscript, emphasis, underline, typewriter, small caps, sans serif, list item, line break, and separate keys to comment and uncomment lines. They write LaTeX, Typst or Markdown to suit the file.
 - Next tab, Previous tab and Compile without showing the PDF are new application shortcuts. They have no key until you set one or pick a profile that does.
 - Actions run your own commands from Oleafly. An action can start programs such as `makeglossaries`, `xindy` or `latexdiff`, run a script, recompile, insert a snippet or do several of these in a row, in LaTeX, Typst, Markdown, Quarto and Calepin projects. Press `F9` or the new button beside Recompile, give an action its own shortcut, type its word after `/`, or pin it to the editor toolbar. Actions can use the main file, the open file, the selected text and the build folder, ask for a value first, and run when you compile, save or open a project. (#671)
+
+  ![The action editor in Settings > Automation, with an action that saves all files, runs latexdiff against the version you name and opens the PDF in another app.](https://cdn.oleafly.com/images/changelog/0.6.0/actions-1024.webp)
 - Import your user commands, tags and macros from Texmaker, TeXstudio and VS Code's LaTeX Workshop by picking a file or dropping one in. Oleafly shows each command beside what it becomes, reads only `latex-workshop.latex.*` entries from a VS Code `settings.json`, and converts TeXstudio commands you paste into an action.
 - The action output pane shares its place with the terminal and lists everything that ran, with the exact commands, what they printed, how long they took and their exit codes. Click a message such as `intro.tex:12:3` to open that line.
 - The command palette (Ctrl+K, Cmd+K on a Mac) now finds actions, snippets and project files next to every command, with a preview beside the list. Type `/actions`, `/snippets`, `/log` or `/files` for one kind, or `>` and a command to run it once or save it as an action.
@@ -47,6 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Right-click a table in Code view to add, move, delete, cut and paste rows and columns, change alignment and borders, or line up the cells. Columns copy to and from a spreadsheet.
 - Sections can move up and down with everything in them, and go one level up or down, from the Outline, the Structure panel and the command palette.
 - Find and replace works across the whole project (Ctrl+Shift+H, Cmd+Shift+H on a Mac), with every match shown before anything changes and one Undo for all files.
+
+  ![Find and replace in the project, changing ligand to growth factor, with nine matches from two files listed and the old and new words marked in each line.](https://cdn.oleafly.com/images/changelog/0.6.0/replace-1024.webp)
 - Synonyms in the editor's right-click menu. English is built in, and other languages use LibreOffice's thesaurus files.
 - Bookmarks on lines (Ctrl+F7, then F7 to move between them), foldable `% region` blocks, one command that numbers or unnumbers an equation, commands for highlight, strikethrough and page breaks, and lists that renumber when you move a line in Typst and Markdown.
 - Snippets can be shared through a project: `*.code-snippets` files in the project folder, `.vscode` or `snippets` are read for everyone who opens it. Snippets can also work out text with `${=...}`, such as a matrix of any size, and can be limited to certain environments. Fast math has two new ones, `iden3` and `mat34`.
@@ -59,6 +75,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The command palette (Ctrl+K, Cmd+K on a Mac) starts a blank project in one step. Type `new` and pick a blank LaTeX, Typst, Markdown, Quarto or Calepin project. It opens right away as Untitled, and the kinds you used last are listed under Recent. The template gallery has blank Quarto and Calepin documents too. (#698)
 - Settings > Help & About links to Oleafly's YouTube channel, and Learn there opens the tutorial playlists.
 - Oleafly signs in to Gitee and GitCode. Add an account with an access token in Settings > Integrations > Git, then publish projects, import repositories, push and pull. Gitee only lets apps create private repositories, so projects you publish there are private. If your GitCode repositories are on atomgit.com, choose Another server and enter that address. (#611)
+- Firecrawl can do the assistant's web searches. Save your own Firecrawl API key in Settings > Integrations and choose it as the web search provider. The CLI uses the same key. (#663)
+- A ZIP with several projects in it no longer comes in as one big project. Oleafly lists what it found, you untick what you don't want, and each of the rest becomes its own project.
+- Ctrl+W (Cmd+W on a Mac) closes the editor tab in front. It keeps its usual meaning in a terminal and with Vim or Emacs keys.
+- With dots or a grid behind your projects on the home screen, the pattern brightens around the pointer.
 
 ### Changed
 
@@ -68,6 +88,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A LaTeX command now follows the script of its own name, not the text in its arguments. `\title{عنوان}` and `\section[کوتاه]{عنوان}` start at the left with the title inside reading from the right, and a command with a Persian or Arabic name starts at the right. Inside a right-to-left sentence, `\textbf{مهم}` stays in one piece with the command on its left. Typst functions work the same way. (#667)
 - A line that starts with a Latin word, such as "LaTeX یک سیستم حروف‌چینی است", now starts at the right when most of its words are right-to-left. A left-to-right or right-to-left mark at the start of a line still decides its side.
 - Cards for Typst function forms look like the cards in Settings, with the same border, fields, select and switch, and Clear is plain text until you point at it.
+- The assistant answers much faster on local models such as Ollama or Lemonade, because it sends them far less text and only the tools a question needs. With Qwen 3.5 4B on an M3 Mac, asking about a compile error went from 179 seconds to 37. (#660)
+- Two-page view opens like a printed book: page 1 alone on the right, then pages 2 and 3, 4 and 5. Turn off Book spreads in two-page view in Settings > Appearance > PDF Preview to get pages 1 and 2 side by side again.
+- Imported projects are named after the document's title. If it has none, the file name is tidied up, so `rainfall_report.zip` becomes "Rainfall report". A name you type yourself is kept.
+- Oleafly now counts how it's used, so we know what to build and fix next. We see installs, updates and uninstalls, and which experimental features you use. We also see your app version, OS and language. Your projects and your writing are not part of this data, and we don't sell it or share it and use the tracking exclusively for feature development.
+- A new diagram starts empty, with a button that loads the example. Ctrl+A (Cmd+A on a Mac) selects everything on the canvas, and dragging over an empty part selects what's inside the box.
+- "Always allow this session" on a file change now covers every file the assistant creates or edits in that session. Deleting a file still asks each time.
+- Quotes, theorems and BibTeX findings have a soft tint or a thin border where they had a colored stripe down the side.
 
 ### Fixed
 
@@ -117,6 +144,75 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When a push fails right after you link a project to a repository, the message gives the real reason. It used to say the push needed a pull first, even when the sign-in had failed. (#611)
 - On Windows, the sidebar no longer flashes wide when you bring back a minimized window. Minimizing used to lay the whole page out again in a tiny space, so the sidebar lost its width and had to be put back. Now the page keeps its size. (#608)
 - On Windows 10, Oleafly's windows no longer have dark bars on the left, right and bottom. (#608)
+- Accents in math previews sit over their letter. The hat in `\hat{x}` was drawn to the right of it. Typst math previews no longer cut off what is above the capitals or below the line, such as the tilde in `tilde(Omega)`.
+- The lines pinned at the top of the editor now belong to the section you are reading. Headings from earlier sections, and ordinary paragraphs with math in them, could get stuck there. (#691)
+- After a `git pull`, citations, labels and the outline are up to date for files you don't have open too.
+- Source Control and the Git marks in the Explorer update after you save, rename, move or delete a file.
+- A diff opened from Source Control no longer stays open when you switch to another project.
+- Escape in the diagram editor closes the open menu or note first. It used to close the whole editor and lose the drawing. A drawing you haven't saved is there when you come back.
+- In the diagram editor, labels on filled Typst nodes are dark enough to read, connectors in a row run straight, and Mermaid nodes keep their border.
+- Opening a project in a second window no longer makes the assistant cancel every request in the first one.
+- The editor for approval rules shows changes made elsewhere, such as a rule you removed under Tool approvals.
+- Prepare for accessible export no longer leaves out symbols such as Ω. With LuaLaTeX and XeLaTeX it now removes the old `fontenc` and `inputenc` lines that caused it, and tells you so.
+- Export history is no longer written to `project.json`, where the full paths on your computer could end up in Git.
+- PythonTeX runs on macOS. The error there said to install it even when it was installed.
+- Word documents imported as Typst no longer stop with "label does not exist".
+- Convert to a Typst project no longer stops with "a reserved project path".
+- The Bilingual Chinese-English Thesis template can be created again. It asked for a font pack that doesn't exist.
+- Template packs you download show up in New project right away.
+- Insert figure and Insert as TikZ add the packages they need to the preamble. One Undo takes back a figure and its package together.
+- After Insert figure or Import table, you can type the caption straight away. Keys did nothing until you clicked in the editor.
+- `$x$` inside `\text{}` in display math no longer stops the compile.
+- LaTeX files made by Pandoc no longer show false errors on their citation commands.
+- `\includegraphics{example-image-a}` and the other sample images from TeX Live are no longer marked as missing.
+- `.tikz` and `.pgf` files open with LaTeX colors and completion.
+- `@8`, `@0` and other math shortcuts with a digit or symbol after the `@` keep their list open as you type.
+- Escape after `\hline` no longer offers `\hlinefill`, a command that doesn't exist.
+- Equation and Align keep the indentation of the line you use them on.
+- Pressing Enter in an empty `\item[]` ends the list. It used to break the brackets apart. New description items no longer leave a space at the end.
+- Choosing a heading in Typst turns the line into a heading. The `==` used to land after the text.
+- Undo after changing a table in Visual mode stays at the table.
+- Booktabs rules leave the column settings of your table alone, and merging cells keeps the space before `&` and `\\`.
+- Go to definition works with the cursor just inside `\newcommand{`.
+- Enter in Cite from project cites the first match, and the arrow keys move through the list.
+- The notation table no longer runs two symbols together when one sentence explains both.
+- Hover cards in Typst show headings and code properly, where you used to see raw Markdown.
+- Ctrl+Y in Emacs mode pastes what Ctrl+K cut. On Windows and Linux, Ctrl+K in the editor cuts to the end of the line in Emacs mode and no longer opens the command palette.
+- The Vim `/` and `:` prompts have a full-width box, so you can see what you type.
+- Find in the editor takes the focus back from the PDF's find bar.
+- Closing Settings with the mouse puts you back in the editor.
+- Typing while a menu is open no longer writes into the document behind it on macOS and Linux.
+- Long menus, such as the compile options, scroll when the window is too short for them.
+- On macOS, autocorrect no longer capitalizes labels, citation keys and file names as you type them.
+- Leaving full screen brings back the zoom the PDF had before, and so does leaving two-page view.
+- Automatic compiles no longer pop up a message about missing characters. It is in the log, and shows when you compile yourself.
+- Changing the spelling language no longer marks the PDF as out of date.
+- The raw log names your main file, where it used to say `_oleafly_entry`. Typesetting and warning cards in Logs have a copy button.
+- Preflight marks figures without alt text in LaTeX as you write, shows resume hints only in resumes, and no longer takes dates on the right of a resume for a second column. Overfull boxes are listed with their file and line.
+- Words and grammar findings you ignore for now no longer count in the status bar. Settings shows the ones you dismissed near the top of the card.
+- "PDF saved" and other export messages close by themselves after a few seconds.
+- Removing TinyTeX asks first.
+- When you link a research folder, the folder is a button that opens the picker. It looked like a box you could type in.
+- Save as snippet no longer grows wider than the window when you select a long line.
+- Long names in the Settings sidebar wrap in languages such as Spanish, French and German.
+- A project you restore from the Recycle Bin leaves the list at once.
+
+<details>
+<summary>Thanks</summary>
+
+- Qaher ([@qah-er](https://github.com/qah-er)) for #667, "Bug / UX Improvement: Keep LaTeX Source Lines LTR While Preserving RTL Arguments", #668, "Feature Request: Add a Dedicated Arabic-Script Font Setting for RTL Languages", #670, "Feature Request: Add TeXstudio and Texmaker Keyboard Shortcut Presets", #671, "Feature Request: Add a Custom User Actions Menu for Commands and Workflows", and #681, "Bug / UX Improvement: Editor vertical scrollbar does not reappear on mouse hover after auto-hiding".
+- Arseni Lysak ([@Arseni10Lk](https://github.com/Arseni10Lk)) for #662, "PDF preview: comment highlight is opaque and hides the commented text", #690, "University templates can't be used: "unsupported template kind"", and #691, "Sticky scroll header pins lines from unrelated sections".
+- Martin Picha ([@latorante](https://github.com/latorante)) for the lighter Typst form cards (#646), the slider (#651) and the image fields (#664).
+- Komal Bhavake ([@kbhavake29](https://github.com/kbhavake29)) for #697, "Drag and drop support for files and screenshots in the integrated terminal (Claude Code)", and #698, "Add a "Blank Document" option to the new project dialog".
+- Juampi ([@JuampiHernandez](https://github.com/JuampiHernandez)) for Firecrawl web search (#663).
+- Jiashun Wang ([@jiashun-wang](https://github.com/jiashun-wang)) for #611, "Hope to support more DevOps platforms".
+- Git Crafter ([@CodeMasters360](https://github.com/CodeMasters360)) for #674, "[Feature Request] Support for Custom User Macros & Snippets with Selection Wrapping and Keybindings".
+- Masum ([@masumeee](https://github.com/masumeee)) for #660, "Different response times between Ask AI sections!".
+- [@Fravoj3](https://github.com/Fravoj3) for #655, "PDF view does not render PDFs correctly".
+- [@needcoder](https://github.com/needcoder) for #608, "[Bug] Explorer panel expands to its maximum width".
+- Jacopo ([@koryayo](https://github.com/koryayo)) for #610, "Unexpected Project Crashes on Apple Silicon and Excessive CPU Temperature on macOS".
+
+</details>
 
 ## [0.5.0] - 2026-12-20
 
@@ -5492,7 +5588,8 @@ safer update workflow in this release takes effect after 0.4.0 is installed.
   compilation, SyncTeX, Git integration, GitHub sync, and bring-your-own-key AI
   assistance.
 
-[Unreleased]: https://github.com/Oleafly/Oleafly/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Oleafly/Oleafly/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Oleafly/Oleafly/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Oleafly/Oleafly/compare/v0.4.15...v0.5.0
 [0.4.15]: https://github.com/Oleafly/Oleafly/compare/v0.4.14...v0.4.15
 [0.4.14]: https://github.com/Oleafly/Oleafly/compare/v0.4.13...v0.4.14
