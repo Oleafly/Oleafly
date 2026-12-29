@@ -541,7 +541,10 @@ impl OverleafLive {
         for (path, text, hash) in texts {
             match placed.get(&path) {
                 Some((_, NodeKind::Text, _))
-                    if guard(&disk.disk).hashes.get(&path) != seen.get(&path) => {}
+                    if guard(&disk.disk).hashes.get(&path) != seen.get(&path) =>
+                {
+                    disk.read_again(vec![path]);
+                }
                 Some((_, NodeKind::Text, _)) => {
                     let origin = by_assistant.get(&path).copied().map(Origin::from);
                     let base = None;

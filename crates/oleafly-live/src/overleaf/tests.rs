@@ -24,6 +24,7 @@ use super::{
 use crate::disk::DiskState;
 use crate::live::disk_pass::{pause_at, writer_paused, RECORD_LATE};
 use crate::live::host::DiskHost;
+use crate::live::import::BEFORE_READ;
 use crate::live::payloads::{RemoteEditPayload, RolePayload, WrittenPayload};
 use crate::live::session::{guard, LiveDisk};
 use crate::test_support::{eventually, tuning, WAIT};
@@ -539,6 +540,42 @@ fn the_mirrored_text_is_the_file_while_the_writer_has_not_recorded_it() {
                 == Some("Bob Intro\n")
         })
         .await;
+        rig.live.finish().await;
+    });
+}
+
+#[test]
+fn a_file_saved_while_the_writer_records_a_coauthors_text_still_reaches_the_server() {
+    runtime().block_on(async {
+        let files = [(MAIN, "Hello\n"), (INTRO, "Intro\n")];
+        let (rig, _hooks) = start(&files, false, |_, _| Arc::new(())).await;
+        pause_at(&RECORD_LATE, &rig.root, Some(Duration::from_secs(10)));
+        rig.bob_types(INTRO, "Bob ");
+        eventually("the writer has not recorded the edit in the file", || {
+            rig.read(INTRO) == "Bob Intro\n" && writer_paused(&rig.root)
+        })
+        .await;
+        rig.write(INTRO, "Bob Intro\nMine\n");
+        let (mirror, root) = (Arc::clone(&rig.live.mirror), rig.root.clone());
+        let recorded = move || guard(&mirror.disk.disk).hashes.get(INTRO).cloned();
+        let before = recorded();
+        *guard(&BEFORE_READ) = Some(Arc::new(move |path: &str| {
+            pause_at(&RECORD_LATE, &root, None);
+            let started = Instant::now();
+            while path == INTRO && recorded() == before && started.elapsed() < WAIT {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        }));
+        rig.live
+            .import_paths(Some(vec![INTRO.to_owned()]))
+            .await
+            .unwrap();
+        *guard(&BEFORE_READ) = None;
+        eventually("the line saved meanwhile reaches the server", || {
+            rig.online(INTRO).as_deref() == Some("Bob Intro\nMine\n")
+        })
+        .await;
+        assert_eq!(rig.read(INTRO), "Bob Intro\nMine\n");
         rig.live.finish().await;
     });
 }

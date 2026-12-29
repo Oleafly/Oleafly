@@ -435,7 +435,7 @@ impl LiveDisk {
             .collect()
     }
 
-    fn read_again(&self, paths: Vec<String>) {
+    pub(crate) fn read_again(&self, paths: Vec<String>) {
         if paths.is_empty() {
             return;
         }

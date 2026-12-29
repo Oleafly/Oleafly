@@ -54,6 +54,7 @@ pub(super) fn import_renaming(
         if !still_on_disk(root, &path, &hash) {
             continue;
         }
+        let crlf = import.crlf.contains(&path);
         match placed.get(&path).cloned() {
             Some((theirs, NodeKind::Text, _))
                 if live.can_edit()
@@ -66,72 +67,25 @@ pub(super) fn import_renaming(
                         &text,
                     ) =>
             {
-                let parent = ensure_dir(live, &mut placed, parent_of(&path))?;
-                let ours = live.doc_mut().add_node(
-                    parent.as_deref(),
-                    name_of(&path),
-                    NodeKind::Text,
-                    None,
-                    &text,
-                )?;
-                live.doc_mut()
-                    .set_crlf(&ours, import.crlf.contains(&path))?;
+                let ours = add_text(live, &mut placed, &path, &text, crlf)?;
                 beside.push((ours, theirs, path.clone()));
                 changed = true;
             }
             Some((id, NodeKind::Text, _)) => {
-                let current = live.doc().text(&id)?;
+                let write = import.by_assistant.get(&path).copied();
                 let base = bases.base_for(&path, &text).map(String::as_str);
-                let write = import.by_assistant.get(&path);
-                let suggested = match write {
-                    Some(AssistantWrite::Change) => true,
-                    Some(AssistantWrite::Undo) => !live.can_edit(),
-                    None => false,
+                let Some(merged) = merge_text(live, &id, &path, &text, base, write)? else {
+                    continue;
                 };
-                if suggested {
-                    let operation = reviewed_onto(&path, base, &text, &current);
-                    match live.assistant_import(&id, &operation) {
-                        Ok(imported) => changed |= imported,
-                        Err(CollabError::Api { .. }) => continue,
-                        Err(error) => return Err(error),
-                    }
-                } else if write.is_some() || live.doc().holds_suggestions(&id) {
-                    let operation = reviewed_onto(&path, base, &text, &current);
-                    changed |= live.local_operation(&id, &operation)?;
-                } else {
-                    changed |= match base.and_then(|base| merged_onto(base, &text, &current)) {
-                        Some(operation) => live.local_operation(&id, &operation)?,
-                        None => live.local_text(&id, &text)?,
-                    };
-                }
-                if live.doc().text(&id)? != text {
-                    live.mark_dirty(&id);
-                    changed = true;
-                }
+                changed |= merged;
             }
             Some((id, _, _)) => {
                 live.doc_mut().trash(&id)?;
-                let parent = ensure_dir(live, &mut placed, parent_of(&path))?;
-                let id = live.doc_mut().add_node(
-                    parent.as_deref(),
-                    name_of(&path),
-                    NodeKind::Text,
-                    None,
-                    &text,
-                )?;
-                live.doc_mut().set_crlf(&id, import.crlf.contains(&path))?;
+                add_text(live, &mut placed, &path, &text, crlf)?;
                 changed = true;
             }
             None => {
-                let parent = ensure_dir(live, &mut placed, parent_of(&path))?;
-                let id = live.doc_mut().add_node(
-                    parent.as_deref(),
-                    name_of(&path),
-                    NodeKind::Text,
-                    None,
-                    &text,
-                )?;
-                live.doc_mut().set_crlf(&id, import.crlf.contains(&path))?;
+                let id = add_text(live, &mut placed, &path, &text, crlf)?;
                 placed.insert(path.clone(), (id, NodeKind::Text, None));
                 changed = true;
             }
@@ -167,6 +121,55 @@ pub(super) fn import_renaming(
         crate::collab::tree::keep_beside(&mut disk.layout, beside);
     }
     Ok((changed, renamed))
+}
+
+fn add_text(
+    live: &mut LiveProject,
+    placed: &mut HashMap<String, (String, NodeKind, Option<String>)>,
+    path: &str,
+    text: &str,
+    crlf: bool,
+) -> Result<String, CollabError> {
+    let parent = ensure_dir(live, placed, parent_of(path))?;
+    let id =
+        live.doc_mut()
+            .add_node(parent.as_deref(), name_of(path), NodeKind::Text, None, text)?;
+    live.doc_mut().set_crlf(&id, crlf)?;
+    Ok(id)
+}
+
+fn merge_text(
+    live: &mut LiveProject,
+    id: &str,
+    path: &str,
+    text: &str,
+    base: Option<&str>,
+    write: Option<AssistantWrite>,
+) -> Result<Option<bool>, CollabError> {
+    let current = live.doc().text(id)?;
+    let suggested = match write {
+        Some(AssistantWrite::Change) => true,
+        Some(AssistantWrite::Undo) => !live.can_edit(),
+        None => false,
+    };
+    let merged = if suggested {
+        match live.assistant_import(id, &reviewed_onto(path, base, text, &current)) {
+            Err(CollabError::Api { .. }) => return Ok(None),
+            imported => imported?,
+        }
+    } else if write.is_some() || live.doc().holds_suggestions(id) {
+        live.local_operation(id, &reviewed_onto(path, base, text, &current))?
+    } else {
+        match base.and_then(|base| merged_onto(base, text, &current)) {
+            Some(operation) => live.local_operation(id, &operation)?,
+            None => live.local_text(id, text)?,
+        }
+    };
+    let behind = live.doc().text(id)? != text;
+    if behind {
+        live.mark_dirty(id);
+    }
+    Ok(Some(merged || behind))
 }
 
 struct NewNames<'a> {
