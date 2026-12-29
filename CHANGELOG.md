@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Glossaries that use `bib2gls` now build with the TeX Live that comes with Ubuntu 22.04, Ubuntu 24.04 and Debian 12. The older `bib2gls` in those releases couldn't work in Oleafly's build folder, so the compile failed and the glossary was missing from the PDF.
+
 ## [0.6.0] - 2026-12-28
 
 ![The Actions menu open over a paper, with your own actions first, then Build and Check. Below it, the output of Pack for the journal lists its four steps, each one finished.](https://cdn.oleafly.com/images/changelog/0.6.0/cover-1024.webp)
