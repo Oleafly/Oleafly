@@ -64,16 +64,59 @@ sub oleafly_bib2gls {
         return 0;
     }
     local $ENV{openin_any} = q/r/;
-    my @command = (q/bib2gls/, q/--tex-encoding/, q/UTF-8/, q/--log-encoding/, q/UTF-8/, q/--group/, q/--dir/, $dir, $base);
-    print qq/Running '@command'\n/;
-    my $code = system(@command);
+    unlink(qq/$_[0].glg/);
+    my $code = oleafly_run_bib2gls(q/--log-encoding/, q/UTF-8/, q/--dir/, $dir, $base);
+    my %read = ();
+    if (!-e qq/$_[0].glg/ && grep { $code >> 8 == $_ } 1, 3) {
+        $code = oleafly_bib2gls_in_temp($dir, $base, \%read) // $code;
+    }
     if ($code == 0 && defined &rdb_ensure_file && open(my $log, q/</, qq/$_[0].glg/)) {
         while (<$log>) {
-            rdb_ensure_file($rule, $1) if /^Reading\s+(.+\.(?:bib|aux))\s*$/;
+            $read{$1} = 1 if /^Reading\s+(.+\.(?:bib|aux))\s*$/;
         }
         close($log);
+        rdb_ensure_file($rule, $_) for sort keys %read;
     }
     return $code;
+}
+
+sub oleafly_run_bib2gls {
+    my @command = (q/bib2gls/, q/--tex-encoding/, q/UTF-8/, q/--group/, @_);
+    print qq/Running '@command'\n/;
+    return system(@command);
+}
+
+sub oleafly_bib2gls_in_temp {
+    my ($dir, $base, $read) = @_;
+    my ($parent) = grep { !m{(?:^|[/\\])\.} } File::Spec->tmpdir, q{/tmp};
+    my $temp = eval { require File::Temp; File::Temp->newdir(q/oleafly.XXXXXX/, DIR => $parent) } // return;
+    (my $work = qq{$temp/}) =~ tr{\\}{/};
+    open(my $aux, q/>:raw/, qq/$work$base.aux/) or return;
+    print $aux oleafly_merged_aux($dir, qq/$base.aux/, $read);
+    close($aux);
+    copy($_, $work) for (qq/$dir$base.log/, oleafly_files($dir, q/bib/));
+    print qq/Older versions of bib2gls can't work in a folder whose name starts with a dot. Trying again in a temporary folder.\n/;
+    local $ENV{TEXMFOUTPUT} = $work;
+    my $code = oleafly_run_bib2gls(q/--dir/, $work, $base);
+    copy($_, $dir) for oleafly_files($work, q/glstex/);
+    my $shown = join(q{[/\\\\]}, map { quotemeta } split(q{/}, $work), q//);
+    if (open(my $in, q/<:raw/, qq/$work$base.glg/) && open(my $out, q/>:raw/, qq/$dir$base.glg/)) {
+        print $out map { s/$shown/$dir/gr } <$in>;
+    }
+    return $code;
+}
+
+sub oleafly_merged_aux {
+    my ($dir, $name, $read) = @_;
+    return if $read->{$dir . $name} || !open(my $in, q/<:raw/, $dir . $name);
+    $read->{$dir . $name} = 1;
+    return map { /^\\\@input\{"?(.+?\.aux)"?\}/ ? oleafly_merged_aux($dir, $1, $read) : $_ } <$in>;
+}
+
+sub oleafly_files {
+    my ($dir, $extension) = @_;
+    opendir(my $list, $dir) or return;
+    return map { $dir . $_ } grep { /\.$extension$/ } readdir($list);
 }
 
 if (defined $ENV{OLEAFLY_DOCUMENT_FOLDER} && defined &path_fudge) {
