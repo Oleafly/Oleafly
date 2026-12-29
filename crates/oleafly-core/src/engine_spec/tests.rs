@@ -704,18 +704,23 @@ fn glossary_rules_read_the_style_file_the_document_named() {
     assert!(rc.contains("split(q/ /, $makeindex"));
 }
 
-#[test]
-fn the_latexmk_rc_compiles_under_perl_for_every_flavor() {
+fn perl() -> Option<PathBuf> {
     let required =
         std::env::var_os("CI").is_some() || std::env::var_os("OLEAFLY_REQUIRE_REAL_TEX").is_some();
-    let Some(perl) = std::env::var_os("PATH").and_then(|path| {
+    let perl = std::env::var_os("PATH").and_then(|path| {
         std::env::split_paths(&path)
             .find_map(|dir| crate::tex_distro::find_tool_in_dir(&dir, "perl"))
-    }) else {
-        assert!(
-            !required,
-            "perl must be on PATH to check the latexmk rc file"
-        );
+    });
+    assert!(
+        perl.is_some() || !required,
+        "perl must be on PATH to check the latexmk rc file"
+    );
+    perl
+}
+
+#[test]
+fn the_latexmk_rc_compiles_under_perl_for_every_flavor() {
+    let Some(perl) = perl() else {
         return;
     };
     let dir = tempfile::tempdir().unwrap();
@@ -752,6 +757,159 @@ fn the_latexmk_rc_compiles_under_perl_for_every_flavor() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(!output.status.success(), "{stderr}");
     assert!(stderr.contains("Unterminated \\g"), "{stderr}");
+}
+
+#[cfg(unix)]
+struct GlossaryRun {
+    status: i32,
+    output: String,
+    build: PathBuf,
+    leftovers: usize,
+    _project: tempfile::TempDir,
+}
+
+#[cfg(unix)]
+fn run_glossary_rule(perl: &Path, bib2gls: &str, temp: &str, unknown: &str) -> GlossaryRun {
+    use std::os::unix::fs::PermissionsExt;
+
+    let project = tempfile::Builder::new()
+        .prefix("oleafly-glossary-")
+        .tempdir()
+        .unwrap();
+    let root = project.path();
+    let build = root.join(".oleafly/build");
+    let temp = root.join(temp);
+    std::fs::create_dir_all(build.join("parts")).unwrap();
+    std::fs::create_dir_all(root.join("bin")).unwrap();
+    std::fs::create_dir_all(&temp).unwrap();
+    std::fs::write(
+        build.join("main.aux"),
+        "\\glsxtr@resource{src={terms}}{main}\n\\@input{parts/one.aux}\n\\@input{\"two words.aux\"}\n\\@input{never.aux}\n",
+    )
+    .unwrap();
+    std::fs::write(build.join("parts/one.aux"), "record duck\n").unwrap();
+    std::fs::write(build.join("two words.aux"), "record goose\n").unwrap();
+    std::fs::write(build.join("made.bib"), "@entry{duck}\n").unwrap();
+    std::fs::write(build.join("main.glg"), "Reading stale.bib\n").unwrap();
+    write_latexmk_rc(&build, TexFlavor::Pdflatex).unwrap();
+    let tool = root.join("bin/bib2gls");
+    std::fs::write(&tool, bib2gls).unwrap();
+    std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let output = std::process::Command::new(perl)
+        .arg("-e")
+        .arg(
+            "use File::Basename; use File::Copy; use File::Spec; our $rule = 'glossary'; \
+             sub add_cus_dep {} sub rdb_ensure_file { print \"needs $_[1]\\n\" } $| = 1; \
+             do './.oleafly/build/.oleafly-latexmkrc'; \
+             exit(oleafly_bib2gls('.oleafly/build/main') >> 8);",
+        )
+        .current_dir(root)
+        .env(
+            "PATH",
+            format!("{}:/usr/bin:/bin", root.join("bin").display()),
+        )
+        .env("TMPDIR", &temp)
+        .env("openout_any", "p")
+        .env("UNKNOWN_OPTION", unknown)
+        .output()
+        .unwrap();
+    GlossaryRun {
+        status: output.status.code().unwrap(),
+        output: format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        ),
+        leftovers: std::fs::read_dir(&temp).unwrap().count(),
+        build,
+        _project: project,
+    }
+}
+
+#[cfg(unix)]
+const OLD_BIB2GLS: &str = r#"#!/bin/sh
+while [ $# -gt 1 ]; do
+  [ "$1" = --dir ] && dir=$2
+  [ "$1" = "$UNKNOWN_OPTION" ] && { echo "Unknown option: $1"; exit 1; }
+  shift
+done
+case "$dir" in
+  .*|*/.*) echo "Error: Write access forbidden for file: $dir$1.glg" >&2; exit 3 ;;
+esac
+[ "$openout_any" = p ] && [ "${TEXMFOUTPUT%/}/" = "$dir" ] && [ -f "$dir/made.bib" ] || exit 9
+case "$(basename "$dir")" in *.*) ;; *) exit 8 ;; esac
+grep record "$dir$1.aux" > "$dir$1.glstex"
+printf 'Reading %s%s.aux\nReading terms.bib\nReading %smade.bib\n' "$dir" "$1" "$dir" > "$dir$1.glg"
+"#;
+
+#[cfg(unix)]
+#[test]
+fn an_older_bib2gls_that_refuses_the_dotted_build_folder_works_in_a_temporary_one() {
+    let Some(perl) = perl() else {
+        return;
+    };
+    for (temp, unknown) in [
+        ("temp", "none"),
+        (".hidden/temp", "none"),
+        ("temp", "--log-encoding"),
+    ] {
+        let run = run_glossary_rule(&perl, OLD_BIB2GLS, temp, unknown);
+        assert_eq!(run.status, 0, "{temp}: {}", run.output);
+        assert_eq!(
+            std::fs::read_to_string(run.build.join("main.glstex")).unwrap(),
+            "record duck\nrecord goose\n",
+            "{temp}"
+        );
+        assert_eq!(
+            std::fs::read_to_string(run.build.join("main.glg")).unwrap(),
+            "Reading .oleafly/build/main.aux\nReading terms.bib\nReading .oleafly/build/made.bib\n",
+            "{temp}"
+        );
+        let mut needs: Vec<&str> = run
+            .output
+            .lines()
+            .filter_map(|line| line.strip_prefix("needs "))
+            .collect();
+        needs.sort_unstable();
+        needs.dedup();
+        assert_eq!(
+            needs,
+            [
+                ".oleafly/build/made.bib",
+                ".oleafly/build/main.aux",
+                ".oleafly/build/parts/one.aux",
+                ".oleafly/build/two words.aux",
+                "terms.bib",
+            ],
+            "{temp}"
+        );
+        assert_eq!(run.leftovers, 0, "{temp}: {}", run.output);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn bib2gls_runs_once_when_it_accepts_the_build_folder_or_fails_for_another_reason() {
+    let Some(perl) = perl() else {
+        return;
+    };
+    let current = "#!/bin/sh\nfor last; do :; done\necho made > \".oleafly/build/$last.glstex\"\necho 'Reading terms.bib' > \".oleafly/build/$last.glg\"\n";
+    let run = run_glossary_rule(&perl, current, "temp", "none");
+    assert_eq!(run.status, 0, "{}", run.output);
+    assert_eq!(run.output.matches("Running 'bib2gls").count(), 1);
+    assert!(run.output.contains("needs terms.bib"), "{}", run.output);
+    for (failing, status) in [
+        ("#!/bin/sh\nexit 127\n", 127),
+        (
+            "#!/bin/sh\necho 'Error: bad option' > .oleafly/build/main.glg\nexit 3\n",
+            3,
+        ),
+    ] {
+        let run = run_glossary_rule(&perl, failing, "temp", "none");
+        assert_eq!(run.status, status, "{}", run.output);
+        assert_eq!(run.output.matches("Running 'bib2gls").count(), 1);
+        assert!(!run.output.contains("needs "), "{}", run.output);
+    }
 }
 
 #[test]
