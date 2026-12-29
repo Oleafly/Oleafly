@@ -50,8 +50,10 @@ export async function findUpdate(): Promise<Update | null> {
   return checking;
 }
 
+const UNREACHABLE = /error (?:sending request|decoding response body)/u;
+
 export function logCheckFailure(error: unknown): Promise<void> {
-  const unreachable = String(error).includes("error sending request");
+  const unreachable = UNREACHABLE.test(String(error));
   return (unreachable ? logWarning : logError)("updater", error);
 }
 

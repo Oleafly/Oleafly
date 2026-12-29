@@ -177,6 +177,12 @@ jobs:
         shell: bash
         run: node scripts/fetch-language-servers.mjs --server tinymist --target ${{ matrix.rust_target }} --install-mode resource
 
+      # The LaTeX files most documents need, so a first PDF works without a
+      # connection. The script stops the build if the pack isn't the pinned one.
+      - name: Build the TeX starter pack
+        shell: bash
+        run: node scripts/fetch-tex-starter.mjs
+
       # Notarization walks inside bundled archives, and upstream ships Tinymist
       # unsigned. Sign it before Tauri bundles the resource, or the whole app is
       # rejected. No-op on other platforms and on unsigned builds.

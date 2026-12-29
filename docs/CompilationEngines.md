@@ -20,13 +20,25 @@ and [Calepin](#calepin) for documents that run R, Python or Julia code.
 - Default engine: bundled Tectonic sidecar.
 - Supports multi-file projects, images, bibliography files, SyncTeX, and
   cached/offline compilation when packages are available.
-- **First compile:** Tectonic downloads files from its TeX package bundle as a
-  document asks for them, and it fetches the names on a `.prefetch` list in its
-  cache in bulk. Before the first online compile, Oleafly writes that list from
-  `crates/oleafly-core/resources/tectonic-prefetch.txt`, unless the cache
-  already has one. To regenerate that file, cold-compile the templates with a
-  fresh `TECTONIC_CACHE_DIR` for each template, then run
-  `node scripts/tectonic-prefetch-list.mjs <cache dirs> > crates/oleafly-core/resources/tectonic-prefetch.txt`.
+- **First compile:** the installers carry `resources/tex-starter/tex-starter.tar.zst`,
+  947 files (15 MB packed) that the built-in templates and common papers need.
+  Before the first compile, `src-tauri/src/tex_starter.rs` unpacks it into
+  Tectonic's cache and adds only what's missing, so most documents compile without
+  a connection. Tectonic downloads anything else when a document asks for it, and
+  fetches the names on a `.prefetch` list in its cache in bulk. Before the first
+  online compile, Oleafly writes that list from
+  `crates/oleafly-core/resources/tectonic-prefetch.txt`, unless the cache already
+  has one. The command line and builds without the pack use only the list.
+- **Changing the pack:** compile the built-in templates and the documents in
+  `scripts/tex-starter/documents`, each with a fresh `TECTONIC_CACHE_DIR`. Put
+  every file name from the caches' `data/<digest>` folders into
+  `scripts/tex-starter/files.txt`, sorted with `LC_ALL=C sort -u`. Then run
+  `node scripts/fetch-tex-starter.mjs`. It stops with the new checksum, which goes
+  into `TAR_SHA256` in that script. Update the package list in
+  `src-tauri/resources/licenses/tex-starter-SOURCE.md` too. To regenerate the
+  prefetch list, run
+  `node scripts/tectonic-prefetch-list.mjs <cache dirs> > crates/oleafly-core/resources/tectonic-prefetch.txt`
+  on the same caches.
 - The bundle comes from Oleafly's mirror. If the mirror fails, even on a warm
   cache, Oleafly compiles again against the upstream bundle and says so in the
   log. In offline mode, a file that isn't cached yet gets its own message, which

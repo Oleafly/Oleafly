@@ -13,6 +13,7 @@ const INSTALLABLE_EXTENSIONS: [&str; 16] = [
     "ttf", "ttc",
 ];
 const TIKZ_LIBRARY_SUFFIX: &str = ".code.tex";
+const CYRILLIC_FONT_PACKAGES: [&str; 3] = ["cm-super", "lh", "lhcyr"];
 const PROVIDER_ROOTS: [&str; 3] = ["texmf-dist/tex/", "texmf-dist/bibtex/", "texmf-dist/fonts/"];
 
 #[derive(Debug, serde::Serialize)]
@@ -364,6 +365,16 @@ fn resolve_providers(result: SearchResult, files: &[String]) -> Result<Vec<Strin
     Ok(packages.into_iter().collect())
 }
 
+fn is_cyrillic_metric(file: &str) -> bool {
+    file.strip_suffix(".tfm").is_some_and(|name| {
+        name.len() == 8
+            && ["la", "lb", "lc"]
+                .iter()
+                .any(|encoding| name.starts_with(encoding))
+            && name.bytes().skip(4).all(|digit| digit.is_ascii_digit())
+    })
+}
+
 async fn file_is_visible(kpsewhich: &Path, file: &str) -> bool {
     run_tex_utility(kpsewhich, &[file.to_string()], TLMGR_INFO_TIMEOUT)
         .await
@@ -391,8 +402,11 @@ async fn confirm_files_arrived(tlmgr: &str, files: &[String]) -> Result<(), Stri
         .into())
 }
 
-async fn install_missing_at(tlmgr: &str, files: Vec<String>) -> Result<String, String> {
-    validate_files(&files)?;
+async fn find_providers(
+    tlmgr: &str,
+    mut files: Vec<String>,
+    every_shape_matters: bool,
+) -> Result<(Vec<String>, Vec<String>), String> {
     let pattern = format!(
         "(^|/)({})$",
         files
@@ -407,7 +421,29 @@ async fn install_missing_at(tlmgr: &str, files: Vec<String>) -> Result<String, S
             .all(|file| !file_providers(result, file).is_empty())
     })
     .await?;
+    let known = |file: &String| !file_providers(&result, file).is_empty();
+    if !every_shape_matters || files.iter().any(known) {
+        files.retain(|file| known(file) || !file.ends_with(".fd"));
+    }
     let packages = resolve_providers(result, &files)?;
+    Ok((files, packages))
+}
+
+async fn install_missing_at(tlmgr: &str, files: Vec<String>) -> Result<String, String> {
+    validate_files(&files)?;
+    let (cyrillic, files): (Vec<_>, Vec<_>) =
+        files.into_iter().partition(|file| is_cyrillic_metric(file));
+    let mut packages = Vec::new();
+    if !cyrillic.is_empty() {
+        packages.extend(CYRILLIC_FONT_PACKAGES.map(String::from));
+    }
+    let files = if files.is_empty() {
+        files
+    } else {
+        let (files, providers) = find_providers(tlmgr, files, packages.is_empty()).await?;
+        packages.extend(providers);
+        files
+    };
     let outcome = tlmgr_run_at(tlmgr, "install", packages).await?;
     confirm_files_arrived(tlmgr, &files).await?;
     Ok(outcome)
@@ -989,6 +1025,43 @@ mod tests {
     async fn an_install_is_confirmed_by_the_distribution_it_changed() {
         let (root, manager) = manager_with_kpsewhich("printf '%s\\n' \"/tex/$1\"");
         install_missing_at(&manager, vec!["tikz.sty".into()])
+            .await
+            .unwrap();
+        assert!(std::fs::read_to_string(root.path().join("calls"))
+            .unwrap()
+            .ends_with("install\n--\npgf\n"));
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_missing_cyrillic_font_installs_its_shapes_and_sources() {
+        let (root, manager) = fake_manager(r#"{"packages":{},"files":{}}"#);
+        let calls = || std::fs::read_to_string(root.path().join("calls")).unwrap();
+        install_missing_at(&manager, vec!["larm1000.tfm".into(), "latt1200.tfm".into()])
+            .await
+            .unwrap();
+        assert_eq!(calls(), "install\n--\ncm-super\nlh\nlhcyr\n");
+
+        install_missing_at(&manager, vec!["t2almr.fd".into(), "larm1000.tfm".into()])
+            .await
+            .unwrap();
+        assert!(calls().ends_with("install\n--\ncm-super\nlh\nlhcyr\n"));
+
+        for file in ["t2almr.fd", "lasy10.tfm", "ecrm1000.tfm"] {
+            let error = install_missing_at(&manager, vec![file.into()])
+                .await
+                .unwrap_err();
+            assert!(error.contains("tex.package_no_provider"), "{error}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_font_shape_that_no_package_has_does_not_stop_the_other_files() {
+        let (root, manager) = fake_manager(
+            r#"{"packages":{},"files":{"pgf":["texmf-dist/tex/latex/pgf/tikz.sty"]}}"#,
+        );
+        install_missing_at(&manager, vec!["t2almr.fd".into(), "tikz.sty".into()])
             .await
             .unwrap();
         assert!(std::fs::read_to_string(root.path().join("calls"))

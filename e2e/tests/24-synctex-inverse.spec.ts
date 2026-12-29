@@ -413,15 +413,38 @@ const REVEALED_SELECTION = `import("/src/components/editor/cm/controller.ts").th
   });
 })`;
 
-const ZEBU_TEXT = `(() => {
+const pdfText = (word: string) => `(() => {
   for (const layer of document.querySelectorAll(".textLayer")) {
     const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if ((node.textContent || "").includes("Zebu")) return node;
+      if ((node.textContent || "").includes(${JSON.stringify(word)})) return node;
     }
   }
   return null;
-})`;
+})()`;
+
+async function clickPdfWord(page: Parameters<typeof openProject>[0], word: string): Promise<void> {
+  const click = () => page.evaluate<boolean>(
+    `(() => {
+      const text = ${pdfText(word)};
+      if (!text) return false;
+      const at = (text.textContent || "").indexOf(${JSON.stringify(word)});
+      const range = document.createRange();
+      range.setStart(text, at);
+      range.setEnd(text, at + ${word.length});
+      const box = range.getBoundingClientRect();
+      text.parentElement.dispatchEvent(
+        new MouseEvent("click", {
+          bubbles: true,
+          clientX: box.left + box.width / 2,
+          clientY: box.top + box.height / 2,
+        }),
+      );
+      return true;
+    })()`,
+  );
+  await expect.poll(click, { timeout: 15_000 }).toBe(true);
+}
 
 interface RevealedSelection {
   text?: string;
@@ -457,12 +480,12 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
   await replaceEditorSource(tauriPage, LONG_PARAGRAPH);
   await compileAndWait(tauriPage);
   await waitForCompileIdle(tauriPage);
-  await tauriPage.waitForFunction(`${ZEBU_TEXT}() !== null`, 30_000);
+  await tauriPage.waitForFunction(`${pdfText("Zebu")} !== null`, 30_000);
   await scrollSourceToTop(tauriPage);
 
   await tauriPage.evaluate(
     `(() => {
-      const text = ${ZEBU_TEXT}();
+      const text = ${pdfText("Zebu")};
       let scroller = text && text.parentElement;
       while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /(auto|scroll)/.test(getComputedStyle(scroller).overflowY))) {
         scroller = scroller.parentElement;
@@ -475,7 +498,7 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
   );
   await tauriPage.waitForFunction(
     `(() => {
-      const text = ${ZEBU_TEXT}();
+      const text = ${pdfText("Zebu")};
       if (!text) return false;
       const word = text.parentElement.getBoundingClientRect();
       return word.height > 0 && word.top >= 0 && word.bottom <= window.innerHeight;
@@ -483,26 +506,7 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
     15_000,
   );
 
-  const clickWord = () => tauriPage.evaluate<boolean>(
-    `(() => {
-      const text = ${ZEBU_TEXT}();
-      if (!text) return false;
-      const at = (text.textContent || "").indexOf("Zebu");
-      const range = document.createRange();
-      range.setStart(text, at);
-      range.setEnd(text, at + 4);
-      const word = range.getBoundingClientRect();
-      text.parentElement.dispatchEvent(
-        new MouseEvent("click", {
-          bubbles: true,
-          clientX: word.left + word.width / 2,
-          clientY: word.top + word.height / 2,
-        }),
-      );
-      return true;
-    })()`,
-  );
-  await expect.poll(clickWord, { timeout: 15_000 }).toBe(true);
+  await clickPdfWord(tauriPage, "Zebu");
   await expect.poll(async () => (await revealedSelection(tauriPage)).text, { timeout: 15_000 }).toBe("Zebu");
   await expect.poll(async () => (await revealedSelection(tauriPage)).visible, { timeout: 5_000 }).toBe(true);
   const fromPdf = await revealedSelection(tauriPage);
@@ -566,6 +570,45 @@ test("a reopened project with several files shows its last PDF linked to the sou
       `import("/src/store/compile.ts").then(({ useCompileStore }) => useCompileStore.getState().lastAttemptIdentity === null)`,
     ),
   ).toBe(true);
+});
+
+test("a click on the PDF still finds its source after the next compile fails", async ({ tauriPage }) => {
+  test.setTimeout(240_000);
+  const source = (chapter: string) =>
+    `\\documentclass{article}\n\\begin{document}\n${"The quokka smiles.\n\n".repeat(30)}${chapter}\\end{document}\n`;
+  await createBlankProject(tauriPage, `Failed compile ${Date.now()}`);
+  await showView(tauriPage, "split");
+  await replaceEditorSource(tauriPage, source(""));
+  await compileAndWait(tauriPage);
+  await waitForCompileIdle(tauriPage);
+  await tauriPage.waitForFunction(`${pdfText("quokka")} !== null`, 30_000);
+
+  await replaceEditorSource(tauriPage, source("\\input{no-such-chapter}\n"));
+  await tauriPage.click('[data-testid="compile-button"]');
+  await expect
+    .poll(
+      () =>
+        tauriPage.evaluate<string>(
+          `import("/src/store/compile.ts").then(({ useCompileStore }) => useCompileStore.getState().status)`,
+        ),
+      { timeout: 60_000 },
+    )
+    .toBe("error");
+
+  await clickPdfWord(tauriPage, "quokka");
+  await expect
+    .poll(
+      () =>
+        tauriPage.evaluate<string>(
+          `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => {
+            const { doc, selection } = getEditorView().state;
+            const { from, to } = selection.main;
+            return doc.lineAt(from).number + " " + doc.sliceString(from, to);
+          })`,
+        ),
+      { timeout: 15_000 },
+    )
+    .toBe("3 quokka");
 });
 
 test("the source and a PDF in its own window stay linked both ways, with Cmd+Shift+J pressed in either window", async ({ tauriPage }) => {

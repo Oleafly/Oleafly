@@ -332,6 +332,7 @@ describe("concurrent checks", () => {
 describe("a failed update check in the log", () => {
   it.each([
     ["error sending request for url (https://oleafly.com/latest.json)", logWarning, logError],
+    ["error decoding response body for url (https://oleafly.com/latest.json)", logWarning, logError],
     ["the platform `windows-x86_64` was not found", logError, logWarning],
   ])("%s", async (failure, expected, other) => {
     check.mockRejectedValue(failure);

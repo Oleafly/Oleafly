@@ -5070,8 +5070,11 @@ fn project_meta_for_enumeration_lock_held(
 ) -> Result<ProjectMeta, String> {
     paths::validate_project_id(project_id)?;
     let metadata_path = directory.join("project.json");
-    let metadata = std::fs::symlink_metadata(&metadata_path)
-        .map_err(|error| format!("project metadata is unavailable: {error}"))?;
+    let metadata =
+        std::fs::symlink_metadata(&metadata_path).map_err(|error| match error.kind() {
+            std::io::ErrorKind::NotFound => "it has no project.json".to_string(),
+            _ => format!("project metadata is unavailable: {error}"),
+        })?;
     if !metadata.is_file() || metadata.file_type().is_symlink() {
         return Err("project metadata is not a regular file".into());
     }
@@ -5079,7 +5082,16 @@ fn project_meta_for_enumeration_lock_held(
 }
 
 fn log_project_enumeration_skip(project_id: &str, error: &str) {
+    static LOGGED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
     let message = format!("Skipping project directory {project_id:?}: {error}");
+    let first = LOGGED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .get_or_insert_with(HashSet::new)
+        .insert(message.clone());
+    if !first {
+        return;
+    }
     #[cfg(debug_assertions)]
     eprintln!("{message}");
     let _ = append_app_log(message);
@@ -18646,7 +18658,11 @@ mod tests {
         assert_eq!(ids, ["published-project", "valid-project"]);
 
         let log = std::fs::read_to_string(data.join("app.log")).unwrap();
-        assert!(log.contains("missing-metadata"));
+        assert_eq!(
+            log.matches("\"missing-metadata\": it has no project.json")
+                .count(),
+            1
+        );
         assert!(log.contains("corrupt-metadata"));
         assert!(log.contains("invalid.project"));
         assert!(!log.contains(".oleafly-pdf-import-test"));

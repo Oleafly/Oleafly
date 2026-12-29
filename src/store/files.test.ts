@@ -1030,10 +1030,10 @@ describe("openProject", () => {
 
     await useFilesStore.getState().openProject("opened");
     await until(() =>
-      mocks.logError.mock.calls.some(([scope]) => scope === "tex pin status"),
+      mocks.logWarning.mock.calls.some(([scope]) => scope === "tex pin status"),
     );
 
-    expect(mocks.logError).toHaveBeenCalledWith(
+    expect(mocks.logWarning).toHaveBeenCalledWith(
       "tex pin status",
       "2 pinned packages are not installed: pgf,tools",
     );
@@ -1081,10 +1081,10 @@ describe("openProject", () => {
 
     await useFilesStore.getState().openProject("opened");
     await until(() =>
-      mocks.logError.mock.calls.some(([scope]) => scope === "tex pin status"),
+      mocks.logWarning.mock.calls.some(([scope]) => scope === "tex pin status"),
     );
 
-    expect(mocks.logError).toHaveBeenCalledWith(
+    expect(mocks.logWarning).toHaveBeenCalledWith(
       "tex pin status",
       "pinned with TeX Live 2026, compiling with TinyTeX",
     );

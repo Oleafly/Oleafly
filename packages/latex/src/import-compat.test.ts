@@ -619,6 +619,27 @@ describe("missingLatexFiles beyond packages and classes", () => {
     ]);
   });
 
+  it("names the file babel looks for when a language option is spelled differently", () => {
+    const missing = (language: string) =>
+      missingLatexFiles(
+        `! Package babel Error: Unknown option '${language}'. Either you misspelled it\n(babel)                or the language definition file ${language}.ldf\n(babel)                was not found.`,
+      );
+    expect(missing("russian")).toEqual(["russianb.ldf"]);
+    expect(missing("ukrainian")).toEqual(["ukraineb.ldf"]);
+    expect(missing("hungarian")).toEqual(["magyar.ldf"]);
+    expect(missing("lowersorbian")).toEqual(["lsorbian.ldf"]);
+    expect(missing("uppersorbian")).toEqual(["usorbian.ldf"]);
+    expect(missing("friulian")).toEqual(["friulan.ldf"]);
+    expect(missing("polutonikogreek")).toEqual(["greek.ldf"]);
+    expect(missing("bulgarian")).toEqual(["bulgarian.ldf"]);
+  });
+
+  it("reads a missing font encoding", () => {
+    expect(missingLatexFiles("! Package fontenc Error: Encoding file `t2aenc.def' not found.")).toEqual([
+      "t2aenc.def",
+    ]);
+  });
+
   it("maps a missing tikz library to its code file", () => {
     const log = "! Package tikz Error: I did not find the tikz library 'quantikz2'. I looked for files named";
     expect(missingLatexFiles(log)).toEqual(["tikzlibraryquantikz2.code.tex"]);

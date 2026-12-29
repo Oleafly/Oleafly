@@ -196,18 +196,18 @@ function bulkTexGap(status: ProjectTexStatus): TexDistributionGap | null {
 function logTexPinStatus(status: ProjectTexStatus, gap: TexDistributionGap | null): void {
   const missing = status.missing_packages;
   if (gap) {
-    void logError(
+    void logWarning(
       "tex pin status",
       `pinned with ${gap.pinned}, ${gap.local} is missing ${gap.count} of its packages`,
     );
   } else if (missing.length > 0) {
-    void logError(
+    void logWarning(
       "tex pin status",
       `${missing.length} pinned packages are not installed: ${texGapSignature(missing)}`,
     );
   }
   if (status.distribution_differs && status.local_label) {
-    void logError(
+    void logWarning(
       "tex pin status",
       `pinned with ${status.pinned_label ?? "an unknown distribution"}, compiling with ${status.local_label}`,
     );
@@ -379,7 +379,7 @@ function reportFileOpenFailure(projectId: string, path: string, error: unknown):
     void useFilesStore
       .getState()
       .refreshTree({ keepUnchanged: true })
-      .catch((failure) => logError("list files after one was gone", failure));
+      .catch((error_) => logError("list files after one was gone", error_));
     return;
   }
   if (String(error).includes(UNSUPPORTED_ENCODING)) {

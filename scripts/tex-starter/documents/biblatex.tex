@@ -1,0 +1,12 @@
+\documentclass{article}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric-comp]{biblatex}
+\begin{filecontents}[overwrite]{refs.bib}
+@article{a, author={A. Author}, title={Title}, journal={Journal}, year={2020}, doi={10.1000/1}}
+\end{filecontents}
+\addbibresource{refs.bib}
+\begin{document}
+Cite \cite{a}.
+\printbibliography
+\end{document}

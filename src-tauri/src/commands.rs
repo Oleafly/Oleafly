@@ -503,6 +503,7 @@ pub async fn compile_project(
         state.compile_cancel.unless_requested(fetch).await;
     }
 
+    crate::app_usage::compile_started(engine.id());
     let started_ns = crate::pdf_review::now_ns();
     let run = || {
         crate::document_engine::compile(CompileRequest {
@@ -540,6 +541,7 @@ pub async fn compile_project(
     }
     let stopped = cancel_scope.finish();
     if stopped {
+        crate::app_usage::compile_stopped(engine.id());
         result.ok = false;
         result.stopped = true;
         result.output_revision = None;

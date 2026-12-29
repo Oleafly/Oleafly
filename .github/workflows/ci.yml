@@ -350,7 +350,7 @@ jobs:
       - name: Validate translations
         run: pnpm i18n:validate
       - name: Test dictionary catalogs, Windows download confinement and the Tauri version check
-        run: node --test scripts/biber/harden-biber.node-tests.mjs scripts/dictionaries/build-catalog.node-tests.mjs scripts/fetch-language-servers.node-tests.mjs scripts/hunspell.node-tests.mjs scripts/check-tauri-versions.node-tests.mjs scripts/typst/build-toolchain-catalog.node-tests.mjs scripts/stage-windows-vcruntime.node-tests.mjs
+        run: node --test scripts/biber/harden-biber.node-tests.mjs scripts/dictionaries/build-catalog.node-tests.mjs scripts/fetch-language-servers.node-tests.mjs scripts/fetch-tex-starter.node-tests.mjs scripts/hunspell.node-tests.mjs scripts/check-tauri-versions.node-tests.mjs scripts/typst/build-toolchain-catalog.node-tests.mjs scripts/stage-windows-vcruntime.node-tests.mjs
       - name: Typecheck and build
         run: pnpm build
       - name: Check performance budgets
@@ -448,6 +448,9 @@ jobs:
       - name: Stage checksum-pinned Tinymist resource archive
         run: node scripts/fetch-language-servers.mjs --server tinymist --target x86_64-unknown-linux-gnu --install-mode resource
 
+      - name: Build the TeX starter pack
+        run: node scripts/fetch-tex-starter.mjs
+
       - name: Smoke-test Tinymist resource extraction and LSP handshake
         run: node scripts/smoke-language-servers.mjs --server tinymist
 
@@ -507,6 +510,7 @@ jobs:
         env:
           LLVM_PROFILE_FILE_NAME: oleafly-%4m.profraw
           OLEAFLY_REQUIRE_REAL_QUARTO: "1"
+          OLEAFLY_REQUIRE_TEX_STARTER: "1"
         run: |
           mkdir -p coverage/rust
           python3 scripts/run-nextest.py coverage
@@ -524,6 +528,7 @@ jobs:
         if: github.event_name != 'push' && github.event_name != 'pull_request'
         env:
           OLEAFLY_REQUIRE_REAL_QUARTO: "1"
+          OLEAFLY_REQUIRE_TEX_STARTER: "1"
         run: python3 scripts/run-nextest.py workspace
 
       - name: Format check
@@ -664,12 +669,16 @@ jobs:
       - name: Stage checksum-pinned Tinymist resource archive
         run: node scripts/fetch-language-servers.mjs --server tinymist --target x86_64-pc-windows-msvc --install-mode resource
 
+      - name: Build the TeX starter pack
+        run: node scripts/fetch-tex-starter.mjs
+
       # Oleafly Server ships as a Linux container and static Linux programs, so
       # its own tests and lints run on the Linux job only. The desktop and sync
       # engine tests here still build it as a dev-dependency.
       - name: Run the native Windows test suite
         env:
           OLEAFLY_EMBED_TEST_MANIFEST: "1"
+          OLEAFLY_REQUIRE_TEX_STARTER: "1"
         run: python scripts/run-nextest.py windows
 
       - name: Lint all native Windows targets
@@ -925,7 +934,7 @@ jobs:
       # download instead of a build.
       - name: Compute the packaged app cache key
         id: e2e-app-key
-        run: echo "key=e2e-app-macos-v2-${{ hashFiles('src/**', 'packages/**', 'crates/**', 'vendor/**', 'src-tauri/src/**', 'src-tauri/Cargo.toml', 'src-tauri/build.rs', 'src-tauri/tauri.conf.json', 'src-tauri/tauri.e2e.conf.json', 'src-tauri/tauri.macos.conf.json', 'src-tauri/capabilities/**', 'src-tauri/resources/**', 'src-tauri/icons/**', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm-lock.yaml', 'vite.config.ts', 'tsconfig.json', 'index.html', 'public/**', 'patches/**', 'scripts/fetch-tectonic.sh', 'scripts/fetch-biber.sh', 'scripts/biber/harden-biber.mjs', 'scripts/fetch-pandoc.sh', 'scripts/fetch-typst.sh', 'scripts/typst/bundled-typst.mjs', 'scripts/fetch-language-servers.mjs', 'scripts/tauri-sandbox.mjs') }}" >> "$GITHUB_OUTPUT"
+        run: echo "key=e2e-app-macos-v2-${{ hashFiles('src/**', 'packages/**', 'crates/**', 'vendor/**', 'src-tauri/src/**', 'src-tauri/Cargo.toml', 'src-tauri/build.rs', 'src-tauri/tauri.conf.json', 'src-tauri/tauri.e2e.conf.json', 'src-tauri/tauri.macos.conf.json', 'src-tauri/capabilities/**', 'src-tauri/resources/**', 'src-tauri/icons/**', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm-lock.yaml', 'vite.config.ts', 'tsconfig.json', 'index.html', 'public/**', 'patches/**', 'scripts/fetch-tectonic.sh', 'scripts/fetch-biber.sh', 'scripts/biber/harden-biber.mjs', 'scripts/fetch-pandoc.sh', 'scripts/fetch-typst.sh', 'scripts/typst/bundled-typst.mjs', 'scripts/fetch-language-servers.mjs', 'scripts/fetch-tex-starter.mjs', 'scripts/tex-starter/files.txt', 'scripts/tauri-sandbox.mjs') }}" >> "$GITHUB_OUTPUT"
 
       - name: Restore the packed app from the cache
         id: e2e-app-cache
@@ -1005,6 +1014,10 @@ jobs:
       - name: Stage checksum-pinned Tinymist resource archive
         if: steps.e2e-app-cache.outputs.cache-hit != 'true'
         run: node scripts/fetch-language-servers.mjs --server tinymist --target aarch64-apple-darwin --install-mode resource
+
+      - name: Build the TeX starter pack
+        if: steps.e2e-app-cache.outputs.cache-hit != 'true'
+        run: node scripts/fetch-tex-starter.mjs
 
       # Third-platform coverage for the shared crates, moved here from the
       # shard jobs so shards stay pure test runners. The sandbox, secrets,
@@ -1107,7 +1120,7 @@ jobs:
       # download instead of a build.
       - name: Compute the packaged app cache key
         id: e2e-app-key
-        run: echo "key=e2e-app-linux-v2-${{ hashFiles('src/**', 'packages/**', 'crates/**', 'vendor/**', 'src-tauri/src/**', 'src-tauri/Cargo.toml', 'src-tauri/build.rs', 'src-tauri/tauri.conf.json', 'src-tauri/tauri.e2e.conf.json', 'src-tauri/tauri.linux.conf.json', 'src-tauri/linux/**', 'src-tauri/capabilities/**', 'src-tauri/resources/**', 'src-tauri/icons/**', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm-lock.yaml', 'vite.config.ts', 'tsconfig.json', 'index.html', 'public/**', 'patches/**', 'scripts/fetch-tectonic.sh', 'scripts/fetch-biber.sh', 'scripts/biber/harden-biber.mjs', 'scripts/fetch-pandoc.sh', 'scripts/fetch-typst.sh', 'scripts/typst/bundled-typst.mjs', 'scripts/fetch-language-servers.mjs', 'scripts/tauri-sandbox.mjs') }}" >> "$GITHUB_OUTPUT"
+        run: echo "key=e2e-app-linux-v2-${{ hashFiles('src/**', 'packages/**', 'crates/**', 'vendor/**', 'src-tauri/src/**', 'src-tauri/Cargo.toml', 'src-tauri/build.rs', 'src-tauri/tauri.conf.json', 'src-tauri/tauri.e2e.conf.json', 'src-tauri/tauri.linux.conf.json', 'src-tauri/linux/**', 'src-tauri/capabilities/**', 'src-tauri/resources/**', 'src-tauri/icons/**', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm-lock.yaml', 'vite.config.ts', 'tsconfig.json', 'index.html', 'public/**', 'patches/**', 'scripts/fetch-tectonic.sh', 'scripts/fetch-biber.sh', 'scripts/biber/harden-biber.mjs', 'scripts/fetch-pandoc.sh', 'scripts/fetch-typst.sh', 'scripts/typst/bundled-typst.mjs', 'scripts/fetch-language-servers.mjs', 'scripts/fetch-tex-starter.mjs', 'scripts/tex-starter/files.txt', 'scripts/tauri-sandbox.mjs') }}" >> "$GITHUB_OUTPUT"
 
       - name: Restore the packed app from the cache
         id: e2e-app-cache
@@ -1219,6 +1232,10 @@ jobs:
       - name: Stage checksum-pinned Tinymist resource archive
         if: steps.e2e-app-cache.outputs.cache-hit != 'true'
         run: node scripts/fetch-language-servers.mjs --server tinymist --target x86_64-unknown-linux-gnu --install-mode resource
+
+      - name: Build the TeX starter pack
+        if: steps.e2e-app-cache.outputs.cache-hit != 'true'
+        run: node scripts/fetch-tex-starter.mjs
 
       - name: Build the packaged e2e app
         if: steps.e2e-app-cache.outputs.cache-hit != 'true'
@@ -1852,7 +1869,7 @@ jobs:
       - name: Compute the packaged app cache key
         id: e2e-app-key
         shell: bash
-        run: echo "key=e2e-app-windows-v2-${{ hashFiles('src/**', 'packages/**', 'crates/**', 'vendor/**', 'src-tauri/src/**', 'src-tauri/Cargo.toml', 'src-tauri/build.rs', 'src-tauri/tauri.conf.json', 'src-tauri/tauri.e2e.conf.json', 'src-tauri/tauri.windows.conf.json', 'src-tauri/windows/**', 'src-tauri/capabilities/**', 'src-tauri/resources/**', 'src-tauri/icons/**', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm-lock.yaml', 'vite.config.ts', 'tsconfig.json', 'index.html', 'public/**', 'patches/**', 'scripts/fetch-tectonic.sh', 'scripts/fetch-biber.sh', 'scripts/biber/harden-biber.mjs', 'scripts/fetch-pandoc.sh', 'scripts/fetch-typst.sh', 'scripts/stage-windows-vcruntime.mjs', 'scripts/typst/bundled-typst.mjs', 'scripts/fetch-language-servers.mjs', 'scripts/tauri-sandbox.mjs') }}" >> "$GITHUB_OUTPUT"
+        run: echo "key=e2e-app-windows-v2-${{ hashFiles('src/**', 'packages/**', 'crates/**', 'vendor/**', 'src-tauri/src/**', 'src-tauri/Cargo.toml', 'src-tauri/build.rs', 'src-tauri/tauri.conf.json', 'src-tauri/tauri.e2e.conf.json', 'src-tauri/tauri.windows.conf.json', 'src-tauri/windows/**', 'src-tauri/capabilities/**', 'src-tauri/resources/**', 'src-tauri/icons/**', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm-lock.yaml', 'vite.config.ts', 'tsconfig.json', 'index.html', 'public/**', 'patches/**', 'scripts/fetch-tectonic.sh', 'scripts/fetch-biber.sh', 'scripts/biber/harden-biber.mjs', 'scripts/fetch-pandoc.sh', 'scripts/fetch-typst.sh', 'scripts/stage-windows-vcruntime.mjs', 'scripts/typst/bundled-typst.mjs', 'scripts/fetch-language-servers.mjs', 'scripts/fetch-tex-starter.mjs', 'scripts/tex-starter/files.txt', 'scripts/tauri-sandbox.mjs') }}" >> "$GITHUB_OUTPUT"
 
       - name: Restore the packed app from the cache
         id: e2e-app-cache
@@ -1930,6 +1947,10 @@ jobs:
         if: steps.e2e-app-cache.outputs.cache-hit != 'true'
         shell: bash
         run: node scripts/fetch-language-servers.mjs --server tinymist --target x86_64-pc-windows-msvc --install-mode resource
+
+      - name: Build the TeX starter pack
+        if: steps.e2e-app-cache.outputs.cache-hit != 'true'
+        run: node scripts/fetch-tex-starter.mjs
 
       - name: Smoke-test Typst sidecar
         if: steps.e2e-app-cache.outputs.cache-hit != 'true'

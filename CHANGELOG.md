@@ -7,11 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Your first PDF from a LaTeX or Markdown project is ready in seconds, even without internet. The installer now includes the LaTeX files most papers need, which adds about 15 MB. Oleafly used to download them during the first compile, and that could take minutes on a slow connection. It still downloads less common packages when a document asks for them.
+
 ### Fixed
 
 - Ollama and other model servers on your own computer work when Windows or macOS is set to use a proxy. Oleafly sent those requests to the proxy, which answered "502 Bad Gateway". MCP servers and LanguageTool running on your computer had the same problem.
 - On Windows, jumping between the source and the PDF works when the project folder has a name in Chinese, Japanese or another script that TeX writes in the Windows code page.
 - On Windows, version history includes files in OneDrive and other synced folders once they are downloaded. It could take them for links and leave them out.
+- A click on the PDF goes to the right place in the source while the next compile runs, and after one that fails. The click could do nothing when the word was in another file or repeated many times.
+- Suggestions, hover help and error checks in Typst and LaTeX files keep working when you type an emoji. Some emoji could stop them.
+- On Windows, a save goes through when another program has the file open for a moment. It could fail with error 1175.
+- With TinyTeX, documents in Russian, Ukrainian, Bulgarian and Vietnamese compile once you accept the package offers. Oleafly missed some of the packages they need. For Russian and Ukrainian it also asked TeX Live for a language file that doesn't exist.
+- Downloading a template pack tries again when the server is busy. One busy answer used to stop the whole download.
 - If you rename or delete the main document right after it compiles, version history skips that compile and doesn't report a failure.
 - When you open a file that was moved or deleted outside Oleafly, the message says it's gone and the file list updates.
 - Skills load the first time you start Oleafly. They could stop with "Could not create the skills directory".
