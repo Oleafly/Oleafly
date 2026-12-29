@@ -123,4 +123,83 @@ describe("choosing a page layout", () => {
     expect(result.current.isFs).toBe(false);
     expect(result.current.scale).toBe(1.2);
   });
+
+  it("refits preview on exiting fullscreen when a fit mode was active", () => {
+    const { result, calls } = reading(2, { page: 2, fraction: 0 });
+    const root = document.createElement("div");
+    let fullscreenElement: Element | null = null;
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      get: () => fullscreenElement,
+    });
+    let frameCallback: FrameRequestCallback | null = null;
+    const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      frameCallback = cb;
+      return 7;
+    });
+    const cancel = vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+    act(() => {
+      result.current.rootRef.current = root;
+      result.current.fitPreview("width");
+    });
+    calls.length = 0;
+    act(() => {
+      fullscreenElement = root;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    act(() => {
+      fullscreenElement = null;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    expect(raf).toHaveBeenCalledTimes(1);
+    act(() => {
+      frameCallback?.(16);
+    });
+    expect(calls).toEqual(["fit width"]);
+    act(() => {
+      fullscreenElement = root;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    act(() => {
+      fullscreenElement = null;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    expect(cancel).not.toHaveBeenCalled();
+    raf.mockRestore();
+    cancel.mockRestore();
+  });
+
+  it("cancels pending fullscreen restore frame on unmount", () => {
+    const root = document.createElement("div");
+    let fullscreenElement: Element | null = null;
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      get: () => fullscreenElement,
+    });
+    const raf = vi.spyOn(window, "requestAnimationFrame").mockReturnValue(9);
+    const cancel = vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+    const viewer = {
+      getPosition: () => ({ page: 1, fraction: 0 }),
+      gotoPosition: vi.fn(),
+      getFitScale: vi.fn(() => 0.9),
+    };
+    const { result, unmount } = renderHook(() => usePdfReader({ positionKey: null, hasDocument: true }));
+    act(() => {
+      result.current.rootRef.current = root;
+      result.current.pdfRef.current = viewer as unknown as PdfViewerHandle;
+      result.current.fitPreview("height");
+    });
+    act(() => {
+      fullscreenElement = root;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    act(() => {
+      fullscreenElement = null;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    unmount();
+    expect(cancel).toHaveBeenCalledWith(9);
+    raf.mockRestore();
+    cancel.mockRestore();
+  });
 });

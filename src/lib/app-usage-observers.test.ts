@@ -26,6 +26,7 @@ import { useInlineEditStore } from "@/store/inlineEdit";
 import { useLibraryLayoutStore } from "@/store/library-layout";
 import { usePlanModeStore } from "@/store/plan-mode";
 import { useSettingsStore } from "@/store/settings";
+import { useTourStore } from "@/store/tours";
 import { useVisualModeStore } from "@/store/visual-mode";
 import { useZenStore } from "@/store/zen";
 import { useZoteroConnectorStore } from "@/store/zotero-connector";
@@ -81,6 +82,7 @@ beforeEach(() => {
     layout: EMPTY_LAYOUT,
     place: { workspace: "main", folder: null },
   });
+  useTourStore.getState().resetAll();
 });
 
 afterEach(() => {
@@ -232,5 +234,124 @@ describe("installAppUsageObservers", () => {
     expect(countUse).toHaveBeenCalledWith("workspace.create");
     expect(countUse).toHaveBeenCalledWith("folder.create");
     expect(countUse).toHaveBeenCalledWith("folder.open");
+
+    useLibraryLayoutStore.setState({
+      layout: {
+        ...EMPTY_LAYOUT,
+        revision: 2,
+        workspaces: [...EMPTY_LAYOUT.workspaces, { id: "w2", name: "Lab" }],
+        folders: [
+          { id: "f1", workspace: "main", parent: null, name: "Papers", color: "#fff" },
+          { id: "f2", workspace: "main", parent: "f1", name: "2026", color: "#fff" },
+        ],
+      },
+      place: { workspace: "main", folder: "f2" },
+    });
+    expect(countUse).toHaveBeenCalledWith("workspace.switch");
+    expect(trackEvent).toHaveBeenCalledWith("folder.create", "workspace", {
+      props: { nested: true, total: 2 },
+    });
+
+    useLivePagesStore.setState({ shown: true, projectId: "p2", engine: "typst" });
+    expect(trackEvent).toHaveBeenCalledWith("live.pages", "live", {
+      props: { engine: "typst", compiler: "tinymist" },
+    });
+  });
+
+  it("tracks config flags, enum settings, view mode, markdown layout, tools, and tours", () => {
+    snapshotConfig = {
+      ai_api_key: "",
+      ai_keys: { openai: "sk-key" },
+      ai_custom_providers: [{ id: "custom" }],
+      ai_pdf_capture: false,
+      checkpoints_enabled: false,
+      git_auto_init: true,
+      github_connected: true,
+      mcp_enabled: false,
+      mcp_servers: [],
+      research_tasks_enabled: false,
+      research_background_enabled: true,
+      cua_driver: { enabled: true, apps: [], sites: [] },
+    };
+    useSettingsStore.setState({ pdfViewer: "skim" as ReturnType<typeof useSettingsStore.getState>["pdfViewer"] });
+    installAppUsageObservers();
+    expect(countUse).toHaveBeenCalledWith("cfg.ai_configured");
+    expect(countUse).toHaveBeenCalledWith("cfg.ext_pdf_viewer.skim");
+    expect(countUse).toHaveBeenCalledWith("cfg.git_auto_init");
+    expect(countUse).toHaveBeenCalledWith("cfg.github_connected");
+    expect(countUse).toHaveBeenCalledWith("cfg.ai_custom_provider");
+    expect(countUse).toHaveBeenCalledWith("cfg.research_background");
+    expect(countUse).toHaveBeenCalledWith("exp.cua_driver");
+
+    countUse.mockClear();
+    trackEvent.mockClear();
+
+    useSettingsStore.setState({
+      editorKeymap: "texstudio" as ReturnType<typeof useSettingsStore.getState>["editorKeymap"],
+      pdfViewer: "none" as ReturnType<typeof useSettingsStore.getState>["pdfViewer"],
+      pdfSyncByDefault: false,
+      viewMode: "pdf",
+      paletteOpen: true,
+    });
+    expect(countUse).toHaveBeenCalledWith("cfg.keymap.texstudio");
+    expect(countUse).not.toHaveBeenCalledWith("cfg.ext_pdf_viewer.none");
+    expect(trackEvent).toHaveBeenCalledWith("setting.change", "config", {
+      props: { key: "keymap", value: "texstudio" },
+    });
+    expect(countUse).toHaveBeenCalledWith("editor.view.pdf");
+    expect(countUse).toHaveBeenCalledWith("editor.palette");
+
+    useVisualModeStore.setState({
+      files: { "main.tex": "code" },
+      markdownSplitLayout: "preview",
+    });
+    useVisualModeStore.setState({
+      files: { "main.tex": "code" },
+    });
+    expect(countUse).toHaveBeenCalledWith("editor.md_layout.preview");
+
+    useHomeViewStore.setState({ page: "reference", activeReferenceTool: "bibtex" as never });
+    expect(countUse).toHaveBeenCalledWith("tool.page.reference");
+    expect(countUse).toHaveBeenCalledWith("tool.bibtex");
+
+    useHomeViewStore.setState({ page: "notes", activeReferenceTool: null });
+    expect(countUse).toHaveBeenCalledWith("tool.page.notes");
+
+    const firstTourId = Object.keys(useTourStore.getState().tours)[0] as keyof ReturnType<
+      typeof useTourStore.getState
+    >["tours"];
+    useTourStore.setState((state) => ({
+      activeTourId: firstTourId,
+      tours: {
+        ...state.tours,
+        [firstTourId]: { ...state.tours[firstTourId], status: "completed" },
+      },
+    }));
+    expect(countUse).toHaveBeenCalledWith("onboarding.tour.start");
+    expect(countUse).toHaveBeenCalledWith("onboarding.tour.complete");
+    useLibraryLayoutStore.setState((state) => ({
+      layout: { ...state.layout, revision: state.layout.revision + 1 },
+    }));
+    useLivePagesStore.setState({ shown: true, projectId: "p2", engine: "typst", busy: true });
+  });
+
+  it("handles null snapshot config cleanly and ignores repeat installs", () => {
+    snapshotConfig = null;
+    installAppUsageObservers();
+    installAppUsageObservers();
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith(
+      "app.config",
+      "config",
+      expect.objectContaining({
+        props: expect.objectContaining({ ai_configured: false }),
+      }),
+    );
+    countUse.mockClear();
+    trackEvent.mockClear();
+    useLivePagesStore.setState({ shown: false, projectId: "p1", engine: null });
+    useHomeViewStore.setState({ page: "library" });
+    useDiffStore.setState({ diffs: [], activeKey: "missing" });
+    expect(countUse).not.toHaveBeenCalled();
   });
 });

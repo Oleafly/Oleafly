@@ -89,18 +89,36 @@ describe("counting and flushing", () => {
     expect(record).not.toHaveBeenCalled();
     vi.mocked(document.hasFocus).mockReturnValue(true);
     window.dispatchEvent(new Event("wheel"));
+    window.dispatchEvent(new Event("wheel"));
     vi.advanceTimersByTime(10_000);
     usage.flushUse();
     expect(record).toHaveBeenLastCalledWith({}, 10);
+    window.dispatchEvent(new Event("blur"));
+    window.dispatchEvent(new KeyboardEvent("keydown"));
+    vi.advanceTimersByTime(5_000);
+    usage.flushUse();
+    expect(record).toHaveBeenLastCalledWith({}, 5);
   });
 
   it("batches structured events and flushes them", async () => {
     const { usage } = await load();
-    usage.trackEvent("app.boot", "perf", { ok: true, durMs: 412.6, props: { mount_ms: 120, empty: "  " } });
+    usage.trackEvent("   ", "perf");
+    usage.trackEvent("app.boot", "   ");
+    usage.trackEvent("app.boot", "perf", {
+      ok: true,
+      durMs: 412.6,
+      props: { mount_ms: 120, empty: "  ", flag: true, label: "ok", skip: null, "   ": 1 },
+    });
+    usage.trackEvent("app.noop", "perf", { props: { empty: "  " } });
+    for (let i = 0; i < 205; i += 1) usage.trackEvent("app.fill", "perf");
     usage.flushUse(1_000_000);
-    expect(sendEvents).toHaveBeenCalledWith([
-      { e: "app.boot", cat: "perf", ok: true, durMs: 413, props: { mount_ms: 120 } },
-    ]);
+    expect(sendEvents).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        { e: "app.boot", cat: "perf", ok: true, durMs: 413, props: { mount_ms: 120, flag: true, label: "ok" } },
+        { e: "app.noop", cat: "perf" },
+      ]),
+    );
+    expect(sendEvents.mock.calls[0]?.[0]).toHaveLength(200);
     sendEvents.mockClear();
     usage.flushUse(1_000_000);
     expect(sendEvents).not.toHaveBeenCalled();
@@ -113,10 +131,11 @@ describe("counting and flushing", () => {
     Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));
     expect(record).toHaveBeenCalledWith({ "tab.notes": 1 }, 0);
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
     usage.countUse("tab.files");
     window.dispatchEvent(new Event("pagehide"));
     expect(record).toHaveBeenLastCalledWith({ "tab.files": 1 }, 0);
-    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
   });
 
   it("swallows a failed send", async () => {
