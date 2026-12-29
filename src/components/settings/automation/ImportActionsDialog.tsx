@@ -76,7 +76,7 @@ async function addCompilerOptions(compilers: readonly CheckedCompiler[]): Promis
   const { load, save } = useCompilerOptionsStore.getState();
   await load();
   const { lines } = useCompilerOptionsStore.getState();
-  await save(Object.fromEntries(compilers.map((item) => [item.name, optionsToPass(item).reduce(addOption, lines[item.name] ?? "")])));
+  await save(Object.fromEntries(compilers.map((item) => [item.name, optionsToPass(item).reduce((line, option) => addOption(line, option), lines[item.name] ?? "")])));
 }
 
 const newId = (index: number) => `import-${Date.now().toString(36)}-${index.toString(36)}`;
