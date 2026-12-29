@@ -295,7 +295,9 @@ const limits = {
   // The names of the Wrap text snippets and what a snippet's shortcut can say
   // add 1,548. The live pages take it to 1,178,606.
   // The names and messages of workspaces and folders take it to 1,187,239.
-  largestLocaleChunk: 1_190_000,
+  // The default app and project code texts, translated from English, take it to
+  // 1,190,370.
+  largestLocaleChunk: 1_195_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
   // 399,167 bytes, and 400,861 with them. Actions take it to 402,907, and the
