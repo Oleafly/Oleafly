@@ -339,7 +339,13 @@ MiKTeX, or TinyTeX) via `latexmk` while preserving Oleafly's artifact layout.
   including `order=letter`, `nomencl` lists, and `glossaries-extra` record
   glossaries with `bib2gls`. bib2gls runs for the resources
   `\GlsXtrLoadResources` writes, which are named after the job, and runs again
-  when a chapter's `\gls` use changes. Glossaries and nomenclature use the flavor's
+  when a chapter's `\gls` use changes. bib2gls 3.9 and older refuse a folder
+  whose name starts with a dot, and releases before 3.5 don't know
+  `--log-encoding`. When one stops for either reason, the rule runs it again in
+  a temporary folder and copies the glossary back. That folder gets one `.aux`
+  file with the chapters merged in, because 3.9 can't find a chapter's own file
+  when it is given an output folder. `openout_any` stays `p`, so a document
+  can't make bib2gls write outside the project. Glossaries and nomenclature use the flavor's
   indexer, so upLaTeX gets `upmendex`. `xindy` and lists added with
   `\newglossary` are not built, and the compile warns when one is missing from
   the PDF. If bib2gls can't start Java, the error says so.
