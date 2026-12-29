@@ -69,10 +69,14 @@ impl DiskHost for Heard {
             return;
         }
         self.held.store(true, Ordering::SeqCst);
-        let started = Instant::now();
-        while self.holding.load(Ordering::SeqCst) && started.elapsed() < Duration::from_secs(10) {
-            std::thread::sleep(Duration::from_millis(10));
-        }
+        hold_while(|| self.holding.load(Ordering::SeqCst));
+    }
+}
+
+fn hold_while(waiting: impl Fn() -> bool) {
+    let started = Instant::now();
+    while waiting() && started.elapsed() < WAIT {
+        std::thread::sleep(Duration::from_millis(5));
     }
 }
 
@@ -561,10 +565,7 @@ fn a_file_saved_while_the_writer_records_a_coauthors_text_still_reaches_the_serv
         let before = recorded();
         *guard(&BEFORE_READ) = Some(Arc::new(move |path: &str| {
             pause_at(&RECORD_LATE, &root, None);
-            let started = Instant::now();
-            while path == INTRO && recorded() == before && started.elapsed() < WAIT {
-                std::thread::sleep(Duration::from_millis(5));
-            }
+            hold_while(|| path == INTRO && recorded() == before);
         }));
         rig.live
             .import_paths(Some(vec![INTRO.to_owned()]))
