@@ -15,6 +15,7 @@ const PUBLICATION_START_DELAY: std::time::Duration = std::time::Duration::from_m
 pub enum CheckpointSkipReason {
     StorageUnavailable,
     IncompleteCapture,
+    HistoryFull,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -117,11 +118,18 @@ fn outcome_from_failure(failure: AdapterFailure) -> CheckpointPublicationOutcome
             format!("Checkpoint not saved. {}", failure.detail),
             "Check the affected files and folder permissions, then compile again.",
         ),
-        Some(reason) => CheckpointPublicationOutcome::skipped(
-            reason,
-            "Checkpoint not saved. Checkpoint storage is full or not writable.",
-            "Free some disk space or check folder permissions, then compile again.",
+        Some(CheckpointSkipReason::HistoryFull) => CheckpointPublicationOutcome::skipped(
+            CheckpointSkipReason::HistoryFull,
+            "Checkpoint not saved. This project's version history is full.",
+            "Delete older checkpoints, then compile again.",
         ),
+        Some(reason @ CheckpointSkipReason::StorageUnavailable) => {
+            CheckpointPublicationOutcome::skipped(
+                reason,
+                "Checkpoint not saved. Checkpoint storage is full or not writable.",
+                "Free some disk space or check folder permissions, then compile again.",
+            )
+        }
     }
 }
 
@@ -148,7 +156,7 @@ fn current_checkpoint_matches(
 
 fn history_failure(context: &str, error: oleafly_history::HistoryError) -> AdapterFailure {
     AdapterFailure {
-        reason: storage_reason(&error),
+        reason: skip_reason(&error),
         detail: format!("{context}: {error}"),
     }
 }
@@ -162,7 +170,10 @@ fn capture_failure(error: oleafly_history::HistoryError) -> AdapterFailure {
     failure
 }
 
-fn storage_reason(error: &oleafly_history::HistoryError) -> Option<CheckpointSkipReason> {
+fn skip_reason(error: &oleafly_history::HistoryError) -> Option<CheckpointSkipReason> {
+    if matches!(error, oleafly_history::HistoryError::HistoryFull) {
+        return Some(CheckpointSkipReason::HistoryFull);
+    }
     if let oleafly_history::HistoryError::Io(io) = error {
         if matches!(
             io.kind(),
@@ -1260,7 +1271,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_storage_failure_tells_the_writer_what_to_do() {
+    fn a_full_disk_and_a_full_history_tell_the_writer_what_to_do() {
         let full = super::history_failure(
             "the checkpoint could not be published",
             HistoryError::Io(std::io::Error::other("No space left on device")),
@@ -1296,6 +1307,20 @@ mod tests {
         assert_eq!(
             unwritable.reason,
             Some(CheckpointSkipReason::StorageUnavailable)
+        );
+
+        let history_full = super::history_failure(
+            "the checkpoint could not be published",
+            HistoryError::HistoryFull,
+        );
+        assert_eq!(
+            serde_json::to_value(outcome_from_failure(history_full)).unwrap(),
+            serde_json::json!({
+                "status": "skipped",
+                "reason": "history_full",
+                "message": "Checkpoint not saved. This project's version history is full.",
+                "suggestion": "Delete older checkpoints, then compile again."
+            })
         );
 
         let corrupt = super::history_failure(

@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getEditorView } from "@/components/editor/cm/controller";
 import { i18n } from "@/i18n";
 import { releaseBootSplash } from "@/lib/boot-telemetry";
+import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { logError } from "@/lib/log";
 import { REOPENS, type ReloadRestore, takeReloadRestore, type WindowLocation } from "@/lib/reload-restore";
 import { toast } from "@/lib/toast";
@@ -110,6 +111,7 @@ export async function startStuckWindowRestore(): Promise<() => void> {
   let noted = locationOf(useFilesStore.getState());
   noteLocation(noted);
   const renote = () => {
+    if (E2E_HOOKS && "__E2E_RELOAD_PENDING__" in globalThis) return;
     const next = locationOf(useFilesStore.getState());
     if (sameLocation(next, noted)) return;
     noted = next;

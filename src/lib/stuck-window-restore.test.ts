@@ -91,6 +91,7 @@ describe("telling Rust where the window is", () => {
     stop?.();
     stop = null;
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it("notes each change of project, file or tabs once", async () => {
@@ -128,6 +129,18 @@ describe("telling Rust where the window is", () => {
     mocks.caret.line = 41;
     vi.advanceTimersByTime(10_000);
     expect(notes()).toHaveLength(2);
+  });
+
+  it("notes nothing more once the test fixture has asked for a fresh reload", async () => {
+    vi.useFakeTimers();
+    useFilesStore.setState({ projectId: "p1", activePath: "main.typ", openTabs: ["main.typ"] });
+    mocks.caret.line = 3;
+    stop = await startStuckWindowRestore();
+    vi.stubGlobal("__E2E_RELOAD_PENDING__", true);
+    mocks.caret.line = 40;
+    vi.advanceTimersByTime(5_000);
+    useFilesStore.setState({ activePath: "refs.bib" });
+    expect(notes().map((location) => location?.line)).toEqual([3]);
   });
 
   it("keeps noting when Rust cannot be told", async () => {

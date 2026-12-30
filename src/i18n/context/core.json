@@ -122,7 +122,8 @@
   },
   "checkpoint": {
     "storageUnavailable": "Shown once after a compile when the automatic version checkpoint could not be written to disk",
-    "incompleteCapture": "Shown after several compiles in a row could not record a version checkpoint because some files were unreadable"
+    "incompleteCapture": "Shown after several compiles in a row could not record a version checkpoint because some files were unreadable",
+    "historyFull": "Shown once after a compile when the project's version history has reached its limit. Versioning is the name of the window that lists the checkpoints"
   },
   "missingPackages": {
     "systemHint": {

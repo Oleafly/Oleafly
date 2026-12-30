@@ -362,7 +362,8 @@
   "checkpoint": {
     "library_history_for_folder": "Denne kontrolpunkthistorik stammer fra et projekt i dit Oleafly-bibliotek, så den kan ikke bruges med en mappe, du har åbnet, hvor den ligger.",
     "folder_history_for_library": "Denne kontrolpunkthistorik stammer fra en mappe, du har åbnet, hvor den ligger, så den kan ikke bruges med et projekt i dit Oleafly-bibliotek.",
-    "restore_path_blocked": "Oleafly kan ikke gendanne {{path}}, fordi et link eller noget andet, der ikke er en fil, er i vejen. Flyt det, og prøv igen."
+    "restore_path_blocked": "Oleafly kan ikke gendanne {{path}}, fordi et link eller noget andet, der ikke er en fil, er i vejen. Flyt det, og prøv igen.",
+    "archive_too_large": "Denne kontrolpunkthistorik er for stor til ét arkiv. Slet ældre kontrolpunkter, og eksporter så igen."
   },
   "acp": {
     "program": {

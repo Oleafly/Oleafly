@@ -134,7 +134,7 @@ export interface LogDiagnostic {
     readonly category: LogCategory;
     readonly errorContext?: string;
 }
-export type CheckpointSkipReason = "storage_unavailable" | "incomplete_capture";
+export type CheckpointSkipReason = "storage_unavailable" | "incomplete_capture" | "history_full";
 export type CheckpointPublicationOutcome =
     | { status: "unchanged" }
     | { status: "failed" }
