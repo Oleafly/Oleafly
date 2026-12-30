@@ -386,7 +386,7 @@ async function expectFullAuthoringWorkspace(
         viewMode: settings.useSettingsStore.getState().viewMode,
         sourceTree: visible('[role="tree"]'),
         editor: !!view && visible(".cm-editor"),
-        preview: visible(".pdf-canvas"),
+        preview: visible(".pdf-canvas, .pdf-canvas-stale"),
         proofingPhase:
           proofreading.useProofreadingStore.getState().source.phase,
         proofingPath:

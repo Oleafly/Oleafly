@@ -6653,6 +6653,7 @@ dependencies = [
  "axum",
  "base64 0.23.1",
  "biblatex",
+ "block2",
  "cap-fs-ext",
  "cap-std",
  "cbc 0.2.1",
