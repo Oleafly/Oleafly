@@ -1238,7 +1238,7 @@
         "duplicateLabel": "Etichetă duplicată „{{label}}” (definită deja mai devreme în acest fișier)",
         "unclosedEnvironment": "Mediul {{environment}} nu este închis",
         "endWithoutBegin": "{{end}} nu are un {{begin}} corespunzător",
-        "mismatchedEnvironment": "Medii nepotrivite: se aștepta {{expected}}, s-a găsit {{found}}",
+        "mismatchedEnvironment": "Lipsește {{expected}} înainte de {{found}}",
         "unclosedOpeningBrace": "Acolada de deschidere nu este închisă",
         "unclosedMathDelimiter": "Delimitatorul matematic {{delimiter}} nu este închis. Se aștepta {{expected}}"
       },

@@ -200,6 +200,7 @@ paths it expects to change. Trust prompts are answered through
 | --- | --- | --- |
 | Rail tabs + panels (files/search/git/preflight/refs/ai) | visibility, panel render, collapsed-sidebar recovery | 05 |
 | Agentic AI (no live model) | settings tools + PDF capture toggle, plan checklist, sticky memory, handoff hook, MCP activity rail | 36 |
+| Assistant with a scripted model | streamed reply, tool calls, a write that lands on disk, Stop, a custom provider; a small model that repeats the same step is stopped; compile errors sent in Plan mode get a plan, then the fix after approval | 67 |
 | Command palette | open, full command inventory, run (theme), filter | 04, 07 |
 | Omnibar | open, keyword commands, /docs, /projects search | 04, 09 |
 | Actions | the menu opens with F9 and runs the match; a restricted folder runs nothing; the commands with the answer filled in are shown first and only then remembered; a failed step stops the run, shows a toast and opens the output | 160 |

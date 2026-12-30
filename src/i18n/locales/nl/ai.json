@@ -981,6 +981,8 @@
     "stepLimit": "De limiet voor stappen is bereikt. Stuur nog een bericht om door te gaan.",
     "tokenLimit": "De tokenlimiet voor deze beurt is bereikt. Stuur nog een bericht om door te gaan.",
     "outputLimit": "Het antwoord heeft de uitvoerlimiet van het model bereikt. Stuur nog een bericht om door te gaan.",
+    "errorsLeft": "Er zijn nog compileerfouten over. Stuur nog een bericht om ze op te lossen.",
+    "repeated": "Het model bleef dezelfde stap herhalen, dus Oleafly heeft het gestopt. Stuur nog een bericht of kies een groter model.",
     "tooLargeToSave": "Deze chat is te lang om op te slaan. Nieuwe berichten blijven bewaard tot je Oleafly sluit. Exporteer de chat om een kopie te houden.",
     "exportChat": "Chat exporteren",
     "exported": "Chat geëxporteerd.",

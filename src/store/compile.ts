@@ -99,6 +99,7 @@ import {
   readIndexSources,
   useIndexStore,
 } from "@/store/project-index";
+import { lineStarts, rangeFromOffsets } from "@/lib/project-intelligence/source";
 import { resolveCompileTarget } from "@/lib/tex-root";
 import { livePagesInFront, useLivePagesStore } from "@/features/live-pages/store";
 import { readStoredFlag, storeFlag } from "@/lib/stored-flag";
@@ -527,29 +528,23 @@ async function mainDocumentSyntaxErrors(
   mainDoc: string,
 ): Promise<CompileError[]> {
   const source = await readFileContent(projectId, mainDoc);
-  const lineStarts = [0];
-  for (let index = 0; index < source.length; index++) {
-    if (source[index] === "\n") lineStarts.push(index + 1);
-  }
-  const lineFor = (offset: number) => {
-    let low = 0;
-    let high = lineStarts.length - 1;
-    while (low < high) {
-      const mid = Math.ceil((low + high) / 2);
-      if (lineStarts[mid] <= offset) low = mid;
-      else high = mid - 1;
-    }
-    return low + 1;
-  };
+  const starts = lineStarts(source);
+  const lines = source.split(/\r?\n/);
   return lintLatexText(source)
     .filter((diagnostic) => diagnostic.severity === "error")
-    .map((diagnostic) => ({
-      line: lineFor(diagnostic.from),
-      file: mainDoc,
-      message: diagnostic.message,
-      kind: "error",
-      explanation: null,
-    }));
+    .map(({ from, to, message }) => {
+      const { startLine, startColumn } = rangeFromOffsets(starts, from, to);
+      return {
+        line: startLine,
+        column: startColumn + 1,
+        end_column: startColumn + 1 + to - from,
+        source_line: lines[startLine - 1],
+        file: mainDoc,
+        message,
+        kind: "error",
+        explanation: null,
+      };
+    });
 }
 
 export type CompileOrigin = "explicit" | "agent" | "automatic";

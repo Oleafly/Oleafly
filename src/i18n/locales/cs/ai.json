@@ -1003,6 +1003,8 @@
     "stepLimit": "Byl dosažen limit kroků. Pokračujte odesláním další zprávy.",
     "tokenLimit": "Byl dosažen limit tokenů pro tento tah. Pokračujte odesláním další zprávy.",
     "outputLimit": "Odpověď dosáhla limitu výstupu modelu. Pokračujte odesláním další zprávy.",
+    "errorsLeft": "Některé chyby kompilace zůstaly. Pokud je chcete opravit, odešlete další zprávu.",
+    "repeated": "Model stále opakoval stejný krok, takže ho Oleafly zastavil. Odešlete další zprávu, nebo vyberte větší model.",
     "tooLargeToSave": "Tento chat je příliš dlouhý na uložení. Nové zprávy se uchovají, dokud nezavřete Oleafly. Chcete-li si ponechat kopii, chat exportujte.",
     "exportChat": "Exportovat chat",
     "exported": "Chat byl exportován.",

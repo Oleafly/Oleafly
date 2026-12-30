@@ -283,6 +283,26 @@ through them, and the checklist shows as rows in the reply. When every step is
 done and the run has finished, the line goes away. The files the run changed
 get the same card under the reply that a run without a plan gets.
 
+## Compile errors
+
+When a compile fails, Ask AI in the Logs view attaches the errors to the message
+box. Send them as they are, or add a note first. The assistant gets each error
+with the line it points to and the source around it. It makes the smallest
+change that fixes each one, then compiles to check.
+
+If errors are left, it edits and compiles again, up to four compiles in one
+turn. The turn ends early when its changes fix nothing or bring back the errors
+of an earlier round, and your next message goes on with whatever is left. If your
+note asks for only some of the errors, the turn ends when the others are all that
+is left. The limits are there for models on your own computer, where every extra
+request can take a minute or more. A turn on a local model also ends when the
+model repeats the same step and nothing changes, or when a single reply grows far
+longer than a fix needs.
+
+With Plan on, the assistant lists the changes first. It edits nothing until you
+approve them. If the compile after that finds new errors, it fixes those in the
+same turn.
+
 ## Figures
 
 Ask for a figure in the ordinary chat. In a LaTeX project the assistant writes

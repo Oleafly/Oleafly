@@ -1238,7 +1238,7 @@
         "duplicateLabel": "Rótulo duplicado “{{label}}” (definido antes neste mesmo arquivo)",
         "unclosedEnvironment": "Ambiente {{environment}} não fechado",
         "endWithoutBegin": "{{end}} não tem um {{begin}} correspondente",
-        "mismatchedEnvironment": "Ambiente incompatível: era esperado {{expected}}, veio {{found}}",
+        "mismatchedEnvironment": "Falta {{expected}} antes de {{found}}",
         "unclosedOpeningBrace": "A chave de abertura não está fechada",
         "unclosedMathDelimiter": "Delimitador matemático {{delimiter}} não fechado. Era esperado {{expected}}"
       },

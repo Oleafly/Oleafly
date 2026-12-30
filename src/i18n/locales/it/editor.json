@@ -1238,7 +1238,7 @@
         "duplicateLabel": "Etichetta duplicata “{{label}}” (definita prima in questo file)",
         "unclosedEnvironment": "Ambiente {{environment}} non chiuso",
         "endWithoutBegin": "{{end}} non ha un {{begin}} corrispondente",
-        "mismatchedEnvironment": "Ambiente non corrispondente: atteso {{expected}}, trovato {{found}}",
+        "mismatchedEnvironment": "Manca {{expected}} prima di {{found}}",
         "unclosedOpeningBrace": "La graffa di apertura non è chiusa",
         "unclosedMathDelimiter": "Delimitatore matematico {{delimiter}} non chiuso. Atteso {{expected}}"
       },

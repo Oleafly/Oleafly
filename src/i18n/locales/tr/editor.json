@@ -1221,7 +1221,7 @@
         "duplicateLabel": "Yinelenen etiket “{{label}}” (bu dosyada daha önce tanımlanmış)",
         "unclosedEnvironment": "Kapatılmamış {{environment}} ortamı",
         "endWithoutBegin": "{{end}} için eşleşen {{begin}} yok",
-        "mismatchedEnvironment": "Eşleşmeyen ortam: {{expected}} bekleniyordu, {{found}} bulundu",
+        "mismatchedEnvironment": "{{found}} öncesinde {{expected}} eksik",
         "unclosedOpeningBrace": "Açılış küme parantezi kapatılmamış",
         "unclosedMathDelimiter": "Kapatılmamış matematik sınırlayıcısı {{delimiter}}. {{expected}} bekleniyordu"
       },

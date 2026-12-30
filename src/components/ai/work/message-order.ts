@@ -1,7 +1,5 @@
-import { OUTPUT_LIMIT_MARKER, STEP_LIMIT_MARKER, STOPPED_MARKER, TOKEN_LIMIT_MARKER } from "@/lib/chat-markers";
+import { isMarker } from "@/lib/chat-markers";
 import type { ChatMessage, InterimTextRun } from "@/store/chats";
-
-const MARKERS: ReadonlySet<string> = new Set([STOPPED_MARKER, STEP_LIMIT_MARKER, TOKEN_LIMIT_MARKER, OUTPUT_LIMIT_MARKER]);
 
 export function withTextMark(message: ChatMessage, beforeTool: number): ChatMessage {
   const marks = message.textMarks ?? [];
@@ -28,7 +26,7 @@ function textRuns(message: ChatMessage): InterimTextRun[] {
 export function messageInOrder(message: ChatMessage): ChatMessage {
   if (!message.textMarks?.length) return message;
   const runs = textRuns(message);
-  const marker = runs.length > 1 && MARKERS.has(runs.at(-1)?.text ?? "") ? runs.pop() : undefined;
+  const marker = runs.length > 1 && isMarker(runs.at(-1)?.text ?? "") ? runs.pop() : undefined;
   const answer = runs.pop();
   if (!answer) return message;
   const tools = message.toolCalls?.length ?? 0;

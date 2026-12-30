@@ -1798,6 +1798,27 @@ describe("compile options", () => {
     expect(state.log).toContain("the compiler was not run");
   });
 
+  it("gives the place and the text of the line for an error the syntax check finds", async () => {
+    mocks.readFileContent.mockResolvedValue(
+      "\\begin{document}\r\nSee \\emph{this.\r\n\\end{document}\r\n",
+    );
+
+    await useCompileStore.getState().recompile();
+
+    expect(useCompileStore.getState().errors).toEqual([
+      {
+        line: 2,
+        column: 10,
+        end_column: 11,
+        source_line: "See \\emph{this.",
+        file: "main.tex",
+        message: expect.any(String),
+        kind: "error",
+        explanation: null,
+      },
+    ]);
+  });
+
   it("compiles a Typst main document without running the LaTeX syntax check", async () => {
     mocks.files.mainDoc = "main.typ";
     mocks.files.activePath = "main.typ";

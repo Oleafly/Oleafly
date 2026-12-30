@@ -1204,7 +1204,7 @@
         "duplicateLabel": "重复的标签“{{label}}”（首次定义位于此文件前文）",
         "unclosedEnvironment": "未闭合的环境 {{environment}}",
         "endWithoutBegin": "{{end}} 没有匹配的 {{begin}}",
-        "mismatchedEnvironment": "环境不匹配：应为 {{expected}}，实际为 {{found}}",
+        "mismatchedEnvironment": "{{found}} 前缺少 {{expected}}",
         "unclosedOpeningBrace": "起始花括号未闭合。",
         "unclosedMathDelimiter": "数学定界符 {{delimiter}} 未闭合，应为 {{expected}}。"
       },

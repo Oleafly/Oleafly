@@ -1255,7 +1255,7 @@
         "duplicateLabel": "Zduplikowana etykieta „{{label}}” (pierwsza definicja wcześniej w tym pliku)",
         "unclosedEnvironment": "Niezamknięte środowisko {{environment}}",
         "endWithoutBegin": "{{end}} nie ma pasującego {{begin}}",
-        "mismatchedEnvironment": "Niezgodne środowisko: oczekiwano {{expected}}, znaleziono {{found}}",
+        "mismatchedEnvironment": "Brak {{expected}} przed {{found}}",
         "unclosedOpeningBrace": "Otwierający nawias klamrowy nie jest zamknięty",
         "unclosedMathDelimiter": "Niezamknięty ogranicznik matematyczny {{delimiter}}. Oczekiwano {{expected}}"
       },

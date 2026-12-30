@@ -1221,7 +1221,7 @@
         "duplicateLabel": "Dubleret etiket »{{label}}« (defineret tidligere i denne fil)",
         "unclosedEnvironment": "Uafsluttet miljø {{environment}}",
         "endWithoutBegin": "{{end}} har ingen tilsvarende {{begin}}",
-        "mismatchedEnvironment": "Miljøet passer ikke: forventede {{expected}}, fik {{found}}",
+        "mismatchedEnvironment": "{{expected}} mangler før {{found}}",
         "unclosedOpeningBrace": "Den åbnende tuborgklamme er ikke lukket",
         "unclosedMathDelimiter": "Uafsluttet matematisk skilletegn {{delimiter}}. Forventede {{expected}}"
       },

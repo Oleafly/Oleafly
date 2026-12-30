@@ -2,6 +2,7 @@ import type { AgentUsage, EffortLevel, WebToggle } from "@oleafly/ai-core";
 import { i18n } from "@/i18n";
 import type { ModelMessage, ToolSet } from "@/lib/chat-types";
 import { packToolOutput, truncateText } from "@/lib/ai-context-pack";
+import type { FinishedCall } from "@/lib/assistant-profile";
 import { logError } from "@/lib/log";
 
 const ATTACHMENT_MAX_CHARS = 48_000;
@@ -156,15 +157,29 @@ function partsFromContent(content: unknown): AgentContentPart[] {
     .filter((part): part is AgentContentPart => part !== null);
 }
 
+function joinedParts(before: AgentContentPart[], after: AgentContentPart[]): AgentContentPart[] {
+  const last = before.at(-1);
+  const [first, ...rest] = after;
+  if (last?.type !== "text" || first?.type !== "text") return [...before, ...after];
+  return [...before.slice(0, -1), { type: "text", text: `${last.text}\n\n${first.text}` }, ...rest];
+}
+
 export function toAgentMessages(messages: ModelMessage[]): AgentMessage[] {
   const out: AgentMessage[] = [];
+  let question: AgentMessage | null = null;
   for (const message of messages) {
     const parts = partsFromContent(message.content);
     if (parts.every((part) => part.type === "reasoning")) continue;
-    out.push({
+    if (message.role === "user" && question) {
+      question.content = joinedParts(question.content, parts);
+      continue;
+    }
+    const next: AgentMessage = {
       role: message.role === "assistant" ? "assistant" : "user",
       content: parts,
-    });
+    };
+    question = message.role === "user" ? next : null;
+    out.push(next);
   }
   return out;
 }
@@ -208,6 +223,8 @@ export async function runAgentHarness(args: {
   onRequestId?: (id: string) => void;
   onRawEvent?: (event: AgentEvent) => void;
   guardToolCall?: (call: HarnessToolCall) => string | null;
+  endRun?: (calls: readonly FinishedCall[]) => string | null;
+  replyLimit?: number;
   effort?: EffortLevel;
   web?: WebToggle;
   networkNeedsApproval?: boolean;
@@ -217,7 +234,19 @@ export async function runAgentHarness(args: {
   const names = new Map<string, string>();
   const open = new Map<string, HarnessToolRun[]>();
   const uses = new Map<string, number>();
+  const finished: FinishedCall[] = [];
+  let steps = 0;
+  let replyLength = 0;
   let reasoningOpen = false;
+  let ended = null as AgentRunOutcome | null;
+  const turn = new AbortController();
+  const stopTurn = () => turn.abort();
+  if (args.signal.aborted) stopTurn();
+  else args.signal.addEventListener("abort", stopTurn, { once: true });
+  const endTurn = (reason: string) => {
+    ended = { text: "", usage: { input: 0, output: 0 }, steps, stopped_at_cap: false, error: null, stop_reason: reason };
+    stopTurn();
+  };
   const thinking = () => handlers.onThinking(i18n.t(($) => $.ai.chat.timeline.thinking));
 
   const createRun = (id: string, name: string, callArgs: unknown): HarnessToolRun => {
@@ -251,6 +280,7 @@ export async function runAgentHarness(args: {
   const reportRun = (run: HarnessToolRun, output: unknown) => {
     if (run.reported) return;
     run.reported = true;
+    finished.push({ ...run.row, output });
     handlers.onToolResult({ id: run.row.id, name: run.row.name, output });
   };
 
@@ -276,11 +306,20 @@ export async function runAgentHarness(args: {
   if (args.effort) request.effort = args.effort;
   if (args.web && (args.web.search || args.web.fetch)) request.web = { ...args.web };
 
-  return runViaBackend(
+  const outcome = runViaBackend(
     request,
     {
       onEvent: (event) => {
-        if (args.signal.aborted) return;
+        if (turn.signal.aborted) return;
+        if (event.kind === "stepStart") {
+          const reason = args.endRun?.(finished.splice(0));
+          if (reason) return endTurn(reason);
+          steps = event.step + 1;
+        }
+        if (event.kind === "stepStart" || event.kind === "retry") replyLength = 0;
+        if (event.kind === "textDelta") replyLength += event.text.length;
+        if (event.kind === "toolCallArgsDelta") replyLength += event.json.length;
+        if (args.replyLimit && replyLength > args.replyLimit) return endTurn("repeated");
         args.onRawEvent?.(event);
         switch (event.kind) {
           case "stepStart":
@@ -346,7 +385,7 @@ export async function runAgentHarness(args: {
         }
       },
       onToolRequest: async (call, context) => {
-        if (args.signal.aborted) return { output: "" };
+        if (turn.signal.aborted) return { output: "" };
         endReasoning();
         const providerId = providerCallIdFromToolReplyId(call.id);
         let parsed: unknown = {};
@@ -360,7 +399,7 @@ export async function runAgentHarness(args: {
           queueRun(providerId, createRun(providerId, call.name, parsed));
         run.local = true;
         await startRun(run);
-        if (args.signal.aborted || context.signal.aborted) return { output: "" };
+        if (turn.signal.aborted || context.signal.aborted) return { output: "" };
 
         const tool = args.tools[call.name] as
           | {
@@ -389,7 +428,7 @@ export async function runAgentHarness(args: {
           }
         }
 
-        if (args.signal.aborted || context.signal.aborted) return { output: "" };
+        if (turn.signal.aborted || context.signal.aborted) return { output: "" };
         reportRun(run, output);
         const images = args.takePendingImages?.() ?? [];
         let packed = packToolOutputText(output);
@@ -399,7 +438,7 @@ export async function runAgentHarness(args: {
         return { output: packed, images };
       },
     },
-    args.signal,
+    turn.signal,
     args.config,
     args.providerOverride,
     args.projectId ?? null,
@@ -410,4 +449,10 @@ export async function runAgentHarness(args: {
       networkNeedsApproval: args.networkNeedsApproval,
     },
   );
+  return outcome
+    .catch((error) => {
+      if (ended) return ended;
+      throw error;
+    })
+    .finally(() => args.signal.removeEventListener("abort", stopTurn));
 }

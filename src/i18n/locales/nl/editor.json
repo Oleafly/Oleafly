@@ -1221,7 +1221,7 @@
         "duplicateLabel": "Dubbel label “{{label}}” (eerder in dit bestand al gedefinieerd)",
         "unclosedEnvironment": "Niet-afgesloten omgeving {{environment}}",
         "endWithoutBegin": "{{end}} heeft geen bijbehorende {{begin}}",
-        "mismatchedEnvironment": "Niet-passende omgeving: {{expected}} verwacht, {{found}} gevonden",
+        "mismatchedEnvironment": "{{expected}} ontbreekt vóór {{found}}",
         "unclosedOpeningBrace": "Deze openende accolade is niet afgesloten",
         "unclosedMathDelimiter": "Niet-afgesloten wiskundig scheidingsteken {{delimiter}}. {{expected}} verwacht"
       },

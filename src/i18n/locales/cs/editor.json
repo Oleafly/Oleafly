@@ -1255,7 +1255,7 @@
         "duplicateLabel": "Duplicitní návěští „{{label}}“ (poprvé definováno dříve v tomto souboru)",
         "unclosedEnvironment": "Neuzavřené prostředí {{environment}}",
         "endWithoutBegin": "{{end}} nemá odpovídající {{begin}}",
-        "mismatchedEnvironment": "Neshodné prostředí: očekáváno {{expected}}, nalezeno {{found}}",
+        "mismatchedEnvironment": "Před {{found}} chybí {{expected}}",
         "unclosedOpeningBrace": "Otevírací složená závorka není uzavřená",
         "unclosedMathDelimiter": "Neuzavřený matematický oddělovač {{delimiter}}. Očekáváno {{expected}}"
       },

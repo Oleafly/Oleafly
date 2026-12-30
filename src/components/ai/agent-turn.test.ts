@@ -110,6 +110,35 @@ describe("message conversion", () => {
     expect(toAgentMessages(messages)).toEqual([]);
   });
 
+  it("joins the questions around a reply without words, because some chat templates refuse two user turns in a row", () => {
+    const messages: ModelMessage[] = [
+      { role: "user", content: "Plan the fix" },
+      { role: "assistant", content: "" },
+      { role: "user", content: "Carry it out" },
+    ];
+    expect(toAgentMessages(messages)).toEqual([
+      { role: "user", content: [{ type: "text", text: "Plan the fix\n\nCarry it out" }] },
+    ]);
+  });
+
+  it("keeps the pictures of a question it joins to the one before", () => {
+    const messages: ModelMessage[] = [
+      { role: "user", content: "Look at this" },
+      { role: "assistant", content: "" },
+      { role: "user", content: [{ type: "image", image: "data:image/png;base64,AA" }, { type: "text", text: "and this" }] },
+    ];
+    expect(toAgentMessages(messages)).toEqual([
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "Look at this" },
+          { type: "image", image: "data:image/png;base64,AA" },
+          { type: "text", text: "and this" },
+        ],
+      },
+    ]);
+  });
+
   it("turns attachment parts into backend attachment references", () => {
     const messages: ModelMessage[] = [
       {
@@ -774,6 +803,7 @@ function staged(tools: ToolSet, extra: Partial<Parameters<typeof runAgentHarness
   return {
     posted,
     handlers,
+    pending,
     ready: () => vi.waitFor(() => expect(link.channel).toBeDefined()),
     send: (...events: unknown[]) => {
       for (const event of events) link.channel?.onmessage?.(event);
@@ -785,6 +815,119 @@ function staged(tools: ToolSet, extra: Partial<Parameters<typeof runAgentHarness
     },
   };
 }
+
+describe("a turn the app ends", () => {
+  it("cancels the run before the next request and settles it like a finished one", async () => {
+    let reason: string | null = null;
+    const onRawEvent = vi.fn();
+    const h = staged({}, { endRun: () => reason, onRawEvent });
+    await h.ready();
+    h.send({ kind: "stepStart", step: 0 }, { kind: "stepStart", step: 1 });
+    reason = "errors_left";
+    h.send({ kind: "stepStart", step: 2 }, { kind: "textDelta", text: "too late" });
+
+    await expect(h.pending).resolves.toEqual({
+      text: "",
+      usage: { input: 0, output: 0 },
+      steps: 2,
+      stopped_at_cap: false,
+      error: null,
+      stop_reason: "errors_left",
+    });
+    expect(h.handlers.onStep.mock.calls).toEqual([[0], [1]]);
+    expect(onRawEvent).toHaveBeenCalledTimes(2);
+    expect(h.handlers.onText).not.toHaveBeenCalled();
+    expect(mocks.invoke).toHaveBeenCalledWith("agent_cancel", expect.anything());
+  });
+
+  it("asks once for each request and lets the run finish while there is no reason to end it", async () => {
+    const endRun = vi.fn(() => null);
+    const h = staged({}, { endRun });
+    await h.ready();
+    h.send({ kind: "stepStart", step: 0 }, { kind: "textDelta", text: "Fixed." }, { kind: "stepStart", step: 1 });
+    await h.end();
+
+    expect(endRun.mock.calls).toEqual([[[]], [[]]]);
+    await expect(h.pending).resolves.toMatchObject({ steps: 1, error: null });
+    expect(mocks.invoke).not.toHaveBeenCalledWith("agent_cancel", expect.anything());
+  });
+
+  it("asks with the calls of the step before, those the backend answered itself included", async () => {
+    const endRun = vi.fn(() => null);
+    const h = staged({ write_file: { execute: async () => ({ success: true }) } } as unknown as ToolSet, { endRun });
+    await h.ready();
+    h.send({ kind: "stepStart", step: 0 }, ...writeCall);
+    await vi.waitFor(() => expect(h.handlers.onToolResult).toHaveBeenCalled());
+    h.send(
+      { kind: "toolCallStart", id: "c2", name: "read_file" },
+      { kind: "toolCallEnd", id: "c2", arguments: '{"path":"main.tex"}' },
+      { kind: "toolOutcome", id: "c1", output: '{"success":true}' },
+      { kind: "toolOutcome", id: "c2", output: '{"content":"Text"}' },
+      { kind: "stepStart", step: 1 },
+      { kind: "stepStart", step: 2 },
+    );
+    await h.end();
+
+    expect(endRun.mock.calls).toEqual([
+      [[]],
+      [
+        [
+          { id: "c1", name: "write_file", args: { path: "a.tex" }, output: { success: true } },
+          { id: "c2", name: "read_file", args: { path: "main.tex" }, output: { content: "Text" } },
+        ],
+      ],
+      [[]],
+    ]);
+  });
+
+  it("ends a turn inside a reply that grows past the limit, counting words and tool input of each reply", async () => {
+    const h = staged({}, { replyLimit: 10 });
+    await h.ready();
+    h.send(
+      { kind: "stepStart", step: 0 },
+      { kind: "reasoningDelta", text: "Thinking is not part of the reply." },
+      { kind: "textDelta", text: "Ten chars." },
+      { kind: "stepStart", step: 1 },
+      { kind: "textDelta", text: "Cut off." },
+      { kind: "retry", attempt: 1, max: 3 },
+      { kind: "textDelta", text: "Six ch" },
+      { kind: "toolCallStart", id: "c1", name: "replace_in_file" },
+      { kind: "toolCallArgsDelta", id: "c1", json: '{"fi' },
+    );
+    expect(mocks.invoke).not.toHaveBeenCalledWith("agent_cancel", expect.anything());
+    h.send({ kind: "toolCallArgsDelta", id: "c1", json: "n" }, { kind: "reasoningDelta", text: "too late" });
+
+    await expect(h.pending).resolves.toMatchObject({ steps: 2, error: null, stop_reason: "repeated" });
+    expect(h.handlers.onText.mock.calls).toEqual([["Ten chars."], ["Cut off."], ["Six ch"]]);
+    expect(h.handlers.onReasoningDelta).toHaveBeenCalledTimes(1);
+    expect(mocks.invoke).toHaveBeenCalledWith("agent_cancel", expect.anything());
+  });
+
+  it("still reports a turn the user stopped as stopped", async () => {
+    const controller = new AbortController();
+    const h = staged({}, { signal: controller.signal, endRun: () => null });
+    await h.ready();
+    h.send({ kind: "stepStart", step: 0 });
+    controller.abort();
+    await expect(h.pending).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("does not start a turn the user stopped before it began", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    mocks.invoke.mockResolvedValue(undefined);
+    await expect(
+      runAgentHarness({
+        system: "sys",
+        messages: [{ role: "user", content: "hi" }],
+        tools: {},
+        signal: controller.signal,
+        handlers: harness([]).handlers,
+      }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(mocks.invoke).not.toHaveBeenCalledWith("agent_run", expect.anything());
+  });
+});
 
 const writeCall = [
   { kind: "toolCallStart", id: "c1", name: "write_file" },

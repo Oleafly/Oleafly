@@ -1221,7 +1221,7 @@
         "duplicateLabel": "Nimike ”{{label}}” on kahteen kertaan (määritelty aiemmin tässä tiedostossa)",
         "unclosedEnvironment": "Sulkematon ympäristö {{environment}}",
         "endWithoutBegin": "{{end}} ilman vastaavaa komentoa {{begin}}",
-        "mismatchedEnvironment": "Ympäristöt eivät täsmää: odotettiin {{expected}}, saatiin {{found}}",
+        "mismatchedEnvironment": "{{expected}} puuttuu ennen komentoa {{found}}",
         "unclosedOpeningBrace": "Avaavaa aaltosuljetta ei ole suljettu",
         "unclosedMathDelimiter": "Sulkematon matematiikkaerotin {{delimiter}}. Odotettiin {{expected}}"
       },

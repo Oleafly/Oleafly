@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Plan mode works with a small model on your own computer. The assistant used to read the same file over and over until it reached its limit of 50 steps, so after a long wait there was no plan and no fix. Now the plan comes in its first replies and waits for you to approve it. (#660)
+- A local model needs fewer steps to fix compile errors. It gets every error together with the line it points to, changes them all in one reply and compiles to check. If errors are left it tries again, up to four compiles in one turn. It stops as soon as a try fixes nothing, and tells you. (#660)
+- The assistant can change text that runs over several lines in a file with Windows line endings. With any model, those edits always failed before.
+- A turn on a local model ends when the model keeps repeating a step that gives the same result. Before, it went on to the step limit. It also ends when a single reply to compile errors runs on without an end. (#660)
+- An error found by Oleafly's own syntax check now shows its line in the log with the place marked, as LaTeX errors do. When an inner environment is not closed, the message now names what to add, for example `\end{tabular}` is missing before `\end{table}`.
 - In live editing with an online LaTeX service, a change you saved in another app at the moment a co-author's text was being written to the same file could stay on your computer until the file changed again. It now reaches your co-authors right away.
 - Checkpoints no longer stop in a large project. Oleafly counted every file again in each checkpoint, even though a file that didn't change is stored only once, and stopped saving at 128 GB without a word. A 500 MB folder got there after about 260 checkpoints. The limit now applies only to an exported archive, and Export tells you when a history is too large for one.
 - When a project's version history is full, Oleafly says so and asks you to delete older checkpoints. It used to stop saving without telling you.

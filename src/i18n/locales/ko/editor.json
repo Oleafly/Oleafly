@@ -1204,7 +1204,7 @@
         "duplicateLabel": "중복된 레이블 “{{label}}”(이 파일 앞쪽에서 먼저 정의됨)",
         "unclosedEnvironment": "{{environment}} 환경이 닫히지 않았습니다",
         "endWithoutBegin": "{{end}}에 대응하는 {{begin}}이(가) 없습니다",
-        "mismatchedEnvironment": "환경이 맞지 않습니다. {{expected}}이(가) 와야 하는데 {{found}}이(가) 있습니다",
+        "mismatchedEnvironment": "{{found}} 앞에 {{expected}}이(가) 없습니다",
         "unclosedOpeningBrace": "여는 중괄호가 닫히지 않았습니다",
         "unclosedMathDelimiter": "수식 구분자 {{delimiter}}이(가) 닫히지 않았습니다. {{expected}}이(가) 와야 합니다"
       },

@@ -981,6 +981,8 @@
     "stepLimit": "Stegränsen nåddes. Skicka ett nytt meddelande för att fortsätta.",
     "tokenLimit": "Gränsen för tokens under den här turen nåddes. Skicka ett nytt meddelande för att fortsätta.",
     "outputLimit": "Svaret nådde modellens gräns för utdata. Skicka ett nytt meddelande för att fortsätta.",
+    "errorsLeft": "Det finns fortfarande kompileringsfel kvar. Skicka ett nytt meddelande för att rätta dem.",
+    "repeated": "Modellen upprepade samma steg om och om igen, så Oleafly stoppade den. Skicka ett nytt meddelande eller välj en större modell.",
     "tooLargeToSave": "Den här chatten är för lång för att sparas. Nya meddelanden finns kvar tills du stänger Oleafly. Exportera chatten för att behålla en kopia.",
     "exportChat": "Exportera chatten",
     "exported": "Chatten har exporterats.",

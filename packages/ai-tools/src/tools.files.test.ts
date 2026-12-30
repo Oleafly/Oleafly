@@ -334,6 +334,52 @@ describe("replace_in_file", () => {
     expect(files.get("a.tex")).toBe("a & B \\\\\nc & d \\\\");
   });
 
+  it("edits across lines in a file with Windows line endings and keeps those endings", async () => {
+    const { host, files } = makeHost({ "a.tex": "\\begin{itemize}\r\n  \\item One\r\n\r\n\\section{Two}\r\n" });
+    const result = await createOleaflyTools(host).replace_in_file.execute({
+      path: "a.tex",
+      find: "  \\item One\n\n\\section{Two}",
+      replace: "  \\item One\n\\end{itemize}\n\n\\section{Two}",
+    });
+    expect(result).toEqual({ success: true, path: "a.tex", replacements: 1 });
+    expect(files.get("a.tex")).toBe(
+      "\\begin{itemize}\r\n  \\item One\r\n\\end{itemize}\r\n\r\n\\section{Two}\r\n",
+    );
+  });
+
+  it("adds lines with the file's own line endings when the text to find is on one line", async () => {
+    const { host, files } = makeHost({ "a.tex": "  \\item One\r\n\\section{Two}\r\n" });
+    await createOleaflyTools(host).replace_in_file.execute({
+      path: "a.tex",
+      find: "  \\item One",
+      replace: "  \\item One\n\\end{itemize}",
+    });
+    expect(files.get("a.tex")).toBe("  \\item One\r\n\\end{itemize}\r\n\\section{Two}\r\n");
+  });
+
+  it("reads doubled backslashes and Windows line endings together", async () => {
+    const { host, files } = makeHost({ "a.tex": "\\item One\r\n\\section{Two}\r\n" });
+    await createOleaflyTools(host).replace_in_file.execute({
+      path: "a.tex",
+      find: "\\\\item One\n\\\\section{Two}",
+      replace: "\\\\item One\n\\\\end{itemize}\n\\\\section{Two}",
+    });
+    expect(files.get("a.tex")).toBe("\\item One\r\n\\end{itemize}\r\n\\section{Two}\r\n");
+  });
+
+  it("turns away an edit that changes nothing instead of asking the user to approve it", async () => {
+    const confirm = vi.fn<ConfirmFn>(() => Promise.resolve(true));
+    const { host } = makeHost({ "a.tex": "$b_t$ is the offset." });
+    const result = await createOleaflyTools(host, { confirm }).replace_in_file.execute({
+      path: "a.tex",
+      find: "$b_t$ is the offset.",
+      replace: "$b_t$ is the offset.",
+    });
+    expect(result).toEqual({ error: "replace is the same as find, so nothing changed", path: "a.tex" });
+    expect(confirm).not.toHaveBeenCalled();
+    expect(host.writeFileContent).not.toHaveBeenCalled();
+  });
+
   it("does not guess when the version with single backslashes matches more than once", async () => {
     const { host } = makeHost({ "a.tex": "\\alpha + \\alpha" });
     expect(

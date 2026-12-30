@@ -992,6 +992,8 @@
     "stepLimit": "S-a atins limita de pași. Trimite alt mesaj ca să continui.",
     "tokenLimit": "S-a atins limita de tokenuri pentru acest schimb. Trimite alt mesaj ca să continui.",
     "outputLimit": "Răspunsul a atins limita de ieșire a modelului. Trimite alt mesaj ca să continui.",
+    "errorsLeft": "Au mai rămas erori de compilare. Trimite alt mesaj ca să fie corectate.",
+    "repeated": "Modelul tot repeta același pas, așa că Oleafly l-a oprit. Trimite alt mesaj sau alege un model mai mare.",
     "tooLargeToSave": "Această conversație este prea lungă pentru a fi salvată. Mesajele noi se păstrează până închizi Oleafly. Exportă conversația ca să păstrezi o copie.",
     "exportChat": "Exportă conversația",
     "exported": "Conversația a fost exportată.",

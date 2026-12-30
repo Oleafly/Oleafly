@@ -2,7 +2,7 @@ import { SquareTerminal } from "lucide-react";
 import { i18n } from "@/i18n";
 import {
   type ComposerContextItem,
-  composerContextBlock,
+  fencedBlock,
   registerComposerContextKind,
 } from "@/lib/composer-context";
 import { sourceHash } from "@/lib/project-intelligence/source";
@@ -34,14 +34,9 @@ export function terminalExcerptHeading(title: string, programTitle: string | nul
   return program && program !== title ? `Terminal output from ${title} (${program})` : `Terminal output from ${title}`;
 }
 
-function blockLength(heading: string, text: string): number {
-  const item = { id: "", kind: TERMINAL_CONTEXT, refId: "", label: "" };
-  return composerContextBlock([{ refId: "", path: null, heading, text, item }]).length;
-}
-
 export function clipTerminalExcerpt(text: string, heading: string, max: number = TERMINAL_EXCERPT_MAX_CHARS): string {
   const room = max - BLOCK_JOIN;
-  const length = blockLength(heading, text);
+  const length = fencedBlock(heading, text).length;
   if (length <= room) return text;
   const budget = Math.max(0, room - (length - text.length) - TERMINAL_EXCERPT_CUT.length - 1);
   const from = text.length - budget;

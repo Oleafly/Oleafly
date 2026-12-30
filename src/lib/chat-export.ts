@@ -12,6 +12,8 @@ function markerLabels() {
     stepLimit: i18n.t(($) => $.ai.conversation.stepLimit),
     tokenLimit: i18n.t(($) => $.ai.conversation.tokenLimit),
     outputLimit: i18n.t(($) => $.ai.conversation.outputLimit),
+    errorsLeft: i18n.t(($) => $.ai.conversation.errorsLeft),
+    repeated: i18n.t(($) => $.ai.conversation.repeated),
   };
 }
 

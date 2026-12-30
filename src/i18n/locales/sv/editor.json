@@ -1221,7 +1221,7 @@
         "duplicateLabel": "Dubblerad etikett ”{{label}}” (definierades tidigare i den här filen)",
         "unclosedEnvironment": "Oavslutad miljö {{environment}}",
         "endWithoutBegin": "{{end}} saknar matchande {{begin}}",
-        "mismatchedEnvironment": "Miljöerna stämmer inte: förväntade {{expected}}, fick {{found}}",
+        "mismatchedEnvironment": "{{expected}} saknas före {{found}}",
         "unclosedOpeningBrace": "Den inledande klammern är inte stängd",
         "unclosedMathDelimiter": "Oavslutad matematikavgränsare {{delimiter}}. Förväntade {{expected}}"
       },

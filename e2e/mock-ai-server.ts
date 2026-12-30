@@ -1,11 +1,17 @@
 import { createServer, type Server } from "node:http";
 
+export interface MockToolCall {
+  name: string;
+  args: Record<string, unknown>;
+}
+
 export interface MockAiServer {
   url: string;
   close: () => Promise<void>;
   setReply: (text: string) => void;
   setStreamDelay: (milliseconds: number) => void;
-  setToolCall: (call: { name: string; args: Record<string, unknown>; then: string } | null) => void;
+  setToolCall: (call: (MockToolCall & { then: string }) | null) => void;
+  setToolCalls: (calls: readonly MockToolCall[], then?: string) => void;
   requestCount: () => number;
   requestBodies: () => string[];
   resetRequests: () => void;
@@ -14,7 +20,8 @@ export interface MockAiServer {
 export async function startMockAiServer(): Promise<MockAiServer> {
   let reply = "MOCKREPLY";
   let streamDelay = 0;
-  let toolCall: { name: string; args: Record<string, unknown>; then: string } | null = null;
+  let toolCalls: readonly MockToolCall[] = [];
+  let afterTools: string | undefined;
   let requests = 0;
   let bodies: string[] = [];
 
@@ -121,9 +128,6 @@ export async function startMockAiServer(): Promise<MockAiServer> {
           await new Promise((resolve) => setTimeout(resolve, streamDelay));
         }
 
-        // First turn with a pending tool call and no tool result yet -> emit the
-        // tool call. The follow-up request (carrying the tool result) streams
-        // the `then` text.
         // OpenAI streams usage as a FINAL chunk with empty choices (the shape
         // the AI SDK's `include_usage` path reads); emit it that way.
         const usage = (u: { p: number; c: number }) =>
@@ -135,21 +139,20 @@ export async function startMockAiServer(): Promise<MockAiServer> {
             usage: { prompt_tokens: u.p, completion_tokens: u.c, total_tokens: u.p + u.c },
           });
 
-        if (toolCall && !hasToolResult) {
+        const answered = hasToolResult && afterTools !== undefined;
+        if (toolCalls.length > 0 && !answered) {
           chunk({
-            tool_calls: [
-              {
-                index: 0,
-                id: "call_mock",
-                type: "function",
-                function: { name: toolCall.name, arguments: JSON.stringify(toolCall.args) },
-              },
-            ],
+            tool_calls: toolCalls.map((call, index) => ({
+              index,
+              id: `call_mock_${requests}_${index}`,
+              type: "function",
+              function: { name: call.name, arguments: JSON.stringify(call.args) },
+            })),
           });
           chunk({}, "tool_calls");
           usage({ p: 11, c: 7 });
         } else {
-          const text = toolCall && hasToolResult ? toolCall.then : reply;
+          const text = afterTools ?? reply;
           for (const piece of text.match(/[\s\S]{1,4}/g) ?? [text]) {
             chunk({ content: piece });
           }
@@ -179,8 +182,13 @@ export async function startMockAiServer(): Promise<MockAiServer> {
     setStreamDelay: (milliseconds) => {
       streamDelay = milliseconds;
     },
-    setToolCall: (c) => {
-      toolCall = c;
+    setToolCall: (call) => {
+      toolCalls = call ? [call] : [];
+      afterTools = call?.then;
+    },
+    setToolCalls: (calls, then) => {
+      toolCalls = calls;
+      afterTools = then;
     },
     requestCount: () => requests,
     requestBodies: () => [...bodies],

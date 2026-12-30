@@ -1003,6 +1003,8 @@
     "stepLimit": "Osiągnięto limit kroków. Wyślij kolejną wiadomość, aby kontynuować.",
     "tokenLimit": "Osiągnięto limit tokenów w tej turze. Wyślij kolejną wiadomość, aby kontynuować.",
     "outputLimit": "Odpowiedź osiągnęła limit długości odpowiedzi modelu. Wyślij kolejną wiadomość, aby kontynuować.",
+    "errorsLeft": "Zostały jeszcze błędy kompilacji. Wyślij kolejną wiadomość, aby je naprawić.",
+    "repeated": "Model w kółko powtarzał ten sam krok, więc Oleafly go zatrzymał. Wyślij kolejną wiadomość albo wybierz większy model.",
     "tooLargeToSave": "Ten czat jest za długi, aby go zapisać. Nowe wiadomości są przechowywane do zamknięcia Oleafly. Wyeksportuj czat, aby zachować kopię.",
     "exportChat": "Eksportuj czat",
     "exported": "Wyeksportowano czat.",

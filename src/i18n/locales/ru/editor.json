@@ -1255,7 +1255,7 @@
         "duplicateLabel": "Повторяющаяся метка «{{label}}» (впервые определена выше в этом файле)",
         "unclosedEnvironment": "Незакрытое окружение {{environment}}",
         "endWithoutBegin": "У {{end}} нет парного {{begin}}",
-        "mismatchedEnvironment": "Несовпадающее окружение: ожидалось {{expected}}, найдено {{found}}",
+        "mismatchedEnvironment": "Перед {{found}} не хватает {{expected}}",
         "unclosedOpeningBrace": "Открывающая фигурная скобка не закрыта",
         "unclosedMathDelimiter": "Незакрытый математический разделитель {{delimiter}}. Ожидался {{expected}}"
       },

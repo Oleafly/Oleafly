@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backtickRunEnd, codeSpanEnd, fencedLines, lineInsideFence, scanFences } from "@/lib/code-fences";
+import { backtickRunEnd, codeSpanEnd, fencedLines, fenceFor, lineInsideFence, scanFences } from "@/lib/code-fences";
 
 const LINE_SEPARATOR = String.fromCodePoint(0x2028);
 const PARAGRAPH_SEPARATOR = String.fromCodePoint(0x2029);
@@ -139,6 +139,15 @@ describe("fencedLines", () => {
       { text: "b", from: 8, fenced: true },
     ]);
     expect(fencedLines("")).toEqual([{ text: "", from: 0, fenced: false }]);
+  });
+});
+
+describe("fenceFor", () => {
+  it("picks a fence longer than any backtick run in the text", () => {
+    expect(fenceFor("plain text")).toBe("```");
+    expect(fenceFor("a ` b `` c")).toBe("```");
+    expect(fenceFor("```js\ncode\n```")).toBe("````");
+    expect(fenceFor("x ````` y")).toBe("``````");
   });
 });
 

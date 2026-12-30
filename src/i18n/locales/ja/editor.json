@@ -1204,7 +1204,7 @@
         "duplicateLabel": "ラベル「{{label}}」が重複しています（このファイルの前の位置で定義済み）",
         "unclosedEnvironment": "環境 {{environment}} が閉じられていません",
         "endWithoutBegin": "{{end}} に対応する {{begin}} がありません",
-        "mismatchedEnvironment": "環境が一致しません: {{expected}} が必要ですが {{found}} でした",
+        "mismatchedEnvironment": "{{found}} の前に {{expected}} がありません",
         "unclosedOpeningBrace": "開き波括弧が閉じられていません",
         "unclosedMathDelimiter": "数式の区切り {{delimiter}} が閉じられていません。{{expected}} が必要です"
       },

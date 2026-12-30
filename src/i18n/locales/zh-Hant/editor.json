@@ -1204,7 +1204,7 @@
         "duplicateLabel": "標籤「{{label}}」重複（本檔案稍早已定義）",
         "unclosedEnvironment": "環境 {{environment}} 未閉合",
         "endWithoutBegin": "{{end}} 沒有對應的 {{begin}}",
-        "mismatchedEnvironment": "環境不符：應為 {{expected}}，實際為 {{found}}",
+        "mismatchedEnvironment": "{{found}} 前缺少 {{expected}}",
         "unclosedOpeningBrace": "左大括號未閉合",
         "unclosedMathDelimiter": "數學定界符 {{delimiter}} 未閉合。應為 {{expected}}"
       },

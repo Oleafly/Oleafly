@@ -865,6 +865,15 @@ export async function showView(page: Page, view: DocumentView): Promise<void> {
   await expectView(page, view);
 }
 
+export async function showCompileLogs(page: Page) {
+  const logs = '[data-testid="preview-mode-logs"]';
+  const shown = await page.evaluate<boolean>(
+    `document.querySelector(${scriptValue(logs)})?.getAttribute("aria-checked") === "true"`,
+  );
+  if (!shown) await page.click(logs);
+  await expect(page.locator(logs)).toHaveAttribute("aria-checked", "true");
+}
+
 export async function openAssistant(page: Page) {
   const openExpr = `document.querySelector('[data-testid="rail-assistant-toggle"]')?.getAttribute('aria-pressed') === 'true'`;
   for (let attempt = 0; attempt < 10; attempt++) {
@@ -1435,6 +1444,20 @@ export async function clickFollowUpAction(page: Page, text: string, testId: stri
       return true;
     })()`,
     timeoutMs,
+  );
+}
+
+export const AGENT_STATUS = '[data-testid="agent-status-pill"]';
+
+export async function clickStatusButton(page: Page, label: string) {
+  await page.waitForFunction(
+    `(() => {
+      const button = [...document.querySelectorAll(${scriptValue(`${AGENT_STATUS} button`)})]
+        .find((candidate) => candidate.textContent.trim() === ${scriptValue(label)} && !candidate.disabled);
+      button?.click();
+      return !!button;
+    })()`,
+    10_000,
   );
 }
 

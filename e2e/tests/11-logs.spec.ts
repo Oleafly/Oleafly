@@ -1,5 +1,5 @@
 import { test, expect } from "../fixtures";
-import { openProject, pressGlobal, typeInEditorAfter, type Page } from "../helpers";
+import { openProject, pressGlobal, showCompileLogs, typeInEditorAfter, type Page } from "../helpers";
 
 // Unique per run: leftovers from earlier runs colliding would themselves
 // cause a LaTeX error (redefining the same \newcommand).
@@ -21,19 +21,6 @@ async function recoverDocument(tauriPage: Page) {
       timeout: 90_000,
     });
   }
-}
-
-async function showCompileLogs(tauriPage: Page) {
-  const logsOpen = await tauriPage.evaluate<boolean>(
-    `document.querySelector('[data-testid="preview-mode-logs"]')?.getAttribute('aria-checked') === 'true'`,
-  );
-  if (!logsOpen) {
-    await tauriPage.click('[data-testid="preview-mode-logs"]');
-  }
-  await expect(tauriPage.locator('[data-testid="preview-mode-logs"]')).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
 }
 
 test("the Logs tab shows the real compile log", async ({ tauriPage }) => {

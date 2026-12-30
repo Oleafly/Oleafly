@@ -1221,7 +1221,7 @@
         "duplicateLabel": "Doppeltes Label „{{label}}“ (weiter oben in dieser Datei schon definiert)",
         "unclosedEnvironment": "Nicht geschlossene Umgebung {{environment}}",
         "endWithoutBegin": "{{end}} hat kein passendes {{begin}}",
-        "mismatchedEnvironment": "Unpassende Umgebung: erwartet {{expected}}, gefunden {{found}}",
+        "mismatchedEnvironment": "{{expected}} fehlt vor {{found}}",
         "unclosedOpeningBrace": "Die öffnende geschweifte Klammer ist nicht geschlossen",
         "unclosedMathDelimiter": "Nicht geschlossenes Formeltrennzeichen {{delimiter}}. Erwartet wurde {{expected}}"
       },
