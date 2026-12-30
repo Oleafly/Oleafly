@@ -478,12 +478,61 @@ menu, and add or change them with **Edit build recipes**.
   can use `%DOC%`, `%DOC_EXT%`, `%DOCFILE%`, `%DIR%`, `%PROJECT%` and `%OUTDIR%`, as
   in LaTeX Workshop. A line that starts with `-` may fail. Oleafly takes the PDF from
   `%OUTDIR%`, from beside the main document, or from the path you give, together
-  with its SyncTeX file.
+  with its SyncTeX file. [Compiler options](#compiler-options) don't apply to
+  these commands, so write the options you want in the steps.
 
 Everything except the TeX code runs programs, so it needs a system TeX compiler
 and **Allow external commands**. That permission belongs to this computer and is
 never read from `project.json`. The command-line build applies only the TeX code
 and says so.
+
+### Compiler options
+
+Settings > Engines > LaTeX > Compiler options has a line for each compiler:
+Tectonic, pdfLaTeX, XeLaTeX, LuaLaTeX, upLaTeX, pLaTeX and latexmk. The options
+apply to every project on this computer and to `oleafly build`. They are saved
+under `compiler_options` in `config.json`, are part of the settings file, and
+stay out of cloud sync because each computer has its own TeX. For options in one
+project, use a build recipe.
+
+- A line takes options as you would type them in a terminal. A whole command
+  copied from another editor works too, because the program name and the file
+  are left out.
+- Each option is checked while you type, against the compiler and the TeX
+  distribution in use. Options that Oleafly sets itself (`-synctex=1`,
+  `-interaction`, `-outdir`, `-jobname`) and options that can run programs
+  (`-shell-escape`, `-e`, `-r`, `-lua`) are not passed, and the line says why.
+  Shell escape stays behind **Allow external commands**. An option Oleafly
+  doesn't know is passed as typed. If the compiler refuses it, the error names
+  the option. Tectonic's `-Z deterministic-mode` is passed, but it leaves the
+  file names out of the SyncTeX data, so clicks can't jump between the source and
+  the PDF.
+- **Command for** shows the full command with your options highlighted.
+- A document compiles through latexmk, so latexmk gets a compiler's options as
+  `-latexoption=`. Values are limited to characters that no shell reads in a
+  special way.
+- Changing an option rebuilds the document once with `-gg`.
+- PhiTeX can't take these options. A document whose compiler has some uses the
+  TeX distribution instead.
+
+The lists and the check are in `crates/oleafly-core/src/compiler_options.rs`,
+which the app and `oleaflyc` share.
+
+### Errors and partial PDFs
+
+**Try to compile despite errors**, in Settings > Engines > LaTeX, is on unless
+you turn it off. The compile menu can set it for one project on this computer.
+
+- On: the compiler goes past errors and usually still makes a PDF. The preview
+  shows it with a **Partial PDF** label that opens the log, even when the project
+  never compiled before. The compile still counts as failed, so the Logs tab
+  keeps its errors, and checkpoints, the shared PDF and PDF sync keep the last
+  good one. SyncTeX works with the sources of the partial PDF.
+- Off: the compiler stops at the first error. When that leaves nothing to show,
+  the preview offers **Compile despite errors**, which does it once. The same
+  button is there when **Check syntax before compile** stops a document.
+- `oleafly build` never leaves a partial PDF. `--halt-on-error` stops it at the
+  first error.
 
 ### Bibliography program
 

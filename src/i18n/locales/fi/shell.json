@@ -151,6 +151,14 @@
       "keywords": "resepti käännösresepti käännös latexmkrc argumentit luonnos vaiheet recipe build arguments draft steps",
       "label": "Muokkaa käännösreseptejä"
     },
+    "compilerOptions": {
+      "label": "Muokkaa kääntäjän valitsimia",
+      "keywords": "kääntäjä valitsimet asetukset liput argumentit komentorivi compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Käännä virheistä huolimatta",
+      "keywords": "käännä uudelleen virheistä huolimatta pakota osittainen pdf compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "muotoile siisti sisennä typstyle typst format tidy indent",
       "label": "Muotoile dokumentti"
@@ -549,12 +557,16 @@
       "tectonic": "Tectonic <note>[sisäänrakennettu]</note>",
       "title": "Kääntäjä (tämä projekti)",
       "uplatex": "upLaTeX <note>[järjestelmän TeX]</note>",
-      "xelatex": "XeLaTeX <note>[järjestelmän TeX]</note>"
+      "xelatex": "XeLaTeX <note>[järjestelmän TeX]</note>",
+      "options": "Kääntäjän valitsimet"
     },
     "errors": {
       "continue": "Yritä kääntää virheistä huolimatta",
+      "defaultContinue": "Oletus (yritä virheistä huolimatta)",
+      "defaultStop": "Oletus (pysähdy ensimmäiseen virheeseen)",
+      "help": "Oletus seuraa kohtaa Asetukset > Moottorit > LaTeX. Täällä tekemäsi valinta koskee tätä projektia tällä tietokoneella. Kun Oleafly yrittää kääntää virheistä huolimatta, se näyttää syntyvän PDF:n ja merkitsee sen osittaiseksi.",
       "stop": "Pysähdy ensimmäiseen virheeseen",
-      "title": "Käännösvirheiden käsittely"
+      "title": "Käännösvirheet (tämä projekti)"
     },
     "fromScratch": "Käännä alusta uudelleen",
     "wholeProject": "Renderöi koko Quarto-projekti",

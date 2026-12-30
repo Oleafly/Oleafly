@@ -54,6 +54,31 @@ afterEach(() => {
 });
 
 describe("AutoCompileKeeper", () => {
+  it("goes back to the finished PDF when its document is the one to compile again", () => {
+    const output = (mainDocument: string) => ({ projectId: "p1", mainDocument }) as never;
+    useFilesStore.setState({ mainDoc: "main.tex" });
+    const show = (finished: string, partial: string) =>
+      act(() =>
+        useCompileStore.setState({
+          lastCompileCheckpoint: output(finished),
+          partialOutput: { bytes: new Uint8Array([1]), checkpoint: output(partial), sources: null },
+        }),
+      );
+    show("other.tex", "chapter.tex");
+    const view = render(<AutoCompileKeeper />);
+    expect(useCompileStore.getState().partialOutput).not.toBeNull();
+    view.unmount();
+
+    show("main.tex", "main.tex");
+    render(<AutoCompileKeeper />).unmount();
+    expect(useCompileStore.getState().partialOutput).not.toBeNull();
+
+    show("main.tex", "chapter.tex");
+    render(<AutoCompileKeeper />);
+    expect(useCompileStore.getState().partialOutput).toBeNull();
+    act(() => useCompileStore.setState({ lastCompileCheckpoint: null }));
+  });
+
   it("rests while the live pages are on screen, and compiles once they leave", async () => {
     render(<AutoCompileKeeper />);
     act(() => useLivePagesStore.setState({ shown: true, status: "ready" }));

@@ -78,6 +78,7 @@
     "downloadImage": "이미지 다운로드",
     "downloadPdf": "PDF 다운로드",
     "downloadStalePdf": "최신이 아닌 오래된 PDF 다운로드",
+    "downloadPartialPdf": "불완전한 PDF 다운로드",
     "saveImage": "이미지를 프로젝트에 저장",
     "savePdf": "PDF를 프로젝트에 저장",
     "invert": "PDF 미리보기 색상 반전",
@@ -92,6 +93,7 @@
     "fullscreen": "전체 화면 미리보기",
     "exitFullscreen": "전체 화면 종료",
     "retryCompile": "컴파일 다시 시도",
+    "compileDespiteErrors": "오류가 있어도 컴파일",
     "chooseEngine": "엔진 선택",
     "installJapanese": "일본어 지원 설치(약 450 MB)",
     "useCompiler": "{{compiler}} 사용",
@@ -126,11 +128,19 @@
     "syncTexAvailable": "소스 동기화는 편집한 부분에 대해 가장 가까운 변경되지 않은 줄을 사용합니다.",
     "syncTexUnavailable": "소스 동기화를 쓰려면 최신 컴파일이 필요합니다."
   },
+  "partial": {
+    "badge": "불완전한 PDF",
+    "badgeLabel": "불완전한 PDF입니다. 로그를 엽니다.",
+    "explanation": "컴파일 중 오류가 발생해 이 PDF는 일부가 빠졌거나 잘못 보일 수 있습니다.",
+    "edited": "이후에 소스가 변경되었습니다.",
+    "openLog": "클릭하면 로그가 열립니다."
+  },
   "save": {
     "title": "PDF를 프로젝트에 저장",
     "imageTitle": "이미지를 프로젝트에 저장",
     "close": "저장 대화 상자 닫기",
     "staleDescription": "표시된 오래된 PDF를 프로젝트 트리에 저장합니다. 이 PDF는 현재 리비전을 반영하지 않습니다.",
+    "partialDescription": "표시된 불완전한 PDF를 프로젝트 트리에 저장합니다. 컴파일 중 오류가 발생해 일부가 빠졌을 수 있습니다.",
     "description": "표시된 PDF를 프로젝트 트리에 저장합니다(Git으로 커밋됩니다).",
     "nameLabel": "프로젝트 저장 이름",
     "namePlaceholder": "문서.pdf",

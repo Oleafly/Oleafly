@@ -302,6 +302,7 @@ vi.mock("@/store/files", () => ({
 }));
 vi.mock("@/store/compile", () => ({
   isCompileCheckpointCurrent: () => false,
+  showHeldPdfOf: vi.fn(),
   useCompileStore: selectorStore(appState.compile),
 }));
 vi.mock("@/store/project-analysis", () => ({

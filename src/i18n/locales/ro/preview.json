@@ -78,6 +78,7 @@
     "downloadImage": "Descarcă imaginea",
     "downloadPdf": "Descarcă PDF-ul",
     "downloadStalePdf": "Descarcă PDF-ul învechit, care nu este cel curent",
+    "downloadPartialPdf": "Descarcă PDF-ul parțial",
     "saveImage": "Salvează imaginea în proiect",
     "savePdf": "Salvează PDF-ul în proiect",
     "invert": "Inversează culorile previzualizării PDF",
@@ -92,6 +93,7 @@
     "fullscreen": "Previzualizare pe ecran complet",
     "exitFullscreen": "Ieși din ecranul complet",
     "retryCompile": "Reîncearcă compilarea",
+    "compileDespiteErrors": "Compilează în ciuda erorilor",
     "chooseEngine": "Alege motorul",
     "installJapanese": "Instalează suportul pentru japoneză (circa 450 MB)",
     "useCompiler": "Folosește {{compiler}}",
@@ -128,11 +130,19 @@
     "syncTexAvailable": "Sincronizarea cu sursa folosește cea mai apropiată linie nemodificată pentru editări.",
     "syncTexUnavailable": "Sincronizarea cu sursa are nevoie de o compilare curentă."
   },
+  "partial": {
+    "badge": "PDF parțial",
+    "badgeLabel": "PDF parțial. Deschide jurnalul.",
+    "explanation": "Compilarea a avut erori, așa că unele părți din acest PDF pot lipsi sau pot arăta greșit.",
+    "edited": "Sursa s-a modificat între timp.",
+    "openLog": "Dă clic pentru a deschide jurnalul."
+  },
   "save": {
     "title": "Salvează PDF-ul în proiect",
     "imageTitle": "Salvează imaginea în proiect",
     "close": "Închide fereastra de salvare",
     "staleDescription": "Salvează în arborele proiectului PDF-ul învechit afișat. El nu reprezintă revizia activă.",
+    "partialDescription": "Salvează în arborele proiectului PDF-ul parțial afișat. Compilarea lui a avut erori, așa că pot lipsi părți.",
     "description": "Salvează în arborele proiectului PDF-ul afișat (comis prin Git).",
     "nameLabel": "Numele sub care se salvează în proiect",
     "namePlaceholder": "document.pdf",

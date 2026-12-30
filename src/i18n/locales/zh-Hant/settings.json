@@ -1814,6 +1814,67 @@
         "name": "Tectonic（內建）"
       }
     },
+    "compiling": {
+      "heading": "編譯",
+      "despiteErrors": {
+        "label": "即使有錯誤也嘗試編譯",
+        "description": "遇到 LaTeX 錯誤時繼續編譯，並顯示產生的 PDF，標示為不完整 PDF。關閉後會在第一個錯誤處停止。每個專案都可以在編譯選單中自行選擇。"
+      },
+      "checkSyntax": {
+        "label": "編譯前檢查語法",
+        "description": "在編譯器執行前檢查未閉合的環境、大括號和數學式。若發現問題，在你修正或選擇「即使有錯誤也編譯」之前，不會編譯任何內容。"
+      },
+      "options": {
+        "title": "編譯器選項",
+        "description": "每個編譯器的額外選項，適用於這台電腦上的所有專案。",
+        "none": "沒有額外選項",
+        "inputLabel": "{{compiler}} 的選項",
+        "add": "為 {{compiler}} 新增選項",
+        "useful": "實用選項",
+        "reset": "重設 {{compiler}}",
+        "resetAll": "全部重設",
+        "systemTex": "系統 TeX：{{distribution}}",
+        "noSystemTex": "系統 TeX（在這台電腦上找不到）",
+        "systemTexHelp": "latexmk 會執行你在編譯選單中選擇的編譯器。它本身的選項會套用到所有這些編譯器。",
+        "yourDistribution": "你的 TeX 發行版",
+        "command": "{{compiler}} 的指令",
+        "commandHelp": "這是 Oleafly 實際執行的指令，路徑已縮短。你加入的選項會反白標示。",
+        "oneProject": "若只想在某個專案中使用選項，請在該專案的編譯選單中建立建置配方。",
+        "phitex": "PhiTeX 無法使用這些選項。如果你為 pdfLaTeX 或 XeLaTeX 設定了選項，這些文件會改由你的 TeX 發行版編譯。",
+        "saveFailed": "無法儲存編譯器選項。",
+        "lineErrors": {
+          "open_quote": "這一行有未閉合的引號，因此不會儲存。",
+          "too_long": "這一行太長，因此不會儲存。"
+        },
+        "benefits": {
+          "a4Pages": "沒有套件指定紙張大小時，使用 A4 頁面",
+          "fileAndLine": "記錄檔中的每個錯誤以檔名和行號開頭",
+          "installPackages": "編譯時安裝缺少的套件",
+          "keepTabs": "在會印出 ^^I 的程式碼清單中保留定位字元",
+          "moreMemory": "當 TeX 因「TeX capacity exceeded」停止時，給它更多記憶體",
+          "moreRuns": "第一次執行後再執行 TeX 三次",
+          "noBibliography": "一律不執行 BibTeX 或 Biber",
+          "shiftJis": "讀取以 Shift JIS 儲存的文件",
+          "shortLog": "讓編譯記錄檔保持簡短",
+          "stepTimes": "顯示每個步驟花費的時間"
+        },
+        "uses": {
+          "unknown": "Oleafly 不認得這個選項。它會照你輸入的內容傳遞，編譯器可能會拒絕它。",
+          "not_here": "未傳遞。{{distribution}} 沒有這個選項。",
+          "already_on": "每次編譯都已啟用。",
+          "set_by_oleafly": "未傳遞。Oleafly 會自行設定此項，以便找到 PDF 和記錄檔。",
+          "error_setting": "未傳遞。此行為由設定「{{setting}}」控制。",
+          "runs_programs": "未傳遞，因為它能在這台電腦上執行程式。當專案需要外部指令時，Oleafly 會先詢問你。",
+          "needs_value": "未傳遞。這個選項需要一個值。",
+          "needs_number": "未傳遞。這個選項需要一個整數。",
+          "loses_sync": "已傳遞。啟用後，無法透過點按在原始檔和 PDF 之間跳轉。",
+          "no_effect": "未傳遞。它只在建置 TeX 格式檔時有作用。請改用 {{option}}。",
+          "other_task": "未傳遞。它對產生 PDF 沒有幫助。",
+          "characters": "未傳遞。選項只能包含字母、數字和下列字元：- _ . , / : = + @",
+          "not_an_option": "已略過。只會傳遞以連字號開頭的選項。"
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "預設編譯引擎",
       "tooltip": "套用於新專案。每個專案都會在 project.json 中鎖定自己的引擎，因此不論這項設定為何，開啟同一專案的協作者都會以相同方式編譯。"

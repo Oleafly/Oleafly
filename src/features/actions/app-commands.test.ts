@@ -14,7 +14,7 @@ vi.mock("@/lib/checkpoints", () => ({ checkpointSave: mocks.save }));
 vi.mock("@/lib/compile-preview", () => ({ revealPreviewForCompile: mocks.reveal, showCompileLog: mocks.log, showPreviewPane: mocks.preview }));
 
 const saveAll = vi.fn(async () => undefined);
-const recompile = vi.fn(async (_options: { fromScratch: boolean }): Promise<unknown> => ({ ok: true }));
+const recompile = vi.fn(async (_options: { fromScratch?: boolean; despiteErrors?: boolean }): Promise<unknown> => ({ ok: true }));
 const stopCompile = vi.fn(async () => undefined);
 let stopped = false;
 const run = (command: Parameters<typeof runAppCommand>[0]) => runAppCommand(command, "p", () => stopped);
@@ -54,11 +54,23 @@ describe("Oleafly's own commands", () => {
 describe("recompiling", () => {
   it("shows the preview, waits for the result and says when it failed", async () => {
     expect(await run("recompile")).toBeNull();
-    expect(recompile).toHaveBeenLastCalledWith({ fromScratch: false });
+    expect(recompile).toHaveBeenLastCalledWith({});
     recompile.mockResolvedValueOnce({ ok: false });
     expect(await run("recompile-from-scratch")).toBe("The document didn't compile.");
     expect(recompile).toHaveBeenLastCalledWith({ fromScratch: true });
     expect(mocks.reveal).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts a partial PDF as done only when errors were allowed", async () => {
+    useCompileStore.setState({ partialOutput: { projectId: "p" } as never });
+    recompile.mockResolvedValueOnce({ ok: false, has_pdf: false });
+    expect(await run("recompile-despite-errors")).toBe("The document didn't compile.");
+    expect(recompile).toHaveBeenLastCalledWith({ despiteErrors: true });
+    useCompileStore.setState({ partialOutput: null });
+    recompile.mockResolvedValueOnce({ ok: false, has_pdf: true });
+    expect(await run("recompile-despite-errors")).toBeNull();
+    recompile.mockResolvedValueOnce({ ok: false, has_pdf: true });
+    expect(await run("recompile")).toBe("The document didn't compile.");
   });
 
   it("waits for a compile that is already going", async () => {

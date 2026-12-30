@@ -1814,6 +1814,67 @@
         "name": "Tectonic (tích hợp sẵn)"
       }
     },
+    "compiling": {
+      "heading": "Biên dịch",
+      "despiteErrors": {
+        "label": "Vẫn biên dịch dù có lỗi",
+        "description": "Tiếp tục chạy qua các lỗi LaTeX và hiển thị PDF thu được, được đánh dấu là chưa đầy đủ. Tắt để dừng ở lỗi đầu tiên. Mỗi dự án có thể tự chọn trong menu biên dịch."
+      },
+      "checkSyntax": {
+        "label": "Kiểm tra cú pháp trước khi biên dịch",
+        "description": "Tìm môi trường, dấu ngoặc nhọn và công thức chưa đóng trước khi trình biên dịch chạy. Khi tìm thấy, sẽ không có gì được biên dịch cho đến khi bạn sửa hoặc chọn Biên dịch dù có lỗi."
+      },
+      "options": {
+        "title": "Tuỳ chọn trình biên dịch",
+        "description": "Tuỳ chọn bổ sung cho từng trình biên dịch. Chúng áp dụng cho mọi dự án trên máy tính này.",
+        "none": "Không có tuỳ chọn bổ sung",
+        "inputLabel": "Tuỳ chọn cho {{compiler}}",
+        "add": "Thêm tuỳ chọn cho {{compiler}}",
+        "useful": "Tuỳ chọn hữu ích",
+        "reset": "Đặt lại {{compiler}}",
+        "resetAll": "Đặt lại tất cả",
+        "systemTex": "TeX hệ thống: {{distribution}}",
+        "noSystemTex": "TeX hệ thống (không tìm thấy trên máy tính này)",
+        "systemTexHelp": "latexmk chạy trình biên dịch bạn chọn trong menu biên dịch. Tuỳ chọn riêng của latexmk áp dụng cho tất cả.",
+        "yourDistribution": "Bản phân phối TeX của bạn",
+        "command": "Lệnh cho {{compiler}}",
+        "commandHelp": "Đây là lệnh Oleafly chạy, với đường dẫn được rút gọn. Tuỳ chọn của bạn được tô sáng.",
+        "oneProject": "Để chỉ dùng tuỳ chọn cho một dự án, hãy tạo công thức build trong menu biên dịch của dự án đó.",
+        "phitex": "PhiTeX không nhận được các tuỳ chọn này. Nếu bạn đặt tuỳ chọn cho pdfLaTeX hoặc XeLaTeX, bản phân phối TeX của bạn sẽ biên dịch các tài liệu đó thay cho PhiTeX.",
+        "saveFailed": "Không thể lưu tuỳ chọn trình biên dịch.",
+        "lineErrors": {
+          "open_quote": "Dòng này có dấu nháy chưa được đóng, nên không được lưu.",
+          "too_long": "Dòng này quá dài, nên không được lưu."
+        },
+        "benefits": {
+          "a4Pages": "Tạo trang A4 khi không có gói nào đặt khổ trang",
+          "fileAndLine": "Bắt đầu mỗi lỗi trong nhật ký bằng tệp và dòng tương ứng",
+          "installPackages": "Cài các gói còn thiếu trong khi biên dịch",
+          "keepTabs": "Giữ ký tự tab trong danh sách mã đang in ra ^^I",
+          "moreMemory": "Cấp thêm bộ nhớ cho TeX khi nó dừng với \"TeX capacity exceeded\"",
+          "moreRuns": "Chạy TeX thêm ba lần sau lần chạy đầu tiên",
+          "noBibliography": "Không bao giờ chạy BibTeX hoặc Biber",
+          "shiftJis": "Đọc tài liệu được lưu dạng Shift JIS",
+          "shortLog": "Giữ nhật ký biên dịch ngắn gọn",
+          "stepTimes": "Hiện thời gian của từng bước"
+        },
+        "uses": {
+          "unknown": "Oleafly không biết tuỳ chọn này. Nó được truyền đúng như bạn đã gõ, và trình biên dịch có thể từ chối.",
+          "not_here": "Không truyền. {{distribution}} không có tuỳ chọn này.",
+          "already_on": "Luôn được bật sẵn cho mọi lần biên dịch.",
+          "set_by_oleafly": "Không truyền. Oleafly tự đặt mục này để có thể tìm thấy PDF và nhật ký.",
+          "error_setting": "Không truyền. Thiết lập “{{setting}}” điều khiển mục này.",
+          "runs_programs": "Không truyền, vì nó có thể chạy chương trình trên máy tính này. Khi một dự án cần lệnh bên ngoài, Oleafly sẽ hỏi bạn trước.",
+          "needs_value": "Không truyền. Tuỳ chọn này cần một giá trị.",
+          "needs_number": "Không truyền. Tuỳ chọn này cần một số nguyên.",
+          "loses_sync": "Được truyền. Khi dùng nó, không thể nhấp để nhảy giữa mã nguồn và PDF.",
+          "no_effect": "Không truyền. Nó chỉ có tác dụng khi dựng các tệp định dạng của TeX. Hãy dùng {{option}} thay thế.",
+          "other_task": "Không truyền. Nó không giúp gì cho việc tạo PDF.",
+          "characters": "Không truyền. Tuỳ chọn chỉ được chứa chữ cái, chữ số và các ký tự sau: - _ . , / : = + @",
+          "not_an_option": "Bị bỏ qua. Chỉ những tuỳ chọn bắt đầu bằng dấu gạch nối mới được truyền."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Công cụ biên dịch mặc định",
       "tooltip": "Áp dụng cho dự án mới. Mỗi dự án ghim công cụ riêng trong project.json, nên cộng tác viên mở cùng dự án sẽ biên dịch giống nhau bất kể thiết lập này."

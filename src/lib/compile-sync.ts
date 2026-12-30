@@ -66,6 +66,7 @@ export async function applyRemoteCompileSuccess(
       status: "success",
       phase: "idle",
       pdfBytes: bytes,
+      partialOutput: null,
       lastAttemptIdentity: {
         projectId: checkpoint.projectId,
         mainDocument: checkpoint.mainDocument,

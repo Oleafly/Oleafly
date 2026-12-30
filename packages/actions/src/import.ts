@@ -1,5 +1,5 @@
 import { type QtSettings, readQtSettings } from "./ini";
-import { convertLegacy } from "./legacy";
+import { convertLegacy, programAndArguments } from "./legacy";
 import type { Step } from "./types";
 
 export interface ImportedAction {
@@ -19,13 +19,22 @@ export interface ImportedSnippet {
   keys: string;
 }
 
+export type ImportedCompilerId = "pdflatex" | "xelatex" | "lualatex" | "latexmk";
+
+export interface ImportedCompiler {
+  kind: "compiler";
+  name: ImportedCompilerId;
+  original: string;
+  options: string;
+}
+
 export interface SkippedImport {
   kind: "skipped";
   name: string;
   original: string;
 }
 
-export type ImportedItem = ImportedAction | ImportedSnippet | SkippedImport;
+export type ImportedItem = ImportedAction | ImportedSnippet | ImportedCompiler | SkippedImport;
 
 const MAX_ITEMS = 500;
 const PLACEHOLDER = "\u2022";
@@ -67,9 +76,25 @@ function command(name: string, original: string, keys = ""): ImportedItem {
   return steps.length > 0 ? { kind: "action", name, original, steps, keys } : { kind: "skipped", name, original };
 }
 
+const COMPILER_KEYS: readonly (readonly [ImportedCompilerId, string])[] = [
+  ["pdflatex", "Pdflatex"],
+  ["xelatex", "Xelatex"],
+  ["lualatex", "Lualatex"],
+  ["latexmk", "Latexmk"],
+];
+const UNCHANGED_LATEXMK = /^-(?:pdf -silent -synctex=1 %|e "\$pdflatex=q\/[^/"]*\/" -pdf %\.tex)$/u;
+
+function compilerLines(settings: QtSettings): ImportedCompiler[] {
+  return COMPILER_KEYS.flatMap(([name, key]): ImportedCompiler[] => {
+    const original = one(settings, `Tools/Commands/${name}`) || one(settings, `Tools/${key}`);
+    const [, options = ""] = original.split("|").map(programAndArguments).find(([program]) => program === name) ?? [];
+    return options && !UNCHANGED_LATEXMK.test(options) ? [{ kind: "compiler", name, original, options }] : [];
+  });
+}
+
 export function importTexmaker(source: string): ImportedItem[] {
   const settings = readQtSettings(source, "texmaker");
-  const items: ImportedItem[] = [];
+  const items: ImportedItem[] = compilerLines(settings);
   for (let index = 1; index <= 5; index += 1) {
     const original = one(settings, `User/Tool${index}`);
     if (original.trim()) items.push(command(one(settings, `User/ToolName${index}`).trim() || `${index}`, original, `Alt-Shift-F${index}`));
@@ -95,7 +120,7 @@ export function importTexstudio(source: string, macros: readonly string[]): Impo
   const order = settings.get("Tools/User Order") ?? [];
   const names = settings.get("Tools/Display Names") ?? [];
   const ids = [...new Set([...order, ...[...settings.keys()].filter((key) => key.startsWith("Tools/Commands/")).map((key) => key.slice(15)).filter((id) => USER_COMMAND.test(id))])];
-  const items: ImportedItem[] = [];
+  const items: ImportedItem[] = compilerLines(settings);
   for (const id of ids) {
     const original = one(settings, `Tools/Commands/${id}`);
     if (id && original.trim()) items.push(command(names[order.indexOf(id)]?.trim() || id, original));

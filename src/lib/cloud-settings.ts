@@ -27,6 +27,7 @@ const LOCAL_ONLY_PATHS: readonly (readonly string[])[] = [
   ["appearance", "terminal", "shellPath"],
   ["research", "commandNetwork"],
   ["engine", "defaultLatexEngine"],
+  ["engine", "compilerOptions"],
 ];
 
 function withoutPath(node: Record<string, unknown>, path: readonly string[]): Record<string, unknown> {

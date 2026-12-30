@@ -208,6 +208,7 @@ pub struct EngineEnvironment {
     produced_stem: Option<String>,
     steps: Option<crate::latex_build::RecipeSteps>,
     weave: Option<weave::WeaveJob>,
+    compiler_options: Vec<String>,
 }
 
 impl EngineEnvironment {
@@ -509,16 +510,19 @@ impl DocumentEngine for LatexEngine {
         if !options.offline {
             search_paths.push(&tex_defaults);
         }
-        let args = oleafly_core::engine_spec::tectonic_args(
+        let flags = engine_flags(&options);
+        let mut args = oleafly_core::engine_spec::tectonic_args(
             out_dir,
             &search_paths,
             input.path(),
             Some(&tex_bundle_url()),
-            engine_flags(&options),
-        )
-        .into_iter()
-        .map(|arg| arg.to_string_lossy().into_owned())
-        .collect();
+            flags,
+        );
+        insert_before_document(&mut args, options.compiler_options.for_tectonic(flags));
+        let args = args
+            .into_iter()
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect();
         Ok(EngineCompileSpec {
             executable: EngineExecutable::BundledSidecar("tectonic"),
             args,
@@ -825,6 +829,7 @@ fn latexmk_relative_path_arg(path: &Path) -> Result<String, String> {
     })
 }
 
+use oleafly_core::compiler_options::insert_before_document;
 use oleafly_core::engine_spec::latexmk_owned_path_text;
 #[cfg(test)]
 use oleafly_core::engine_spec::shell_escape_arg;
@@ -976,8 +981,14 @@ impl DocumentEngine for LatexmkEngine {
         } else {
             source_path.clone()
         };
-        let phitex_fits =
-            options.latex_recipe.is_none() && weave.is_none() && phitex::builds(flavor);
+        let own_options = options.compiler_options.clone();
+        let phitex_fits = options.latex_recipe.is_none()
+            && weave.is_none()
+            && phitex::builds(flavor)
+            && (own_options.is_empty()
+                || own_options
+                    .for_latexmk(flavor, &crate::compiler_options::active_distribution_kind())
+                    .is_empty());
         if let Some(phitex) = phitex_fits.then(phitex::program).flatten() {
             let job = phitex::PhitexJob {
                 phitex,
@@ -993,6 +1004,7 @@ impl DocumentEngine for LatexmkEngine {
         let latexmk = usable_latexmk()?;
         quarto::reject_project_local(&latexmk, project_dir)?;
         require_dvi_toolchain(flavor, &latexmk)?;
+        let distribution_kind = crate::tex_distro::distribution_kind_for_tool(&latexmk);
         let (mut args, mut environment) = latexmk_invocation(
             project_dir,
             out_dir,
@@ -1000,8 +1012,10 @@ impl DocumentEngine for LatexmkEngine {
             stem,
             flavor,
             options,
-            &crate::tex_distro::distribution_kind_for_tool(&latexmk),
+            &distribution_kind,
         )?;
+        environment.compiler_options = own_options.for_latexmk(flavor, &distribution_kind);
+        insert_before_document(&mut args, environment.compiler_options.clone());
         if let Some(program) = oleafly_core::bib_program_magic(&read_source_head(&source_path)) {
             crate::latex_build::require_bibliography_program(program, project_dir, &latexmk)?;
             oleafly_core::engine_spec::use_bibliography_program(&mut args, program);
@@ -1897,6 +1911,7 @@ pub struct CompileOptions {
     pub typst_packages: Option<crate::typst_packages::TypstPackageDirs>,
     pub typst_settings: Option<crate::typst_options::TypstCompileSettings>,
     pub latex_recipe: Option<std::sync::Arc<oleafly_core::latex_build::LatexRecipe>>,
+    pub compiler_options: std::sync::Arc<oleafly_core::compiler_options::CompilerOptions>,
     pub whole_project: bool,
     pub from_scratch: bool,
 }
@@ -2458,9 +2473,7 @@ async fn finish_compile(
     let html_output = fresh_html_output(&spec, &retained_stale);
     let output_id = verify_compile_output(capabilities, &spec, retained_stale).await?;
     let has_pdf = output_id.is_some();
-    if let Some(synctex) = spec.artifacts.synctex.as_ref().filter(|_| has_pdf) {
-        crate::synctex::new_pdf_is_shown(synctex);
-    }
+    settle_shown_synctex(&spec.artifacts, stopped, has_pdf);
     let has_output = has_pdf || html_output.is_some();
     let mut errors = request.engine.parse_errors(&log);
     errors.extend(request.engine.compile_notes(&spec, &request.options, &log));
@@ -2484,6 +2497,9 @@ async fn finish_compile(
         &mut errors,
     );
     append_setup_gap(setup_gap, &mut log, &mut errors);
+    if !stopped && exit_code != Some(0) {
+        explain_refused_options(request, &spec, &log, &mut errors);
+    }
     if !stopped {
         let failed = !has_output || exit_code != Some(0);
         findings.bibtex = append_tex_output_notes(
@@ -2909,7 +2925,13 @@ fn compile_succeeded(
     let reported_errors = errors.iter().any(|error| error.kind == "error");
     let ok = !stopped && has_pdf && exit_code.unwrap_or(-1) == 0 && !reported_errors;
     if request.engine.id() == DocumentEngineId::Latexmk {
-        settle_latexmk_run(spec, request.options.latex_recipe.as_deref(), stopped, ok);
+        settle_latexmk_run(
+            spec,
+            request.options.latex_recipe.as_deref(),
+            stopped,
+            has_pdf,
+            ok,
+        );
     }
     ok
 }
@@ -2939,10 +2961,42 @@ fn bibtex_folder_brace_error(
         })
 }
 
+fn explain_refused_options(
+    request: &CompileRequest<'_>,
+    spec: &EngineCompileSpec,
+    log: &str,
+    errors: &mut Vec<CompileError>,
+) {
+    let (DocumentEngineId::Latexmk, EngineExecutable::ExternalPath(latexmk)) =
+        (request.engine.id(), &spec.executable)
+    else {
+        return;
+    };
+    let recipe = request.options.latex_recipe.as_deref();
+    if recipe.is_some_and(|recipe| recipe.runs_steps()) {
+        return;
+    }
+    let mut options = spec.environment.compiler_options.clone();
+    options.extend(
+        recipe
+            .and_then(|recipe| recipe.latexmk_arguments().ok())
+            .unwrap_or_default(),
+    );
+    if !options.is_empty() {
+        oleafly_core::compiler_options::explain_refused_options(
+            errors,
+            log,
+            &options,
+            &crate::tex_distro::distribution_kind_for_tool(latexmk),
+        );
+    }
+}
+
 fn settle_latexmk_run(
     spec: &EngineCompileSpec,
     recipe: Option<&oleafly_core::latex_build::LatexRecipe>,
     stopped: bool,
+    has_pdf: bool,
     ok: bool,
 ) {
     if stopped {
@@ -2951,10 +3005,15 @@ fn settle_latexmk_run(
     let EngineExecutable::ExternalPath(latexmk) = &spec.executable else {
         return;
     };
-    if ok {
+    if has_pdf {
         record_latexmk_binary(&spec.artifacts.output_dir, latexmk);
-        oleafly_core::latex_build::record_recipe(&spec.artifacts.output_dir, recipe);
-    } else if let Some(log) = &spec.artifacts.log {
+        oleafly_core::latex_build::record_build(
+            &spec.artifacts.output_dir,
+            recipe,
+            &spec.environment.compiler_options,
+        );
+    }
+    if let (false, Some(log)) = (ok, &spec.artifacts.log) {
         forget_latexmk_run(log);
     }
 }
@@ -4281,9 +4340,11 @@ fn supervised_command(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-    if environment.stdin.is_some() {
-        command.stdin(Stdio::piped());
-    }
+    command.stdin(if environment.stdin.is_some() {
+        Stdio::piped()
+    } else {
+        Stdio::null()
+    });
     isolate_process_tree(&mut command);
     command
 }
@@ -4521,6 +4582,12 @@ fn keep_shown_synctex(artifacts: &EngineArtifacts) {
     }
 }
 
+fn settle_shown_synctex(artifacts: &EngineArtifacts, stopped: bool, has_pdf: bool) {
+    if let (true, Some(synctex)) = (has_pdf && !stopped, &artifacts.synctex) {
+        crate::synctex::new_pdf_is_shown(synctex);
+    }
+}
+
 fn clear_stale_artifacts(artifacts: &EngineArtifacts) -> Vec<RetainedArtifact> {
     let mut retained = Vec::new();
     for path in [
@@ -4713,8 +4780,11 @@ pub(crate) fn with_latex_recipe(
     if !is_latexmk {
         return Ok(spec);
     }
-    if oleafly_core::latex_build::recipe_changed(&spec.artifacts.output_dir, recipe)
-        && !spec.args.iter().any(|arg| arg == "-gg")
+    if oleafly_core::latex_build::build_changed(
+        &spec.artifacts.output_dir,
+        recipe,
+        &spec.environment.compiler_options,
+    ) && !spec.args.iter().any(|arg| arg == "-gg")
     {
         spec.args.insert(0, "-gg".into());
     }
@@ -4823,8 +4893,9 @@ async fn finish_recipe_steps(
     };
     let steps = steps.clone();
     let working_dir = spec.working_dir.clone();
+    let failed = error.is_some();
     let adopted = tokio::task::spawn_blocking(move || {
-        crate::latex_build::adopt_step_output(&steps, &working_dir, &pdf, started)
+        crate::latex_build::adopt_step_output(&steps, &working_dir, &pdf, started, failed)
     })
     .await
     .map_err(|error| format!("failed to collect the recipe's PDF: {error}"))?
@@ -9521,6 +9592,28 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
     }
 
     #[test]
+    fn a_stopped_compile_leaves_the_pdf_on_screen_its_synctex() {
+        let dir = tempfile::tempdir().unwrap();
+        let artifacts = latexmk_artifacts(dir.path(), crate::paths::ENTRY_STEM);
+        let synctex = artifacts.synctex.clone().unwrap();
+        std::fs::write(&synctex, b"on screen").unwrap();
+        keep_shown_synctex(&artifacts);
+        std::fs::write(&synctex, b"stopped halfway").unwrap();
+        let kept = dir
+            .path()
+            .join("shown-pdf")
+            .join(synctex.file_name().unwrap());
+
+        settle_shown_synctex(&artifacts, true, true);
+        assert_eq!(std::fs::read(&kept).unwrap(), b"on screen");
+        settle_shown_synctex(&artifacts, false, false);
+        assert_eq!(std::fs::read(&kept).unwrap(), b"on screen");
+        settle_shown_synctex(&artifacts, false, true);
+        assert!(!kept.exists());
+        assert!(synctex.is_file());
+    }
+
+    #[test]
     fn a_failed_latexmk_run_forgets_its_database_and_keeps_the_binary_marker() {
         let dir = tempfile::tempdir().unwrap();
         let spec = latexmk_spec(dir.path(), crate::paths::ENTRY_STEM);
@@ -9528,14 +9621,14 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let aux = dir.path().join("_oleafly_entry.aux");
         std::fs::write(&database, b"state").unwrap();
         std::fs::write(&aux, b"aux").unwrap();
-        settle_latexmk_run(&spec, None, false, true);
+        settle_latexmk_run(&spec, None, false, true, true);
         assert!(database.is_file());
         assert!(!latexmk_binary_changed(
             dir.path(),
             &dir.path().join("latexmk")
         ));
 
-        settle_latexmk_run(&spec, None, false, false);
+        settle_latexmk_run(&spec, None, false, false, false);
         assert!(!database.exists());
         assert!(aux.is_file());
         assert!(!latexmk_binary_changed(
@@ -9545,12 +9638,32 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
     }
 
     #[test]
+    fn a_pdf_with_errors_spares_the_next_compile_from_starting_over() {
+        let dir = tempfile::tempdir().unwrap();
+        let options = vec!["-latexoption=-8bit".to_owned()];
+        let mut spec = latexmk_spec(dir.path(), crate::paths::ENTRY_STEM);
+        spec.environment.compiler_options = options.clone();
+        let latexmk = dir.path().join("latexmk");
+        let starts_over = || {
+            latexmk_binary_changed(dir.path(), &latexmk)
+                || oleafly_core::latex_build::build_changed(dir.path(), None, &options)
+        };
+        settle_latexmk_run(&spec, None, false, false, false);
+        assert!(starts_over());
+        let database = dir.path().join("_oleafly_entry.fdb_latexmk");
+        std::fs::write(&database, b"state").unwrap();
+        settle_latexmk_run(&spec, None, false, true, false);
+        assert!(!starts_over());
+        assert!(!database.exists());
+    }
+
+    #[test]
     fn a_stopped_latexmk_run_keeps_its_database() {
         let dir = tempfile::tempdir().unwrap();
         let spec = latexmk_spec(dir.path(), crate::paths::ENTRY_STEM);
         let database = dir.path().join("_oleafly_entry.fdb_latexmk");
         std::fs::write(&database, b"state").unwrap();
-        settle_latexmk_run(&spec, None, true, false);
+        settle_latexmk_run(&spec, None, true, false, false);
         assert_eq!(std::fs::read(&database).unwrap(), b"state");
         assert!(latexmk_binary_changed(
             dir.path(),
@@ -9779,7 +9892,13 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let main = dir.path().join("_oleafly_entry.fdb_latexmk");
         std::fs::write(&isolated, b"state").unwrap();
         std::fs::write(&main, b"state").unwrap();
-        settle_latexmk_run(&latexmk_spec(dir.path(), "figure.v2"), None, false, false);
+        settle_latexmk_run(
+            &latexmk_spec(dir.path(), "figure.v2"),
+            None,
+            false,
+            false,
+            false,
+        );
         assert!(!isolated.exists());
         assert!(main.is_file());
     }
@@ -10596,7 +10715,8 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         )
         .await
         .unwrap();
-        settle_latexmk_run(&spec, None, false, code == Some(0));
+        let ok = code == Some(0);
+        settle_latexmk_run(&spec, None, false, ok, ok);
         (spec, log, code)
     }
 
@@ -10920,7 +11040,7 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         .unwrap();
         stopper.await.unwrap();
         assert_ne!(code, Some(0));
-        settle_latexmk_run(&spec, None, true, false);
+        settle_latexmk_run(&spec, None, true, false, false);
         assert_eq!(std::fs::read(&database).unwrap(), finished);
 
         let (spec, log, code) =

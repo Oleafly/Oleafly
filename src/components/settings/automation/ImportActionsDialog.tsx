@@ -1,7 +1,8 @@
-import { type Action, ACTION_LANGUAGES, type ImportedItem, importTexmaker, importTexstudio, importTexstudioMacro, importWorkshop, parseActionFile, programNamed, type Step } from "@oleafly/actions";
+import { type Action, ACTION_LANGUAGES, type ImportedCompiler, type ImportedItem, importTexmaker, importTexstudio, importTexstudioMacro, importWorkshop, parseActionFile, programNamed, type Step } from "@oleafly/actions";
 import { ArrowRight, Check, FileUp, FolderOpen } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CompilerOptionNotes } from "@/components/settings/CompilerOptionNotes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -21,15 +22,27 @@ import { snippetName } from "@/features/snippets/records";
 import { useSnippetStore } from "@/features/snippets/store";
 import { i18n } from "@/i18n";
 import { describeError } from "@/lib/app-error";
+import { addOption } from "@/lib/compiler-option-suggestions";
+import { formatList } from "@/lib/intl";
 import { keyText } from "@/lib/keyboard";
+import { type CheckedCompilerOptions, checkCompilerOptions, type CompilerOptionUse } from "@/lib/tauri";
+import { COMPILER_NAMES } from "@/lib/tex-compilers";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useCompilerOptionsStore } from "@/store/compiler-options";
+import { useEngineStore } from "@/store/engine";
+
+interface CheckedCompiler extends ImportedCompiler {
+  check: CheckedCompilerOptions;
+}
+
+type Item = Exclude<ImportedItem, ImportedCompiler> | CheckedCompiler;
 
 interface Source {
   id: string;
   name: string;
   where: string;
-  items: ImportedItem[];
+  items: Item[];
 }
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
@@ -43,9 +56,32 @@ function parseJsonObject(text: string): unknown {
   }
 }
 
+const NOT_WORTH_SAYING: ReadonlySet<CompilerOptionUse> = new Set(["already_on", "set_by_oleafly", "other_task", "not_an_option"]);
+
+async function checkedItems(items: readonly ImportedItem[]): Promise<Item[]> {
+  const lines = items.flatMap((item) => (item.kind === "compiler" ? [[item.name, item.options]] : []));
+  const checks = lines.length > 0 ? await checkCompilerOptions(Object.fromEntries(lines), false) : null;
+  return items.flatMap((item): Item[] => {
+    if (item.kind !== "compiler") return [item];
+    const options = checks?.[item.name].options.filter(({ use }) => !NOT_WORTH_SAYING.has(use)) ?? [];
+    return checks && options.length > 0 ? [{ ...item, check: { ...checks[item.name], options } }] : [];
+  });
+}
+
+const optionsToPass = ({ check }: CheckedCompiler) => check.options.filter(({ use }) => use === "added" || use === "unknown").map(({ text }) => text);
+const canImport = (item: Item) => (item.kind === "compiler" ? optionsToPass(item).length > 0 : item.kind !== "skipped");
+
+async function addCompilerOptions(compilers: readonly CheckedCompiler[]): Promise<void> {
+  if (compilers.length === 0) return;
+  const { load, save } = useCompilerOptionsStore.getState();
+  await load();
+  const { lines } = useCompilerOptionsStore.getState();
+  await save(Object.fromEntries(compilers.map((item) => [item.name, optionsToPass(item).reduce((line, option) => addOption(line, option), lines[item.name] ?? "")])));
+}
+
 const newId = (index: number) => `import-${Date.now().toString(36)}-${index.toString(36)}`;
 
-function actionsFrom(items: readonly ImportedItem[], group: string): Action[] {
+function actionsFrom(items: readonly Item[], group: string): Action[] {
   const taken = new Set<string>();
   return items.flatMap((item, index): Action[] => {
     if (item.kind !== "action") return [];
@@ -54,7 +90,7 @@ function actionsFrom(items: readonly ImportedItem[], group: string): Action[] {
   });
 }
 
-function snippetFileFrom(items: readonly ImportedItem[]): string | null {
+function snippetFileFrom(items: readonly Item[]): string | null {
   const names = new Map<string, number>();
   const taken = new Set<string>();
   const entries = items.flatMap((item) => {
@@ -68,13 +104,20 @@ function snippetFileFrom(items: readonly ImportedItem[]): string | null {
   return entries.length > 0 ? JSON.stringify(Object.fromEntries(entries), null, 2) : null;
 }
 
-async function bringOver(source: Source, chosen: readonly ImportedItem[]): Promise<{ actions: number; snippets: number }> {
+async function bringOver(source: Source, chosen: readonly Item[]): Promise<string> {
+  const compilers = chosen.filter((item) => item.kind === "compiler");
+  await addCompilerOptions(compilers);
   const group = i18n.t(($) => $.automation.import.from, { name: source.name });
   const actions = actionsFrom(chosen, group);
   if (actions.length > 0) await saveActions(actions);
   const file = snippetFileFrom(chosen);
   const saved = file ? await useSnippetStore.getState().importVsCodeFile(`${source.name}.json`, file) : null;
-  return { actions: actions.length, snippets: saved?.records.length ?? 0 };
+  const snippets = saved?.records.length ?? 0;
+  return formatList([
+    ...(actions.length > 0 ? [i18n.t(($) => $.automation.import.countActions, { count: actions.length })] : []),
+    ...(snippets > 0 ? [i18n.t(($) => $.automation.import.countSnippets, { count: snippets })] : []),
+    ...(compilers.length > 0 ? [i18n.t(($) => $.automation.import.countCompilers, { count: compilers.length })] : []),
+  ]);
 }
 
 const FIELD = /\\([\\$}])|\$\{\d+:\$\{TM_SELECTED_TEXT(?::([^}]*))?\}\}|\$\{\d+(?::([^}]*))?(?:@\w+)?\}|\$\d+/gu;
@@ -121,17 +164,45 @@ function ImportedKeys({ keys }: Readonly<{ keys: string }>) {
   return <span className="text-xs text-muted-foreground">{t(($) => $.automation.import.keysTaken, { keys: keyText(keys), action: owner })}</span>;
 }
 
-function ItemRow({ item, id, checked, onChange }: Readonly<{ item: ImportedItem; id: string; checked: boolean; onChange: (checked: boolean) => void }>) {
+function CompilerChanges({ item }: Readonly<{ item: CheckedCompiler }>) {
+  const options = optionsToPass(item).join(" ");
+  return (
+    <div className="min-w-0 space-y-1.5">
+      {options ? <code dir="ltr" className="block whitespace-pre-wrap break-all font-mono text-[0.71875rem]">{options}</code> : null}
+      <CompilerOptionNotes compiler={item.name} check={item.check} />
+    </div>
+  );
+}
+
+function kindLabel(kind: Exclude<Item["kind"], "skipped">): string {
+  if (kind === "compiler") return i18n.t(($) => $.automation.import.compiler);
+  return kind === "action" ? i18n.t(($) => $.automation.import.action) : i18n.t(($) => $.automation.import.snippet);
+}
+
+function Outcome({ item }: Readonly<{ item: Item }>) {
   const { t } = useTranslation(["automation"]);
+  switch (item.kind) {
+    case "action":
+      return <Converted steps={item.steps} />;
+    case "snippet":
+      return <code className="max-h-24 overflow-hidden whitespace-pre-wrap break-all font-mono text-[0.71875rem]">{readableBody(item.body).slice(0, 400)}</code>;
+    case "compiler":
+      return <CompilerChanges item={item} />;
+    case "skipped":
+      return <span className="text-xs text-muted-foreground">{t(($) => $.automation.import.cannot)}</span>;
+  }
+}
+
+function ItemRow({ item, id, checked, onChange }: Readonly<{ item: Item; id: string; checked: boolean; onChange: (checked: boolean) => void }>) {
   const skipped = item.kind === "skipped";
   return (
     <label htmlFor={id} className={cn("grid cursor-pointer grid-cols-[1.25rem_8.5rem_minmax(0,1fr)_1rem_minmax(0,1.2fr)] items-start gap-2 px-3 py-2.5", !checked && "opacity-60")}>
-      <Checkbox id={id} disabled={skipped} checked={checked} onCheckedChange={(value) => onChange(value === true)} />
+      <Checkbox id={id} disabled={!canImport(item)} checked={checked} onCheckedChange={(value) => onChange(value === true)} />
       <span className="min-w-0">
-        <span className="block truncate text-sm">{item.name}</span>
+        <span className="block truncate text-sm">{item.kind === "compiler" ? COMPILER_NAMES[item.name] : item.name}</span>
         {skipped ? null : (
           <span className="mt-0.5 flex flex-wrap items-center gap-1">
-            <Badge variant={item.kind === "action" ? "primaryGhost" : "muted"} size="sm">{item.kind === "action" ? t(($) => $.automation.import.action) : t(($) => $.automation.import.snippet)}</Badge>
+            <Badge variant={item.kind === "action" ? "primaryGhost" : "muted"} size="sm">{kindLabel(item.kind)}</Badge>
             {item.kind === "action" && item.keys ? <KbdShortcut keys={item.keys} size="sm" className="gap-0.5" /> : null}
             {item.kind === "snippet" ? <ImportedKeys keys={item.keys} /> : null}
           </span>
@@ -139,16 +210,19 @@ function ItemRow({ item, id, checked, onChange }: Readonly<{ item: ImportedItem;
       </span>
       <code className="max-h-24 overflow-hidden whitespace-pre-wrap break-all font-mono text-[0.71875rem] text-muted-foreground">{item.original.slice(0, 400)}</code>
       <ArrowRight aria-hidden className="mt-0.5 size-3.5 text-muted-foreground" />
-      {item.kind === "action" ? <Converted steps={item.steps} /> : item.kind === "snippet" ? <code className="max-h-24 overflow-hidden whitespace-pre-wrap break-all font-mono text-[0.71875rem]">{readableBody(item.body).slice(0, 400)}</code> : <span className="text-xs text-muted-foreground">{t(($) => $.automation.import.cannot)}</span>}
+      <Outcome item={item} />
     </label>
   );
 }
 
 const hasUserCommands = (text: string) => text.split("\n").some((line) => /^Tools\\(?:Commands|User%20Order)/u.test(line.trimStart()));
 
-function sourceFromFile(name: string, text: string): Source | string {
+async function sourceFromFile(name: string, text: string): Promise<Source | string> {
   const bare = name.toLowerCase();
-  const found = (items: ImportedItem[], label: string): Source | string => (items.length > 0 ? { id: `file:${name}`, name: label, where: name, items } : i18n.t(($) => $.automation.import.nothing, { file: name }));
+  const found = async (read: ImportedItem[], label: string): Promise<Source | string> => {
+    const items = await checkedItems(read);
+    return items.length > 0 ? { id: `file:${name}`, name: label, where: name, items } : i18n.t(($) => $.automation.import.nothing, { file: name });
+  };
   if (bare.endsWith(".txsmacro")) return found(importTexstudioMacro(text), NAMES.texstudio);
   if (bare.endsWith(".ini")) return bare.includes("texstudio") || hasUserCommands(text) ? found(importTexstudio(text, []), NAMES.texstudio) : found(importTexmaker(text), NAMES.texmaker);
   return i18n.t(($) => $.automation.import.unknownFile, { file: name });
@@ -169,10 +243,11 @@ export function ImportActionsDialog() {
     setProblem(null);
     setChosenId(null);
     void refreshKnown();
+    void useEngineStore.getState().loadDistributions();
   }, [open]);
   const source = sources.find((entry) => entry.id === chosenId) ?? sources[0];
   const keyOf = (index: number) => `${source?.id}:${index}`;
-  const chosen = useMemo(() => (source ? source.items.filter((item, index) => item.kind !== "skipped" && !off.has(`${source.id}:${index}`)) : []), [off, source]);
+  const chosen = useMemo(() => (source ? source.items.filter((item, index) => canImport(item) && !off.has(`${source.id}:${index}`)) : []), [off, source]);
   const close = () => useAutomationSettings.setState({ importing: false });
 
   const addSource = (read: Source) => {
@@ -206,7 +281,7 @@ export function ImportActionsDialog() {
       return;
     }
     if (picked.kind === "vscode") {
-      const items = importWorkshop(parseJsonObject(picked.text));
+      const items = await checkedItems(importWorkshop(parseJsonObject(picked.text)));
       if (items.length === 0) {
         setProblem(t(($) => $.automation.import.nothing, { file: picked.name }));
         return;
@@ -214,7 +289,7 @@ export function ImportActionsDialog() {
       addSource({ id: `file:${picked.name}`, name: NAMES.vscode, where: picked.name, items });
       return;
     }
-    const read = sourceFromFile(picked.name, picked.text);
+    const read = await sourceFromFile(picked.name, picked.text);
     if (typeof read === "string") {
       setProblem(read);
       return;
@@ -234,7 +309,7 @@ export function ImportActionsDialog() {
       await importActionJson(file.name, text);
       return;
     }
-    const read = sourceFromFile(file.name, text);
+    const read = await sourceFromFile(file.name, text);
     if (typeof read === "string") {
       setProblem(read);
       return;
@@ -247,8 +322,7 @@ export function ImportActionsDialog() {
     setBusy(true);
     setProblem(null);
     try {
-      const made = await bringOver(source, chosen);
-      toast.success(t(($) => $.automation.import.imported, { actions: t(($) => $.automation.import.countActions, { count: made.actions }), snippets: t(($) => $.automation.import.countSnippets, { count: made.snippets }) }));
+      toast.success(t(($) => $.automation.import.importedItems, { items: await bringOver(source, chosen) }));
       close();
     } catch (error) {
       setProblem(describeError(error));
@@ -293,7 +367,7 @@ export function ImportActionsDialog() {
                     key={key}
                     id={`import-${key}`}
                     item={item}
-                    checked={item.kind !== "skipped" && !off.has(key)}
+                    checked={canImport(item) && !off.has(key)}
                     onChange={(checked) => {
                       const next = new Set(off);
                       if (checked) next.delete(key);
@@ -325,7 +399,10 @@ export function ImportActionsDialog() {
         </div>
         {source ? (
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">{t(($) => $.automation.import.note)}</p>
+            <div className="space-y-0.5 text-xs text-muted-foreground">
+              <p>{t(($) => $.automation.import.note)}</p>
+              {chosen.some(({ kind }) => kind === "compiler") ? <p>{t(($) => $.automation.import.compilerNote)}</p> : null}
+            </div>
             <Button size="sm" className="shrink-0" disabled={chosen.length === 0 || busy} onClick={() => void importChosen()}>
               {t(($) => $.automation.import.confirm, { count: chosen.length })}
             </Button>

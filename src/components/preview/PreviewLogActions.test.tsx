@@ -47,16 +47,18 @@ describe("PreviewLogActions", () => {
   it("shows the compile offer and Ask AI on the log toolbar while they fit", async () => {
     const user = userEvent.setup();
     const onAskAi = vi.fn();
-    render(<PreviewLogActions onAskAi={onAskAi} />);
+    const onOffer = vi.fn();
+    render(<PreviewLogActions onAskAi={onAskAi} onOffer={onOffer} />);
     expect(screen.queryByRole("button", { name: enPreview.toolbar.more })).toBeNull();
     await user.click(screen.getByTestId("log-compile-offer-tectonic"));
     expect(offers.run).toHaveBeenCalledWith(TECTONIC);
+    expect(onOffer).toHaveBeenCalledOnce();
     await user.click(screen.getByRole("button", { name: enPreview.toolbar.askAi }));
     expect(onAskAi).toHaveBeenCalledOnce();
   });
 
   it("leaves Ask AI out when there is nothing to ask", () => {
-    render(<PreviewLogActions onAskAi={null} />);
+    render(<PreviewLogActions onAskAi={null} onOffer={vi.fn()} />);
     expect(screen.getByTestId("log-compile-offer-tectonic")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: enPreview.toolbar.askAi })).toBeNull();
   });
@@ -70,12 +72,14 @@ describe("PreviewLogActions", () => {
     }));
     const user = userEvent.setup();
     const onAskAi = vi.fn();
-    render(<PreviewLogActions onAskAi={onAskAi} />);
+    const onOffer = vi.fn();
+    render(<PreviewLogActions onAskAi={onAskAi} onOffer={onOffer} />);
     expect(screen.queryByTestId("log-compile-offer-tectonic")).toBeNull();
     const more = screen.getByRole("button", { name: enPreview.toolbar.more });
     await user.click(more);
     await user.click(await screen.findByRole("menuitem", { name: TECTONIC.label }));
     expect(offers.run).toHaveBeenCalledWith(TECTONIC);
+    expect(onOffer).toHaveBeenCalledOnce();
     await user.click(more);
     await user.click(await screen.findByRole("menuitem", { name: enPreview.toolbar.askAi }));
     expect(onAskAi).toHaveBeenCalledOnce();

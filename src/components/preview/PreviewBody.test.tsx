@@ -169,7 +169,10 @@ vi.mock("@/lib/tauri", async (importOriginal) => ({
   revealInDir: mocks.revealInDir,
   saveFileBase64: mocks.saveFileBase64,
   writeBytesFile: mocks.writeBytesFile,
-  readCompiledPdf: vi.fn(async () => useCompileStore.getState().pdfBytes?.slice().buffer),
+  readCompiledPdf: vi.fn(async () => {
+    const { partialOutput, pdfBytes } = useCompileStore.getState();
+    return (partialOutput?.bytes ?? pdfBytes)?.slice().buffer;
+  }),
   pdfSyncStatus: vi.fn(async () => ({ enabled: false, path: null, failed: null, localOnly: false })),
   pdfSyncNoteSaved: vi.fn(async () => {}),
 }));
@@ -251,6 +254,7 @@ function openProject(overrides: Record<string, unknown> = {}, compile: Record<st
     lastAttemptIdentity: null,
     compiledSources: null,
     pdfBytes: bytes,
+    partialOutput: null,
     lastCompileCheckpoint: checkpoint(2, 1, bytes),
     recompile: vi.fn().mockResolvedValue(undefined),
     ...compile,
@@ -433,6 +437,21 @@ describe.each(HOSTS)("viewer states in the $name", (host) => {
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(mocks.shown).toHaveLength(3);
     await waitFor(() => expect(mocks.shown).toHaveLength(4), { timeout: 3_000 });
+  });
+
+  it("offers the partial PDF of a failed compile as what it is", async () => {
+    await host.mount();
+    const bytes = new Uint8Array([7, 8]);
+    const partial = { ...checkpoint(2, 2, bytes), outputKind: "partial" as const, outputRevision: 0 };
+    act(() =>
+      useCompileStore.setState({
+        status: "error",
+        lastAttemptIdentity: partial,
+        partialOutput: { bytes, sources: null, checkpoint: partial },
+      } as never),
+    );
+    expect(await screen.findByTestId("preview-partial-badge")).toBeInTheDocument();
+    expect(findPreviewControl(enPreview.actions.downloadPartialPdf)).toBeInTheDocument();
   });
 
   it("marks an outdated PDF stale and announces it", async () => {
@@ -816,6 +835,36 @@ describe.each(HOSTS)("empty and failed states in the $name", (host) => {
     await waitFor(() => expect(useCompileStore.getState().recompile).toHaveBeenCalled());
     fireEvent.click(await screen.findByTestId("preview-compile-offer"));
     await waitFor(() => expect(mocks.acceptCompileOffer).toHaveBeenCalled());
+  });
+
+  it("goes from the logs to a partial PDF, unless the reader opened the logs", async () => {
+    const offer = { kind: "despite-errors", projectId: PROJECT } as const;
+    await host.mount({}, { status: "error", pdfBytes: null, lastCompileCheckpoint: null, offer });
+    const failWith = (partial: number | null) => {
+      const made = partial === null ? null : { ...checkpoint(2, partial, new Uint8Array([7, partial])), outputKind: "partial" as const, outputRevision: 0 };
+      act(() => useCompileStore.setState({ status: "compiling" }));
+      act(() =>
+        useCompileStore.setState({
+          status: "error",
+          lastAttemptIdentity: made,
+          partialOutput: made && { bytes: new Uint8Array([7, partial ?? 0]), sources: null, checkpoint: made },
+        } as never),
+      );
+    };
+    expect(await screen.findByTestId("mock-log-pane")).toBeInTheDocument();
+    failWith(2);
+    expect(await screen.findByTestId("preview-partial-badge")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId("mock-log-pane")).toBeNull());
+
+    fireEvent.click(screen.getByTestId("preview-mode-logs"));
+    failWith(3);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(screen.getByTestId("mock-log-pane")).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByTestId("log-compile-offer"));
+    await waitFor(() => expect(mocks.acceptCompileOffer).toHaveBeenCalled());
+    failWith(4);
+    await waitFor(() => expect(screen.queryByTestId("mock-log-pane")).toBeNull());
   });
 
   it("offers to compile a file that became the target", async () => {

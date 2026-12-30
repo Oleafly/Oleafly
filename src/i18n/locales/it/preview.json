@@ -78,6 +78,7 @@
     "downloadImage": "Scarica l'immagine",
     "downloadPdf": "Scarica il PDF",
     "downloadStalePdf": "Scarica il PDF obsoleto, non aggiornato",
+    "downloadPartialPdf": "Scarica il PDF parziale",
     "saveImage": "Salva l'immagine nel progetto",
     "savePdf": "Salva il PDF nel progetto",
     "invert": "Inverti i colori dell'anteprima PDF",
@@ -92,6 +93,7 @@
     "fullscreen": "Anteprima a schermo intero",
     "exitFullscreen": "Esci dallo schermo intero",
     "retryCompile": "Riprova la compilazione",
+    "compileDespiteErrors": "Compila nonostante gli errori",
     "chooseEngine": "Scegli il motore",
     "installJapanese": "Installa il supporto per il giapponese (circa 450 MB)",
     "useCompiler": "Usa {{compiler}}",
@@ -128,11 +130,19 @@
     "syncTexAvailable": "La sincronizzazione con il sorgente usa la riga invariata più vicina per le modifiche.",
     "syncTexUnavailable": "La sincronizzazione con il sorgente richiede una compilazione aggiornata."
   },
+  "partial": {
+    "badge": "PDF parziale",
+    "badgeLabel": "PDF parziale. Apri il log.",
+    "explanation": "La compilazione ha avuto errori, quindi alcune parti di questo PDF potrebbero mancare o apparire sbagliate.",
+    "edited": "Da allora il sorgente è cambiato.",
+    "openLog": "Fai clic per aprire il log."
+  },
   "save": {
     "title": "Salva il PDF nel progetto",
     "imageTitle": "Salva l'immagine nel progetto",
     "close": "Chiudi la finestra di salvataggio",
     "staleDescription": "Salva nell'albero del progetto il PDF obsoleto visualizzato. Non rappresenta la revisione attiva.",
+    "partialDescription": "Salva nell'albero del progetto il PDF parziale visualizzato. La compilazione ha avuto errori, quindi alcune parti potrebbero mancare.",
     "description": "Salva il PDF visualizzato nell'albero del progetto (con commit tramite Git).",
     "nameLabel": "Nome di salvataggio nel progetto",
     "namePlaceholder": "documento.pdf",

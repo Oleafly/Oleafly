@@ -100,8 +100,12 @@ const limits = {
   // them. It is spread over the live editing, review and prompt code that is
   // already here. The annotations panel and the Suggesting menu load on first
   // use.
-  largestJavaScript: 5_375_000,
-  entryJavaScript: 5_375_000,
+  // +10 KB, on top of 5,375,000, for compiler options, the default for compile
+  // errors and partial PDFs: about 5 KB of English strings, and the compile
+  // state behind the preview's label and buttons. The options themselves load
+  // with Settings. The entry measures 5,382,233 bytes with them.
+  largestJavaScript: 5_385_000,
+  entryJavaScript: 5_385_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
@@ -284,7 +288,10 @@ const limits = {
   // measures 29,661,066 bytes with them.
   // +92 KB, on top of 29,698,000, for workspaces and folders, nearly all of it
   // the entry growth above. The graph measures 29,756,841 bytes on macOS.
-  totalJavaScript: 29_790_000,
+  // +20 KB, on top of 29,790,000, for the entry growth above, the compiler
+  // options in Settings and the texts translated from English. The graph
+  // measures 29,797,813 bytes on macOS, and about 2 KB more on Windows.
+  totalJavaScript: 29_810_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -302,7 +309,9 @@ const limits = {
   // The names and messages of workspaces and folders take it to 1,187,239.
   // The default app and project code texts, translated from English, take it to
   // 1,190,370.
-  largestLocaleChunk: 1_195_000,
+  // The compiler options and the messages about compile errors take it to
+  // 1,200,413.
+  largestLocaleChunk: 1_205_000,
   // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
   // the time, and the pane handles that make room for them. Main measures
   // 399,167 bytes, and 400,861 with them. Actions take it to 402,907, and the

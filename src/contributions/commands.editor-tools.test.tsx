@@ -27,6 +27,8 @@ import enShell from "@/i18n/locales/en/shell.json";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import { TABLE_ACTION_GROUPS } from "@/lib/table-tools";
 import { useBuildRecipesStore } from "@/store/build-recipes";
+import { useCompileStore } from "@/store/compile";
+import { COMPILER_OPTIONS_SETTINGS_TARGET } from "@/store/compiler-options";
 import { useFilesStore } from "@/store/files";
 import { useReplaceInProject } from "@/store/replace-in-project";
 import { useSettingsStore } from "@/store/settings";
@@ -81,6 +83,8 @@ describe("commands of the editor tools", () => {
   it("have a name, words to find them by and an icon", () => {
     const ids = [
       "palette.build-recipes",
+      "palette.compiler-options",
+      "palette.recompile-despite-errors",
       "palette.preview-selection",
       "palette.toggle-scroll-sync",
       "palette.open-pdf-elsewhere",
@@ -148,6 +152,18 @@ describe("commands of the editor tools", () => {
     run("palette.replace-in-project");
     expect(useReplaceInProject.getState().request).not.toBeNull();
     expect(command("palette.replace-in-project").when?.({ ...CTX, projectId: null })).toBe(false);
+  });
+
+  it("compile a LaTeX project despite errors and open its compiler options", () => {
+    const recompile = vi.fn(async () => undefined);
+    useCompileStore.setState({ recompile });
+    for (const id of ["palette.recompile-despite-errors", "palette.compiler-options"]) expect(offered(id), id).toBe(true);
+    run("palette.recompile-despite-errors");
+    expect(recompile).toHaveBeenCalledWith({ despiteErrors: true });
+    run("palette.compiler-options");
+    expect(useSettingsStore.getState()).toMatchObject({ settingsOpen: true, settingsInitialSection: "engine", settingsScrollTarget: COMPILER_OPTIONS_SETTINGS_TARGET });
+    useFilesStore.setState({ engine: { ...LATEX_ENGINE, id: "typst", source_format: "typst" } } as never);
+    for (const id of ["palette.recompile-despite-errors", "palette.compiler-options"]) expect(offered(id), id).toBe(false);
   });
 
   it("preview the selection and open the PDF elsewhere", () => {

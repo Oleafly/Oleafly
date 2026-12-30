@@ -78,6 +78,7 @@
     "downloadImage": "Pobierz obraz",
     "downloadPdf": "Pobierz PDF",
     "downloadStalePdf": "Pobierz nieaktualny PDF",
+    "downloadPartialPdf": "Pobierz częściowy PDF",
     "saveImage": "Zapisz obraz w projekcie",
     "savePdf": "Zapisz PDF w projekcie",
     "invert": "Odwróć kolory podglądu PDF",
@@ -92,6 +93,7 @@
     "fullscreen": "Podgląd pełnoekranowy",
     "exitFullscreen": "Wyjdź z pełnego ekranu",
     "retryCompile": "Ponów kompilację",
+    "compileDespiteErrors": "Kompiluj mimo błędów",
     "chooseEngine": "Wybierz silnik",
     "installJapanese": "Zainstaluj obsługę języka japońskiego (około 450 MB)",
     "useCompiler": "Użyj {{compiler}}",
@@ -129,11 +131,19 @@
     "syncTexAvailable": "Synchronizacja ze źródłem korzysta przy edycjach z najbliższego niezmienionego wiersza.",
     "syncTexUnavailable": "Synchronizacja ze źródłem wymaga aktualnej kompilacji."
   },
+  "partial": {
+    "badge": "Częściowy PDF",
+    "badgeLabel": "Częściowy PDF. Otwórz dziennik.",
+    "explanation": "Kompilacja miała błędy, więc w tym PDF może brakować fragmentów lub coś może wyglądać nieprawidłowo.",
+    "edited": "Od tego czasu źródło się zmieniło.",
+    "openLog": "Kliknij, aby otworzyć dziennik."
+  },
   "save": {
     "title": "Zapisz PDF w projekcie",
     "imageTitle": "Zapisz obraz w projekcie",
     "close": "Zamknij okno zapisu",
     "staleDescription": "Zapisuje wyświetlany, nieaktualny PDF w drzewie projektu. Nie odpowiada on aktywnej wersji.",
+    "partialDescription": "Zapisuje wyświetlany częściowy PDF w drzewie projektu. Jego kompilacja miała błędy, więc może brakować fragmentów.",
     "description": "Zapisuje wyświetlany PDF w drzewie projektu (z zatwierdzeniem przez Git).",
     "nameLabel": "Nazwa zapisu w projekcie",
     "namePlaceholder": "dokument.pdf",

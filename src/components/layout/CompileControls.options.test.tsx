@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
@@ -8,6 +8,7 @@ import { useCompileStore } from "@/store/compile";
 import { useCompileRootStore } from "@/store/compile-root";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
+import { useStopOnErrorStore } from "@/store/stop-on-error";
 import { useToastStore } from "@/store/toast";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import { CompileControls } from "./CompileControls";
@@ -53,6 +54,7 @@ beforeEach(() => {
   } as unknown as ReturnType<typeof useCompileStore.getState>);
   useSettingsStore.setState({ viewMode: "editor" });
   useCompileRootStore.setState({ followOpenFile: true, latexUnits: null });
+  useStopOnErrorStore.setState({ selections: {} });
 });
 
 describe("CompileControls button", () => {
@@ -137,11 +139,19 @@ describe("CompileControls options menu", () => {
     );
   });
 
-  it("stops on the first error", async () => {
+  it("keeps the error choice of this project apart from the default", async () => {
     render(<CompileControls />);
     const user = await openOptions();
+    expect(screen.getByRole("menuitemradio", { name: copy.errors.defaultContinue })).toBeChecked();
     await user.click(screen.getByRole("menuitemradio", { name: copy.errors.stop }));
-    await waitFor(() => expect(useCompileStore.getState().stopOnFirstError).toBe(true));
+    await waitFor(() => expect(useStopOnErrorStore.getState().selections).toEqual({ p1: true }));
+    expect(useCompileStore.getState().stopOnFirstError).toBe(false);
+
+    act(() => useCompileStore.setState({ stopOnFirstError: true }));
+    await openOptions();
+    expect(screen.getByRole("menuitemradio", { name: copy.errors.stop })).toBeChecked();
+    await user.click(screen.getByRole("menuitemradio", { name: copy.errors.defaultStop }));
+    await waitFor(() => expect(useStopOnErrorStore.getState().selections).toEqual({}));
   });
 
   it("pins a compiler flavor through latexmk", async () => {
@@ -225,6 +235,20 @@ describe("CompileControls options menu", () => {
     expect(setEngine).not.toHaveBeenCalled();
   });
 
+  it("opens the compiler options in Settings", async () => {
+    render(<CompileControls />);
+    const user = await openOptions();
+    await user.click(screen.getByTestId("compiler-options-open"));
+    await waitFor(() =>
+      expect(useSettingsStore.getState()).toMatchObject({
+        settingsOpen: true,
+        settingsInitialSection: "engine",
+        settingsScrollTarget: "latex-compiler-options",
+      }),
+    );
+    act(() => useSettingsStore.setState({ settingsOpen: false, settingsScrollTarget: null }));
+  });
+
   it("hides the compiler group for a non-LaTeX engine", async () => {
     useFilesStore.setState({
       engine: { ...LATEX_ENGINE, id: "typst", source_format: "typst" },
@@ -232,6 +256,7 @@ describe("CompileControls options menu", () => {
     render(<CompileControls />);
     await openOptions();
     expect(screen.queryByText(copy.compiler.title)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("compiler-options-open")).not.toBeInTheDocument();
   });
 
   it("hides the LaTeX-only options for a Typst project", async () => {

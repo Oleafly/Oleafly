@@ -253,6 +253,18 @@ async fn frames(
 ) -> Result<Json<PollReplies>, ServerError> {
     let project: SharedProjectId = path_id(path)?;
     let session = session_for(&state, ip, &headers, project)?;
+    tokio::spawn(async move { take_frames(&state, &session, &headers, body).await })
+        .await
+        .map_err(|error| ServerError::Internal(format!("could not take posted frames: {error}")))?
+        .map(Json)
+}
+
+async fn take_frames(
+    state: &AppState,
+    session: &PollSession,
+    headers: &HeaderMap,
+    body: Body,
+) -> Result<PollReplies, ServerError> {
     let _active = session.enter();
     if session.is_ended() {
         return Err(ServerError::NotFound);
@@ -267,12 +279,12 @@ async fn frames(
         .transfers
         .hold(
             session.account,
-            declared_length(&headers).unwrap_or(largest).min(largest),
+            declared_length(headers).unwrap_or(largest).min(largest),
         )
         .await?;
     let bytes = state
         .transfers
-        .read_body(body, &headers, largest)
+        .read_body(body, headers, largest)
         .await?
         .ok_or_else(|| ServerError::BadRequest(TOO_MUCH.to_owned()))?;
     let posted = if bytes.len() < ASIDE_BYTES {
@@ -284,7 +296,7 @@ async fn frames(
                 ServerError::Internal(format!("could not read posted frames: {error}"))
             })??
     };
-    let peer = session.peer(&state);
+    let peer = session.peer(state);
     let mut replies = Vec::new();
     for frame in posted {
         match frame {
@@ -299,7 +311,7 @@ async fn frames(
             ClientFrame::PresenceLeave { project_id } => peer.leave_presence(project_id),
             ClientFrame::Unsubscribe { project_id } => {
                 if project_id == session.project {
-                    polls::close(&state, &session);
+                    polls::close(state, session);
                     break;
                 }
             }
@@ -308,7 +320,7 @@ async fn frames(
             }
         }
     }
-    Ok(Json(PollReplies { frames: replies }))
+    Ok(PollReplies { frames: replies })
 }
 
 #[cfg(test)]

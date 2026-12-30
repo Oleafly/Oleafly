@@ -37,6 +37,7 @@ import { codedSaveFailure } from "@/store/save-flush-error";
 import { projectFolderIsReadOnly, readOnlyFolderMessageInEnglish } from "@/store/folder-access";
 import { refreshOpenFilesFromDisk } from "@/lib/external-file-changes";
 import { compileIsBusy, failureOutsideSource, useCompileStore } from "@/store/compile";
+import { shownPdfBytes } from "@/lib/compile-checkpoint";
 import { agentCompileAllowed } from "@/lib/open-compile";
 import { useIndexStore } from "@/store/project-index";
 import { isPreviewDetached } from "@/store/preview-detached";
@@ -138,7 +139,7 @@ async function compileSettled(deadline = Date.now() + COMPILE_SETTLE_TIMEOUT_MS)
   return compileSettled(deadline);
 }
 
-type CompileMarks = Pick<ReturnType<typeof useCompileStore.getState>, "lastCompiledAt" | "htmlOutput">;
+type CompileMarks = Pick<ReturnType<typeof useCompileStore.getState>, "lastCompiledAt" | "htmlOutput" | "partialOutput">;
 
 function settledCompileOutcome(before: CompileMarks, settled: boolean): CompileToolOutcome {
   const state = useCompileStore.getState();
@@ -147,13 +148,14 @@ function settledCompileOutcome(before: CompileMarks, settled: boolean): CompileT
     state.status === "success" &&
     (state.lastCompiledAt !== before.lastCompiledAt || state.htmlOutput !== before.htmlOutput);
   const failedInSource = settled && state.status === "error";
+  const partial = failedInSource && state.partialOutput !== null && state.partialOutput !== before.partialOutput;
   const missing = settled ? COMPILE_DID_NOT_FINISH : COMPILE_STILL_RUNNING;
   const unfinished = failedInSource ? null : missing;
   return {
     ok: compiled,
     errors: state.errors,
     diagnostics: state.diagnostics,
-    has_pdf: compiled && state.pdfBytes !== null,
+    has_pdf: partial || (compiled && state.pdfBytes !== null),
     log: state.log,
     reason: compiled ? null : (failureOutsideSource() ?? unfinished),
     offer: state.offer?.kind ?? null,
@@ -163,10 +165,10 @@ function settledCompileOutcome(before: CompileMarks, settled: boolean): CompileT
 
 async function runAgentCompile(): Promise<CompileToolOutcome> {
   const compile = useCompileStore.getState();
-  const { lastCompiledAt, htmlOutput } = compile;
+  const { lastCompiledAt, htmlOutput, partialOutput } = compile;
   const result = await compile.recompile({ origin: "agent" });
   if (!result) {
-    return settledCompileOutcome({ lastCompiledAt, htmlOutput }, await compileSettled());
+    return settledCompileOutcome({ lastCompiledAt, htmlOutput, partialOutput }, await compileSettled());
   }
   const { offer, lastAttemptIdentity } = useCompileStore.getState();
   return {
@@ -258,7 +260,7 @@ function delay(ms: number): Promise<void> {
 function syncTexAvailable(): boolean {
   const files = useFilesStore.getState();
   if (!files.engineLoaded || files.engine?.capabilities?.supports_synctex !== true) return false;
-  return useCompileStore.getState().pdfBytes !== null;
+  return shownPdfBytes(useCompileStore.getState()) !== null;
 }
 
 export async function revealEditorLine(path: string, line: number): Promise<boolean> {
@@ -507,12 +509,12 @@ const HOST: AiToolsHost = {
     return runAgentCompile();
   },
   getLastCompileFailure: () => {
-    const { status, failureReason } = useCompileStore.getState();
-    if (status !== "error" && status !== "unavailable") return null;
-    return { reason: failureReason, ran: status === "error" };
+    const { status, failureReason, partialOutput } = useCompileStore.getState();
+    if (status !== "error" && status !== "unavailable" && !partialOutput) return null;
+    return { reason: failureReason, ran: status !== "unavailable" };
   },
   getCompileLog: () => useCompileStore.getState().log,
-  getPdfBytes: () => useCompileStore.getState().pdfBytes,
+  getPdfBytes: () => shownPdfBytes(useCompileStore.getState()),
   extractPdfText: async (bytes) => {
     const { extractPdfText } = await import("@/lib/pdf-text");
     return extractPdfText(bytes);

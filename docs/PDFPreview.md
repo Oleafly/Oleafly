@@ -48,6 +48,8 @@ pending or has failed.
 - Compile-log and preview tabs in the same surface.
 - Password prompt for encrypted PDFs.
 - Stale-preview indicator when the visible artifact is not current.
+- A **Partial PDF** label when the PDF comes from a compile with errors. Click it
+  to see them. See [Errors and partial PDFs](CompilationEngines.md#errors-and-partial-pdfs).
 
 ## Live pages
 
@@ -557,7 +559,8 @@ go away with them.
 
 - A PDF result carries a project revision identity.
 - A result is accepted only when its revision matches the current project.
-- A newer failed compile does not erase the last accepted PDF.
+- A newer failed compile does not erase the last accepted PDF. If it made a
+  partial PDF, the preview shows that one until the next good compile.
 - PDF bytes are transferred as binary IPC data, not base64 embedded in compile
   metadata.
 - Rotation, password retry, and reload preserve the visible page where possible

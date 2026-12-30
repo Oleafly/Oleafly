@@ -150,6 +150,14 @@
       "keywords": "レシピ ビルド latexmkrc 引数 下書き 手順",
       "label": "ビルドレシピを編集"
     },
+    "compilerOptions": {
+      "label": "コンパイラのオプションを編集",
+      "keywords": "コンパイラ オプション フラグ 引数 コマンドライン compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "エラーがあってもコンパイル",
+      "keywords": "コンパイル 再コンパイル エラー 無視 強制 不完全 PDF compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "整形 フォーマット インデント typstyle typst",
       "label": "文書を整形"
@@ -548,12 +556,16 @@
       "tectonic": "Tectonic <note>[組み込み]</note>",
       "title": "コンパイラ（このプロジェクト）",
       "uplatex": "upLaTeX <note>[システム TeX]</note>",
-      "xelatex": "XeLaTeX <note>[システム TeX]</note>"
+      "xelatex": "XeLaTeX <note>[システム TeX]</note>",
+      "options": "コンパイラのオプション"
     },
     "errors": {
       "continue": "エラーがあってもコンパイルを試みる",
+      "defaultContinue": "既定（エラーがあっても試みる）",
+      "defaultStop": "既定（最初のエラーで中止する）",
+      "help": "「既定」は、設定 > エンジン > LaTeX に従います。ここで選んだ内容は、このコンピュータのこのプロジェクトに適用されます。エラーがあってもコンパイルを試みる場合、Oleafly は出力された PDF を「不完全な PDF」として表示します。",
       "stop": "最初のエラーで中止する",
-      "title": "コンパイルエラーの扱い"
+      "title": "コンパイルエラー（このプロジェクト）"
     },
     "fromScratch": "最初から再コンパイル",
     "wholeProject": "Quarto プロジェクト全体をレンダリング",
