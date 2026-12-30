@@ -247,12 +247,16 @@ fn count(key: &str) {
     }
 }
 
-fn compile_key(engine: DocumentEngineId, ok: bool) -> String {
-    format!(
-        "compile.{}.{}",
-        engine.as_str(),
-        if ok { "ok" } else { "fail" }
-    )
+fn compile_key(engine: DocumentEngineId, outcome: &str) -> String {
+    format!("compile.{}.{outcome}", engine.as_str())
+}
+
+pub fn compile_started(engine: DocumentEngineId) {
+    count(&compile_key(engine, "start"));
+}
+
+pub fn compile_stopped(engine: DocumentEngineId) {
+    count(&compile_key(engine, "stopped"));
 }
 
 fn ai_key(provider_id: &str) -> String {
@@ -301,7 +305,7 @@ fn sanitize_key_segment(raw: &str) -> String {
 
 pub fn compile_finished(report: CompileReport<'_>) {
     let outcome = if report.ok { "ok" } else { "fail" };
-    count(&compile_key(report.engine, report.ok));
+    count(&compile_key(report.engine, outcome));
     let compiler = sanitize_key_segment(report.compiler);
     if !compiler.is_empty() {
         count(&format!("compile.compiler.{compiler}.{outcome}"));
@@ -506,8 +510,10 @@ fn allowed_renderer_event(name: &str, cat: &str) -> bool {
 fn native_catalog() -> Vec<String> {
     let engines = DocumentEngineId::ALL.into_iter().flat_map(|engine| {
         [
-            compile_key(engine, true),
-            compile_key(engine, false),
+            compile_key(engine, "start"),
+            compile_key(engine, "ok"),
+            compile_key(engine, "fail"),
+            compile_key(engine, "stopped"),
             format!("project.{}", engine.as_str()),
         ]
     });
@@ -668,11 +674,11 @@ mod tests {
     #[test]
     fn engine_keys_name_the_engine_and_the_outcome() {
         assert_eq!(
-            compile_key(DocumentEngineId::Typst, true),
+            compile_key(DocumentEngineId::Typst, "ok"),
             "compile.typst.ok"
         );
         assert_eq!(
-            compile_key(DocumentEngineId::Calepin, false),
+            compile_key(DocumentEngineId::Calepin, "fail"),
             "compile.calepin.fail"
         );
     }

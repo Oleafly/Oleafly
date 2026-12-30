@@ -61,6 +61,7 @@
       "resources/deadlines-extra.json": "resources/deadlines-extra.json",
       "resources/licenses/": "resources/licenses/",
       "resources/language-servers/": "resources/language-servers/",
+      "resources/tex-starter/": "resources/tex-starter/",
       "resources/skills/": "resources/skills/",
       "resources/skills-catalog.json": "resources/skills-catalog.json"
     },

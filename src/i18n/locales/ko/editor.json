@@ -400,12 +400,12 @@
     "grammarEnglishOnly": "문법 검사는 영어 문서에서만 작동합니다.",
     "spellLanguageNotDownloaded": "{{name}}(다운로드 안 됨)",
     "code": {
-      "title": "Code on this computer",
-      "run": "Run this project's code when compiling",
-      "hint": "R, Python and Julia chunks and LaTeX shell commands run with your permissions. Oleafly keeps this choice until you turn it off here.",
-      "restrictedHint": "Trust this folder first. Code never runs in a folder you haven't trusted.",
-      "trust": "Trust this folder",
-      "stopTrusting": "Stop trusting this folder"
+      "title": "이 컴퓨터에서 실행하는 코드",
+      "run": "컴파일할 때 이 프로젝트의 코드 실행",
+      "hint": "R, Python, Julia 청크와 LaTeX shell 명령은 사용자의 권한으로 실행됩니다. Oleafly는 여기에서 끌 때까지 이 선택을 유지합니다.",
+      "restrictedHint": "먼저 이 폴더를 신뢰하세요. 신뢰하지 않은 폴더에서는 코드가 실행되지 않습니다.",
+      "trust": "이 폴더 신뢰",
+      "stopTrusting": "이 폴더 신뢰 해제"
     }
   },
   "table": {

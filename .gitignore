@@ -33,6 +33,8 @@ tools/collab-bakeoff/target/
 src-tauri/resources/*.ttb
 src-tauri/resources/language-servers/*
 !src-tauri/resources/language-servers/.gitkeep
+src-tauri/resources/tex-starter/*
+!src-tauri/resources/tex-starter/.gitkeep
 src-tauri/binaries/*
 src-tauri/resources/licenses/pandoc-3.9.0.2-COPYING.md
 !src-tauri/binaries/.gitkeep

@@ -403,12 +403,12 @@
     "grammarEnglishOnly": "Grammatikkontroll fungerar bara för engelska dokument.",
     "spellLanguageNotDownloaded": "{{name}} (inte nedladdad)",
     "code": {
-      "title": "Code on this computer",
-      "run": "Run this project's code when compiling",
-      "hint": "R, Python and Julia chunks and LaTeX shell commands run with your permissions. Oleafly keeps this choice until you turn it off here.",
-      "restrictedHint": "Trust this folder first. Code never runs in a folder you haven't trusted.",
-      "trust": "Trust this folder",
-      "stopTrusting": "Stop trusting this folder"
+      "title": "Kod på den här datorn",
+      "run": "Kör projektets kod vid kompilering",
+      "hint": "Kodblock i R, Python och Julia och LaTeX-kommandon i shell körs med dina behörigheter. Oleafly behåller valet tills du stänger av det här.",
+      "restrictedHint": "Lita på den här mappen först. Kod körs aldrig i en mapp som du inte litar på.",
+      "trust": "Lita på den här mappen",
+      "stopTrusting": "Sluta lita på den här mappen"
     }
   },
   "table": {

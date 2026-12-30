@@ -400,12 +400,12 @@
     "grammarEnglishOnly": "文法檢查僅適用於英文文件。",
     "spellLanguageNotDownloaded": "{{name}}（未下載）",
     "code": {
-      "title": "Code on this computer",
-      "run": "Run this project's code when compiling",
-      "hint": "R, Python and Julia chunks and LaTeX shell commands run with your permissions. Oleafly keeps this choice until you turn it off here.",
-      "restrictedHint": "Trust this folder first. Code never runs in a folder you haven't trusted.",
-      "trust": "Trust this folder",
-      "stopTrusting": "Stop trusting this folder"
+      "title": "在這部電腦上執行的程式碼",
+      "run": "編譯時執行此專案的程式碼",
+      "hint": "R、Python 和 Julia 程式碼區塊以及 LaTeX 的 shell 指令會以你的權限執行。Oleafly 會保留這個選擇，直到你在這裡關閉。",
+      "restrictedHint": "請先信任這個資料夾。程式碼絕不會在你未信任的資料夾中執行。",
+      "trust": "信任這個資料夾",
+      "stopTrusting": "不再信任這個資料夾"
     }
   },
   "table": {

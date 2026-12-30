@@ -50,7 +50,7 @@ import {
 } from "@/lib/tauri";
 import { UNKNOWN_ENGINE } from "@/lib/document-engine";
 import { i18n } from "@/i18n";
-import { logError } from "@/lib/log";
+import { logError, logInfo, logWarning } from "@/lib/log";
 import { claimProjectWindow, settleProjectWindow } from "@/lib/project-window";
 import { notifyError, toast } from "@/lib/toast";
 import { decodeAppError, SHELL_ESCAPE_DECLINED } from "@/lib/app-error";
@@ -196,18 +196,18 @@ function bulkTexGap(status: ProjectTexStatus): TexDistributionGap | null {
 function logTexPinStatus(status: ProjectTexStatus, gap: TexDistributionGap | null): void {
   const missing = status.missing_packages;
   if (gap) {
-    void logError(
+    void logWarning(
       "tex pin status",
       `pinned with ${gap.pinned}, ${gap.local} is missing ${gap.count} of its packages`,
     );
   } else if (missing.length > 0) {
-    void logError(
+    void logWarning(
       "tex pin status",
       `${missing.length} pinned packages are not installed: ${texGapSignature(missing)}`,
     );
   }
   if (status.distribution_differs && status.local_label) {
-    void logError(
+    void logWarning(
       "tex pin status",
       `pinned with ${status.pinned_label ?? "an unknown distribution"}, compiling with ${status.local_label}`,
     );
@@ -368,9 +368,21 @@ function sameTreeEntries(left: readonly FileEntry[], right: readonly FileEntry[]
   );
 }
 
+const FILE_IS_GONE = /\(os error [23]\)/u;
+
 function reportFileOpenFailure(projectId: string, path: string, error: unknown): void {
-  void logError("open file", error);
-  if (useFilesStore.getState().projectId !== projectId) return;
+  const gone = FILE_IS_GONE.test(String(error));
+  const folderGone = reportLocationError(projectId, error);
+  void (gone || folderGone ? logWarning : logError)("open file", error);
+  if (folderGone || useFilesStore.getState().projectId !== projectId) return;
+  if (gone) {
+    toast.errorUnique(`open-file:${projectId}\0${path}`, i18n.t(($) => $.core.project.openFileGone, { path }));
+    void useFilesStore
+      .getState()
+      .refreshTree({ keepUnchanged: true })
+      .catch((error_) => logError("list files after one was gone", error_));
+    return;
+  }
   if (String(error).includes(UNSUPPORTED_ENCODING)) {
     useLegacyFilesStore.getState().open({ projectId, path });
     return;
@@ -1250,12 +1262,12 @@ function rememberCompatibilityFindings(
   }
   if (findings.some((finding) => finding.level === "blocker")) {
     openCompatibilityFindings.set(id, findings);
-    void logError("project compatibility", `engine gaps found on open: ${findingIds(findings)}`);
+    void logInfo("project compatibility", `engine gaps found on open: ${findingIds(findings)}`);
     return;
   }
   const warnings = findings.filter((finding) => finding.level === "warning");
   if (warnings.length === 0) return;
-  void logError("project compatibility", `import notes found on open: ${findingIds(warnings)}`);
+  void logInfo("project compatibility", `import notes found on open: ${findingIds(warnings)}`);
   dismissEngineHint(id, warnings);
 }
 

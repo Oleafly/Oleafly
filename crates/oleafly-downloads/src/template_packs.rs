@@ -1026,6 +1026,40 @@ fn part_path(dest: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
+const RETRY_WAITS: [Duration; 2] = [Duration::from_millis(500), Duration::from_secs(2)];
+
+enum FileFailure {
+    Request(&'static str, reqwest::Error),
+    Other(String),
+}
+
+impl FileFailure {
+    fn worth_another_try(&self) -> bool {
+        match self {
+            Self::Request(_, error) => match error.status() {
+                Some(status) => status.is_server_error() || matches!(status.as_u16(), 408 | 429),
+                None => !error.is_builder() && !error.is_redirect(),
+            },
+            Self::Other(_) => false,
+        }
+    }
+}
+
+impl From<std::io::Error> for FileFailure {
+    fn from(error: std::io::Error) -> Self {
+        Self::Other(error.to_string())
+    }
+}
+
+impl From<FileFailure> for String {
+    fn from(failure: FileFailure) -> Self {
+        match failure {
+            FileFailure::Request(step, error) => format!("{step}: {error}"),
+            FileFailure::Other(message) => message,
+        }
+    }
+}
+
 async fn download_file(
     client: &reqwest::Client,
     permits: &Semaphore,
@@ -1034,7 +1068,6 @@ async fn download_file(
     dest: &Path,
     max_bytes: u64,
 ) -> Result<(u64, Option<u64>), String> {
-    use tokio::io::AsyncWriteExt as _;
     let _permit = permits
         .acquire()
         .await
@@ -1044,39 +1077,58 @@ async fn download_file(
             .await
             .map_err(|e| e.to_string())?;
     }
+    let mut waits = RETRY_WAITS.into_iter();
+    loop {
+        let failure = match download_once(client, url, sha256, dest, max_bytes).await {
+            Ok(done) => return Ok(done),
+            Err(failure) => failure,
+        };
+        match waits.next().filter(|_| failure.worth_another_try()) {
+            Some(wait) => tokio::time::sleep(wait).await,
+            None => return Err(failure.into()),
+        }
+    }
+}
+
+async fn download_once(
+    client: &reqwest::Client,
+    url: &str,
+    sha256: Option<&str>,
+    dest: &Path,
+    max_bytes: u64,
+) -> Result<(u64, Option<u64>), FileFailure> {
+    use tokio::io::AsyncWriteExt as _;
     let tmp = part_path(dest);
     let result = async {
         let response = client
             .get(url)
             .send()
             .await
-            .map_err(|e| format!("download failed: {e}"))?
-            .error_for_status()
-            .map_err(|e| format!("download failed: {e}"))?;
+            .and_then(reqwest::Response::error_for_status)
+            .map_err(|error| FileFailure::Request("download failed", error))?;
         let file_total = response.content_length();
-        let mut out = tokio::fs::File::create(&tmp)
-            .await
-            .map_err(|e| e.to_string())?;
+        let mut out = tokio::fs::File::create(&tmp).await?;
         let mut stream = response.bytes_stream();
         let mut received: u64 = 0;
         let mut digest = Sha256::new();
         while let Some(chunk) = stream.next().await {
-            let chunk = chunk.map_err(|e| format!("download interrupted: {e}"))?;
+            let chunk =
+                chunk.map_err(|error| FileFailure::Request("download interrupted", error))?;
             received += chunk.len() as u64;
             if received > max_bytes {
-                return Err(format!("{url} {TOO_LARGE} {max_bytes} bytes"));
+                return Err(FileFailure::Other(format!(
+                    "{url} {TOO_LARGE} {max_bytes} bytes"
+                )));
             }
             digest.update(&chunk);
-            out.write_all(&chunk).await.map_err(|e| e.to_string())?;
+            out.write_all(&chunk).await?;
         }
-        out.flush().await.map_err(|e| e.to_string())?;
+        out.flush().await?;
         drop(out);
         if !checksum_matches(sha256, &digest.finalize()) {
-            return Err(format!("download of {url} {CHECKSUM}"));
+            return Err(FileFailure::Other(format!("download of {url} {CHECKSUM}")));
         }
-        tokio::fs::rename(&tmp, dest)
-            .await
-            .map_err(|e| e.to_string())?;
+        tokio::fs::rename(&tmp, dest).await?;
         Ok((received, file_total))
     }
     .await;

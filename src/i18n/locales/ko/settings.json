@@ -3208,13 +3208,13 @@
     "actions": {
       "install": "설치",
       "repair": "복구",
-      "makeDefault": "Make default",
-      "stopDefault": "Stop using Oleafly"
+      "makeDefault": "기본으로 설정",
+      "stopDefault": "Oleafly 사용 중지"
     },
     "failed": {
       "install": "설치하지 못했습니다. 다시 시도하세요.",
       "remove": "제거하지 못했습니다. 다시 시도하세요.",
-      "defaultApp": "Oleafly couldn't become the default for these files. Try again, or pick Oleafly in your system settings."
+      "defaultApp": "Oleafly를 이 파일들의 기본 앱으로 설정하지 못했습니다. 다시 시도하거나 시스템 설정에서 Oleafly를 선택하세요."
     },
     "packaged": "Oleafly 패키지와 함께 설치되었습니다.",
     "quickAction": {
@@ -3248,32 +3248,32 @@
       "elsewhere": "메뉴가 다른 Oleafly 사본을 엽니다. 복구하면 이 사본을 사용합니다.",
       "moved": "이동된 Oleafly 사본을 가리킵니다. 복구하면 이 사본을 사용합니다.",
       "noDefaultFileManager": "폴더용 기본 파일 관리자가 설정되어 있지 않아 이 항목이 모든 폴더를 Oleafly로 열 수 있습니다. 제거하세요.",
-      "noFileType": "This Mac doesn't know this file type, so Oleafly can't set it from here. In Finder, choose Get Info › Open with › Oleafly › Change All."
+      "noFileType": "이 Mac이 이 파일 형식을 인식하지 못해서 여기에서는 Oleafly를 설정할 수 없습니다. Finder에서 정보 가져오기 › 다음으로 열기 › Oleafly › 모두 변경을 선택하세요."
     },
     "defaultLatex": {
-      "label": "LaTeX files (.tex)",
-      "description": "Double-click a .tex file to open it in Oleafly."
+      "label": "LaTeX 파일(.tex)",
+      "description": ".tex 파일을 두 번 클릭하면 Oleafly에서 열립니다."
     },
     "defaultTypst": {
-      "label": "Typst files (.typ)",
-      "description": "Double-click a .typ file to open it in Oleafly."
+      "label": "Typst 파일(.typ)",
+      "description": ".typ 파일을 두 번 클릭하면 Oleafly에서 열립니다."
     },
     "defaultMarkdown": {
-      "label": "Markdown files (.md)",
-      "description": "Double-click a .md or .markdown file to open it in Oleafly."
+      "label": "Markdown 파일(.md)",
+      "description": ".md 또는 .markdown 파일을 두 번 클릭하면 Oleafly에서 열립니다."
     },
     "defaultQuarto": {
-      "label": "Quarto and R Markdown files",
-      "description": "Double-click a .qmd or .Rmd file to open it in Oleafly."
+      "label": "Quarto 및 R Markdown 파일",
+      "description": ".qmd 또는 .Rmd 파일을 두 번 클릭하면 Oleafly에서 열립니다."
     },
     "defaultAppState": {
-      "installed": "Default",
-      "notInstalled": "Not default",
-      "needsAttention": "Not available"
+      "installed": "기본",
+      "notInstalled": "기본 아님",
+      "needsAttention": "사용할 수 없음"
     },
     "defaultAppConfirm": {
-      "macos": "If macOS asks, choose Use Oleafly. This row updates when you come back.",
-      "windows": "Pick Oleafly for this file type in Windows Settings. This row updates when you come back."
+      "macos": "macOS에서 물어보면 Oleafly 사용을 선택하세요. 돌아오면 이 항목이 업데이트됩니다.",
+      "windows": "Windows 설정에서 이 파일 형식에 Oleafly를 선택하세요. 돌아오면 이 항목이 업데이트됩니다."
     }
   },
   "research": {

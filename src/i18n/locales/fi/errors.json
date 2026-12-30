@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "Projektin nimi ei voi olla tyhjä.",
     "name_conflict": "Projekti nimeltä {{name}} on jo olemassa.",
+    "name_not_allowed_windows": "Windows ei salli nimeä \"{{name}}\". Jätä pois merkit < > : \" | ? * sekä lopussa oleva piste tai välilyönti, ja vältä varattuja nimiä, kuten CON tai AUX.",
     "import_failed": "Pandoc ei voinut tuoda tätä dokumenttia.",
     "folder_unavailable": "Uutta projektikansiota ei voitu varata.",
     "not_found": "Tämä projekti ei ole enää kirjastossasi.",
@@ -174,6 +175,7 @@
     "missing_files_count": "Valitse yhdestä kahdeksaan puuttuvaa LaTeX-tiedostoa.",
     "invalid_package_file": "Oleafly ei voi hakea tiedostoa {{file}} LaTeX-pakettitiedostona.",
     "package_no_provider": "TeX Livessä ei ole pakettia, joka sisältäisi tiedoston {{file}}. Jos tiedosto kuuluu yliopistosi tai kustantajasi mallipohjaan, lisää se projektiin alkuperäisestä mallipohjasta.",
+    "fandol_fonts_removed": "TeX Livessä ei enää ole Fandol-fontteja. Vaihda asiakirjassasi fontset=fandol muotoon fontset=yinshui tai vaihda tämän projektin kääntäjäksi Tectonic, jossa ne ovat yhä mukana.",
     "package_several_providers": "Useat TeX Live -paketit sisältävät tiedoston {{file}}: {{packages}}. Hae ne kohdasta Asetukset > Moottorit > LaTeX ja asenna se, jota mallipohjasi tarvitsee.",
     "package_install_had_no_effect": "Paketti asennettiin, mutta {{files}} ei yhä löydy. Asenna paketti TeX-jakelusi omalla pakettienhallinnalla ja käännä sitten uudelleen.",
     "explain": {

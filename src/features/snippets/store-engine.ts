@@ -32,6 +32,7 @@ import {
   writeSnippetFile,
 } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
+import { reportLocationError } from "@/store/project-availability";
 import latexAt from "./packs/builtin-latex-at.json?raw";
 import latexSlash from "./packs/builtin-latex-slash.json?raw";
 import markdownSlash from "./packs/builtin-markdown-slash.json?raw";
@@ -361,7 +362,7 @@ async function readProject(): Promise<ProjectSnippets> {
   const known = useSnippetStore.getState().project;
   if (!projectId || !isTauri()) return known.projectId === null ? known : { projectId: null, files: [] };
   const entries = await listProjectSnippetFiles(projectId).catch((error: unknown) => {
-    void logError("list the project's snippets", error);
+    if (!reportLocationError(projectId, error)) void logError("list the project's snippets", error);
     return [];
   });
   const previous = new Map(known.projectId === projectId ? known.files.map((file) => [file.name, file]) : []);

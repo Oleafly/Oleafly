@@ -649,11 +649,20 @@ async fn serve(routes: HashMap<String, (u16, Vec<u8>)>) -> FixtureServer {
                 }
                 let line = String::from_utf8_lossy(&request).to_string();
                 let path = line.split_whitespace().nth(1).unwrap_or("/").to_string();
-                *counted.lock().unwrap().entry(path.clone()).or_default() += 1;
-                let (status, body) = routes
-                    .get(&path)
-                    .cloned()
-                    .unwrap_or((404, b"missing".to_vec()));
+                let hits = {
+                    let mut counted = counted.lock().unwrap();
+                    let hits = counted.entry(path.clone()).or_default();
+                    *hits += 1;
+                    *hits
+                };
+                let (status, body) = if hits == 1 && path.starts_with("/busy/") {
+                    (503, b"Backend.max_conn reached".to_vec())
+                } else {
+                    routes
+                        .get(&path)
+                        .cloned()
+                        .unwrap_or((404, b"missing".to_vec()))
+                };
                 let head = format!(
                     "HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
                     body.len()
@@ -954,6 +963,40 @@ async fn a_bad_shared_file_fails_every_template_that_needs_it_after_one_fetch() 
     assert!(!dir.path().join("a/fonts/simsun.ttc").exists());
     assert!(!dir.path().join("b/fonts/simsun.ttc").exists());
     assert_eq!(installed_template_count(dir.path()), 0);
+}
+
+#[tokio::test]
+async fn a_busy_server_is_asked_again_and_a_missing_file_is_not() {
+    let routes = HashMap::from([
+        ("/busy/main.tex".to_string(), (200, b"main".to_vec())),
+        ("/files/a/template.json".to_string(), (200, b"{}".to_vec())),
+    ]);
+    let server = serve(routes).await;
+    let mut busy = served(&server.base, "a/main.tex");
+    busy.url = format!("{}/busy/main.tex", server.base);
+    let dir = tempfile::tempdir().unwrap();
+    let template = job_template(
+        "a",
+        vec![busy, served(&server.base, "a/template.json")],
+        None,
+    );
+    let plan = plan_downloads(dir.path(), vec![template], false);
+    download_templates(&test_client(), dir.path(), plan, &|_| {})
+        .await
+        .unwrap();
+    assert_eq!(
+        std::fs::read(dir.path().join("a/main.tex")).unwrap(),
+        b"main"
+    );
+    assert_eq!(server.hits.lock().unwrap()["/busy/main.tex"], 2);
+
+    let gone = job_template("b", vec![served(&server.base, "b/main.tex")], None);
+    let plan = plan_downloads(dir.path(), vec![gone], false);
+    let error = download_templates(&test_client(), dir.path(), plan, &|_| {})
+        .await
+        .unwrap_err();
+    assert!(error.contains("download failed"), "{error}");
+    assert_eq!(server.hits.lock().unwrap()["/files/b/main.tex"], 1);
 }
 
 #[tokio::test]

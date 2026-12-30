@@ -969,6 +969,19 @@ pub fn gunzip(
     max_file_bytes: u64,
     max_text_bytes: u64,
 ) -> Result<String, GunzipError> {
+    gunzip_with(bytes, max_file_bytes, max_text_bytes, |line| {
+        String::from_utf8_lossy(line).into_owned()
+    })
+}
+
+/// TeX on Windows writes its input paths in the system's own code page, so
+/// `decode_line` reads the lines that aren't UTF-8.
+pub fn gunzip_with(
+    bytes: &[u8],
+    max_file_bytes: u64,
+    max_text_bytes: u64,
+    decode_line: impl Fn(&[u8]) -> String,
+) -> Result<String, GunzipError> {
     if bytes.len() as u64 > max_file_bytes {
         return Err(GunzipError::FileTooLarge);
     }
@@ -994,8 +1007,33 @@ pub fn gunzip(
             .map_err(|_| GunzipError::TextTooLarge)?;
         text.extend_from_slice(data);
     }
-    String::from_utf8(text)
-        .map_err(|_| GunzipError::Unreadable("stream did not contain valid UTF-8".into()))
+    String::from_utf8(text).or_else(|error| decode_lines(error.as_bytes(), decode_line))
+}
+
+fn decode_lines(
+    bytes: &[u8],
+    decode_line: impl Fn(&[u8]) -> String,
+) -> Result<String, GunzipError> {
+    if !bytes.starts_with(b"SyncTeX Version:") {
+        return Err(GunzipError::Unreadable("it isn't SyncTeX text".into()));
+    }
+    let mut text = String::new();
+    text.try_reserve(bytes.len())
+        .map_err(|_| GunzipError::TextTooLarge)?;
+    for line in bytes.split_inclusive(|byte| *byte == b'\n') {
+        match std::str::from_utf8(line) {
+            Ok(line) => push(&mut text, line)?,
+            Err(_) => push(&mut text, &decode_line(line))?,
+        }
+    }
+    Ok(text)
+}
+
+fn push(text: &mut String, line: &str) -> Result<(), GunzipError> {
+    text.try_reserve(line.len())
+        .map_err(|_| GunzipError::TextTooLarge)?;
+    text.push_str(line);
+    Ok(())
 }
 
 /// The folders the project sat in on the machine that compiled it, most
@@ -1660,6 +1698,23 @@ Content:\n\
                 "{bytes:?} gave {error:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_folder_named_in_another_code_page_leaves_the_rest_readable() {
+        let mut text = b"SyncTeX Version:1\nInput:1:C:/".to_vec();
+        text.extend([0xc2, 0xdb, 0xce, 0xc4]);
+        text.extend(b"/main.tex\nInput:2:C:/texmf/article.cls\nContent:\n");
+        let limits = (MAX_SYNCTEX_FILE_BYTES, MAX_SYNCTEX_TEXT_BYTES);
+        let lossy = gunzip(&gzip(&text), limits.0, limits.1).unwrap();
+        assert_eq!(tag_for_file(&parse(&lossy), "main.tex", &[]), Some(1));
+        let named = gunzip_with(&gzip(&text), limits.0, limits.1, |line| {
+            assert!(line.starts_with(b"Input:1:"));
+            "Input:1:C:/论文/main.tex\n".into()
+        })
+        .unwrap();
+        assert_eq!(parse(&named).inputs[&1], "C:/论文/main.tex");
+        assert!(named.ends_with("Input:2:C:/texmf/article.cls\nContent:\n"));
     }
 
     fn inputs(paths: &[&str]) -> Doc {

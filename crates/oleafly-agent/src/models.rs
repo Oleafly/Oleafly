@@ -89,7 +89,7 @@ pub(crate) fn parse_models(wire: &Wire, body: &Value) -> Result<Vec<ModelInfo>> 
 }
 
 pub async fn list_models(client: &reqwest::Client, resolved: &Resolved) -> Result<Vec<ModelInfo>> {
-    let mut request = client
+    let mut request = crate::client_for(client, resolved.wire.base_url())
         .get(models_url(resolved))
         .headers(auth_headers(resolved))
         .timeout(MODEL_LIST_TIMEOUT);

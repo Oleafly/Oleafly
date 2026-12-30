@@ -586,12 +586,14 @@ enum ReplaceRecovery {
 
 #[cfg(any(windows, test))]
 fn replace_recovery(code: Option<i32>) -> ReplaceRecovery {
+    const ERROR_UNABLE_TO_REMOVE_REPLACED: i32 = 1175;
     const ERROR_UNABLE_TO_MOVE_REPLACEMENT: i32 = 1176;
     const ERROR_UNABLE_TO_MOVE_REPLACEMENT_2: i32 = 1177;
     match code {
         Some(ERROR_UNABLE_TO_MOVE_REPLACEMENT | ERROR_UNABLE_TO_MOVE_REPLACEMENT_2) => {
             ReplaceRecovery::MoveReplacement
         }
+        Some(ERROR_UNABLE_TO_REMOVE_REPLACED) => ReplaceRecovery::Retry,
         code if is_retryable_replace_error_code(code) => ReplaceRecovery::Retry,
         _ => ReplaceRecovery::Fail,
     }
@@ -857,7 +859,7 @@ mod tests {
             replace_recovery(Some(1177)),
             ReplaceRecovery::MoveReplacement
         );
-        assert_eq!(replace_recovery(Some(1175)), ReplaceRecovery::Fail);
+        assert_eq!(replace_recovery(Some(1175)), ReplaceRecovery::Retry);
         assert_eq!(replace_recovery(Some(32)), ReplaceRecovery::Retry);
         assert_eq!(replace_recovery(Some(5)), ReplaceRecovery::Retry);
         assert_eq!(replace_recovery(None), ReplaceRecovery::Fail);

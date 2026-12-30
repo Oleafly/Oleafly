@@ -32,6 +32,8 @@ const mocks = vi.hoisted(() => ({
   tlmgrInstall: vi.fn(),
   mcpSetActiveProject: vi.fn(async () => {}),
   logError: vi.fn(),
+  logInfo: vi.fn(),
+  logWarning: vi.fn(),
   notifyError: vi.fn(),
   toastInfo: vi.fn(),
   toastInfoUnique: vi.fn(),
@@ -83,7 +85,11 @@ vi.mock("@/lib/tauri", () => ({
   createTypstProject: mocks.createTypstProject,
   createMarkdownProject: mocks.createMarkdownProject,
 }));
-vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
+vi.mock("@/lib/log", () => ({
+  logError: mocks.logError,
+  logInfo: mocks.logInfo,
+  logWarning: mocks.logWarning,
+}));
 vi.mock("@/lib/toast", () => ({
   notifyError: mocks.notifyError,
   toast: {
@@ -164,6 +170,52 @@ beforeEach(async () => {
     files: {},
     openTabs: [],
     activePath: null,
+  });
+});
+
+describe("a file that can't be opened", () => {
+  const missing = "Could not read /papers/refs.bib: The system cannot find the file specified. (os error 2)";
+
+  it("says a file that left the folder is gone, and stops listing it", async () => {
+    useFilesStore.setState({ tree: WITH_BIB });
+    mocks.listFiles.mockResolvedValue(MAIN_ONLY);
+    mocks.readFileContent.mockRejectedValue(missing);
+
+    await useFilesStore.getState().openFile("references.bib");
+
+    expect(mocks.toastErrorUnique).toHaveBeenCalledWith(
+      "open-file:project\0references.bib",
+      '"references.bib" is no longer in the project folder. It might have been moved or deleted.',
+    );
+    await vi.waitFor(() => expect(useFilesStore.getState().tree).toEqual(MAIN_ONLY));
+    expect(mocks.logWarning).toHaveBeenCalledWith("open file", missing);
+    expect(mocks.logError).not.toHaveBeenCalled();
+    expect(useFilesStore.getState().openTabs).toEqual([]);
+  });
+
+  it("logs an error when the listing after it fails too", async () => {
+    mocks.listFiles.mockRejectedValue("no listing");
+    mocks.readFileContent.mockRejectedValue(missing);
+
+    await useFilesStore.getState().openFile("references.bib");
+
+    await vi.waitFor(() =>
+      expect(mocks.logError).toHaveBeenCalledWith("list files after one was gone", "no listing"),
+    );
+  });
+
+  it("points to the log for any other failure", async () => {
+    const denied = "Could not read /papers/refs.bib: Access is denied. (os error 5)";
+    mocks.readFileContent.mockRejectedValue(denied);
+
+    await useFilesStore.getState().openFile("references.bib");
+
+    expect(mocks.logError).toHaveBeenCalledWith("open file", denied);
+    expect(mocks.toastErrorUnique).toHaveBeenCalledWith(
+      "open-file:project\0references.bib",
+      'Could not open "references.bib". See the app log for details.',
+    );
+    expect(mocks.listFileTree).not.toHaveBeenCalled();
   });
 });
 
@@ -978,10 +1030,10 @@ describe("openProject", () => {
 
     await useFilesStore.getState().openProject("opened");
     await until(() =>
-      mocks.logError.mock.calls.some(([scope]) => scope === "tex pin status"),
+      mocks.logWarning.mock.calls.some(([scope]) => scope === "tex pin status"),
     );
 
-    expect(mocks.logError).toHaveBeenCalledWith(
+    expect(mocks.logWarning).toHaveBeenCalledWith(
       "tex pin status",
       "2 pinned packages are not installed: pgf,tools",
     );
@@ -1029,10 +1081,10 @@ describe("openProject", () => {
 
     await useFilesStore.getState().openProject("opened");
     await until(() =>
-      mocks.logError.mock.calls.some(([scope]) => scope === "tex pin status"),
+      mocks.logWarning.mock.calls.some(([scope]) => scope === "tex pin status"),
     );
 
-    expect(mocks.logError).toHaveBeenCalledWith(
+    expect(mocks.logWarning).toHaveBeenCalledWith(
       "tex pin status",
       "pinned with TeX Live 2026, compiling with TinyTeX",
     );
@@ -1542,7 +1594,7 @@ describe("import compatibility findings", () => {
 
     const ids = projectCompatibilityFindings("blockers").map((finding) => finding.id);
     expect(ids).toContain("minted");
-    expect(mocks.logError).toHaveBeenCalledWith(
+    expect(mocks.logInfo).toHaveBeenCalledWith(
       "project compatibility",
       expect.stringContaining("minted"),
     );
@@ -1567,10 +1619,10 @@ describe("import compatibility findings", () => {
 
     await useFilesStore.getState().openProject("biblatex");
     await until(() =>
-      mocks.logError.mock.calls.some(([scope]) => scope === "project compatibility"),
+      mocks.logInfo.mock.calls.some(([scope]) => scope === "project compatibility"),
     );
 
-    expect(mocks.logError).toHaveBeenCalledWith(
+    expect(mocks.logInfo).toHaveBeenCalledWith(
       "project compatibility",
       "import notes found on open: biblatex-biber",
     );
@@ -1588,11 +1640,11 @@ describe("import compatibility findings", () => {
 
     await useFilesStore.getState().openProject("notes");
     await until(() =>
-      mocks.logError.mock.calls.some(([scope]) => scope === "project compatibility"),
+      mocks.logInfo.mock.calls.some(([scope]) => scope === "project compatibility"),
     );
 
     const [, detail] =
-      mocks.logError.mock.calls.find(([scope]) => scope === "project compatibility") ?? [];
+      mocks.logInfo.mock.calls.find(([scope]) => scope === "project compatibility") ?? [];
     expect(detail).toContain("biblatex-biber");
     expect(String(detail).split(", ")).toHaveLength(2);
     expectNoToasts();
@@ -1710,6 +1762,15 @@ describe("a project folder that goes away", () => {
     expect(useProjectAvailabilityStore.getState().availability).toBe("missing");
     expect(mocks.toastErrorUnique).not.toHaveBeenCalled();
     expect(mocks.toastError).not.toHaveBeenCalled();
+  });
+
+  it("opens nothing and says so once, through the folder notice, when the folder is gone", async () => {
+    mocks.readFileContent.mockRejectedValue(missing);
+    await useFilesStore.getState().openFile("intro.tex");
+    expect(useProjectAvailabilityStore.getState().availability).toBe("missing");
+    expect(mocks.logWarning).toHaveBeenCalledWith("open file", missing);
+    expect(mocks.logError).not.toHaveBeenCalled();
+    expect(mocks.toastErrorUnique).not.toHaveBeenCalled();
   });
 
   it("blocks closing with unsaved edits without writing to the missing folder", async () => {

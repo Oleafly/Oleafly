@@ -299,17 +299,6 @@ fn valid_hash(hash: &str) -> bool {
     ContentHash::from_hex(hash).is_ok()
 }
 
-#[cfg(windows)]
-fn is_reparse(metadata: &std::fs::Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt as _;
-    metadata.file_attributes() & 0x400 != 0
-}
-
-#[cfg(not(windows))]
-fn is_reparse(_metadata: &std::fs::Metadata) -> bool {
-    false
-}
-
 #[cfg(unix)]
 pub(crate) fn executable(metadata: &std::fs::Metadata, _fallback: bool) -> bool {
     use std::os::unix::fs::PermissionsExt as _;
@@ -633,10 +622,6 @@ fn classify_entry(
             }
             return Seen::Skip;
         }
-        Decision::Include if is_reparse(&metadata) => {
-            out.skip(shown_path(relative), "symlink");
-            return Seen::Skip;
-        }
         Decision::Include => {}
         Decision::Hold | Decision::Git => return Seen::Skip,
     }
@@ -849,7 +834,7 @@ pub(crate) fn resolve_target(root: &Path, portable: &str) -> Option<PathBuf> {
         current.push(part);
         match std::fs::symlink_metadata(&current) {
             Ok(metadata) => {
-                if metadata.file_type().is_symlink() || is_reparse(&metadata) {
+                if metadata.file_type().is_symlink() {
                     return None;
                 }
                 let last = index + 1 == parts.len();

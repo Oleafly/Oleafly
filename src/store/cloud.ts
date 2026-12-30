@@ -200,10 +200,13 @@ export function cloudErrorCode(error: string | null | undefined): string | null 
   return decodeAppError(error)?.code ?? null;
 }
 
+export function isCloudOutage(error: unknown): boolean {
+  return RETRYABLE_CODES.has(decodeAppError(error)?.code ?? "");
+}
+
 export function isRetryableCloudError(error: string | null | undefined): boolean {
   if (!error) return false;
-  const code = cloudErrorCode(error);
-  return code === null || RETRYABLE_CODES.has(code);
+  return cloudErrorCode(error) === null || isCloudOutage(error);
 }
 
 export function isLastingCloudError(error: string | null | undefined): boolean {

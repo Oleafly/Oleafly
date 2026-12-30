@@ -1144,7 +1144,7 @@ impl Store {
                 )));
             }
             let opened_metadata = source_handle.as_file().metadata()?;
-            if !opened_metadata.is_file() || is_reparse_point(&opened_metadata) {
+            if !opened_metadata.is_file() {
                 return Err(HistoryError::InvalidInput(format!(
                     "proven input {} must be a regular file",
                     input.relative_path
@@ -3924,7 +3924,7 @@ fn validate_real_directory(path: &Path, label: &str) -> Result<()> {
             path.display()
         ))
     })?;
-    if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_dir() || metadata.file_type().is_symlink() {
         return Err(HistoryError::Corrupt(format!(
             "{label} {} is not a real directory",
             path.display()
@@ -3944,7 +3944,7 @@ fn validate_regular_file(path: &Path, label: &str) -> Result<()> {
             path.display()
         ))
     })?;
-    if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_file() || metadata.file_type().is_symlink() {
         return Err(HistoryError::Corrupt(format!(
             "{label} {} is not a regular file",
             path.display()
@@ -3987,7 +3987,7 @@ fn store_name(root: &Path) -> Result<&std::ffi::OsStr> {
 fn open_namespace_lock(parent: &Path, create: bool) -> Result<File> {
     let path = parent.join(NAMESPACE_LOCK_FILE);
     if let Ok(metadata) = fs::symlink_metadata(&path) {
-        if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if !metadata.is_file() || metadata.file_type().is_symlink() {
             return Err(HistoryError::Corrupt(format!(
                 "checkpoint namespace lock {} is not a regular file",
                 path.display()
@@ -3998,7 +3998,7 @@ fn open_namespace_lock(parent: &Path, create: bool) -> Result<File> {
     options.create(create).read(true).write(true);
     let file = open_with_no_follow(&mut options, &path)?;
     let metadata = fs::symlink_metadata(&path)?;
-    if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_file() || metadata.file_type().is_symlink() {
         return Err(HistoryError::Corrupt(format!(
             "checkpoint namespace lock {} is not a regular file",
             path.display()
@@ -4021,7 +4021,7 @@ fn initialization_lock_path(parent: &Path, name: &std::ffi::OsStr) -> PathBuf {
 fn open_initialization_lock(parent: &Path, name: &std::ffi::OsStr) -> Result<File> {
     let path = initialization_lock_path(parent, name);
     if let Ok(metadata) = fs::symlink_metadata(&path) {
-        if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if !metadata.is_file() || metadata.file_type().is_symlink() {
             return Err(HistoryError::Corrupt(format!(
                 "checkpoint initialization lock {} is not a regular file",
                 path.display()
@@ -4107,7 +4107,7 @@ fn reap_initialization_directories(parent: &Path, name: &std::ffi::OsStr) -> Res
         }
         let path = entry.path();
         let metadata = fs::symlink_metadata(&path)?;
-        if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if !metadata.is_dir() || metadata.file_type().is_symlink() {
             return Err(HistoryError::Corrupt(format!(
                 "checkpoint initialization path {} is not a real directory",
                 path.display()
@@ -4287,10 +4287,7 @@ fn reap_detached_stores(
         let detached = detached_store_path(parent, name, &record.token);
         match fs::symlink_metadata(&detached) {
             Ok(metadata) => {
-                if !metadata.is_dir()
-                    || metadata.file_type().is_symlink()
-                    || is_reparse_point(&metadata)
-                {
+                if !metadata.is_dir() || metadata.file_type().is_symlink() {
                     return Err(HistoryError::Corrupt(format!(
                         "detached checkpoint store {} is not a real directory",
                         detached.display()
@@ -4317,7 +4314,7 @@ fn reap_detached_stores(
 
 fn remove_detached_store(root: &Path) -> Result<()> {
     let metadata = fs::symlink_metadata(root)?;
-    if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_dir() || metadata.file_type().is_symlink() {
         return Err(HistoryError::Corrupt(format!(
             "detached checkpoint store {} is not a real directory",
             root.display()
@@ -4343,7 +4340,7 @@ fn remove_detached_store(root: &Path) -> Result<()> {
 
 fn remove_path_without_following_links(path: &Path) -> Result<()> {
     let metadata = fs::symlink_metadata(path)?;
-    if metadata.file_type().is_symlink() || is_reparse_point(&metadata) || metadata.is_file() {
+    if metadata.file_type().is_symlink() || metadata.is_file() {
         fs::remove_file(path)?;
         return Ok(());
     }
@@ -4372,7 +4369,7 @@ fn remove_orphan_pack_files(root: &Path, connection: &Connection) -> Result<()> 
     for entry in fs::read_dir(root.join("packs"))? {
         let entry = entry?;
         let metadata = fs::symlink_metadata(entry.path())?;
-        if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if !metadata.is_file() || metadata.file_type().is_symlink() {
             return Err(HistoryError::Corrupt(format!(
                 "checkpoint packs directory contains an unsupported entry {}",
                 entry.path().display()
@@ -4569,9 +4566,9 @@ fn validate_unsymlinked_regular_file(
     for (index, component) in components.iter().enumerate() {
         current.push(component);
         let metadata = fs::symlink_metadata(&current)?;
-        if metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if metadata.file_type().is_symlink() {
             return Err(HistoryError::InvalidInput(format!(
-                "proven input {relative_path} contains a symbolic link or reparse point"
+                "proven input {relative_path} contains a symbolic link or junction"
             )));
         }
         let is_final = index + 1 == components.len();
@@ -4715,7 +4712,7 @@ fn sync_materialized_directory_tree_with(
 ) -> Result<()> {
     fn collect(directory: &Path, directories: &mut Vec<PathBuf>) -> Result<()> {
         let metadata = fs::symlink_metadata(directory)?;
-        if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if !metadata.is_dir() || metadata.file_type().is_symlink() {
             return Err(HistoryError::Corrupt(
                 "materialized checkpoint contains an invalid directory".into(),
             ));
@@ -4724,7 +4721,7 @@ fn sync_materialized_directory_tree_with(
         entries.sort_by_key(std::fs::DirEntry::file_name);
         for entry in entries {
             let metadata = fs::symlink_metadata(entry.path())?;
-            if metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+            if metadata.file_type().is_symlink() {
                 return Err(HistoryError::Corrupt(
                     "materialized checkpoint contains a linked path".into(),
                 ));
@@ -4750,27 +4747,12 @@ fn sync_materialized_directory_tree_with(
         HistoryError::InvalidInput("materialization destination has no parent".into())
     })?;
     let parent_metadata = fs::symlink_metadata(parent)?;
-    if !parent_metadata.is_dir()
-        || parent_metadata.file_type().is_symlink()
-        || is_reparse_point(&parent_metadata)
-    {
+    if !parent_metadata.is_dir() || parent_metadata.file_type().is_symlink() {
         return Err(HistoryError::Corrupt(
             "materialization parent is not a real directory".into(),
         ));
     }
     sync(parent)
-}
-
-#[cfg(windows)]
-fn is_reparse_point(metadata: &fs::Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt as _;
-
-    metadata.file_attributes() & 0x400 != 0
-}
-
-#[cfg(not(windows))]
-fn is_reparse_point(_metadata: &fs::Metadata) -> bool {
-    false
 }
 
 #[cfg(unix)]

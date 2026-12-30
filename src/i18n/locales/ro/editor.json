@@ -406,12 +406,12 @@
     "grammarEnglishOnly": "Verificarea gramaticală funcționează doar pentru documente în engleză.",
     "spellLanguageNotDownloaded": "{{name}} (nedescărcat)",
     "code": {
-      "title": "Code on this computer",
-      "run": "Run this project's code when compiling",
-      "hint": "R, Python and Julia chunks and LaTeX shell commands run with your permissions. Oleafly keeps this choice until you turn it off here.",
-      "restrictedHint": "Trust this folder first. Code never runs in a folder you haven't trusted.",
-      "trust": "Trust this folder",
-      "stopTrusting": "Stop trusting this folder"
+      "title": "Codul pe acest computer",
+      "run": "Rulează codul acestui proiect la compilare",
+      "hint": "Blocurile de cod R, Python și Julia și comenzile shell din LaTeX rulează cu permisiunile tale. Oleafly păstrează această alegere până o oprești de aici.",
+      "restrictedHint": "Mai întâi acordă încredere acestui folder. Codul nu rulează niciodată într-un folder în care nu ai încredere.",
+      "trust": "Am încredere în acest folder",
+      "stopTrusting": "Nu mai am încredere în acest folder"
     }
   },
   "table": {

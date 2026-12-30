@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { codeFolding, ensureSyntaxTree, foldEffect } from "@codemirror/language";
+import { codeFolding, ensureSyntaxTree, foldEffect, forceParsing } from "@codemirror/language";
 import { unifiedMergeView } from "@codemirror/merge";
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
@@ -24,6 +24,7 @@ function open(path: string, doc: string, extra: Extension = []): EditorView {
   });
   ensureSyntaxTree(view.state, doc.length, 5_000);
   view.dispatch({ changes: { from: doc.length, insert: " " } });
+  forceParsing(view, view.state.doc.length, 5_000);
   return view;
 }
 

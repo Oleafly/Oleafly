@@ -97,6 +97,12 @@ function checkChinese(issues: CatalogIssue[], locale: string, namespace: string,
   }
 }
 
+function leftInEnglish(source: string, value: string, terms: readonly string[]): boolean {
+  if (value !== source) return false;
+  const words = value.split(/\s+/).filter((word) => /^[a-z]{2,}[.,:?!]?$/.test(word) && !terms.includes(word));
+  return words.length > 2;
+}
+
 export function validateSourceCatalog(
   namespace: string,
   locale: string,
@@ -138,6 +144,9 @@ export function validateCatalog(
     }
     if (!sameList(extractTags(sourceValue), extractTags(value))) {
       pushIssue(issues, "error", locale, namespace, key, "tags differ from the source");
+    }
+    if (leftInEnglish(sourceValue, value, options.doNotTranslate ?? [])) {
+      pushIssue(issues, "error", locale, namespace, key, "value is still in English");
     }
     for (const term of options.doNotTranslate ?? []) {
       if (sourceValue.includes(term) && !value.includes(term)) {

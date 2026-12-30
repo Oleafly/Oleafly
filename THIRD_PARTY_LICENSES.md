@@ -141,6 +141,7 @@ are compiled into it:
 | Data | Where | License |
 |---|---|---|
 | [unimathsymbols.txt](http://milde.users.sourceforge.net/LUCR/Math/), © 2011 Günter Milde | `public/latex-intelligence/unimath.json`, a modified form of that file | LPPL 1.3+ |
+| Files from TeX Live 2022 packages | `resources/tex-starter/tex-starter.tar.zst` in the installers, 947 unmodified files that common LaTeX documents need, built by `scripts/fetch-tex-starter.mjs` | LPPL, GPL, OFL, GUST Font License and others. `src-tauri/resources/licenses/tex-starter-SOURCE.md`, which ships with the app, lists every package and where to get complete copies |
 | Moby Thesaurus II, by Grady Ward | the English synonyms in `src-tauri/resources/thesaurus-en.gz`, made by `scripts/build-thesaurus.mjs`, which picks and ranks a part of the list | Public domain |
 | Word frequency list from [Harper](https://github.com/automattic/harper) | read by `scripts/build-thesaurus.mjs` to rank those synonyms; the list itself is not shipped | Apache-2.0 |
 | [LaTeX Workshop](https://github.com/James-Yu/LaTeX-Workshop), © James Yu | compile-log parsers ported to TypeScript in `packages/latex/src/compile-log/` | MIT |
