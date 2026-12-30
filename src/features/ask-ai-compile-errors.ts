@@ -43,8 +43,8 @@ function projectPath(file: string | null | undefined): string | null {
 
 function locationPrefix({ file, line, column }: CompileError): string {
   if (!file?.trim()) return line == null ? "" : `line ${line}: `;
-  const columnSuffix = column == null ? "" : `:${column}`;
-  return `${projectPath(file) ?? file}${line == null ? "" : `:${line}${columnSuffix}`}: `;
+  const position = line == null ? [] : [line, column].filter((part) => part != null);
+  return `${[projectPath(file) ?? file, ...position].join(":")}: `;
 }
 
 function clipped(text: string, max: number): string {
@@ -66,9 +66,10 @@ function textBefore(lines: readonly string[], line: number): string {
 
 function quotedLine(lines: readonly string[], line: number): string {
   const text = lines[line - 1].trim();
+  const quote = clipped(text, MAX_QUOTE_CHARS);
   const before = textBefore(lines, line);
   const repeated = before !== "" && lines.filter((other) => other.trim() === text).length > 1;
-  return `${clipped(text, MAX_QUOTE_CHARS)}${repeated ? ` (the one after this line: ${before})` : ""}`;
+  return repeated ? `${quote} (the one after this line: ${before})` : quote;
 }
 
 function errorPlace(error: CompileError, lines: readonly string[], line: number): string {
@@ -76,8 +77,9 @@ function errorPlace(error: CompileError, lines: readonly string[], line: number)
     const before = textBefore(lines, line);
     return before && ` right after this line: ${before}`;
   }
+  const inLine = ` in this line: ${quotedLine(lines, line)}`;
   const marked = error.end_column == null ? "" : compileErrorExcerpt(error)?.span.trim();
-  return `${marked ? ` at "${clipped(marked, MAX_QUOTE_CHARS)}"` : ""} in this line: ${quotedLine(lines, line)}`;
+  return marked ? ` at "${clipped(marked, MAX_QUOTE_CHARS)}"${inLine}` : inLine;
 }
 
 function referencedLine(error: CompileError): number | null {

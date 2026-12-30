@@ -531,10 +531,12 @@ export function compileFixSystemPrompt(input: CompileFixPromptInput): string {
   const project = input.projectName ? `the project "${input.projectName}"` : "this project";
   const reading = input.canRead ? " Use read_file only when that is not enough." : "";
   const execution = input.planTurn === "execution";
+  const rules = input.planTurn && !execution ? PLAN_RULES : FIX_RULES;
   const planned = execution
     ? `The user approved this plan:\n${input.plan}\nMake these changes and nothing else. If the compile then finds new errors, fix those too.`
     : `The user's message asks for changes to this plan:\n${input.plan}\nSend the whole revised plan with update_todos.`;
-  return `You are Oleafly AI. The user wants the compile errors in ${project} fixed. Main document: ${input.mainDocument}. The document engine is ${input.engineLabel}. Use only valid ${input.sourceVocabulary} source rules.
+  const prompt = `You are Oleafly AI. The user wants the compile errors in ${project} fixed. Main document: ${input.mainDocument}. The document engine is ${input.engineLabel}. Use only valid ${input.sourceVocabulary} source rules.
 The user's message lists the errors and shows the source around them.${reading}
-${input.planTurn && !execution ? PLAN_RULES : FIX_RULES}${input.plan ? `\n\n${planned}` : ""}`;
+${rules}`;
+  return input.plan ? `${prompt}\n\n${planned}` : prompt;
 }
