@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "Prosjektnavnet kan ikke være tomt.",
     "name_conflict": "Det finnes allerede et prosjekt som heter {{name}}.",
+    "name_not_allowed_windows": "Windows tillater ikke navnet \"{{name}}\". Utelat < > : \" | ? * og punktum eller mellomrom til slutt, og unngå reserverte navn som CON eller AUX.",
     "import_failed": "Pandoc kunne ikke importere dette dokumentet.",
     "folder_unavailable": "Kunne ikke reservere en ny prosjektmappe.",
     "not_found": "Prosjektet er ikke lenger i biblioteket ditt.",
@@ -177,6 +178,7 @@
     "missing_files_count": "Velg mellom én og åtte manglende LaTeX-filer.",
     "invalid_package_file": "Oleafly kan ikke slå opp {{file}} som en LaTeX-pakkefil.",
     "package_no_provider": "TeX Live har ingen pakke som gir {{file}}. Hvis filen hører til malen fra universitetet eller forlaget ditt, legg den til i prosjektet fra den opprinnelige malen.",
+    "fandol_fonts_removed": "TeX Live har ikke lenger Fandol-skriftene. Endre fontset=fandol til fontset=yinshui i dokumentet, eller bytt dette prosjektet til Tectonic, som fortsatt har dem.",
     "package_several_providers": "Flere TeX Live-pakker gir {{file}}: {{packages}}. Søk etter dem under Innstillinger > Motorer > LaTeX og installer den malen din trenger.",
     "package_install_had_no_effect": "Pakken ble installert, men {{files}} finnes fortsatt ikke. Installer den med TeX-distribusjonens egen pakkebehandler, og kompiler på nytt.",
     "explain": {

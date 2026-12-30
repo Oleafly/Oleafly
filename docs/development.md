@@ -34,6 +34,7 @@ oleafly-desktop/
 ├── scripts/fetch-pandoc.sh
 ├── scripts/fetch-typst.sh
 ├── scripts/fetch-language-servers.mjs
+├── scripts/fetch-tex-starter.mjs
 └── docs/
 ```
 
@@ -71,6 +72,10 @@ Windows doesn't include it, so Oleafly installs it next to `Oleafly.exe`. The
 script takes the copy from Visual Studio Build Tools, or from `System32` when
 that's the only one, and refuses any file Microsoft didn't sign. Windows builds
 fail until it has run.
+
+`node scripts/fetch-tex-starter.mjs` (Node.js 22.15+) builds the pack of common
+LaTeX files that the installers carry. It's optional here: without it the first
+LaTeX compile downloads those files.
 
 The sidecar scripts fetch only the current host for day-to-day development.
 Pass `all` only when preparing every supported target for CI or release work.

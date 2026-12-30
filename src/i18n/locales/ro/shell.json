@@ -2172,19 +2172,19 @@
     }
   },
   "defaultAppsOffer": {
-    "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
+    "title": "Deschizi documentele cu Oleafly?",
+    "body": "Alege tipurile de fișiere care să se deschidă în Oleafly când faci dublu clic pe ele. Oleafly întreabă o singură dată. Poți schimba asta mai târziu din Setări › General › Sistem.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
       "markdown": "Markdown (.md)",
-      "quarto": "Quarto and R Markdown (.qmd, .Rmd)"
+      "quarto": "Quarto și R Markdown (.qmd, .Rmd)"
     },
-    "use": "Use Oleafly",
-    "keep": "Keep my apps",
-    "done": "Done. These files now open in Oleafly.",
-    "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
+    "use": "Folosește Oleafly",
+    "keep": "Nu schimba nimic",
+    "done": "Gata. Aceste fișiere se deschid acum în Oleafly.",
+    "doneMac": "Gata. Dacă macOS îți cere să confirmi un tip pe care îl deschide acum altă aplicație, alege Utilizați Oleafly.",
+    "failed": "Unele tipuri de fișiere nu au putut fi schimbate. Încearcă din nou din Setări › General › Sistem."
   },
   "regions": {
     "sidebar": "Bară laterală",

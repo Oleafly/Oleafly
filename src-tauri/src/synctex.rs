@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
@@ -15,8 +15,54 @@ struct ParsedSynctex {
 
 static PARSED: Mutex<Option<ParsedSynctex>> = Mutex::new(None);
 
+const SHOWN_PDF_DIR: &str = "shown-pdf";
+
+fn synctex_file(dir: &Path) -> PathBuf {
+    dir.join(format!(
+        "{}.synctex.gz",
+        oleafly_core::engine_spec::ENTRY_STEM
+    ))
+}
+
+fn kept_for_shown_pdf(synctex: &Path) -> Option<PathBuf> {
+    let build = synctex.parent()?;
+    (synctex == synctex_file(build)).then(|| synctex_file(&build.join(SHOWN_PDF_DIR)))
+}
+
+pub(crate) fn keep_for_shown_pdf(synctex: &Path) -> Result<(), String> {
+    let Some(kept) = kept_for_shown_pdf(synctex) else {
+        return Ok(());
+    };
+    if kept.is_file() || !synctex.is_file() {
+        return Ok(());
+    }
+    if let Some(folder) = kept.parent() {
+        paths::ensure_real_directory(folder, "shown PDF")?;
+    }
+    std::fs::rename(synctex, kept)
+        .map_err(|error| format!("failed to keep the synctex of the shown PDF: {error}"))
+}
+
+pub(crate) fn new_pdf_is_shown(synctex: &Path) {
+    if let Some(kept) = kept_for_shown_pdf(synctex) {
+        let _ = std::fs::remove_file(kept);
+    }
+}
+
+fn synctex_dir(project_id: &str) -> Result<Option<PathBuf>, String> {
+    let build = paths::existing_build_dir(project_id)?;
+    Ok(build.map(|build| {
+        let shown = build.join(SHOWN_PDF_DIR);
+        if synctex_file(&shown).is_file() {
+            shown
+        } else {
+            build
+        }
+    }))
+}
+
 fn read_synctex_text(project_id: &str, _main_doc: &str) -> Result<String, String> {
-    let build = paths::existing_build_dir(project_id)?
+    let build = synctex_dir(project_id)?
         .ok_or_else(|| "failed to read synctex: this project has not been compiled".to_string())?;
     oleafly_doctools::synctex::read_synctex(&build).map_err(|error| match error.code {
         "synctex.not_compiled" => format!(
@@ -28,11 +74,7 @@ fn read_synctex_text(project_id: &str, _main_doc: &str) -> Result<String, String
 }
 
 fn synctex_stamp(project_id: &str) -> Option<(PathBuf, (SystemTime, u64))> {
-    let build = paths::existing_build_dir(project_id).ok()??;
-    let path = build.join(format!(
-        "{}.synctex.gz",
-        oleafly_core::engine_spec::ENTRY_STEM
-    ));
+    let path = synctex_file(&synctex_dir(project_id).ok()??);
     let metadata = std::fs::symlink_metadata(&path).ok()?;
     Some((path, (metadata.modified().ok()?, metadata.len())))
 }
@@ -156,9 +198,64 @@ mod tests {
         std::env::remove_var("OLEAFLY_DATA_DIR");
     }
 
+    fn write_synctex(path: &Path, text: &str) {
+        use std::io::Write as _;
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+        encoder.write_all(text.as_bytes()).unwrap();
+        std::fs::write(path, encoder.finish().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn a_click_follows_the_pdf_on_screen_while_the_next_compile_runs_or_fails() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let root = crate::paths::create_project_dir("paper").unwrap();
+        let build = crate::paths::build_dir("paper").unwrap();
+        let synctex = synctex_file(&build);
+        let compiled_with_text_on = |line: i32| {
+            write_synctex(
+                &synctex,
+                &format!(
+                    "SyncTeX Version:1\nInput:1:{}/main.tex\nContent:\n{{1\n[1,{line}:4736286,9736286:22609920,655360,0\n}}1\n",
+                    root.display()
+                ),
+            );
+        };
+        let clicked_line = || {
+            let doc = parsed_synctex("paper", "main.tex")?;
+            let y = 9_736_286.0 * SP_TO_BP - 5.0;
+            Ok::<_, String>(inverse(&doc, 1, 100.0, y, &project_roots("paper")).map(|hit| hit.line))
+        };
+
+        compiled_with_text_on(5);
+        assert_eq!(clicked_line(), Ok(Some(5)));
+        keep_for_shown_pdf(&synctex).unwrap();
+        assert!(!synctex.exists());
+        assert_eq!(clicked_line(), Ok(Some(5)));
+
+        compiled_with_text_on(9);
+        assert_eq!(clicked_line(), Ok(Some(5)));
+        keep_for_shown_pdf(&synctex).unwrap();
+        assert_eq!(clicked_line(), Ok(Some(5)));
+
+        compiled_with_text_on(7);
+        new_pdf_is_shown(&synctex);
+        assert_eq!(clicked_line(), Ok(Some(7)));
+        std::fs::remove_file(&synctex).unwrap();
+        assert!(clicked_line()
+            .unwrap_err()
+            .contains("has not been compiled"));
+
+        let figure = build.join("figure.synctex.gz");
+        std::fs::write(&figure, b"figure").unwrap();
+        keep_for_shown_pdf(&figure).unwrap();
+        assert!(figure.is_file());
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
     #[test]
     fn linked_folders_map_synctex_inputs_from_the_central_build() {
-        use std::io::Write as _;
         let _env_guard = crate::paths::data_dir_env_lock();
         let data = tempfile::tempdir().unwrap();
         let folders = tempfile::tempdir().unwrap();
@@ -175,13 +272,7 @@ mod tests {
             build.display(),
             root.display(),
         );
-        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
-        encoder.write_all(text.as_bytes()).unwrap();
-        std::fs::write(
-            build.join(format!("{}.synctex.gz", paths::ENTRY_STEM)),
-            encoder.finish().unwrap(),
-        )
-        .unwrap();
+        write_synctex(&synctex_file(&build), &text);
         let doc = parse(&read_synctex_text(&record.id, "main.tex").unwrap());
         let roots = project_roots(&record.id);
         let hit = inverse(&doc, 1, 100.0, 9_736_286.0 * SP_TO_BP - 5.0, &roots).unwrap();

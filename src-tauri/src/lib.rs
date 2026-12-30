@@ -171,6 +171,7 @@ mod terminal;
 #[cfg(test)]
 mod test_wait;
 mod tex_distro;
+mod tex_starter;
 mod text_search;
 mod thesaurus;
 mod tinytex_archive;
@@ -395,6 +396,7 @@ fn prepare_main_window(app: &mut tauri::App) {
 
 fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     download_settings::load();
+    tex_starter::locate(app.handle());
     app_usage::start();
     {
         use tauri::Emitter;

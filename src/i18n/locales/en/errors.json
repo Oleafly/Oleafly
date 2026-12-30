@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "Project name cannot be empty.",
     "name_conflict": "A project named {{name}} already exists.",
+    "name_not_allowed_windows": "Windows doesn't allow the name \"{{name}}\". Leave out < > : \" | ? * and any dot or space at the end, and avoid reserved names such as CON or AUX.",
     "import_failed": "Pandoc couldn't import this document.",
     "folder_unavailable": "Could not reserve a new project folder.",
     "not_found": "This project is no longer in your library.",
@@ -177,6 +178,7 @@
     "missing_files_count": "Choose between one and eight missing LaTeX files.",
     "invalid_package_file": "Oleafly can't look up {{file}} as a LaTeX package file.",
     "package_no_provider": "TeX Live has no package that provides {{file}}. If this file belongs to your university or publisher template, add it to the project from the original template.",
+    "fandol_fonts_removed": "TeX Live no longer has the Fandol fonts. Change fontset=fandol to fontset=yinshui in your document, or switch this project to Tectonic, which still has them.",
     "package_several_providers": "Several TeX Live packages provide {{file}}: {{packages}}. Search for them in Settings > Engines > LaTeX and install the one your template needs.",
     "package_install_had_no_effect": "The package installed, but {{files}} still can't be found. Install it with your TeX distribution's own package manager, then compile again.",
     "explain": {

@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "Il nome del progetto non può essere vuoto.",
     "name_conflict": "Esiste già un progetto di nome {{name}}.",
+    "name_not_allowed_windows": "Windows non consente il nome \"{{name}}\". Togli < > : \" | ? * e qualsiasi punto o spazio finale, ed evita i nomi riservati come CON o AUX.",
     "import_failed": "Pandoc non è riuscito a importare questo documento.",
     "folder_unavailable": "Impossibile riservare una nuova cartella di progetto.",
     "not_found": "Questo progetto non è più nella tua libreria.",
@@ -178,6 +179,7 @@
     "missing_files_count": "Scegli da uno a otto file LaTeX mancanti.",
     "invalid_package_file": "Oleafly non può cercare {{file}} come file di un pacchetto LaTeX.",
     "package_no_provider": "TeX Live non ha nessun pacchetto che fornisca {{file}}. Se questo file appartiene al modello della tua università o del tuo editore, aggiungilo al progetto dal modello originale.",
+    "fandol_fonts_removed": "TeX Live non include più i font Fandol. Cambia fontset=fandol in fontset=yinshui nel documento, oppure passa questo progetto a Tectonic, che li ha ancora.",
     "package_several_providers": "Diversi pacchetti di TeX Live forniscono {{file}}: {{packages}}. Cercali in Impostazioni > Motori > LaTeX e installa quello che serve al tuo modello.",
     "package_install_had_no_effect": "Il pacchetto è stato installato, ma {{files}} non si trova ancora. Installalo con il gestore di pacchetti della tua distribuzione TeX, poi compila di nuovo.",
     "explain": {

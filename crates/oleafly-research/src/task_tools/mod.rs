@@ -29,17 +29,6 @@ pub(crate) fn lock<T>(value: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-#[cfg(windows)]
-fn is_reparse_point(metadata: &std::fs::Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt as _;
-    metadata.file_attributes() & 0x400 != 0
-}
-
-#[cfg(not(windows))]
-fn is_reparse_point(_metadata: &std::fs::Metadata) -> bool {
-    false
-}
-
 pub fn relative_path(value: &str, allow_root: bool) -> Result<PathBuf, String> {
     if value.contains(['\\', '\0', ':']) {
         return Err("Use a relative path inside the task workspace.".into());
@@ -73,7 +62,7 @@ impl TaskFiles {
     pub fn open(root: &Path, allowed_paths: &[String]) -> Result<Self, String> {
         let metadata = std::fs::symlink_metadata(root)
             .map_err(|_| "The task workspace is unavailable.".to_string())?;
-        if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if !metadata.is_dir() || metadata.file_type().is_symlink() {
             return Err("The task workspace must be a real directory.".into());
         }
         let root = root.canonicalize().map_err(|error| error.to_string())?;

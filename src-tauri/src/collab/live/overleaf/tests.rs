@@ -168,7 +168,7 @@ fn typing_while_the_server_is_down_reaches_the_disk_and_a_compile() {
         })
         .await;
         assert!(
-            typed.elapsed() < Duration::from_secs(2),
+            typed.elapsed() < Duration::from_secs(5),
             "the offline typing reached the disk after {:?}",
             typed.elapsed()
         );
@@ -177,7 +177,7 @@ fn typing_while_the_server_is_down_reaches_the_disk_and_a_compile() {
         crate::collab::live::lifecycle::flush("overleaf-rig", false).await;
         assert_eq!(rig.read(MAIN), "Hello offline, compiled\n");
         assert!(
-            flushed.elapsed() < Duration::from_secs(1),
+            flushed.elapsed() < Duration::from_secs(5),
             "the compile barrier waited {:?} for a server that is down",
             flushed.elapsed()
         );

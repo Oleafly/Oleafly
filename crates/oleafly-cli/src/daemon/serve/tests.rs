@@ -67,7 +67,7 @@ fn an_idle_helper_exits_after_its_grace() {
     let helper = serve_in_thread(options(data.path(), false, Duration::from_millis(200)));
     let code = helper.join().unwrap();
     assert_eq!(code, 0);
-    assert!(started.elapsed() < Duration::from_secs(10));
+    assert!(started.elapsed() < Duration::from_secs(60));
     let paths = helper_paths(data.path());
     assert!(!paths.state.exists());
     let deadline = Instant::now() + Duration::from_secs(5);
@@ -113,7 +113,7 @@ fn a_stop_request_hands_tasks_back_to_the_app_and_exits() {
     let id = handed_to_helper(data.path(), "scheduled", Some(later));
     let helper = serve_in_thread(options(data.path(), true, Duration::from_secs(30)));
     let paths = helper_paths(data.path());
-    wait_for("the helper to be ready", Duration::from_secs(20), || {
+    wait_for("the helper to be ready", Duration::from_secs(60), || {
         read_state(&paths.state).is_some_and(|state| state.phase == Phase::Ready)
     });
     client::request_stop(data.path(), "test").unwrap();

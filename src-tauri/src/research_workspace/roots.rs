@@ -30,23 +30,10 @@ fn now_ms() -> u64 {
         .unwrap_or_default()
 }
 
-fn is_reparse_point(metadata: &std::fs::Metadata) -> bool {
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt as _;
-        metadata.file_attributes() & 0x400 != 0
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = metadata;
-        false
-    }
-}
-
 fn ensure_real_directory(path: &Path, label: &str) -> Result<(), String> {
     let metadata = std::fs::symlink_metadata(path)
         .map_err(|error| format!("could not inspect {label}: {error}"))?;
-    if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_dir() || metadata.file_type().is_symlink() {
         return Err(format!("{label} must be a real directory"));
     }
     Ok(())
@@ -155,7 +142,7 @@ fn read_workspace_from(path: &Path, project_id: &str) -> Result<ResearchWorkspac
         }
         Err(error) => return Err(format!("could not inspect research workspace: {error}")),
     };
-    if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_file() || metadata.file_type().is_symlink() {
         return Err("research workspace metadata must be a regular file".into());
     }
     let limit = 256 * 1024;
@@ -634,7 +621,7 @@ pub(crate) fn resolve_root_path(
         current.push(segment);
         match std::fs::symlink_metadata(&current) {
             Ok(metadata) => {
-                if metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+                if metadata.file_type().is_symlink() {
                     return Err("Symbolic links are blocked inside linked folders.".into());
                 }
                 if index + 1 < components.len() && !metadata.is_dir() {
@@ -810,7 +797,7 @@ fn walk_listing(
         let path = child.path();
         let metadata = std::fs::symlink_metadata(&path)
             .map_err(|error| format!("could not inspect linked-folder entry: {error}"))?;
-        let is_symlink = metadata.file_type().is_symlink() || is_reparse_point(&metadata);
+        let is_symlink = metadata.file_type().is_symlink();
         let relative = path
             .strip_prefix(root)
             .map_err(|_| "linked-folder entry escaped its root".to_string())?
@@ -898,7 +885,7 @@ pub fn read_root_file(
     )?;
     let metadata = std::fs::symlink_metadata(&path)
         .map_err(|error| format!("could not inspect linked file: {error}"))?;
-    if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_file() || metadata.file_type().is_symlink() {
         return Err("Choose a regular file inside the linked folder.".into());
     }
     let limit = max_bytes.clamp(1, MAX_READ_BYTES);
@@ -943,11 +930,7 @@ pub(crate) fn forget_project_strict(project_id: &str) -> Result<(), String> {
     match std::fs::symlink_metadata(&path) {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(error) => Err(format!("could not inspect research workspace: {error}")),
-        Ok(metadata)
-            if metadata.is_file()
-                && !metadata.file_type().is_symlink()
-                && !is_reparse_point(&metadata) =>
-        {
+        Ok(metadata) if metadata.is_file() && !metadata.file_type().is_symlink() => {
             std::fs::remove_file(&path)
                 .map_err(|error| format!("could not unlink research folders: {error}"))
         }

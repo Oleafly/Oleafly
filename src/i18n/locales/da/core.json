@@ -419,6 +419,7 @@
     "updatedYesterday": "Opdateret i går",
     "autosaveFailed": "Kunne ikke gemme dine ændringer. De er stadig i editoren.",
     "openFileFailed": "\"{{path}}\" kunne ikke åbnes. Se appens log for detaljer.",
+    "openFileGone": "\"{{path}}\" er ikke længere i projektmappen. Filen kan være flyttet eller slettet.",
     "changedOnDiskElsewhere": "{{path}} blev ændret på disken, så Oleafly gemte den ikke. Åbn den for at vælge, hvilken version du vil beholde."
   },
   "projectDiagnostics": {

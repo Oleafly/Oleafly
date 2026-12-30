@@ -1649,20 +1649,7 @@ pub struct LinkBackup {
 }
 
 fn is_link(path: &Path) -> bool {
-    std::fs::symlink_metadata(path)
-        .is_ok_and(|found| found.file_type().is_symlink() || is_reparse_point(&found))
-}
-
-#[cfg(windows)]
-fn is_reparse_point(metadata: &std::fs::Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt;
-    const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
-    metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
-}
-
-#[cfg(not(windows))]
-fn is_reparse_point(_metadata: &std::fs::Metadata) -> bool {
-    false
+    std::fs::symlink_metadata(path).is_ok_and(|found| found.file_type().is_symlink())
 }
 
 fn through_a_link(place: &Path) -> OnlineError {

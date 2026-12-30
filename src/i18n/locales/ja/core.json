@@ -407,6 +407,7 @@
     "updatedYesterday": "昨日更新",
     "autosaveFailed": "変更を保存できませんでした。変更はエディターに残っています。",
     "openFileFailed": "「{{path}}」を開けませんでした。詳細はアプリのログを確認してください。",
+    "openFileGone": "「{{path}}」はプロジェクトフォルダにもうありません。移動または削除された可能性があります。",
     "changedOnDiskElsewhere": "{{path}} がディスク上で変更されたため、Oleafly は保存しませんでした。ファイルを開いて、残す版を選んでください。"
   },
   "projectDiagnostics": {

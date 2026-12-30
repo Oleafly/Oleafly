@@ -123,13 +123,23 @@ pub struct EngineFlags {
     pub halt_on_error: bool,
 }
 
+fn shipped_bundle_url() -> String {
+    crate::download_sources::preferred(TEX_BUNDLE_MIRROR_URL, TEX_BUNDLE_UPSTREAM_URL)
+}
+
 pub fn tex_bundle_url() -> String {
     std::env::var(TEX_BUNDLE_URL_VARIABLE)
         .ok()
         .filter(|value| !value.trim().is_empty())
-        .unwrap_or_else(|| {
-            crate::download_sources::preferred(TEX_BUNDLE_MIRROR_URL, TEX_BUNDLE_UPSTREAM_URL)
-        })
+        .unwrap_or_else(shipped_bundle_url)
+}
+
+pub fn shipped_bundle_urls() -> [String; 3] {
+    [
+        shipped_bundle_url(),
+        TEX_BUNDLE_MIRROR_URL.to_string(),
+        TEX_BUNDLE_UPSTREAM_URL.to_string(),
+    ]
 }
 
 pub fn validate_latex_main_document(path: &str) -> crate::Result<()> {
@@ -851,8 +861,12 @@ pub fn tectonic_bundle_cache_dir(show_output: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
+pub fn tectonic_cache_name(url: &str) -> String {
+    url.replace(':', ",58,").replace('/', ",47,")
+}
+
 fn tectonic_prefetch_file(url: &str) -> String {
-    format!("{}.prefetch", url.replace(':', ",58,").replace('/', ",47,"))
+    format!("{}.prefetch", tectonic_cache_name(url))
 }
 
 pub fn write_tectonic_prefetch(bundles_dir: &Path, bundle_urls: &[&str]) {

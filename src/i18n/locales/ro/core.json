@@ -431,6 +431,7 @@
     "updatedYesterday": "Actualizat ieri",
     "autosaveFailed": "Modificările nu au putut fi salvate. Sunt încă în editor.",
     "openFileFailed": "„{{path}}” nu a putut fi deschis. Vezi jurnalul aplicației pentru detalii.",
+    "openFileGone": "„{{path}}” nu mai este în folderul proiectului. Poate a fost mutat sau șters.",
     "changedOnDiskElsewhere": "{{path}} s-a schimbat pe disc, așa că Oleafly nu l-a salvat. Deschide-l ca să alegi ce versiune păstrezi."
   },
   "projectDiagnostics": {

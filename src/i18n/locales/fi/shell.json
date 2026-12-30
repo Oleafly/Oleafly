@@ -2130,19 +2130,19 @@
     }
   },
   "defaultAppsOffer": {
-    "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
+    "title": "Avataanko dokumenttisi Oleaflyssä?",
+    "body": "Valitse tiedostotyypit, jotka avataan Oleaflyssä, kun kaksoisnapsautat niitä. Oleafly kysyy vain kerran. Voit muuttaa tätä myöhemmin kohdassa Asetukset › Yleiset › Järjestelmä.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
       "markdown": "Markdown (.md)",
-      "quarto": "Quarto and R Markdown (.qmd, .Rmd)"
+      "quarto": "Quarto ja R Markdown (.qmd, .Rmd)"
     },
-    "use": "Use Oleafly",
-    "keep": "Keep my apps",
-    "done": "Done. These files now open in Oleafly.",
-    "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
+    "use": "Käytä Oleaflyä",
+    "keep": "Älä muuta",
+    "done": "Valmis. Nämä tiedostot avautuvat nyt Oleaflyssä.",
+    "doneMac": "Valmis. Jos macOS pyytää vahvistamaan tyypin, jonka toinen sovellus avaa nyt, valitse Ota Oleafly käyttöön.",
+    "failed": "Joitakin tiedostotyyppejä ei voitu muuttaa. Yritä uudelleen kohdassa Asetukset › Yleiset › Järjestelmä."
   },
   "regions": {
     "sidebar": "Sivupalkki",

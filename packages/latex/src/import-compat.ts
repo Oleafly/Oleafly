@@ -715,13 +715,25 @@ function biblatexStyleFiles(log: string): string[] {
     .filter((name) => /\.[bc]bx$/.test(name));
 }
 
+const BABEL_FILE_NAMES: ReadonlyMap<string, string> = new Map([
+  ["friulian.ldf", "friulan.ldf"],
+  ["hungarian.ldf", "magyar.ldf"],
+  ["lowersorbian.ldf", "lsorbian.ldf"],
+  ["polutonikogreek.ldf", "greek.ldf"],
+  ["russian.ldf", "russianb.ldf"],
+  ["ukrainian.ldf", "ukraineb.ldf"],
+  ["uppersorbian.ldf", "usorbian.ldf"],
+]);
+
 function babelLanguageFiles(log: string): string[] {
   const options = ["Package babel Error: Unknown option '", "Package babel Error: Unknown option `"]
     .flatMap((marker) => textAfterMarker(log, marker))
     .map(quotedName)
     .filter((name) => name.length > 0)
     .map((name) => `${name}.ldf`);
-  return [...options, ...textAfterMarker(log, "language definition file ").map(firstWord)];
+  return [...options, ...textAfterMarker(log, "language definition file ").map(firstWord)].map(
+    (file) => BABEL_FILE_NAMES.get(file) ?? file,
+  );
 }
 
 function tikzLibraryFiles(log: string): string[] {
@@ -819,7 +831,13 @@ export function missingLatexFiles(logRaw: string): string[] {
   const log =
     logRaw.length > MAX_CLASSIFY_CHARS ? logRaw.slice(0, MAX_CLASSIFY_CHARS) : logRaw;
   const found = new Set<string>();
-  const markers = ["LaTeX Error: File `", "I can't find file `", "LaTeX Error: File '", 'LaTeX Error: File "'];
+  const markers = [
+    "LaTeX Error: File `",
+    "I can't find file `",
+    "LaTeX Error: File '",
+    'LaTeX Error: File "',
+    "Package fontenc Error: Encoding file `",
+  ];
   for (const marker of markers) collectFilesAfterMarker(log, marker, found);
   for (const file of derivedMissingFiles(log)) {
     if (found.size >= MAX_MISSING_FILES) break;

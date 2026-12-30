@@ -503,6 +503,7 @@ pub async fn compile_project(
         state.compile_cancel.unless_requested(fetch).await;
     }
 
+    crate::app_usage::compile_started(engine.id());
     let started_ns = crate::pdf_review::now_ns();
     let run = || {
         crate::document_engine::compile(CompileRequest {
@@ -540,6 +541,7 @@ pub async fn compile_project(
     }
     let stopped = cancel_scope.finish();
     if stopped {
+        crate::app_usage::compile_stopped(engine.id());
         result.ok = false;
         result.stopped = true;
         result.output_revision = None;
@@ -1264,17 +1266,6 @@ fn open_regular_nofollow(target: &std::path::Path) -> std::io::Result<std::fs::F
     options.open(target)
 }
 
-#[cfg(windows)]
-fn metadata_is_reparse_point(metadata: &std::fs::Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt as _;
-    metadata.file_attributes() & 0x400 != 0
-}
-
-#[cfg(not(windows))]
-fn metadata_is_reparse_point(_metadata: &std::fs::Metadata) -> bool {
-    false
-}
-
 fn read_regular_file_limited(
     target: &std::path::Path,
     display_path: &str,
@@ -1284,10 +1275,7 @@ fn read_regular_file_limited(
 
     let metadata = std::fs::symlink_metadata(target)
         .map_err(|e| format!("cannot inspect {display_path}: {e}"))?;
-    if metadata.file_type().is_symlink()
-        || metadata_is_reparse_point(&metadata)
-        || !metadata.is_file()
-    {
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
         return Err(format!(
             "cannot read {display_path}: not a regular project file"
         ));
@@ -1297,15 +1285,16 @@ fn read_regular_file_limited(
             "cannot read {display_path}: file exceeds the {max_bytes}-byte limit"
         ));
     }
-    let file =
-        open_regular_nofollow(target).map_err(|e| format!("cannot read {display_path}: {e}"))?;
+    let file = if oleafly_core::is_cloud_placeholder(&metadata) {
+        std::fs::File::open(target)
+    } else {
+        open_regular_nofollow(target)
+    }
+    .map_err(|e| format!("cannot read {display_path}: {e}"))?;
     let opened_metadata = file
         .metadata()
         .map_err(|e| format!("cannot inspect opened {display_path}: {e}"))?;
-    if !opened_metadata.is_file()
-        || metadata_is_reparse_point(&opened_metadata)
-        || opened_metadata.len() > max_bytes
-    {
+    if !opened_metadata.is_file() || opened_metadata.len() > max_bytes {
         return Err(format!(
             "cannot read {display_path}: opened file exceeds the {max_bytes}-byte limit or is not regular"
         ));
@@ -1502,7 +1491,7 @@ fn read_build_artifact_blocking(project_id: &str, name: &str) -> Result<Option<S
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(format!("cannot inspect {name}: {error}")),
     };
-    if metadata.file_type().is_symlink() || metadata_is_reparse_point(&metadata) {
+    if metadata.file_type().is_symlink() {
         return Err(format!("cannot read {name}: not a regular build artifact"));
     }
     if !metadata.is_file() {
@@ -1512,7 +1501,7 @@ fn read_build_artifact_blocking(project_id: &str, name: &str) -> Result<Option<S
     let opened = file
         .metadata()
         .map_err(|e| format!("cannot inspect opened {name}: {e}"))?;
-    if !opened.is_file() || metadata_is_reparse_point(&opened) {
+    if !opened.is_file() {
         return Err(format!("cannot read {name}: not a regular build artifact"));
     }
     let mut bytes = Vec::new();

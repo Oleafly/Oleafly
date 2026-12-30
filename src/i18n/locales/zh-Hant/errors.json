@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "專案名稱不可為空白。",
     "name_conflict": "已有名為 {{name}} 的專案。",
+    "name_not_allowed_windows": "Windows 不允許使用名稱「{{name}}」。請去掉 < > : \" | ? * 以及結尾的句點或空格，並避免使用 CON 或 AUX 等保留名稱。",
     "import_failed": "Pandoc 無法匯入這份文件。",
     "folder_unavailable": "無法保留新的專案資料夾。",
     "not_found": "此專案已不在你的專案庫中。",
@@ -176,6 +177,7 @@
     "missing_files_count": "請選擇一到八個缺少的 LaTeX 檔案。",
     "invalid_package_file": "Oleafly 無法將 {{file}} 當作 LaTeX 套件檔案來查詢。",
     "package_no_provider": "TeX Live 中沒有提供 {{file}} 的套件。如果這個檔案屬於你的大學或出版社範本，請從原始範本將它加入專案。",
+    "fandol_fonts_removed": "TeX Live 已不再包含 Fandol 字型。請在文件中將 fontset=fandol 改為 fontset=yinshui，或將此專案切換為仍包含這些字型的 Tectonic。",
     "package_several_providers": "TeX Live 中有多個套件提供 {{file}}：{{packages}}。請在設定 > 引擎 > LaTeX 中搜尋它們，並安裝你的範本需要的那一個。",
     "package_install_had_no_effect": "套件已安裝，但仍找不到 {{files}}。請用你的 TeX 發行版自己的套件管理工具安裝它，然後重新編譯。",
     "explain": {

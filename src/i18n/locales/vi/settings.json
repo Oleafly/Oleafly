@@ -3269,13 +3269,13 @@
     "actions": {
       "install": "Cài đặt",
       "repair": "Sửa chữa",
-      "makeDefault": "Make default",
-      "stopDefault": "Stop using Oleafly"
+      "makeDefault": "Đặt làm mặc định",
+      "stopDefault": "Ngừng dùng Oleafly"
     },
     "failed": {
       "install": "Không cài được. Hãy thử lại.",
       "remove": "Không gỡ được. Hãy thử lại.",
-      "defaultApp": "Oleafly couldn't become the default for these files. Try again, or pick Oleafly in your system settings."
+      "defaultApp": "Không đặt được Oleafly làm mặc định cho các tệp này. Hãy thử lại hoặc chọn Oleafly trong cài đặt hệ thống."
     },
     "packaged": "Được cài cùng gói Oleafly.",
     "quickAction": {
@@ -3309,32 +3309,32 @@
       "elsewhere": "Menu mở một bản Oleafly khác. Hãy sửa chữa để dùng bản này.",
       "moved": "Nó trỏ tới một bản Oleafly đã chuyển đi. Hãy sửa chữa để dùng bản này.",
       "noDefaultFileManager": "Hệ thống của bạn không có trình quản lý tệp mặc định cho thư mục, nên mục này có thể mở mọi thư mục trong Oleafly. Hãy gỡ nó.",
-      "noFileType": "This Mac doesn't know this file type, so Oleafly can't set it from here. In Finder, choose Get Info › Open with › Oleafly › Change All."
+      "noFileType": "Máy Mac này không nhận ra loại tệp này nên Oleafly không thể đặt từ đây. Trong Finder, chọn Lấy thông tin › Mở bằng › Oleafly › Thay đổi tất cả."
     },
     "defaultLatex": {
-      "label": "LaTeX files (.tex)",
-      "description": "Double-click a .tex file to open it in Oleafly."
+      "label": "Tệp LaTeX (.tex)",
+      "description": "Nhấp đúp vào tệp .tex để mở trong Oleafly."
     },
     "defaultTypst": {
-      "label": "Typst files (.typ)",
-      "description": "Double-click a .typ file to open it in Oleafly."
+      "label": "Tệp Typst (.typ)",
+      "description": "Nhấp đúp vào tệp .typ để mở trong Oleafly."
     },
     "defaultMarkdown": {
-      "label": "Markdown files (.md)",
-      "description": "Double-click a .md or .markdown file to open it in Oleafly."
+      "label": "Tệp Markdown (.md)",
+      "description": "Nhấp đúp vào tệp .md hoặc .markdown để mở trong Oleafly."
     },
     "defaultQuarto": {
-      "label": "Quarto and R Markdown files",
-      "description": "Double-click a .qmd or .Rmd file to open it in Oleafly."
+      "label": "Tệp Quarto và R Markdown",
+      "description": "Nhấp đúp vào tệp .qmd hoặc .Rmd để mở trong Oleafly."
     },
     "defaultAppState": {
-      "installed": "Default",
-      "notInstalled": "Not default",
-      "needsAttention": "Not available"
+      "installed": "Mặc định",
+      "notInstalled": "Không phải mặc định",
+      "needsAttention": "Không khả dụng"
     },
     "defaultAppConfirm": {
-      "macos": "If macOS asks, choose Use Oleafly. This row updates when you come back.",
-      "windows": "Pick Oleafly for this file type in Windows Settings. This row updates when you come back."
+      "macos": "Nếu macOS hỏi, hãy chọn Sử dụng Oleafly. Dòng này sẽ cập nhật khi bạn quay lại.",
+      "windows": "Chọn Oleafly cho loại tệp này trong Cài đặt Windows. Dòng này sẽ cập nhật khi bạn quay lại."
     }
   },
   "research": {

@@ -409,12 +409,12 @@
     "grammarEnglishOnly": "Kontrola gramatiky funguje jen pro anglické dokumenty.",
     "spellLanguageNotDownloaded": "{{name}} (nestaženo)",
     "code": {
-      "title": "Code on this computer",
-      "run": "Run this project's code when compiling",
-      "hint": "R, Python and Julia chunks and LaTeX shell commands run with your permissions. Oleafly keeps this choice until you turn it off here.",
-      "restrictedHint": "Trust this folder first. Code never runs in a folder you haven't trusted.",
-      "trust": "Trust this folder",
-      "stopTrusting": "Stop trusting this folder"
+      "title": "Kód na tomto počítači",
+      "run": "Spouštět kód tohoto projektu při kompilaci",
+      "hint": "Bloky kódu R, Python a Julia a příkazy shellu v LaTeXu běží s vašimi oprávněními. Oleafly si tuto volbu pamatuje, dokud ji tady nevypnete.",
+      "restrictedHint": "Nejdřív začněte této složce důvěřovat. Kód se nikdy nespustí ve složce, které nedůvěřujete.",
+      "trust": "Důvěřovat této složce",
+      "stopTrusting": "Přestat důvěřovat této složce"
     }
   },
   "table": {

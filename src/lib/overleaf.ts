@@ -1,5 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import type { CollabUnsentProject } from "@oleafly/backend-port";
+import { logError, logWarning } from "@/lib/log";
 import { projectCreated } from "@/lib/project-created";
 
 export const DEFAULT_OVERLEAF_SERVER = "https://www.overleaf.com";
@@ -254,6 +255,11 @@ export function isOverleafError(error: unknown, code: string): boolean {
   if (typeof error === "string") text = error;
   else if (error instanceof Error) text = error.message;
   return text.includes(`"overleaf.${code}"`);
+}
+
+export function logSignInFailure(error: unknown): void {
+  const log = isOverleafError(error, "unreachable") ? logWarning : logError;
+  void log("overleaf sign in", error);
 }
 
 export interface OverleafTemplateDetails {

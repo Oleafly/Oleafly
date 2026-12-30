@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "Projektnavnet må ikke være tomt.",
     "name_conflict": "Der findes allerede et projekt, der hedder {{name}}.",
+    "name_not_allowed_windows": "Windows tillader ikke navnet \"{{name}}\". Udelad < > : \" | ? * og punktum eller mellemrum til sidst, og undgå reserverede navne som CON eller AUX.",
     "import_failed": "Pandoc kunne ikke importere dette dokument.",
     "folder_unavailable": "Kunne ikke reservere en ny projektmappe.",
     "not_found": "Projektet er ikke længere i dit bibliotek.",
@@ -177,6 +178,7 @@
     "missing_files_count": "Vælg mellem én og otte manglende LaTeX-filer.",
     "invalid_package_file": "Oleafly kan ikke slå {{file}} op som en LaTeX-pakkefil.",
     "package_no_provider": "TeX Live har ingen pakke, der leverer {{file}}. Hører filen til din skabelon fra universitetet eller forlaget, så føj den til projektet fra den oprindelige skabelon.",
+    "fandol_fonts_removed": "TeX Live har ikke længere Fandol-skrifttyperne. Ret fontset=fandol til fontset=yinshui i dit dokument, eller skift projektet til Tectonic, som stadig har dem.",
     "package_several_providers": "Flere TeX Live-pakker leverer {{file}}: {{packages}}. Søg efter dem under Indstillinger > Motorer > LaTeX, og installer den, din skabelon har brug for.",
     "package_install_had_no_effect": "Pakken blev installeret, men {{files}} kan stadig ikke findes. Installer den med din TeX-distributions egen pakkehåndtering, og kompiler så igen.",
     "explain": {

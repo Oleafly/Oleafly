@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "项目名称不能为空。",
     "name_conflict": "已存在名为 {{name}} 的项目。",
+    "name_not_allowed_windows": "Windows 不允许使用名称“{{name}}”。请去掉 < > : \" | ? * 以及末尾的句点或空格，并避免使用 CON 或 AUX 等保留名称。",
     "import_failed": "Pandoc 无法导入此文档。",
     "folder_unavailable": "无法预留新的项目文件夹。",
     "not_found": "此项目已不在你的库中。",
@@ -176,6 +177,7 @@
     "missing_files_count": "请选择 1 到 8 个缺失的 LaTeX 文件。",
     "invalid_package_file": "Oleafly 无法将 {{file}} 当作 LaTeX 宏包文件来查找。",
     "package_no_provider": "TeX Live 中没有提供 {{file}} 的宏包。如果这个文件属于你所在大学或出版方的模板，请从原始模板把它添加到项目中。",
+    "fandol_fonts_removed": "TeX Live 已不再包含 Fandol 字体。请在文档中将 fontset=fandol 改为 fontset=yinshui，或将此项目切换到仍包含这些字体的 Tectonic。",
     "package_several_providers": "多个 TeX Live 宏包都提供 {{file}}：{{packages}}。请在设置 > 引擎 > LaTeX 中搜索它们，并安装你的模板所需的那一个。",
     "package_install_had_no_effect": "宏包已安装，但仍然找不到 {{files}}。请用你的 TeX 发行版自带的包管理器安装它，然后重新编译。",
     "explain": {

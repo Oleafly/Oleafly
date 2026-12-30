@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "Le nom du projet ne peut pas être vide.",
     "name_conflict": "Un projet nommé {{name}} existe déjà.",
+    "name_not_allowed_windows": "Windows n'autorise pas le nom « {{name}} ». Retirez < > : \" | ? * ainsi que tout point ou espace à la fin, et évitez les noms réservés comme CON ou AUX.",
     "import_failed": "Pandoc n'a pas pu importer ce document.",
     "folder_unavailable": "Impossible de réserver un nouveau dossier de projet.",
     "not_found": "Ce projet n'est plus dans votre bibliothèque.",
@@ -178,6 +179,7 @@
     "missing_files_count": "Choisissez entre un et huit fichiers LaTeX manquants.",
     "invalid_package_file": "Oleafly ne peut pas rechercher {{file}} comme fichier de paquet LaTeX.",
     "package_no_provider": "TeX Live n'a aucun paquet qui fournit {{file}}. Si ce fichier appartient au modèle de votre université ou de votre éditeur, ajoutez-le au projet depuis le modèle d'origine.",
+    "fandol_fonts_removed": "TeX Live ne contient plus les polices Fandol. Remplacez fontset=fandol par fontset=yinshui dans votre document, ou passez ce projet à Tectonic, qui les contient toujours.",
     "package_several_providers": "Plusieurs paquets TeX Live fournissent {{file}} : {{packages}}. Cherchez-les dans Paramètres > Moteurs > LaTeX et installez celui dont votre modèle a besoin.",
     "package_install_had_no_effect": "Le paquet a été installé, mais {{files}} reste introuvable. Installez-le avec le gestionnaire de paquets de votre distribution TeX, puis compilez à nouveau.",
     "explain": {

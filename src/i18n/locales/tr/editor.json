@@ -403,12 +403,12 @@
     "grammarEnglishOnly": "Dil bilgisi denetimi yalnızca İngilizce belgelerde çalışır.",
     "spellLanguageNotDownloaded": "{{name}} (indirilmedi)",
     "code": {
-      "title": "Code on this computer",
-      "run": "Run this project's code when compiling",
-      "hint": "R, Python and Julia chunks and LaTeX shell commands run with your permissions. Oleafly keeps this choice until you turn it off here.",
-      "restrictedHint": "Trust this folder first. Code never runs in a folder you haven't trusted.",
-      "trust": "Trust this folder",
-      "stopTrusting": "Stop trusting this folder"
+      "title": "Bu bilgisayardaki kod",
+      "run": "Derlerken bu projenin kodunu çalıştır",
+      "hint": "R, Python ve Julia kod blokları ile LaTeX shell komutları sizin izinlerinizle çalışır. Oleafly, buradan kapatana kadar bu seçimi korur.",
+      "restrictedHint": "Önce bu klasöre güvenin. Kod, güvenmediğiniz bir klasörde asla çalışmaz.",
+      "trust": "Bu klasöre güven",
+      "stopTrusting": "Bu klasöre güvenmeyi bırak"
     }
   },
   "table": {

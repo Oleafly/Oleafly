@@ -57,7 +57,7 @@ impl HttpConnection {
             return Err("its address must be an http or https URL without a user name".into());
         }
         let origin = url.origin();
-        let client = reqwest::Client::builder()
+        let builder = reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(10))
             .user_agent(crate::agent::tools::web_user_agent())
             .redirect(reqwest::redirect::Policy::custom(move |attempt| {
@@ -68,7 +68,8 @@ impl HttpConnection {
                 } else {
                     attempt.follow()
                 }
-            }))
+            }));
+        let client = oleafly_agent::skip_proxy_on_this_computer(builder, &url)
             .build()
             .map_err(|_| "the HTTP client could not start".to_string())?;
         Ok(Self {

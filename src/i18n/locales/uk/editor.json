@@ -409,12 +409,12 @@
     "grammarEnglishOnly": "Перевірка граматики працює лише для документів англійською.",
     "spellLanguageNotDownloaded": "{{name}} (не завантажено)",
     "code": {
-      "title": "Code on this computer",
-      "run": "Run this project's code when compiling",
-      "hint": "R, Python and Julia chunks and LaTeX shell commands run with your permissions. Oleafly keeps this choice until you turn it off here.",
-      "restrictedHint": "Trust this folder first. Code never runs in a folder you haven't trusted.",
-      "trust": "Trust this folder",
-      "stopTrusting": "Stop trusting this folder"
+      "title": "Код на цьому комп’ютері",
+      "run": "Запускати код цього проєкту під час компіляції",
+      "hint": "Блоки коду R, Python і Julia та команди shell у LaTeX запускаються з вашими правами. Oleafly зберігає цей вибір, доки ви не вимкнете його тут.",
+      "restrictedHint": "Спочатку позначте цю теку як довірену. Код ніколи не запускається в теці, якій ви не довіряєте.",
+      "trust": "Довіряти цій теці",
+      "stopTrusting": "Більше не довіряти цій теці"
     }
   },
   "table": {

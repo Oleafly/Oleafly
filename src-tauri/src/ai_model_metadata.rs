@@ -48,19 +48,6 @@ impl BillingMode {
     }
 }
 
-fn is_loopback_url(base_url: &str) -> bool {
-    reqwest::Url::parse(base_url)
-        .ok()
-        .and_then(|url| url.host_str().map(str::to_owned))
-        .is_some_and(|host| {
-            host.eq_ignore_ascii_case("localhost")
-                || host.ends_with(".localhost")
-                || host
-                    .parse::<std::net::IpAddr>()
-                    .is_ok_and(|ip| ip.is_loopback())
-        })
-}
-
 fn is_plan_endpoint(provider_id: &str, base_url: &str) -> bool {
     let path = reqwest::Url::parse(base_url)
         .map(|url| url.path().to_ascii_lowercase())
@@ -69,7 +56,9 @@ fn is_plan_endpoint(provider_id: &str, base_url: &str) -> bool {
 }
 
 pub fn classify_billing(provider_id: &str, base_url: &str) -> BillingMode {
-    if provider_id == "ollama" || is_loopback_url(base_url) {
+    let on_this_computer =
+        reqwest::Url::parse(base_url).is_ok_and(|url| oleafly_agent::is_this_computer(&url));
+    if provider_id == "ollama" || on_this_computer {
         BillingMode::Local
     } else if is_plan_endpoint(provider_id, base_url) {
         BillingMode::Subscription

@@ -407,6 +407,7 @@
     "updatedYesterday": "어제 업데이트",
     "autosaveFailed": "변경 내용을 저장하지 못했습니다. 변경 내용은 편집기에 그대로 있습니다.",
     "openFileFailed": "\"{{path}}\" 파일을 열 수 없습니다. 자세한 내용은 앱 로그를 확인하세요.",
+    "openFileGone": "\"{{path}}\" 파일이 더 이상 프로젝트 폴더에 없습니다. 이동되었거나 삭제되었을 수 있습니다.",
     "changedOnDiskElsewhere": "{{path}}이(가) 디스크에서 바뀌어 Oleafly가 저장하지 않았습니다. 파일을 열어 남길 버전을 고르세요."
   },
   "projectDiagnostics": {

@@ -21,10 +21,7 @@ pub(crate) fn file_sizes_within(
 fn regular_file_size(root: &Path, rel: &str) -> Option<u64> {
     let target = crate::sandbox::resolve_within(root, rel).ok()?;
     let metadata = std::fs::symlink_metadata(target).ok()?;
-    if metadata.file_type().is_symlink()
-        || crate::paths::is_reparse_point(&metadata)
-        || !metadata.is_file()
-    {
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
         return None;
     }
     Some(metadata.len())

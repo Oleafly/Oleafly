@@ -8,13 +8,15 @@ const mocks = vi.hoisted(() => {
       channels.push(this);
     }
   }
-  return { invoke: vi.fn(), channels, FakeChannel };
+  return { invoke: vi.fn(), logError: vi.fn(), logWarning: vi.fn(), channels, FakeChannel };
 });
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke, Channel: mocks.FakeChannel }));
+vi.mock("@/lib/log", () => ({ logError: mocks.logError, logWarning: mocks.logWarning }));
 
 import {
   isOverleafError,
+  logSignInFailure,
   overleafCreateFromLocal,
   overleafImportProjects,
   overleafInviteAccept,
@@ -39,6 +41,17 @@ import {
 beforeEach(() => {
   mocks.invoke.mockReset();
   mocks.channels.length = 0;
+});
+
+describe("a sign in that fails", () => {
+  it("is a warning when the server can't be reached and an error otherwise", () => {
+    const offline = '@oleafly/error:{"code":"overleaf.unreachable","params":{"server":"https://latex.uni.edu"}}';
+    const changed = '@oleafly/error:{"code":"overleaf.unrecognized","params":{}}';
+    logSignInFailure(offline);
+    logSignInFailure(changed);
+    expect(mocks.logWarning.mock.calls).toEqual([["overleaf sign in", offline]]);
+    expect(mocks.logError.mock.calls).toEqual([["overleaf sign in", changed]]);
+  });
 });
 
 describe("overleaf bridge", () => {

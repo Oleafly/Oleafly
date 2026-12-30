@@ -54,12 +54,140 @@ pub use tools::registry::{ParallelPolicy, RegisteredTool, ToolExposure, ToolRegi
 pub use wire::replays_reasoning;
 pub use wire::server_tools::{native_web, NativeWeb};
 
+use std::sync::LazyLock;
 use std::time::Duration;
 
-pub fn build_client() -> Result<reqwest::Client> {
+fn client_builder() -> reqwest::ClientBuilder {
     reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(20))
         .user_agent(concat!("oleafly/", env!("CARGO_PKG_VERSION")))
+}
+
+pub fn build_client() -> Result<reqwest::Client> {
+    client_builder()
         .build()
         .map_err(|error| AgentError::Transport(format!("HTTP client setup failed: {error}")))
+}
+
+static DIRECT_CLIENT: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| {
+    client_builder()
+        .no_proxy()
+        .pool_max_idle_per_host(0)
+        .build()
+        .ok()
+});
+
+pub fn is_this_computer(url: &url::Url) -> bool {
+    match url.host() {
+        Some(url::Host::Domain(name)) => name == "localhost" || name.ends_with(".localhost"),
+        Some(url::Host::Ipv4(address)) => address.is_loopback(),
+        Some(url::Host::Ipv6(address)) => address.is_loopback(),
+        None => false,
+    }
+}
+
+pub fn skip_proxy_on_this_computer(
+    builder: reqwest::ClientBuilder,
+    url: &url::Url,
+) -> reqwest::ClientBuilder {
+    if is_this_computer(url) {
+        builder.no_proxy()
+    } else {
+        builder
+    }
+}
+
+pub(crate) fn client_for<'a>(client: &'a reqwest::Client, base_url: &str) -> &'a reqwest::Client {
+    if url::Url::parse(base_url).is_ok_and(|url| is_this_computer(&url)) {
+        DIRECT_CLIENT.as_ref().unwrap_or(client)
+    } else {
+        client
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Read, Write};
+
+    fn answering(status: &'static str, body: &'static str) -> String {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let mut stream = stream.unwrap();
+                let _ = stream.read(&mut [0_u8; 8192]);
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 {status}\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        format!("http://{address}")
+    }
+
+    fn behind_a_proxy() -> reqwest::ClientBuilder {
+        let proxy = answering("502 Bad Gateway", "");
+        client_builder().proxy(reqwest::Proxy::all(proxy).unwrap())
+    }
+
+    #[tokio::test]
+    async fn a_model_server_on_this_computer_is_reached_past_the_system_proxy() {
+        let server = answering("200 OK", r#"{"data":[{"id":"qwen3"}]}"#);
+        let client = behind_a_proxy().build().unwrap();
+        let through = client.get(&server).send().await.unwrap();
+        assert_eq!(through.status(), 502);
+
+        let mut resolved = Resolved {
+            provider_id: "ollama".into(),
+            model_id: "qwen3".into(),
+            credential: String::new(),
+            auth: None,
+            wire: Wire::OpenAiChat {
+                base_url: format!("{server}/v1"),
+                reasoning_content: false,
+            },
+            caps: ModelCaps::default(),
+        };
+        let models = list_models(&client, &resolved).await.unwrap();
+        assert_eq!(models[0].id, "qwen3");
+        let chat = wire::request_builder(&client, &resolved, false);
+        assert_eq!(chat.send().await.unwrap().status(), 200);
+
+        resolved.wire = Wire::OpenAiChat {
+            base_url: "http://models.uni.edu/v1".into(),
+            reasoning_content: false,
+        };
+        let hosted = wire::request_builder(&client, &resolved, false);
+        assert_eq!(hosted.send().await.unwrap().status(), 502);
+    }
+
+    #[tokio::test]
+    async fn a_client_made_for_an_address_on_this_computer_uses_no_proxy() {
+        let server = answering("200 OK", "{}");
+        for (address, status) in [(server.as_str(), 200), ("http://models.uni.edu", 502)] {
+            let url = url::Url::parse(address).unwrap();
+            let client = skip_proxy_on_this_computer(behind_a_proxy(), &url)
+                .build()
+                .unwrap();
+            assert_eq!(client.get(url).send().await.unwrap().status(), status);
+        }
+    }
+
+    #[test]
+    fn only_loopback_addresses_count_as_this_computer() {
+        for (address, expected) in [
+            ("http://127.0.0.1:11434", true),
+            ("http://127.8.0.1", true),
+            ("http://[::1]:11434", true),
+            ("http://LOCALHOST:1234/v1", true),
+            ("http://models.localhost", true),
+            ("http://192.168.1.9:11434", false),
+            ("http://localhost.uni.edu", false),
+        ] {
+            let url = url::Url::parse(address).unwrap();
+            assert_eq!(is_this_computer(&url), expected, "{address}");
+        }
+    }
 }

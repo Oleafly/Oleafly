@@ -2,13 +2,34 @@ use std::io::Read;
 use std::path::Path;
 
 pub use oleafly_synctex::{
-    forward, forward_hit, forward_hit_exact, gunzip, infer_roots, inverse, map_source_line,
+    forward, forward_hit, forward_hit_exact, infer_roots, inverse, map_source_line,
     normalized_path, parse, tag_for_file, Doc, Found, GunzipError, SynctexForwardHit, SynctexHit,
     SynctexLine, SynctexMappedLine, SynctexRect, MAX_SYNCTEX_FILE_BYTES, MAX_SYNCTEX_TEXT_BYTES,
     SP_TO_BP,
 };
 
+use oleafly_core::encoding::{decode_line, file_code_page};
+
 use crate::DocError;
+
+pub fn gunzip(
+    bytes: &[u8],
+    max_file_bytes: u64,
+    max_text_bytes: u64,
+) -> Result<String, GunzipError> {
+    gunzip_in(bytes, max_file_bytes, max_text_bytes, file_code_page())
+}
+
+fn gunzip_in(
+    bytes: &[u8],
+    max_file_bytes: u64,
+    max_text_bytes: u64,
+    code_page: Option<u32>,
+) -> Result<String, GunzipError> {
+    oleafly_synctex::gunzip_with(bytes, max_file_bytes, max_text_bytes, |line| {
+        decode_line(line, code_page)
+    })
+}
 
 pub fn read_synctex(build_dir: &Path) -> Result<String, DocError> {
     read_synctex_limited(build_dir, MAX_SYNCTEX_FILE_BYTES, MAX_SYNCTEX_TEXT_BYTES)
@@ -135,6 +156,27 @@ mod tests {
         let build = tempfile::tempdir().unwrap();
         std::fs::write(synctex_file(build.path()), gzip(b"SyncTeX Version:1\n")).unwrap();
         assert_eq!(read_synctex(build.path()).unwrap(), "SyncTeX Version:1\n");
+    }
+
+    #[test]
+    fn a_project_folder_written_in_the_windows_code_page_keeps_its_files() {
+        let source = "SyncTeX Version:1\nInput:1:C:/\u{8bba}\u{6587}/main.tex\nInput:2:C:/\u{8bba}\u{6587}/\u{7b2c}\u{4e00}\u{7ae0}.tex\nContent:\n";
+        let gbk = [
+            &b"SyncTeX Version:1\nInput:1:C:/\xc2\xdb\xce\xc4/main.tex\n"[..],
+            &b"Input:2:C:/\xc2\xdb\xce\xc4/\xb5\xda\xd2\xbb\xd5\xc2.tex\nContent:\n"[..],
+        ]
+        .concat();
+        let read = |code_page| {
+            let limits = (MAX_SYNCTEX_FILE_BYTES, MAX_SYNCTEX_TEXT_BYTES);
+            gunzip_in(&gzip(&gbk), limits.0, limits.1, code_page).unwrap()
+        };
+        assert_eq!(read(Some(936)), source);
+        let chapter = "\u{7b2c}\u{4e00}\u{7ae0}.tex";
+        assert_eq!(
+            tag_for_file(&parse(&read(Some(936))), chapter, &[]),
+            Some(2)
+        );
+        assert_eq!(tag_for_file(&parse(&read(None)), "main.tex", &[]), Some(1));
     }
 
     #[test]

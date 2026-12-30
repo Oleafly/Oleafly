@@ -13,6 +13,7 @@ import { logError } from "@/lib/log";
 import { pickOpenPath } from "@/lib/native-file-dialog";
 import {
   isOverleafError,
+  logSignInFailure,
   overleafImportTemplate,
   overleafSaveProjectAsTemplate,
   overleafSignIn,
@@ -237,7 +238,7 @@ export function TemplateImportDialog({
       setNeedsSignIn(false);
     } catch (error_) {
       if (!isOverleafError(error_, "sign_in_cancelled")) {
-        void logError("overleaf sign in", error_);
+        logSignInFailure(error_);
         setError(describeError(error_));
       }
       return;

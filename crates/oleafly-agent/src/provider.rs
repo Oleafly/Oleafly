@@ -165,24 +165,15 @@ impl Resolved {
         let Ok(url) = reqwest::Url::parse(self.wire.base_url()) else {
             return false;
         };
-        let Some(host) = url.host_str() else {
-            return false;
-        };
-        if host.eq_ignore_ascii_case("localhost") || host.ends_with(".localhost") {
-            return true;
-        }
-        match host.parse::<std::net::IpAddr>() {
-            Ok(std::net::IpAddr::V4(ip)) => {
-                ip.is_loopback() || ip.is_private() || ip.is_link_local()
+        crate::is_this_computer(&url)
+            || match url.host() {
+                Some(url::Host::Ipv4(ip)) => ip.is_private() || ip.is_link_local(),
+                Some(url::Host::Ipv6(ip)) => {
+                    let octets = ip.octets();
+                    octets[0] & 0xfe == 0xfc || (octets[0] == 0xfe && octets[1] & 0xc0 == 0x80)
+                }
+                _ => false,
             }
-            Ok(std::net::IpAddr::V6(ip)) => {
-                let octets = ip.octets();
-                ip.is_loopback()
-                    || octets[0] & 0xfe == 0xfc
-                    || (octets[0] == 0xfe && octets[1] & 0xc0 == 0x80)
-            }
-            Err(_) => false,
-        }
     }
 
     /// A server the user runs or points Oleafly at: a local or LAN address,

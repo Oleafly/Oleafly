@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "Numele proiectului nu poate fi gol.",
     "name_conflict": "Există deja un proiect numit {{name}}.",
+    "name_not_allowed_windows": "Windows nu permite numele „{{name}}”. Elimină < > : \" | ? * și orice punct sau spațiu de la sfârșit și evită numele rezervate, cum ar fi CON sau AUX.",
     "import_failed": "Pandoc nu a putut importa acest document.",
     "folder_unavailable": "Nu s-a putut rezerva un folder nou pentru proiect.",
     "not_found": "Acest proiect nu mai este în biblioteca ta.",
@@ -178,6 +179,7 @@
     "missing_files_count": "Alege între unu și opt fișiere LaTeX lipsă.",
     "invalid_package_file": "Oleafly nu poate căuta {{file}} ca fișier de pachet LaTeX.",
     "package_no_provider": "TeX Live nu are niciun pachet care să ofere {{file}}. Dacă fișierul aparține șablonului universității sau al editurii tale, adaugă-l în proiect din șablonul original.",
+    "fandol_fonts_removed": "TeX Live nu mai conține fonturile Fandol. Schimbă fontset=fandol în fontset=yinshui în document ori trece acest proiect pe Tectonic, care încă le are.",
     "package_several_providers": "Mai multe pachete TeX Live oferă {{file}}: {{packages}}. Caută-le în Setări > Motoare > LaTeX și instalează-l pe cel de care are nevoie șablonul tău.",
     "package_install_had_no_effect": "Pachetul a fost instalat, dar nu se găsește încă: {{files}}. Instalează-l cu managerul de pachete propriu al distribuției tale TeX, apoi compilează din nou.",
     "explain": {

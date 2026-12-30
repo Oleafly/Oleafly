@@ -233,9 +233,13 @@ fn base_url(host: &str) -> String {
     }
 }
 
-fn http_client() -> Result<reqwest::Client, String> {
-    reqwest::Client::builder()
-        .connect_timeout(TAGS_TIMEOUT)
+fn http_client(base: &str) -> Result<reqwest::Client, String> {
+    let builder = reqwest::Client::builder().connect_timeout(TAGS_TIMEOUT);
+    let builder = match reqwest::Url::parse(base) {
+        Ok(url) => oleafly_agent::skip_proxy_on_this_computer(builder, &url),
+        Err(_) => builder,
+    };
+    builder
         .build()
         .map_err(|e| format!("could not build HTTP client: {e}"))
 }
@@ -297,7 +301,7 @@ async fn list_model_details_at(
     base: &str,
     show_deadline: Duration,
 ) -> Result<Vec<OllamaModelInfo>, String> {
-    let client = http_client()?;
+    let client = http_client(base)?;
     let tags = fetch_tags(&client, base).await?;
     let deadline = tokio::time::Instant::now() + show_deadline;
     let mut models: Vec<OllamaModelInfo> = Vec::with_capacity(tags.len());
@@ -369,7 +373,7 @@ async fn list_model_details_at(
 #[tauri::command]
 pub async fn ollama_list_models(host: String) -> Result<Vec<String>, String> {
     let base = base_url(&host);
-    let client = http_client()?;
+    let client = http_client(&base)?;
     let mut names: Vec<String> = fetch_tags(&client, &base)
         .await?
         .into_iter()
@@ -530,7 +534,7 @@ mod tests {
         let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let base = format!("http://{}", closed.local_addr().unwrap());
         drop(closed);
-        let Err(error) = fetch_tags(&http_client().unwrap(), &base).await else {
+        let Err(error) = fetch_tags(&http_client(&base).unwrap(), &base).await else {
             panic!("a closed port answered");
         };
         assert_eq!(error, format!("Ollama not reachable at {base}"));

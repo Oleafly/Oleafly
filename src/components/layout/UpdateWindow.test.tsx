@@ -4,12 +4,13 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   findUpdate: vi.fn(), installUpdate: vi.fn(), close: vi.fn(), invoke: vi.fn(),
-  open: vi.fn(), celebrate: vi.fn(), logError: vi.fn(), setTitle: vi.fn(),
+  open: vi.fn(), celebrate: vi.fn(), logCheckFailure: vi.fn(), logError: vi.fn(), setTitle: vi.fn(),
   updateRoute: vi.fn(), openSoftwareCenter: vi.fn(),
 }));
 vi.mock("@/lib/updater", () => ({
   findUpdate: mocks.findUpdate,
   installUpdate: mocks.installUpdate,
+  logCheckFailure: mocks.logCheckFailure,
   updateRoute: mocks.updateRoute,
   openSoftwareCenter: mocks.openSoftwareCenter,
 }));
@@ -80,6 +81,7 @@ it("shows check errors with a route to the release download", async () => {
   mocks.findUpdate.mockRejectedValue(new Error("service unavailable"));
   render(<UpdateWindow />);
   expect(await screen.findByText("Error: service unavailable")).toBeInTheDocument();
+  expect(mocks.logCheckFailure).toHaveBeenCalledWith(expect.any(Error));
   fireEvent.click(screen.getByRole("button", { name: enShell.updateChecker.downloadFromGithub }));
   expect(mocks.open).toHaveBeenCalledWith("https://github.com/Oleafly/Oleafly/releases/latest");
   expect(mocks.installUpdate).not.toHaveBeenCalled();

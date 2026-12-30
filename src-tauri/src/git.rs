@@ -1,4 +1,5 @@
 use serde::Serialize;
+use serde_json::json;
 use std::collections::{BTreeSet, HashMap};
 use std::ffi::{OsStr, OsString};
 use std::path::{Component, Path, PathBuf};
@@ -294,10 +295,11 @@ fn note_missing_git(program: &OsStr) {
     if cfg!(test) || LOGGED.swap(true, Ordering::Relaxed) {
         return;
     }
-    let _ = crate::project::append_app_log(format!(
+    let message = format!(
         "Git is not installed or could not start ({}). Source Control stays off until it is installed.",
         program.to_string_lossy()
-    ));
+    );
+    crate::logsafe::warning(&message, json!({}), json!({}));
 }
 
 /// Run `program --version` the way every Git spawn runs it. On macOS the

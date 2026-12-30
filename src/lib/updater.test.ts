@@ -11,9 +11,9 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 vi.mock("@tauri-apps/plugin-updater", () => ({ check }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ ask: vi.fn(), message: vi.fn() }));
-vi.mock("@/lib/log", () => ({ logError }));
+vi.mock("@/lib/log", () => ({ logError, logWarning }));
 
-const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
+const { logError, logWarning } = vi.hoisted(() => ({ logError: vi.fn(), logWarning: vi.fn() }));
 const { WebviewWindow, getByLabel, once, setFocus } = vi.hoisted(() => {
   const once = vi.fn();
   const setFocus = vi.fn();
@@ -51,6 +51,7 @@ beforeEach(() => {
   check.mockReset();
   invoke.mockReset();
   logError.mockReset().mockResolvedValue(undefined);
+  logWarning.mockReset().mockResolvedValue(undefined);
   WebviewWindow.mockClear();
   getByLabel.mockReset();
   once.mockReset();
@@ -325,6 +326,19 @@ describe("concurrent checks", () => {
     check.mockResolvedValue(null);
     expect(await runUpdateCheck({ rethrow: true })).toBeNull();
     expect(check).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("a failed update check in the log", () => {
+  it.each([
+    ["error sending request for url (https://oleafly.com/latest.json)", logWarning, logError],
+    ["error decoding response body for url (https://oleafly.com/latest.json)", logWarning, logError],
+    ["the platform `windows-x86_64` was not found", logError, logWarning],
+  ])("%s", async (failure, expected, other) => {
+    check.mockRejectedValue(failure);
+    expect(await runUpdateCheck()).toBeNull();
+    expect(expected).toHaveBeenCalledWith("updater", failure);
+    expect(other).not.toHaveBeenCalled();
   });
 });
 

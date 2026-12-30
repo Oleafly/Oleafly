@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "프로젝트 이름은 비워 둘 수 없습니다.",
     "name_conflict": "{{name}} 이름의 프로젝트가 이미 있습니다.",
+    "name_not_allowed_windows": "Windows에서는 \"{{name}}\" 이름을 사용할 수 없습니다. < > : \" | ? * 문자와 끝에 있는 마침표나 공백을 빼고, CON이나 AUX 같은 예약된 이름은 피하세요.",
     "import_failed": "Pandoc이 이 문서를 가져오지 못했습니다.",
     "folder_unavailable": "새 프로젝트 폴더를 확보하지 못했습니다.",
     "not_found": "이 프로젝트는 더 이상 라이브러리에 없습니다.",
@@ -176,6 +177,7 @@
     "missing_files_count": "빠진 LaTeX 파일을 1개에서 8개 사이로 고르세요.",
     "invalid_package_file": "Oleafly가 {{file}}을(를) LaTeX 패키지 파일로 조회할 수 없습니다.",
     "package_no_provider": "TeX Live에는 {{file}}을(를) 제공하는 패키지가 없습니다. 이 파일이 소속 대학이나 출판사 템플릿에 포함된 것이라면 원래 템플릿에서 가져와 프로젝트에 추가하세요.",
+    "fandol_fonts_removed": "TeX Live에는 더 이상 Fandol 글꼴이 없습니다. 문서의 fontset=fandol을 fontset=yinshui로 바꾸거나, 이 글꼴이 아직 있는 Tectonic으로 이 프로젝트를 바꾸세요.",
     "package_several_providers": "여러 TeX Live 패키지가 {{file}}을(를) 제공합니다: {{packages}}. 설정 > 엔진 > LaTeX에서 검색해 템플릿에 필요한 패키지를 설치하세요.",
     "package_install_had_no_effect": "패키지는 설치되었지만 {{files}}을(를) 여전히 찾을 수 없습니다. TeX 배포판 자체의 패키지 관리자로 설치한 다음 다시 컴파일하세요.",
     "explain": {

@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "Tên dự án không được để trống.",
     "name_conflict": "Đã có dự án tên {{name}}.",
+    "name_not_allowed_windows": "Windows không cho phép tên \"{{name}}\". Hãy bỏ < > : \" | ? * và mọi dấu chấm hay dấu cách ở cuối, đồng thời tránh các tên dành riêng như CON hoặc AUX.",
     "import_failed": "Pandoc không thể nhập tài liệu này.",
     "folder_unavailable": "Không thể dành riêng thư mục dự án mới.",
     "not_found": "Dự án này không còn trong thư viện của bạn.",
@@ -176,6 +177,7 @@
     "missing_files_count": "Hãy chọn từ một đến tám tệp LaTeX bị thiếu.",
     "invalid_package_file": "Oleafly không thể tra cứu {{file}} như một tệp gói LaTeX.",
     "package_no_provider": "TeX Live không có gói nào cung cấp {{file}}. Nếu tệp này thuộc mẫu của trường đại học hoặc nhà xuất bản của bạn, hãy thêm nó vào dự án từ mẫu gốc.",
+    "fandol_fonts_removed": "TeX Live không còn phông chữ Fandol. Hãy đổi fontset=fandol thành fontset=yinshui trong tài liệu, hoặc chuyển dự án này sang Tectonic, nơi vẫn có các phông này.",
     "package_several_providers": "Nhiều gói TeX Live cùng cung cấp {{file}}: {{packages}}. Hãy tìm chúng trong Cài đặt > Engine > LaTeX và cài gói mà mẫu của bạn cần.",
     "package_install_had_no_effect": "Gói đã được cài, nhưng vẫn không tìm thấy {{files}}. Hãy cài nó bằng trình quản lý gói riêng của bản phân phối TeX, rồi biên dịch lại.",
     "explain": {

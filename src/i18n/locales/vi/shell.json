@@ -2088,19 +2088,19 @@
     }
   },
   "defaultAppsOffer": {
-    "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
+    "title": "Mở tài liệu của bạn bằng Oleafly?",
+    "body": "Chọn các loại tệp sẽ mở trong Oleafly khi bạn nhấp đúp. Oleafly chỉ hỏi một lần. Bạn có thể thay đổi sau trong Cài đặt › Chung › Hệ thống.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
       "markdown": "Markdown (.md)",
-      "quarto": "Quarto and R Markdown (.qmd, .Rmd)"
+      "quarto": "Quarto và R Markdown (.qmd, .Rmd)"
     },
-    "use": "Use Oleafly",
-    "keep": "Keep my apps",
-    "done": "Done. These files now open in Oleafly.",
-    "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
+    "use": "Dùng Oleafly",
+    "keep": "Giữ ứng dụng của tôi",
+    "done": "Xong. Các tệp này giờ sẽ mở trong Oleafly.",
+    "doneMac": "Xong. Nếu macOS yêu cầu bạn xác nhận một loại tệp mà ứng dụng khác đang mở, hãy chọn Sử dụng Oleafly.",
+    "failed": "Không thay đổi được một số loại tệp. Hãy thử lại trong Cài đặt › Chung › Hệ thống."
   },
   "regions": {
     "sidebar": "Thanh bên",

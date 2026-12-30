@@ -419,6 +419,7 @@
     "updatedYesterday": "Updated yesterday",
     "autosaveFailed": "Could not save your changes. They are still in the editor.",
     "openFileFailed": "Could not open \"{{path}}\". See the app log for details.",
+    "openFileGone": "\"{{path}}\" is no longer in the project folder. It might have been moved or deleted.",
     "changedOnDiskElsewhere": "{{path}} changed on disk, so Oleafly didn't save it. Open it to pick which version to keep."
   },
   "projectDiagnostics": {
