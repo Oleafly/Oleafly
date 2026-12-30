@@ -6,7 +6,14 @@ import { logError } from "@/lib/log";
 import { replyToPreview } from "@/lib/preview-requests";
 import type { PdfAnnotation, PdfAnnotationQuote, SynctexRect } from "@/lib/tauri";
 import type { EditMode } from "./apply";
-import { commentOnSelection, editInSource, locateAnnotation, mainAnnotationPort, sendAnnotations } from "./main-port";
+import {
+  commentOnSelection,
+  editInSource,
+  locateAnnotation,
+  mainAnnotationPort,
+  sectionOutlines,
+  sendAnnotations,
+} from "./main-port";
 import type { CommentSelection, LocateRequest } from "./port";
 
 export interface AnnotationRequest {
@@ -18,6 +25,7 @@ export interface AnnotationRequest {
   end?: unknown;
   region?: unknown;
   path?: unknown;
+  paths?: unknown;
   startLine?: unknown;
   endLine?: unknown;
   selection?: unknown;
@@ -92,6 +100,8 @@ async function answer(projectId: string, payload: AnnotationRequest): Promise<un
       if (outcome !== "noSource") await raiseMain();
       return outcome;
     }
+    case "annotations:outlines":
+      return sectionOutlines(Array.isArray(payload.paths) ? payload.paths.filter((path) => typeof path === "string") : []);
     case "annotations:send": {
       const annotations = annotationsOf(payload.annotations);
       if (!annotations) return "sent";

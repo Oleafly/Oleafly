@@ -339,6 +339,8 @@ Revert and Reapply, as described in [AI Copilot](AICopilot.md#change-and-approva
   Its filter shows Open, Done or All. The list groups AI review, Your
   annotations, Needs placing and Done (folded), and under each group the
   annotations follow the source, with the file and section as subheadings.
+  A section whose subsections have annotations gets its own subheading above
+  them.
   Each card shows its number, its kind, the category of an AI finding, its
   state and its place ("p. 3 · main.tex:42"), which shows the passage on the
   PDF and in the source. Then come the passage or the difference, the note
@@ -364,6 +366,11 @@ Revert and Reapply, as described in [AI Copilot](AICopilot.md#change-and-approva
   against the current file, the section heading, the exact text you selected
   with the words around it, the source lines and your note. A region also sends
   where it sits on the page and the text inside it.
+- To send a whole section, use its subheading in the list. The send button there
+  shows how many open annotations the section and its subsections have, and
+  sends all of them, ticked or not. The box beside the subheading ticks or
+  unticks them together. A subheading with only a file name covers the whole
+  file. AI findings you haven't decided on count as open.
 
 An annotation is saved as soon as you add it, and its source location is found
 in the background. It comes from the same sync as a click in the PDF: SyncTeX

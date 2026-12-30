@@ -409,6 +409,7 @@ export interface PdfAnnotationApplied {
   path: string;
   before: string;
   after: string;
+  byAssistant?: boolean;
 }
 
 export interface PdfAnnotationExtras {

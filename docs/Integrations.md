@@ -71,8 +71,10 @@ the file and reloads the one on the service.
 ### Access and sharing
 
 If a coauthor makes you a viewer, the project turns read-only. As a
-reviewer, or while track changes is on, your edits go in as suggestions. If
-you lose access or the project is deleted on the service, your copy stays on
+reviewer, or while track changes is on, your edits go in as suggestions. The
+assistant's changes go in as tracked changes even while you're editing, until
+you turn that off, as described in
+[Suggestions](collaboration-server.md#suggestions). If you lose access or the project is deleted on the service, your copy stays on
 this computer. A project is live in one place at a time, so a project that's
 live with the service can't also be shared on an Oleafly Server.
 

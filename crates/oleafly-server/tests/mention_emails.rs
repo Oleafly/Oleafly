@@ -2168,6 +2168,7 @@ async fn a_server_short_of_memory_for_a_moment_never_ages_a_mention_scan() {
             );
         })
         .await;
+    state.comment_guard.rechecks_settled().await;
     tokio::time::timeout(WAIT, state.mentions.settled())
         .await
         .unwrap();

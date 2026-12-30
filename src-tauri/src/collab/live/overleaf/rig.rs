@@ -1,8 +1,10 @@
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use oleafly_core::app_log::AppLog;
+use oleafly_live::live::AssistantWrite;
 use oleafly_online::client::Http;
 use oleafly_online::live::doc::Origin;
 use oleafly_online::live::journal::{Journal, ProjectManifest};
@@ -51,6 +53,8 @@ pub(crate) struct Quiet {
     pub(crate) comment_status: Mutex<Vec<CommentsStatusPayload>>,
     pub(crate) suggestions: Mutex<Vec<SuggestionsChangedPayload>>,
     pub(crate) chat: Mutex<Vec<ChatChangedPayload>>,
+    pub(crate) disk_edits_by_assistant: AtomicBool,
+    pub(crate) assistant_edits_plain: AtomicBool,
 }
 
 impl oleafly_live::DiskHost for Quiet {
@@ -113,6 +117,16 @@ impl oleafly_live::DiskHost for Quiet {
     fn overleaf_tree(&self, notice: TreeNotice) {
         self.tree.lock().unwrap().push(notice);
     }
+
+    fn by_assistant(&self, _: &str, _: &str, _: &str) -> Option<AssistantWrite> {
+        self.disk_edits_by_assistant
+            .load(Ordering::SeqCst)
+            .then_some(AssistantWrite::Change)
+    }
+
+    fn assistant_suggests(&self, _: &str) -> bool {
+        !self.assistant_edits_plain.load(Ordering::SeqCst)
+    }
 }
 
 impl LiveHost for Quiet {
@@ -136,7 +150,7 @@ impl LiveHost for Quiet {
 pub(crate) struct Tab {
     pub(crate) file_id: String,
     pub(crate) text: String,
-    rev: u64,
+    pub(crate) rev: u64,
     pub(crate) session: u64,
     pub(crate) inbox: Arc<Mutex<Vec<DocMessage>>>,
 }

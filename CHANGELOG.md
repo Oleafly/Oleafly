@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Send every open PDF annotation in a section to the assistant at once. Each section in the Annotations list has a send button that shows how many will go, subsections included, and a box that ticks or unticks them all. (#620)
+- In shared projects, your co-authors now get the assistant's changes as suggestions, and can accept or reject each one. Until now they went in as plain edits. It works for the built-in assistant, inline AI edits, edits applied from the PDF review and CLI agents, on an Oleafly Server and in live editing with your online LaTeX service. If you want the assistant to edit directly, open Suggesting options in the editor toolbar and turn off Suggest the assistant's changes. (#620)
 - A LaTeX compile with errors now shows the PDF it still made, including the first time you compile a project. A Partial PDF label on the preview opens the log, and the errors stay in the Logs tab. Your last good PDF is still the one that Oleafly shares, keeps in versions and copies with Sync PDF on compiles. (#689)
 - Try to compile despite errors is now a default for all your projects, in Settings > Engines > LaTeX. Any project can choose for itself in the compile menu. (#689)
 - When a compile stops at the first error or at the syntax check and there is no PDF to show, Compile despite errors makes one from what works. It is also in the command palette, and an action can run it, so it can have a shortcut. (#689)
@@ -21,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In live editing with an online LaTeX service, a change you saved in another app at the moment a co-author's text was being written to the same file could stay on your computer until the file changed again. It now reaches your co-authors right away.
+- Checkpoints no longer stop in a large project. Oleafly counted every file again in each checkpoint, even though a file that didn't change is stored only once, and stopped saving at 128 GB without a word. A 500 MB folder got there after about 260 checkpoints. The limit now applies only to an exported archive, and Export tells you when a history is too large for one.
+- When a project's version history is full, Oleafly says so and asks you to delete older checkpoints. It used to stop saving without telling you.
 - Glossaries that use `bib2gls` now build with the TeX Live that comes with Ubuntu 22.04, Ubuntu 24.04 and Debian 12. The older `bib2gls` in those releases couldn't work in Oleafly's build folder, so the compile failed and the glossary was missing from the PDF.
 - On a Mac, a window that opens blank and gets stuck there now recovers within a minute. Oleafly already did this for a page that had finished loading, but not for one that froze while loading. The log in Settings > Logs now also says when a window stops answering.
 - upLaTeX and pLaTeX documents compile with MiKTeX. MiKTeX doesn't have the SyncTeX option for them that TeX Live has, and Oleafly passed it anyway.

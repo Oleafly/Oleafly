@@ -5,8 +5,8 @@ import { latexTreeSupport } from "@oleafly/editor/latex-tree";
 import { loadTypstParser, typstLanguage } from "@oleafly/editor/typst";
 import { parsedState } from "../../../packages/editor/src/visual/test-document";
 import { beforeAll, describe, expect, it } from "vitest";
+import { ancestorsAtLine } from "@/lib/index/outline";
 import {
-  ancestorsAtLine,
   readableTitle,
   scanSectionHeadings,
   sectionCrumbsForState,

@@ -1271,6 +1271,7 @@
     "fileActions": "Sugestões em {{file}}",
     "pendingCount": "Sugestões pendentes: {{number}}",
     "loadFailed": "Não foi possível carregar as sugestões deste arquivo.",
+    "assistantNotSuggested": "A alteração do assistente em {{path}} era longa demais para uma sugestão e foi aplicada direto no texto.",
     "acceptOffServer": "Este servidor do Overleaf não consegue aceitar as alterações controladas deste arquivo. Você ainda pode recusá-las.",
     "rejectAllConfirm": {
       "title": "Recusar todas as sugestões em {{file}}?",
@@ -1296,6 +1297,8 @@
         "plan": "O plano do Overleaf deste projeto não inclui o controle de alterações",
         "server": "Este servidor do Overleaf não consegue ativar nem desativar o controle de alterações"
       },
+      "options": "Opções de sugestão",
+      "assistant": "Sugerir as alterações do assistente",
       "others": "Controle de alterações para os outros",
       "forEveryone": "Para todos",
       "forGuests": "Para quem entrou por um link"

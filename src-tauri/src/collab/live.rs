@@ -42,7 +42,7 @@ pub(crate) use unsent::{
     detach_projects, keep_local_copies, unsent_changes, UnsentProject, SIGN_OUT_WAIT,
 };
 
-use bases::{initial_bases, merged_onto, nearest, WrittenTexts};
+use bases::{initial_bases, merged_onto, nearest, reviewed_onto, WrittenTexts};
 use disk_pass::checked;
 use import::{by_path, ensure_dir, name_of, parent_of, read_local_changes, LocalImport};
 use session::{guard, lock, not_live, WriterSignal, ACTIVE};
@@ -70,6 +70,8 @@ use live_disk::writer_loop;
 #[cfg(test)]
 use pump::pump;
 
+#[cfg(test)]
+mod assistant_tests;
 #[cfg(test)]
 mod import_tests;
 #[cfg(test)]

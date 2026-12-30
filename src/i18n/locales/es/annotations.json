@@ -104,6 +104,8 @@
     "placing": "Selecciona el fragmento en el PDF y luego elige Colocar aquí.",
     "placeAgain": "Volver a colocar",
     "include": "Incluir la anotación {{number}}",
+    "includeSection": "Incluir todas las anotaciones abiertas de {{section}}",
+    "sendSection": "Enviar al asistente todas las anotaciones abiertas de {{section}} ({{n}})",
     "resolve": "Marcar la anotación {{number}} como resuelta",
     "reopen": "Reabrir la anotación {{number}}",
     "delete": "Eliminar la anotación {{number}}",

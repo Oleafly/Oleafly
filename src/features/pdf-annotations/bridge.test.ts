@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   edit: vi.fn(),
   compiledText: vi.fn(),
   typesetLines: vi.fn(),
+  outlines: vi.fn(),
   start: vi.fn(),
   stop: vi.fn(),
   logError: vi.fn(),
@@ -23,6 +24,7 @@ vi.mock("./main-port", () => ({
   commentOnSelection: mocks.comment,
   sendAnnotations: mocks.send,
   editInSource: mocks.edit,
+  sectionOutlines: mocks.outlines,
   mainAnnotationPort: { compiledText: mocks.compiledText, typesetLines: mocks.typesetLines },
 }));
 
@@ -70,6 +72,16 @@ describe("main-window answers to the PDF window's annotation requests", () => {
     expect(mocks.compiledText).toHaveBeenCalledWith("", "main.tex", checkpoint);
     expect(mocks.typesetLines).toHaveBeenCalledWith("", "main.tex", 3, 5, checkpoint);
     expect(mocks.reply).toHaveBeenCalledWith("p", { id: "t", ok: true, value: [{ page: 1, x: 1, y: 2, width: 3, height: 4 }] });
+  });
+
+  it("reads the headings of the files the PDF window asks about", async () => {
+    const outlines = { "main.tex": [{ line: 1, level: 2, title: "Intro" }] };
+    mocks.outlines.mockResolvedValue(outlines);
+    await answerAnnotations("p", { action: "annotations:outlines", id: "o", paths: ["main.tex", 4] });
+    expect(mocks.outlines).toHaveBeenLastCalledWith(["main.tex"]);
+    expect(mocks.reply).toHaveBeenLastCalledWith("p", { id: "o", ok: true, value: outlines });
+    await answerAnnotations("p", { action: "annotations:outlines", id: "none" });
+    expect(mocks.outlines).toHaveBeenLastCalledWith([]);
   });
 
   it("opens a comment in the main window's editor and brings that window forward", async () => {

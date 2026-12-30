@@ -104,6 +104,8 @@
     "placing": "Zaznacz fragment w PDF, a potem wybierz Umieść tutaj.",
     "placeAgain": "Umieść ponownie",
     "include": "Uwzględnij adnotację {{number}}",
+    "includeSection": "Uwzględnij wszystkie otwarte adnotacje: {{section}}",
+    "sendSection": "Wyślij do asystenta wszystkie otwarte adnotacje: {{section}} ({{n}})",
     "resolve": "Oznacz adnotację {{number}} jako rozwiązaną",
     "reopen": "Otwórz ponownie adnotację {{number}}",
     "delete": "Usuń adnotację {{number}}",

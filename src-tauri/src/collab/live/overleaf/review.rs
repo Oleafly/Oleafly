@@ -1573,6 +1573,9 @@ impl OverleafLive {
             everyone: Some(view.everyone),
             guests: Some(view.guests),
             manage: view.manage,
+            assistant: view
+                .switchable
+                .then(|| crate::collab::suggesting::assistant_suggests(self.project_id())),
         }
     }
 

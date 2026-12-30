@@ -316,7 +316,10 @@ pub(super) fn apply_kept_edits(
         let (Some(operation), Some(doc)) = (onto_doc, onto_base) else {
             continue;
         };
-        changed |= live.local_operation(id, &operation)?;
+        changed |= match edit.by_assistant {
+            Some(_) => live.assistant_import(id, &operation)?,
+            None => live.local_operation(id, &operation)?,
+        };
         bases.record(&edit.path, &edit.text);
         disk.hashes.insert(edit.path.clone(), edit.hash.clone());
         if doc == edit.text {

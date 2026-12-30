@@ -12,6 +12,7 @@ import { LIVE_SEEDS, liveReset, OVERLEAF_SEED } from "../tests/fixtures";
 const mocks = vi.hoisted(() => ({
   collabEditModeGet: vi.fn(),
   collabEditModeSet: vi.fn(),
+  collabAssistantSuggestsSet: vi.fn(),
   toastError: vi.fn(),
 }));
 
@@ -19,6 +20,7 @@ vi.mock("@/lib/tauri-collab", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tauri-collab")>()),
   collabEditModeGet: mocks.collabEditModeGet,
   collabEditModeSet: mocks.collabEditModeSet,
+  collabAssistantSuggestsSet: mocks.collabAssistantSuggestsSet,
 }));
 
 vi.mock("@/lib/toast", () => ({ toast: { error: mocks.toastError, info: vi.fn(), infoUnique: vi.fn() } }));
@@ -30,7 +32,7 @@ const copy = enCollab.suggestions.mode;
 let stop: (() => void) | null = null;
 
 function state(overrides: Partial<CollabEditModeState> = {}): CollabEditModeState {
-  return { mode: "editing", switchable: true, locked: null, everyone: null, guests: null, manage: false, ...overrides };
+  return { mode: "editing", switchable: true, locked: null, everyone: null, guests: null, manage: false, assistant: true, ...overrides };
 }
 
 beforeAll(async () => {
@@ -41,6 +43,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.collabEditModeGet.mockResolvedValue(state());
   mocks.collabEditModeSet.mockResolvedValue(undefined);
+  mocks.collabAssistantSuggestsSet.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -165,13 +168,13 @@ describe("the switch on Overleaf", () => {
     live("owner");
     stop = startEditMode();
     render(<EditModeSwitch projectId="paper" />);
-    await user.click(await screen.findByRole("button", { name: copy.others }));
+    await user.click(await screen.findByRole("button", { name: copy.options }));
     const everyone = await screen.findByRole("menuitemcheckbox", { name: copy.forEveryone });
     expect(everyone).toHaveAttribute("aria-checked", "false");
     expect(screen.getByRole("menuitemcheckbox", { name: copy.forGuests })).toHaveAttribute("aria-checked", "true");
     await user.click(everyone);
     await waitFor(() => expect(mocks.collabEditModeSet).toHaveBeenCalledWith("paper", "suggesting", "everyone"));
-    await user.click(screen.getByRole("button", { name: copy.others }));
+    await user.click(screen.getByRole("button", { name: copy.options }));
     await user.click(await screen.findByRole("menuitemcheckbox", { name: copy.forGuests }));
     await waitFor(() => expect(mocks.collabEditModeSet).toHaveBeenLastCalledWith("paper", "editing", "guests"));
   });
@@ -185,17 +188,50 @@ describe("the switch on Overleaf", () => {
     const user = userEvent.setup();
     render(<EditModeSwitch projectId="paper" />);
     await screen.findByRole("status", { name: `${copy.suggesting} ${copy.locked.everyone}` });
-    await user.click(screen.getByRole("button", { name: copy.others }));
+    await user.click(screen.getByRole("button", { name: copy.options }));
     expect(await screen.findByRole("menuitemcheckbox", { name: copy.forEveryone })).toHaveAttribute("aria-checked", "true");
     expect(screen.queryByRole("menuitemcheckbox", { name: copy.forGuests })).toBeNull();
   });
 
-  it("offers no menu to someone who can't manage it", async () => {
-    mocks.collabEditModeGet.mockResolvedValue(state({ everyone: false, guests: false, manage: false }));
+  it("offers the assistant's setting to anyone who edits, and keeps the ones for others to who may manage them", async () => {
+    const user = userEvent.setup();
+    let current = state({ everyone: false, guests: false, manage: false });
+    mocks.collabEditModeGet.mockImplementation(async () => current);
+    mocks.collabAssistantSuggestsSet.mockImplementation(async (_projectId: string, on: boolean) => {
+      current = { ...current, assistant: on };
+    });
+    live("editor");
+    stop = startEditMode();
+    render(<EditModeSwitch projectId="paper" />);
+    await user.click(await screen.findByRole("button", { name: copy.options }));
+    const assistant = await screen.findByRole("menuitemcheckbox", { name: copy.assistant });
+    expect(assistant).toHaveAttribute("aria-checked", "true");
+    expect(screen.getAllByRole("menuitemcheckbox")).toHaveLength(1);
+    expect(screen.queryByText(copy.others)).toBeNull();
+    await user.click(assistant);
+    await waitFor(() => expect(mocks.collabAssistantSuggestsSet).toHaveBeenCalledWith("paper", false));
+    await user.click(screen.getByRole("button", { name: copy.options }));
+    expect(await screen.findByRole("menuitemcheckbox", { name: copy.assistant })).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("shows the assistant's setting on and locked while the person's own edits are suggestions", async () => {
+    mocks.collabEditModeGet.mockResolvedValue(state({ mode: "suggesting", assistant: false }));
+    live("editor");
+    stop = startEditMode();
+    const user = userEvent.setup();
+    render(<EditModeSwitch projectId="paper" />);
+    await user.click(await screen.findByRole("button", { name: copy.options }));
+    const assistant = await screen.findByRole("menuitemcheckbox", { name: copy.assistant });
+    expect(assistant).toHaveAttribute("aria-checked", "true");
+    expect(assistant).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("offers no menu when nothing in it applies", async () => {
+    mocks.collabEditModeGet.mockResolvedValue(state({ assistant: null }));
     live("editor");
     stop = startEditMode();
     render(<EditModeSwitch projectId="paper" />);
     await screen.findByRole("button", { name: copy.editing });
-    expect(screen.queryByRole("button", { name: copy.others })).toBeNull();
+    expect(screen.queryByRole("button", { name: copy.options })).toBeNull();
   });
 });

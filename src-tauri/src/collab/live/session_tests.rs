@@ -1146,7 +1146,7 @@ fn a_new_file_the_app_writes_under_a_name_the_layout_changes_is_written_where_th
     let (_dir, root, host, rig) = watched_rig("app-aux", &[("main.tex", "abc")]);
     let _live = rig.go_live();
     let save = |path: &str, text: &str| {
-        tauri::async_runtime::block_on(write::write_text("app-aux", path, None, text))
+        tauri::async_runtime::block_on(write::write_text("app-aux", path, None, text, false))
             .unwrap()
             .handled
     };
@@ -1419,6 +1419,7 @@ fn a_viewer_write_is_refused_as_read_only_and_never_reaches_the_document() {
         "main.tex",
         Some("abc"),
         "abc and more",
+        false,
     ))
     .unwrap();
     assert_eq!(
@@ -1437,9 +1438,14 @@ fn a_viewer_write_is_refused_as_read_only_and_never_reaches_the_document() {
         std::fs::read_to_string(root.join("main.tex")).unwrap(),
         "abc"
     );
-    let outside =
-        tauri::async_runtime::block_on(write::write_text("viewing", "project.json", None, "{}"))
-            .unwrap();
+    let outside = tauri::async_runtime::block_on(write::write_text(
+        "viewing",
+        "project.json",
+        None,
+        "{}",
+        false,
+    ))
+    .unwrap();
     assert_eq!(outside.reason, None);
 }
 

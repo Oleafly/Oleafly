@@ -45,13 +45,15 @@ export async function writeSharedText(
   path: string,
   text: string,
   base?: string | null,
+  byAssistant = false,
 ): Promise<boolean> {
   if (!sharedDocumentLive(projectId)) return false;
   if (useCollabEditorGate.getState().viewer) throw new SharedReadOnlyError();
   let handled: boolean;
   try {
     const { collabWriteText } = await import("@/lib/tauri-collab");
-    const outcome = await collabWriteText(projectId, path, base == null ? null : lf(base), lf(text));
+    const change = [projectId, path, base == null ? null : lf(base), lf(text)] as const;
+    const outcome = await (byAssistant ? collabWriteText(...change, true) : collabWriteText(...change));
     if (!outcome.handled && outcome.reason === "read_only") throw new SharedReadOnlyError();
     handled = outcome.handled;
   } catch (error) {

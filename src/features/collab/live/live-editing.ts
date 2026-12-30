@@ -109,7 +109,13 @@ export function startLiveEditing(live: LiveSession): () => void {
   const indexer = backgroundIndexer(projectId);
   const refusals = new Map<string, { code: CollabErrorCode; at: number }>();
   const stopRefusals = onCollabSuggestionRefused((refused) => {
-    if (refused.projectId === projectId) refusals.set(refused.path, { code: refused.code, at: Date.now() });
+    const { path, code } = refused;
+    if (refused.projectId !== projectId) return;
+    if (code === "assistant_edit_not_suggested") {
+      toast.info(i18n.t(($) => $.collab.suggestions.assistantNotSuggested, { path }));
+      return;
+    }
+    refusals.set(path, { code, at: Date.now() });
   }).catch((error: unknown) => {
     void logError("collab suggestion refusals listen", error);
     return () => undefined;

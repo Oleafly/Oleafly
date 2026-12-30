@@ -224,6 +224,20 @@ describe("live editing", () => {
     expect(mocks.refusals.size).toBe(0);
   });
 
+  it("says when the assistant's change went in as an edit because it was too long to suggest", async () => {
+    await loadNamespace("collab");
+    start();
+    const refused = { projectId: PROJECT, path: "main.tex", code: "assistant_edit_not_suggested" };
+    for (const listener of mocks.refusals) {
+      listener({ ...refused, projectId: "other" });
+      expect(mocks.toastInfo).not.toHaveBeenCalled();
+      listener(refused);
+    }
+    expect(mocks.toastInfo).toHaveBeenCalledExactlyOnceWith(
+      i18n.t(($) => $.collab.suggestions.assistantNotSuggested, { path: "main.tex" }),
+    );
+  });
+
   it("opens a fresh shared document for a path whose file was deleted", async () => {
     start();
     const session = collabDocumentSession("main.tex");

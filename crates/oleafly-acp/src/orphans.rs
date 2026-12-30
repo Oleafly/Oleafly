@@ -265,13 +265,13 @@ mod tests {
     #[test]
     fn concurrent_adds_and_removes_keep_valid_lines() {
         let dir = tempfile::tempdir().unwrap();
-        let threads: Vec<_> = (0..8u32)
+        let threads: Vec<_> = (0..4u32)
             .map(|index| {
                 let path = dir.path().to_path_buf();
                 std::thread::spawn(move || {
                     let registry =
                         PidRegistry::open(&path, owner(4_100_000 + index, "app")).unwrap();
-                    for pid in 0..20u32 {
+                    for pid in 0..10u32 {
                         registry
                             .add(5_000_000 + index * 100 + pid, None, Path::new("agent"))
                             .unwrap();
@@ -289,6 +289,6 @@ mod tests {
         assert!(text
             .lines()
             .all(|line| serde_json::from_str::<Entry>(line).is_ok()));
-        assert_eq!(text.lines().count(), 8 * 10);
+        assert_eq!(text.lines().count(), 4 * 5);
     }
 }

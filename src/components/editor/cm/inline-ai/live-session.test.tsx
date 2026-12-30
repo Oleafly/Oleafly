@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
 import { act, render } from "@testing-library/react";
+import { redo, undo } from "@codemirror/commands";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { create } from "zustand";
 import { type EditorMessageKey, getEditorView } from "@oleafly/editor";
@@ -102,6 +103,17 @@ describe("a pending inline AI suggestion in a shared file", () => {
     act(() => acceptInlineEdit(editorView()));
     expect(editorView().state.doc.toString()).toBe("Oh, hello there\nsecond line");
     expect(shared.text()).toBe("Oh, hello there\nsecond line");
+  });
+
+  it("is the assistant's change to accept, undo and redo, and typing after it is the person's", async () => {
+    const applied = vi.spyOn(shared, "applyLocal");
+    act(() => acceptInlineEdit(editorView()));
+    act(() => editorView().dispatch({ changes: { from: 0, insert: "Oh, " }, userEvent: "input.type" }));
+    act(() => void undo(editorView()));
+    act(() => void undo(editorView()));
+    act(() => void redo(editorView()));
+    expect(applied.mock.calls.map((call) => call.at(2))).toEqual(["assistant", undefined, "undo", "undo", "assistant"]);
+    expect(shared.text()).toBe("hello there\nsecond line");
   });
 
   it("is withdrawn when a collaborator edits the text it would replace", async () => {

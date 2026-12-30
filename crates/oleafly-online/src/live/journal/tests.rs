@@ -37,6 +37,7 @@ fn record(text: &str) -> DocRecord {
         provisional: false,
         path: None,
         queued: Vec::new(),
+        suggested: false,
     }
 }
 

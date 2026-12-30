@@ -104,6 +104,8 @@
     "placing": "Merk avsnittet i PDF-en, og velg deretter Plasser her.",
     "placeAgain": "Plasser på nytt",
     "include": "Ta med kommentar {{number}}",
+    "includeSection": "Ta med alle åpne kommentarer i {{section}}",
+    "sendSection": "Send alle åpne kommentarer i {{section}} til assistenten ({{n}})",
     "resolve": "Merk kommentar {{number}} som løst",
     "reopen": "Åpne kommentar {{number}} igjen",
     "delete": "Slett kommentar {{number}}",

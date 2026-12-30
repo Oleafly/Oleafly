@@ -23,6 +23,12 @@ pub struct ReviewSupport {
     pub plan_allows_tracking: bool,
 }
 
+impl ReviewSupport {
+    pub fn can_track(&self) -> bool {
+        self.switch_rest && self.plan_allows_tracking
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ReviewChange {
     pub docs: Vec<DocId>,

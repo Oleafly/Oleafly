@@ -3,7 +3,7 @@ mod relay;
 #[path = "../tests/crowd/typist.rs"]
 mod typist;
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::{BufRead, Write};
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 use oleafly_collab::doc::{NodeKind, ProjectDoc};
 use oleafly_collab::live::LiveProject;
 use oleafly_collab::materialize;
+use oleafly_collab::suggestions::SuggestionKind;
 use oleafly_collab::sync::{spawn_live, LiveEvent, LiveHandle, LiveLink, LiveStatus, SharedLive};
 use oleafly_collab::{
     CollabError, DeviceKey, MemorySecrets, ServerClient, ServerUrl, SessionManager,
@@ -63,6 +64,11 @@ enum Command {
         timeout_ms: u64,
     },
     Text {},
+    Suggestions {},
+    Decide {
+        accept: bool,
+        containing: Vec<String>,
+    },
     Settle {
         #[serde(default = "default_wait_ms")]
         timeout_ms: u64,
@@ -298,6 +304,41 @@ impl Peer {
             "file": self.path,
             "unsent": self.unsent(),
         })
+    }
+
+    fn suggestions(&self) -> Result<Value, String> {
+        let live = lock(&self.live);
+        let found = live.doc().suggestions(&self.file_id).map_err(failure)?;
+        let kind = |kind| match kind {
+            SuggestionKind::Insert => "insert",
+            SuggestionKind::Delete => "delete",
+        };
+        let listed: Vec<Value> = found
+            .iter()
+            .map(|found| json!([kind(found.kind), found.text]))
+            .collect();
+        Ok(json!({ "suggestions": listed }))
+    }
+
+    fn decide(&self, accept: bool, containing: &[String]) -> Result<Value, String> {
+        let mut live = lock(&self.live);
+        let found = live.doc().suggestions(&self.file_id).map_err(failure)?;
+        let ids: Vec<_> = found
+            .iter()
+            .filter(|found| containing.iter().any(|text| found.text.contains(text)))
+            .map(|found| found.id)
+            .collect();
+        let files = BTreeSet::from([self.file_id.clone()]);
+        live.edit_suggestions(&files, |doc| match accept {
+            true => doc.accept_suggestions(&ids),
+            false => doc.reject_suggestions(&ids),
+        })
+        .map_err(failure)?;
+        drop(live);
+        if let Some(handle) = &self.handle {
+            handle.flush();
+        }
+        Ok(json!({ "decided": ids.len() }))
     }
 
     fn go_live(&mut self) {
@@ -615,6 +656,16 @@ impl Stack {
                 let peer = self.peer()?;
                 let report = lock(&peer).report();
                 Ok(report)
+            }
+            Command::Suggestions {} => {
+                let peer = self.peer()?;
+                let listed = lock(&peer).suggestions();
+                listed
+            }
+            Command::Decide { accept, containing } => {
+                let peer = self.peer()?;
+                let decided = lock(&peer).decide(accept, &containing);
+                decided
             }
             Command::Settle { timeout_ms } => self.settle(Duration::from_millis(timeout_ms)).await,
             Command::Offline { side } => self.offline(side).await,

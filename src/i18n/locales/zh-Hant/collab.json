@@ -1271,6 +1271,7 @@
     "fileActions": "{{file}} 中的建議",
     "pendingCount": "等待審閱的建議：{{number}}",
     "loadFailed": "無法載入這個檔案的建議。",
+    "assistantNotSuggested": "助理對 {{path}} 的變更太長，無法作為建議，因此直接寫入文字。",
     "acceptOffServer": "這個 Overleaf 伺服器無法接受這個檔案中的追蹤修訂。你仍然可以拒絕它們。",
     "rejectAllConfirm": {
       "title": "要拒絕 {{file}} 中的所有建議嗎？",
@@ -1296,6 +1297,8 @@
         "plan": "這個專案的 Overleaf 方案不包含追蹤修訂功能",
         "server": "這個 Overleaf 伺服器無法開啟或關閉追蹤修訂"
       },
+      "options": "建議選項",
+      "assistant": "將助理的變更作為建議",
       "others": "為其他人開啟追蹤修訂",
       "forEveryone": "對所有人",
       "forGuests": "對透過連結加入的人"

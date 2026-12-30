@@ -136,6 +136,20 @@ pub(super) struct HeldTurn {
 struct TurnCopy {
     workspace: String,
     begin: crate::agent_turns::TurnBegin,
+    working: crate::agent_writes::Working,
+}
+
+impl TurnCopy {
+    async fn finish(self, hooks: &ReviewHooks) -> Option<crate::agent_turns::TurnChanges> {
+        let changes = review::finish_turn(hooks, &self.workspace, &self.begin).await;
+        let compared = changes
+            .as_ref()
+            .is_some_and(|changes| changes.unavailable.is_none());
+        if !compared {
+            self.working.settle();
+        }
+        changes
+    }
 }
 
 fn cancel_held(items: Vec<Held>) {
@@ -2258,8 +2272,13 @@ impl AcpRuntime {
             .unwrap_or_else(|_| record.agent_id.clone());
         let workspace =
             crate::chat_trees::session_workspace(&record.project_id, &record.project_path);
+        let working = crate::agent_writes::working(&workspace);
         let begin = review::begin_turn(&self.review, &workspace, &label).await;
-        Some(TurnCopy { workspace, begin })
+        Some(TurnCopy {
+            workspace,
+            begin,
+            working,
+        })
     }
 
     async fn copy_for_held_turn(&self, session: &LiveSession, record: &SessionRecord) {
@@ -2284,11 +2303,11 @@ impl AcpRuntime {
     }
 
     fn drop_copy(&self, copy: Option<TurnCopy>) {
-        let Some(TurnCopy { workspace, begin }) = copy else {
+        let Some(copy) = copy else {
             return;
         };
         let hooks = self.review.clone();
-        tokio::spawn(async move { review::finish_turn(&hooks, &workspace, &begin).await });
+        tokio::spawn(async move { copy.finish(&hooks).await });
     }
 
     fn turn_timing(&self, session: &LiveSession) -> TurnTiming {
@@ -2314,10 +2333,8 @@ impl AcpRuntime {
             .await;
         crate::cua_driver::acp_turn_ended(&record.id);
         self.copy_for_held_turn(session, record).await;
-        let changes = match &turn_copy {
-            Some(TurnCopy { workspace, begin }) => {
-                review::finish_turn(&self.review, workspace, begin).await
-            }
+        let changes = match turn_copy {
+            Some(copy) => copy.finish(&self.review).await,
             None => None,
         };
         let closed = session.client.is_closed();

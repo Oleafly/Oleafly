@@ -149,14 +149,14 @@ describe("editing the open document without a mounted editor", () => {
   it("inserts at the cursor through the editor when it is mounted", async () => {
     mocks.editorView = {};
     await expect(host().insertAtCursor("proj", "\\cite{x}")).resolves.toBe(true);
-    expect(mocks.insertAtCursor).toHaveBeenCalledWith("\\cite{x}");
+    expect(mocks.insertAtCursor).toHaveBeenCalledWith("\\cite{x}", { byAssistant: true });
     expect(mocks.api.writeFileContent).not.toHaveBeenCalled();
   });
 
   it("replaces a range in the mounted editor", async () => {
     mocks.editorView = {};
     await expect(host().replaceRange?.("proj", 1, 3, "new")).resolves.toBe(true);
-    expect(mocks.replaceRange).toHaveBeenCalledWith(1, 3, "new");
+    expect(mocks.replaceRange).toHaveBeenCalledWith(1, 3, "new", { byAssistant: true });
   });
 
   it("writes a clamped replacement to disk and records the new generation", async () => {

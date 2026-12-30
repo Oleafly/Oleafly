@@ -95,12 +95,17 @@ const limits = {
   // and 8 KB of English strings. The Move to dialog loads on first use, and the
   // export dialog once the first screen is up. Main measures 5,279,021 bytes,
   // and 5,358,749 with them.
-  // +10 KB for compiler options, the default for compile errors and partial
-  // PDFs. Main measures 5,367,304 bytes, and 5,377,854 with them: about 5 KB of
-  // English strings, and the compile state behind the preview's label and
-  // buttons. The options themselves load with Settings.
-  largestJavaScript: 5_380_000,
-  entryJavaScript: 5_380_000,
+  // +5 KB for the assistant's changes as suggestions and a section's
+  // annotations in one prompt. Main measures 5,367,304 bytes, and 5,370,056 with
+  // them. It is spread over the live editing, review and prompt code that is
+  // already here. The annotations panel and the Suggesting menu load on first
+  // use.
+  // +10 KB, on top of 5,375,000, for compiler options, the default for compile
+  // errors and partial PDFs: about 5 KB of English strings, and the compile
+  // state behind the preview's label and buttons. The options themselves load
+  // with Settings. The entry measures 5,381,020 bytes with them.
+  largestJavaScript: 5_385_000,
+  entryJavaScript: 5_385_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
@@ -284,7 +289,7 @@ const limits = {
   // +92 KB, on top of 29,698,000, for workspaces and folders, nearly all of it
   // the entry growth above. The graph measures 29,756,841 bytes on macOS.
   // +10 KB, on top of 29,790,000, for the entry growth above and the compiler
-  // options in Settings. The graph measures 29,790,574 bytes on macOS.
+  // options in Settings. The graph measures 29,796,304 bytes on macOS.
   totalJavaScript: 29_800_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.

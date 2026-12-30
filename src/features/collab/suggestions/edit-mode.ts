@@ -2,7 +2,13 @@ import { create } from "zustand";
 import { logError } from "@/lib/log";
 import { toast } from "@/lib/toast";
 import type { CollabEditMode, CollabEditModeScope, CollabEditModeState, CollabProjectRole } from "@/lib/tauri";
-import { collabEditModeGet, collabEditModeSet, onCollabCommentsStatus, onCollabLiveRole } from "@/lib/tauri-collab";
+import {
+  collabAssistantSuggestsSet,
+  collabEditModeGet,
+  collabEditModeSet,
+  onCollabCommentsStatus,
+  onCollabLiveRole,
+} from "@/lib/tauri-collab";
 import { collabErrorText } from "../errors";
 import { liveJoinedProjectId, useCollabLiveStore } from "../live/live-store";
 import { canEditProjectRole, canSuggestProjectRole, suggestsOnlyProjectRole } from "../roles";
@@ -15,6 +21,7 @@ export interface EditModeState {
   everyone: boolean | null;
   guests: boolean | null;
   manage: boolean;
+  assistant: boolean | null;
   busy: boolean;
 }
 
@@ -27,26 +34,29 @@ const UNKNOWN: EditModeData = {
   everyone: null,
   guests: null,
   manage: false,
+  assistant: null,
 };
 
 export const useEditMode = create<EditModeState>(() => ({ projectId: null, ...UNKNOWN, busy: false }));
 
 function assumed(role: CollabProjectRole): CollabEditModeState {
   const reviewer = suggestsOnlyProjectRole(role);
+  const switchable = canEditProjectRole(role);
   return {
     mode: reviewer ? "suggesting" : "editing",
-    switchable: canEditProjectRole(role),
+    switchable,
     locked: reviewer ? "reviewer" : null,
     everyone: null,
     guests: null,
     manage: false,
+    assistant: switchable ? true : null,
   };
 }
 
 function shown(state: CollabEditModeState, role: CollabProjectRole): EditModeData {
-  const { mode, switchable, locked, everyone, guests, manage } = state;
-  if (!suggestsOnlyProjectRole(role)) return { mode, switchable, locked, everyone, guests, manage };
-  return { mode: "suggesting", switchable: false, locked: "reviewer", everyone, guests, manage };
+  const { mode, switchable, locked, everyone, guests, manage, assistant } = state;
+  if (!suggestsOnlyProjectRole(role)) return { mode, switchable, locked, everyone, guests, manage, assistant };
+  return { mode: "suggesting", switchable: false, locked: "reviewer", everyone, guests, manage, assistant: null };
 }
 
 let readToken = 0;
@@ -79,21 +89,22 @@ function changes(scope: CollabEditModeScope, mode: CollabEditMode, state: EditMo
   return state.guests === on ? null : { guests: on };
 }
 
-export async function setEditMode(mode: CollabEditMode, scope: CollabEditModeScope = "me"): Promise<void> {
-  const before = useEditMode.getState();
-  const { projectId, busy } = before;
-  if (!projectId || busy || !allowed(scope, before)) return;
-  const next = changes(scope, mode, before);
-  if (!next) return;
+async function choose(
+  before: EditModeState,
+  next: Partial<EditModeState>,
+  save: (projectId: string) => Promise<void>,
+): Promise<void> {
+  const { projectId } = before;
+  if (!projectId) return;
   readToken += 1;
   useEditMode.setState({ ...next, busy: true });
   try {
-    await collabEditModeSet(projectId, mode, scope);
+    await save(projectId);
   } catch (error) {
     void logError("collab set edit mode", error);
     if (useEditMode.getState().projectId === projectId) {
-      const { mode: lastMode, everyone, guests } = before;
-      useEditMode.setState({ mode: lastMode, everyone, guests });
+      const { mode, everyone, guests, assistant } = before;
+      useEditMode.setState({ mode, everyone, guests, assistant });
       toast.error(collabErrorText(error));
     }
   }
@@ -101,6 +112,19 @@ export async function setEditMode(mode: CollabEditMode, scope: CollabEditModeSco
   useEditMode.setState({ busy: false });
   const { role } = useCollabLiveStore.getState();
   if (role !== null) await readMode(projectId, role, true);
+}
+
+export async function setEditMode(mode: CollabEditMode, scope: CollabEditModeScope = "me"): Promise<void> {
+  const before = useEditMode.getState();
+  if (before.busy || !allowed(scope, before)) return;
+  const next = changes(scope, mode, before);
+  if (next) await choose(before, next, (projectId) => collabEditModeSet(projectId, mode, scope));
+}
+
+export async function setAssistantSuggests(on: boolean): Promise<void> {
+  const before = useEditMode.getState();
+  if (before.busy || before.assistant === null || before.assistant === on) return;
+  await choose(before, { assistant: on }, (projectId) => collabAssistantSuggestsSet(projectId, on));
 }
 
 interface Seen {

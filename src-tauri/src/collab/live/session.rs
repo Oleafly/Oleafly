@@ -70,6 +70,10 @@ impl Live {
         }
     }
 
+    pub(super) fn assistant_suggests(&self) -> bool {
+        self.local().host.assistant_suggests(self.project_id())
+    }
+
     pub(super) fn hold_dir(&self) -> PathBuf {
         match self {
             Live::Server(active) => active.hold_dir(),

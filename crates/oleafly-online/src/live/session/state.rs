@@ -14,7 +14,7 @@ use super::{
     OutsideText, Overlap, Resolution, Seed, Seeded, SignedIn, UnsentDoc,
 };
 use crate::live::doc::{
-    Applied, DocError, DocFault, Limit, Origin, OutgoingUpdate, OverleafDoc, Rejoin,
+    whole_changes, Applied, DocError, DocFault, Limit, Origin, OutgoingUpdate, OverleafDoc, Rejoin,
 };
 use crate::live::format::{pieces_from_json, CodecError, DocFormat, FormatState, Piece};
 use crate::live::history_ot::{edits_from_json, Edit};
@@ -531,14 +531,29 @@ impl State {
         if !self.tracking() {
             return SendMode::Edit;
         }
-        let tracking = Tracking {
+        if self.project.role == Role::Reviewer {
+            SendMode::Review(self.tracked_by_me())
+        } else {
+            SendMode::Suggest(self.tracked_by_me())
+        }
+    }
+
+    fn assistant_mode(&self, own: &SendMode) -> SendMode {
+        if *own != SendMode::Edit {
+            own.clone()
+        } else if self.review_support().can_track() {
+            SendMode::Suggest(self.tracked_by_me())
+        } else if self.review_known() {
+            SendMode::Edit
+        } else {
+            SendMode::Hold
+        }
+    }
+
+    fn tracked_by_me(&self) -> Tracking {
+        Tracking {
             user_id: self.me.clone(),
             ts: iso_time(now_ms()),
-        };
-        if self.project.role == Role::Reviewer {
-            SendMode::Review(tracking)
-        } else {
-            SendMode::Suggest(tracking)
         }
     }
 
@@ -666,11 +681,14 @@ impl State {
                 self.seeds.push(seed);
                 continue;
             }
+            let outside = OutsideText {
+                base: seed.base,
+                text: seed.local,
+                origin: seed.origin,
+            };
             let outcome = match target {
                 None => Seeded::NoDoc,
-                Some(doc) if writable && self.seed_doc(&doc, seed.base, &seed.local) => {
-                    Seeded::Taken
-                }
+                Some(doc) if writable && self.seed_doc(&doc, outside) => Seeded::Taken,
                 Some(_) => Seeded::Left,
             };
             self.notices.push(Notice::Seeded(seed.path, outcome));
@@ -684,7 +702,7 @@ impl State {
             .or_else(|| self.doc_at(&seed.path))
     }
 
-    fn seed_doc(&mut self, doc: &DocId, base: Option<String>, local: &str) -> bool {
+    fn seed_doc(&mut self, doc: &DocId, outside: OutsideText) -> bool {
         let slot = self.slots.entry(doc.clone()).or_default();
         if slot.doc.is_some()
             || slot.resume.is_some()
@@ -692,9 +710,10 @@ impl State {
         {
             return false;
         }
-        let Some((known, seeded, corrected)) = outside_doc(doc, base, local) else {
+        let Some((known, seeded, corrected)) = self.outside_doc(doc, outside) else {
             return false;
         };
+        let slot = self.slots.entry(doc.clone()).or_default();
         slot.doc = Some(known);
         slot.dirty = true;
         self.mark_unbased(doc, seeded);
@@ -721,8 +740,7 @@ impl State {
     pub(super) fn outside_edit(
         &mut self,
         doc: &DocId,
-        base: Option<String>,
-        text: &str,
+        outside: OutsideText,
         overlap: Overlap,
     ) -> Result<(), LiveError> {
         if self.ended.is_some() {
@@ -738,7 +756,8 @@ impl State {
             _ => {}
         }
         let reloading = self.slots.get(doc).and_then(|slot| slot.reloading.clone());
-        if reloading.as_deref() == Some(text) {
+        let text = &outside.text;
+        if reloading.as_ref() == Some(text) {
             return Ok(());
         }
         let loaded = self
@@ -746,39 +765,66 @@ impl State {
             .get(doc)
             .is_some_and(|slot| slot.doc.is_some() || slot.resume.is_some());
         let Some(current) = self.text(doc).filter(|_| loaded) else {
-            return if self.seed_doc(doc, reloading.or(base), text) {
+            let base = reloading.or(outside.base);
+            return if self.seed_doc(doc, OutsideText { base, ..outside }) {
                 Ok(())
             } else {
                 Err(LiveError::NotWritable)
             };
         };
-        if current == text {
+        if current == *text {
             return Ok(());
         }
-        let op = base.as_deref().and_then(|base| {
-            oleafly_ot::rebase(base, text, &current)
-                .filter(|rebased| overlap == Overlap::Weave || !rebased.overlapped)
-                .map(|rebased| rebased.operation)
+        let origin = outside.origin.or_else(|| self.takes_back(doc));
+        let op = outside.base.as_deref().and_then(|base| {
+            let rebased = oleafly_ot::rebase(base, text, &current)
+                .filter(|rebased| overlap == Overlap::Weave || !rebased.overlapped)?;
+            let whole = origin.and_then(|_| {
+                let merged = rebased.operation.apply(&current).ok()?;
+                whole_changes(&self.path_of(doc)?, &current, &merged)
+            });
+            Some(whole.unwrap_or(rebased.operation))
         });
         match op {
             Some(op) if op.is_noop() => Ok(()),
             Some(op) => {
                 self.forward(doc, op.clone());
-                self.take_local(doc, op, Some(current), None)
+                self.take_local(doc, op, Some(current), origin)
             }
-            None => self.hold_outside(doc, base, text, current),
+            None => self.hold_outside(doc, outside, current),
         }
+    }
+
+    fn takes_back(&self, doc: &DocId) -> Option<Origin> {
+        let known = self.slots.get(doc)?.doc.as_ref()?;
+        known.holds_changes_by(&self.me).then_some(Origin::Undo)
+    }
+
+    fn outside_doc(
+        &self,
+        doc: &DocId,
+        outside: OutsideText,
+    ) -> Option<(OverleafDoc, Option<String>, bool)> {
+        let seeded = outside.base.is_none().then(|| seed_hash(&outside.text));
+        let base = outside.base.unwrap_or_default();
+        let change = outside
+            .origin
+            .and_then(|_| whole_changes(&self.path_of(doc)?, &base, &outside.text))
+            .unwrap_or_else(|| diff(&base, &outside.text));
+        let mut known = OverleafDoc::provisional(doc.clone(), base);
+        let correction = known.local_from(change, outside.origin).ok()?;
+        Some((known, seeded, correction.is_some()))
     }
 
     fn hold_outside(
         &mut self,
         doc: &DocId,
-        base: Option<String>,
-        text: &str,
+        outside: OutsideText,
         theirs: String,
     ) -> Result<(), LiveError> {
-        let (mine, seeded, corrected) =
-            outside_doc(doc, base, text).ok_or(LiveError::NotWritable)?;
+        let (mine, seeded, corrected) = self
+            .outside_doc(doc, outside)
+            .ok_or(LiveError::NotWritable)?;
         let record = mine.record().map_err(|_| LiveError::NotWritable)?;
         if self
             .slots
@@ -1211,6 +1257,7 @@ impl State {
         &mut self,
         doc: &DocId,
         edit: impl FnOnce(&str) -> Option<TextOperation>,
+        origin: Option<Origin>,
         on_disk: Option<String>,
     ) -> Result<bool, LiveError> {
         if self.ended.is_some() {
@@ -1238,7 +1285,8 @@ impl State {
             return Err(LiveError::Invalid(OtError::LengthMismatch));
         }
         self.forward(doc, op.clone());
-        self.take_local(doc, op, Some(before), None).map(|()| true)
+        self.take_local(doc, op, Some(before), origin)
+            .map(|()| true)
     }
 
     pub(super) fn on_applied(&mut self, update: AppliedUpdate) {
@@ -1689,6 +1737,7 @@ impl State {
             return Vec::new();
         };
         let mode = self.mode();
+        let assistant = self.assistant_mode(&mode);
         let joined: Vec<DocId> = self
             .slots
             .iter()
@@ -1703,7 +1752,7 @@ impl State {
             let Some(known) = slot.doc.as_mut() else {
                 continue;
             };
-            let next = known.next_update(&on, &mode, now);
+            let next = known.next_update_with(&on, &mode, &assistant, now);
             let shown = known.take_shown();
             if !shown.is_empty() {
                 slot.dirty = true;
@@ -1768,16 +1817,16 @@ impl State {
         if slot.phase != Phase::Held || slot.doc.is_none() {
             return Err(LiveError::NotWritable);
         }
-        let mine = slot
+        let (mine, suggested) = slot
             .held
             .take()
-            .map(|record| record.local_text)
+            .map(|record| (record.local_text, record.suggested))
             .unwrap_or_default();
         slot.phase = Phase::Joined;
         slot.dirty = true;
         self.mark_unbased(doc, None);
         match choice {
-            Resolution::Mine => self.keep_mine(doc, &mine)?,
+            Resolution::Mine => self.keep_mine(doc, &mine, suggested)?,
             Resolution::Theirs => {
                 self.notices.push(Notice::Merged(
                     doc.clone(),
@@ -1800,13 +1849,15 @@ impl State {
         let known = self.slots.get_mut(doc).and_then(|slot| slot.doc.as_mut());
         let mut corrected = false;
         let seed = match (known, outside) {
-            (Some(known), Some(OutsideText { base, text: mine })) => {
-                let op = base
-                    .and_then(|base| oleafly_ot::rebase(&base, &mine, known.text()))
-                    .map_or_else(|| diff(known.text(), &mine), |rebased| rebased.operation);
+            (Some(known), Some(outside)) => {
+                let mine = &outside.text;
+                let op = outside
+                    .base
+                    .and_then(|base| oleafly_ot::rebase(&base, mine, known.text()))
+                    .map_or_else(|| diff(known.text(), mine), |rebased| rebased.operation);
                 if !op.is_noop() {
                     corrected = known
-                        .local(op)
+                        .local_from(op, outside.origin)
                         .map_err(|_| LiveError::NotWritable)?
                         .is_some();
                 }
@@ -1859,20 +1910,21 @@ impl State {
             slot.buffer.clear();
             slot.dirty = true;
         }
-        if let Some(OutsideText { base, text }) = seed {
-            self.seed_doc(doc, base, &text);
+        if let Some(outside) = seed {
+            self.seed_doc(doc, outside);
         }
         self.want(doc);
     }
 
-    fn keep_mine(&mut self, doc: &DocId, mine: &str) -> Result<(), LiveError> {
+    fn keep_mine(&mut self, doc: &DocId, mine: &str, suggested: bool) -> Result<(), LiveError> {
         let known = self
             .slots
             .get_mut(doc)
             .and_then(|slot| slot.doc.as_mut())
             .ok_or(LiveError::UnknownDoc)?;
         let op = diff(known.text(), mine);
-        let correction = known.local(op).map_err(|error| match error {
+        let origin = suggested.then_some(Origin::Assistant);
+        let correction = known.local_from(op, origin).map_err(|error| match error {
             DocError::Local(error) => LiveError::Invalid(error),
             _ => LiveError::Invalid(OtError::Incompatible),
         })?;
@@ -2171,18 +2223,6 @@ impl State {
     }
 }
 
-fn outside_doc(
-    doc: &DocId,
-    base: Option<String>,
-    text: &str,
-) -> Option<(OverleafDoc, Option<String>, bool)> {
-    let seeded = base.is_none().then(|| seed_hash(text));
-    let base = base.unwrap_or_default();
-    let mut known = OverleafDoc::provisional(doc.clone(), base.clone());
-    let correction = known.local(diff(&base, text)).ok()?;
-    Some((known, seeded, correction.is_some()))
-}
-
 fn seed_hash(text: &str) -> String {
     oleafly_core::encoding::hex_lower(
         ring::digest::digest(&ring::digest::SHA256, text.as_bytes()).as_ref(),
@@ -2191,7 +2231,8 @@ fn seed_hash(text: &str) -> String {
 
 fn on_server_text(doc: &DocId, known: OverleafDoc, server: &str) -> (OverleafDoc, bool) {
     let mut based = OverleafDoc::provisional(doc.clone(), server.to_string());
-    match based.local(diff(server, known.text())) {
+    let origin = known.suggests().then_some(Origin::Assistant);
+    match based.local_from(diff(server, known.text()), origin) {
         Ok(correction) => (based, correction.is_some()),
         Err(_) => (known, false),
     }

@@ -108,13 +108,23 @@ const ROWS: { before: string | null; after: string | null; page: number }[] = [
 const HEADER = scenario === "typst" ? ["#set page(paper: \"us-letter\")", "= Angiogenesis"] : ["\\documentclass{article}", "\\begin{document}"];
 const FOOTER = scenario === "typst" ? [] : ["\\end{document}"];
 const FIRST_LINE = HEADER.length + 1;
+const HEADINGS = new Map(
+  query.get("notes") === "sections"
+    ? [
+        [ROWS[0].after, "\\section{Introduction}"],
+        [ROWS[2].after, "\\subsection{Repair}"],
+        [ROWS[8].after, "\\section{Outlook}"],
+      ]
+    : [],
+);
 
 function rows(side: Side): string[] {
   return ROWS.flatMap((row) => (row[side] === null ? [] : [row[side] as string]));
 }
 
 function sourceOf(side: Side): string {
-  return `${[...HEADER, ...rows(side), ...FOOTER].join("\n")}\n`;
+  const body = rows(side).flatMap((row) => [HEADINGS.get(row) ?? [], row].flat());
+  return `${[...HEADER, ...body, ...FOOTER].join("\n")}\n`;
 }
 
 function placed(side: Side): { text: string; page: number; slot: number }[] {
@@ -288,6 +298,7 @@ function inverseHit(page: number, y: number) {
 
 function seededNotes(): Args[] {
   const notes = query.get("notes");
+  if (notes === "sections") return sectionNotes();
   if (notes !== "1" && notes !== "sent") return [];
   const box = (slot: number) => ({ ...lineRect(1, slot), page: 1 });
   const seeded = [
@@ -311,6 +322,34 @@ function seededNotes(): Args[] {
     seeded.length + 1,
   );
   return [...seeded, { ...answered, status: "sent" }];
+}
+
+function sectionNotes(): Args[] {
+  const texts = sourceOf("after").split("\n");
+  const seeded = [
+    { row: 0, comment: "Say which vessels.", status: "draft" },
+    { row: 2, comment: "Cite a source for this.", status: "sent" },
+    { row: 9, comment: "Name one open problem.", status: "draft" },
+  ];
+  return seeded.map(({ row, comment, status }, index) => {
+    const text = ROWS[row].after ?? "";
+    const line = texts.indexOf(text) + 1;
+    const found = placed("after").find((entry) => entry.text === text) ?? placed("after")[0];
+    const note = annotation(
+      {
+        kind: "comment",
+        comment,
+        quote: { text: text.split(" ").slice(0, 4).join(" "), before: "", after: "" },
+        page: found.page,
+        source: { path: MAIN_DOC, startLine: line, endLine: line, excerpt: text },
+        boxes: [lineRect(found.page, found.slot)],
+        build: null,
+        origin: "pdf",
+      },
+      index + 1,
+    );
+    return { ...note, status };
+  });
 }
 
 function annotation(input: Args, number: number): Args {

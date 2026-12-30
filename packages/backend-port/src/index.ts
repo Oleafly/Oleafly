@@ -134,7 +134,7 @@ export interface LogDiagnostic {
     readonly category: LogCategory;
     readonly errorContext?: string;
 }
-export type CheckpointSkipReason = "storage_unavailable" | "incomplete_capture";
+export type CheckpointSkipReason = "storage_unavailable" | "incomplete_capture" | "history_full";
 export type CheckpointPublicationOutcome =
     | { status: "unchanged" }
     | { status: "failed" }
@@ -1519,7 +1519,7 @@ export interface CollabLiveInfo {
     device_id: string;
 }
 export type CollabTextOperation = (number | string)[];
-export type CollabChangeOrigin = "undo" | "redo" | "cut" | "paste";
+export type CollabChangeOrigin = "undo" | "redo" | "cut" | "paste" | "assistant";
 export type CollabDocMessage =
     | { kind: "ack"; rev: number; length: number }
     | { kind: "remote"; rev: number; op: CollabTextOperation; length: number }
@@ -1884,7 +1884,13 @@ export interface BackendPort {
   collabPresenceActivity: (projectId: string, activity: CollabPresenceActivity | null) => Promise<void>;
   collabPresenceLeave: (projectId: string) => Promise<void>;
   collabMergeReview: (projectId: string, before: string, after: string) => Promise<CollabMergeReviewFile[]>;
-  collabWriteText: (projectId: string, path: string, base: string | null, text: string) => Promise<CollabWriteOutcome>;
+  collabWriteText: (
+    projectId: string,
+    path: string,
+    base: string | null,
+    text: string,
+    byAssistant?: boolean,
+  ) => Promise<CollabWriteOutcome>;
   gitSetRemote: (projectId: string, url: string, options?: { replace?: boolean }) => Promise<void>;
   gitRemoveRemote: (projectId: string) => Promise<void>;
   gitGetRemote: (projectId: string) => Promise<string | null>;
@@ -2578,6 +2584,7 @@ export interface CollabEditModeState {
     everyone: boolean | null;
     guests: boolean | null;
     manage: boolean;
+    assistant: boolean | null;
 }
 export interface CollabSuggestionsChanged {
     projectId: string;
@@ -2651,6 +2658,7 @@ export interface CollabOutputInfo {
 export interface BackendPort {
   collabEditModeGet: (projectId: string) => Promise<CollabEditModeState>;
   collabEditModeSet: (projectId: string, mode: CollabEditMode, scope?: CollabEditModeScope) => Promise<void>;
+  collabAssistantSuggestsSet: (projectId: string, on: boolean) => Promise<void>;
   collabSuggestionList: (projectId: string, path: string) => Promise<CollabSuggestionList>;
   collabSuggestionCounts: (projectId: string) => Promise<CollabSuggestionCount[]>;
   collabSuggestionAccept: (projectId: string, ids: string[]) => Promise<void>;

@@ -5,12 +5,10 @@ import type { SyntaxNode } from "@lezer/common";
 import { inLatexIgnoredRegion } from "@oleafly/editor";
 import { decodeLatexAccents, latexHeadingTitleBrace } from "@oleafly/latex";
 import { typstTools } from "@oleafly/editor/typst";
+import { ancestorsAtLine, type SectionHeading } from "@/lib/index/outline";
 
-export interface SectionCrumb {
-  line: number;
-  level: number;
+export interface SectionCrumb extends SectionHeading {
   pos: number;
-  title: string;
 }
 
 const SECTION_LEVELS: Record<string, number> = {
@@ -95,23 +93,6 @@ export function scanSectionHeadings(doc: Text): SectionCrumb[] {
     offset += text.length + 1;
   }
   return headings;
-}
-
-export function ancestorsAtLine(
-  headings: readonly SectionCrumb[],
-  cursorLine: number,
-): SectionCrumb[] {
-  const stack: SectionCrumb[] = [];
-  for (const heading of headings) {
-    if (heading.line > cursorLine) break;
-    let top = stack.at(-1);
-    while (top && top.level >= heading.level) {
-      stack.pop();
-      top = stack.at(-1);
-    }
-    stack.push(heading);
-  }
-  return stack;
 }
 
 function sectionNodeHeading(state: EditorState, node: SyntaxNode): SectionCrumb | null {

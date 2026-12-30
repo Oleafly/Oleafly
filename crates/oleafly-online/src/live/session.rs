@@ -65,7 +65,11 @@ pub trait LivePort: Send + Sync + 'static {
     }
     fn outside_text(&self, path: &str) -> Option<OutsideText> {
         let text = self.adopt_file_text(path)?;
-        Some(OutsideText { base: None, text })
+        Some(OutsideText {
+            base: None,
+            text,
+            origin: None,
+        })
     }
     fn account_changed(&self, _typed_as: Account) {}
     fn doc_pending(&self, _doc: &DocId, _pending: bool) {}
@@ -275,12 +279,14 @@ pub struct Seed {
     pub doc: Option<DocId>,
     pub base: Option<String>,
     pub local: String,
+    pub origin: Option<Origin>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OutsideText {
     pub base: Option<String>,
     pub text: String,
+    pub origin: Option<Origin>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -695,11 +701,20 @@ impl OverleafSession {
         doc: &DocId,
         edit: impl FnOnce(&str) -> Option<TextOperation>,
     ) -> Result<bool, LiveError> {
+        self.local_edit_from(doc, None, edit)
+    }
+
+    pub fn local_edit_from(
+        &self,
+        doc: &DocId,
+        origin: Option<Origin>,
+        edit: impl FnOnce(&str) -> Option<TextOperation>,
+    ) -> Result<bool, LiveError> {
         let path = self.shared.lock().path_without_text(doc);
         let on_disk = path.and_then(|path| self.shared.port.disk_text(&path));
         let result = self
             .shared
-            .with(|state| state.local_edit_with(doc, edit, on_disk));
+            .with(|state| state.local_edit_with(doc, edit, origin, on_disk));
         self.shared.touched(true);
         self.poke();
         result
@@ -708,13 +723,12 @@ impl OverleafSession {
     pub fn outside_edit(
         &self,
         doc: &DocId,
-        base: Option<String>,
-        text: &str,
+        outside: OutsideText,
         overlap: Overlap,
     ) -> Result<(), LiveError> {
         let result = self
             .shared
-            .with(|state| state.outside_edit(doc, base, text, overlap));
+            .with(|state| state.outside_edit(doc, outside, overlap));
         self.shared.touched(true);
         self.poke();
         result

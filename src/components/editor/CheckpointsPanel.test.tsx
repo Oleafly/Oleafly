@@ -1212,9 +1212,16 @@ describe("CheckpointsPanel failure reporting", () => {
     );
   });
 
-  it("reports an export that failed and keeps the password", async () => {
+  it.each([
+    ["in general words", new Error("no space left"), "Couldn't export the checkpoint archive."],
+    [
+      "with its reason when Oleafly knows it",
+      '@oleafly/error:{"code":"checkpoint.archive_too_large","params":{},"detail":null}',
+      undefined,
+    ],
+  ])("reports an export that failed %s and keeps the password", async (_how, error, message) => {
     mocks.pickSavePath.mockResolvedValue("/tmp/research.oleafly-checkpoints");
-    mocks.checkpointExport.mockRejectedValue(new Error("no space left"));
+    mocks.checkpointExport.mockRejectedValue(error);
     const user = await renderPanel();
 
     await openAdvanced(user);
@@ -1223,11 +1230,7 @@ describe("CheckpointsPanel failure reporting", () => {
     await user.click(screen.getByRole("button", { name: "Export" }));
 
     await waitFor(() =>
-      expect(mocks.notifyError).toHaveBeenCalledWith(
-        "export checkpoints",
-        expect.any(Error),
-        "Couldn't export the checkpoint archive.",
-      ),
+      expect(mocks.notifyError).toHaveBeenCalledWith("export checkpoints", error, message),
     );
     expect(password).toHaveValue("correct horse");
   });

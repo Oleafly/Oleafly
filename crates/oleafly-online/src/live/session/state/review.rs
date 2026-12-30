@@ -35,6 +35,7 @@ pub(in crate::live::session) struct ReviewBook {
     threads_dirty: bool,
     support_dirty: bool,
     probe_wanted: bool,
+    asking: bool,
     dropped: Vec<(DocId, ReviewOp)>,
     trouble: Option<String>,
     id_checks: BTreeMap<DocId, u8>,
@@ -129,6 +130,14 @@ impl State {
         self.review.support
     }
 
+    pub(in crate::live::session) fn set_review_asking(&mut self, asking: bool) {
+        self.review.asking = asking;
+    }
+
+    pub(super) fn review_known(&self) -> bool {
+        self.review.support.probed && !self.review.asking
+    }
+
     pub(in crate::live::session) fn set_review_support(&mut self, threads: bool) {
         let support = ReviewSupport {
             probed: true,
@@ -137,6 +146,7 @@ impl State {
             switch_rest: threads,
             plan_allows_tracking: self.project.plan_tracks_changes(),
         };
+        self.review.asking = false;
         if support != self.review.support {
             self.review.support = support;
             self.review.support_dirty = true;

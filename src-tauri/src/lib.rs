@@ -6,6 +6,7 @@ mod agent_exec;
 #[allow(dead_code)]
 mod agent_server;
 mod agent_turns;
+mod agent_writes;
 mod ai_model_metadata;
 mod ai_model_registry;
 mod app_error;
@@ -271,6 +272,7 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
             quit_gate::on_window_gone(window.app_handle(), window.label());
             terminal::kill_window_sessions(window.label());
             user_actions::release_window(window.label());
+            agent_turns::release_window(window.label());
             collab::live::release_window(window.label());
             window
                 .state::<language_service::LanguageServiceState>()
@@ -1133,6 +1135,7 @@ pub fn run() {
             collab::comments::collab_comment_thread_delete,
             collab::suggesting::collab_edit_mode_get,
             collab::suggesting::collab_edit_mode_set,
+            collab::suggesting::collab_assistant_suggests_set,
             collab::suggesting::collab_suggestion_list,
             collab::suggesting::collab_suggestion_counts,
             collab::suggesting::collab_suggestion_accept,

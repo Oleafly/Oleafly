@@ -104,6 +104,8 @@
     "placing": "Selecteer de passage in de PDF en kies dan Hier plaatsen.",
     "placeAgain": "Opnieuw plaatsen",
     "include": "Annotatie {{number}} meenemen",
+    "includeSection": "Alle open annotaties in {{section}} meenemen",
+    "sendSection": "Alle open annotaties in {{section}} naar assistent sturen ({{n}})",
     "resolve": "Annotatie {{number}} als opgelost markeren",
     "reopen": "Annotatie {{number}} heropenen",
     "delete": "Annotatie {{number}} verwijderen",

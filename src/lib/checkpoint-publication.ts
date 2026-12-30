@@ -63,9 +63,9 @@ function settleSkipNotices(projectId: string): void {
 }
 
 function skippedMessage(reason: CheckpointSkipReason): string {
-  return reason === "storage_unavailable"
-    ? i18n.t(($) => $.core.checkpoint.storageUnavailable)
-    : i18n.t(($) => $.core.checkpoint.incompleteCapture);
+  if (reason === "storage_unavailable") return i18n.t(($) => $.core.checkpoint.storageUnavailable);
+  if (reason === "history_full") return i18n.t(($) => $.core.checkpoint.historyFull);
+  return i18n.t(($) => $.core.checkpoint.incompleteCapture);
 }
 
 function wantsNotice(notices: SkipNotices, reason: CheckpointSkipReason): boolean {

@@ -104,6 +104,8 @@
     "placing": "Markér passagen i PDF'en, og vælg derefter Placér her.",
     "placeAgain": "Placér igen",
     "include": "Medtag kommentar {{number}}",
+    "includeSection": "Medtag alle åbne kommentarer i {{section}}",
+    "sendSection": "Send alle åbne kommentarer i {{section}} til assistenten ({{n}})",
     "resolve": "Markér kommentar {{number}} som løst",
     "reopen": "Genåbn kommentar {{number}}",
     "delete": "Slet kommentar {{number}}",

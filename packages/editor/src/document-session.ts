@@ -4,7 +4,7 @@ export interface Utf16Edit {
   insert: string;
 }
 
-export type LocalOrigin = "undo" | "redo" | "cut" | "paste";
+export type LocalOrigin = "undo" | "redo" | "cut" | "paste" | "assistant";
 
 export interface RemoteChange {
   edits: Utf16Edit[];

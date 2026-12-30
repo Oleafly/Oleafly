@@ -5,7 +5,9 @@ use oleafly_ot::testing::EditorDoc;
 use serde_json::{json, Value};
 
 use super::super::state::{JoinKind, State};
-use super::super::{ModeLock, OverleafSession, ReviewWriteError, SessionTuning, TrackScope};
+use super::super::{
+    ModeLock, OutsideText, Overlap, OverleafSession, ReviewWriteError, SessionTuning, TrackScope,
+};
 use super::{eventually, tuning, watcher, Port, Rig, Tab, MAIN, WAIT};
 use crate::live::doc::Origin;
 use crate::live::format::{ChangeKind, Decision, DocFormat};
@@ -878,6 +880,113 @@ fn a_failed_thread_fetch_does_not_replay_its_events_over_a_later_one() {
     assert!(state.take_thread_fetch());
     state.threads_fetched(vec![thread(&[("m1", "Before")])]);
     assert_eq!(message_ids(&state), ["m1"]);
+}
+
+#[tokio::test]
+async fn the_assistants_file_edit_is_tracked_while_typing_is_not() {
+    for (review, format) in [
+        (true, MockFormat::ShareJs),
+        (true, MockFormat::HistoryOt),
+        (false, MockFormat::ShareJs),
+    ] {
+        let rig = review_rig(format, review).await;
+        let main = rig.id(MAIN);
+        let (live, mut tab) = go_live(&rig, "alice", &fresh_port()).await;
+        tab.type_at(&live, 0, "Mine. ");
+        let outside = OutsideText {
+            base: Some(TEXT.to_string()),
+            text: "Hello wonder\n".to_string(),
+            origin: Some(Origin::Assistant),
+        };
+        live.outside_edit(&main, outside, Overlap::Weave).unwrap();
+        eventually("both changes reach the server", || {
+            rig.mock.doc_text(&main.0) == "Mine. Hello wonder\n"
+        })
+        .await;
+        assert_eq!(tab.text(&live), "Mine. Hello wonder\n");
+        let expected: &[&str] = if review { &["wonder", "world"] } else { &[] };
+        eventually("only the assistant's words are suggestions", || {
+            let changes = live.review(&main).map(|review| review.changes);
+            let mut texts: Vec<String> = changes
+                .into_iter()
+                .flatten()
+                .map(|change| change.text)
+                .collect();
+            texts.sort();
+            texts == expected
+        })
+        .await;
+        let discarded = OutsideText {
+            base: Some("Mine. Hello wonder\n".to_string()),
+            text: "Mine. Hello world\n".to_string(),
+            origin: None,
+        };
+        live.outside_edit(&main, discarded, Overlap::Weave).unwrap();
+        eventually("the old word is back and nothing is suggested", || {
+            rig.mock.doc_text(&main.0) == "Mine. Hello world\n"
+                && live
+                    .review(&main)
+                    .is_some_and(|review| review.changes.is_empty())
+        })
+        .await;
+        live.stop().await;
+    }
+}
+
+#[tokio::test]
+async fn the_assistants_file_edit_keeps_what_a_coauthor_typed_in_the_same_words() {
+    let rig = review_rig(MockFormat::ShareJs, true).await;
+    let main = rig.id(MAIN);
+    let (live, mut tab) = go_live(&rig, "alice", &fresh_port()).await;
+    tab.type_at(&live, 9, "!!");
+    let outside = OutsideText {
+        base: Some(TEXT.to_string()),
+        text: "Hello worlds\n".to_string(),
+        origin: Some(Origin::Assistant),
+    };
+    live.outside_edit(&main, outside, Overlap::Weave).unwrap();
+    assert_eq!(tab.text(&live), "Hello wor!!lds\n");
+    eventually("the merged word is suggested whole", || {
+        let changes = live.review(&main).map(|review| review.changes);
+        let mut texts: Vec<String> = changes
+            .into_iter()
+            .flatten()
+            .map(|change| change.text)
+            .collect();
+        texts.sort();
+        rig.mock.doc_text(&main.0) == "Hello wor!!lds\n" && !texts.is_empty()
+    })
+    .await;
+    live.stop().await;
+}
+
+#[test]
+fn the_assistants_edit_waits_until_the_server_says_whether_it_takes_suggestions() {
+    let doc = DocId("aaaaaaaaaaaaaaaaaaaaaaaa".into());
+    let mut state = watcher(&[(doc.0.clone(), "a.tex".into())]);
+    let lines: [Value; 6] = [
+        Value::Null,
+        json!(["Hello world"]),
+        json!(3),
+        json!([]),
+        json!({}),
+        json!("sharejs-text-ot"),
+    ];
+    state.joined(&doc, JoinKind::Fresh, parse_join(&doc, &lines));
+    let outside = OutsideText {
+        base: Some("Hello world".into()),
+        text: "Hello there".into(),
+        origin: Some(Origin::Assistant),
+    };
+    state.outside_edit(&doc, outside, Overlap::Weave).unwrap();
+    assert!(state.next_sends(Instant::now()).is_empty());
+    state.set_review_support(false);
+    state.set_review_asking(true);
+    assert!(state.next_sends(Instant::now()).is_empty());
+    state.set_review_asking(false);
+    let sent = state.next_sends(Instant::now());
+    assert_eq!(sent.len(), 1);
+    assert!(sent[0].tc.is_none());
 }
 
 fn message_ids(state: &State) -> Vec<String> {

@@ -136,12 +136,23 @@ const onOverleaf = {
 };
 const linkedRefusal = params.get("refresh") === "refused";
 let projectEngine: unknown = null;
+let assistantSuggests = true;
 function editMode() {
   if (role === "reviewer") {
-    return { mode: "suggesting", switchable: false, locked: "reviewer", everyone: null, guests: null, manage: false };
+    return { mode: "suggesting", switchable: false, locked: "reviewer", everyone: null, guests: null, manage: false, assistant: null };
   }
-  if (!commentsOn) return { mode: "editing", switchable: false, locked: "server", everyone: null, guests: null, manage: false };
-  return { mode: "editing", switchable: true, locked: null, everyone: false, guests: false, manage: role === "owner" };
+  if (!commentsOn) {
+    return { mode: "editing", switchable: false, locked: "server", everyone: null, guests: null, manage: false, assistant: null };
+  }
+  return {
+    mode: "editing",
+    switchable: true,
+    locked: null,
+    everyone: false,
+    guests: false,
+    manage: role === "owner",
+    assistant: assistantSuggests,
+  };
 }
 const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
   collab_comments_status: () => ({
@@ -170,6 +181,10 @@ const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
   collab_suggestion_list: () => ({ rev: null, suggestions: changes, canAccept }),
   collab_suggestion_counts: () => [{ path: "main.tex", pending: changes.length }],
   collab_edit_mode_get: editMode,
+  collab_assistant_suggests_set: (args) => {
+    assistantSuggests = args.on === true;
+    return null;
+  },
   collab_chat_status: () => ({
     available: chatOn,
     post: chatOn,

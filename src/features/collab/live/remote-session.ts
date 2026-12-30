@@ -31,10 +31,13 @@ interface Unit {
   origin?: LocalOrigin;
 }
 
-function composeAll(units: readonly Unit[]): TextOperation | null {
-  let composed: TextOperation | null = null;
-  for (const unit of units) composed = composed ? composed.compose(unit.operation) : unit.operation;
-  return composed;
+const KEPT = ["assistant", "undo"] as const;
+
+function merged(units: readonly Unit[]): Unit | null {
+  let operation: TextOperation | null = null;
+  for (const unit of units) operation = operation ? operation.compose(unit.operation) : unit.operation;
+  if (!operation) return null;
+  return { operation, origin: KEPT.find((origin) => units.some((unit) => unit.origin === origin)) };
 }
 
 export class RemoteDocumentSession implements DocumentSession {
@@ -46,7 +49,7 @@ export class RemoteDocumentSession implements DocumentSession {
   private confirmedText: string;
   private confirmedSince: TextOperation | null = null;
   private base: string;
-  private pending: TextOperation | null = null;
+  private pending: Unit | null = null;
   private outstanding: Unit | null = null;
   private buffer: Unit[] = [];
   private resent = false;
@@ -157,7 +160,7 @@ export class RemoteDocumentSession implements DocumentSession {
     this.localVersion += 1;
     this.options.onText?.(this.content);
     if (this.current === "opening") {
-      this.pending = this.pending ? this.pending.compose(operation) : operation;
+      this.pending = merged(this.pending ? [this.pending, { operation, origin }] : [{ operation, origin }]);
     } else if (this.outstanding === null && !this.holding) {
       this.outstanding = { operation, origin };
       this.send(this.outstanding);
@@ -253,14 +256,14 @@ export class RemoteDocumentSession implements DocumentSession {
     return new Promise((resolve) => this.waiters.push(resolve));
   }
 
-  private unsent(): TextOperation | null {
-    return composeAll(this.outstanding ? [this.outstanding, ...this.buffer] : this.buffer);
+  private unsent(): Unit | null {
+    return merged(this.outstanding ? [this.outstanding, ...this.buffer] : this.buffer);
   }
 
   private keepUnsent(): void {
     if (this.pending && this.outstanding === null && this.buffer.length === 0) return;
     let base = this.content;
-    let pending: TextOperation | null = null;
+    let pending: Unit | null = null;
     let lost = false;
     try {
       base = this.confirmed();
@@ -283,10 +286,10 @@ export class RemoteDocumentSession implements DocumentSession {
     this.setConfirmed(serverText);
     if (pending && this.rebase(pending, serverText)) return;
     this.applyRemote(diffOperation(this.content, serverText));
-    if (pending && !pending.isNoop()) this.options.onDiscarded?.("refused");
+    if (pending && !pending.operation.isNoop()) this.options.onDiscarded?.("refused");
   }
 
-  private rebase(pending: TextOperation, serverText: string): boolean {
+  private rebase({ operation: pending, origin }: Unit, serverText: string): boolean {
     let mine: TextOperation;
     let theirs: TextOperation;
     try {
@@ -296,17 +299,17 @@ export class RemoteDocumentSession implements DocumentSession {
     } catch {
       return false;
     }
-    if (!mine.isNoop()) this.queue(mine);
+    if (!mine.isNoop()) this.queue({ operation: mine, origin });
     return true;
   }
 
-  private queue(operation: TextOperation): void {
+  private queue(unit: Unit): void {
     if (this.holding) {
-      this.hold({ operation });
+      this.hold(unit);
       return;
     }
-    this.outstanding = { operation };
-    this.send(this.outstanding);
+    this.outstanding = unit;
+    this.send(unit);
   }
 
   private receive(message: CollabDocMessage): void {
@@ -372,7 +375,7 @@ export class RemoteDocumentSession implements DocumentSession {
     let discarded: DiscardReason | null = null;
     if (unsent) discarded = this.readOnly ? "read_only" : this.resent ? "refused" : null;
     const moved =
-      unsent && !discarded ? TextOperation.transform(unsent, diffOperation(this.confirmed(), text)) : null;
+      unsent && !discarded ? TextOperation.transform(unsent.operation, diffOperation(this.confirmed(), text)) : null;
     this.serverRev = rev;
     this.setConfirmed(text);
     this.outstanding = null;
@@ -392,7 +395,7 @@ export class RemoteDocumentSession implements DocumentSession {
       return;
     }
     this.resent = !this.holding;
-    this.queue(mine);
+    this.queue({ operation: mine, origin: unsent?.origin });
   }
 
   private checkLength(length: number): boolean {

@@ -8,6 +8,7 @@ use oleafly_core::app_log::AppLog;
 use oleafly_ot::TextOperation;
 use serde::{Deserialize, Serialize};
 
+use super::import::AssistantWrite;
 use super::moves::{covers, moved_to};
 use super::session::io;
 use super::{LocalImport, WrittenTexts};
@@ -180,6 +181,7 @@ pub struct KeptEdit {
     pub text: String,
     pub hash: String,
     pub kept: KeptText,
+    pub by_assistant: Option<AssistantWrite>,
 }
 
 pub fn screen(
@@ -211,6 +213,7 @@ pub fn screen(
             Some(Kept::Text) => {
                 if let Some(kept) = load_text(dir, &path) {
                     edits.push(KeptEdit {
+                        by_assistant: import.by_assistant.get(&path).copied(),
                         path,
                         text,
                         hash,
@@ -270,30 +273,22 @@ pub fn screen(
     Ok(edits)
 }
 
-pub fn release_kept(
-    dir: &Path,
-    edits: Vec<KeptEdit>,
-    log: &AppLog,
-) -> Vec<(String, String, String, String)> {
+pub fn release_kept(dir: &Path, edits: Vec<KeptEdit>, log: &AppLog) -> Vec<KeptEdit> {
     if edits.is_empty() {
         return Vec::new();
     }
     let _lock = hold_lock();
     let mut hold = Hold::load(dir);
-    let released = edits
-        .into_iter()
-        .map(|edit| {
-            hold.forget(dir, &edit.path);
-            (edit.path, edit.text, edit.hash, edit.kept.disk)
-        })
-        .collect();
+    for edit in &edits {
+        hold.forget(dir, &edit.path);
+    }
     if let Err(error) = hold.save(dir) {
         let _ = log.write(&format!(
             "Live editing could not update the held changes in {}: {error}",
             dir.display()
         ));
     }
-    released
+    edits
 }
 
 #[derive(Default)]

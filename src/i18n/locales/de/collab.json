@@ -1271,6 +1271,7 @@
     "fileActions": "Vorschläge in {{file}}",
     "pendingCount": "Wartende Vorschläge: {{number}}",
     "loadFailed": "Die Vorschläge zu dieser Datei konnten nicht geladen werden.",
+    "assistantNotSuggested": "Die Änderung des Assistenten an {{path}} war zu lang für einen Vorschlag und wurde deshalb direkt in den Text übernommen.",
     "acceptOffServer": "Dieser Overleaf-Server kann nachverfolgte Änderungen in dieser Datei nicht übernehmen. Verwerfen können Sie sie trotzdem.",
     "rejectAllConfirm": {
       "title": "Alle Vorschläge in {{file}} verwerfen?",
@@ -1296,6 +1297,8 @@
         "plan": "Der Overleaf-Tarif dieses Projekts umfasst kein Nachverfolgen von Änderungen",
         "server": "Dieser Overleaf-Server kann das Nachverfolgen von Änderungen nicht ein- oder ausschalten"
       },
+      "options": "Optionen für Vorschläge",
+      "assistant": "Änderungen des Assistenten vorschlagen",
       "others": "Änderungen anderer nachverfolgen",
       "forEveryone": "Für alle",
       "forGuests": "Für Personen, die über einen Link beigetreten sind"

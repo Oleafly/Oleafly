@@ -1271,6 +1271,7 @@
     "fileActions": "{{file}} の提案",
     "pendingCount": "レビュー待ちの提案: {{number}} 件",
     "loadFailed": "このファイルの提案を読み込めませんでした。",
+    "assistantNotSuggested": "{{path}} へのアシスタントの変更は提案にするには長すぎたため、テキストに直接反映されました。",
     "acceptOffServer": "この Overleaf サーバーでは、このファイルの変更履歴を承認できません。却下はできます。",
     "rejectAllConfirm": {
       "title": "{{file}} のすべての提案を却下しますか？",
@@ -1296,6 +1297,8 @@
         "plan": "このプロジェクトの Overleaf プランには変更履歴の追跡が含まれていません",
         "server": "この Overleaf サーバーでは変更履歴の追跡をオンまたはオフにできません"
       },
+      "options": "提案のオプション",
+      "assistant": "アシスタントの変更を提案にする",
       "others": "ほかの人の変更履歴を追跡",
       "forEveryone": "全員に対して",
       "forGuests": "リンクから参加した人に対して"

@@ -1271,6 +1271,7 @@
     "fileActions": "Sugestie w pliku {{file}}",
     "pendingCount": "Oczekujące sugestie: {{number}}",
     "loadFailed": "Nie udało się wczytać sugestii do tego pliku.",
+    "assistantNotSuggested": "Zmiana asystenta w pliku {{path}} była za długa na sugestię, więc trafiła od razu do tekstu.",
     "acceptOffServer": "Ten serwer Overleaf nie potrafi przyjmować śledzonych zmian w tym pliku. Nadal możesz je odrzucić.",
     "rejectAllConfirm": {
       "title": "Odrzucić wszystkie sugestie w pliku {{file}}?",
@@ -1296,6 +1297,8 @@
         "plan": "Plan Overleaf tego projektu nie obejmuje śledzenia zmian",
         "server": "Ten serwer Overleaf nie potrafi włączać ani wyłączać śledzenia zmian"
       },
+      "options": "Opcje sugerowania",
+      "assistant": "Zapisuj zmiany asystenta jako sugestie",
       "others": "Śledzenie zmian dla innych",
       "forEveryone": "Dla wszystkich",
       "forGuests": "Dla osób, które dołączyły przez link"

@@ -615,7 +615,8 @@
   },
   "checkpoint": {
     "storageUnavailable": "No se pudo guardar un punto de control. El disco está lleno o no se puede escribir en la carpeta de puntos de control. Libera espacio o revisa los permisos de la carpeta y vuelve a compilar.",
-    "incompleteCapture": "No se pudieron guardar los últimos puntos de control porque no se pudieron leer algunos archivos del proyecto. Revisa sus permisos y vuelve a compilar."
+    "incompleteCapture": "No se pudieron guardar los últimos puntos de control porque no se pudieron leer algunos archivos del proyecto. Revisa sus permisos y vuelve a compilar.",
+    "historyFull": "No se pudo guardar un punto de control porque el historial de puntos de control de este proyecto está lleno. Elimina los más antiguos en la ventana Control de versiones y vuelve a compilar."
   },
   "folderUnavailable": {
     "compile": "La compilación está en pausa hasta que vuelva la carpeta del proyecto.",
