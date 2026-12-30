@@ -624,6 +624,7 @@
     "resultLabel": "Proponowana zmiana",
     "noChange": "Bez zmian. AI zwróciła ten sam tekst.",
     "generateFailed": "Nie udało się wygenerować zmiany. {{message}}",
+    "cutOff": "Modelowi zabrakło miejsca, zanim skończył. Zaznacz mniej tekstu i spróbuj ponownie.",
     "dismiss": "Zamknij",
     "withdrawn": "Ktoś inny edytował ten tekst, więc tej sugestii nie można już zastosować.",
     "setUpProvider": "Skonfiguruj dostawcę AI",

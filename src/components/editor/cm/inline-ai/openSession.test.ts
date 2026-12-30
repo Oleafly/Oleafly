@@ -34,6 +34,19 @@ describe("resolveTargetRange", () => {
     expect(resolveTargetRange(state)).toEqual({ from: 0, to: 7, original: "one\ntwo" });
   });
 
+  it("leaves the indentation in the document, because replies come back without it", () => {
+    const list = "- pots\n  - leaks\n  - timer";
+    const caret = EditorState.create({ doc: list, selection: { anchor: 12 } });
+    expect(resolveTargetRange(caret)).toEqual({ from: 9, to: 16, original: "- leaks" });
+    const bothItems = EditorState.create({ doc: list, selection: { anchor: 7, head: 26 } });
+    expect(resolveTargetRange(bothItems)).toEqual({ from: 9, to: 26, original: "- leaks\n  - timer" });
+  });
+
+  it("leaves out a space at the end, which would join the reply to the next word", () => {
+    const state = EditorState.create({ doc: "a cheap model", selection: { anchor: 2, head: 8 } });
+    expect(resolveTargetRange(state)).toEqual({ from: 2, to: 7, original: "cheap" });
+  });
+
   it("keeps a selection that ends inside a line as it is", () => {
     const state = EditorState.create({ doc: "how\ncompletion", selection: { anchor: 4, head: 6 } });
     expect(resolveTargetRange(state)).toEqual({ from: 4, to: 6, original: "co" });

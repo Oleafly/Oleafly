@@ -49,7 +49,10 @@ it is not a second document model.
   model and effort pickers. Inline edits remember their own model, so switching
   it there changes nothing else. Pick an action or type what you want. A short
   edit is marked in the text, a longer one shows Original and Revised side by
-  side, and typing in the box again refines it into a new version.
+  side, and typing in the box again refines it into a new version. The model also
+  sees some of the text around the selection. A model on your own computer sees
+  only what comes before it, because small models tend to write the text that
+  comes after it a second time.
   **Find references** searches Crossref, OpenAlex, Semantic Scholar, arXiv and
   PubMed for papers on the selected text, then adds the ones you tick to your
   bibliography and cites them.

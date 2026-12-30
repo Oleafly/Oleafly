@@ -610,6 +610,7 @@
     "resultLabel": "Föreslagen ändring",
     "noChange": "Ingen ändring. AI:n returnerade samma text.",
     "generateFailed": "Det gick inte att generera ändringen. {{message}}",
+    "cutOff": "Modellen fick slut på utrymme innan den blev klar. Markera mindre text och försök igen.",
     "dismiss": "Stäng",
     "withdrawn": "Någon annan har redigerat texten, så förslaget kan inte längre användas.",
     "setUpProvider": "Konfigurera en AI-leverantör",

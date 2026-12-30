@@ -617,6 +617,7 @@
     "resultLabel": "Modificare propusă",
     "noChange": "Nicio modificare. AI a returnat același text.",
     "generateFailed": "Modificarea nu a putut fi generată. {{message}}",
+    "cutOff": "Modelul a rămas fără spațiu înainte să termine. Selectează mai puțin text și încearcă din nou.",
     "dismiss": "Închide",
     "withdrawn": "Altcineva a editat acest text, așa că sugestia nu mai poate fi aplicată.",
     "setUpProvider": "Configurează un furnizor AI",

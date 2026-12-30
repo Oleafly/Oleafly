@@ -617,6 +617,7 @@
     "resultLabel": "Modification proposée",
     "noChange": "Aucune modification. L'IA a renvoyé le même texte.",
     "generateFailed": "Impossible de générer la modification. {{message}}",
+    "cutOff": "Le modèle a manqué de place avant de terminer. Sélectionnez moins de texte et réessayez.",
     "dismiss": "Fermer",
     "withdrawn": "Quelqu'un d'autre a modifié ce texte, la suggestion ne peut donc plus être appliquée.",
     "setUpProvider": "Configurer un fournisseur d'IA",

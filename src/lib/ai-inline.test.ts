@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const { streamText } = vi.hoisted(() => ({ streamText: vi.fn() }));
 vi.mock("@/lib/agent-backend", () => ({ streamText }));
 
+import editor from "@/i18n/locales/en/editor.json" with { type: "json" };
 import { instructionBlock, referenceQuery, runInlineCompletion } from "./ai-inline";
 import { LATEX_ENGINE } from "./document-engine";
 
@@ -11,6 +12,7 @@ type StreamArgs = {
   system: string;
   signal?: AbortSignal;
   onToken?: (full: string) => void;
+  onStop?: (reason: string | null) => void;
 };
 
 beforeEach(() => {
@@ -54,10 +56,19 @@ describe("runInlineCompletion", () => {
     ["`````", "`````"],
     ["Here you go:\n```\nx\n```", "Here you go:\n```\nx\n```"],
     ["no fence at all", "no fence at all"],
+    ["  \\item indented\n\n", "\\item indented"],
   ])("unwraps %j to %j", async (raw, expected) => {
     streamText.mockResolvedValue(raw);
     const out = await runInlineCompletion({ instruction: "x", selection: "hi" });
     expect(out).toBe(expected);
+  });
+
+  it("refuses a revision that stopped at the model's limit, because accepting it would cut the text", async () => {
+    streamText.mockImplementation(async (args: StreamArgs) => {
+      args.onStop?.("length");
+      return "the first half";
+    });
+    await expect(runInlineCompletion({ instruction: "x", selection: "y" })).rejects.toThrow(editor.inlineAi.cutOff);
   });
 
   it("passes the instruction, selection and context into the prompt", async () => {
@@ -74,7 +85,50 @@ describe("runInlineCompletion", () => {
     expect(user).toContain("the selected text");
     expect(user).toContain("before ctx");
     expect(user).toContain("after ctx");
+    expect(user.endsWith("Instruction: Make it concise")).toBe(true);
     expect(system).toMatch(/LaTeX/);
+  });
+
+  describe("with a model on this computer", () => {
+    const localPrompt = async (selection: string, after: string) => {
+      streamText.mockResolvedValue("");
+      await runInlineCompletion({
+        instruction: "Make it concise",
+        selection,
+        context: { before: "before ctx", after },
+        local: true,
+      });
+      return (streamText.mock.calls[0][0] as StreamArgs).user;
+    };
+
+    it("leaves out the text after the selection, which a small model writes again, and asks for the selection only", async () => {
+      const user = await localPrompt("The selected sentence.", " The next sentence.");
+      expect(user).toContain("before ctx");
+      expect(user).not.toContain("The next sentence.");
+      expect(user).toMatch(/\n\nInstruction: Make it concise\n\nReply with [^\n]*do not repeat it\.$/u);
+    });
+
+    it.each([
+      ["a line that wraps", "removes about half of the", "\nerrors in the data."],
+      ["a line that wraps with an indent", "in Berlin,", "\r\n  and in Munich."],
+      ["part of a line", "easier to use", " and removes half"],
+      ["a word", "cheap", " (and small) model"],
+      ["a line in a script without capitals", "我们使用", "\n票务数据。"],
+    ])("says that the sentence goes on after %s", async (_name, selection, after) => {
+      expect(await localPrompt(selection, after)).toMatch(/middle of a sentence\. [^\n]+$/u);
+    });
+
+    it.each([
+      ["a finished sentence", "It works.", "\nThe next one starts here."],
+      ["a paragraph without a full stop", "It works", "\n\nThe next paragraph."],
+      ["an unfinished line above a new sentence", "The effect is", "\nWe discuss the limits below."],
+      ["a list item", "- Water the plants", "\n- Feed the plants"],
+      ["a numbered item", "1. Water the plants", "\n2. Feed the plants"],
+      ["a command on the next line", "Water the plants", "\n\\end{itemize}"],
+      ["the end of the file", "It works", "\n"],
+    ])("does not say so after %s", async (_name, selection, after) => {
+      expect(await localPrompt(selection, after)).not.toContain("middle of a sentence");
+    });
   });
 
   it("tells a LaTeX edit to keep \\cite, \\ref and \\label keys", async () => {

@@ -610,6 +610,7 @@
     "resultLabel": "Proposed edit",
     "noChange": "No change. The AI returned the same text.",
     "generateFailed": "Couldn't generate the edit. {{message}}",
+    "cutOff": "The model ran out of room before it finished. Select less text and try again.",
     "dismiss": "Dismiss",
     "withdrawn": "Someone else edited this text, so this suggestion can't be applied.",
     "setUpProvider": "Set up an AI provider",

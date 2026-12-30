@@ -624,6 +624,7 @@
     "resultLabel": "Navržená úprava",
     "noChange": "Žádná změna. AI vrátila stejný text.",
     "generateFailed": "Úpravu se nepodařilo vytvořit. {{message}}",
+    "cutOff": "Modelu došel prostor dřív, než skončil. Vyberte kratší text a zkuste to znovu.",
     "dismiss": "Zavřít",
     "withdrawn": "Tento text mezitím upravil někdo jiný, takže návrh už nejde použít.",
     "setUpProvider": "Nastavit poskytovatele AI",

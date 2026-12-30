@@ -617,6 +617,7 @@
     "resultLabel": "Edición propuesta",
     "noChange": "Sin cambios. La IA devolvió el mismo texto.",
     "generateFailed": "No se pudo generar la edición. {{message}}",
+    "cutOff": "El modelo se quedó sin espacio antes de terminar. Selecciona menos texto y vuelve a intentarlo.",
     "dismiss": "Cerrar",
     "withdrawn": "Otra persona editó este texto, así que la sugerencia ya no se puede aplicar.",
     "setUpProvider": "Configurar un proveedor de IA",

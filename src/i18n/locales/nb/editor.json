@@ -610,6 +610,7 @@
     "resultLabel": "Foreslått endring",
     "noChange": "Ingen endring. AI-en returnerte den samme teksten.",
     "generateFailed": "Kunne ikke lage endringen. {{message}}",
+    "cutOff": "Modellen gikk tom for plass før den ble ferdig. Merk mindre tekst og prøv på nytt.",
     "dismiss": "Lukk",
     "withdrawn": "Noen andre har redigert denne teksten, så forslaget kan ikke lenger brukes.",
     "setUpProvider": "Sett opp en AI-leverandør",

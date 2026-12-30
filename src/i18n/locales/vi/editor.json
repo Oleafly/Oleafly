@@ -603,6 +603,7 @@
     "resultLabel": "Chỉnh sửa đề xuất",
     "noChange": "Không có thay đổi. AI trả về đúng văn bản cũ.",
     "generateFailed": "Không thể tạo bản sửa. {{message}}",
+    "cutOff": "Mô hình hết chỗ trước khi hoàn tất. Hãy chọn ít văn bản hơn rồi thử lại.",
     "dismiss": "Bỏ qua",
     "withdrawn": "Người khác đã sửa văn bản này, nên không áp dụng được gợi ý.",
     "setUpProvider": "Thiết lập nhà cung cấp AI",

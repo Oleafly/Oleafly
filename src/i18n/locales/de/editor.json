@@ -610,6 +610,7 @@
     "resultLabel": "Vorgeschlagene Änderung",
     "noChange": "Keine Änderung. Die KI hat denselben Text zurückgegeben.",
     "generateFailed": "Die Änderung konnte nicht erzeugt werden. {{message}}",
+    "cutOff": "Dem Modell ging der Platz aus, bevor es fertig war. Markieren Sie weniger Text und versuchen Sie es erneut.",
     "dismiss": "Schließen",
     "withdrawn": "Jemand anderes hat diesen Text bearbeitet, daher kann der Vorschlag nicht übernommen werden.",
     "setUpProvider": "Einen KI-Anbieter einrichten",

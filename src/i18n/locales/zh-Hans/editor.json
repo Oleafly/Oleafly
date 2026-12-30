@@ -603,6 +603,7 @@
     "resultLabel": "建议的编辑",
     "noChange": "没有更改。AI 返回了相同的文本。",
     "generateFailed": "无法生成修改。{{message}}",
+    "cutOff": "模型在完成前就没有了输出空间。请少选一些文本后重试。",
     "dismiss": "忽略",
     "withdrawn": "其他人编辑了这段文字，此建议已无法应用。",
     "setUpProvider": "设置 AI 提供商。",

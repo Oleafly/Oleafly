@@ -5,14 +5,12 @@ import { type Session, useInlineEditStore } from "@/store/inlineEdit";
 export function resolveTargetRange(
   state: EditorState,
 ): { from: number; to: number; original: string } {
-  const sel = state.selection.main;
-  if (!sel.empty) {
-    let to = sel.to;
-    while (to > sel.from && state.doc.lineAt(to).from === to) to = state.doc.lineAt(to - 1).to;
-    return { from: sel.from, to, original: state.sliceDoc(sel.from, to) };
-  }
-  const line = state.doc.lineAt(sel.head);
-  return { from: line.from, to: line.to, original: line.text };
+  const selection = state.selection.main;
+  const { from, to } = selection.empty ? state.doc.lineAt(selection.head) : selection;
+  const text = state.doc.sliceString(from, to);
+  const original = text.trim();
+  const start = from + text.indexOf(original);
+  return { from: start, to: start + original.length, original };
 }
 
 function sessionInFlight(): boolean {

@@ -610,6 +610,7 @@
     "resultLabel": "Ehdotettu muokkaus",
     "noChange": "Ei muutosta. Tekoäly palautti saman tekstin.",
     "generateFailed": "Muokkausta ei voitu luoda. {{message}}",
+    "cutOff": "Mallilta loppui tila ennen valmistumista. Valitse vähemmän tekstiä ja yritä uudelleen.",
     "dismiss": "Sulje",
     "withdrawn": "Joku muu muokkasi tätä tekstiä, joten ehdotusta ei voi enää käyttää.",
     "setUpProvider": "Ota tekoälypalvelu käyttöön",

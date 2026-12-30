@@ -91,7 +91,7 @@ test("a saved instruction runs from the Ask AI box and counts its use", async ({
   test.setTimeout(90_000);
   await connectWithSavedInstructions(tauriPage);
   server.setToolCall(null);
-  server.setReply("Rewritten");
+  server.setReply("```latex\nRewritten\n```");
   server.resetRequests();
 
   await selectWord(tauriPage, "Write");
@@ -107,9 +107,12 @@ test("a saved instruction runs from the Ask AI box and counts its use", async ({
   expect(body).not.toContain("exactly as it is");
   expect(body).toContain("USER_PREFERENCES");
   expect(body).toContain("Always write in British English.");
+  expect(body).toContain("Context before:");
+  expect(body).not.toContain("Context after:");
 
   await tauriPage.locator('button[data-testid="inline-ai-accept"]').click();
   await waitLong(tauriPage, `document.querySelector(".cm-content")?.textContent?.includes("Rewritten") === true`, 10_000);
+  expect(await tauriPage.locator(".cm-content").textContent()).not.toContain("```");
   await expect.poll(async () => (await savedConfig(tauriPage)).uses, { timeout: 10_000 }).toEqual({ "e2e-quotes": 1 });
   await restoreWrite(tauriPage, "Rewritten");
 });
