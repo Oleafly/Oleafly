@@ -1552,6 +1552,36 @@ describe("LanguageServiceClient change pacing", () => {
     expect(barriers(transport)).toHaveLength(opened + 1);
   });
 
+  it("sends an emoji typed in two halves as text the app can parse", async () => {
+    const { transport, client } = await pacedClient();
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}\uD83D");
+    await vi.advanceTimersByTimeAsync(300);
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}\uD83D\uDE00!");
+    await vi.advanceTimersByTimeAsync(300);
+    const after = "\\section{Hello}".length;
+    expect(changes(transport).map(({ message }) => message)).toMatchObject([
+      { params: { contentChanges: [{ text: "\uFFFD" }] } },
+      {
+        params: {
+          contentChanges: [
+            {
+              range: { start: { line: 0, character: after }, end: { line: 0, character: after + 1 } },
+              text: "\uD83D\uDE00!",
+            },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it("opens a document that holds half an emoji", async () => {
+    const { transport, client } = await pacedClient();
+    await client.openDocument({ uri: OTHER_URI, languageId: "latex", version: 1, text: "a\uDE00b" });
+    expect(transport.notifications("textDocument/didOpen").at(-1)?.message).toMatchObject({
+      params: { textDocument: { uri: OTHER_URI, text: "a\uFFFDb" } },
+    });
+  });
+
   it("does not let the other open documents cut the pause short", async () => {
     const { transport, client } = await pacedClient();
     await client.openDocument({ uri: OTHER_URI, languageId: "latex", version: 1, text: "other" });

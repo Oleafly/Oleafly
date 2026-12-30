@@ -985,10 +985,7 @@ fn restore_pending_marker(marker_dir: &Path) -> PathBuf {
 fn write_restore_pending_marker(marker_dir: &Path) -> Result<(), String> {
     let internal = marker_dir.to_path_buf();
     match fs::symlink_metadata(&internal) {
-        Ok(metadata)
-            if metadata.is_dir()
-                && !metadata.file_type().is_symlink()
-                && !is_reparse_point(&metadata) => {}
+        Ok(metadata) if metadata.is_dir() && !metadata.file_type().is_symlink() => {}
         Ok(_) => return Err("project data path is not a real directory".into()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             fs::create_dir(&internal)
@@ -1037,17 +1034,11 @@ fn restore_pending_marker_exists(marker_dir: &Path) -> Result<bool, String> {
             ));
         }
     };
-    if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_dir() || metadata.file_type().is_symlink() {
         return Err("Checkpoint restore marker directory is not a real directory".into());
     }
     match fs::symlink_metadata(restore_pending_marker(marker_dir)) {
-        Ok(metadata)
-            if metadata.is_file()
-                && !metadata.file_type().is_symlink()
-                && !is_reparse_point(&metadata) =>
-        {
-            Ok(true)
-        }
+        Ok(metadata) if metadata.is_file() && !metadata.file_type().is_symlink() => Ok(true),
         Ok(_) => Err("Checkpoint restore marker is not a real file".into()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
         Err(error) => Err(format!(
@@ -1073,10 +1064,7 @@ fn restore_terminal_marker_exists(store: &Path) -> Result<bool, String> {
             ));
         }
     };
-    if !path_metadata.is_file()
-        || path_metadata.file_type().is_symlink()
-        || is_reparse_point(&path_metadata)
-    {
+    if !path_metadata.is_file() || path_metadata.file_type().is_symlink() {
         return Err("Checkpoint restore terminal marker is not a real file".into());
     }
 
@@ -1099,10 +1087,7 @@ fn restore_terminal_marker_exists(store: &Path) -> Result<bool, String> {
     let metadata = file.metadata().map_err(|error| {
         format!("could not inspect Checkpoint restore terminal marker: {error}")
     })?;
-    if !metadata.is_file()
-        || is_reparse_point(&metadata)
-        || metadata.len() != RESTORE_TERMINAL_BYTES.len() as u64
-    {
+    if !metadata.is_file() || metadata.len() != RESTORE_TERMINAL_BYTES.len() as u64 {
         return Err("Checkpoint restore terminal marker is invalid".into());
     }
     let bound = same_file::Handle::from_file(
@@ -1221,7 +1206,7 @@ fn validate_restore_payload(incoming: &Path) -> Result<Vec<String>, String> {
     let manifest = incoming.join("project.json");
     let metadata = fs::symlink_metadata(&manifest)
         .map_err(|_| "The selected Checkpoint does not contain project.json.".to_string())?;
-    if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_file() || metadata.file_type().is_symlink() {
         return Err("The selected Checkpoint contains invalid project metadata.".into());
     }
     let mut files = Vec::new();
@@ -1253,7 +1238,7 @@ fn collect_restore_files(
     for entry in read_entries(directory)? {
         let metadata = fs::symlink_metadata(entry.path())
             .map_err(|error| format!("could not inspect a restore payload path: {error}"))?;
-        if metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if metadata.file_type().is_symlink() {
             return Err("The selected Checkpoint contains a linked path.".into());
         }
         let relative = entry
@@ -1332,10 +1317,7 @@ fn missing_project_directories(
             current.push(component);
             portable.push(*component);
             match fs::symlink_metadata(&current) {
-                Ok(metadata)
-                    if metadata.is_dir()
-                        && !metadata.file_type().is_symlink()
-                        && !is_reparse_point(&metadata) => {}
+                Ok(metadata) if metadata.is_dir() && !metadata.file_type().is_symlink() => {}
                 Ok(_) => {
                     return Err(format!(
                         "Cannot restore {file} because one of its parent paths is not a real directory."
@@ -1410,7 +1392,7 @@ fn read_restore_plan(transaction: &Path) -> Result<RestorePlan, String> {
     let path = transaction.join(RESTORE_PLAN_FILE);
     let metadata = fs::symlink_metadata(&path)
         .map_err(|_| "restore staging is missing its path plan".to_string())?;
-    if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_file() || metadata.file_type().is_symlink() {
         return Err("restore staging contains an invalid path plan".into());
     }
     let bytes = fs::read(path).map_err(|error| format!("could not read restore plan: {error}"))?;
@@ -1527,7 +1509,7 @@ fn create_restore_directories_durable(
     loop {
         let metadata = fs::symlink_metadata(current)
             .map_err(|error| format!("could not inspect restore directory: {error}"))?;
-        if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if !metadata.is_dir() || metadata.file_type().is_symlink() {
             return Err("restore directory path is not a real directory".into());
         }
 
@@ -1561,7 +1543,7 @@ fn create_private_directory(path: &Path) -> Result<(), String> {
     fs::create_dir(path).map_err(|error| format!("could not create restore staging: {error}"))?;
     let metadata = fs::symlink_metadata(path)
         .map_err(|error| format!("could not inspect restore staging: {error}"))?;
-    if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_dir() || metadata.file_type().is_symlink() {
         return Err("restore staging is not a real directory".into());
     }
     set_private_directory_permissions(path)?;
@@ -1574,7 +1556,7 @@ fn existing_real_directory(path: &Path, parent: &Path) -> Result<Option<PathBuf>
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(format!("could not inspect restore staging: {error}")),
     };
-    if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if !metadata.is_dir() || metadata.file_type().is_symlink() {
         return Err("restore staging is not a real directory".into());
     }
     let resolved = path
@@ -1619,9 +1601,7 @@ fn mark_phase(transaction: &Path, phase: &str) -> Result<(), String> {
 
 fn has_phase(transaction: &Path, phase: &str) -> Result<bool, String> {
     match fs::symlink_metadata(transaction.join(phase)) {
-        Ok(metadata) => Ok(metadata.is_file()
-            && !metadata.file_type().is_symlink()
-            && !is_reparse_point(&metadata)),
+        Ok(metadata) => Ok(metadata.is_file() && !metadata.file_type().is_symlink()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
         Err(error) => Err(format!("could not inspect restore progress: {error}")),
     }
@@ -1832,7 +1812,7 @@ fn move_installed_paths_back(
         let installed = restore_path(project, relative)?;
         let metadata = fs::symlink_metadata(&installed)
             .map_err(|_| format!("restore recovery cannot find installed path {relative}"))?;
-        if !metadata.is_file() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if !metadata.is_file() || metadata.file_type().is_symlink() {
             return Err(format!(
                 "restore recovery found an invalid installed path at {relative}"
             ));
@@ -1962,10 +1942,7 @@ fn create_planned_directories(
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
                 let metadata = fs::symlink_metadata(&directory)
                     .map_err(|error| format!("could not inspect a project directory: {error}"))?;
-                if !metadata.is_dir()
-                    || metadata.file_type().is_symlink()
-                    || is_reparse_point(&metadata)
-                {
+                if !metadata.is_dir() || metadata.file_type().is_symlink() {
                     return Err("A restore parent path is not a real directory.".into());
                 }
             }
@@ -2098,11 +2075,7 @@ fn refuse_blocked_destination(destination: &Path, relative: &str) -> Result<(), 
         Ok(metadata) if metadata.is_dir() && !metadata.file_type().is_symlink() => Err(format!(
             "Cannot restore {relative} because it is currently a directory."
         )),
-        Ok(metadata)
-            if !metadata.is_file()
-                || metadata.file_type().is_symlink()
-                || is_reparse_point(&metadata) =>
-        {
+        Ok(metadata) if !metadata.is_file() || metadata.file_type().is_symlink() => {
             Err(AppError::new("checkpoint.restore_path_blocked")
                 .param("path", relative)
                 .into())
@@ -2120,7 +2093,7 @@ fn ensure_real_parents(root: &Path, relative: &str) -> Result<(), String> {
         current.push(part);
         let metadata = fs::symlink_metadata(&current)
             .map_err(|error| format!("could not inspect a project directory: {error}"))?;
-        if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+        if !metadata.is_dir() || metadata.file_type().is_symlink() {
             return Err(format!(
                 "Cannot restore {relative} because one of its parent paths is not a real directory."
             ));
@@ -2149,7 +2122,7 @@ fn open_regular_no_follow(path: &Path) -> Result<fs::File, String> {
     let metadata = file
         .metadata()
         .map_err(|error| format!("could not read a restore path: {error}"))?;
-    if !metadata.is_file() || is_reparse_point(&metadata) {
+    if !metadata.is_file() {
         return Err("A restore path is not a regular file.".into());
     }
     Ok(file)
@@ -2184,9 +2157,8 @@ fn file_digest(path: &Path) -> Result<oleafly_history::ContentHash, String> {
 }
 
 fn regular_file_exists(path: &Path) -> bool {
-    fs::symlink_metadata(path).is_ok_and(|metadata| {
-        metadata.is_file() && !metadata.file_type().is_symlink() && !is_reparse_point(&metadata)
-    })
+    fs::symlink_metadata(path)
+        .is_ok_and(|metadata| metadata.is_file() && !metadata.file_type().is_symlink())
 }
 
 fn copy_restore_backups(
@@ -2277,11 +2249,7 @@ fn digest_if_regular(
     context: &str,
 ) -> Result<Option<oleafly_history::ContentHash>, String> {
     match fs::symlink_metadata(path) {
-        Ok(metadata)
-            if metadata.is_file()
-                && !metadata.file_type().is_symlink()
-                && !is_reparse_point(&metadata) =>
-        {
+        Ok(metadata) if metadata.is_file() && !metadata.file_type().is_symlink() => {
             file_digest(path).map(Some)
         }
         Ok(_) => Err(format!("{context} is not a regular file")),
@@ -2470,17 +2438,6 @@ fn set_private_file_permissions(path: &Path) -> Result<(), String> {
 #[cfg(not(unix))]
 fn set_private_file_permissions(_path: &Path) -> Result<(), String> {
     Ok(())
-}
-
-#[cfg(windows)]
-fn is_reparse_point(metadata: &fs::Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt as _;
-    metadata.file_attributes() & 0x400 != 0
-}
-
-#[cfg(not(windows))]
-fn is_reparse_point(_metadata: &fs::Metadata) -> bool {
-    false
 }
 
 #[cfg(test)]

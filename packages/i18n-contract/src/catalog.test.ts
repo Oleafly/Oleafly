@@ -159,6 +159,20 @@ describe("validateCatalog", () => {
     expect(issues.map((i) => i.message)).toEqual([expect.stringContaining("LaTeX")]);
   });
 
+  it("reports a sentence that is still in English, but not a name or a short label", () => {
+    const src = flat({
+      ask: "Oleafly only asks once.",
+      label: "Fast math",
+      authors: "{{name}} et al.",
+      title: "Attention Is All You Need",
+      command: "biber knitr shell",
+    });
+    const issues = validateCatalog("common", "de", src, src, { doNotTranslate: ["Oleafly", "biber", "knitr", "shell"] });
+    expect(issues.map((issue) => `${issue.level} ${issue.key}: ${issue.message}`)).toEqual([
+      "error ask: value is still in English",
+    ]);
+  });
+
   it("validates the English source on its own", () => {
     const src = flat({ a: "Bad — dash", b: "Trailing ", files_many: "x" });
     const messages = validateSourceCatalog("common", "en", src, {}).map((i) => i.message);

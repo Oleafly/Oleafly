@@ -3289,13 +3289,13 @@
     "actions": {
       "install": "Установить",
       "repair": "Исправить",
-      "makeDefault": "Make default",
-      "stopDefault": "Stop using Oleafly"
+      "makeDefault": "Назначить по умолчанию",
+      "stopDefault": "Не использовать Oleafly"
     },
     "failed": {
       "install": "Не удалось установить. Попробуйте ещё раз.",
       "remove": "Не удалось удалить. Попробуйте ещё раз.",
-      "defaultApp": "Oleafly couldn't become the default for these files. Try again, or pick Oleafly in your system settings."
+      "defaultApp": "Не удалось сделать Oleafly приложением по умолчанию для этих файлов. Попробуйте ещё раз или выберите Oleafly в настройках системы."
     },
     "packaged": "Установлено вместе с пакетом Oleafly.",
     "quickAction": {
@@ -3329,32 +3329,32 @@
       "elsewhere": "Меню открывает другую копию Oleafly. Исправьте, чтобы использовать эту.",
       "moved": "Пункт ведёт к копии Oleafly, которая была перемещена. Исправьте, чтобы использовать эту.",
       "noDefaultFileManager": "В системе нет файлового менеджера по умолчанию для папок, поэтому этот пункт может открывать все папки в Oleafly. Удалите его.",
-      "noFileType": "This Mac doesn't know this file type, so Oleafly can't set it from here. In Finder, choose Get Info › Open with › Oleafly › Change All."
+      "noFileType": "Этот Mac не знает такой тип файлов, поэтому Oleafly не может настроить его отсюда. В Finder выберите «Свойства» › «Открыть в приложении» › «Oleafly» › «Настроить»."
     },
     "defaultLatex": {
-      "label": "LaTeX files (.tex)",
-      "description": "Double-click a .tex file to open it in Oleafly."
+      "label": "Файлы LaTeX (.tex)",
+      "description": "Дважды щёлкните файл .tex, чтобы открыть его в Oleafly."
     },
     "defaultTypst": {
-      "label": "Typst files (.typ)",
-      "description": "Double-click a .typ file to open it in Oleafly."
+      "label": "Файлы Typst (.typ)",
+      "description": "Дважды щёлкните файл .typ, чтобы открыть его в Oleafly."
     },
     "defaultMarkdown": {
-      "label": "Markdown files (.md)",
-      "description": "Double-click a .md or .markdown file to open it in Oleafly."
+      "label": "Файлы Markdown (.md)",
+      "description": "Дважды щёлкните файл .md или .markdown, чтобы открыть его в Oleafly."
     },
     "defaultQuarto": {
-      "label": "Quarto and R Markdown files",
-      "description": "Double-click a .qmd or .Rmd file to open it in Oleafly."
+      "label": "Файлы Quarto и R Markdown",
+      "description": "Дважды щёлкните файл .qmd или .Rmd, чтобы открыть его в Oleafly."
     },
     "defaultAppState": {
-      "installed": "Default",
-      "notInstalled": "Not default",
-      "needsAttention": "Not available"
+      "installed": "По умолчанию",
+      "notInstalled": "Не по умолчанию",
+      "needsAttention": "Недоступно"
     },
     "defaultAppConfirm": {
-      "macos": "If macOS asks, choose Use Oleafly. This row updates when you come back.",
-      "windows": "Pick Oleafly for this file type in Windows Settings. This row updates when you come back."
+      "macos": "Если macOS спросит, выберите «Использовать Oleafly». Эта строка обновится, когда вы вернётесь.",
+      "windows": "Выберите Oleafly для этого типа файлов в параметрах Windows. Эта строка обновится, когда вы вернётесь."
     }
   },
   "research": {

@@ -29,6 +29,7 @@ import {
   terminalNeedsReopen,
   useFolderAccessStore,
 } from "./folder-access";
+import { useProjectAvailabilityStore } from "./project-availability";
 
 const restricted: ProjectTrust = { trusted: false, source: null, parent: "papers", repository: null };
 const trusted: ProjectTrust = { trusted: true, source: "folder", parent: "papers", repository: null };
@@ -72,6 +73,19 @@ describe("folder access", () => {
     expect(folderIsRestricted(state, "linked-a")).toBe(false);
     expect(folderIsReadOnly(state, "linked-a")).toBe(false);
     expect(mocks.notifyError).not.toHaveBeenCalled();
+  });
+
+  it("marks the folder as missing instead of logging an error when it went away", async () => {
+    const missing = '@oleafly/error:{"code":"project.linked_missing","params":{"folder":"thesis"},"detail":null}';
+    useProjectAvailabilityStore.getState().reset("linked-a");
+    mocks.projectFolderStatus.mockRejectedValueOnce(missing);
+    await loadFolderAccess("linked-a");
+    expect(useProjectAvailabilityStore.getState().availability).toBe("missing");
+    expect(mocks.logError).not.toHaveBeenCalled();
+    mocks.projectFolderStatus.mockRejectedValueOnce("offline");
+    await loadFolderAccess("linked-a");
+    expect(mocks.logError).toHaveBeenCalledWith("read folder status", "offline");
+    useProjectAvailabilityStore.getState().reset(null);
   });
 
   it("drops an answer that arrives after another project opened", async () => {

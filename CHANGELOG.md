@@ -12,8 +12,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Send every open PDF annotation in a section to the assistant at once. Each section in the Annotations list has a send button that shows how many will go, subsections included, and a box that ticks or unticks them all. (#620)
 - In shared projects, your co-authors now get the assistant's changes as suggestions, and can accept or reject each one. Until now they went in as plain edits. It works for the built-in assistant, inline AI edits, edits applied from the PDF review and CLI agents, on an Oleafly Server and in live editing with your online LaTeX service. If you want the assistant to edit directly, open Suggesting options in the editor toolbar and turn off Suggest the assistant's changes. (#620)
 
+### Changed
+
+- Your first PDF from a LaTeX or Markdown project is ready in seconds, even without internet. The installer now includes the LaTeX files most papers need, which adds about 15 MB. Oleafly used to download them during the first compile, and that could take minutes on a slow connection. It still downloads less common packages when a document asks for them.
+
 ### Fixed
 
+- Ollama and other model servers on your own computer work when Windows or macOS is set to use a proxy. Oleafly sent those requests to the proxy, which answered "502 Bad Gateway". MCP servers and LanguageTool running on your computer had the same problem.
+- On Windows, jumping between the source and the PDF works when the project folder has a name in Chinese, Japanese or another script that TeX writes in the Windows code page.
+- On Windows, version history includes files in OneDrive and other synced folders once they are downloaded. It could take them for links and leave them out.
+- A click on the PDF goes to the right place in the source while the next compile runs, and after one that fails. The click could do nothing when the word was in another file or repeated many times.
+- Suggestions, hover help and error checks in Typst and LaTeX files keep working when you type an emoji. Some emoji could stop them.
+- On Windows, a save goes through when another program has the file open for a moment. It could fail with error 1175.
+- With TinyTeX, documents in Russian, Ukrainian, Bulgarian and Vietnamese compile once you accept the package offers. Oleafly missed some of the packages they need. For Russian and Ukrainian it also asked TeX Live for a language file that doesn't exist.
+- With TinyTeX, documents in Chinese that use `ctex` install and compile. The install could end in an error with every package in place, and the document never got a PDF. If that happened to you, compile again and accept any package Oleafly still offers.
+- A document that asks for the Fandol fonts says what to do about it. TeX Live no longer has them, and Oleafly kept offering to install them.
+- On Windows, Oleafly tells you when a file name has a character Windows doesn't allow, such as `:` or `?`. It used to say only that the file couldn't be renamed.
+- Downloading a template pack tries again when the server is busy. One busy answer used to stop the whole download.
+- If you rename or delete the main document right after it compiles, version history skips that compile and doesn't report a failure.
+- When you open a file that was moved or deleted outside Oleafly, the message says it's gone and the file list updates.
+- Skills load the first time you start Oleafly. They could stop with "Could not create the skills directory".
+- The texts for making Oleafly the default app for your files, and for running a project's code, are translated. They were in English in every language.
 - In live editing with an online LaTeX service, a change you saved in another app at the moment a co-author's text was being written to the same file could stay on your computer until the file changed again. It now reaches your co-authors right away.
 - Checkpoints no longer stop in a large project. Oleafly counted every file again in each checkpoint, even though a file that didn't change is stored only once, and stopped saving at 128 GB without a word. A 500 MB folder got there after about 260 checkpoints. The limit now applies only to an exported archive, and Export tells you when a history is too large for one.
 - When a project's version history is full, Oleafly says so and asks you to delete older checkpoints. It used to stop saving without telling you.

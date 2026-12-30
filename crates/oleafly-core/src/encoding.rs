@@ -53,6 +53,76 @@ pub fn decode_text(bytes: Vec<u8>) -> Option<String> {
     String::from_utf16(&units).ok()
 }
 
+pub fn decode_lines(bytes: &[u8], code_page: Option<u32>) -> String {
+    bytes
+        .split(|byte| *byte == b'\n')
+        .map(|line| decode_line(line, code_page))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+pub fn decode_line(line: &[u8], code_page: Option<u32>) -> String {
+    if let Ok(text) = std::str::from_utf8(line) {
+        return text.to_owned();
+    }
+    if let Some(encoding) = code_page.and_then(code_page_encoding) {
+        let (text, _, had_errors) = encoding.decode(line);
+        if !had_errors {
+            return text.into_owned();
+        }
+    }
+    String::from_utf8_lossy(line).into_owned()
+}
+
+fn code_page_encoding(code_page: u32) -> Option<&'static encoding_rs::Encoding> {
+    use encoding_rs::{
+        BIG5, EUC_KR, GB18030, GBK, IBM866, SHIFT_JIS, WINDOWS_1250, WINDOWS_1251, WINDOWS_1252,
+        WINDOWS_1253, WINDOWS_1254, WINDOWS_1255, WINDOWS_1256, WINDOWS_1257, WINDOWS_1258,
+        WINDOWS_874,
+    };
+    Some(match code_page {
+        936 => GBK,
+        54936 => GB18030,
+        950 => BIG5,
+        932 => SHIFT_JIS,
+        949 => EUC_KR,
+        866 => IBM866,
+        874 => WINDOWS_874,
+        1250 => WINDOWS_1250,
+        1251 => WINDOWS_1251,
+        1252 => WINDOWS_1252,
+        1253 => WINDOWS_1253,
+        1254 => WINDOWS_1254,
+        1255 => WINDOWS_1255,
+        1256 => WINDOWS_1256,
+        1257 => WINDOWS_1257,
+        1258 => WINDOWS_1258,
+        _ => return None,
+    })
+}
+
+#[cfg(windows)]
+pub fn console_code_page() -> Option<u32> {
+    // SAFETY: GetOEMCP takes no arguments and only reads a system setting.
+    Some(unsafe { windows_sys::Win32::Globalization::GetOEMCP() })
+}
+
+#[cfg(not(windows))]
+pub fn console_code_page() -> Option<u32> {
+    None
+}
+
+#[cfg(windows)]
+pub fn file_code_page() -> Option<u32> {
+    // SAFETY: GetACP takes no arguments and only reads a system setting.
+    Some(unsafe { windows_sys::Win32::Globalization::GetACP() })
+}
+
+#[cfg(not(windows))]
+pub fn file_code_page() -> Option<u32> {
+    None
+}
+
 pub fn truncate_utf8(text: &str, limit: usize) -> &str {
     let mut end = text.len().min(limit);
     while !text.is_char_boundary(end) {
@@ -109,6 +179,18 @@ mod tests {
         assert_eq!(decode_text(vec![0xff, 0xfe, 0x00]), None);
         assert_eq!(decode_text(vec![0xff, 0xfe, 0x00, 0xd8]), None);
         assert_eq!(decode_text(vec![0xc3]), None);
+    }
+
+    #[test]
+    fn output_in_a_windows_code_page_reads_as_text() {
+        let message = "'node' \u{4e0d}\u{662f}\u{5185}\u{90e8}\u{6216}\u{5916}\u{90e8}\u{547d}\u{4ee4}\u{3002}";
+        let (bytes, _, _) = encoding_rs::GBK.encode(message);
+        assert_eq!(decode_lines(&bytes, Some(936)), message);
+        assert_eq!(decode_lines(message.as_bytes(), Some(936)), message);
+        assert_eq!(decode_lines(b"plain", None), "plain");
+        assert!(decode_lines(&bytes, None).starts_with("'node' "));
+        assert_eq!(console_code_page().is_some(), cfg!(windows));
+        assert_eq!(file_code_page().is_some(), cfg!(windows));
     }
 
     #[test]

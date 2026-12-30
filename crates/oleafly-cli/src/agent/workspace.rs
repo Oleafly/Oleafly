@@ -120,17 +120,6 @@ fn lock<T>(value: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-#[cfg(windows)]
-fn is_reparse_point(metadata: &std::fs::Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt as _;
-    metadata.file_attributes() & 0x400 != 0
-}
-
-#[cfg(not(windows))]
-fn is_reparse_point(_metadata: &std::fs::Metadata) -> bool {
-    false
-}
-
 /// The permissions a file written over another keeps: the old file's, so an
 /// edit never drops the executable bit of a script. Windows has no mode to
 /// carry, and a read-only flag would stop the rename.
@@ -268,7 +257,7 @@ pub(crate) fn protected_folders(root: &Path) -> Vec<PathBuf> {
             let Ok(metadata) = std::fs::symlink_metadata(entry.path()) else {
                 continue;
             };
-            if metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+            if metadata.file_type().is_symlink() {
                 continue;
             }
             if is_protected_name(&name) {
@@ -406,7 +395,7 @@ fn walk_entry(
     let Ok(metadata) = std::fs::symlink_metadata(entry.path()) else {
         return Ok(true);
     };
-    if metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+    if metadata.file_type().is_symlink() {
         counts.links += 1;
         return Ok(true);
     }

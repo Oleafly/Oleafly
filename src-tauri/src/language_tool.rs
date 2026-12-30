@@ -6,6 +6,8 @@ use futures_util::StreamExt;
 use reqwest::Url;
 use serde::{Deserialize, Serialize};
 
+use oleafly_agent::is_this_computer;
+
 use crate::app_error::AppError;
 
 const MAX_TEXT_CHARS: usize = 60_000;
@@ -19,14 +21,16 @@ const STATUS_TIMEOUT: Duration = Duration::from_secs(8);
 const DISABLED_CATEGORIES: &str = "TYPOS,TYPOGRAPHY,CASING";
 const DISABLED_RULES: &str = "WHITESPACE_RULE,CONSECUTIVE_SPACES,SENTENCE_WHITESPACE,COMMA_PARENTHESIS_WHITESPACE,UPPERCASE_SENTENCE_START,PARAGRAPH_REPEAT_BEGINNING_RULE,DOUBLE_PUNCTUATION";
 
-static CLIENT: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| {
+fn client_builder() -> reqwest::ClientBuilder {
     reqwest::Client::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .redirect(reqwest::redirect::Policy::none())
         .user_agent("Oleafly")
-        .build()
-        .ok()
-});
+}
+
+static CLIENT: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| client_builder().build().ok());
+static DIRECT_CLIENT: LazyLock<Option<reqwest::Client>> =
+    LazyLock::new(|| client_builder().no_proxy().build().ok());
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -101,15 +105,6 @@ fn address(url: &Url) -> Option<IpAddr> {
         .ok()
 }
 
-fn is_this_computer(url: &Url) -> bool {
-    match address(url) {
-        Some(address) => address.is_loopback(),
-        None => url
-            .host_str()
-            .is_some_and(|name| name == "localhost" || name.ends_with(".localhost")),
-    }
-}
-
 fn is_private_network(url: &Url) -> bool {
     match address(url) {
         Some(IpAddr::V4(address)) => address.is_private(),
@@ -171,8 +166,13 @@ async fn read_reply(request: reqwest::RequestBuilder) -> Result<Vec<u8>, String>
     Ok(body)
 }
 
-fn client() -> Result<&'static reqwest::Client, String> {
-    CLIENT
+fn client(url: &Url) -> Result<&'static reqwest::Client, String> {
+    let client = if is_this_computer(url) {
+        &DIRECT_CLIENT
+    } else {
+        &CLIENT
+    };
+    client
         .as_ref()
         .ok_or_else(|| code("language_tool.unreachable"))
 }
@@ -235,7 +235,7 @@ async fn check(
         return Err(code("language_tool.unsupported_language"));
     }
     let url = endpoint(server, "check", offline)?;
-    let body = read_reply(client()?.post(url).timeout(CHECK_TIMEOUT).form(&[
+    let body = read_reply(client(&url)?.post(url).timeout(CHECK_TIMEOUT).form(&[
         ("language", language),
         ("text", text),
         ("disabledCategories", DISABLED_CATEGORIES),
@@ -247,7 +247,7 @@ async fn check(
 
 async fn status(server: &str, offline: bool) -> Result<LanguageToolStatus, String> {
     let url = endpoint(server, "languages", offline)?;
-    let body = read_reply(client()?.get(url).timeout(STATUS_TIMEOUT)).await?;
+    let body = read_reply(client(&url)?.get(url).timeout(STATUS_TIMEOUT)).await?;
     let languages: Vec<ReplyLanguage> =
         serde_json::from_slice(&body).map_err(|_| code("language_tool.invalid_response"))?;
     if languages.is_empty() {

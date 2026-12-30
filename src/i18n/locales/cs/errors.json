@@ -4,6 +4,7 @@
   "project": {
     "name_empty": "Název projektu nesmí být prázdný.",
     "name_conflict": "Projekt s názvem {{name}} už existuje.",
+    "name_not_allowed_windows": "Windows nepovolují název „{{name}}“. Vynechte znaky < > : \" | ? * i tečku nebo mezeru na konci a nepoužívejte vyhrazené názvy, například CON nebo AUX.",
     "import_failed": "Pandoc nedokázal tento dokument importovat.",
     "folder_unavailable": "Nepodařilo se vyhradit novou složku projektu.",
     "not_found": "Tento projekt už ve vaší knihovně není.",
@@ -176,6 +177,7 @@
     "missing_files_count": "Vyberte jeden až osm chybějících souborů LaTeXu.",
     "invalid_package_file": "Oleafly nemůže vyhledat {{file}} jako soubor balíčku LaTeXu.",
     "package_no_provider": "TeX Live nemá žádný balíček, který by poskytoval {{file}}. Pokud tento soubor patří k šabloně vaší univerzity nebo nakladatele, přidejte jej do projektu z původní šablony.",
+    "fandol_fonts_removed": "TeX Live už písma Fandol neobsahuje. Změňte v dokumentu fontset=fandol na fontset=yinshui, nebo tento projekt přepněte na Tectonic, který je stále má.",
     "package_several_providers": "Soubor {{file}} poskytuje několik balíčků TeX Live: {{packages}}. Vyhledejte je v Nastavení > Enginy > LaTeX a nainstalujte ten, který vaše šablona potřebuje.",
     "package_install_had_no_effect": "Balíček se nainstaloval, ale {{files}} se stále nepodařilo najít. Nainstalujte jej pomocí vlastního správce balíčků své distribuce TeXu a spusťte kompilaci znovu.",
     "explain": {

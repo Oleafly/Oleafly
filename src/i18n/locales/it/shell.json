@@ -2160,19 +2160,19 @@
     }
   },
   "defaultAppsOffer": {
-    "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
+    "title": "Aprire i tuoi documenti con Oleafly?",
+    "body": "Scegli i tipi di file da aprire in Oleafly quando fai doppio clic. Oleafly lo chiede una volta sola. Puoi cambiarlo in seguito in Impostazioni › Generali › Sistema.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
       "markdown": "Markdown (.md)",
-      "quarto": "Quarto and R Markdown (.qmd, .Rmd)"
+      "quarto": "Quarto e R Markdown (.qmd, .Rmd)"
     },
-    "use": "Use Oleafly",
-    "keep": "Keep my apps",
-    "done": "Done. These files now open in Oleafly.",
-    "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
+    "use": "Usa Oleafly",
+    "keep": "Mantieni le mie app",
+    "done": "Fatto. Ora questi file si aprono in Oleafly.",
+    "doneMac": "Fatto. Se macOS ti chiede di confermare un tipo che ora viene aperto da un'altra app, scegli Usa Oleafly.",
+    "failed": "Impossibile modificare alcuni tipi di file. Riprova in Impostazioni › Generali › Sistema."
   },
   "regions": {
     "sidebar": "Barra laterale",

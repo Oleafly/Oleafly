@@ -2,6 +2,7 @@ import { create } from "zustand";
 import {
   DEFAULT_OVERLEAF_SERVER,
   isOverleafError,
+  logSignInFailure,
   overleafImportProjects,
   overleafInviteAccept,
   overleafLinkJoin,
@@ -225,7 +226,7 @@ async function signInVia(
     if (isOverleafError(error, "sign_in_cancelled")) {
       set({ phase: "signed-out", signingWith: null });
     } else {
-      void logError("overleaf sign in", error);
+      logSignInFailure(error);
       set({ phase: "signed-out", signingWith: null, error });
     }
     return false;

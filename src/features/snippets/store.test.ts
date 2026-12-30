@@ -157,6 +157,21 @@ describe("snippets in the project folder", () => {
     expect(JSON.parse(text)).toMatchObject({ lem: { prefix: "lem", body: "x" } });
     expect(mocks.writeSnippetFile).not.toHaveBeenCalled();
   });
+
+  it("logs a folder it can't read, but leaves a missing one to the folder notice", async () => {
+    const missing = '@oleafly/error:{"code":"project.linked_missing","params":{"folder":"thesis"},"detail":null}';
+    await loaded();
+    const { useProjectAvailabilityStore } = await import("@/store/project-availability");
+    useProjectAvailabilityStore.getState().reset("p");
+    mocks.listProjectSnippetFiles.mockRejectedValue(missing);
+    openProject("p");
+    await vi.waitFor(() => expect(useProjectAvailabilityStore.getState().availability).toBe("missing"));
+    expect(mocks.logError).not.toHaveBeenCalled();
+    mocks.listProjectSnippetFiles.mockRejectedValue("offline");
+    openProject(null);
+    openProject("p");
+    await vi.waitFor(() => expect(mocks.logError).toHaveBeenCalledWith(expect.any(String), "offline"));
+  });
 });
 
 describe("loading the library", () => {

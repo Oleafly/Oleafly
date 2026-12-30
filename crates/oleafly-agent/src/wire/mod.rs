@@ -603,6 +603,7 @@ pub fn request_builder(
     resolved: &Resolved,
     streaming: bool,
 ) -> reqwest::RequestBuilder {
+    let client = crate::client_for(client, resolved.wire.base_url());
     let builder = match &resolved.wire {
         Wire::OpenAiResponses { base_url } => {
             client.post(format!("{}/responses", base_url.trim_end_matches('/')))

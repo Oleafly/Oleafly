@@ -345,6 +345,13 @@ function safeCommonSuffixLength(
   return length;
 }
 
+const LONE_SURROGATE = /\p{Surrogate}/gu;
+
+/** `text` with half characters replaced: Tauri can't parse a message that holds one. */
+function wellFormed(text: string): string {
+  return text.replace(LONE_SURROGATE, "\uFFFD");
+}
+
 /** Builds the one-range edit required by LSP incremental synchronization. */
 export function createIncrementalContentChange(
   previousText: string,
@@ -862,7 +869,9 @@ export class LanguageServiceClient {
     });
     if (this.negotiated.textDocumentSync.openClose) {
       const epoch = this.beginDiagnosticEpoch(item.uri);
-      await this.sendNotification("textDocument/didOpen", params);
+      await this.sendNotification("textDocument/didOpen", {
+        textDocument: { ...item, text: wellFormed(item.text) },
+      } satisfies DidOpenTextDocumentParams);
       this.startDiagnosticBarrier(item.uri, epoch);
     }
   }
@@ -911,11 +920,11 @@ export class LanguageServiceClient {
     if (changeKind !== "none") {
       const contentChanges =
         changeKind === "full"
-          ? [{ text }]
+          ? [{ text: wellFormed(text) }]
           : [
               createIncrementalContentChange(
-                current.text,
-                text,
+                wellFormed(current.text),
+                wellFormed(text),
                 this.positionEncoding,
               ),
             ];
@@ -1052,7 +1061,7 @@ export class LanguageServiceClient {
     if (!save.enabled) return;
     await this.sendNotification("textDocument/didSave", {
       textDocument: params.textDocument,
-      ...(save.includeText ? { text: document.text } : {}),
+      ...(save.includeText ? { text: wellFormed(document.text) } : {}),
     } satisfies DidSaveTextDocumentParams);
   }
 

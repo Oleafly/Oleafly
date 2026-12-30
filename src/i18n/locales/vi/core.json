@@ -407,6 +407,7 @@
     "updatedYesterday": "Cập nhật hôm qua",
     "autosaveFailed": "Không lưu được thay đổi của bạn. Chúng vẫn còn trong trình soạn thảo.",
     "openFileFailed": "Không mở được \"{{path}}\". Xem nhật ký ứng dụng để biết chi tiết.",
+    "openFileGone": "\"{{path}}\" không còn trong thư mục dự án. Có thể tệp đã bị di chuyển hoặc xoá.",
     "changedOnDiskElsewhere": "{{path}} đã thay đổi trên đĩa nên Oleafly không lưu nó. Hãy mở tệp để chọn phiên bản muốn giữ."
   },
   "projectDiagnostics": {

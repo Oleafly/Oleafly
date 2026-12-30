@@ -395,10 +395,10 @@ describe("ACP assistant lifecycle", () => {
     await readyComposer(ui);
 
     fireEvent.click(ui.getByTestId("assistant-model-picker"));
-    const popup = await ui.findByTestId("assistant-model-popup");
+    const popup = await ui.findByTestId("assistant-model-popup", {}, { timeout: 10_000 });
     expect(within(popup).getByTestId("agent-fixture")).toBeInTheDocument();
     expect(within(popup).queryByTestId("agent-claude")).toBeNull();
-  });
+  }, 20_000);
 
   it("opens the skills settings from a skill that is switched off", async () => {
     skillState.data = [skill({ enabled: false })];

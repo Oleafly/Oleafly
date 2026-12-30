@@ -409,12 +409,12 @@
     "grammarEnglishOnly": "Проверка грамматики работает только для документов на английском.",
     "spellLanguageNotDownloaded": "{{name}} (не скачан)",
     "code": {
-      "title": "Code on this computer",
-      "run": "Run this project's code when compiling",
-      "hint": "R, Python and Julia chunks and LaTeX shell commands run with your permissions. Oleafly keeps this choice until you turn it off here.",
-      "restrictedHint": "Trust this folder first. Code never runs in a folder you haven't trusted.",
-      "trust": "Trust this folder",
-      "stopTrusting": "Stop trusting this folder"
+      "title": "Код на этом компьютере",
+      "run": "Запускать код этого проекта при компиляции",
+      "hint": "Блоки кода R, Python и Julia и команды shell в LaTeX запускаются с вашими правами. Oleafly сохраняет этот выбор, пока вы не выключите его здесь.",
+      "restrictedHint": "Сначала отметьте эту папку как доверенную. Код никогда не запускается в папке, которой вы не доверяете.",
+      "trust": "Доверять этой папке",
+      "stopTrusting": "Больше не доверять этой папке"
     }
   },
   "table": {

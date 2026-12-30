@@ -2458,6 +2458,9 @@ async fn finish_compile(
     let html_output = fresh_html_output(&spec, &retained_stale);
     let output_id = verify_compile_output(capabilities, &spec, retained_stale).await?;
     let has_pdf = output_id.is_some();
+    if let Some(synctex) = spec.artifacts.synctex.as_ref().filter(|_| has_pdf) {
+        crate::synctex::new_pdf_is_shown(synctex);
+    }
     let has_output = has_pdf || html_output.is_some();
     let mut errors = request.engine.parse_errors(&log);
     errors.extend(request.engine.compile_notes(&spec, &request.options, &log));
@@ -3422,6 +3425,7 @@ async fn prepare_compile_artifacts(
     let tex_working_dir = spec.working_dir.clone();
     let retained = tokio::task::spawn_blocking(move || {
         clear_latexmk_page_files(engine, &cleanup_artifacts);
+        keep_shown_synctex(&cleanup_artifacts);
         let retained = clear_stale_compile_artifacts(&cleanup_artifacts, biber_control.as_deref());
         if let Some((project_dir, main_document)) = shipped_bibliography_source {
             seed_project_bibliography(&project_dir, &main_document, &cleanup_artifacts.output_dir);
@@ -3457,33 +3461,41 @@ async fn prepare_compile_artifacts(
     Ok(retained)
 }
 
-static TECTONIC_PREFETCH_SEEDED: std::sync::Once = std::sync::Once::new();
-const TECTONIC_CACHE_PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+static TECTONIC_CACHE_SEEDED: std::sync::Once = std::sync::Once::new();
+const TECTONIC_CACHE_PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
 
-fn seed_tectonic_prefetch_with(tectonic: &Path) {
+fn seed_tectonic_cache_with(tectonic: &Path) -> std::io::Result<()> {
     let mut command = std::process::Command::new(tectonic);
     command
         .args(oleafly_core::engine_spec::TECTONIC_CACHE_DIR_ARGS)
         .no_console();
-    let Ok(output) =
-        crate::proc::output_contained_with_timeout(command, TECTONIC_CACHE_PROBE_TIMEOUT)
-    else {
-        return;
-    };
-    if output.status.success() {
-        oleafly_core::engine_spec::seed_tectonic_prefetch(&String::from_utf8_lossy(&output.stdout));
-    }
+    let output = crate::proc::output_contained_with_timeout(command, TECTONIC_CACHE_PROBE_TIMEOUT)?;
+    let shown = String::from_utf8_lossy(&output.stdout);
+    let bundles = oleafly_core::engine_spec::tectonic_bundle_cache_dir(&shown)
+        .filter(|_| output.status.success())
+        .ok_or_else(|| std::io::Error::other("tectonic named no cache folder"))?;
+    let starter = crate::tex_starter::seed(&bundles);
+    oleafly_core::engine_spec::seed_tectonic_prefetch(&shown);
+    starter
 }
 
-async fn seed_tectonic_prefetch(args: &[String]) {
-    if TECTONIC_PREFETCH_SEEDED.is_completed() || args.iter().any(|arg| arg == "--only-cached") {
+async fn seed_tectonic_cache() {
+    if TECTONIC_CACHE_SEEDED.is_completed() {
         return;
     }
     let Ok(tectonic) = resolve_bundled_sidecar("tectonic") else {
         return;
     };
     let _ = tokio::task::spawn_blocking(move || {
-        TECTONIC_PREFETCH_SEEDED.call_once(|| seed_tectonic_prefetch_with(&tectonic));
+        TECTONIC_CACHE_SEEDED.call_once(|| {
+            if let Err(error) = seed_tectonic_cache_with(&tectonic) {
+                crate::logsafe::error(
+                    "TeX starter files not unpacked",
+                    serde_json::json!({ "code": error.raw_os_error() }),
+                    serde_json::json!({ "error": error.to_string() }),
+                );
+            }
+        });
     })
     .await;
 }
@@ -3505,7 +3517,7 @@ async fn execute_compile_spec(
     match &spec.executable {
         EngineExecutable::BundledSidecar(name) => {
             if name == &"tectonic" {
-                seed_tectonic_prefetch(&spec.args).await;
+                seed_tectonic_cache().await;
             }
             let (output, exit_code) = run_bundled_with_environment(
                 &request.log,
@@ -3559,7 +3571,7 @@ async fn execute_compile_spec(
         }
         EngineExecutable::ExternalPath(path) => {
             if request.engine.id() == DocumentEngineId::Markdown {
-                seed_tectonic_prefetch(&spec.args).await;
+                seed_tectonic_cache().await;
             }
             let (output, exit_code) = run_external_with_environment(
                 &request.log,
@@ -4497,6 +4509,15 @@ fn clear_latexmk_page_files(engine: DocumentEngineId, artifacts: &EngineArtifact
     };
     for extension in ["xdv", "dvi"] {
         let _ = std::fs::remove_file(pdf.with_extension(extension));
+    }
+}
+
+fn keep_shown_synctex(artifacts: &EngineArtifacts) {
+    let Some(synctex) = &artifacts.synctex else {
+        return;
+    };
+    if let Err(error) = crate::synctex::keep_for_shown_pdf(synctex) {
+        let _ = crate::project::append_app_log(error);
     }
 }
 

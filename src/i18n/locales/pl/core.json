@@ -443,6 +443,7 @@
     "updatedYesterday": "Zaktualizowano wczoraj",
     "autosaveFailed": "Nie udało się zapisać zmian. Nadal są w edytorze.",
     "openFileFailed": "Nie można otworzyć pliku „{{path}}”. Szczegóły znajdziesz w dzienniku aplikacji.",
+    "openFileGone": "Pliku „{{path}}” nie ma już w folderze projektu. Mógł zostać przeniesiony lub usunięty.",
     "changedOnDiskElsewhere": "Plik {{path}} zmienił się na dysku, więc Oleafly go nie zapisał. Otwórz go, aby wybrać, którą wersję zachować."
   },
   "projectDiagnostics": {

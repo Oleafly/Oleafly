@@ -16,7 +16,7 @@ vi.mock("@/lib/overleaf", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/overleaf")>()),
   ...api,
 }));
-vi.mock("@/lib/log", () => ({ logError: vi.fn(async () => {}) }));
+vi.mock("@/lib/log", () => ({ logError: vi.fn(async () => {}), logWarning: vi.fn(async () => {}) }));
 
 import { useOverleafImportStore } from "./overleaf-import";
 

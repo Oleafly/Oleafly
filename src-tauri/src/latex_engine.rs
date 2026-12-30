@@ -346,7 +346,10 @@ fn tlmgr_is_managed(tlmgr: &str) -> bool {
 }
 
 async fn update_managed_tlmgr(tlmgr: &str, repository: Option<&str>) -> Result<(), String> {
-    let args = packages::with_repository(&["update".to_string(), "--self".to_string()], repository);
+    let args = packages::with_repository(
+        &["update", "--self", "texlive-scripts"].map(String::from),
+        repository,
+    );
     let output = run_tex_utility(Path::new(tlmgr), &args, TLMGR_MUTATION_TIMEOUT).await?;
     if output.success {
         return Ok(());
@@ -365,11 +368,41 @@ async fn run_tlmgr_mutation(
 ) -> Result<TexUtilityOutput, String> {
     let command = packages::with_repository(args, repository);
     let output = run_tex_utility(Path::new(tlmgr), &command, TLMGR_MUTATION_TIMEOUT).await?;
-    if !may_update_itself || !tlmgr_wants_self_update(&output) {
+    if !may_update_itself {
+        return Ok(output);
+    }
+    if fmtutil_is_older_than_tlmgr(&output) {
+        return finish_format_rebuild(tlmgr, repository, output).await;
+    }
+    if !tlmgr_wants_self_update(&output) {
         return Ok(output);
     }
     update_managed_tlmgr(tlmgr, repository).await?;
     run_tex_utility(Path::new(tlmgr), &command, TLMGR_MUTATION_TIMEOUT).await
+}
+
+fn fmtutil_is_older_than_tlmgr(output: &TexUtilityOutput) -> bool {
+    format!("{}\n{}", output.stdout, output.stderr)
+        .contains("fmtutil [ERROR]: multiple commands found")
+}
+
+async fn finish_format_rebuild(
+    tlmgr: &str,
+    repository: Option<&str>,
+    installed: TexUtilityOutput,
+) -> Result<TexUtilityOutput, String> {
+    update_managed_tlmgr(tlmgr, repository).await?;
+    if let Some(fmtutil) = sibling_tool(Path::new(tlmgr), "fmtutil-sys") {
+        let rebuilt =
+            run_tex_utility(&fmtutil, &["--missing".to_string()], TLMGR_MUTATION_TIMEOUT).await?;
+        if !rebuilt.success {
+            return Ok(rebuilt);
+        }
+    }
+    Ok(TexUtilityOutput {
+        success: true,
+        ..installed
+    })
 }
 
 /// Search `root` for `bin/<platform>/<name>` (TeX distributions nest binaries
@@ -3722,10 +3755,50 @@ mod tests {
             assert_eq!(output.stdout.trim(), "installed");
             assert_eq!(
                 std::fs::read_to_string(calls).unwrap(),
-                "install\n--\ncjk\nupdate\n--self\ninstall\n--\ncjk\n"
+                "install\n--\ncjk\nupdate\n--self\ntexlive-scripts\ninstall\n--\ncjk\n"
             );
             drop(root);
         }
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_install_whose_format_step_met_an_older_fmtutil_is_finished() {
+        const OLDER_FMTUTIL: &str = "if [ \"$1\" = update ]; then exit 0; fi\n\
+             echo 'tlmgr: package repository https://example.test (verified)'\n\
+             echo 'fmtutil [ERROR]: multiple commands found: byengine byfmt' >&2\nexit 2";
+        let args = ["install".to_string(), "--".into(), "ctex".into()];
+        for rebuild in [0, 1] {
+            let (root, manager, calls) = recording_manager(OLDER_FMTUTIL);
+            write_test_script(
+                &root.path().join("fmtutil-sys"),
+                &format!(
+                    "#!/bin/sh\nprintf 'fmtutil %s\\n' \"$@\" >> '{}'\necho 'failed to build uplatex' >&2\nexit {rebuild}\n",
+                    calls.display()
+                ),
+            );
+            let output = run_tlmgr_mutation(&manager, &args, None, true)
+                .await
+                .unwrap();
+            assert_eq!(output.success, rebuild == 0);
+            assert_eq!(
+                output.stderr.contains("failed to build uplatex"),
+                rebuild != 0
+            );
+            assert_eq!(
+                std::fs::read_to_string(calls).unwrap(),
+                "install\n--\nctex\nupdate\n--self\ntexlive-scripts\nfmtutil --missing\n"
+            );
+        }
+        let (_root, manager, calls) = recording_manager(OLDER_FMTUTIL);
+        let output = run_tlmgr_mutation(&manager, &args, None, false)
+            .await
+            .unwrap();
+        assert!(!output.success);
+        assert_eq!(
+            std::fs::read_to_string(calls).unwrap(),
+            "install\n--\nctex\n"
+        );
     }
 
     #[cfg(unix)]
@@ -3743,7 +3816,7 @@ mod tests {
         assert!(error.contains("tlmgr update --self"), "{error}");
         assert_eq!(
             std::fs::read_to_string(calls).unwrap(),
-            "install\n--\ncjk\nupdate\n--self\ninstall\n--\ncjk\n"
+            "install\n--\ncjk\nupdate\n--self\ntexlive-scripts\ninstall\n--\ncjk\n"
         );
     }
 
@@ -3762,7 +3835,7 @@ mod tests {
         assert!(error.contains("cannot reach the repository"), "{error}");
         assert_eq!(
             std::fs::read_to_string(calls).unwrap(),
-            "install\n--\ncjk\nupdate\n--self\n"
+            "install\n--\ncjk\nupdate\n--self\ntexlive-scripts\n"
         );
     }
 
@@ -4060,7 +4133,7 @@ mod tests {
         assert!(message.contains("Installed"), "{message}");
         assert_eq!(
             std::fs::read_to_string(&calls).unwrap(),
-            "install\n--\ncjk\nupdate\n--self\ninstall\n--\ncjk\n"
+            "install\n--\ncjk\nupdate\n--self\ntexlive-scripts\ninstall\n--\ncjk\n"
         );
     }
 
@@ -4078,7 +4151,7 @@ mod tests {
             .unwrap();
         assert!(std::fs::read_to_string(&calls)
             .unwrap()
-            .contains("update\n--self\n"));
+            .contains("update\n--self\ntexlive-scripts\n"));
     }
 
     #[cfg(unix)]
@@ -4105,7 +4178,7 @@ mod tests {
         assert_eq!(
             std::fs::read_to_string(&calls).unwrap(),
             format!(
-                "install\n--\ncjk\ninstall\n{archived}--\ncjk\nupdate\n--self\n{archived}install\n{archived}--\ncjk\n"
+                "install\n--\ncjk\ninstall\n{archived}--\ncjk\nupdate\n--self\ntexlive-scripts\n{archived}install\n{archived}--\ncjk\n"
             )
         );
     }

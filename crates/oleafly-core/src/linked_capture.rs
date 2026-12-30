@@ -15,27 +15,11 @@ pub fn is_skipped_directory(name: &str) -> bool {
 }
 
 pub fn is_never_read(metadata: &Metadata) -> bool {
-    metadata.file_type().is_symlink()
-        || is_reparse_point(metadata)
-        || crate::is_cloud_placeholder(metadata)
+    metadata.file_type().is_symlink() || crate::is_cloud_placeholder(metadata)
 }
 
 pub fn is_large(bytes: u64) -> bool {
     bytes > LARGE_FILE_BYTES
-}
-
-/// Whether an entry is a Windows reparse point (a junction, a mount point,
-/// or a cloud file), which a capture never opens. Always false elsewhere.
-#[cfg(windows)]
-pub fn is_reparse_point(metadata: &Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt;
-    const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
-    metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
-}
-
-#[cfg(not(windows))]
-pub fn is_reparse_point(_metadata: &Metadata) -> bool {
-    false
 }
 
 #[cfg(test)]

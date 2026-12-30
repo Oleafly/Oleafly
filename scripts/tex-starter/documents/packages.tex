@@ -1,0 +1,44 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,amsfonts,mathtools,bm,nicefrac,mathrsfs}
+\usepackage{graphicx,xcolor,float,wrapfig,subcaption,caption,rotating,adjustbox}
+\usepackage{booktabs,multirow,tabularx,longtable,array,makecell,colortbl,dcolumn}
+\usepackage{enumitem,titlesec,fancyhdr,setspace,parskip,multicol,placeins,appendix}
+\usepackage{listings,verbatim,fancyvrb,algorithm,algpseudocode,siunitx}
+\usepackage{microtype,csquotes,textcomp,xspace,etoolbox,soul,ulem,lineno,authblk,comment}
+\usepackage{tikz,pgfplots,tcolorbox,todonotes,pdfpages,lipsum,blindtext}
+\usetikzlibrary{arrows.meta,positioning,shapes,calc,fit,backgrounds,decorations.pathreplacing,matrix,patterns,shadows,trees,mindmap,intersections}
+\pgfplotsset{compat=1.17}
+\usepackage[numbers]{natbib}
+\usepackage{url,hyperref,bookmark,cleveref}
+\newtheorem{theorem}{Theorem}
+\lstset{language=Python,basicstyle=\ttfamily\small}
+\title{Common packages}
+\author[1]{A. Author}
+\affil[1]{An Institute}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}\lipsum[1][1-2]\end{abstract}
+\tableofcontents
+\section{Text}\label{sec:text}
+Text \textbf{bold} \textit{italic} \textbf{\textit{both}} \emph{slanted} \textsc{Small Caps} \texttt{code \textbf{bold}} \textsf{sans \textbf{bold}}.
+{\tiny a}{\scriptsize b}{\footnotesize c}{\small d}{\large e}{\Large f}{\LARGE g}{\huge h}{\Huge i}
+\[ \int_0^\infty \sum_{n=1}^N \mathbf{x}_n \mathcal{L} \mathbb{R} \mathfrak{g} \alpha\beta \leq \frac{\sqrt{x}}{y^{2^{3}}} \]
+\begin{theorem}See \cref{sec:text}, \cref{tab:t} and \url{https://oleafly.com}.\end{theorem}
+\begin{lstlisting}
+def f(x): return x
+\end{lstlisting}
+\begin{algorithm}\caption{Loop}\begin{algorithmic}[1]\For{$i \gets 1$ to $n$}\State $x \gets \SI{3}{\meter}$\EndFor\end{algorithmic}\end{algorithm}
+\begin{table}\centering\caption{T}\label{tab:t}\begin{tabular}{lS}\toprule {A} & {B}\\\midrule \multirow{2}{*}{a} & 1.5\\ & 2.5\\\bottomrule\end{tabular}\end{table}
+\begin{figure}\begin{subfigure}{.5\textwidth}\includegraphics[width=\linewidth]{example-image}\caption{a}\end{subfigure}\begin{subfigure}{.5\textwidth}\includegraphics[width=\linewidth]{example-image-a}\caption{b}\end{subfigure}\caption{F}\end{figure}
+\begin{tikzpicture}\node[draw,circle](a){a};\node[right=of a,draw](b){b};\draw[-{Stealth}](a)--(b);\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}\addplot{x^2};\end{axis}\end{tikzpicture}
+\begin{tcolorbox}[title=Box]Boxed\end{tcolorbox}
+\todo{note}
+\bibliographystyle{plainnat}
+\begin{thebibliography}{1}\bibitem{a} A.\end{thebibliography}
+\end{document}

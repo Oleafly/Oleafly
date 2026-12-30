@@ -15,11 +15,11 @@ import { useLeadWindow } from "@/lib/lead-window";
 import { loadNamespace } from "@/i18n";
 import { useCatalogUpdates } from "@/i18n/use-catalog-updates";
 import { CLOUD_PROGRESS_EVENT, cloudWaitForChanges, type CloudProgress } from "@/lib/cloud";
-import { logError } from "@/lib/log";
+import { logError, logWarning } from "@/lib/log";
 import { watchSettingsSources } from "@/lib/settings-file/transfer";
 import { SET_THEME_PREFERENCE_EVENT, TOGGLE_THEME_EVENT } from "@/lib/theme";
 import { THEME_CUSTOMIZATION_CHANGED_EVENT } from "@/lib/theme-customization";
-import { cloudAttentionReasons, useCloudStore } from "@/store/cloud";
+import { cloudAttentionReasons, isCloudOutage, useCloudStore } from "@/store/cloud";
 import { useFilesStore } from "@/store/files";
 import { useLibraryLayoutStore } from "@/store/library-layout";
 import { useSettingsStore } from "@/store/settings";
@@ -190,7 +190,9 @@ export default function CloudSyncKeeper() {
         }
         return { failures: 0, wait: result.retryAfterMs ?? 0 };
       } catch (error) {
-        if (failures === 0 && !stopped) void logError("cloud wait for changes", error);
+        if (failures === 0 && !stopped) {
+          void (isCloudOutage(error) ? logWarning : logError)("cloud wait for changes", error);
+        }
         return { failures: failures + 1, wait: waitRetryDelay(failures + 1) };
       }
     };

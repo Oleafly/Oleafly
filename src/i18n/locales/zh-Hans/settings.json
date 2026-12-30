@@ -3208,13 +3208,13 @@
     "actions": {
       "install": "安装",
       "repair": "修复",
-      "makeDefault": "Make default",
-      "stopDefault": "Stop using Oleafly"
+      "makeDefault": "设为默认",
+      "stopDefault": "停止使用 Oleafly"
     },
     "failed": {
       "install": "无法安装，请重试。",
       "remove": "无法移除，请重试。",
-      "defaultApp": "Oleafly couldn't become the default for these files. Try again, or pick Oleafly in your system settings."
+      "defaultApp": "无法将 Oleafly 设为这些文件的默认应用。请重试，或在系统设置中选择 Oleafly。"
     },
     "packaged": "已随 Oleafly 软件包安装。",
     "quickAction": {
@@ -3248,32 +3248,32 @@
       "elsewhere": "菜单会打开另一份 Oleafly。修复后将使用当前这份。",
       "moved": "它指向一份已移动的 Oleafly。修复后将使用当前这份。",
       "noDefaultFileManager": "系统没有为文件夹设置默认文件管理器，此条目可能会让所有文件夹都用 Oleafly 打开。请移除它。",
-      "noFileType": "This Mac doesn't know this file type, so Oleafly can't set it from here. In Finder, choose Get Info › Open with › Oleafly › Change All."
+      "noFileType": "这台 Mac 无法识别此文件类型，因此 Oleafly 不能在这里设置。请在访达中选择“显示简介” › “打开方式” › “Oleafly” › “全部更改”。"
     },
     "defaultLatex": {
-      "label": "LaTeX files (.tex)",
-      "description": "Double-click a .tex file to open it in Oleafly."
+      "label": "LaTeX 文件（.tex）",
+      "description": "双击 .tex 文件即可在 Oleafly 中打开。"
     },
     "defaultTypst": {
-      "label": "Typst files (.typ)",
-      "description": "Double-click a .typ file to open it in Oleafly."
+      "label": "Typst 文件（.typ）",
+      "description": "双击 .typ 文件即可在 Oleafly 中打开。"
     },
     "defaultMarkdown": {
-      "label": "Markdown files (.md)",
-      "description": "Double-click a .md or .markdown file to open it in Oleafly."
+      "label": "Markdown 文件（.md）",
+      "description": "双击 .md 或 .markdown 文件即可在 Oleafly 中打开。"
     },
     "defaultQuarto": {
-      "label": "Quarto and R Markdown files",
-      "description": "Double-click a .qmd or .Rmd file to open it in Oleafly."
+      "label": "Quarto 和 R Markdown 文件",
+      "description": "双击 .qmd 或 .Rmd 文件即可在 Oleafly 中打开。"
     },
     "defaultAppState": {
-      "installed": "Default",
-      "notInstalled": "Not default",
-      "needsAttention": "Not available"
+      "installed": "默认",
+      "notInstalled": "非默认",
+      "needsAttention": "不可用"
     },
     "defaultAppConfirm": {
-      "macos": "If macOS asks, choose Use Oleafly. This row updates when you come back.",
-      "windows": "Pick Oleafly for this file type in Windows Settings. This row updates when you come back."
+      "macos": "如果 macOS 询问，请选择“使用 Oleafly”。你返回后，此行会更新。",
+      "windows": "请在 Windows 设置中为此文件类型选择 Oleafly。你返回后，此行会更新。"
     }
   },
   "research": {
