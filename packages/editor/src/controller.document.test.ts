@@ -188,7 +188,7 @@ describe("editor commands on the shared view", () => {
     expect(editor.state.doc.toString()).toBe("hello there");
     replaceRange(20, 30, "!");
     expect(editor.state.doc.toString()).toBe("hello there!");
-    replaceRange(-3, 5, "Hi");
+    replaceRange(-3, 5, "Hi", { byAssistant: true });
     expect(editor.state.doc.toString()).toBe("Hi there!");
     expect(editor.state.selection.main.head).toBe(2);
   });

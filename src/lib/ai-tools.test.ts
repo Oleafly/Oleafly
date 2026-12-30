@@ -728,10 +728,10 @@ describe("ai-tools: inserting while an editor is shown", () => {
     editors.view = {};
     const tools = createFigureTools();
     expect(await tools.insert_figure.execute({ code: "\\draw (0,0);", raw: true })).toMatchObject({ success: true });
-    expect(editors.insertAtCursor).toHaveBeenCalledWith(expect.stringContaining("\\draw (0,0);"));
+    expect(editors.insertAtCursor).toHaveBeenCalledWith(expect.stringContaining("\\draw (0,0);"), { byAssistant: true });
     setFigureInsertTarget({ from: 2, to: 5 });
     await tools.insert_figure.execute({ code: "\\draw (1,1);", raw: true });
-    expect(editors.replaceRange).toHaveBeenCalledWith(2, 5, expect.stringContaining("\\draw (1,1);"));
+    expect(editors.replaceRange).toHaveBeenCalledWith(2, 5, expect.stringContaining("\\draw (1,1);"), { byAssistant: true });
     expect(editors.flushVisual).not.toHaveBeenCalled();
     expect(editors.writeSharedText).not.toHaveBeenCalled();
     expect(mocks.api.writeFileContent).not.toHaveBeenCalled();

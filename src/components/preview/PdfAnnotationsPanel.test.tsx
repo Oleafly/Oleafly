@@ -6,7 +6,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import enAnnotations from "@/i18n/locales/en/annotations.json" with { type: "json" };
 import type { PdfAnnotation } from "@/lib/tauri";
 import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
-import { PdfAnnotationsPanel, sectionsOf } from "./PdfAnnotationsPanel";
+import { openBySection, PdfAnnotationsPanel, sectionsOf } from "./PdfAnnotationsPanel";
 
 const strings = enAnnotations;
 const label = (text: string, values: Record<string, string | number>) =>
@@ -64,6 +64,12 @@ function finding(patch: Partial<PdfAnnotation> = {}): PdfAnnotation {
     ...patch,
   });
 }
+
+const heading = (line: number, title: string, level = 2) => ({ line, title, level });
+const at = (id: string, path: string, line: number, patch: Partial<PdfAnnotation> = {}) =>
+  note({ id, source: { path, startLine: line, endLine: line, excerpt: "" }, ...patch });
+const rowsOf = (items: PdfAnnotation[], outlines: Parameters<typeof sectionsOf>[1]) =>
+  sectionsOf(items, outlines).map(({ file, title, members }) => [file, title, members.map((item) => item.id)]);
 
 function renderPanel(props: Partial<Parameters<typeof PdfAnnotationsPanel>[0]> = {}) {
   const handlers = {
@@ -173,7 +179,7 @@ describe("PdfAnnotationsPanel", () => {
   });
 
   it("heads notes by file and section, in source order, with notes without a source last", () => {
-    const headings = vi.fn((path: string, line: number) => (line < 30 ? "Introduction" : path.endsWith("proof.tex") ? "Proof" : null));
+    const outlines = { "sections/proof.tex": [heading(1, "Introduction"), heading(30, "Proof")] };
     const items = [
       note({ id: "late", number: 1, source: { path: "sections/proof.tex", startLine: 80, endLine: 80, excerpt: "" } }),
       note({ id: "early", number: 2, source: { path: "sections/proof.tex", startLine: 10, endLine: 10, excerpt: "" } }),
@@ -181,16 +187,66 @@ describe("PdfAnnotationsPanel", () => {
       note({ id: "loose2", number: 4, source: null, page: 1 }),
       note({ id: "main", number: 5, source: { path: "main.tex", startLine: 50, endLine: 50, excerpt: "" } }),
     ];
-    expect(sectionsOf(items, headings).map((section) => [section.label, section.members.map((item) => item.id)])).toEqual([
-      ["main.tex", ["main"]],
-      ["proof.tex · Introduction", ["early"]],
-      ["proof.tex · Proof", ["late"]],
-      [null, ["loose2", "loose"]],
+    expect(rowsOf(items, outlines)).toEqual([
+      ["main.tex", null, ["main"]],
+      ["proof.tex", "Introduction", ["early"]],
+      ["proof.tex", "Proof", ["late"]],
+      [null, null, ["loose2", "loose"]],
     ]);
-    expect(sectionsOf(items.slice(0, 1), null).map((section) => section.label)).toEqual(["proof.tex"]);
+    expect(rowsOf(items.slice(0, 1), {})).toEqual([["proof.tex", null, ["late"]]]);
     seed(items);
-    renderPanel({ headings });
+    renderPanel({ outlines });
     expect(screen.getByText("proof.tex · Introduction")).toBeTruthy();
+  });
+
+  it("keeps two headings with the same name apart, and the same name in two files", () => {
+    const outlines = { "a/x.tex": [heading(1, "Proof"), heading(20, "Proof")], "b/x.tex": [heading(1, "Proof")] };
+    const items = [at("one", "a/x.tex", 5), at("two", "a/x.tex", 25), at("three", "b/x.tex", 5)];
+    expect(rowsOf(items, outlines)).toEqual([
+      ["x.tex", "Proof", ["one"]],
+      ["x.tex", "Proof", ["two"]],
+      ["x.tex", "Proof", ["three"]],
+    ]);
+    expect(new Set(sectionsOf(items, outlines).map((section) => section.key)).size).toBe(3);
+  });
+
+  it("heads a section that has notes only under its subsections, once those are more than one", () => {
+    const outlines = {
+      "main.tex": [heading(1, "Paper", 1), heading(5, "Methods"), heading(10, "Data", 3), heading(20, "Model", 3), heading(30, "Results")],
+    };
+    const both = [at("data", "main.tex", 12), at("model", "main.tex", 22)];
+    expect(rowsOf(both, outlines)).toEqual([
+      ["main.tex", "Methods", []],
+      ["main.tex", "Data", ["data"]],
+      ["main.tex", "Model", ["model"]],
+    ]);
+    expect(rowsOf(both.slice(0, 1), outlines)).toEqual([["main.tex", "Data", ["data"]]]);
+    expect(rowsOf([...both, at("own", "main.tex", 6), at("results", "main.tex", 31)], outlines)).toEqual([
+      ["main.tex", "Paper", []],
+      ["main.tex", "Methods", ["own"]],
+      ["main.tex", "Data", ["data"]],
+      ["main.tex", "Model", ["model"]],
+      ["main.tex", "Results", ["results"]],
+    ]);
+  });
+
+  it("counts a section's open notes with those under its subsections, and leaves finished and unplaced ones out", () => {
+    const outlines = { "main.tex": [heading(5, "Methods"), heading(10, "Data", 3)] };
+    const items = [
+      at("before", "main.tex", 2),
+      at("own", "main.tex", 6),
+      at("sub", "main.tex", 12, { status: "sent" }),
+      at("found", "main.tex", 13, { origin: "aiReview" }),
+      at("done", "main.tex", 14, { status: "resolved" }),
+      at("rejected", "main.tex", 14, { decision: "rejected" }),
+      note({ id: "loose", source: null }),
+    ];
+    const open = openBySection(items, outlines);
+    expect(Object.fromEntries([...open].map(([key, members]) => [key, members.map((item) => item.id)]))).toEqual({
+      "main.tex:0": ["before", "own", "sub", "found"],
+      "main.tex:5": ["own", "sub", "found"],
+      "main.tex:10": ["sub", "found"],
+    });
   });
 
   it("shows what a replace, insert and delete change", () => {
@@ -298,6 +354,78 @@ describe("PdfAnnotationsPanel", () => {
     expect(include).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(screen.getByRole("button", { name: label(strings.panel.send, { n: 2 }) }));
     expect(onSend).toHaveBeenLastCalledWith([note(), note({ id: "b", number: 2, status: "sent" })]);
+  });
+
+  describe("a section's row", () => {
+    const outlines = { "main.tex": [heading(1, "Methods"), heading(10, "Data", 3), heading(20, "Results")] };
+    const items = [
+      at("own", "main.tex", 2, { number: 1 }),
+      at("sub", "main.tex", 12, { number: 2, status: "sent" }),
+      at("found", "main.tex", 13, { number: 3, origin: "aiReview" }),
+      at("closed", "main.tex", 14, { number: 4, status: "resolved" }),
+      at("results", "main.tex", 21, { number: 5 }),
+    ];
+    const send = (section: string, n: number) =>
+      screen.getAllByRole("button", { name: label(strings.panel.sendSection, { section, n }) })[0];
+    const include = (section: string) =>
+      screen.getAllByRole("checkbox", { name: label(strings.panel.includeSection, { section }) })[0];
+    const total = (n: number) => screen.getByRole("button", { name: label(strings.panel.send, { n }) });
+
+    it("sends every open note in the section and its subsections, whatever is ticked", async () => {
+      seed(items);
+      const { onSend } = renderPanel({ outlines });
+      await userEvent.click(screen.getByRole("button", { name: label(strings.panel.include, { number: 1 }) }));
+      await userEvent.click(send("Methods", 3));
+      expect(onSend).toHaveBeenCalledExactlyOnceWith(items.slice(0, 3));
+      await userEvent.click(send("Data", 2));
+      expect(onSend).toHaveBeenLastCalledWith(items.slice(1, 3));
+    });
+
+    it("ticks and unticks every open note in the section", async () => {
+      seed(items);
+      const { onSend } = renderPanel({ outlines });
+      expect(include("Methods")).toHaveAttribute("aria-checked", "mixed");
+      expect(include("Results")).toHaveAttribute("aria-checked", "true");
+      await userEvent.click(include("Methods"));
+      expect(include("Methods")).toHaveAttribute("aria-checked", "true");
+      expect(include("Data")).toHaveAttribute("aria-checked", "true");
+      expect(total(4)).toBeTruthy();
+      await userEvent.click(include("Data"));
+      expect(include("Data")).toHaveAttribute("aria-checked", "false");
+      expect(include("Methods")).toHaveAttribute("aria-checked", "mixed");
+      await userEvent.click(include("Results"));
+      await userEvent.click(total(1));
+      expect(onSend).toHaveBeenCalledExactlyOnceWith([items[0]]);
+    });
+
+    it("covers the whole file on the row that names only the file", async () => {
+      const early = at("early", "main.tex", 1, { number: 6 });
+      const other = at("other", "intro.tex", 1, { number: 7 });
+      seed([early, ...items, other]);
+      const { onSend } = renderPanel({ outlines: { "main.tex": [heading(2, "Methods"), heading(20, "Results")] } });
+      await userEvent.click(send("main.tex", 5));
+      expect(onSend).toHaveBeenCalledExactlyOnceWith([early, items[0], items[1], items[2], items[4]]);
+      await userEvent.click(send("intro.tex", 1));
+      expect(onSend).toHaveBeenLastCalledWith([other]);
+    });
+
+    it("offers nothing to send for finished notes, or for notes without a source", async () => {
+      seed([items[3], note({ id: "loose", source: null })]);
+      renderPanel({ outlines });
+      await userEvent.click(screen.getByRole("button", { name: strings.panel.groups.done }));
+      expect(screen.getByText("main.tex · Data")).toBeTruthy();
+      expect(screen.queryByRole("checkbox")).toBeNull();
+    });
+
+    it("sends with Enter on its button instead of opening the active note's source", async () => {
+      seed(items);
+      usePdfAnnotationsStore.setState({ activeId: "own" });
+      const { onSend, onEdit } = renderPanel({ outlines });
+      send("Results", 1).focus();
+      await userEvent.keyboard("{Enter}");
+      expect(onSend).toHaveBeenCalledExactlyOnceWith([items[4]]);
+      expect(onEdit).not.toHaveBeenCalled();
+    });
   });
 
   it("resolves, reopens, edits and deletes your note, with a Restore after a delete", async () => {

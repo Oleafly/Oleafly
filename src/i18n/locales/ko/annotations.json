@@ -104,6 +104,8 @@
     "placing": "PDF에서 해당 부분을 선택한 뒤 여기에 배치를 누르세요.",
     "placeAgain": "다시 배치",
     "include": "주석 {{number}} 포함",
+    "includeSection": "{{section}}의 열린 주석 모두 포함",
+    "sendSection": "{{section}}의 열린 주석을 모두 어시스턴트에게 보내기 ({{n}})",
     "resolve": "주석 {{number}} 해결됨으로 표시",
     "reopen": "주석 {{number}} 다시 열기",
     "delete": "주석 {{number}} 삭제",

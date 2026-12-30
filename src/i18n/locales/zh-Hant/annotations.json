@@ -104,6 +104,8 @@
     "placing": "在 PDF 上選取這段內容，然後選擇「放在這裡」。",
     "placeAgain": "重新放置",
     "include": "包含註解 {{number}}",
+    "includeSection": "包含 {{section}} 中所有未解決的註解",
+    "sendSection": "將 {{section}} 中所有未解決的註解傳送給助理（{{n}}）",
     "resolve": "將註解 {{number}} 標為已解決",
     "reopen": "重新開啟註解 {{number}}",
     "delete": "刪除註解 {{number}}",

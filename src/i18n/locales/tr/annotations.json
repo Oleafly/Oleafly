@@ -104,6 +104,8 @@
     "placing": "PDF'te bölümü seçin, ardından Buraya yerleştir'i seçin.",
     "placeAgain": "Yeniden yerleştir",
     "include": "{{number}} numaralı notu dahil et",
+    "includeSection": "{{section}} içindeki tüm açık notları dahil et",
+    "sendSection": "{{section}} içindeki tüm açık notları asistana gönder ({{n}})",
     "resolve": "{{number}} numaralı notu çözüldü olarak işaretle",
     "reopen": "{{number}} numaralı notu yeniden aç",
     "delete": "{{number}} numaralı notu sil",

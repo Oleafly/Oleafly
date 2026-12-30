@@ -1225,6 +1225,115 @@ async fn undoing_a_tracked_replacement_cancels_it_in_both_formats() {
     }
 }
 
+fn settle_beside_the_assistant(
+    wire: &mut Wire,
+    doc: &mut OverleafDoc,
+    id: &str,
+    assistant: &SendMode,
+) {
+    let on = wire.public_id();
+    for _ in 0..10 {
+        let next = doc.next_update_with(&on, &SendMode::Edit, assistant, Instant::now());
+        if let Some(update) = next.unwrap() {
+            wire.send(&update);
+        }
+        catch_up(wire, doc, id);
+        if doc.is_settled() {
+            return;
+        }
+    }
+    panic!("the doc never settled");
+}
+
+fn assistant_replaces_world(doc: &mut OverleafDoc, at: usize) {
+    let mut op = TextOperation::new();
+    op.retain(at)
+        .delete(5)
+        .insert("there")
+        .retain(utf16_len(doc.text()) - at - 5);
+    doc.local_from(op, Some(Origin::Assistant)).unwrap();
+}
+
+#[tokio::test]
+async fn only_the_assistants_text_is_tracked_beside_the_persons_own() {
+    for format in formats() {
+        let mock = MockOverleaf::start(project().format(format)).await;
+        let id = mock.doc_id("main.tex");
+        let tracked = suggest(&mock.user("alice").id);
+        let mut wire = Wire::connect(&mock, "alice");
+        let mut doc = wire.open(&id);
+        type_at(&mut doc, 0, "Mine. ");
+        assistant_replaces_world(&mut doc, 12);
+        type_at(&mut doc, 0, "Also mine. ");
+        settle_beside_the_assistant(&mut wire, &mut doc, &id, &tracked);
+        assert_eq!(doc.text(), "Also mine. Mine. Hello there\n", "{format:?}");
+        let mut changes: Vec<(ChangeKind, String)> = doc
+            .review()
+            .changes
+            .into_iter()
+            .map(|change| (change.kind, change.text))
+            .collect();
+        changes.sort_by_key(|(kind, _)| *kind == ChangeKind::Insert);
+        assert_eq!(
+            changes,
+            [
+                (ChangeKind::Delete, "world".to_string()),
+                (ChangeKind::Insert, "there".to_string())
+            ],
+            "{format:?}"
+        );
+        let mut undo = TextOperation::new();
+        undo.retain(23).delete(5).insert("world").retain(1);
+        doc.local_from(undo, Some(Origin::Undo)).unwrap();
+        settle_beside_the_assistant(&mut wire, &mut doc, &id, &tracked);
+        assert_eq!(
+            mock.doc_text(&id),
+            "Also mine. Mine. Hello world\n",
+            "{format:?}"
+        );
+        assert!(doc.review().changes.is_empty(), "{format:?}");
+        wire.assert_healthy();
+    }
+}
+
+#[test]
+fn the_assistants_unsent_text_stays_a_suggestion_through_a_restart_and_a_rejoin() {
+    let start = Instant::now();
+    let tracked = suggest("alice");
+    let next = |doc: &mut OverleafDoc, assistant: &SendMode| {
+        doc.next_update_with(&me(), &SendMode::Edit, assistant, start)
+            .unwrap()
+    };
+    let mut doc = doc("Hello world\n");
+    assistant_replaces_world(&mut doc, 6);
+    assert_eq!(next(&mut doc, &SendMode::Hold), None);
+    let record = doc.record().unwrap();
+    let kept: DocRecord = serde_json::from_str(&serde_json::to_string(&record).unwrap()).unwrap();
+    let mut resumed = OverleafDoc::resume(DocId("doc".into()), &kept, start).unwrap();
+    assert!(next(&mut resumed, &tracked).unwrap().tc.is_some());
+    let sent = resumed.record().unwrap();
+    let mut again = OverleafDoc::resume(DocId("doc".into()), &sent, start).unwrap();
+    let fresh = PublicId("P.fresh".into());
+    let resent = again
+        .next_update_with(&fresh, &SendMode::Edit, &tracked, start)
+        .unwrap()
+        .unwrap();
+    assert!(resent.tc.is_some());
+
+    let rejoin = doc.rejoin_fresh(4, "Oh, Hello world\n".into(), sharejs("Oh, Hello world\n"));
+    assert!(matches!(rejoin, Rejoin::Merged(_)), "{rejoin:?}");
+    assert_eq!(doc.text(), "Oh, Hello there\n");
+    let update = next(&mut doc, &tracked).unwrap();
+    assert!(update.tc.is_some());
+    assert_eq!(
+        update.op,
+        json!([{ "p": 10, "d": "world" }, { "p": 10, "i": "there" }])
+    );
+
+    let plain = doc_record_without_review();
+    assert!(!serde_json::to_string(&plain).unwrap().contains("suggested"));
+}
+
 #[tokio::test]
 async fn rejecting_a_replacement_beside_another_tracked_delete_leaves_that_one_alone() {
     let mock = MockOverleaf::start(project()).await;

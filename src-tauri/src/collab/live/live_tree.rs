@@ -6,6 +6,7 @@ use futures_util::future::BoxFuture;
 use oleafly_collab::doc::FileNode;
 use oleafly_collab::materialize::Layout;
 use oleafly_collab::CollabError;
+use oleafly_collab_protocol::projects::ProjectRole;
 
 pub use oleafly_live::live::live_tree::*;
 
@@ -67,6 +68,13 @@ impl LiveTree for Active {
         lock(&self.live).can_edit()
     }
 
+    fn takes_suggestions(&self, path: &str) -> bool {
+        let live = lock(&self.live);
+        live.role() == ProjectRole::Reviewer
+            && live.suggesting()
+            && crate::collab::suggesting::file_at(live.doc(), path).is_ok()
+    }
+
     fn open(&self, ids: &[String]) -> BTreeSet<String> {
         let live = lock(&self.live);
         ids.iter().filter(|id| live.is_open(id)).cloned().collect()
@@ -110,6 +118,17 @@ impl LiveTree for Active {
             hold_dir,
             ..
         } = change;
+        let suggested: BTreeSet<String> = import
+            .by_assistant
+            .keys()
+            .chain(
+                edits
+                    .iter()
+                    .filter(|edit| edit.by_assistant.is_some())
+                    .map(|edit| &edit.path),
+            )
+            .cloned()
+            .collect();
         let (changed, renamed) = {
             let mut state = guard(&disk.disk);
             let mut live = lock(&self.live);
@@ -123,6 +142,7 @@ impl LiveTree for Active {
             (imported || kept, renamed)
         };
         self.announce_new_names(renamed);
+        self.tell_suggested(suggested);
         if changed {
             self.handle.flush();
             self.kick();

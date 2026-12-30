@@ -576,6 +576,31 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+for (const where of ["main window", "detached window"] as const) {
+  test(`a section's annotations go to the assistant together from the ${where}`, async ({ page }, info) => {
+    const pane = where === "main window";
+    const windows = await openHarness(page, { extra: `&notes=sections${pane ? "&pane=1&mw=900" : ""}`, theme: pane ? "light" : "dark" });
+    const frame = pane ? windows.main : windows.preview;
+    await expect(frame.getByTestId("pdf-renderer")).toHaveAttribute("data-pdf-state", "ready", { timeout: 30_000 });
+    await openAnnotations(frame);
+    const panel = annotationsPanel(frame);
+    await expect(panel.getByText("main.tex · Introduction")).toBeVisible();
+    await expect(panel.getByText("main.tex · Repair")).toBeVisible();
+    await expect(panel.getByText("main.tex · Outlook")).toBeVisible();
+    const include = panel.getByRole("checkbox", { name: "Include every open annotation in Introduction" });
+    await expect(include).toHaveAttribute("aria-checked", "mixed");
+    await expect(panel.getByRole("button", { name: "Send to assistant (2)" })).toBeVisible();
+    await page.locator(`iframe[data-frame=${pane ? "main" : "preview"}]`).screenshot({ path: info.outputPath("section-rows.png") });
+    await include.click();
+    await expect(include).toHaveAttribute("aria-checked", "true");
+    await expect(panel.getByRole("button", { name: "Send to assistant (3)" })).toBeVisible();
+    await include.click();
+    await expect(include).toHaveAttribute("aria-checked", "false");
+    await panel.getByRole("button", { name: "Send every open annotation in Introduction to the assistant (2)" }).click();
+    await expect.poll(() => mainCall<string[]>(windows.mainFrame, "handoffContext")).toEqual(["1 · main.tex:4", "2 · main.tex:7"]);
+  });
+}
+
 test("every annotation action works in the detached window", async ({ page }, info) => {
   const windows = await openHarness(page, { extra: "&notes=1" });
   const { preview, previewFrame, mainFrame } = windows;

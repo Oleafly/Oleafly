@@ -1,6 +1,7 @@
 import type { PdfTextSelectionInfo, SynctexRect } from "@oleafly/preview";
 import type { AiReviewDone, AiReviewStart, AiReviewStatus } from "@/features/pdf-review/ai-review-run";
 import type { CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
+import type { SectionHeading } from "@/lib/index/outline";
 import type { PdfAnnotation, PdfAnnotationQuote, PdfAnnotationSource } from "@/lib/tauri";
 import type { EditMode, EditOutcome } from "./apply";
 import type { CompiledText } from "./place";
@@ -18,7 +19,7 @@ export type CommentOutcome = "opened" | "noSource" | "closed";
 
 export type SendOutcome = "sent" | "noProvider";
 
-export type SectionHeadings = (path: string, line: number) => string | null;
+export type SectionOutlines = Readonly<Record<string, readonly SectionHeading[]>>;
 
 export interface AnnotationPort {
   useAiReview: (projectId: string) => AiReviewStatus | null;
@@ -37,7 +38,7 @@ export interface AnnotationPort {
   commentOn: (projectId: string, selection: CommentSelection, checkpoint: Checkpoint) => Promise<CommentOutcome>;
   send: (projectId: string, annotations: readonly PdfAnnotation[]) => Promise<SendOutcome>;
   edit: (projectId: string, annotation: PdfAnnotation, mode: EditMode) => Promise<EditOutcome>;
-  sectionHeadings: () => Promise<SectionHeadings | null>;
+  outlines: (projectId: string, paths: readonly string[]) => Promise<SectionOutlines>;
   startAiReview: (projectId: string) => Promise<AiReviewStart>;
   stopAiReview: (projectId: string) => void;
 }

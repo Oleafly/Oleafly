@@ -1271,6 +1271,7 @@
     "fileActions": "{{file}}의 제안",
     "pendingCount": "검토 대기 중인 제안: {{number}}개",
     "loadFailed": "이 파일의 제안을 불러오지 못했습니다.",
+    "assistantNotSuggested": "{{path}}에 대한 어시스턴트의 변경 내용이 제안하기에는 너무 길어서 텍스트에 바로 적용되었습니다.",
     "acceptOffServer": "이 Overleaf 서버에서는 이 파일의 추적된 변경 사항을 수락할 수 없습니다. 거부는 할 수 있습니다.",
     "rejectAllConfirm": {
       "title": "{{file}}의 모든 제안을 거부할까요?",
@@ -1296,6 +1297,8 @@
         "plan": "이 프로젝트의 Overleaf 요금제에는 변경 내용 추적이 포함되어 있지 않습니다",
         "server": "이 Overleaf 서버에서는 변경 내용 추적을 켜거나 끌 수 없습니다"
       },
+      "options": "제안 옵션",
+      "assistant": "어시스턴트의 변경 내용을 제안으로 남기기",
       "others": "다른 사람의 변경 내용 추적",
       "forEveryone": "모든 사람에게",
       "forGuests": "링크로 참여한 사람에게"

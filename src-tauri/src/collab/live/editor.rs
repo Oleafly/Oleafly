@@ -1,5 +1,5 @@
 use oleafly_collab::doc::NodeKind;
-use oleafly_collab::live::LiveProject;
+use oleafly_collab::live::{EditBy, LiveProject};
 use oleafly_collab::materialize;
 use oleafly_collab::CollabError;
 use oleafly_collab_protocol::ids::AccountId;
@@ -47,17 +47,25 @@ pub fn doc_change(
     operation: TextOperation,
     origin: Option<Origin>,
 ) -> Result<(), CollabError> {
-    let active = match live_for(project_id).ok_or_else(not_live)? {
+    let live = live_for(project_id).ok_or_else(not_live)?;
+    let origin = origin.filter(|by| *by != Origin::Assistant || live.assistant_suggests());
+    let by = match origin {
+        Some(Origin::Assistant) => EditBy::Assistant,
+        Some(Origin::Undo) => EditBy::Undo,
+        _ => EditBy::Person,
+    };
+    let active = match live {
         Live::Server(active) => active,
         Live::Overleaf(live) => return live.change(file_id, rev, operation, origin),
     };
     let (suggested, refused) = {
         let mut live = lock(&active.live);
-        let reviewed = live.suggesting()
+        let reviewed = by == EditBy::Assistant
+            || live.suggesting()
             || live
                 .guarded(|live| Ok(live.doc().holds_suggestions(file_id)))
                 .unwrap_or(false);
-        live.editor_change(file_id, rev, operation)?;
+        live.change_by(file_id, rev, operation, by)?;
         let path = crate::collab::suggesting::path_of(live.doc(), file_id);
         let refused = live
             .take_refusal(file_id)
@@ -68,9 +76,7 @@ pub fn doc_change(
     active.handle.flush();
     active.kick();
     active.refresh_pending();
-    if let Some(path) = suggested {
-        crate::collab::suggesting::tell(active.host.as_ref(), project_id, path, true);
-    }
+    active.tell_suggested(suggested.flatten());
     if let Some((code, path)) = refused {
         active
             .host

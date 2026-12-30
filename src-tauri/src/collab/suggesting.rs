@@ -22,6 +22,7 @@ use super::state::CollabState;
 
 pub const SUGGESTIONS_CHANGED_EVENT: &str = "collab://suggestions-changed";
 pub const TREE_REFUSED: &str = "collab.suggestion_role";
+pub(crate) const NOT_SUGGESTED: &str = "assistant_edit_not_suggested";
 const MODE_FILE: &str = "edit_mode.json";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -84,11 +85,23 @@ pub struct EditModeState {
     pub everyone: Option<bool>,
     pub guests: Option<bool>,
     pub manage: bool,
+    pub assistant: Option<bool>,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 struct StoredMode {
     mode: EditMode,
+    assistant: bool,
+}
+
+impl Default for StoredMode {
+    fn default() -> StoredMode {
+        StoredMode {
+            mode: EditMode::default(),
+            assistant: true,
+        }
+    }
 }
 
 pub(crate) fn refused(status: u16, code: &str, message: &str) -> CollabError {
@@ -119,21 +132,31 @@ fn mode_file(paths: &CollabPaths, project_id: &str) -> Result<PathBuf, CollabErr
     Ok(paths.project_dir(project_id)?.join(MODE_FILE))
 }
 
-pub(crate) fn load_mode(paths: &CollabPaths, project_id: &str) -> EditMode {
+fn stored_mode(paths: &CollabPaths, project_id: &str) -> StoredMode {
     mode_file(paths, project_id)
         .ok()
         .and_then(|file| std::fs::read(file).ok())
-        .and_then(|bytes| serde_json::from_slice::<StoredMode>(&bytes).ok())
-        .map(|stored| stored.mode)
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
         .unwrap_or_default()
 }
 
-fn save_mode(paths: &CollabPaths, project_id: &str, mode: EditMode) -> Result<(), CollabError> {
+pub(crate) fn load_mode(paths: &CollabPaths, project_id: &str) -> EditMode {
+    stored_mode(paths, project_id).mode
+}
+
+pub(crate) fn assistant_suggests(project_id: &str) -> bool {
+    crate::paths::collab_root().is_ok_and(|root| {
+        let stored = stored_mode(&CollabPaths::new(root), project_id);
+        stored.assistant || stored.mode == EditMode::Suggesting
+    })
+}
+
+fn save_mode(paths: &CollabPaths, project_id: &str, stored: StoredMode) -> Result<(), CollabError> {
     let file = mode_file(paths, project_id)?;
     if let Some(parent) = file.parent() {
         std::fs::create_dir_all(parent).map_err(io)?;
     }
-    let bytes = serde_json::to_vec(&StoredMode { mode }).map_err(io)?;
+    let bytes = serde_json::to_vec(&stored).map_err(io)?;
     write_atomic(&file, &bytes)
 }
 
@@ -153,16 +176,18 @@ pub(crate) fn may_choose(role: ProjectRole, mode: EditMode) -> Result<(), Collab
     }
 }
 
-pub(crate) fn mode_state(role: ProjectRole, chosen: EditMode) -> EditModeState {
+fn mode_state(role: ProjectRole, chosen: StoredMode) -> EditModeState {
+    let switchable = [EditMode::Editing, EditMode::Suggesting]
+        .into_iter()
+        .all(|mode| may_choose(role, mode).is_ok());
     EditModeState {
-        mode: mode_for(role, chosen),
-        switchable: [EditMode::Editing, EditMode::Suggesting]
-            .into_iter()
-            .all(|mode| may_choose(role, mode).is_ok()),
+        mode: mode_for(role, chosen.mode),
+        switchable,
         locked: (role == ProjectRole::Reviewer).then_some(EditModeLock::Reviewer),
         everyone: None,
         guests: None,
         manage: false,
+        assistant: switchable.then_some(chosen.assistant),
     }
 }
 
@@ -184,14 +209,6 @@ pub(crate) fn file_at(doc: &ProjectDoc, path: &str) -> Result<String, CollabErro
         .find(|(_, placed)| placed.path == path && placed.kind == NodeKind::Text)
         .map(|(id, _)| id)
         .ok_or_else(|| refused(404, "not_found", "this file is not in the shared project"))
-}
-
-pub(crate) fn tell(host: &dyn LiveHost, project_id: &str, path: Option<String>, local: bool) {
-    host.suggestions_changed(SuggestionsChangedPayload {
-        project_id: project_id.to_owned(),
-        paths: path.into_iter().collect(),
-        local,
-    });
 }
 
 pub(crate) fn announce(project_id: &str, live: &SharedLive, host: &dyn LiveHost) {
@@ -287,14 +304,36 @@ pub async fn count_suggestions(
 }
 
 pub fn edit_mode(state: &CollabState, project_id: &str) -> Result<EditModeState, CollabError> {
+    let paths = state.paths()?;
+    let stored = stored_mode(paths, project_id);
     if let Some(mode) = super::live::read_live(project_id, |live| {
-        mode_state(live.role(), live.chosen_edit_mode())
+        let mode = live.chosen_edit_mode();
+        mode_state(live.role(), StoredMode { mode, ..stored })
     }) {
         return Ok(mode);
     }
-    let paths = state.paths()?;
     let binding = load_binding(paths, project_id)?.ok_or_else(not_shared)?;
-    Ok(mode_state(binding.role, load_mode(paths, project_id)))
+    Ok(mode_state(binding.role, stored))
+}
+
+pub fn set_assistant_suggests(
+    state: &CollabState,
+    project_id: &str,
+    on: bool,
+) -> Result<(), CollabError> {
+    let paths = state.paths()?;
+    if live_now(project_id).is_none() && load_binding(paths, project_id)?.is_none() {
+        return Err(not_shared());
+    }
+    let stored = stored_mode(paths, project_id);
+    save_mode(
+        paths,
+        project_id,
+        StoredMode {
+            assistant: on,
+            ..stored
+        },
+    )
 }
 
 pub fn set_edit_mode(
@@ -317,7 +356,8 @@ pub fn set_edit_mode(
     if !matches!(role, ProjectRole::Owner | ProjectRole::Editor) {
         return Ok(());
     }
-    save_mode(paths, project_id, mode)?;
+    let stored = stored_mode(paths, project_id);
+    save_mode(paths, project_id, StoredMode { mode, ..stored })?;
     if super::live::read_live(project_id, |_| ()).is_some() {
         super::live::edit_live(project_id, |live| {
             live.set_edit_mode(mode);
@@ -533,6 +573,15 @@ pub async fn collab_edit_mode_set(
 }
 
 #[tauri::command]
+pub async fn collab_assistant_suggests_set(
+    state: tauri::State<'_, CollabState>,
+    project_id: String,
+    on: bool,
+) -> Result<(), CollabCommandError> {
+    set_assistant_suggests(state.inner(), &project_id, on).map_err(CollabCommandError::from)
+}
+
+#[tauri::command]
 pub async fn collab_suggestion_list(
     state: tauri::State<'_, CollabState>,
     project_id: String,
@@ -723,6 +772,13 @@ mod tests {
         .unwrap();
     }
 
+    fn chose(mode: EditMode) -> StoredMode {
+        StoredMode {
+            mode,
+            ..StoredMode::default()
+        }
+    }
+
     fn code(error: CollabError) -> String {
         match error {
             CollabError::Api { code, .. } => code,
@@ -736,6 +792,7 @@ mod tests {
         for name in [
             "suggesting::collab_edit_mode_get",
             "suggesting::collab_edit_mode_set",
+            "suggesting::collab_assistant_suggests_set",
             "suggesting::collab_suggestion_list",
             "suggesting::collab_suggestion_counts",
             "suggesting::collab_suggestion_accept",
@@ -815,6 +872,7 @@ mod tests {
             "main.tex",
             None,
             "Hello brave world",
+            false,
         ))
         .unwrap();
         assert!(written.handled);
@@ -830,6 +888,7 @@ mod tests {
             "fresh.tex",
             None,
             "new",
+            false,
         ))
         .unwrap();
         assert!(!fresh.handled);
@@ -871,7 +930,7 @@ mod tests {
     #[test]
     fn a_server_project_reports_its_edit_mode_as_a_state_and_switches_only_for_me() {
         assert_eq!(
-            serde_json::to_value(mode_state(ProjectRole::Owner, EditMode::Editing)).unwrap(),
+            serde_json::to_value(mode_state(ProjectRole::Owner, chose(EditMode::Editing))).unwrap(),
             serde_json::json!({
                 "mode": "editing",
                 "switchable": true,
@@ -879,9 +938,10 @@ mod tests {
                 "everyone": null,
                 "guests": null,
                 "manage": false,
+                "assistant": true,
             })
         );
-        let reviewer = mode_state(ProjectRole::Reviewer, EditMode::Editing);
+        let reviewer = mode_state(ProjectRole::Reviewer, chose(EditMode::Editing));
         assert_eq!(reviewer.mode, EditMode::Suggesting);
         assert!(!reviewer.switchable);
         assert_eq!(
@@ -889,11 +949,12 @@ mod tests {
             serde_json::json!("reviewer")
         );
         for role in [ProjectRole::Commenter, ProjectRole::Viewer] {
-            let state = mode_state(role, EditMode::Suggesting);
+            let state = mode_state(role, chose(EditMode::Suggesting));
             assert_eq!(state.mode, EditMode::Editing);
             assert!(!state.switchable && state.locked.is_none());
+            assert_eq!(state.assistant, None);
         }
-        assert!(mode_state(ProjectRole::Editor, EditMode::Suggesting).switchable);
+        assert!(mode_state(ProjectRole::Editor, chose(EditMode::Suggesting)).switchable);
         let dir = tempfile::tempdir().unwrap();
         let state = CollabState::new(
             CollabPaths::new(dir.path().join("collab")),
@@ -916,8 +977,36 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let paths = CollabPaths::new(dir.path().join("collab"));
         assert_eq!(load_mode(&paths, "paper"), EditMode::Editing);
-        save_mode(&paths, "paper", EditMode::Suggesting).unwrap();
+        save_mode(&paths, "paper", chose(EditMode::Suggesting)).unwrap();
         assert_eq!(load_mode(&paths, "paper"), EditMode::Suggesting);
+    }
+
+    #[test]
+    fn the_assistant_suggests_until_it_is_switched_off_and_always_beside_a_suggesting_person() {
+        let project = "assistant-switch";
+        let _library = crate::collab::testing::TempLibrary::new();
+        let _shared = crate::collab::testing::share(project);
+        let paths = CollabPaths::new(crate::paths::collab_root().unwrap());
+        let state = CollabState::new(
+            paths.clone(),
+            Arc::new(oleafly_collab::secret_port::MemorySecrets::default()),
+        );
+        let assistant = || edit_mode(&state, project).unwrap().assistant;
+        assert!(assistant_suggests(project));
+        assert_eq!(assistant(), Some(true));
+        let file = mode_file(&paths, project).unwrap();
+        std::fs::write(&file, r#"{"mode":"editing"}"#).unwrap();
+        assert!(assistant_suggests(project));
+        set_assistant_suggests(&state, project, false).unwrap();
+        assert!(!assistant_suggests(project));
+        assert_eq!(assistant(), Some(false));
+        set_edit_mode(&state, project, EditMode::Suggesting, EditModeScope::Me).unwrap();
+        assert!(assistant_suggests(project));
+        assert_eq!(assistant(), Some(false));
+        set_edit_mode(&state, project, EditMode::Editing, EditModeScope::Me).unwrap();
+        assert!(!assistant_suggests(project));
+        let refused = set_assistant_suggests(&state, "not-shared", false).unwrap_err();
+        assert_eq!(code(refused), "not_found");
     }
 
     #[test]

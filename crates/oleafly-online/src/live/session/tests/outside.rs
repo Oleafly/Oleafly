@@ -40,6 +40,15 @@ fn seed(base: Option<&str>, local: &str) -> Seed {
         doc: None,
         base: base.map(str::to_string),
         local: local.into(),
+        origin: None,
+    }
+}
+
+fn edited(base: Option<String>, text: &str) -> OutsideText {
+    OutsideText {
+        base,
+        text: text.into(),
+        origin: None,
     }
 }
 
@@ -115,6 +124,7 @@ fn a_seed_names_its_document_by_id_before_its_path() {
         doc: Some(doc.clone()),
         base: Some("Hello\n".into()),
         local: "Hello\nmine\n".into(),
+        origin: None,
     }]);
     assert_eq!(
         seeded(&mut state),
@@ -147,7 +157,11 @@ fn a_seed_is_left_alone_for_people_who_cannot_edit_and_for_documents_already_loa
 fn an_outside_edit_to_a_document_not_joined_yet_merges_when_it_joins() {
     let (mut state, doc) = one_doc();
     state
-        .outside_edit(&doc, Some("Hello\n".into()), "Hello\nmine\n", Overlap::Hold)
+        .outside_edit(
+            &doc,
+            edited(Some("Hello\n".into()), "Hello\nmine\n"),
+            Overlap::Hold,
+        )
         .unwrap();
     join(&mut state, &doc, "Theirs\nHello\n");
     assert_eq!(state.text(&doc).as_deref(), Some("Theirs\nHello\nmine\n"));
@@ -161,7 +175,7 @@ fn an_overlapping_outside_edit_is_held_or_woven_as_asked() {
     let shown = tab(&mut state);
     join(&mut state, &doc, "Theirs\n");
     state
-        .outside_edit(&doc, base(), "Mine\n", Overlap::Hold)
+        .outside_edit(&doc, edited(base(), "Mine\n"), Overlap::Hold)
         .unwrap();
     assert_eq!(
         reviews(&mut state),
@@ -171,7 +185,7 @@ fn an_overlapping_outside_edit_is_held_or_woven_as_asked() {
     assert_eq!(*shown.lock().unwrap(), "Mine\n");
     assert!(state.next_sends(std::time::Instant::now()).is_empty());
     assert_eq!(
-        state.outside_edit(&doc, base(), "Mine again\n", Overlap::Hold),
+        state.outside_edit(&doc, edited(base(), "Mine again\n"), Overlap::Hold),
         Err(LiveError::NotWritable)
     );
     state.resolve(&doc, Resolution::Theirs).unwrap();
@@ -182,7 +196,7 @@ fn an_overlapping_outside_edit_is_held_or_woven_as_asked() {
     let (mut state, doc) = one_doc();
     join(&mut state, &doc, "DUST\n");
     state
-        .outside_edit(&doc, base(), "RAIN\n", Overlap::Weave)
+        .outside_edit(&doc, edited(base(), "RAIN\n"), Overlap::Weave)
         .unwrap();
     assert_eq!(reviews(&mut state), []);
     let woven = state.text(&doc).unwrap();
@@ -197,7 +211,7 @@ fn an_outside_edit_with_no_base_never_replaces_the_online_text() {
     let (mut state, doc) = one_doc();
     join(&mut state, &doc, "Theirs\n");
     state
-        .outside_edit(&doc, None, "Mine\n", Overlap::Weave)
+        .outside_edit(&doc, edited(None, "Mine\n"), Overlap::Weave)
         .unwrap();
     assert_eq!(
         reviews(&mut state),
@@ -206,7 +220,7 @@ fn an_outside_edit_with_no_base_never_replaces_the_online_text() {
 
     let (mut state, doc) = one_doc();
     state
-        .outside_edit(&doc, None, "Mine\n", Overlap::Weave)
+        .outside_edit(&doc, edited(None, "Mine\n"), Overlap::Weave)
         .unwrap();
     join(&mut state, &doc, "Theirs\n");
     assert_eq!(
@@ -217,7 +231,7 @@ fn an_outside_edit_with_no_base_never_replaces_the_online_text() {
     let (mut state, doc) = one_doc();
     join(&mut state, &doc, "Same\n");
     state
-        .outside_edit(&doc, None, "Same\n", Overlap::Weave)
+        .outside_edit(&doc, edited(None, "Same\n"), Overlap::Weave)
         .unwrap();
     assert_eq!(reviews(&mut state), []);
 }
@@ -227,7 +241,11 @@ fn a_held_outside_edit_is_held_again_after_a_restart() {
     let (mut state, doc) = one_doc();
     join(&mut state, &doc, "Theirs\n");
     state
-        .outside_edit(&doc, Some("Hello\n".into()), "Mine\n", Overlap::Hold)
+        .outside_edit(
+            &doc,
+            edited(Some("Hello\n".into()), "Mine\n"),
+            Overlap::Hold,
+        )
         .unwrap();
     let batch = state
         .take_journal_batch(std::time::Instant::now(), true)
@@ -252,7 +270,11 @@ fn the_file_a_reload_is_about_to_replace_is_not_sent_again() {
     state.send_refused(&doc, "update is too large");
     state.keep_and_reload(&doc, Some("Mine\n".into())).unwrap();
     state
-        .outside_edit(&doc, Some("Hello\n".into()), "Mine\n", Overlap::Hold)
+        .outside_edit(
+            &doc,
+            edited(Some("Hello\n".into()), "Mine\n"),
+            Overlap::Hold,
+        )
         .unwrap();
     join(&mut state, &doc, "Theirs\n");
     assert_eq!(state.text(&doc).as_deref(), Some("Theirs\n"));
@@ -265,11 +287,11 @@ fn typing_not_sent_yet_is_kept_when_an_outside_edit_of_the_same_place_is_held() 
     let (mut state, doc) = one_doc();
     join(&mut state, &doc, "Hello\n");
     state
-        .outside_edit(&doc, base(), "Typed\n", Overlap::Weave)
+        .outside_edit(&doc, edited(base(), "Typed\n"), Overlap::Weave)
         .unwrap();
     assert_eq!(kept(&mut state), Vec::<String>::new());
     state
-        .outside_edit(&doc, base(), "Mine\n", Overlap::Hold)
+        .outside_edit(&doc, edited(base(), "Mine\n"), Overlap::Hold)
         .unwrap();
     assert_eq!(kept(&mut state), ["Typed\n"]);
     assert_eq!(
@@ -290,7 +312,7 @@ fn text_under_review_survives_a_fresh_join() {
         let (mut state, doc) = one_doc();
         join(&mut state, &doc, "Theirs\n");
         state
-            .outside_edit(&doc, base.clone(), "Mine\n", Overlap::Hold)
+            .outside_edit(&doc, edited(base.clone(), "Mine\n"), Overlap::Hold)
             .unwrap();
         join(&mut state, &doc, "Theirs again\n");
         assert_eq!(state.text(&doc).as_deref(), Some("Mine\n"), "{base:?}");
@@ -311,6 +333,7 @@ fn trying_a_stopped_document_again_never_undoes_edits_the_file_has_not_got_yet()
         Some(OutsideText {
             base: base.map(str::to_string),
             text: text.to_string(),
+            origin: None,
         })
     };
     for (found, expected) in [

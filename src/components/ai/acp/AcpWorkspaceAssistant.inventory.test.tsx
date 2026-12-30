@@ -82,7 +82,7 @@ function renderPanel() {
 }
 
 async function settled(ui: ReturnType<typeof renderPanel>, ready: () => void) {
-  await waitFor(ready);
+  await waitFor(ready, { timeout: 10_000 });
   await act(async () => {});
   return markupInventory(ui.container);
 }

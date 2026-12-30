@@ -89,6 +89,8 @@ pub struct InflightRecord {
     pub accepts: Vec<Accepted>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decided: Option<ReviewOp>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub suggested: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -108,6 +110,8 @@ pub struct DocRecord {
     pub path: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub queued: Vec<ReviewOp>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub suggested: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

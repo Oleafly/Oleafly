@@ -104,6 +104,8 @@
     "placing": "Selectați pasajul în PDF, apoi alegeți Plasează aici.",
     "placeAgain": "Plasează din nou",
     "include": "Include adnotarea {{number}}",
+    "includeSection": "Include toate adnotările deschise din {{section}}",
+    "sendSection": "Trimite asistentului toate adnotările deschise din {{section}} ({{n}})",
     "resolve": "Marchează adnotarea {{number}} ca rezolvată",
     "reopen": "Redeschide adnotarea {{number}}",
     "delete": "Șterge adnotarea {{number}}",

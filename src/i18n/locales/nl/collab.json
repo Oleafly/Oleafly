@@ -1271,6 +1271,7 @@
     "fileActions": "Suggesties in {{file}}",
     "pendingCount": "Wachtende suggesties: {{number}}",
     "loadFailed": "De suggesties bij dit bestand konden niet worden geladen.",
+    "assistantNotSuggested": "De wijziging van de assistent in {{path}} was te lang voor een suggestie en is daarom direct in de tekst gezet.",
     "acceptOffServer": "Deze Overleaf-server kan bijgehouden wijzigingen in dit bestand niet accepteren. Je kunt ze nog wel weigeren.",
     "rejectAllConfirm": {
       "title": "Alle suggesties in {{file}} weigeren?",
@@ -1296,6 +1297,8 @@
         "plan": "Wijzigingen bijhouden zit niet in het Overleaf-abonnement van dit project",
         "server": "Deze Overleaf-server kan wijzigingen bijhouden niet aan- of uitzetten"
       },
+      "options": "Opties voor suggereren",
+      "assistant": "Wijzigingen van de assistent als suggestie",
       "others": "Wijzigingen van anderen bijhouden",
       "forEveryone": "Voor iedereen",
       "forGuests": "Voor mensen die via een link zijn toegetreden"

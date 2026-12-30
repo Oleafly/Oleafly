@@ -250,6 +250,9 @@ and [model-specific context settings](https://docs.ollama.com/api/openai-compati
   changes on the compiled PDF. You can accept, revert or comment on each one
   there, then send the assistant your feedback. See
   [PDF preview](PDFPreview.md#review-changes-on-the-pdf).
+- In a shared project, the assistant's changes reach your co-authors as
+  suggestions they can accept or reject. See
+  [Suggestions](collaboration-server.md#suggestions).
 - Always allow this session never covers a delete, a research task or a new
   note. Each one asks again unless the approval mode or a project rule lets it
   through.

@@ -226,22 +226,24 @@ async function editOpenDocument(
   const current = await currentDiskContent(projectId, path);
   if (!mutationAllowed(projectId, allowed)) return false;
   const next = edited(current);
-  if (!(await writeSharedText(projectId, path, next, current))) {
+  if (!(await writeSharedText(projectId, path, next, current, true))) {
     const result = await writeFileContent(projectId, path, next, expectedGeneration);
     recordMutationResult(projectId, result);
   }
   return useFilesStore.getState().applyExternalWrite(projectId, path, next, ASSISTANT_OPENER);
 }
 
+const BY_ASSISTANT = { byAssistant: true };
+
 const insertAtCursorHost: AiToolsHost["insertAtCursor"] = (projectId, text, allowed = () => true) =>
-  editOpenDocument(projectId, allowed, () => insertAtCursor(text), (current) => {
+  editOpenDocument(projectId, allowed, () => insertAtCursor(text, BY_ASSISTANT), (current) => {
     const documentEnd = current.lastIndexOf(String.raw`\end{document}`);
     const at = documentEnd >= 0 ? documentEnd : current.length;
     return `${current.slice(0, at)}${text}\n${current.slice(at)}`;
   });
 
 const replaceRangeHost: AiToolsHost["replaceRange"] = (projectId, from, to, text, allowed = () => true) =>
-  editOpenDocument(projectId, allowed, () => replaceRangeInEditor(from, to, text), (current) => {
+  editOpenDocument(projectId, allowed, () => replaceRangeInEditor(from, to, text, BY_ASSISTANT), (current) => {
     const start = Math.max(0, Math.min(from, current.length));
     const end = Math.max(start, Math.min(to, current.length));
     return `${current.slice(0, start)}${text}${current.slice(end)}`;
@@ -413,7 +415,7 @@ const HOST: AiToolsHost = {
     assertSharedWritable(projectId);
     const base = toolReads.get(toolReadKey(projectId, path));
     toolReads.delete(toolReadKey(projectId, path));
-    if (await writeSharedText(projectId, path, content, base)) return {};
+    if (await writeSharedText(projectId, path, content, base, true)) return {};
     const result = await writeFileContent(projectId, path, content, expectedGeneration);
     recordMutationResult(projectId, result);
     return result;

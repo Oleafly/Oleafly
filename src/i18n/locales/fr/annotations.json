@@ -104,6 +104,8 @@
     "placing": "Sélectionnez le passage dans le PDF, puis choisissez Placer ici.",
     "placeAgain": "Placer à nouveau",
     "include": "Inclure l'annotation {{number}}",
+    "includeSection": "Inclure toutes les annotations ouvertes de {{section}}",
+    "sendSection": "Envoyer toutes les annotations ouvertes de {{section}} à l'assistant ({{n}})",
     "resolve": "Marquer l'annotation {{number}} comme résolue",
     "reopen": "Rouvrir l'annotation {{number}}",
     "delete": "Supprimer l'annotation {{number}}",

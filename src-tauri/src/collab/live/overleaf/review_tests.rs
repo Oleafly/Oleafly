@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use oleafly_collab::comments::{CommentMember, CommentRange};
@@ -533,6 +534,136 @@ fn a_reviewer_suggests_withdraws_where_overleaf_allows_and_cannot_decide() {
             assert!(status.can_comment && !status.moderate);
             rig.finish().await;
         }
+    });
+}
+
+fn tracked(rig: &OverleafRig, path: &str) -> Vec<(SuggestionKind, String)> {
+    let listed = rig.live.suggestion_list(path).unwrap();
+    let mut found: Vec<_> = listed
+        .suggestions
+        .into_iter()
+        .map(|change| (change.kind, change.text))
+        .collect();
+    found.sort_by_key(|(_, text)| text.clone());
+    found
+}
+
+#[test]
+fn the_assistants_changes_are_tracked_for_co_authors_while_typing_stays_plain() {
+    run(async {
+        for format in FORMATS {
+            let rig = rig_as(format, "bob", true).await;
+            let main = rig.doc(MAIN);
+            let notes = rig.doc(NOTES);
+            let mut tab = rig.open(MAIN);
+            tab.typed(&rig.live, &format!("Mine. {TEXT}"));
+            rig.host
+                .disk_edits_by_assistant
+                .store(true, Ordering::SeqCst);
+            rig.edit(NOTES, "Notes on wolves.\n");
+            rig.live
+                .import_paths(Some(vec![NOTES.to_owned()]))
+                .await
+                .unwrap();
+            let edited = TEXT.replace("lazy", "sleepy");
+            let written = crate::collab::live::write::write_text(
+                &rig.project_id,
+                MAIN,
+                Some(TEXT),
+                &edited,
+                true,
+            )
+            .await
+            .unwrap();
+            assert!(written.handled);
+            eventually("every edit reaches the server", || {
+                rig.mock.doc_text(&notes) == "Notes on wolves.\n"
+                    && rig.mock.doc_text(&main) == format!("Mine. {edited}")
+            })
+            .await;
+            eventually("only the assistant's words are tracked", || {
+                tracked(&rig, NOTES)
+                    == vec![
+                        (SuggestionKind::Delete, "foxes".to_owned()),
+                        (SuggestionKind::Insert, "wolves".to_owned()),
+                    ]
+                    && tracked(&rig, MAIN)
+                        == vec![
+                            (SuggestionKind::Delete, "lazy".to_owned()),
+                            (SuggestionKind::Insert, "sleepy".to_owned()),
+                        ]
+            })
+            .await;
+            assert!(told_suggestions(&rig, NOTES, true) > 0);
+            rig.finish().await;
+        }
+    });
+}
+
+#[test]
+fn the_assistants_changes_are_normal_edits_when_switched_off_or_not_offered_by_the_server() {
+    run(async {
+        for (review, plain) in [(true, true), (false, false)] {
+            let rig = rig_as(MockFormat::HistoryOt, "bob", review).await;
+            let main = rig.doc(MAIN);
+            rig.host
+                .assistant_edits_plain
+                .store(plain, Ordering::SeqCst);
+            rig.host
+                .disk_edits_by_assistant
+                .store(true, Ordering::SeqCst);
+            let edited = TEXT.replace("lazy", "sleepy");
+            rig.edit(MAIN, &edited);
+            rig.live
+                .import_paths(Some(vec![MAIN.to_owned()]))
+                .await
+                .unwrap();
+            let mut tab = rig.open(MAIN);
+            let next = format!("% {edited}");
+            let op = oleafly_ot::diff(&edited, &next);
+            crate::collab::live::editor::doc_change(
+                &rig.project_id,
+                &tab.file_id,
+                tab.rev,
+                op,
+                Some(Origin::Assistant),
+            )
+            .unwrap();
+            tab.text = next;
+            eventually("the assistant's edits reach the server", || {
+                rig.mock.doc_text(&main) == tab.text
+            })
+            .await;
+            assert!(tracked(&rig, MAIN).is_empty());
+            rig.finish().await;
+        }
+    });
+}
+
+#[test]
+fn a_reviewers_agent_suggests_from_disk() {
+    run(async {
+        let rig = rig_as(MockFormat::ShareJs, "carol", true).await;
+        let main = rig.doc(MAIN);
+        let edited = TEXT.replace("lazy", "sleepy");
+        rig.host
+            .disk_edits_by_assistant
+            .store(true, Ordering::SeqCst);
+        rig.edit(MAIN, &edited);
+        rig.live
+            .import_paths(Some(vec![MAIN.to_owned()]))
+            .await
+            .unwrap();
+        eventually("the agent's words are tracked", || {
+            rig.mock.doc_text(&main) == edited
+                && tracked(&rig, MAIN)
+                    == vec![
+                        (SuggestionKind::Delete, "lazy".to_owned()),
+                        (SuggestionKind::Insert, "sleepy".to_owned()),
+                    ]
+        })
+        .await;
+        rig.finish().await;
     });
 }
 

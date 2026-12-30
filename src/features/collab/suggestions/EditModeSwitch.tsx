@@ -7,6 +7,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -14,7 +15,7 @@ import type { CollabEditMode, CollabEditModeLock } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { liveReviewProjectId, useCollabLiveStore } from "../live/live-store";
 import { canSuggestProjectRole, suggestsOnlyProjectRole } from "../roles";
-import { type EditModeState, setEditMode, useEditMode } from "./edit-mode";
+import { type EditModeState, setAssistantSuggests, setEditMode, useEditMode } from "./edit-mode";
 
 const OPTIONS = [
   { mode: "editing", icon: PencilLine },
@@ -116,9 +117,12 @@ function ModeButtons({ mode, busy }: Readonly<{ mode: CollabEditMode; busy: bool
   );
 }
 
-function OthersMenu({ edit }: Readonly<{ edit: Pick<EditModeState, "everyone" | "guests" | "busy"> }>) {
+type MenuState = Pick<EditModeState, "mode" | "everyone" | "guests" | "assistant" | "busy">;
+
+function OptionsMenu({ edit, others }: Readonly<{ edit: MenuState; others: boolean }>) {
   const { t } = useTranslation(["collab"]);
-  const label = t(($) => $.collab.suggestions.mode.others);
+  const label = t(($) => $.collab.suggestions.mode.options);
+  const suggesting = edit.mode === "suggesting";
   const toggle = (scope: "everyone" | "guests") => (checked: boolean) =>
     void setEditMode(checked ? "suggesting" : "editing", scope);
   return (
@@ -134,9 +138,19 @@ function OthersMenu({ edit }: Readonly<{ edit: Pick<EditModeState, "everyone" | 
           </button>
         </DropdownMenuTrigger>
       </Tooltip>
-      <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel>{label}</DropdownMenuLabel>
-        {edit.everyone === null ? null : (
+      <DropdownMenuContent align="end" className="w-72">
+        {edit.assistant === null ? null : (
+          <DropdownMenuCheckboxItem
+            checked={edit.assistant || suggesting}
+            disabled={edit.busy || suggesting}
+            onCheckedChange={(checked) => void setAssistantSuggests(checked)}
+          >
+            {t(($) => $.collab.suggestions.mode.assistant)}
+          </DropdownMenuCheckboxItem>
+        )}
+        {others && edit.assistant !== null ? <DropdownMenuSeparator /> : null}
+        {others ? <DropdownMenuLabel>{t(($) => $.collab.suggestions.mode.others)}</DropdownMenuLabel> : null}
+        {!others || edit.everyone === null ? null : (
           <DropdownMenuCheckboxItem
             checked={edit.everyone}
             disabled={edit.busy}
@@ -145,7 +159,7 @@ function OthersMenu({ edit }: Readonly<{ edit: Pick<EditModeState, "everyone" | 
             {t(($) => $.collab.suggestions.mode.forEveryone)}
           </DropdownMenuCheckboxItem>
         )}
-        {edit.guests === null ? null : (
+        {!others || edit.guests === null ? null : (
           <DropdownMenuCheckboxItem checked={edit.guests} disabled={edit.busy} onCheckedChange={toggle("guests")}>
             {t(($) => $.collab.suggestions.mode.forGuests)}
           </DropdownMenuCheckboxItem>
@@ -167,6 +181,7 @@ export function EditModeSwitch({ projectId }: Readonly<{ projectId: string }>) {
       everyone: state.everyone,
       guests: state.guests,
       manage: state.manage,
+      assistant: state.assistant,
       busy: state.busy,
     })),
   );
@@ -182,7 +197,7 @@ export function EditModeSwitch({ projectId }: Readonly<{ projectId: string }>) {
       ) : (
         <LockedMode mode={mode} hint={lockedHint(reviewer ? "reviewer" : edit.locked, mode, t)} />
       )}
-      {others ? <OthersMenu edit={edit} /> : null}
+      {others || edit.assistant !== null ? <OptionsMenu edit={edit} others={others} /> : null}
     </div>
   );
 }

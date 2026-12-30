@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Send every open PDF annotation in a section to the assistant at once. Each section in the Annotations list has a send button that shows how many will go, subsections included, and a box that ticks or unticks them all. (#620)
+- In shared projects, your co-authors now get the assistant's changes as suggestions, and can accept or reject each one. Until now they went in as plain edits. It works for the built-in assistant, inline AI edits, edits applied from the PDF review and CLI agents, on an Oleafly Server and in live editing with your online LaTeX service. If you want the assistant to edit directly, open Suggesting options in the editor toolbar and turn off Suggest the assistant's changes. (#620)
+
 ### Fixed
 
+- In live editing with an online LaTeX service, a change you saved in another app at the moment a co-author's text was being written to the same file could stay on your computer until the file changed again. It now reaches your co-authors right away.
 - Checkpoints no longer stop in a large project. Oleafly counted every file again in each checkpoint, even though a file that didn't change is stored only once, and stopped saving at 128 GB without a word. A 500 MB folder got there after about 260 checkpoints. The limit now applies only to an exported archive, and Export tells you when a history is too large for one.
 - When a project's version history is full, Oleafly says so and asks you to delete older checkpoints. It used to stop saving without telling you.
 - Glossaries that use `bib2gls` now build with the TeX Live that comes with Ubuntu 22.04, Ubuntu 24.04 and Debian 12. The older `bib2gls` in those releases couldn't work in Oleafly's build folder, so the compile failed and the glossary was missing from the PDF.

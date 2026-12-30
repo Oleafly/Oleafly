@@ -12,10 +12,12 @@ import {
   type Page,
 } from "../helpers";
 import {
+  changedBy,
   importOverleafProjectLive,
   leaveOverleafLive,
   noneShows,
   OverleafStack,
+  type Ranges,
   reopenOverleafProjectLive,
   showRailTab,
   until,
@@ -39,41 +41,12 @@ const FORMATS = [
 
 type Thread = { messages: { id: string; content: string; user_id?: string }[]; resolved?: boolean };
 type Threads = Record<string, Thread>;
-type Span = { pos: number; length: number };
-type Ranges = {
-  format: string;
-  ranges?: {
-    changes?: { op: { i?: string; d?: string }; metadata?: { user_id?: string } }[];
-    comments?: { op: { c?: string; t?: string } }[];
-  };
-  raw?: {
-    content?: string;
-    trackedChanges?: { range: Span; tracking: { type: string; userId: string } }[];
-    comments?: { id: string; resolved?: boolean; ranges?: Span[] }[];
-  };
-};
 
 // Ignored on purpose outside CI without OLEAFLY_E2E_OVERLEAF_STACK, because the spec drives the mock server it names.
 test.skip(
   !process.env.CI && !STACK,
   "Needs OLEAFLY_E2E_OVERLEAF_STACK, the mock Overleaf server built with `cargo build -p oleafly-online --features test-support --example e2e_overleaf`.",
 );
-
-function changedBy(ranges: Ranges, kind: "insert" | "delete", user: string, text: string): boolean {
-  if (ranges.format === "history-ot") {
-    const content = ranges.raw?.content ?? "";
-    return (ranges.raw?.trackedChanges ?? [])
-      .filter((change) => change.tracking.type === kind && change.tracking.userId === user)
-      .map(({ range }) => content.slice(range.pos, range.pos + range.length))
-      .join("")
-      .includes(text);
-  }
-  return (ranges.ranges?.changes ?? [])
-    .filter((change) => change.metadata?.user_id === user)
-    .map((change) => (kind === "insert" ? change.op.i : change.op.d) ?? "")
-    .join("")
-    .includes(text);
-}
 
 function anchoredQuote(ranges: Ranges, thread: string): string | null {
   if (ranges.format === "history-ot") {
@@ -92,8 +65,8 @@ async function threadsOf(stack: OverleafStack): Promise<Threads> {
   return (await stack.request({ cmd: "threads" })).threads as Threads;
 }
 
-async function rangesOf(stack: OverleafStack): Promise<Ranges> {
-  return (await stack.request({ cmd: "ranges", path: MAIN })) as unknown as Ranges;
+function rangesOf(stack: OverleafStack): Promise<Ranges> {
+  return stack.ranges(MAIN);
 }
 
 async function resolvedOnOverleaf(stack: OverleafStack, thread: string): Promise<boolean> {

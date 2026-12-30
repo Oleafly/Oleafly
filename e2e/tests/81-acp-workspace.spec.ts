@@ -1,10 +1,10 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { TauriPage } from "@srsholmes/tauri-playwright";
-import type { AcpAgentPreferences, AcpDefinition, AcpEventPage, AcpSession, AcpSnapshot } from "../../src/lib/acp";
+import type { AcpAgentPreferences, AcpEventPage, AcpSession, AcpSnapshot } from "../../src/lib/acp";
 import type { UsageReport } from "../../src/lib/usage-report";
+import { fixtureAgent } from "../acp-fixture";
 import { test, expect, reloadNativePage } from "../fixtures";
 import {
   clickAssistantMenuItem, closeModelPicker, createBlankProject, fillTextarea, openModelPicker, openProject, openRailTab,
@@ -20,7 +20,6 @@ const pickerSelector = `${assistantSelector} [data-testid="assistant-model-picke
 const popupSelector = '[data-testid="assistant-model-popup"]';
 const historySelector = '[data-testid="history-dialog"]';
 const historyRow = '[data-testid="history-row"][data-kind="acp"]';
-const fixturePath = fileURLToPath(new URL("../fixtures/acp-agent.mjs", import.meta.url));
 
 type AgentFixture = {
   agentId: string;
@@ -264,19 +263,9 @@ async function withAgent(page: Page, login: boolean, work: (fixture: AgentFixtur
     pidFile: join(directory, "pids.json"),
     run,
   };
-  const definition: AcpDefinition = {
-    id: fixture.agentId,
-    name: `E2E ACP ${run}`,
-    version: "1.0.0",
-    description: "Local ACP protocol fixture",
-    builtin: false,
-    distribution: {
-      command: {
-        executable: process.execPath,
-        args: [fixturePath, "--pid-file", fixture.pidFile, "--state-file", join(directory, "state.json"), ...(login ? ["--require-login"] : [])],
-      },
-    },
-  };
+  const definition = fixtureAgent(fixture.agentId, `E2E ACP ${run}`, [
+    "--pid-file", fixture.pidFile, "--state-file", join(directory, "state.json"), ...(login ? ["--require-login"] : []),
+  ]);
   try {
     const hasBack = await page.evaluate<boolean>(`!!document.querySelector('[data-toolbar-part="home"][aria-label="Home"]')`);
     if (hasBack) await page.click('[data-toolbar-part="home"][aria-label="Home"]');

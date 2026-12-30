@@ -1271,6 +1271,7 @@
     "fileActions": "Ehdotukset tiedostossa {{file}}",
     "pendingCount": "Odottavia ehdotuksia: {{number}}",
     "loadFailed": "Tämän tiedoston ehdotuksia ei voitu ladata.",
+    "assistantNotSuggested": "Avustajan muutos tiedostoon {{path}} oli liian pitkä ehdotukseksi, joten se meni suoraan tekstiin.",
     "acceptOffServer": "Tämä Overleaf-palvelin ei voi hyväksyä tämän tiedoston seurattuja muutoksia. Voit silti hylätä ne.",
     "rejectAllConfirm": {
       "title": "Hylätäänkö kaikki ehdotukset tiedostossa {{file}}?",
@@ -1296,6 +1297,8 @@
         "plan": "Tämän projektin Overleaf-tilaukseen ei sisälly muutosten seurantaa",
         "server": "Tämä Overleaf-palvelin ei voi ottaa muutosten seurantaa käyttöön tai poistaa sitä käytöstä"
       },
+      "options": "Ehdottamisen asetukset",
+      "assistant": "Tee avustajan muutoksista ehdotuksia",
       "others": "Muiden muutosten seuranta",
       "forEveryone": "Kaikille",
       "forGuests": "Linkillä liittyneille"

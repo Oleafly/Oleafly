@@ -30,6 +30,7 @@ describe("the detached window's annotation port", () => {
     await port.send("p", []);
     await port.edit("p", { id: "a" } as never, "apply");
     await port.startAiReview("p");
+    await port.outlines("p", ["main.tex"]);
     port.stopAiReview("p");
     expect(mocks.request.mock.calls.map(([projectId, command]) => [projectId, command.action])).toEqual([
       ["p", "annotations:locate"],
@@ -39,9 +40,10 @@ describe("the detached window's annotation port", () => {
       ["p", "annotations:send"],
       ["p", "annotations:apply"],
       ["p", "annotations:ai-review"],
+      ["p", "annotations:outlines"],
     ]);
     expect(mocks.request.mock.calls[5][1]).toEqual({ action: "annotations:apply", annotation: { id: "a" }, mode: "apply" });
-    await expect(port.sectionHeadings()).resolves.toBeNull();
+    expect(mocks.request.mock.calls[7][1]).toEqual({ action: "annotations:outlines", paths: ["main.tex"] });
     expect(mocks.request.mock.calls[2][1]).toEqual({ action: "annotations:typeset-lines", path: "main.tex", startLine: 2, endLine: 4, checkpoint });
     expect(mocks.send).toHaveBeenCalledWith("p", { action: "annotations:ai-stop" });
   });

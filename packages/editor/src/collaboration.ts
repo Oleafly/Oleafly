@@ -1,4 +1,12 @@
-import { Annotation, type ChangeSet, EditorState, type Transaction } from "@codemirror/state";
+import { invertedEffects, isolateHistory } from "@codemirror/commands";
+import {
+  Annotation,
+  type ChangeSet,
+  EditorState,
+  StateEffect,
+  type Transaction,
+  type TransactionSpec,
+} from "@codemirror/state";
 import type { LocalOrigin, Utf16Edit } from "./document-session";
 
 export const remoteChange = Annotation.define<boolean>();
@@ -11,6 +19,20 @@ export const documentLoad = Annotation.define<boolean>();
 // CRLF as a single line break, so session files split lines on LF only.
 export const sessionLineBreaks = EditorState.lineSeparator.of("\n");
 
+type AssistantOrigin = Extract<LocalOrigin, "assistant" | "undo">;
+
+const assistantEdit = StateEffect.define<AssistantOrigin>();
+
+export const assistantEditHistory = invertedEffects.of((transaction) =>
+  transaction.effects
+    .filter((effect) => effect.is(assistantEdit))
+    .map((effect) => assistantEdit.of(effect.value === "undo" ? "assistant" : "undo")),
+);
+
+export function byAssistant(origin: AssistantOrigin = "assistant"): Pick<TransactionSpec, "annotations" | "effects"> {
+  return { annotations: isolateHistory.of("full"), effects: assistantEdit.of(origin) };
+}
+
 const ORIGINS: readonly (readonly [string, LocalOrigin])[] = [
   ["undo", "undo"],
   ["redo", "redo"],
@@ -19,7 +41,8 @@ const ORIGINS: readonly (readonly [string, LocalOrigin])[] = [
 ];
 
 export function localOrigin(transaction: Transaction): LocalOrigin | undefined {
-  return ORIGINS.find(([event]) => transaction.isUserEvent(event))?.[1];
+  const assistant = transaction.effects.find((effect) => effect.is(assistantEdit));
+  return assistant?.value ?? ORIGINS.find(([event]) => transaction.isUserEvent(event))?.[1];
 }
 
 export function changesToUtf16Edits(changes: ChangeSet): Utf16Edit[] {

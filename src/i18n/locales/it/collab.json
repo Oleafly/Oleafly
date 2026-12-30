@@ -1271,6 +1271,7 @@
     "fileActions": "Suggerimenti in {{file}}",
     "pendingCount": "Suggerimenti in attesa: {{number}}",
     "loadFailed": "Impossibile caricare i suggerimenti di questo file.",
+    "assistantNotSuggested": "La modifica dell'assistente a {{path}} era troppo lunga per un suggerimento, quindi è stata applicata direttamente al testo.",
     "acceptOffServer": "Questo server Overleaf non può accettare le modifiche tracciate in questo file. Puoi comunque rifiutarle.",
     "rejectAllConfirm": {
       "title": "Rifiutare tutti i suggerimenti in {{file}}?",
@@ -1296,6 +1297,8 @@
         "plan": "Il piano Overleaf di questo progetto non include il tracciamento delle modifiche",
         "server": "Questo server Overleaf non può attivare o disattivare il tracciamento delle modifiche"
       },
+      "options": "Opzioni dei suggerimenti",
+      "assistant": "Suggerisci le modifiche dell'assistente",
       "others": "Tracciamento delle modifiche per gli altri",
       "forEveryone": "Per tutti",
       "forGuests": "Per chi si è unito tramite un link"

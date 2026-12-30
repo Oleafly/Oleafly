@@ -104,6 +104,8 @@
     "placing": "Markera stycket i PDF:en och välj sedan Placera här.",
     "placeAgain": "Placera igen",
     "include": "Ta med kommentar {{number}}",
+    "includeSection": "Ta med alla öppna kommentarer i {{section}}",
+    "sendSection": "Skicka alla öppna kommentarer i {{section}} till assistenten ({{n}})",
     "resolve": "Markera kommentar {{number}} som löst",
     "reopen": "Öppna kommentar {{number}} igen",
     "delete": "Ta bort kommentar {{number}}",

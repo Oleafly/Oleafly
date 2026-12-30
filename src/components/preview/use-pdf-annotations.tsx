@@ -9,7 +9,7 @@ import type { EditMode, EditOutcome } from "@/features/pdf-annotations/apply";
 import { dropDraft, type Fractions, type KeptDraft, keepDraft, keptDraft } from "@/features/pdf-annotations/draft";
 import { annotationMarks, isDone, lineSpan } from "@/features/pdf-annotations/model";
 import type { CompiledText, PlaceDeps } from "@/features/pdf-annotations/place";
-import type { AnnotationPort, SectionHeadings } from "@/features/pdf-annotations/port";
+import type { AnnotationPort, SectionOutlines } from "@/features/pdf-annotations/port";
 import type { CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
 import { logError } from "@/lib/log";
 import { notifyError, toast } from "@/lib/toast";
@@ -262,7 +262,11 @@ export function usePdfAnnotations({
   const [stringsReady, setStringsReady] = useState(false);
   const [commenting, setCommenting] = useState(false);
   const [revising, setRevising] = useState<readonly string[]>([]);
-  const [headings, setHeadings] = useState<SectionHeadings | null>(null);
+  const [outlines, setOutlines] = useState<SectionOutlines>({});
+  const places = useMemo(
+    () => JSON.stringify(items.flatMap(({ source, build: seen }) => (source ? [[source.path, source.startLine, seen]] : []))),
+    [items],
+  );
   const attemptedRef = useRef<{ key: string; ids: Set<string> } | null>(null);
   const preparedRef = useRef<Prepared | null>(null);
   const checkpointRef = useRef(checkpoint);
@@ -305,18 +309,19 @@ export function usePdfAnnotations({
   }, [layer]);
 
   useEffect(() => {
-    if (!panelOpen || headings) return;
+    const paths = [...new Set((JSON.parse(places) as [string][]).map(([path]) => path))];
+    if (!panelOpen || paths.length === 0) return;
     let live = true;
     port
-      .sectionHeadings()
+      .outlines(projectId, paths)
       .then((found) => {
-        if (live && found) setHeadings(() => found);
+        if (live) setOutlines(found);
       })
       .catch((error: unknown) => logError("read the section headings for PDF annotations", error));
     return () => {
       live = false;
     };
-  }, [panelOpen, headings, port]);
+  }, [panelOpen, places, port, projectId]);
 
   useEffect(() => {
     const kept = draft ? keptOf(draft, typedRef.current) : null;
@@ -748,7 +753,7 @@ export function usePdfAnnotations({
           open={panelOpen}
           placingId={placingId}
           revising={revising}
-          headings={headings}
+          outlines={outlines}
           onClose={() => {
             setPanelOpen(false);
             setPlacingId(null);

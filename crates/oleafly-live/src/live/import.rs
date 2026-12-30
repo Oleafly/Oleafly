@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs::Metadata;
 use std::io::ErrorKind;
 use std::path::Path;
@@ -8,6 +8,7 @@ use oleafly_collab::doc::NodeKind;
 use oleafly_collab::live::LiveProject;
 use oleafly_collab::materialize::{self, Layout};
 use oleafly_collab::CollabError;
+use oleafly_online::live::doc::Origin;
 
 use super::live_tree::TreeRead;
 use crate::disk::{
@@ -35,6 +36,21 @@ pub fn by_path(layout: &Layout) -> HashMap<String, (String, NodeKind, Option<Str
         .collect()
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AssistantWrite {
+    Change,
+    Undo,
+}
+
+impl From<AssistantWrite> for Origin {
+    fn from(write: AssistantWrite) -> Origin {
+        match write {
+            AssistantWrite::Change => Origin::Assistant,
+            AssistantWrite::Undo => Origin::Undo,
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct LocalImport {
     pub texts: Vec<(String, String, String)>,
@@ -46,6 +62,7 @@ pub struct LocalImport {
     pub moved_dirs: Vec<(String, String)>,
     pub unread: Vec<(String, String)>,
     pub unsteady: Vec<String>,
+    pub by_assistant: BTreeMap<String, AssistantWrite>,
 }
 
 impl LocalImport {
@@ -55,6 +72,18 @@ impl LocalImport {
             && self.removed.is_empty()
             && self.dirs.is_empty()
             && self.restamped.is_empty()
+    }
+
+    pub fn take_texts(&mut self, taken: &BTreeSet<String>) -> LocalImport {
+        let (texts, rest) = std::mem::take(&mut self.texts)
+            .into_iter()
+            .partition(|(path, _, _)| taken.contains(path));
+        self.texts = rest;
+        LocalImport {
+            texts,
+            by_assistant: self.by_assistant.clone(),
+            ..LocalImport::default()
+        }
     }
 }
 

@@ -1,4 +1,5 @@
 import {
+  type InsertOptions,
   insertAtCursor as coreInsertAtCursor,
   wrapSelectionOrPlaceholder as coreWrapSelectionOrPlaceholder,
   insertTemplate as coreInsertTemplate,
@@ -45,9 +46,9 @@ function insertRawIntoWysiwyg(source: string, block: boolean): boolean {
   return true;
 }
 
-export function insertAtCursor(text: string) {
+export function insertAtCursor(text: string, options?: InsertOptions) {
   if (isWysiwygActive() && insertRawIntoWysiwyg(text, text.includes("\n"))) return;
-  coreInsertAtCursor(text);
+  coreInsertAtCursor(text, options);
 }
 
 export function insertText(text: string) {

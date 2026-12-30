@@ -104,6 +104,8 @@
     "placing": "Markieren Sie die Stelle im PDF und wählen Sie dann „Hier platzieren“.",
     "placeAgain": "Erneut platzieren",
     "include": "Anmerkung {{number}} einbeziehen",
+    "includeSection": "Alle offenen Anmerkungen in {{section}} einbeziehen",
+    "sendSection": "Alle offenen Anmerkungen in {{section}} an den Assistenten senden ({{n}})",
     "resolve": "Anmerkung {{number}} als erledigt markieren",
     "reopen": "Anmerkung {{number}} wieder öffnen",
     "delete": "Anmerkung {{number}} löschen",

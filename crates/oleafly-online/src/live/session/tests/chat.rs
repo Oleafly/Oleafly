@@ -5,7 +5,7 @@ use serde_json::json;
 
 use serde_json::Value;
 
-use super::super::state::{Notice, State};
+use super::super::state::{Notice, Paged, State};
 use super::super::{Account, LivePort, OverleafSession, ReviewWriteError, SessionTuning, Standing};
 use super::{eventually, tuning, Port, Rig, Tab, MAIN, NOTES, WAIT};
 use crate::live::journal::Journal;
@@ -228,7 +228,10 @@ async fn older_pages_page_by_timestamp_from_cache() {
     }
     let port = Port::new(&[]);
     let live = chat_live(&rig, "alice", &port).await;
-    eventually("the first page is in", || chat_reads(&rig) >= 1).await;
+    eventually("the first page is stored", || {
+        matches!(live.shared.lock().chat_page(None, 50), Ok(Paged::Ready(_)))
+    })
+    .await;
     let reads = chat_reads(&rig);
     let newest = live.chat_page(None, 50).await.unwrap();
     assert_eq!(newest.len(), 50);

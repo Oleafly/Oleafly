@@ -1,8 +1,17 @@
 import { EditorView } from "@codemirror/view";
-import { EditorSelection, type EditorState, type Extension, findClusterBreak, type SelectionRange, type Text } from "@codemirror/state";
+import {
+  EditorSelection,
+  type EditorState,
+  type Extension,
+  findClusterBreak,
+  type SelectionRange,
+  type Text,
+  type TransactionSpec,
+} from "@codemirror/state";
 import { isolateHistory, undo, redo } from "@codemirror/commands";
 import { openSearchPanel } from "@codemirror/search";
 import { CodeMirror, getCM } from "@replit/codemirror-vim";
+import { byAssistant } from "./collaboration";
 import type { SourceWord } from "./forward-sync";
 import { renderedTex, sourceOffset } from "./tex-text";
 import {
@@ -571,19 +580,27 @@ export function gotoRange(from: number, to: number) {
   revealEditorRange(v, a, b);
 }
 
-export function insertAtCursor(text: string) {
+export interface InsertOptions {
+  byAssistant?: boolean;
+}
+
+function insertedBy(options: InsertOptions | undefined): Pick<TransactionSpec, "annotations" | "effects"> {
+  return options?.byAssistant ? byAssistant() : { annotations: isolateHistory.of("full") };
+}
+
+export function insertAtCursor(text: string, options?: InsertOptions) {
   const v = getEditorView();
   if (!v) return;
   const sel = v.state.selection.main;
   v.dispatch({
     changes: { from: sel.from, to: sel.to, insert: text },
     selection: { anchor: sel.from + text.length },
-    annotations: isolateHistory.of("full"),
+    ...insertedBy(options),
   });
   v.focus();
 }
 
-export function replaceRange(from: number, to: number, text: string) {
+export function replaceRange(from: number, to: number, text: string, options?: InsertOptions) {
   const v = getEditorView();
   if (!v) return;
   const len = v.state.doc.length;
@@ -592,7 +609,7 @@ export function replaceRange(from: number, to: number, text: string) {
   v.dispatch({
     changes: { from: a, to: b, insert: text },
     selection: { anchor: a + text.length },
-    annotations: isolateHistory.of("full"),
+    ...insertedBy(options),
   });
   v.focus();
 }

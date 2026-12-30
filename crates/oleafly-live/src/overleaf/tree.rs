@@ -7,7 +7,8 @@ use oleafly_collab::live::DiskWork;
 use oleafly_collab::materialize::{self, Layout};
 use oleafly_collab::CollabError;
 use oleafly_collab_protocol::projects::ProjectRole;
-use oleafly_online::live::session::{LiveError, Overlap};
+use oleafly_online::live::doc::Origin;
+use oleafly_online::live::session::{LiveError, OutsideText, Overlap};
 use oleafly_online::live::tree_queue::{TreeChange, TreeRefusal};
 use oleafly_online::realtime::tree::{
     LinkedSource, NodeKind as OverleafKind, OverleafNode, PathChange,
@@ -19,7 +20,7 @@ use super::{live_error, Mirror, OverleafLive, TreeNotice, TreeNoticeKind};
 use crate::disk::{
     exists_exact, inside, read_text, safe_target, sha256_hex, DiskState, MAX_SCAN_DEPTH,
 };
-use crate::live::import::{arrival_of, name_of, placed_now, LocalImport};
+use crate::live::import::{arrival_of, name_of, placed_now, AssistantWrite, LocalImport};
 use crate::live::live_tree::{LiveTree, Outgoing, TreeAnswer, TreeRead, TreeRequest};
 use crate::live::moves::{
     arrived_paths, folder_arrival, forget_notice, moved_to, outermost_gone_dirs, paths_under,
@@ -533,14 +534,23 @@ impl OverleafLive {
         &self,
         disk: &LiveDisk,
         texts: Vec<(String, String, String)>,
+        by_assistant: &BTreeMap<String, AssistantWrite>,
         placed: &crate::live::import::Placed,
         seen: &BTreeMap<String, String>,
     ) {
         for (path, text, hash) in texts {
             match placed.get(&path) {
                 Some((_, NodeKind::Text, _))
-                    if guard(&disk.disk).hashes.get(&path) != seen.get(&path) => {}
-                Some((_, NodeKind::Text, _)) => self.text_edit(disk, path, text, hash, None),
+                    if guard(&disk.disk).hashes.get(&path) != seen.get(&path) =>
+                {
+                    disk.read_again(vec![path]);
+                }
+                Some((_, NodeKind::Text, _)) => {
+                    let origin = by_assistant.get(&path).copied().map(Origin::from);
+                    let base = None;
+                    let outside = OutsideText { base, text, origin };
+                    self.text_edit(disk, path, outside, hash);
+                }
                 Some((_, NodeKind::Dir, _)) => {}
                 Some((_, NodeKind::Blob, _)) => {
                     if self.tree_change(TreeChange::Upload { path: path.clone() }) {
@@ -558,24 +568,20 @@ impl OverleafLive {
         }
     }
 
-    fn text_edit(
-        &self,
-        disk: &LiveDisk,
-        path: String,
-        text: String,
-        hash: String,
-        base: Option<String>,
-    ) {
+    fn text_edit(&self, disk: &LiveDisk, path: String, mut outside: OutsideText, hash: String) {
         let Some(doc) = self.doc_at(&path) else {
             return;
         };
-        let base = base.or_else(|| guard(&disk.bases).base_for(&path, &text).cloned());
+        let text = outside.text.clone();
+        outside.base = outside
+            .base
+            .or_else(|| guard(&disk.bases).base_for(&path, &text).cloned());
         let overlap = if guard(&self.mirror.found).contains_key(&path) {
             Overlap::Hold
         } else {
             Overlap::Weave
         };
-        match self.session.outside_edit(&doc, base, &text, overlap) {
+        match self.session.outside_edit(&doc, outside, overlap) {
             Ok(()) => {}
             Err(LiveError::Stopped | LiveError::NotWritable) => return,
             Err(error) => {
@@ -876,6 +882,11 @@ impl LiveTree for OverleafLive {
         )
     }
 
+    fn takes_suggestions(&self, path: &str) -> bool {
+        matches!(self.mirror.role(), Some((ProjectRole::Reviewer, _)))
+            && self.doc_at(path).is_some()
+    }
+
     fn ready_to_import(&self) -> bool {
         self.mirror.folder_here() && self.mirror.joined_or_owes_import()
     }
@@ -957,11 +968,17 @@ impl LiveTree for OverleafLive {
             blobs,
             removed,
             restamped,
+            by_assistant,
             ..
         } = import;
-        self.texts(disk, texts, &placed, seen);
-        for (path, text, hash, base) in release_kept(hold_dir, edits, &disk.log) {
-            self.text_edit(disk, path, text, hash, Some(base));
+        self.texts(disk, texts, &by_assistant, &placed, seen);
+        for edit in release_kept(hold_dir, edits, &disk.log) {
+            let outside = OutsideText {
+                base: Some(edit.kept.disk),
+                text: edit.text,
+                origin: edit.by_assistant.map(Origin::from),
+            };
+            self.text_edit(disk, edit.path, outside, edit.hash);
         }
         self.blobs(disk, blobs, &placed);
         let gone: Vec<String> = removed

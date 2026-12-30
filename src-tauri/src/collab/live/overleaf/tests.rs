@@ -211,10 +211,15 @@ fn a_faulted_file_detaches_its_tab_and_takes_plain_writes() {
             })
         })
         .await;
-        let outcome =
-            crate::collab::live::write::write_text("overleaf-rig", MAIN, None, "Hello\nplain\n")
-                .await
-                .unwrap();
+        let outcome = crate::collab::live::write::write_text(
+            "overleaf-rig",
+            MAIN,
+            None,
+            "Hello\nplain\n",
+            false,
+        )
+        .await
+        .unwrap();
         assert!(!outcome.handled);
         other.typed(&rig.live, "Intro\nstill live\n");
         eventually("the other file stays live", || {
@@ -241,6 +246,7 @@ fn an_agent_write_becomes_one_op_and_shows_in_the_open_tab() {
             MAIN,
             None,
             "Hello\nfrom the agent\n",
+            false,
         )
         .await
         .unwrap();
@@ -275,10 +281,15 @@ async fn agent_write_after_bob_typed(base: Option<&str>) {
     bob.join(&doc);
     bob.type_at(&doc, 0, "Hi ");
     eventually("bob's edit reaches disk", || rig.read(MAIN) == "Hi Hello\n").await;
-    let outcome =
-        crate::collab::live::write::write_text(&rig.project_id, MAIN, base, "Hello\nthere\n")
-            .await
-            .unwrap();
+    let outcome = crate::collab::live::write::write_text(
+        &rig.project_id,
+        MAIN,
+        base,
+        "Hello\nthere\n",
+        false,
+    )
+    .await
+    .unwrap();
     assert!(outcome.handled);
     eventually("both edits reach the server", || {
         rig.mock.doc_text(&doc) == "Hi Hello\nthere\n"
@@ -309,9 +320,10 @@ fn an_agent_can_write_back_the_text_it_replaced() {
         let doc = rig.doc(MAIN);
         crate::collab::live::write::note_read(&rig.project_id, MAIN, "Hello\n");
         for text in ["Hello\nthere\n", "Hello\n"] {
-            let outcome = crate::collab::live::write::write_text(&rig.project_id, MAIN, None, text)
-                .await
-                .unwrap();
+            let outcome =
+                crate::collab::live::write::write_text(&rig.project_id, MAIN, None, text, false)
+                    .await
+                    .unwrap();
             assert!(outcome.handled);
             eventually("the write reaches the server", || {
                 rig.mock.doc_text(&doc) == text
@@ -357,6 +369,7 @@ fn journal_unsent(server: &str, remote: &str, path: &str) {
             provisional: false,
             path: Some(path.to_owned()),
             queued: Vec::new(),
+            suggested: false,
         }),
     );
     journal.flush().unwrap();

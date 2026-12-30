@@ -14,7 +14,7 @@ import {
   WidgetType,
 } from "@codemirror/view";
 import { subscribeEditorDocument } from "@oleafly/editor";
-import { remoteChange } from "@oleafly/editor/collaboration";
+import { byAssistant, remoteChange } from "@oleafly/editor/collaboration";
 import { countUse, trackEvent } from "@/lib/app-usage";
 import { type Session, useInlineEditStore } from "@/store/inlineEdit";
 import { buildDecoSpans, isLongEdit } from "./diff-ranges";
@@ -185,7 +185,7 @@ export const inlineDiffPlugin: Extension = [
 export function acceptInlineEdit(view: EditorView): void {
   const s = useInlineEditStore.getState().session;
   if (!s || s.phase === "withdrawn") return;
-  view.dispatch({ changes: { from: s.from, to: s.to, insert: s.proposed } });
+  view.dispatch({ changes: { from: s.from, to: s.to, insert: s.proposed }, ...byAssistant() });
   countUse("ai.inline_edit.accept");
   trackEvent("ai.inline_edit", "ai", { ok: true, props: { action: "accept" } });
   useInlineEditStore.getState().reset();
