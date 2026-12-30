@@ -50,6 +50,9 @@ pub trait LiveTree: TreeRead + Send + Sync {
         true
     }
     fn refused(&self, _import: &LocalImport) {}
+    fn takes_suggestions(&self, _path: &str) -> bool {
+        false
+    }
     fn save_index(&self, disk: &LiveDisk, state: &DiskState) {
         disk.save_index_if_changed(state);
     }

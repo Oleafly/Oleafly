@@ -15,6 +15,7 @@ import { deferred, LIVE_SEEDS, liveReset, OVERLEAF_ALICE_ID, OVERLEAF_SEED, over
 const mocks = vi.hoisted(() => ({
   collabEditModeGet: vi.fn(),
   collabEditModeSet: vi.fn(),
+  collabAssistantSuggestsSet: vi.fn(),
   toastError: vi.fn(),
   logError: vi.fn(),
   listeners: new Map<string, ((event: { payload: unknown }) => void)[]>(),
@@ -31,6 +32,7 @@ vi.mock("@/lib/tauri-collab", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tauri-collab")>()),
   collabEditModeGet: mocks.collabEditModeGet,
   collabEditModeSet: mocks.collabEditModeSet,
+  collabAssistantSuggestsSet: mocks.collabAssistantSuggestsSet,
 }));
 
 vi.mock("@/lib/toast", () => ({ toast: { error: mocks.toastError, info: vi.fn(), infoUnique: vi.fn() } }));
@@ -49,12 +51,12 @@ vi.mock("@/store/files", async () => {
   };
 });
 
-import { setEditMode, startEditMode, useEditMode } from "./edit-mode";
+import { setAssistantSuggests, setEditMode, startEditMode, useEditMode } from "./edit-mode";
 
 let stop: (() => void) | null = null;
 
 function state(overrides: Partial<CollabEditModeState> = {}): CollabEditModeState {
-  return { mode: "editing", switchable: true, locked: null, everyone: null, guests: null, manage: false, ...overrides };
+  return { mode: "editing", switchable: true, locked: null, everyone: null, guests: null, manage: false, assistant: true, ...overrides };
 }
 
 function keepsSwitches(kept: CollabEditModeState) {
@@ -75,6 +77,7 @@ const CLEARED = {
   everyone: null,
   guests: null,
   manage: false,
+  assistant: null,
   busy: false,
 };
 
@@ -99,6 +102,7 @@ beforeEach(() => {
   mocks.listeners.clear();
   mocks.collabEditModeGet.mockResolvedValue(state());
   mocks.collabEditModeSet.mockResolvedValue(undefined);
+  mocks.collabAssistantSuggestsSet.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -119,7 +123,7 @@ describe.each(LIVE_SEEDS)("the edit mode on the $name backend", (seed) => {
       live("editor");
       stop = startEditMode();
       await flush();
-      expect(useEditMode.getState()).toMatchObject({ projectId: "paper", mode: "editing", switchable: true, busy: false });
+      expect(useEditMode.getState()).toMatchObject({ projectId: "paper", mode: "editing", switchable: true, assistant: true, busy: false });
       expect(mocks.logError).toHaveBeenCalledWith("collab edit mode", expect.objectContaining({ code: "unreachable" }));
     });
 
@@ -132,7 +136,7 @@ describe.each(LIVE_SEEDS)("the edit mode on the $name backend", (seed) => {
       mocks.collabEditModeGet.mockResolvedValue(state({ mode: "editing", switchable: true }));
       useCollabLiveStore.setState({ tracking: true });
       await flush();
-      expect(useEditMode.getState()).toMatchObject({ mode: "suggesting", switchable: false, locked: "reviewer" });
+      expect(useEditMode.getState()).toMatchObject({ mode: "suggesting", switchable: false, locked: "reviewer", assistant: null });
     });
 
     it("keeps everything the backend says about the switch", async () => {
@@ -150,6 +154,7 @@ describe.each(LIVE_SEEDS)("the edit mode on the $name backend", (seed) => {
         everyone: true,
         guests: false,
         manage: true,
+        assistant: true,
         busy: false,
       });
     });
@@ -294,6 +299,46 @@ describe.each(LIVE_SEEDS)("the edit mode on the $name backend", (seed) => {
       await setEditMode("editing");
       expect(mocks.collabEditModeSet).not.toHaveBeenCalled();
       expect(useEditMode.getState().mode).toBe("suggesting");
+    });
+
+    it("turns suggesting the assistant's changes off and on, and leaves the person's own mode alone", async () => {
+      let current = state();
+      mocks.collabEditModeGet.mockImplementation(async () => current);
+      mocks.collabAssistantSuggestsSet.mockImplementation(async (_projectId: string, on: boolean) => {
+        current = { ...current, assistant: on };
+      });
+      live("editor");
+      stop = startEditMode();
+      await flush();
+      await setAssistantSuggests(true);
+      expect(mocks.collabAssistantSuggestsSet).not.toHaveBeenCalled();
+      const first = setAssistantSuggests(false);
+      expect(useEditMode.getState()).toMatchObject({ assistant: false, mode: "editing", busy: true });
+      await setAssistantSuggests(true);
+      await first;
+      expect(mocks.collabAssistantSuggestsSet).toHaveBeenCalledExactlyOnceWith("paper", false);
+      expect(useEditMode.getState()).toMatchObject({ assistant: false, mode: "editing", busy: false });
+      await setAssistantSuggests(true);
+      expect(useEditMode.getState().assistant).toBe(true);
+      expect(mocks.collabEditModeSet).not.toHaveBeenCalled();
+    });
+
+    it("puts the assistant's setting back and says why when it can't be saved", async () => {
+      live("owner");
+      stop = startEditMode();
+      await flush();
+      mocks.collabAssistantSuggestsSet.mockRejectedValue({ code: "forbidden", message: "" });
+      await setAssistantSuggests(false);
+      expect(useEditMode.getState()).toMatchObject({ assistant: true, busy: false });
+      expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(enCollab.errors.forbidden);
+    });
+
+    it("never changes the assistant's setting for a reviewer, whose edits are all suggestions", async () => {
+      live("reviewer");
+      stop = startEditMode();
+      await flush();
+      await setAssistantSuggests(false);
+      expect(mocks.collabAssistantSuggestsSet).not.toHaveBeenCalled();
     });
 
     it("sends nothing while the project isn't live", async () => {

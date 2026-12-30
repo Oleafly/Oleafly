@@ -1271,6 +1271,7 @@
     "fileActions": "Forslag i {{file}}",
     "pendingCount": "Ventende forslag: {{number}}",
     "loadFailed": "Kunne ikke laste inn forslagene til denne filen.",
+    "assistantNotSuggested": "Assistentens endring i {{path}} var for lang til å bli et forslag, så den gikk rett inn i teksten.",
     "acceptOffServer": "Denne Overleaf-serveren kan ikke godta sporede endringer i denne filen. Du kan fortsatt avslå dem.",
     "rejectAllConfirm": {
       "title": "Avslå alle forslag i {{file}}?",
@@ -1296,6 +1297,8 @@
         "plan": "Overleaf-abonnementet til dette prosjektet omfatter ikke sporing av endringer",
         "server": "Denne Overleaf-serveren kan ikke slå sporing av endringer på eller av"
       },
+      "options": "Innstillinger for forslag",
+      "assistant": "Gjør assistentens endringer til forslag",
       "others": "Spor endringer fra andre",
       "forEveryone": "For alle",
       "forGuests": "For personer som ble med via en lenke"

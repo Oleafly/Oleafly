@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::ops::Range;
 use std::time::{Duration, Instant};
 
 use crate::myers::{self, Edits};
@@ -529,8 +530,30 @@ fn merged(change: &TextOperation, onto: &TextOperation) -> Result<Rebased, OtErr
     })
 }
 
+pub fn replacing(
+    before: &str,
+    after: &str,
+    pairs: impl IntoIterator<Item = (Range<usize>, Range<usize>)>,
+) -> Option<TextOperation> {
+    let mut operation = TextOperation::new();
+    let mut at = 0;
+    for (struck, inserted) in pairs {
+        operation
+            .retain(utf16_len(before.get(at..struck.start)?))
+            .insert(after.get(inserted)?)
+            .delete(utf16_len(before.get(struck.clone())?));
+        at = struck.end;
+    }
+    operation.retain(utf16_len(before.get(at..)?));
+    let fits = operation.apply(before).is_ok_and(|text| text == after);
+    fits.then_some(operation)
+}
+
 pub fn rebase(base: &str, changed: &str, onto: &str) -> Option<Rebased> {
-    let change = diff(base, changed);
+    rebase_change(diff(base, changed), base, onto)
+}
+
+pub fn rebase_change(change: TextOperation, base: &str, onto: &str) -> Option<Rebased> {
     if base == onto {
         return Some(Rebased {
             operation: change,

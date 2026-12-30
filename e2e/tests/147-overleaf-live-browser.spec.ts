@@ -143,17 +143,25 @@ test("replying, resolving and track changes for everyone reach the app as calls"
   ]);
   await thread.locator("[data-resolve-button]").evaluate((button: HTMLElement) => button.click());
   await expect.poll(() => harnessCalls(page, "collab_comment_resolve")).toHaveLength(1);
-  await page.getByRole("button", { name: "Suggesting" }).click();
+  await page.getByRole("button", { name: "Suggesting", exact: true }).click();
   await expect.poll(() => harnessCalls(page, "collab_edit_mode_set")).toEqual([
     { projectId: "project-1", mode: "suggesting", scope: "me" },
   ]);
-  await page.getByRole("button", { name: "Track changes for others" }).click();
+  const options = page.getByRole("button", { name: "Suggesting options" });
+  await options.click();
   await page.getByRole("menuitemcheckbox", { name: "For everyone" }).click();
   await expect.poll(() => harnessCalls(page, "collab_edit_mode_set")).toContainEqual({
     projectId: "project-1",
     mode: "suggesting",
     scope: "everyone",
   });
+  await options.click();
+  const assistant = page.getByRole("menuitemcheckbox", { name: "Suggest the assistant's changes" });
+  await expect(assistant).toBeChecked();
+  await assistant.click();
+  await expect.poll(() => harnessCalls(page, "collab_assistant_suggests_set")).toEqual([{ projectId: "project-1", on: false }]);
+  await options.click();
+  await expect(assistant).not.toBeChecked();
 });
 
 const LINE_THREADS = { section: "64f1c2a3b4c5d6e7f80900c1", sentence: "64f1c2a3b4c5d6e7f80900c2", itemize: "64f1c2a3b4c5d6e7f80900c3" };

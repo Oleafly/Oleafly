@@ -1,6 +1,7 @@
-import { ChangeSet, EditorState } from "@codemirror/state";
+import { history, redo, undo } from "@codemirror/commands";
+import { ChangeSet, EditorState, type Transaction } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
-import { changesToUtf16Edits, localOrigin, remoteChange } from "./collaboration";
+import { assistantEditHistory, byAssistant, changesToUtf16Edits, localOrigin, remoteChange } from "./collaboration";
 import { LocalDocumentSession } from "./document-session";
 
 describe("changesToUtf16Edits", () => {
@@ -67,5 +68,36 @@ describe("localOrigin", () => {
     expect(origin("input.type")).toBeUndefined();
     expect(origin("delete.backward")).toBeUndefined();
     expect(origin()).toBeUndefined();
+  });
+
+  it("keeps an edit the assistant's through undo and redo, apart from typing around it", () => {
+    let state = EditorState.create({ doc: "hello", extensions: [history(), assistantEditHistory] });
+    const seen: (string | undefined)[] = [];
+    const dispatch = (transaction: Transaction) => {
+      seen.push(localOrigin(transaction));
+      state = transaction.state;
+    };
+    dispatch(state.update({ changes: { from: 5, insert: " a" }, userEvent: "input.type" }));
+    dispatch(state.update({ changes: { from: 7, insert: " by the assistant" }, userEvent: "input.annotation", ...byAssistant() }));
+    dispatch(state.update({ changes: { from: 24, insert: "!" }, userEvent: "input.type" }));
+    const typed = state.doc.toString();
+    for (let step = 0; step < 3; step += 1) undo({ state, dispatch });
+    expect(state.doc.toString()).toBe("hello");
+    for (let step = 0; step < 3; step += 1) redo({ state, dispatch });
+    expect(state.doc.toString()).toBe(typed);
+    expect(seen).toEqual([undefined, "assistant", undefined, "undo", "undo", "undo", "redo", "assistant", "redo"]);
+  });
+
+  it("says when an edit takes the assistant's change back", () => {
+    let state = EditorState.create({ doc: "hello", extensions: [history(), assistantEditHistory] });
+    const seen: (string | undefined)[] = [];
+    const dispatch = (transaction: Transaction) => {
+      seen.push(localOrigin(transaction));
+      state = transaction.state;
+    };
+    dispatch(state.update({ changes: { from: 0, to: 1 }, ...byAssistant("undo") }));
+    undo({ state, dispatch });
+    redo({ state, dispatch });
+    expect(seen).toEqual(["undo", "assistant", "undo"]);
   });
 });

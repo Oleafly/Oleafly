@@ -34,6 +34,13 @@ struct OpenFile {
     session: u64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EditBy {
+    Person,
+    Undo,
+    Assistant,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OpenedFile {
     pub rev: u64,
@@ -244,6 +251,7 @@ pub struct LiveProject {
     chat_mentions: Vec<loro::ContainerID>,
     rewritten: bool,
     refusals: HashMap<String, CollabError>,
+    unsuggested: BTreeSet<String>,
 }
 
 struct ChangeLog {
@@ -478,6 +486,7 @@ impl LiveProject {
             chat_mentions: Vec::new(),
             rewritten: false,
             refusals: HashMap::new(),
+            unsuggested: BTreeSet::new(),
         }
     }
 
@@ -916,7 +925,39 @@ impl LiveProject {
         base_rev: u64,
         operation: TextOperation,
     ) -> Result<(), CollabError> {
-        self.guarded(|live| live.taking_editor_change(id, base_rev, operation))
+        self.change_by(id, base_rev, operation, EditBy::Person)
+    }
+
+    pub fn change_by(
+        &mut self,
+        id: &str,
+        base_rev: u64,
+        operation: TextOperation,
+        by: EditBy,
+    ) -> Result<(), CollabError> {
+        self.guarded(|live| live.taking_editor_change(id, base_rev, operation, by))
+    }
+
+    fn suggests(
+        &mut self,
+        id: &str,
+        operation: &TextOperation,
+        by: EditBy,
+    ) -> Result<bool, CollabError> {
+        if self.suggesting() {
+            return Ok(true);
+        }
+        if by != EditBy::Assistant {
+            return Ok(false);
+        }
+        let Some(author) = self.doc.author_account() else {
+            return Ok(false);
+        };
+        let fits = self.doc.suggestion_fits(id, operation, author)?;
+        if !fits {
+            self.unsuggested.insert(id.to_owned());
+        }
+        Ok(fits)
     }
 
     fn taking_editor_change(
@@ -924,18 +965,14 @@ impl LiveProject {
         id: &str,
         base_rev: u64,
         operation: TextOperation,
+        by: EditBy,
     ) -> Result<(), CollabError> {
         if self.damaged {
             return Ok(());
         }
-        let Some(mode) = self.edit_mode() else {
-            self.reset_file(id)?;
-            return Ok(());
-        };
         let author = self.doc.author_account();
-        if mode == crate::suggestions::EditMode::Suggesting && author.is_none() {
-            self.reset_file(id)?;
-            return Ok(());
+        if self.edit_mode().is_none() || (self.suggesting() && author.is_none()) {
+            return self.reset_file(id);
         }
         let device = self.device;
         let open = self
@@ -950,21 +987,18 @@ impl LiveProject {
                 };
                 let sink = Arc::clone(&open.sink);
                 let before = self.own_counter();
-                let written = match (mode, author) {
-                    (crate::suggestions::EditMode::Suggesting, Some(author)) => {
-                        self.doc.suggest_operation(
-                            id,
-                            &applied,
-                            author,
-                            device,
-                            crate::suggestions::now_ms(),
-                        )
+                let written = self.suggests(id, &applied, by).and_then(|suggested| {
+                    let now = crate::suggestions::now_ms();
+                    match author.filter(|_| suggested) {
+                        Some(author) => self
+                            .doc
+                            .suggest_operation(id, &applied, author, device, now),
+                        None => {
+                            let undoes = author.filter(|_| by == EditBy::Undo);
+                            self.doc.edit_operation(id, &applied, undoes, device, now)
+                        }
                     }
-                    _ => self
-                        .doc
-                        .apply_operation(id, &applied)
-                        .and_then(|()| self.doc.drop_empty_suggestions(id).map(|_| ())),
-                };
+                });
                 if let Err(error) = written {
                     if matches!(error, CollabError::Api { .. }) {
                         self.refusals.insert(id.to_owned(), error);
@@ -1779,7 +1813,34 @@ impl LiveProject {
         id: &str,
         operation: &TextOperation,
     ) -> Result<bool, CollabError> {
-        self.guarded(|live| live.suggesting_operation(id, operation))
+        self.guarded(|live| {
+            if live.damaged || operation.is_noop() {
+                return Ok(false);
+            }
+            if live.suggests(id, operation, EditBy::Assistant)? {
+                live.suggesting_operation(id, operation)
+            } else {
+                live.applying(id, operation)
+            }
+        })
+    }
+
+    pub fn assistant_import(
+        &mut self,
+        id: &str,
+        operation: &TextOperation,
+    ) -> Result<bool, CollabError> {
+        match self.suggested_operation(id, operation) {
+            Err(CollabError::Api { .. }) if self.can_edit() => {
+                self.unsuggested.insert(id.to_owned());
+                self.local_operation(id, operation)
+            }
+            outcome => outcome,
+        }
+    }
+
+    pub fn take_unsuggested(&mut self, id: &str) -> bool {
+        self.unsuggested.remove(id)
     }
 
     fn suggesting_operation(
@@ -1809,7 +1870,14 @@ impl LiveProject {
             self.reset_file(id)?;
             return Err(error);
         }
-        let operation = operation.clone();
+        self.shown_in_editor(id, operation)
+    }
+
+    fn shown_in_editor(
+        &mut self,
+        id: &str,
+        operation: &TextOperation,
+    ) -> Result<bool, CollabError> {
         let Some(open) = self.open.get_mut(id) else {
             return Ok(true);
         };
@@ -1819,7 +1887,7 @@ impl LiveProject {
         }
         (open.sink)(DocMessage::Remote {
             rev: open.channel.rev(),
-            op: operation,
+            op: operation.clone(),
             length: open.channel.length(),
         });
         Ok(true)
@@ -1937,22 +2005,13 @@ impl LiveProject {
             return Ok(false);
         }
         let before = self.own_counter();
-        self.doc.apply_operation(id, operation)?;
+        let author = self.doc.author_account();
+        let now = crate::suggestions::now_ms();
+        self.doc
+            .edit_operation(id, operation, author, self.device, now)?;
         self.note_offline(id, before);
         self.disk.texts.insert(id.to_owned());
-        let Some(open) = self.open.get_mut(id) else {
-            return Ok(true);
-        };
-        if open.channel.remote(operation.clone()).is_err() {
-            self.reset_file(id)?;
-            return Ok(true);
-        }
-        (open.sink)(DocMessage::Remote {
-            rev: open.channel.rev(),
-            op: operation.clone(),
-            length: open.channel.length(),
-        });
-        Ok(true)
+        self.shown_in_editor(id, operation)
     }
 
     pub fn next_outgoing(&mut self) -> Result<Option<Outgoing>, CollabError> {
@@ -4696,6 +4755,61 @@ mod tests {
         assert!(owner.import_update(1, &outgoing.payload).unwrap());
         assert_eq!(owner.doc().text(&main).unwrap(), ">Hello world!");
         let _ = account;
+    }
+
+    #[test]
+    fn the_assistants_change_is_a_suggestion_while_the_persons_own_typing_is_an_edit() {
+        let (mut owner, mut editor, main, account) = reviewing(ProjectRole::Editor);
+        let (sink, seen) = recorder();
+        editor.open_file(&main, sink).unwrap();
+        editor.editor_change(&main, 0, insert(0, ">", 11)).unwrap();
+        assert!(editor.doc().suggestions(&main).unwrap().is_empty());
+        editor
+            .change_by(&main, 1, insert(12, "!", 12), EditBy::Assistant)
+            .unwrap();
+        let mut replace = TextOperation::new();
+        replace.retain(1).insert("Howdy").delete(5).retain(7);
+        assert!(editor.suggested_operation(&main, &replace).unwrap());
+        assert_eq!(editor.doc().text(&main).unwrap(), ">Howdy world!");
+        assert!(matches!(
+            seen.lock().unwrap().last(),
+            Some(DocMessage::Remote { .. })
+        ));
+        assert!(!editor.take_unsuggested(&main));
+        let outgoing = editor.next_outgoing().unwrap().unwrap();
+        assert!(owner.import_update(1, &outgoing.payload).unwrap());
+        let listed = owner.doc().suggestions(&main).unwrap();
+        assert_eq!(listed.len(), 3);
+        assert!(listed.iter().all(|found| found.author == account));
+        let mut back = TextOperation::new();
+        back.retain(1).insert("Hello").delete(5).retain(7);
+        editor.suggested_operation(&main, &back).unwrap();
+        assert_eq!(editor.doc().text(&main).unwrap(), ">Hello world!");
+        assert_eq!(editor.doc().suggestions(&main).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_rewrite_too_long_for_one_suggestion_goes_in_as_an_edit_and_is_told_once() {
+        let (_owner, mut editor, main, _) = reviewing(ProjectRole::Editor);
+        let long = "x".repeat(crate::suggestions::MAX_DELETED_CHARS + 5);
+        editor.local_text(&main, &long).unwrap();
+        let mut rewrite = TextOperation::new();
+        rewrite
+            .insert("new")
+            .delete(crate::suggestions::MAX_DELETED_CHARS + 5);
+        assert!(editor.suggested_operation(&main, &rewrite).unwrap());
+        assert_eq!(editor.doc().text(&main).unwrap(), "new");
+        assert!(editor.doc().suggestions(&main).unwrap().is_empty());
+        assert!(editor.take_unsuggested(&main));
+        assert!(!editor.take_unsuggested(&main));
+        editor.local_text(&main, &long).unwrap();
+        editor.set_edit_mode(crate::suggestions::EditMode::Suggesting);
+        assert!(matches!(
+            editor.suggested_operation(&main, &rewrite),
+            Err(CollabError::Api { code, .. }) if code == "suggestion_too_long"
+        ));
+        assert_eq!(editor.doc().text(&main).unwrap(), long);
+        assert!(!editor.take_unsuggested(&main));
     }
 
     #[test]

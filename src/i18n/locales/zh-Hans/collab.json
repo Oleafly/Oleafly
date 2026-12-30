@@ -1271,6 +1271,7 @@
     "fileActions": "{{file}} 中的建议",
     "pendingCount": "等待审阅的建议：{{number}}",
     "loadFailed": "无法加载此文件的建议。",
+    "assistantNotSuggested": "助手对 {{path}} 的更改太长，无法作为建议，因此直接写入了文本。",
     "acceptOffServer": "此 Overleaf 服务器无法接受此文件中的修订。你仍然可以拒绝它们。",
     "rejectAllConfirm": {
       "title": "要拒绝 {{file}} 中的所有建议吗？",
@@ -1296,6 +1297,8 @@
         "plan": "此项目的 Overleaf 方案不包含修订功能",
         "server": "此 Overleaf 服务器无法开启或关闭修订"
       },
+      "options": "建议选项",
+      "assistant": "将助手的更改作为建议",
       "others": "为其他人开启修订",
       "forEveryone": "对所有人",
       "forGuests": "对通过链接加入的人"

@@ -110,7 +110,7 @@ describe("AI file tools in a live shared project", () => {
     mocks.api.readFileContent.mockResolvedValue("alpha\nbeta\n");
     const result = await tool("replace_in_file")({ path: "a.tex", find: "beta", replace: "gamma" });
     expect(result).toEqual({ success: true, path: "a.tex", replacements: 1 });
-    expect(mocks.api.collabWriteText).toHaveBeenCalledWith("proj", "a.tex", "alpha\nbeta\n", "alpha\ngamma\n");
+    expect(mocks.api.collabWriteText).toHaveBeenCalledWith("proj", "a.tex", "alpha\nbeta\n", "alpha\ngamma\n", true);
     expect(mocks.api.writeFileContent).not.toHaveBeenCalled();
     expect(mocks.files.applyExternalWrite).toHaveBeenCalledWith("proj", "a.tex", "alpha\ngamma\n", {
       opener: "assistant",
@@ -121,7 +121,7 @@ describe("AI file tools in a live shared project", () => {
     goLive();
     mocks.api.readFileContent.mockResolvedValue("old\n");
     await tool("write_file", { confirm: async () => true })({ path: "a.tex", content: "new\n" });
-    expect(mocks.api.collabWriteText).toHaveBeenCalledWith("proj", "a.tex", "old\n", "new\n");
+    expect(mocks.api.collabWriteText).toHaveBeenCalledWith("proj", "a.tex", "old\n", "new\n", true);
     expect(mocks.api.writeFileContent).not.toHaveBeenCalled();
   });
 
@@ -130,7 +130,7 @@ describe("AI file tools in a live shared project", () => {
     mocks.api.readFileContent.mockResolvedValue("read long ago\n");
     await tool("read_file")({ path: "a.tex" });
     await tool("write_file")({ path: "a.tex", content: "new\n" });
-    expect(mocks.api.collabWriteText).toHaveBeenCalledWith("proj", "a.tex", null, "new\n");
+    expect(mocks.api.collabWriteText).toHaveBeenCalledWith("proj", "a.tex", null, "new\n", true);
     expect(mocks.api.writeFileContent).not.toHaveBeenCalled();
   });
 
@@ -201,6 +201,7 @@ describe("AI edits to the open document without a mounted editor in a live share
       "main.tex",
       "a\n\\end{document}",
       "a\nb\n\\end{document}",
+      true,
     );
     expect(mocks.api.writeFileContent).not.toHaveBeenCalled();
     expect(mocks.files.applyExternalWrite).toHaveBeenCalledWith("proj", "main.tex", "a\nb\n\\end{document}", {
@@ -213,7 +214,7 @@ describe("AI edits to the open document without a mounted editor in a live share
     mocks.files.activePath = "main.tex";
     mocks.files.files = { "main.tex": { content: "abcdef", dirty: false } };
     await expect(host().replaceRange?.("proj", 2, 4, "Z")).resolves.toBe(true);
-    expect(mocks.api.collabWriteText).toHaveBeenCalledWith("proj", "main.tex", "abcdef", "abZef");
+    expect(mocks.api.collabWriteText).toHaveBeenCalledWith("proj", "main.tex", "abcdef", "abZef", true);
     expect(mocks.api.writeFileContent).not.toHaveBeenCalled();
   });
 });

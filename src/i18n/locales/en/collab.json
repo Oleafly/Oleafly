@@ -1271,6 +1271,7 @@
     "fileActions": "Suggestions in {{file}}",
     "pendingCount": "Suggestions waiting: {{number}}",
     "loadFailed": "Couldn't load the suggestions for this file.",
+    "assistantNotSuggested": "The assistant's change to {{path}} was too long to suggest, so it went straight into the text.",
     "acceptOffServer": "This Overleaf server can't accept tracked changes in this file. You can still reject them.",
     "rejectAllConfirm": {
       "title": "Reject every suggestion in {{file}}?",
@@ -1296,6 +1297,8 @@
         "plan": "This project's Overleaf plan doesn't include track changes",
         "server": "This Overleaf server can't turn track changes on or off"
       },
+      "options": "Suggesting options",
+      "assistant": "Suggest the assistant's changes",
       "others": "Track changes for others",
       "forEveryone": "For everyone",
       "forGuests": "For people who joined with a link"

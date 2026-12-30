@@ -1271,6 +1271,7 @@
     "fileActions": "Sugestiile din {{file}}",
     "pendingCount": "Sugestii în așteptare: {{number}}",
     "loadFailed": "Sugestiile acestui fișier nu s-au putut încărca.",
+    "assistantNotSuggested": "Modificarea asistentului în {{path}} era prea lungă pentru o sugestie, așa că a intrat direct în text.",
     "acceptOffServer": "Acest server Overleaf nu poate accepta modificările urmărite din acest fișier. Totuși, le poți respinge.",
     "rejectAllConfirm": {
       "title": "Respingi toate sugestiile din {{file}}?",
@@ -1296,6 +1297,8 @@
         "plan": "Planul Overleaf al acestui proiect nu include urmărirea modificărilor",
         "server": "Acest server Overleaf nu poate activa sau dezactiva urmărirea modificărilor"
       },
+      "options": "Opțiuni pentru sugerare",
+      "assistant": "Sugerează modificările asistentului",
       "others": "Urmărirea modificărilor pentru ceilalți",
       "forEveryone": "Pentru toată lumea",
       "forGuests": "Pentru cei care s-au alăturat printr-un link"

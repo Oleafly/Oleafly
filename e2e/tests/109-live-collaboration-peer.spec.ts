@@ -2,6 +2,8 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { createInterface } from "node:readline";
+import type { AcpSnapshot } from "../../src/lib/acp";
+import { acp, askAgent, fixtureAgent } from "../acp-fixture";
 import { test, expect } from "../fixtures";
 import {
   caretIn,
@@ -524,6 +526,55 @@ test("a Markdown Visual edit reaches the peer, and the peer's typing keeps the a
       expect(merged).toContain(`# Untitled ${VISUAL_PEER} Markdown Document`);
     });
   } finally {
+    await stack.stop();
+  }
+});
+
+const CLI = "e2e-peer-agent";
+const CLI_LINE = "CLI-SUGGESTED-LIVE";
+
+test("a CLI agent's changes reach the peer as suggestions to accept or reject", async ({ tauriPage: page }, testInfo) => {
+  test.setTimeout(600_000);
+  const stack = new CollabStack(STACK, testInfo.outputPath("collab-stack-agent.log"));
+  const suggested = async () => (await stack.request({ cmd: "suggestions" })).suggestions;
+  try {
+    const ready = await stack.ready;
+
+    await test.step("the owner shares a project in Editing and the peer joins", async () => {
+      await createBlankProject(page, `Live Agent r${testInfo.retry}-${testInfo.repeatEachIndex}`);
+      await signInToServer(page, ready);
+      await stack.request({ cmd: "join", link: await shareWithEditors(page) });
+    });
+
+    const projectId = await page.evaluate<string>(projectIdExpression());
+    await acp(page, "acpRegister", JSON.stringify(fixtureAgent(CLI, "E2E peer agent")));
+    const { session } = await acp<AcpSnapshot>(page, "acpStart", projectId, CLI);
+
+    await test.step("the agent's edits on disk are suggestions for the peer, and typing is not", async () => {
+      await typeInAppAfter(page, "\\maketitle", `\n${APP_LIVE}`, 0);
+      await stack.request({ cmd: "wait_text", contains: [APP_LIVE] });
+      await askAgent(page, projectId, session.id, "swap main.tex Introduction=Background");
+      await stack.request({ cmd: "wait_text", contains: ["\\section{Background}"] });
+      await askAgent(page, projectId, session.id, `edit main.tex ${CLI_LINE}`);
+      await stack.request({ cmd: "wait_text", contains: [CLI_LINE] });
+      expect(await suggested()).toEqual([
+        ["insert", "\\section{Background}"],
+        ["delete", "\\section{Introduction}"],
+        ["insert", expect.stringContaining(CLI_LINE)],
+      ]);
+    });
+
+    await test.step("the peer accepts one change and rejects the other", async () => {
+      expect((await stack.request({ cmd: "decide", accept: true, containing: [CLI_LINE] })).decided).toBe(1);
+      expect((await stack.request({ cmd: "decide", accept: false, containing: ["\\section{"] })).decided).toBe(2);
+      const merged = await expectConverged(page, stack, ["\\section{Introduction}", CLI_LINE, APP_LIVE]);
+      expect(merged).not.toContain("Background");
+      expect(await suggested()).toEqual([]);
+    });
+
+    await acp(page, "acpDisconnect", projectId, session.id);
+  } finally {
+    await acp(page, "acpRemoveAgent", CLI).catch(() => undefined);
     await stack.stop();
   }
 });

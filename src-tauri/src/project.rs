@@ -2417,7 +2417,8 @@ where
                     }
                 }
                 let pre_state = read_meta(&project_id)?;
-                let operation = operation(&root);
+                let operation =
+                    crate::agent_writes::by_the_app(&project_id, &root, || operation(&root));
                 if allow_pending_restore_recovery {
                     let pending = crate::worktree_lock::pending_restore_marker_exists(&project_id);
                     match pending {
@@ -2610,6 +2611,7 @@ pub(crate) fn write_project_bytes(
     if disk_bytes_match(target, bytes) {
         return Ok(false);
     }
+    crate::agent_writes::app_wrote(project_id, path, bytes);
     let folder = crate::folder_write::Folder::of(&location);
     if let Some(parent) = target.parent() {
         std::fs::create_dir_all(parent)

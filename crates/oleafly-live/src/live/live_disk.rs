@@ -10,7 +10,9 @@ use oleafly_collab::materialize::{self, Layout};
 use oleafly_collab::CollabError;
 
 use super::disk_pass::{apply_to_disk, DiskPass, DiskTexts, LeftAlone};
-use super::import::{name_of, parent_of, placed_now, scan_local, LocalImport, SETTLE};
+use super::import::{
+    name_of, parent_of, placed_now, scan_local, AssistantWrite, LocalImport, SETTLE,
+};
 use super::live_tree::{LiveTree, Outgoing, TreeAnswer, TreeRead, TreeRequest};
 use super::payloads::{FolderChange, KeptPayload};
 use super::session::{guard, io, WriterSignal};
@@ -336,6 +338,12 @@ impl LiveDisk {
             }
         }
         let saved = guard(&self.disk).clone();
+        for (path, hash) in written
+            .iter()
+            .filter_map(|path| saved.hashes.get_key_value(path))
+        {
+            self.host.file_written(&self.project_id, path, hash);
+        }
         tree.save_index(self, &saved);
         let layout = saved.layout;
         self.settle_unwritten(
@@ -417,7 +425,17 @@ impl LiveDisk {
         Ok((import, snapshot))
     }
 
-    fn read_again(&self, paths: Vec<String>) {
+    fn assistant_writes(&self, import: &LocalImport) -> BTreeMap<String, AssistantWrite> {
+        let texts = import.texts.iter();
+        texts
+            .filter_map(|(path, _, hash)| {
+                let write = self.host.by_assistant(&self.project_id, path, hash)?;
+                Some((path.clone(), write))
+            })
+            .collect()
+    }
+
+    pub(crate) fn read_again(&self, paths: Vec<String>) {
         if paths.is_empty() {
             return;
         }
@@ -456,13 +474,31 @@ impl LiveDisk {
         if !tree.ready_to_import() {
             return Ok(());
         }
-        let edits = sync_hold::screen(hold_dir, &self.root, &snapshot, &mut import)?;
+        import.by_assistant = self.assistant_writes(&import);
+        let mut edits = sync_hold::screen(hold_dir, &self.root, &snapshot, &mut import)?;
         if import.is_empty() && edits.is_empty() {
             return Ok(());
         }
         if !tree.can_edit() {
+            let suggested = import
+                .by_assistant
+                .keys()
+                .filter(|path| tree.takes_suggestions(path))
+                .cloned()
+                .collect();
+            let suggested = import.take_texts(&suggested);
             tree.refused(&import);
-            return Ok(());
+            if suggested.is_empty() {
+                return Ok(());
+            }
+            import = suggested;
+            edits.clear();
+        } else if !self.host.assistant_suggests(&self.project_id) {
+            let undoes = |write: &AssistantWrite| *write == AssistantWrite::Undo;
+            import.by_assistant.retain(|_, write| undoes(write));
+            for edit in &mut edits {
+                edit.by_assistant = edit.by_assistant.filter(undoes);
+            }
         }
         let failed = tree.upload(&self.root, &import.blobs).await;
         import.blobs.retain(|(_, hash, _)| !failed.contains(hash));

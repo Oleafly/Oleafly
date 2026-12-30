@@ -102,7 +102,14 @@ import { editorCommandKeymap, editorSearchKeymap } from "./editor-commands";
 import { registerHostActions, unregisterHostActions } from "./host-save";
 import "./vim-commands";
 import type { VisualPorts } from "./visual/types";
-import { changesToUtf16Edits, documentLoad, localOrigin, remoteChange, sessionLineBreaks } from "./collaboration";
+import {
+  assistantEditHistory,
+  changesToUtf16Edits,
+  documentLoad,
+  localOrigin,
+  remoteChange,
+  sessionLineBreaks,
+} from "./collaboration";
 import {
   capturePathViewState,
   editedPathViewState,
@@ -1145,6 +1152,7 @@ export function CodeMirrorEditor({
         editorEndRoom(),
         backgroundFullParse(),
         historyCompartment.of(history()),
+        assistantEditHistory,
         vscodeSearch(host.t),
         sourceToolsCompartment.of(
           passive

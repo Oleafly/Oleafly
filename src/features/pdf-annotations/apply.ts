@@ -1,4 +1,5 @@
 import type { Text } from "@codemirror/state";
+import type { byAssistant } from "@oleafly/editor/collaboration";
 import type { EditorView } from "@codemirror/view";
 import type { InlineEditSettled } from "@/components/editor/cm/inline-ai/openSession";
 import type { PdfAnnotation, PdfAnnotationApplied, PdfAnnotationUpdate } from "@/lib/tauri";
@@ -16,6 +17,7 @@ export interface EditDeps {
   select: (view: EditorView, from: number, to: number) => void;
   rangeOf: (doc: Text, startLine: number, endLine: number, quote: PdfAnnotation["quote"]) => { from: number; to: number };
   update: (updates: PdfAnnotationUpdate[]) => Promise<boolean>;
+  byAssistant: typeof byAssistant;
 }
 
 interface Range {
@@ -115,7 +117,8 @@ export function directEdit(
   const found = findOnce(doc, startLine, endLine, annotation.quote.text);
   if (!found || !isQuotedPassage(annotation.quote, doc, found, startLine, endLine)) return null;
   const change = changeOf(annotation, found, doc);
-  return { change, applied: appliedOf(path, doc, change) };
+  const applied = appliedOf(path, doc, change);
+  return { change, applied: annotation.origin === "aiReview" ? { ...applied, byAssistant: true } : applied };
 }
 
 export function revertEdit(applied: PdfAnnotationApplied, doc: Text): Change | null {
@@ -154,18 +157,28 @@ function reviseIn(
   const range = deps.rangeOf(view.state.doc, startLine, endLine, annotation.quote);
   deps.select(view, range.from, range.to);
   const started = deps.inline(view, instruction, (settled) => {
-    if (settled.accepted) void deps.update([doneUpdate(annotation, { path, before: settled.original, after: settled.proposed })]);
+    if (settled.accepted) void deps.update([doneUpdate(annotation, { path, before: settled.original, after: settled.proposed, byAssistant: true })]);
   });
   return started ? "inline" : "busy";
 }
 
-async function editAndRecord(view: EditorView, change: Change, update: PdfAnnotationUpdate, deps: EditDeps): Promise<void> {
+type Origin = NonNullable<Parameters<typeof byAssistant>[0]>;
+
+async function editAndRecord(
+  view: EditorView,
+  change: Change,
+  origin: Origin | null,
+  update: PdfAnnotationUpdate,
+  deps: EditDeps,
+): Promise<void> {
   const replaced = view.state.doc.sliceString(change.from, change.to);
-  const dispatch = (changes: Change) => view.dispatch({ changes, userEvent: "input.annotation", scrollIntoView: true });
-  dispatch(change);
+  const dispatch = (changes: Change, by: Origin | null) =>
+    view.dispatch({ changes, userEvent: "input.annotation", scrollIntoView: true, ...(by && deps.byAssistant(by)) });
+  dispatch(change, origin);
   const edited = view.state.doc;
   if (await deps.update([update])) return;
-  if (view.state.doc.eq(edited)) dispatch({ from: change.from, to: change.from + change.insert.length, insert: replaced });
+  const back = { from: change.from, to: change.from + change.insert.length, insert: replaced };
+  if (view.state.doc.eq(edited)) dispatch(back, origin && "undo");
   throw new Error("the annotation was not saved");
 }
 
@@ -177,7 +190,8 @@ async function apply(annotation: PdfAnnotation, deps: EditDeps): Promise<EditOut
     const beside = await sourceView(annotation, deps, "beside");
     return beside ? reviseIn(annotation, beside, editInstruction(annotation), deps) : "noSource";
   }
-  await editAndRecord(target.view, edit.change, doneUpdate(annotation, edit.applied), deps);
+  const origin = edit.applied.byAssistant ? "assistant" : null;
+  await editAndRecord(target.view, edit.change, origin, doneUpdate(annotation, edit.applied), deps);
   return "applied";
 }
 
@@ -201,14 +215,23 @@ async function revert(annotation: PdfAnnotation, deps: EditDeps): Promise<EditOu
   if (!view) return "noSource";
   const change = revertEdit(applied, view.state.doc);
   if (!change) return "changed";
-  await editAndRecord(view, change, { id: annotation.id, status: "draft", applied: null, decision: null }, deps);
+  const origin = applied.byAssistant ? "undo" : null;
+  await editAndRecord(view, change, origin, { id: annotation.id, status: "draft", applied: null, decision: null }, deps);
   return "applied";
 }
 
 async function defaultDeps(): Promise<EditDeps> {
-  const [{ openProjectLocation }, editor, inline, { usePdfAnnotationsStore }, { useSettingsStore }] = await Promise.all([
+  const [
+    { openProjectLocation },
+    editor,
+    { byAssistant },
+    inline,
+    { usePdfAnnotationsStore },
+    { useSettingsStore },
+  ] = await Promise.all([
     import("@/lib/open-location"),
     import("@oleafly/editor"),
+    import("@oleafly/editor/collaboration"),
     import("@/components/editor/cm/inline-ai/openSession"),
     import("@/store/pdf-annotations"),
     import("@/store/settings"),
@@ -229,6 +252,7 @@ async function defaultDeps(): Promise<EditDeps> {
     select: editor.revealEditorRange,
     rangeOf: editor.quoteRange,
     update: (updates) => usePdfAnnotationsStore.getState().update(updates, { quiet: true }),
+    byAssistant,
   };
 }
 

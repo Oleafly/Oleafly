@@ -12,11 +12,14 @@ use tokio::sync::oneshot;
 
 use super::import::Renamed;
 use super::{
-    by_path, ensure_dir, guard, live_for, lock, merged_onto, name_of, nearest, parent_of, Active,
-    Live, WriterSignal, WrittenTexts,
+    by_path, ensure_dir, guard, live_for, lock, merged_onto, name_of, nearest, parent_of,
+    reviewed_onto, Active, Live, WriterSignal, WrittenTexts,
 };
 use crate::collab::commands::CollabCommandError;
 use crate::collab::disk::{crlf_only, lf_text, safe_target, ShareRules};
+use crate::collab::suggesting::{
+    SuggestionRefusedPayload, SuggestionsChangedPayload, NOT_SUGGESTED,
+};
 
 const WRITE_SETTLE: Duration = Duration::from_secs(10);
 
@@ -82,7 +85,12 @@ fn write_into(
     base: Option<&str>,
     text: &str,
 ) -> Result<bool, CollabError> {
-    Ok(write_renaming(live, bases, reads, root, path, base, text)?.0)
+    let shared = SharedText {
+        path,
+        before: base,
+        text,
+    };
+    Ok(write_renaming(live, bases, reads, root, &shared, false)?.0)
 }
 
 fn write_renaming(
@@ -90,10 +98,14 @@ fn write_renaming(
     bases: &mut WrittenTexts,
     reads: Option<&WrittenTexts>,
     root: &Path,
-    path: &str,
-    base: Option<&str>,
-    text: &str,
+    shared: &SharedText<'_>,
+    by_assistant: bool,
 ) -> Result<(bool, Renamed), CollabError> {
+    let SharedText {
+        path,
+        before: base,
+        text,
+    } = *shared;
     let refused = (false, Renamed::new());
     let Some(path) = normalized(path) else {
         return Ok(refused);
@@ -111,7 +123,7 @@ fn write_renaming(
     let crlf = crlf_only(text.as_bytes()) == Some(true);
     let text = lf_text(text);
     let base = base.map(lf_text);
-    let suggested = live.suggesting();
+    let suggested = by_assistant || live.suggesting();
     if !live.can_edit() && !matches!(placed.get(&path), Some((_, NodeKind::Text, _))) {
         return Ok(refused);
     }
@@ -122,17 +134,15 @@ fn write_renaming(
                 Some(base) => Some(base.into_owned()),
                 None => closest_base(bases, reads, &path, &text),
             };
-            let merged = chosen
-                .as_deref()
-                .and_then(|base| merged_onto(base, &text, &current));
-            match merged {
-                Some(operation) if suggested => live.suggested_operation(&id, &operation)?,
-                None if suggested => {
-                    live.suggested_operation(&id, &oleafly_ot::diff(&current, &text))?
-                }
-                Some(operation) => live.local_operation(&id, &operation)?,
-                None => live.local_text(&id, &text)?,
-            };
+            let base = chosen.as_deref();
+            if suggested {
+                live.suggested_operation(&id, &reviewed_onto(&path, base, &text, &current))?;
+            } else if let Some(operation) = base.and_then(|base| merged_onto(base, &text, &current))
+            {
+                live.local_operation(&id, &operation)?;
+            } else {
+                live.local_text(&id, &text)?;
+            }
             None
         }
         Some((_, NodeKind::Dir, _)) => return Ok(refused),
@@ -209,12 +219,50 @@ fn kept_from_a_viewer(live: &LiveProject, root: &Path, path: &str) -> Result<boo
 }
 
 impl Active {
+    pub(super) fn tell_suggested(&self, paths: impl IntoIterator<Item = String>) {
+        let mut paths: Vec<String> = paths.into_iter().collect();
+        if paths.is_empty() {
+            return;
+        }
+        let project_id = &self.local.project_id;
+        let refused: Vec<String> = {
+            let mut live = lock(&self.live);
+            let placed = live
+                .doc()
+                .nodes()
+                .map(|nodes| by_path(&materialize::layout(&nodes)))
+                .unwrap_or_default();
+            paths.retain(|path| placed.contains_key(path));
+            let fell_back = paths.iter().filter(|path| {
+                placed
+                    .get(*path)
+                    .is_some_and(|(id, _, _)| live.take_unsuggested(id))
+            });
+            fell_back.cloned().collect()
+        };
+        self.host.suggestions_changed(SuggestionsChangedPayload {
+            project_id: project_id.clone(),
+            paths,
+            local: true,
+        });
+        for path in refused {
+            self.local.log(format!(
+                "Live editing in project {project_id}: a change by the assistant was too long to suggest, so it went in as an edit: {path}"
+            ));
+            self.host.suggestion_refused(SuggestionRefusedPayload {
+                project_id: project_id.clone(),
+                path,
+                code: NOT_SUGGESTED,
+            });
+        }
+    }
+
     async fn write_text(
         &self,
-        path: &str,
-        base: Option<&str>,
-        text: &str,
+        shared: &SharedText<'_>,
+        by_assistant: bool,
     ) -> Result<WriteOutcome, CollabError> {
+        let path = shared.path;
         let (handled, renamed, suggested) = {
             let reads = guard(&READS);
             let mut live = lock(&self.live);
@@ -230,11 +278,10 @@ impl Active {
                 &mut bases,
                 reads.get(&self.local.project_id),
                 &self.local.root,
-                path,
-                base,
-                text,
+                shared,
+                by_assistant,
             )?;
-            let suggested = (handled && live.suggesting())
+            let suggested = (handled && (by_assistant || live.suggesting()))
                 .then(|| normalized(path))
                 .flatten();
             (handled, renamed, suggested)
@@ -245,14 +292,7 @@ impl Active {
                 reason: None,
             });
         }
-        if let Some(path) = suggested {
-            crate::collab::suggesting::tell(
-                self.host.as_ref(),
-                &self.local.project_id,
-                Some(path),
-                true,
-            );
-        }
+        self.tell_suggested(suggested);
         self.handle.flush();
         self.refresh_pending();
         let (done, wait) = oneshot::channel();
@@ -309,6 +349,7 @@ pub async fn write_text(
     path: &str,
     base: Option<&str>,
     text: &str,
+    by_assistant: bool,
 ) -> Result<WriteOutcome, CollabError> {
     let Some(live) = live_for(project_id) else {
         return Ok(WriteOutcome {
@@ -316,14 +357,23 @@ pub async fn write_text(
             reason: None,
         });
     };
+    let by_assistant = by_assistant && live.assistant_suggests();
     let outcome = match live {
-        Live::Server(active) => active.write_text(path, base, text).await?,
+        Live::Server(active) => {
+            let shared = SharedText {
+                path,
+                before: base,
+                text,
+            };
+            active.write_text(&shared, by_assistant).await?
+        }
         Live::Overleaf(live) => {
             let base = match base {
                 Some(base) => Some(lf_text(base).into_owned()),
                 None => read_base(&live.mirror.disk.bases, project_id, path, text),
             };
-            live.write_text(path, base.as_deref(), text).await?
+            live.write_text(path, base.as_deref(), text, by_assistant)
+                .await?
         }
     };
     if outcome.handled {
@@ -346,6 +396,7 @@ fn write_shared(
     bases: &mut WrittenTexts,
     root: &Path,
     shared: &SharedText<'_>,
+    by_assistant: bool,
 ) -> Result<(bool, Renamed), CollabError> {
     let Some(path) = normalized(shared.path) else {
         return Ok((false, Renamed::new()));
@@ -360,13 +411,14 @@ fn write_shared(
     if !starts_as_reviewed {
         return Ok((false, Renamed::new()));
     }
-    write_renaming(live, bases, None, root, &path, shared.before, shared.text)
+    write_renaming(live, bases, None, root, shared, by_assistant)
 }
 
 fn undo_shared(
     live: &mut LiveProject,
     existing: &BTreeSet<String>,
     written: &[SharedText<'_>],
+    by_assistant: bool,
 ) -> Result<(), CollabError> {
     for shared in written.iter().rev() {
         let (Some(before), Some(path)) = (shared.before, normalized(shared.path)) else {
@@ -377,11 +429,15 @@ fn undo_shared(
             continue;
         };
         let current = live.doc().text(&id)?;
-        let before = lf_text(before);
-        match merged_onto(&lf_text(shared.text), &before, &current) {
-            Some(operation) => live.local_operation(&id, &operation)?,
-            None => live.local_text(&id, &before)?,
-        };
+        let (before, written) = (lf_text(before), lf_text(shared.text));
+        if by_assistant || live.suggesting() {
+            let operation = reviewed_onto(&path, Some(&written), &before, &current);
+            live.suggested_operation(&id, &operation)?;
+        } else if let Some(operation) = merged_onto(&written, &before, &current) {
+            live.local_operation(&id, &operation)?;
+        } else {
+            live.local_text(&id, &before)?;
+        }
     }
     let layout = materialize::layout(&live.doc().nodes()?);
     let created: BTreeSet<&str> = layout
@@ -403,6 +459,7 @@ fn write_all_shared(
     bases: &mut WrittenTexts,
     root: &Path,
     texts: &[SharedText<'_>],
+    by_assistant: bool,
 ) -> Result<Result<Renamed, String>, CollabError> {
     let existing: BTreeSet<String> = materialize::layout(&live.doc().nodes()?)
         .into_keys()
@@ -410,17 +467,17 @@ fn write_all_shared(
     let mut written = Vec::new();
     let mut renamed = Renamed::new();
     for shared in texts {
-        match write_shared(live, bases, root, shared) {
+        match write_shared(live, bases, root, shared, by_assistant) {
             Ok((true, laid)) => {
                 written.push(*shared);
                 renamed.extend(laid);
             }
             Ok((false, _)) => {
-                undo_shared(live, &existing, &written)?;
+                undo_shared(live, &existing, &written, by_assistant)?;
                 return Ok(Err(shared.path.to_owned()));
             }
             Err(error) => {
-                let _ = undo_shared(live, &existing, &written);
+                let _ = undo_shared(live, &existing, &written, by_assistant);
                 return Err(error);
             }
         }
@@ -463,11 +520,16 @@ impl SharedDocument {
     }
 
     pub(crate) fn write(&self, texts: &[SharedText<'_>]) -> Result<Option<String>, CollabError> {
-        let written = {
+        let by_assistant = self.0.host.assistant_suggests(&self.0.local.project_id);
+        let (written, suggested) = {
             let mut live = lock(&self.0.live);
             let mut bases = guard(&self.0.local.bases);
-            write_all_shared(&mut live, &mut bases, &self.0.local.root, texts)?
+            let root = &self.0.local.root;
+            let written = write_all_shared(&mut live, &mut bases, root, texts, by_assistant)?;
+            (written, by_assistant || live.suggesting())
         };
+        let paths = texts.iter().filter_map(|shared| normalized(shared.path));
+        self.0.tell_suggested(paths.filter(|_| suggested));
         self.0.handle.flush();
         self.0.refresh_pending();
         let renamed = match written {
@@ -516,8 +578,10 @@ pub async fn collab_write_text(
     path: String,
     base: Option<String>,
     text: String,
+    by_assistant: Option<bool>,
 ) -> Result<WriteOutcome, CollabCommandError> {
-    write_text(&project_id, &path, base.as_deref(), &text)
+    let by_assistant = by_assistant.unwrap_or(false);
+    write_text(&project_id, &path, base.as_deref(), &text, by_assistant)
         .await
         .map_err(CollabCommandError::from)
 }
@@ -550,6 +614,14 @@ mod tests {
             .add_node(None, "main.tex", NodeKind::Text, None, text)
             .unwrap();
         (LiveProject::new(doc, 0, ProjectRole::Owner), main)
+    }
+
+    fn saved<'a>(path: &'a str, text: &'a str) -> SharedText<'a> {
+        SharedText {
+            path,
+            before: None,
+            text,
+        }
     }
 
     fn recorder() -> (DocSink, Arc<Mutex<Vec<DocMessage>>>) {
@@ -1053,6 +1125,7 @@ mod tests {
                 "main.tex",
                 None,
                 "x",
+                false,
             ))
             .unwrap();
         assert_eq!(
@@ -1159,7 +1232,7 @@ mod tests {
             tokio::spawn(writer_loop(Arc::downgrade(&active), writer_rx));
             let created = tokio::time::timeout(
                 Duration::from_secs(10),
-                active.write_text("figures/plot.tex", None, "\\draw;\n"),
+                active.write_text(&saved("figures/plot.tex", "\\draw;\n"), false),
             )
             .await
             .expect("the write never answered")
@@ -1183,7 +1256,7 @@ mod tests {
             remember_read("written-live", "main.tex", "alpha\nbeta\n");
             assert!(
                 active
-                    .write_text("main.tex", None, "ALPHA\nbeta\n")
+                    .write_text(&saved("main.tex", "ALPHA\nbeta\n"), false)
                     .await
                     .unwrap()
                     .handled

@@ -49,6 +49,8 @@ describe("writing through the shared document", () => {
     expect(sharedDocumentLive("paper")).toBe(true);
     await expect(writeSharedText("paper", "refs.bib", "new", "old")).resolves.toBe(true);
     expect(mocks.collabWriteText).toHaveBeenCalledWith("paper", "refs.bib", "old", "new");
+    await expect(writeSharedText("paper", "refs.bib", "new", "old", true)).resolves.toBe(true);
+    expect(mocks.collabWriteText).toHaveBeenLastCalledWith("paper", "refs.bib", "old", "new", true);
   });
 
   it("sends LF text and an LF base whatever line endings the writer used", async () => {

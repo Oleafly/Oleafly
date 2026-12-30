@@ -78,6 +78,12 @@ impl Record {
     }
 }
 
+fn holds_at_an_end(struck: &str, inserted: &str) -> bool {
+    struck == inserted
+        || (inserted.chars().nth(1).is_some()
+            && (struck.starts_with(inserted) || struck.ends_with(inserted)))
+}
+
 struct Struck {
     text: String,
     ids: Option<Vec<CharId>>,
@@ -574,6 +580,23 @@ impl ProjectDoc {
         }
     }
 
+    fn puts_back(
+        &self,
+        text: &LoroText,
+        file_id: &str,
+        (from, to): (usize, usize),
+        inserted: &str,
+        author: AccountId,
+    ) -> Result<bool, CollabError> {
+        let joined = self.joined_deletes(text, file_id, author, from, to);
+        if joined.is_empty() {
+            return Ok(false);
+        }
+        let own = self.own_inserts(text, file_id, author);
+        let struck = struck_text(text, &delete_segments(&own, from, to), &joined)?;
+        Ok(holds_at_an_end(&struck.text, inserted))
+    }
+
     fn restore_own_delete(
         &self,
         text: &LoroText,
@@ -582,17 +605,11 @@ impl ProjectDoc {
         inserted: &str,
         author: AccountId,
     ) -> Result<bool, CollabError> {
-        let several = inserted.chars().nth(1).is_some();
-        let fits = |record: &Record| {
-            record.text == inserted
-                || (several
-                    && (record.text.starts_with(inserted) || record.text.ends_with(inserted)))
-        };
         let Some(record) = self
             .own_deletes(text, file_id, author)
             .into_iter()
             .filter(|record| self.live_spot(text, record.anchor.as_deref()) == Some(at))
-            .find(fits)
+            .find(|record| holds_at_an_end(&record.text, inserted))
         else {
             return Ok(false);
         };
@@ -801,12 +818,21 @@ impl ProjectDoc {
         }
         self.check_suggestion(&text, file_id, operation, author)?;
         let mut position = 0;
+        let mut components = operation.components().iter().peekable();
         let outcome = (|| {
-            for component in operation.components() {
+            while let Some(component) = components.next() {
                 match component {
                     Component::Retain(count) => position += count,
                     Component::Insert(inserted) => {
                         let at = unicode_of(&text, position)?;
+                        if let Some(Component::Delete(count)) = components.peek() {
+                            let to = unicode_of(&text, position + count)?;
+                            if self.puts_back(&text, file_id, (at, to), inserted, author)? {
+                                components.next();
+                                self.suggest_delete(&text, file_id, at, to, author, device, now)?;
+                                self.loro().commit();
+                            }
+                        }
                         self.suggest_insert(&text, file_id, at, inserted, author, device, now)?;
                         position += utf16_len(inserted);
                     }
@@ -822,6 +848,115 @@ impl ProjectDoc {
         })();
         self.loro().commit();
         outcome
+    }
+
+    fn gives_back(
+        &self,
+        text: &LoroText,
+        file_id: &str,
+        (from, to): (usize, usize),
+        inserted: &str,
+        author: AccountId,
+    ) -> bool {
+        let several = inserted.chars().nth(1).is_some();
+        self.joined_deletes(text, file_id, author, from, to)
+            .iter()
+            .any(|(_, record)| {
+                record.text == inserted || (several && record.text.contains(inserted))
+            })
+    }
+
+    fn take_back(
+        &mut self,
+        file_id: &str,
+        operation: &TextOperation,
+        author: AccountId,
+        device: Option<DeviceId>,
+        now: i64,
+    ) -> Result<(), CollabError> {
+        let text = self.text_of(file_id)?;
+        let mut position = 0;
+        let mut components = operation.components().iter().peekable();
+        while let Some(component) = components.next() {
+            let count = match component {
+                Component::Retain(count) => {
+                    position += count;
+                    continue;
+                }
+                Component::Insert(_) => match components.peek() {
+                    Some(Component::Delete(count)) => *count,
+                    _ => 0,
+                },
+                Component::Delete(count) => *count,
+            };
+            let from = unicode_of(&text, position)?;
+            let to = unicode_of(&text, position + count)?;
+            match component {
+                Component::Insert(inserted)
+                    if self.gives_back(&text, file_id, (from, to), inserted, author) =>
+                {
+                    if from < to {
+                        components.next();
+                        text.delete(from, to - from).map_err(loro_error)?;
+                        self.loro().commit();
+                    }
+                    self.suggest_insert(&text, file_id, from, inserted, author, device, now)?;
+                    position += utf16_len(inserted);
+                }
+                Component::Insert(inserted) => {
+                    if from < to {
+                        components.next();
+                    }
+                    let gone = text.slice(from, to).map_err(loro_error)?;
+                    let mut edit = TextOperation::new();
+                    edit.retain(position);
+                    for part in oleafly_ot::diff(&gone, inserted).components() {
+                        match part {
+                            Component::Retain(count) => edit.retain(*count),
+                            Component::Insert(part) => edit.insert(part),
+                            Component::Delete(count) => edit.delete(*count),
+                        };
+                    }
+                    edit.retain(text.len_utf16() - position - count);
+                    self.apply_operation(file_id, &edit)?;
+                    position += utf16_len(inserted);
+                }
+                _ => text.delete(from, to - from).map_err(loro_error)?,
+            }
+            self.loro().commit();
+        }
+        Ok(())
+    }
+
+    pub fn edit_operation(
+        &mut self,
+        file_id: &str,
+        operation: &TextOperation,
+        taking_back: Option<AccountId>,
+        device: Option<DeviceId>,
+        now: i64,
+    ) -> Result<(), CollabError> {
+        let text = self.text_of(file_id)?;
+        let author = taking_back
+            .filter(|_| text.len_utf16() == operation.base_len())
+            .filter(|author| !self.own_deletes(&text, file_id, *author).is_empty());
+        match author {
+            Some(author) => self.take_back(file_id, operation, author, device, now)?,
+            None => self.apply_operation(file_id, operation)?,
+        }
+        self.drop_empty_suggestions(file_id).map(|_| ())
+    }
+
+    pub fn suggestion_fits(
+        &self,
+        file_id: &str,
+        operation: &TextOperation,
+        author: AccountId,
+    ) -> Result<bool, CollabError> {
+        match self.check_suggestion(&self.text_of(file_id)?, file_id, operation, author) {
+            Err(CollabError::Api { status: 413, .. }) => Ok(false),
+            checked => checked.map(|()| true),
+        }
     }
 
     pub fn suggest_text(
@@ -1282,6 +1417,24 @@ mod tests {
 
     fn units(text: &str) -> usize {
         text.encode_utf16().count()
+    }
+
+    fn replacing(before: &str, after: &str) -> TextOperation {
+        let words =
+            |text: &str| -> Vec<String> { text.split_inclusive(' ').map(str::to_owned).collect() };
+        let (old, new) = (words(before), words(after));
+        let head = old.iter().zip(&new).take_while(|(a, b)| a == b).count();
+        let room = old.len().min(new.len()) - head;
+        let ends = old.iter().rev().zip(new.iter().rev());
+        let tail = ends.take(room).take_while(|(a, b)| a == b).count();
+        let kept = |words: &[String]| units(&words.concat());
+        let mut operation = TextOperation::new();
+        operation
+            .retain(kept(&old[..head]))
+            .insert(&new[head..new.len() - tail].concat())
+            .delete(kept(&old[head..old.len() - tail]))
+            .retain(kept(&old[old.len() - tail..]));
+        operation
     }
 
     fn insert_op(doc: &ProjectDoc, file: &str, at: usize, inserted: &str) -> TextOperation {
@@ -1926,6 +2079,111 @@ mod tests {
         assert_eq!(shown(&rae_doc, &room.file).len(), 2);
         rae_doc.reject_file_suggestions(&room.file).unwrap();
         assert_eq!(rae_doc.text(&room.file).unwrap(), "A very big dog\n");
+    }
+
+    #[test]
+    fn undoing_a_suggested_replacement_takes_it_back() {
+        for (before, after) in [
+            ("The results are good.\n", "The findings are good.\n"),
+            ("The results are good.\n", "The results are good and new.\n"),
+            ("one two three\n", "one three\n"),
+            ("é😀 one\n", "é🎉🎉 one\n"),
+        ] {
+            let room = room(before);
+            let mut rae_doc = joined(&room, rae());
+            let mut checked = Checked::of(&rae_doc);
+            let since = rae_doc.version();
+            let forward = replacing(before, after);
+            suggest(&mut rae_doc, &room.file, forward, rae());
+            assert_eq!(rae_doc.text(&room.file).unwrap(), after);
+            assert!(!shown(&rae_doc, &room.file).is_empty());
+            let back = replacing(after, before);
+            suggest(&mut rae_doc, &room.file, back, rae());
+            assert!(checked.allows(&rae_doc, &since, rae()));
+            assert_eq!(rae_doc.text(&room.file).unwrap(), before);
+            assert_eq!(shown(&rae_doc, &room.file), vec![], "{before:?}");
+            let again = replacing(before, after);
+            suggest(&mut rae_doc, &room.file, again, rae());
+            rae_doc.reject_file_suggestions(&room.file).unwrap();
+            assert_eq!(rae_doc.text(&room.file).unwrap(), before);
+        }
+    }
+
+    #[test]
+    fn a_plain_edit_takes_back_only_the_suggestions_whose_words_it_restores() {
+        let room = room("one two three four five\n");
+        let mut rae_doc = joined(&room, rae());
+        let since = |doc: &ProjectDoc| shown(doc, &room.file);
+        let steps = [
+            ("one two three four five\n", "one three four five\n"),
+            ("one three four five\n", "one three 4 five\n"),
+        ];
+        for (before, after) in steps {
+            suggest(&mut rae_doc, &room.file, replacing(before, after), rae());
+        }
+        assert_eq!(since(&rae_doc).len(), 3);
+        let plain = |doc: &mut ProjectDoc, before: &str, after: &str| {
+            let operation = replacing(before, after);
+            doc.edit_operation(&room.file, &operation, Some(rae()), None, 1)
+                .unwrap();
+            assert_eq!(doc.text(&room.file).unwrap(), after);
+        };
+        plain(&mut rae_doc, "one three 4 five\n", "one three 4 five six\n");
+        assert_eq!(since(&rae_doc).len(), 3);
+        plain(
+            &mut rae_doc,
+            "one three 4 five six\n",
+            "one three four five six\n",
+        );
+        assert_eq!(
+            since(&rae_doc),
+            vec![(SuggestionKind::Delete, 4, 4, "two ".to_owned())]
+        );
+        plain(
+            &mut rae_doc,
+            "one three four five six\n",
+            "one two three four five six\n",
+        );
+        assert_eq!(since(&rae_doc), vec![]);
+    }
+
+    #[test]
+    fn restoring_words_from_the_middle_of_a_deletion_rejects_to_the_original() {
+        let original = "one two three four five\n";
+        let room = room(original);
+        let mut rae_doc = joined(&room, rae());
+        let gone = replacing(original, "one five\n");
+        suggest(&mut rae_doc, &room.file, gone, rae());
+        let back = replacing("one five\n", "one three five\n");
+        rae_doc
+            .edit_operation(&room.file, &back, Some(rae()), None, 1)
+            .unwrap();
+        assert_eq!(rae_doc.text(&room.file).unwrap(), "one three five\n");
+        rae_doc.reject_file_suggestions(&room.file).unwrap();
+        assert_eq!(rae_doc.text(&room.file).unwrap(), original);
+    }
+
+    #[test]
+    fn undoing_a_replacement_a_coauthor_accepted_suggests_the_old_words_again() {
+        let room = room("The results are good.\n");
+        let mut rae_doc = joined(&room, rae());
+        let forward = replacing("The results are good.\n", "The findings are good.\n");
+        suggest(&mut rae_doc, &room.file, forward, rae());
+        rae_doc.accept_file_suggestions(&room.file).unwrap();
+        let back = replacing("The findings are good.\n", "The results are good.\n");
+        suggest(&mut rae_doc, &room.file, back, rae());
+        assert_eq!(
+            shown(&rae_doc, &room.file),
+            vec![
+                (SuggestionKind::Insert, 4, 12, "results ".to_owned()),
+                (SuggestionKind::Delete, 12, 12, "findings ".to_owned()),
+            ]
+        );
+        rae_doc.reject_file_suggestions(&room.file).unwrap();
+        assert_eq!(
+            rae_doc.text(&room.file).unwrap(),
+            "The findings are good.\n"
+        );
     }
 
     #[test]

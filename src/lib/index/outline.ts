@@ -11,6 +11,25 @@ export interface OutlineItem {
   to: number;
 }
 
+export type SectionHeading = Pick<OutlineItem, "level" | "title" | "line">;
+
+export function ancestorsAtLine<Heading extends Pick<OutlineItem, "level" | "line">>(
+  headings: readonly Heading[],
+  line: number,
+): Heading[] {
+  const stack: Heading[] = [];
+  for (const heading of headings) {
+    if (heading.line > line) break;
+    let top = stack.at(-1);
+    while (top && top.level >= heading.level) {
+      stack.pop();
+      top = stack.at(-1);
+    }
+    stack.push(heading);
+  }
+  return stack;
+}
+
 export interface ExtraOutlineSection {
   readonly level: number;
   readonly title: string;

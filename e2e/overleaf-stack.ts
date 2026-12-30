@@ -8,6 +8,19 @@ const PROTOCOL = "e2e-overleaf ";
 const REPLY_MS = 60_000;
 
 export type OverleafReady = { server: string; project: string; users: Record<string, string> };
+type Span = { pos: number; length: number };
+export type Ranges = {
+  format: string;
+  ranges?: {
+    changes?: { op: { i?: string; d?: string }; metadata?: { user_id?: string } }[];
+    comments?: { op: { c?: string; t?: string } }[];
+  };
+  raw?: {
+    content?: string;
+    trackedChanges?: { range: Span; tracking: { type: string; userId: string } }[];
+    comments?: { id: string; resolved?: boolean; ranges?: Span[] }[];
+  };
+};
 type Reply = Record<string, unknown> & { id: number; ok: boolean; error?: string };
 
 export async function until<T>(
@@ -79,6 +92,10 @@ export class OverleafStack {
     return (await this.request({ cmd: "text", path })).text as string;
   }
 
+  async ranges(path: string): Promise<Ranges> {
+    return (await this.request({ cmd: "ranges", path })) as unknown as Ranges;
+  }
+
   async textShows(path: string, marker: string, timeoutMs: number): Promise<string> {
     return until(`${marker} in ${path} on the server`, () => this.text(path), (text) => text.includes(marker), timeoutMs);
   }
@@ -93,6 +110,22 @@ export class OverleafStack {
   stop() {
     this.child.stdin.end(`${JSON.stringify({ cmd: "quit" })}\n`);
   }
+}
+
+export function changedBy(ranges: Ranges, kind: "insert" | "delete", user: string, text: string): boolean {
+  if (ranges.format === "history-ot") {
+    const content = ranges.raw?.content ?? "";
+    return (ranges.raw?.trackedChanges ?? [])
+      .filter((change) => change.tracking.type === kind && change.tracking.userId === user)
+      .map(({ range }) => content.slice(range.pos, range.pos + range.length))
+      .join("")
+      .includes(text);
+  }
+  return (ranges.ranges?.changes ?? [])
+    .filter((change) => change.metadata?.user_id === user)
+    .map((change) => (kind === "insert" ? change.op.i : change.op.d) ?? "")
+    .join("")
+    .includes(text);
 }
 
 export async function overleafLiveState(page: Page, states: string[], timeoutMs: number) {

@@ -1271,6 +1271,7 @@
     "fileActions": "Đề xuất trong {{file}}",
     "pendingCount": "Đề xuất đang chờ: {{number}}",
     "loadFailed": "Không thể tải các đề xuất cho tệp này.",
+    "assistantNotSuggested": "Thay đổi của Trợ lý trong {{path}} quá dài để làm đề xuất nên đã được đưa thẳng vào văn bản.",
     "acceptOffServer": "Máy chủ Overleaf này không thể chấp nhận thay đổi được theo dõi trong tệp này. Bạn vẫn có thể từ chối chúng.",
     "rejectAllConfirm": {
       "title": "Từ chối mọi đề xuất trong {{file}}?",
@@ -1296,6 +1297,8 @@
         "plan": "Gói Overleaf của dự án này không có tính năng theo dõi thay đổi",
         "server": "Máy chủ Overleaf này không thể bật hoặc tắt theo dõi thay đổi"
       },
+      "options": "Tùy chọn đề xuất",
+      "assistant": "Đưa thay đổi của Trợ lý thành đề xuất",
       "others": "Theo dõi thay đổi cho người khác",
       "forEveryone": "Cho mọi người",
       "forGuests": "Cho người tham gia qua liên kết"

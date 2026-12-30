@@ -2,6 +2,7 @@ use oleafly_collab_protocol::auth::SessionEndReason;
 use oleafly_collab_protocol::ids::ServerId;
 use tauri::Emitter;
 
+use oleafly_live::live::AssistantWrite;
 pub use oleafly_live::DiskHost;
 
 use super::moves::{RemovedPayload, LIVE_REMOVED_EVENT};
@@ -122,6 +123,18 @@ impl DiskHost for AppLiveHost {
 
     fn note_written(&self, project_id: &str, text: &str) {
         crate::note_index::note_file_written(project_id, text.as_bytes());
+    }
+
+    fn file_written(&self, project_id: &str, path: &str, hash: &str) {
+        crate::agent_writes::synced(project_id, path, hash);
+    }
+
+    fn by_assistant(&self, project_id: &str, path: &str, hash: &str) -> Option<AssistantWrite> {
+        crate::agent_writes::by_assistant(project_id, path, hash)
+    }
+
+    fn assistant_suggests(&self, project_id: &str) -> bool {
+        crate::collab::suggesting::assistant_suggests(project_id)
     }
 }
 

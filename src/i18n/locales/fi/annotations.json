@@ -104,6 +104,8 @@
     "placing": "Valitse kohta PDF:stä ja valitse sitten Sijoita tähän.",
     "placeAgain": "Sijoita uudelleen",
     "include": "Ota mukaan merkintä {{number}}",
+    "includeSection": "Ota mukaan kaikki avoimet merkinnät: {{section}}",
+    "sendSection": "Lähetä avustajalle kaikki avoimet merkinnät: {{section}} ({{n}})",
     "resolve": "Merkitse merkintä {{number}} ratkaistuksi",
     "reopen": "Avaa merkintä {{number}} uudelleen",
     "delete": "Poista merkintä {{number}}",

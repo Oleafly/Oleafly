@@ -104,6 +104,8 @@
     "placing": "在 PDF 上选中这段内容，然后选择“放在这里”。",
     "placeAgain": "重新放置",
     "include": "包含批注 {{number}}",
+    "includeSection": "包含 {{section}} 中所有未解决的批注",
+    "sendSection": "将 {{section}} 中所有未解决的批注发送给助手（{{n}}）",
     "resolve": "将批注 {{number}} 标为已解决",
     "reopen": "重新打开批注 {{number}}",
     "delete": "删除批注 {{number}}",

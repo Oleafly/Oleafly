@@ -1271,6 +1271,7 @@
     "fileActions": "Förslag i {{file}}",
     "pendingCount": "Väntande förslag: {{number}}",
     "loadFailed": "Det gick inte att läsa in förslagen för den här filen.",
+    "assistantNotSuggested": "Assistentens ändring i {{path}} var för lång för ett förslag, så den gick direkt in i texten.",
     "acceptOffServer": "Den här Overleaf-servern kan inte acceptera spårade ändringar i den här filen. Du kan fortfarande avvisa dem.",
     "rejectAllConfirm": {
       "title": "Avvisa alla förslag i {{file}}?",
@@ -1296,6 +1297,8 @@
         "plan": "Projektets Overleaf-abonnemang omfattar inte spårning av ändringar",
         "server": "Den här Overleaf-servern kan inte slå på eller av spårning av ändringar"
       },
+      "options": "Alternativ för förslag",
+      "assistant": "Gör assistentens ändringar till förslag",
       "others": "Spåra ändringar från andra",
       "forEveryone": "För alla",
       "forGuests": "För personer som gått med via en länk"

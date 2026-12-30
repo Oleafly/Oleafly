@@ -466,14 +466,20 @@ describe("usePdfAnnotations", () => {
   });
 
   it("heads the list by file and section from the port, and logs when it can't read them", async () => {
-    const headed: AnnotationPort = { ...mainAnnotationPort, sectionHeadings: async () => () => "Methods" };
+    const outlines = vi.fn(async () => ({ "main.tex": [{ line: 1, level: 2, title: "Methods" }] }));
+    const headed: AnnotationPort = { ...mainAnnotationPort, outlines };
     mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });
     const view = render(<Harness port={headed} />);
     await waitFor(() => expect(latest?.toolbar).not.toBeNull());
     act(() => latest?.toolbar?.togglePanel());
     expect(await screen.findByText("main.tex · Methods")).toBeTruthy();
+    expect(outlines).toHaveBeenCalledExactlyOnceWith("project", ["main.tex"]);
+    act(() => usePdfAnnotationsStore.setState({ items: [{ ...note(), status: "sent" }] }));
+    expect(outlines).toHaveBeenCalledTimes(1);
+    act(() => usePdfAnnotationsStore.setState({ items: [{ ...note(), build: "build-2" }] }));
+    await waitFor(() => expect(outlines).toHaveBeenCalledTimes(2));
     view.unmount();
-    const broken: AnnotationPort = { ...mainAnnotationPort, sectionHeadings: async () => Promise.reject(new Error("no")) };
+    const broken: AnnotationPort = { ...mainAnnotationPort, outlines: async () => Promise.reject(new Error("no")) };
     render(<Harness port={broken} />);
     await waitFor(() => expect(latest?.toolbar).not.toBeNull());
     act(() => latest?.toolbar?.togglePanel());

@@ -104,6 +104,8 @@
     "placing": "Chọn đoạn văn trong PDF, sau đó chọn Đặt vào đây.",
     "placeAgain": "Đặt lại vị trí",
     "include": "Gửi kèm chú thích {{number}}",
+    "includeSection": "Gửi kèm mọi chú thích đang mở trong {{section}}",
+    "sendSection": "Gửi mọi chú thích đang mở trong {{section}} cho Trợ lý ({{n}})",
     "resolve": "Đánh dấu chú thích {{number}} là đã giải quyết",
     "reopen": "Mở lại chú thích {{number}}",
     "delete": "Xoá chú thích {{number}}",

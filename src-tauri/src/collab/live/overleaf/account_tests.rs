@@ -189,6 +189,7 @@ fn journal_with_unsent(server: &str, remote: &str, user: &MockUser, path: &str) 
             provisional: false,
             path: Some(path.to_owned()),
             queued: Vec::new(),
+            suggested: false,
         }),
     );
     journal.flush().unwrap();

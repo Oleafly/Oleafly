@@ -1059,6 +1059,7 @@ async fn a_journal_from_another_user_is_not_sent() {
                 provisional: false,
                 path: None,
                 queued: Vec::new(),
+                suggested: false,
             }),
         );
         journal.flush().unwrap();
@@ -1613,6 +1614,7 @@ async fn a_journal_for_a_deleted_doc_is_kept_as_a_copy() {
                 provisional: false,
                 path: None,
                 queued: Vec::new(),
+                suggested: false,
             }),
         );
         journal.flush().unwrap();
@@ -2004,6 +2006,7 @@ fn a_seed_with_characters_the_service_cannot_take_says_so() {
         doc: None,
         base: None,
         local: "Hi 😀".into(),
+        origin: None,
     }]);
     state.deliver();
     assert_eq!(state.port.seen().replaced, vec![doc.clone()]);
@@ -2114,7 +2117,9 @@ fn replay_event(
         DocEvent::Sent { v, update } => {
             let op = replayed_op(state, doc, &update);
             assert!(
-                state.local_edit_with(doc, |_| Some(op), None).unwrap(),
+                state
+                    .local_edit_with(doc, |_| Some(op), None, None)
+                    .unwrap(),
                 "{label}"
             );
             let now = Instant::now() + Duration::from_secs(10 * step as u64);
@@ -2381,7 +2386,7 @@ fn our_own_buffered_history_ot_ack_still_lands_after_a_catch_up() {
     joins(&mut state);
     state.joined(&a, JoinKind::Fresh, history_ot_join(&a, "abc", 3, &[]));
     assert!(state
-        .local_edit_with(&a, |_| Some(insertion(3, 3, "d")), None)
+        .local_edit_with(&a, |_| Some(insertion(3, 3, "d")), None, None)
         .unwrap());
     let sent = state.next_sends(Instant::now());
     assert_eq!(sent[0].v, 3);
@@ -2466,7 +2471,7 @@ fn losing_access_reads_the_disk_only_after_the_session_lets_go() {
         joins(&mut state);
         state.joined(&a, JoinKind::Fresh, sharejs_join(&a, "abc", 1));
         assert!(state
-            .local_edit_with(&a, |_| Some(insertion(3, 3, "!")), None)
+            .local_edit_with(&a, |_| Some(insertion(3, 3, "!")), None, None)
             .unwrap());
         state.deliver();
         state.port.slow_disk.store(true, Ordering::SeqCst);
@@ -2502,7 +2507,9 @@ fn a_comment_queued_before_a_conflict_is_sent_once_it_is_resolved() {
         state.joined(&a, JoinKind::Fresh, sharejs_join(&a, "Hello world", 1));
         let mut mine = TextOperation::new();
         mine.retain(6).delete(5).insert("there");
-        assert!(state.local_edit_with(&a, |_| Some(mine), None).unwrap());
+        assert!(state
+            .local_edit_with(&a, |_| Some(mine), None, None)
+            .unwrap());
         let thread = "cccccccccccccccccccccccc";
         let anchor = ReviewOp::Anchor {
             thread: thread.into(),

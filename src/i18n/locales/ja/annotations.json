@@ -104,6 +104,8 @@
     "placing": "PDF で該当箇所を選択してから「ここに配置」を選んでください。",
     "placeAgain": "配置し直す",
     "include": "注釈 {{number}} を含める",
+    "includeSection": "{{section}} の未解決の注釈をすべて含める",
+    "sendSection": "{{section}} の未解決の注釈をすべてアシスタントに送信 ({{n}})",
     "resolve": "注釈 {{number}} を解決済みにする",
     "reopen": "注釈 {{number}} を再開",
     "delete": "注釈 {{number}} を削除",

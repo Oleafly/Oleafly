@@ -36,6 +36,18 @@ describe("review, chat and history IPC contract", () => {
       { projectId: "p", mode: "suggesting", scope: "everyone" },
     ],
     [
+      "collabAssistantSuggestsSet",
+      () => tauri.collabAssistantSuggestsSet("p", false),
+      "collab_assistant_suggests_set",
+      { projectId: "p", on: false },
+    ],
+    [
+      "collabWriteText as the assistant",
+      () => tauri.collabWriteText("p", "main.tex", "a", "b", true),
+      "collab_write_text",
+      { projectId: "p", path: "main.tex", base: "a", text: "b", byAssistant: true },
+    ],
+    [
       "collabSuggestionList",
       () => tauri.collabSuggestionList("p", "main.tex"),
       "collab_suggestion_list",

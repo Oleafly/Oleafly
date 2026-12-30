@@ -1655,3 +1655,48 @@ fn a_turn_keeps_the_shown_pdf_when_every_file_is_older_than_its_compile() {
         .is_file());
     assert!(!review_dir(&project.id, &stale).unwrap().exists());
 }
+
+#[tokio::test]
+async fn what_a_turn_changed_is_the_assistants_and_what_the_app_saved_meanwhile_is_not() {
+    let project = Project::new("turn-attribution");
+    let app = app();
+    let first = project.read("main.tex");
+    let snapshot = project.begin();
+    project.write("main.tex", "by the agent");
+    let notes = project.root.join("notes.md");
+    crate::project::write_project_bytes(&project.id, &notes, "notes.md", b"by the app").unwrap();
+    project.finish(&snapshot);
+    let wrote = |path: &str, text: &str| {
+        agent_writes::by_assistant(&project.id, path, &sha256_hex(text.as_bytes()))
+    };
+    assert_eq!(
+        wrote("main.tex", "by the agent"),
+        Some(AssistantWrite::Change)
+    );
+    assert_eq!(wrote("notes.md", "by the app"), None);
+    assert_eq!(wrote("main.tex", "typed afterwards"), None);
+    apply(&app, &project, &snapshot, None, Direction::Undo).await;
+    assert_eq!(project.read("main.tex"), first);
+    assert_eq!(wrote("main.tex", &first), Some(AssistantWrite::Undo));
+    remove_project(&project.id);
+    assert_eq!(wrote("main.tex", "by the agent"), None);
+}
+
+#[test]
+fn closing_a_window_ends_the_turns_it_left_open() {
+    let project = Project::new("turn-window");
+    let ticket = BeginTicket {
+        window: Some("project-2".to_owned()),
+        ..BeginTicket::default()
+    };
+    let left = begin_for(&project.id, "Built-in assistant", &ticket);
+    assert_eq!(left.unavailable, None);
+    let wrote = |hash: &str| agent_writes::by_assistant(&project.id, "main.tex", hash);
+    assert_eq!(wrote("h1"), Some(AssistantWrite::Change));
+    release_window("main");
+    assert_eq!(wrote("h2"), Some(AssistantWrite::Change));
+    release_window("project-2");
+    assert_eq!(wrote("h3"), None);
+    let next = project.begin();
+    assert!(!project.finish(&next).overlapped);
+}

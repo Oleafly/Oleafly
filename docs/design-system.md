@@ -87,7 +87,9 @@ colour. A chip that just runs something leaves `pressed` out.
 
 A box you tick is a `Checkbox` from `ui/checkbox.tsx`. It is round, like every
 other check in the app: an outlined circle, filled with the primary colour and
-a small bold tick once checked. A check that only shows a state, with nothing
+a small bold tick once checked. Pass `checked="indeterminate"` when it stands
+for a list with only some items ticked, and it shows a dash instead of the
+tick. A check that only shows a state, with nothing
 to press, is a `CheckBadge` from `ui/check-badge.tsx`. It is always green,
 whether it marks the chosen engine or an installed pack, so a screen never
 shows ticks in two colours. The chosen card also gets `SELECTED_BORDER`.

@@ -6,7 +6,7 @@ import { useFilesStore } from "@/store/files";
 import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
 import { usePreviewDetachedStore } from "@/store/preview-detached";
 import type { EditMode, EditOutcome } from "./apply";
-import type { AnnotationPort, CommentOutcome, CommentSelection, LocateRequest, SectionHeadings, SendOutcome } from "./port";
+import type { AnnotationPort, CommentOutcome, CommentSelection, LocateRequest, SectionOutlines, SendOutcome } from "./port";
 
 const synctex = () => import("@/features/synctex");
 const synctexForward = () => import("@/features/synctex-forward");
@@ -64,12 +64,9 @@ export async function editInSource(projectId: string, annotation: PdfAnnotation,
   return here() ? editAnnotation(annotation, mode) : "noSource";
 }
 
-export async function mainSectionHeadings(): Promise<SectionHeadings> {
-  const [{ sourceText }, { sectionHeading }] = await Promise.all([synctex(), import("./model")]);
-  return (path, line) => {
-    const text = sourceText(path);
-    return text === null ? null : sectionHeading(path, text, line);
-  };
+export async function sectionOutlines(paths: readonly string[]): Promise<SectionOutlines> {
+  const [{ sourceText }, { sectionOutline }] = await Promise.all([synctex(), import("./outline")]);
+  return Object.fromEntries(paths.map((path) => [path, sectionOutline(path, sourceText(path) ?? "")]));
 }
 
 export const mainAnnotationPort: AnnotationPort = {
@@ -84,7 +81,7 @@ export const mainAnnotationPort: AnnotationPort = {
   commentOn: (_projectId, selection, checkpoint) => commentOnSelection(selection, checkpoint),
   send: sendAnnotations,
   edit: editInSource,
-  sectionHeadings: mainSectionHeadings,
+  outlines: (_projectId, paths) => sectionOutlines(paths),
   startAiReview,
   stopAiReview: () => stopAiReview(),
 };
