@@ -177,6 +177,23 @@ describe("checkpoint publication events", () => {
     expect(useSettingsStore.getState().versioningOpen).toBe(false);
   });
 
+  it("says once that the version history is full", async () => {
+    const historyFull = {
+      status: "skipped" as const,
+      reason: "history_full" as const,
+      message: "Checkpoint not saved. This project's version history is full.",
+      suggestion: "Delete older checkpoints, then compile again.",
+    };
+    applyCheckpointPublicationEvent(finished(historyFull));
+    await flush();
+    applyCheckpointPublicationEvent(finished(historyFull));
+    await flush();
+
+    expect(mocks.errorUnique.mock.calls).toEqual([
+      [checkpointSkippedToastKey(active), i18n.t(($) => $.core.checkpoint.historyFull), undefined, true],
+    ]);
+  });
+
   it("reports a storage failure once for the project even when checkpoints save in between", async () => {
     applyCheckpointPublicationEvent(failed());
     await flush();

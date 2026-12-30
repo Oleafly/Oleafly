@@ -366,7 +366,8 @@
   "checkpoint": {
     "library_history_for_folder": "Este histórico de pontos de verificação vem de um projeto da sua biblioteca do Oleafly, então não pode ser usado com uma pasta aberta no próprio local.",
     "folder_history_for_library": "Este histórico de pontos de verificação vem de uma pasta aberta no próprio local, então não pode ser usado com um projeto da sua biblioteca do Oleafly.",
-    "restore_path_blocked": "O Oleafly não pode restaurar {{path}} porque há um link ou outra coisa que não é um arquivo no lugar. Mova-o e tente de novo."
+    "restore_path_blocked": "O Oleafly não pode restaurar {{path}} porque há um link ou outra coisa que não é um arquivo no lugar. Mova-o e tente de novo.",
+    "archive_too_large": "Este histórico de pontos de verificação é grande demais para um único arquivo. Exclua os pontos de verificação mais antigos e exporte de novo."
   },
   "acp": {
     "program": {

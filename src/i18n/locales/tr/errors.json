@@ -364,7 +364,8 @@
   "checkpoint": {
     "library_history_for_folder": "Bu kontrol noktası geçmişi Oleafly kitaplığınızdaki bir projeye ait olduğundan bulunduğu yerde açılan bir klasörle kullanılamaz.",
     "folder_history_for_library": "Bu kontrol noktası geçmişi bulunduğu yerde açılan bir klasöre ait olduğundan Oleafly kitaplığınızdaki bir projeyle kullanılamaz.",
-    "restore_path_blocked": "Oleafly {{path}} öğesini geri yükleyemiyor, çünkü orada bir bağlantı veya dosya olmayan başka bir şey var. Onu taşıyıp yeniden deneyin."
+    "restore_path_blocked": "Oleafly {{path}} öğesini geri yükleyemiyor, çünkü orada bir bağlantı veya dosya olmayan başka bir şey var. Onu taşıyıp yeniden deneyin.",
+    "archive_too_large": "Bu kontrol noktası geçmişi tek bir arşiv için çok büyük. Eski kontrol noktalarını silin, ardından yeniden dışa aktarın."
   },
   "acp": {
     "program": {

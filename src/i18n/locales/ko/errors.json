@@ -362,7 +362,8 @@
   "checkpoint": {
     "library_history_for_folder": "이 체크포인트 기록은 Oleafly 라이브러리의 프로젝트에서 온 것이라 원래 위치에서 연 폴더에는 사용할 수 없습니다.",
     "folder_history_for_library": "이 체크포인트 기록은 원래 위치에서 연 폴더에서 온 것이라 Oleafly 라이브러리의 프로젝트에는 사용할 수 없습니다.",
-    "restore_path_blocked": "{{path}} 위치에 링크 등 파일이 아닌 항목이 있어 Oleafly가 복원할 수 없습니다. 해당 항목을 옮긴 뒤 다시 시도하세요."
+    "restore_path_blocked": "{{path}} 위치에 링크 등 파일이 아닌 항목이 있어 Oleafly가 복원할 수 없습니다. 해당 항목을 옮긴 뒤 다시 시도하세요.",
+    "archive_too_large": "이 체크포인트 기록은 너무 커서 압축 파일 하나에 담을 수 없습니다. 오래된 체크포인트를 삭제한 뒤 다시 내보내세요."
   },
   "acp": {
     "program": {

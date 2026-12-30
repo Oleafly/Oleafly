@@ -59,6 +59,7 @@ describe("Research tasks flag", () => {
     expect(flag.set).toHaveBeenCalledExactlyOnceWith(true);
     expect(screen.getByRole("button", { name: nav.research })).toBeInTheDocument();
 
+    await waitFor(() => expect(toggle).not.toHaveAttribute("aria-disabled"));
     fireEvent.click(toggle);
     await waitFor(() => expect(toggle).toHaveAttribute("aria-checked", "false"));
     expect(screen.queryByRole("button", { name: nav.research })).toBeNull();

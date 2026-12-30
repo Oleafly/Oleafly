@@ -64,6 +64,10 @@ pub enum HistoryError {
     CheckpointNotFound(String),
     #[error("checkpoint publication was cancelled")]
     PublicationCancelled,
+    #[error("the version history is full")]
+    HistoryFull,
+    #[error("the version history is too large for one archive")]
+    ArchiveTooLarge,
 }
 
 pub type Result<T> = std::result::Result<T, HistoryError>;
@@ -377,6 +381,7 @@ pub struct StoreStats {
     pub logical_chunk_bytes: u64,
     pub stored_chunk_bytes: u64,
     pub visible_logical_bytes: u64,
+    pub fits_archive: bool,
     pub reclaimable_pack_bytes: u64,
 }
 
@@ -1351,11 +1356,13 @@ impl Store {
         let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         checkpoint.number = Some(claim_checkpoint_number(&transaction, None)?);
 
-        let (_, candidate_budget) = validate_portable_history_after_publication(
-            &transaction,
-            &checkpoint,
-            &candidate.manifest,
-        )?;
+        let candidate_budget = portable_checkpoint_budget(&checkpoint, &candidate.manifest)?;
+        if !stored_history_budget(&transaction)?
+            .with(candidate_budget)
+            .fits_catalog()
+        {
+            return Err(HistoryError::HistoryFull);
+        }
         checkpoint.portable_metadata_bytes = candidate_budget.metadata_bytes;
         checkpoint.chunk_references = candidate_budget.chunk_references;
 
@@ -1680,6 +1687,7 @@ impl Store {
             logical_chunk_bytes: chunk_stats.3,
             stored_chunk_bytes: chunk_stats.4,
             visible_logical_bytes,
+            fits_archive: stored_history_budget(&connection)?.fits_archive(),
             reclaimable_pack_bytes: connection.query_row(
                 "SELECT COALESCE(SUM(p.encoded_size), 0)
                  FROM packs p
@@ -1705,8 +1713,7 @@ impl Store {
             .ok_or_else(|| HistoryError::CheckpointNotFound(root.as_hex()))?;
         checkpoint.label = label;
         let manifest = load_visible_manifest(&transaction, root)?;
-        let (_, budget) =
-            validate_portable_history_after_publication(&transaction, &checkpoint, &manifest)?;
+        let budget = portable_checkpoint_budget(&checkpoint, &manifest)?;
         checkpoint.portable_metadata_bytes = budget.metadata_bytes;
         transaction.execute(
             "UPDATE checkpoints
@@ -2201,7 +2208,9 @@ impl Store {
         let mut connection = self.connection()?;
         let transaction = connection.transaction_with_behavior(TransactionBehavior::Deferred)?;
         let checkpoint_count = query_count(&transaction, "checkpoints")?;
-        PortableHistoryBudget::validate_checkpoint_count(checkpoint_count)?;
+        if !stored_history_budget(&transaction)?.fits_archive() {
+            return Err(HistoryError::ArchiveTooLarge);
+        }
         let lineage = self.lineage_with_connection(&transaction)?;
         writer.write_all(HISTORY_EXPORT_MAGIC)?;
         writer.write_all(lineage.as_bytes())?;
@@ -2265,7 +2274,9 @@ impl Store {
         let mut count_bytes = [0_u8; 8];
         reader.read_exact(&mut count_bytes)?;
         let count = u64::from_le_bytes(count_bytes);
-        PortableHistoryBudget::validate_checkpoint_count(count)?;
+        if count > MAX_HISTORY_CHECKPOINTS {
+            return Err(HistoryError::ArchiveTooLarge);
+        }
 
         let mut connection = self.connection()?;
         let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -3011,19 +3022,18 @@ fn prepare_portable_checkpoint(
     Ok(PreparedPortableCheckpoint { budget, header })
 }
 
-fn validate_portable_history_after_publication(
-    connection: &Connection,
-    checkpoint: &Checkpoint,
-    manifest: &Manifest,
-) -> Result<(PortableHistoryBudget, PortableCheckpointBudget)> {
-    let candidate_budget = portable_checkpoint_budget(checkpoint, manifest)?;
+fn stored_history_budget(connection: &Connection) -> Result<PortableHistoryBudget> {
+    let total = |value: i64| {
+        u64::try_from(value)
+            .map_err(|_| HistoryError::Corrupt("portable history total is negative".into()))
+    };
     let totals = connection.query_row(
         "SELECT COUNT(*),
                 COALESCE(SUM(portable_metadata_bytes), 0),
                 COALESCE(SUM(logical_bytes), 0),
                 COALESCE(SUM(chunk_references), 0)
-         FROM checkpoints WHERE snapshot_root <> ?1",
-        [checkpoint.snapshot_root.as_hex()],
+         FROM checkpoints",
+        [],
         |row| {
             Ok((
                 row.get::<_, i64>(0)?,
@@ -3033,9 +3043,12 @@ fn validate_portable_history_after_publication(
             ))
         },
     )?;
-    let mut budget = PortableHistoryBudget::from_totals(totals.0, totals.1, totals.2, totals.3)?;
-    budget.include(candidate_budget)?;
-    Ok((budget, candidate_budget))
+    Ok(PortableHistoryBudget {
+        checkpoint_count: total(totals.0)?,
+        metadata_bytes: total(totals.1)?,
+        logical_bytes: total(totals.2)?,
+        chunk_references: total(totals.3)?,
+    })
 }
 
 struct ImportedCheckpoint {
@@ -3070,91 +3083,35 @@ struct PortableHistoryBudget {
 }
 
 impl PortableHistoryBudget {
-    fn from_totals(
-        checkpoint_count: i64,
-        metadata_bytes: i64,
-        logical_bytes: i64,
-        chunk_references: i64,
-    ) -> Result<Self> {
-        let convert = |value: i64, label: &str| {
-            u64::try_from(value).map_err(|_| {
-                HistoryError::Corrupt(format!("portable history {label} total is negative"))
-            })
-        };
-        let budget = Self {
-            checkpoint_count: convert(checkpoint_count, "checkpoint count")?,
-            metadata_bytes: convert(metadata_bytes, "metadata")?,
-            logical_bytes: convert(logical_bytes, "logical size")?,
-            chunk_references: convert(chunk_references, "chunk reference")?,
-        };
-        Self::validate_checkpoint_count(budget.checkpoint_count)?;
-        if budget.metadata_bytes > MAX_HISTORY_METADATA_BYTES
-            || budget.logical_bytes > MAX_HISTORY_LOGICAL_BYTES
-            || budget.chunk_references > MAX_HISTORY_CHUNK_REFERENCES
-        {
-            return Err(HistoryError::Corrupt(
-                "portable history totals exceed the format limits".into(),
-            ));
+    fn with(self, checkpoint: PortableCheckpointBudget) -> Self {
+        Self {
+            checkpoint_count: self.checkpoint_count.saturating_add(1),
+            metadata_bytes: self
+                .metadata_bytes
+                .saturating_add(checkpoint.metadata_bytes),
+            logical_bytes: self.logical_bytes.saturating_add(checkpoint.logical_bytes),
+            chunk_references: self
+                .chunk_references
+                .saturating_add(checkpoint.chunk_references),
         }
-        Ok(budget)
     }
 
-    fn validate_checkpoint_count(checkpoint_count: u64) -> Result<()> {
-        if checkpoint_count > MAX_HISTORY_CHECKPOINTS {
-            return Err(HistoryError::InvalidInput(
-                "portable history exceeds the checkpoint-count limit".into(),
-            ));
-        }
-        Ok(())
+    fn fits_catalog(self) -> bool {
+        self.checkpoint_count <= MAX_HISTORY_CHECKPOINTS
+            && self.metadata_bytes <= MAX_HISTORY_METADATA_BYTES
+            && self.chunk_references <= MAX_HISTORY_CHUNK_REFERENCES
+    }
+
+    fn fits_archive(self) -> bool {
+        self.fits_catalog() && self.logical_bytes <= MAX_HISTORY_LOGICAL_BYTES
     }
 
     fn include(&mut self, checkpoint: PortableCheckpointBudget) -> Result<()> {
-        let checkpoint_count = self
-            .checkpoint_count
-            .checked_add(1)
-            .ok_or_else(|| HistoryError::InvalidInput("portable history count overflow".into()))?;
-        Self::validate_checkpoint_count(checkpoint_count)?;
-
-        let metadata_bytes = self
-            .metadata_bytes
-            .checked_add(checkpoint.metadata_bytes)
-            .ok_or_else(|| {
-                HistoryError::InvalidInput("portable history metadata is too large".into())
-            })?;
-        if metadata_bytes > MAX_HISTORY_METADATA_BYTES {
-            return Err(HistoryError::InvalidInput(
-                "portable history metadata exceeds the limit".into(),
-            ));
+        let next = self.with(checkpoint);
+        if !next.fits_archive() {
+            return Err(HistoryError::ArchiveTooLarge);
         }
-
-        let logical_bytes = self
-            .logical_bytes
-            .checked_add(checkpoint.logical_bytes)
-            .ok_or_else(|| HistoryError::InvalidInput("portable history is too large".into()))?;
-        if logical_bytes > MAX_HISTORY_LOGICAL_BYTES {
-            return Err(HistoryError::InvalidInput(
-                "portable history exceeds the logical-size limit".into(),
-            ));
-        }
-
-        let chunk_references = self
-            .chunk_references
-            .checked_add(checkpoint.chunk_references)
-            .ok_or_else(|| {
-                HistoryError::InvalidInput("portable history has too many chunks".into())
-            })?;
-        if chunk_references > MAX_HISTORY_CHUNK_REFERENCES {
-            return Err(HistoryError::InvalidInput(
-                "portable history contains too many chunk references".into(),
-            ));
-        }
-
-        *self = Self {
-            checkpoint_count,
-            metadata_bytes,
-            logical_bytes,
-            chunk_references,
-        };
+        *self = next;
         Ok(())
     }
 
@@ -5375,7 +5332,7 @@ mod tests {
             let before = usage;
             assert!(matches!(
                 usage.include(one),
-                Err(HistoryError::InvalidInput(_))
+                Err(HistoryError::ArchiveTooLarge)
             ));
             assert_eq!(usage, before);
         }
@@ -5506,59 +5463,95 @@ mod tests {
         );
     }
 
-    #[test]
-    fn portable_budget_replaces_an_existing_root_instead_of_counting_it_twice() {
-        let temp = tempdir().unwrap();
-        let project = temp.path().join("project");
-        fs::create_dir(&project).unwrap();
-        fs::write(project.join("project.json"), b"{}").unwrap();
-        fs::write(project.join("main.tex"), b"source").unwrap();
-        let store = Store::open(temp.path().join("history")).unwrap();
-        let candidate = store
-            .stage_candidate(
-                &project,
-                &[
-                    CaptureInput::explicit("project.json").unwrap(),
-                    CaptureInput::explicit("main.tex").unwrap(),
-                ],
+    fn publish_version(store: &Store, project: &Path, text: &str, at: i64) -> Result<SnapshotRoot> {
+        fs::write(project.join("main.tex"), text).unwrap();
+        let inputs = ["project.json", "main.tex"].map(|path| CaptureInput::explicit(path).unwrap());
+        let candidate = store.stage_candidate(project, &inputs).unwrap();
+        let root = *candidate.snapshot_root();
+        let output = ContentHash::digest(text.as_bytes());
+        let evidence =
+            CompileEvidence::new("tectonic", "tectonic-test@1", "main.tex", output, at).unwrap();
+        store.publish(candidate, evidence).map(|_| root)
+    }
+
+    fn fill_total(store: &Store, root: &SnapshotRoot, column: &str, total: u64) {
+        let updated = store
+            .connection()
+            .unwrap()
+            .execute(
+                &format!("UPDATE checkpoints SET {column} = ?1 WHERE snapshot_root = ?2"),
+                params![total as i64, root.as_hex()],
             )
             .unwrap();
-        let evidence = CompileEvidence::new(
-            "tectonic",
-            "tectonic-test@1",
-            "main.tex",
-            ContentHash::digest(b"output"),
-            1,
-        )
-        .unwrap();
-        store.publish(candidate, evidence).unwrap();
+        assert_eq!(updated, 1);
+    }
 
-        let mut replacement = store.list().unwrap().pop().unwrap();
-        replacement.completed_at_unix_ms = 2;
-        replacement.toolchain_identity = "tectonic-test@replacement".into();
-        let connection = store.connection().unwrap();
-        let manifest = load_visible_manifest(&connection, &replacement.snapshot_root).unwrap();
-        let expected = portable_checkpoint_budget(&replacement, &manifest).unwrap();
-        assert_eq!(
-            expected,
-            prepare_portable_checkpoint(&replacement, &manifest)
-                .unwrap()
-                .budget
-        );
+    #[test]
+    fn repeated_content_never_stops_new_versions() {
+        let temp = tempdir().unwrap();
+        let (store, first) = published_test_store(temp.path());
+        let project = temp.path().join("project");
+        fill_total(&store, &first, "logical_bytes", MAX_HISTORY_LOGICAL_BYTES);
 
-        let (usage, candidate) =
-            validate_portable_history_after_publication(&connection, &replacement, &manifest)
-                .unwrap();
+        let second = publish_version(&store, &project, "second", 2).unwrap();
+        let third = publish_version(&store, &project, "third", 3).unwrap();
+        store.set_checkpoint_label(&third, "Submitted").unwrap();
 
-        assert_eq!(candidate, expected);
-        assert_eq!(
-            usage,
-            PortableHistoryBudget {
-                checkpoint_count: 1,
-                metadata_bytes: expected.metadata_bytes,
-                logical_bytes: expected.logical_bytes,
-                chunk_references: expected.chunk_references,
+        assert_eq!(store.list().unwrap().len(), 3);
+        let restored = temp.path().join("restored");
+        store.materialize(&second, &restored).unwrap();
+        assert_eq!(fs::read(restored.join("main.tex")).unwrap(), b"second");
+
+        let mut archive = Vec::new();
+        let error = store.export_history(&mut archive).unwrap_err();
+        assert!(matches!(error, HistoryError::ArchiveTooLarge), "{error}");
+        assert!(archive.is_empty());
+
+        store.delete_checkpoint(&first).unwrap();
+        store.export_history(&mut archive).unwrap();
+        let imported = Store::open(temp.path().join("imported")).unwrap();
+        let summary = imported.import_history(archive.as_slice()).unwrap();
+        assert_eq!(summary.created_checkpoints, 2);
+    }
+
+    #[test]
+    fn a_full_history_keeps_its_versions_and_says_it_is_full() {
+        for (column, limit) in [
+            ("chunk_references", MAX_HISTORY_CHUNK_REFERENCES),
+            ("portable_metadata_bytes", MAX_HISTORY_METADATA_BYTES),
+        ] {
+            for total in [limit, limit + 1] {
+                let temp = tempdir().unwrap();
+                let (store, first) = published_test_store(temp.path());
+                let project = temp.path().join("project");
+                fill_total(&store, &first, column, total);
+
+                let error = publish_version(&store, &project, "second", 2).unwrap_err();
+                assert!(
+                    matches!(error, HistoryError::HistoryFull),
+                    "{column}: {error}"
+                );
+                assert_eq!(store.list().unwrap().len(), 1);
+
+                store.delete_checkpoint(&first).unwrap();
+                publish_version(&store, &project, "second", 2).unwrap();
             }
+        }
+    }
+
+    #[test]
+    fn measuring_a_portable_checkpoint_matches_writing_it() {
+        let temp = tempdir().unwrap();
+        let (store, root) = published_test_store(temp.path());
+        let checkpoint = store.checkpoint(&root).unwrap().unwrap();
+        let connection = store.connection().unwrap();
+        let manifest = load_visible_manifest(&connection, &root).unwrap();
+        let measured = portable_checkpoint_budget(&checkpoint, &manifest).unwrap();
+        let written = prepare_portable_checkpoint(&checkpoint, &manifest).unwrap();
+        assert_eq!(measured, written.budget);
+        assert_eq!(
+            stored_history_budget(&connection).unwrap(),
+            PortableHistoryBudget::default().with(measured)
         );
     }
 

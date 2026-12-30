@@ -596,7 +596,8 @@
   },
   "checkpoint": {
     "storageUnavailable": "Kunne ikke lagre et sjekkpunkt. Disken er full, eller det går ikke å skrive til sjekkpunktmappen. Frigjør plass eller sjekk mappetillatelsene, og kompiler deretter på nytt.",
-    "incompleteCapture": "Kunne ikke lagre de siste sjekkpunktene fordi noen prosjektfiler ikke kunne leses. Sjekk tillatelsene deres, og kompiler deretter på nytt."
+    "incompleteCapture": "Kunne ikke lagre de siste sjekkpunktene fordi noen prosjektfiler ikke kunne leses. Sjekk tillatelsene deres, og kompiler deretter på nytt.",
+    "historyFull": "Kunne ikke lagre et sjekkpunkt fordi sjekkpunkthistorikken for dette prosjektet er full. Slett eldre sjekkpunkter i vinduet Versjonshåndtering, og kompiler deretter på nytt."
   },
   "folderUnavailable": {
     "compile": "Kompilering er satt på pause til prosjektmappen er tilbake.",

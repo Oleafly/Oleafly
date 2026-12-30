@@ -576,7 +576,8 @@
   },
   "checkpoint": {
     "storageUnavailable": "Không lưu được điểm lưu. Đĩa đã đầy hoặc không ghi được vào thư mục điểm lưu. Hãy giải phóng dung lượng hoặc kiểm tra quyền thư mục, rồi biên dịch lại.",
-    "incompleteCapture": "Không lưu được vài điểm lưu gần nhất vì không đọc được một số tệp dự án. Hãy kiểm tra quyền của chúng, rồi biên dịch lại."
+    "incompleteCapture": "Không lưu được vài điểm lưu gần nhất vì không đọc được một số tệp dự án. Hãy kiểm tra quyền của chúng, rồi biên dịch lại.",
+    "historyFull": "Không lưu được điểm lưu vì lịch sử điểm lưu của dự án này đã đầy. Hãy xóa các điểm lưu cũ hơn trong cửa sổ Phiên bản, rồi biên dịch lại."
   },
   "folderUnavailable": {
     "compile": "Biên dịch tạm dừng cho tới khi thư mục dự án trở lại.",

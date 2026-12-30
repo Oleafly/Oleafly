@@ -408,21 +408,30 @@ function subscribeLivePages(): () => void {
 }
 
 function subscribeLibraryLayout(): () => void {
+  const seen = new Set<string>();
+  const unseen = <T extends { id: string }>(items: readonly T[]): T[] => {
+    const added = items.filter(({ id }) => !seen.has(id));
+    for (const { id } of added) seen.add(id);
+    return added;
+  };
+  const { layout } = useLibraryLayoutStore.getState();
+  unseen(layout.workspaces);
+  unseen(layout.folders);
   return useLibraryLayoutStore.subscribe((next, prev) => {
-    if (next.layout.revision !== prev.layout.revision) {
-      if (next.layout.workspaces.length > prev.layout.workspaces.length) {
+    if (next.layout !== prev.layout) {
+      const [workspace] = unseen(next.layout.workspaces);
+      const [folder] = unseen(next.layout.folders);
+      const changedHere = next.layout.revision === prev.layout.revision;
+      if (changedHere && workspace) {
         countUse("workspace.create");
         trackEvent("workspace.create", "workspace", {
           props: { total: next.layout.workspaces.length },
         });
       }
-      if (next.layout.folders.length > prev.layout.folders.length) {
-        const added = next.layout.folders.find(
-          (folder) => !prev.layout.folders.some((old) => old.id === folder.id),
-        );
+      if (changedHere && folder) {
         countUse("folder.create");
         trackEvent("folder.create", "workspace", {
-          props: { nested: added?.parent !== null, total: next.layout.folders.length },
+          props: { nested: folder.parent !== null, total: next.layout.folders.length },
         });
       }
     }

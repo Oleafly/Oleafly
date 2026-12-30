@@ -364,7 +364,8 @@
   "checkpoint": {
     "library_history_for_folder": "Tämä tarkistuspistehistoria on peräisin Oleafly-kirjastosi projektista, joten sitä ei voi käyttää sijainnissaan avatun kansion kanssa.",
     "folder_history_for_library": "Tämä tarkistuspistehistoria on peräisin sijainnissaan avatusta kansiosta, joten sitä ei voi käyttää Oleafly-kirjastosi projektin kanssa.",
-    "restore_path_blocked": "Oleafly ei voi palauttaa kohdetta {{path}}, koska sen paikalla on linkki tai jokin muu, joka ei ole tiedosto. Siirrä se pois ja yritä uudelleen."
+    "restore_path_blocked": "Oleafly ei voi palauttaa kohdetta {{path}}, koska sen paikalla on linkki tai jokin muu, joka ei ole tiedosto. Siirrä se pois ja yritä uudelleen.",
+    "archive_too_large": "Tämä tarkistuspistehistoria on liian suuri yhteen arkistoon. Poista vanhempia tarkistuspisteitä ja vie sitten uudelleen."
   },
   "acp": {
     "program": {
