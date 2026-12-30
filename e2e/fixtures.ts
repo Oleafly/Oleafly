@@ -81,7 +81,7 @@ const DISMISSED_TOUR_STATE = JSON.stringify({
 let freezeDiagnosticsCaptured = false;
 
 function captureFreezeDiagnostics(outputDir: string) {
-  if (freezeDiagnosticsCaptured || process.platform !== "linux" || !process.env.CI) return;
+  if (freezeDiagnosticsCaptured || process.platform === "win32" || !process.env.CI) return;
   freezeDiagnosticsCaptured = true;
   try {
     execFileSync("bash", [join(process.cwd(), "scripts", "ci", "e2e-freeze-diagnostics.sh"), outputDir], {

@@ -123,27 +123,26 @@ async function appears(tauriPage: TauriPage, selector: string): Promise<boolean>
 }
 
 async function openPreviewMenu(tauriPage: TauriPage, trigger: string) {
-  const button = tauriPage.locator(trigger);
-  await expect(button).toBeVisible();
-  // Radix opens this trigger from keyboard activation consistently across
-  // WebKitGTK; the bridge's synthetic pointer click can be discarded.
-  await button.focus();
-  await button.press("Enter");
-  await expect(tauriPage.getByRole("menu")).toBeVisible();
+  await expect(tauriPage.locator(trigger)).toBeVisible();
+  await openVisibleMenu(tauriPage, trigger);
 }
 
-async function clickPreviewMenuItem(tauriPage: TauriPage, label: string): Promise<boolean> {
+async function clickShown(tauriPage: TauriPage, selector: string, text?: string): Promise<boolean> {
   return tauriPage.evaluate<boolean>(
     `(() => {
-      const item = Array.from(document.querySelectorAll('[role^="menuitem"]')).find(candidate =>
-        candidate.textContent?.trim() === ${JSON.stringify(label)} && candidate.getClientRects().length > 0
+      const text = ${JSON.stringify(text ?? null)};
+      const element = Array.from(document.querySelectorAll(${JSON.stringify(selector)})).find(candidate =>
+        (text === null || candidate.textContent?.trim() === text) && candidate.getClientRects().length > 0
       );
-      if (!(item instanceof HTMLElement)) return false;
-      item.click();
+      if (!(element instanceof HTMLElement)) return false;
+      element.click();
       return true;
     })()`,
   );
 }
+
+const clickPreviewMenuItem = (tauriPage: TauriPage, label: string) =>
+  clickShown(tauriPage, '[role^="menuitem"]', label);
 
 export async function closePreviewMenus(tauriPage: TauriPage) {
   for (let open = 0; open < 3; open += 1) {
@@ -168,11 +167,7 @@ export async function activatePreviewControl(
   label: string,
 ) {
   const selector = `[aria-label=${JSON.stringify(label)}]`;
-  const direct = tauriPage.locator(selector);
-  if ((await direct.isVisible()) || (await appears(tauriPage, selector))) {
-    await direct.click();
-    return;
-  }
+  if ((await appears(tauriPage, selector)) && (await clickShown(tauriPage, selector))) return;
 
   if (await tauriPage.locator(EXPORT_MENU).isVisible()) {
     await openPreviewMenu(tauriPage, EXPORT_MENU);
