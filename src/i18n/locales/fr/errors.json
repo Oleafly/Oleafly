@@ -364,7 +364,8 @@
   "checkpoint": {
     "library_history_for_folder": "Cet historique de points de contrôle provient d'un projet de votre bibliothèque Oleafly, il ne peut donc pas être utilisé avec un dossier ouvert sur place.",
     "folder_history_for_library": "Cet historique de points de contrôle provient d'un dossier ouvert sur place, il ne peut donc pas être utilisé avec un projet de votre bibliothèque Oleafly.",
-    "restore_path_blocked": "Oleafly ne peut pas restaurer {{path}}, car un lien ou un autre élément qui n'est pas un fichier se trouve à cet endroit. Déplacez-le, puis réessayez."
+    "restore_path_blocked": "Oleafly ne peut pas restaurer {{path}}, car un lien ou un autre élément qui n'est pas un fichier se trouve à cet endroit. Déplacez-le, puis réessayez.",
+    "archive_too_large": "Cet historique de points de contrôle est trop volumineux pour une seule archive. Supprimez les points de contrôle les plus anciens, puis exportez à nouveau."
   },
   "acp": {
     "program": {
