@@ -1,8 +1,9 @@
 import { i18n } from "@/i18n";
 import { eachInOrder } from "@/lib/each-in-order";
 import { formatList } from "@/lib/intl";
-import type { EditorView } from "@codemirror/view";
-import type { BackgroundDocumentChange } from "@oleafly/editor";
+import { isolateHistory } from "@codemirror/commands";
+import { EditorView } from "@codemirror/view";
+import { type BackgroundDocumentChange, getEditorDocumentPath } from "@oleafly/editor";
 import { useIndexStore } from "@/store/project-index";
 import { useFilesStore } from "@/store/files";
 import { isWysiwygActive } from "@/components/editor/wysiwyg/controller";
@@ -665,12 +666,42 @@ function changedText(text: string, changes: readonly BackgroundDocumentChange[])
   return next + text.slice(read);
 }
 
+interface AppliedFileEdits {
+  readonly count: number;
+  readonly afterText: string;
+  readonly undoEdits: readonly Edit[];
+}
+
+function invertChanges(
+  file: string,
+  text: string,
+  changes: readonly BackgroundDocumentChange[],
+): { afterText: string; undoEdits: Edit[] } {
+  let afterText = "";
+  let read = 0;
+  const undoEdits: Edit[] = [];
+  for (const { from, to, insert } of changes) {
+    afterText += text.slice(read, from);
+    undoEdits.push({
+      file,
+      from: afterText.length,
+      to: afterText.length + insert.length,
+      newText: text.slice(from, to),
+    });
+    afterText += insert;
+    read = to;
+  }
+  afterText += text.slice(read);
+  return { afterText, undoEdits };
+}
+
 type Texts = Readonly<Record<string, string>>;
 
 interface RenameWriteResult {
   editedFiles: number;
   editedCount: number;
   unwritten: string[];
+  undo?: { readonly edits: readonly Edit[]; readonly texts: Readonly<Record<string, string>> };
 }
 
 interface RenameWriteContext {
@@ -703,20 +734,34 @@ async function writeFileEdits(
   context: RenameWriteContext,
   file: string,
   edits: readonly Edit[],
-): Promise<number | null> {
+): Promise<AppliedFileEdits | null> {
   const { files, plannedFor, skipChanged } = context;
   if (isReadOnlyProjectPath(file, files.manifestHome, files.tree)) return null;
-  const shown = file === files.activePath && !isWysiwygActive() ? context.view : null;
+  const editorPath = getEditorDocumentPath();
+  const shown =
+    file === files.activePath &&
+    !isWysiwygActive() &&
+    (editorPath === null || editorPath === file)
+      ? context.view
+      : null;
   const planned = plannedFor[file];
   const text = shown?.state.doc.toString() ?? appTextFor(file);
-  if (planned === undefined || text === undefined) return 0;
+  if (planned === undefined || text === undefined) return { count: 0, afterText: "", undoEdits: [] };
   const moved = movedEdits(edits, planned, text);
   if (moved.length < edits.length && !skipChanged) return null;
-  if (moved.length === 0) return 0;
+  if (moved.length === 0) return { count: 0, afterText: text, undoEdits: [] };
   const changes = ascendingChanges(moved);
-  if (!shown) return writeChanges(context, file, text, changes);
-  shown.dispatch({ changes });
-  return changes.length;
+  const { afterText, undoEdits } = invertChanges(file, text, changes);
+  if (!shown) {
+    const count = await writeChanges(context, file, text, changes);
+    return count === null ? null : { count, afterText, undoEdits };
+  }
+  if (shown.state.readOnly) return null;
+  const before = shown.state.doc;
+  shown.dispatch({ changes, annotations: isolateHistory.of("full") });
+  const noop = changes.every(({ from, to, insert }) => text.slice(from, to) === insert);
+  if (shown instanceof EditorView && !noop && shown.state.doc === before) return null;
+  return { count: changes.length, afterText, undoEdits };
 }
 
 export async function applyProjectEdits(
@@ -741,17 +786,22 @@ async function writeRenameEdits(
 ): Promise<RenameWriteResult> {
   const files = useFilesStore.getState();
   const context: RenameWriteContext = { view, files, plannedFor, skipChanged };
+  const undoEdits: Edit[] = [];
+  const undoTexts: Record<string, string> = {};
   const result: RenameWriteResult = { editedFiles: 0, editedCount: 0, unwritten: [] };
   const onScreen = ([file]: [string, Edit[]]) => Number(file === files.activePath);
   const groups = [...groupEditsByFile(edits)].sort((a, b) => onScreen(b) - onScreen(a));
   await eachInOrder(groups, async ([file, fileEdits]) => {
     const written = await writeFileEdits(context, file, fileEdits);
     if (written === null) result.unwritten.push(file);
-    else if (written > 0) {
+    else if (written.count > 0) {
       result.editedFiles++;
-      result.editedCount += written;
+      result.editedCount += written.count;
+      undoEdits.push(...written.undoEdits);
+      undoTexts[file] = written.afterText;
     }
   });
+  if (undoEdits.length > 0) result.undo = { edits: undoEdits, texts: undoTexts };
   return result;
 }
 

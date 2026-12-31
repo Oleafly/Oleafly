@@ -269,6 +269,15 @@ describe("addCitation with several bibliographies", () => {
     await addCitation(ENTRY, { bibliography: "../outside.bib" });
     expect(mocks.writeFileContent.mock.calls.map((call) => call[1])).toEqual(["primary.bib"]);
   });
+
+  it("refuses instead of writing elsewhere when the user explicitly picks a linked read-only bibliography", async () => {
+    useFilesStore.setState((state) => ({
+      tree: [...state.tree, { path: "linked.bib", is_dir: false, read_only: true }],
+    }));
+    const result = await addCitation(ENTRY, { bibliography: "linked.bib" });
+    expect(result).toEqual({ error: expect.stringContaining("linked.bib") });
+    expect(mocks.writeFileContent).not.toHaveBeenCalled();
+  });
 });
 
 describe("addCitations with several bibliographies", () => {

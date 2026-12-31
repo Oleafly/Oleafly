@@ -551,6 +551,20 @@ describe("lintLatexText: files written by filecontents", () => {
     expect(marks(written("part.tex", "{", "}}"))).toEqual(["3:2 Closing brace has no matching opening brace"]);
   });
 
+  it("handles spaces before the closing filecontents brace, @comment entries, and multiple entries on one line", () => {
+    const spaced = [
+      String.raw`\begin {filecontents*} [overwrite] {my refs.bib}`,
+      "@misc{a, year = {2024}}",
+      String.raw`\end {filecontents*}`,
+      String.raw`\begin{itemize}`,
+    ].join("\n");
+    expect(marks(spaced)).toEqual([String.raw`4:1 Unclosed environment \begin{itemize}`]);
+    expect(marks(written("refs.bib", "@comment{", "@article{old, title = {Old}}", "}"))).toEqual([]);
+    expect(marks(written("refs.bib", "@misc{a, title = {One}} @misc{b,", "  title = {Two}"))).toEqual([
+      "2:30 Opening brace is not closed",
+    ]);
+  });
+
   it("says that the block itself is not closed", () => {
     expect(marks("\\begin{filecontents}{refs.bib}\n@misc{a,\n")).toEqual([
       String.raw`1:1 Unclosed environment \begin{filecontents}`,

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { redo, undo, undoDepth } from "@codemirror/commands";
-import { Transaction } from "@codemirror/state";
+import { Annotation, ChangeSet, EditorSelection, EditorState, Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
 import { editHistory, undoStep } from "./undo-step";
@@ -98,6 +98,52 @@ describe("undoStep", () => {
     undo(view);
     undo(view);
     expect(text(view)).toBe("theirs top\n\nbody\n");
+  });
+
+  it("preserves caller annotations and ignores blocked dispatches", () => {
+    const marker = Annotation.define<string>();
+    const seen: string[] = [];
+    let blocked = false;
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: DOC,
+        extensions: [
+          editHistory(),
+          EditorState.transactionFilter.of((tr) => (blocked && tr.docChanged ? [] : tr)),
+          EditorView.updateListener.of((update) => {
+            for (const tr of update.transactions) {
+              const value = tr.annotation(marker);
+              if (value) seen.push(value);
+            }
+          }),
+        ],
+      }),
+    });
+    views.push(view);
+    type(view, "x", 3);
+    blocked = true;
+    const step = undoStep();
+    step(view, { changes: { from: 4, insert: "!" }, annotations: marker.of("blocked") });
+    expect(text(view)).toBe("topx\n\nbody\n");
+    blocked = false;
+    step(view, { changes: { from: 4, insert: "!" }, annotations: marker.of("applied") });
+    expect(seen).toEqual(["applied"]);
+    expect(undoDepth(view.state)).toBe(2);
+    undo(view);
+    expect(text(view)).toBe("topx\n\nbody\n");
+  });
+});
+
+describe("SelectionRange.map patch", () => {
+  it("never produces an inverted range and honors assoc when collapsing", () => {
+    const range = EditorSelection.range(4, 8);
+    const change = ChangeSet.of({ from: 2, to: 10, insert: "ABC" }, 12);
+    const left = range.map(change, -1);
+    const right = range.map(change, 1);
+    expect(left.from).toBe(2);
+    expect(left.to).toBe(2);
+    expect(right.from).toBe(5);
+    expect(right.to).toBe(5);
   });
 });
 

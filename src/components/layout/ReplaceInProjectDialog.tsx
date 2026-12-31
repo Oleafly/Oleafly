@@ -104,7 +104,7 @@ function ReplaceForm({ find, onClose }: Readonly<{ find: string; onClose: () => 
       const result = await applyProjectEdits(getEditorView(), editsOf(chosen), plan.texts);
       reportUnwritten(result.unwritten);
       if (result.editedCount > 0) {
-        const before = undoOf(chosen.filter((match) => !result.unwritten.includes(match.file)), plan.texts);
+        const before = result.undo ?? undoOf(chosen.filter((match) => !result.unwritten.includes(match.file)), plan.texts);
         toast.success(
           t(($) => $.shell.replaceInProject.done, { count: result.editedCount, files: fileCount(result.editedFiles) }),
           {

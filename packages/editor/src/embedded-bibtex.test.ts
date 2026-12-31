@@ -134,4 +134,27 @@ describe("highlighting BibTeX in a LaTeX file", () => {
     expect(roles("@article{key,\n  title = {open\n\\section{Next}")).toContainEqual(["\\section", "heading"]);
     expect(roles("@article{key,\n  title = {open\n\\emph{word} and more}\n}")).toContainEqual(["\\emph{word} and more}", "value"]);
   });
+
+  it("colours indented pasted entries and closes one-line filecontents blocks", () => {
+    const indented = roles("Text\n  @article{key,\n    title = {A}\n  }\n\\section{Next}");
+    expect(indented).toEqual(
+      expect.arrayContaining([
+        ["@article", "command"],
+        ["key", "reference"],
+        ["title", "name"],
+        ["{A}", "value"],
+        ["\\section", "heading"],
+      ]),
+    );
+    const singleLine = roles("\\begin{filecontents}{a.bib}\\end{filecontents}\n\\section{Intro}");
+    expect(singleLine).toContainEqual(["\\section", "heading"]);
+  });
+
+  it("does not enter BibTeX inside opaque environments or math mode", () => {
+    const verbatimExample = roles(
+      "\\begin{verbatim}\n\\begin{filecontents}{refs.bib}\n@article{key, title = {A}}\n\\end{verbatim}\n\\section{After}",
+    );
+    expect(verbatimExample).toContainEqual(["\\section", "heading"]);
+    expect(verbatimExample).not.toContainEqual(["key", "reference"]);
+  });
 });

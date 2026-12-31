@@ -152,10 +152,11 @@ async function loadCitationFiles(files: CitationFiles, options: CitationOptions)
   assertCitationProject(id);
   const read = readWith(document);
   const preferred = options.preferred && isCitationFile(file, options.preferred) ? options.preferred : null;
-  const kept = options.keptInDocument && !preferred ? bibliographyInDocument(document) : null;
+  const kept = options.keptInDocument && !preferred ? bibliographyInDocument(document, read) : null;
   if (kept) {
-    const { entries, withEntries } = kept;
-    return { target: loaded(file), text: document.content, content: entries, document, read, withContent: withEntries };
+    const { file: keptFile, entries, withEntries } = kept;
+    const keptText = keptFile === file ? document.content : (read(keptFile) ?? (await text(keptFile)));
+    return { target: loaded(keptFile), text: keptText, content: entries, document, read, withContent: withEntries };
   }
   const path = preferred ?? (await citationBibliography(file, read, options.acceptHayagriva));
   const content = await text(path, true);

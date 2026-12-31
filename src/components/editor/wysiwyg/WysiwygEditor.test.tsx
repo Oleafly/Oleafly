@@ -492,6 +492,27 @@ describe("a change to the open file from outside Visual mode", () => {
       expect(requireEditor().commands.undo()).toBe(false);
     });
   });
+
+  it("resets undo history after an explicit reload even while Visual mode stays open", () => {
+    render(<WysiwygEditor wysiwyg={true} />);
+    placeCaretAfter("First ");
+    type("edited ");
+    act(() => {
+      useFilesStore.setState((state) => ({
+        files: {
+          ...state.files,
+          "main.md": { content: SOURCE.replace("Last line.", "Reloaded line."), dirty: false },
+        },
+        docVersion: state.docVersion + 1,
+        reloadVersion: state.reloadVersion + 1,
+      }));
+    });
+    expect(requireEditor().getText()).toContain("Reloaded line.");
+    expect(requireEditor().getText()).not.toContain("edited");
+    act(() => {
+      expect(requireEditor().commands.undo()).toBe(false);
+    });
+  });
 });
 
 it("blocks visual commands while leased and flushes edits made before acquisition", async () => {

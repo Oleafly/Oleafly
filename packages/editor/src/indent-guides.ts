@@ -141,7 +141,7 @@ function guideDecorations(view: EditorView): DecorationSet {
 class IndentGuides {
   decorations: DecorationSet;
 
-  constructor(view: EditorView) {
+  constructor(private readonly view: EditorView) {
     this.decorations = guideDecorations(view);
     this.measure(view);
   }
@@ -160,10 +160,20 @@ class IndentGuides {
     if (update.docChanged || update.viewportChanged || update.geometryChanged) this.measure(view);
   }
 
+  destroy() {
+    const { style } = this.view.scrollDOM;
+    style.removeProperty(SPACE_WIDTH);
+    style.removeProperty(HANG_LIMIT);
+  }
+
   private measure(view: EditorView) {
     view.requestMeasure({
       key: this,
-      read: () => ({ space: spaceWidth(view), room: view.contentDOM.clientWidth }),
+      read: () => {
+        const measured = spaceWidth(view);
+        const fallback = view.defaultCharacterWidth > 0 ? view.defaultCharacterWidth / view.scaleX : null;
+        return { space: measured ?? fallback, room: view.contentDOM.clientWidth };
+      },
       write: ({ space, room }) => {
         const { style } = view.scrollDOM;
         const set = (name: string, width: string) => {

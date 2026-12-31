@@ -470,6 +470,7 @@ interface FilesStore {
   projectsLoaded: boolean;
   loading: boolean;
   docVersion: number;
+  reloadVersion: number;
   saveBlocked: SaveBlockedState | null;
   changedOnDisk: string[];
 
@@ -1694,6 +1695,7 @@ function reconciledProjectState(
     activePath:
       state.activePath && retained(state.activePath) ? state.activePath : (openTabs.at(-1) ?? null),
     docVersion: state.docVersion + 1,
+    reloadVersion: state.reloadVersion + 1,
   };
 }
 
@@ -1772,6 +1774,7 @@ function settleProjectStateReloadFailure(
         assistantTabs: keepAssistantTabs(state.assistantTabs, openTabs),
         activePath: state.activePath && files[state.activePath] ? state.activePath : openTabs.at(-1) ?? null,
         docVersion: state.docVersion + 1,
+        reloadVersion: state.reloadVersion + 1,
       };
     });
   } else set(metadata);
@@ -1844,6 +1847,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
   projectsLoaded: false,
   loading: false,
   docVersion: 0,
+  reloadVersion: 0,
   saveBlocked: null,
   changedOnDisk: [],
 
@@ -2234,6 +2238,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
       return {
         files: { ...s.files, [path]: { content, dirty: false } },
         docVersion: s.activePath === path ? s.docVersion + 1 : s.docVersion,
+        reloadVersion: s.activePath === path ? s.reloadVersion + 1 : s.reloadVersion,
       };
     });
     settleSaveFailure(projectId, path, get().files);

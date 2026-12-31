@@ -66,6 +66,7 @@ import {
 } from "@oleafly/editor";
 import { i18n } from "@/i18n";
 import { embeddedEntryKeys } from "@/lib/project-intelligence/embedded-bibliography";
+import { latexUnitScope } from "@/lib/project-intelligence/latex-units";
 import { useFilesStore } from "@/store/files";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
 import { useIndexStore } from "@/store/project-index";
@@ -929,10 +930,14 @@ function diagnosticsNeedRefresh(update: ViewUpdate): boolean {
 
 const TEXLAB_UNDEFINED_CITATION = 11;
 
-function keysKeptInDocuments(): ReadonlySet<string> {
+function keysKeptInDocuments(path: string | null = useFilesStore.getState().activePath): ReadonlySet<string> {
   const { data } = useIndexStore.getState().intelligenceState;
-  const current = data?.identity.projectId === useFilesStore.getState().projectId;
-  return embeddedEntryKeys(data && current ? data.definitions : []);
+  if (!path || !data || data.identity.projectId !== useFilesStore.getState().projectId) return new Set();
+  const scope = latexUnitScope(data.latexUnits);
+  const definitions = scope
+    ? data.definitions.filter((definition) => scope.reaches(path, definition.location.file))
+    : data.definitions;
+  return embeddedEntryKeys(definitions);
 }
 
 function currentLanguageServiceDiagnostics(
@@ -962,7 +967,7 @@ function currentLanguageServiceDiagnostics(
   }
   const positions = new TextPositionIndex(text);
   const latex = !/\.typ$/i.test(path);
-  const keptKeys = keysKeptInDocuments();
+  const keptKeys = keysKeptInDocuments(path);
   return entry.data.flatMap((diagnostic) => {
     if (
       diagnostic.projectRevision !==

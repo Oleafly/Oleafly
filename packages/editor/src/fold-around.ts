@@ -18,6 +18,14 @@ function showsText(view: EditorView, at: number): boolean {
     : type === BlockType.Text;
 }
 
+function enclosingFoldStart(state: EditorState, lineFrom: number, lineTo: number): number | null {
+  let start: number | null = null;
+  foldedRanges(state).between(lineFrom, lineTo, (from, to) => {
+    if (from < lineFrom && lineTo <= to && (start === null || from < start)) start = from;
+  });
+  return start;
+}
+
 function openBlocksAroundCursors(view: EditorView): FoldRange[] {
   const { state } = view;
   const { doc } = state;
@@ -29,6 +37,13 @@ function openBlocksAroundCursors(view: EditorView): FoldRange[] {
     if (ahead.delete(row)) inside.push(row);
     if (inside.length === 0) continue;
     const line = doc.line(row);
+    if (ahead.size === 0) {
+      const hiddenFrom = enclosingFoldStart(state, line.from, line.to);
+      if (hiddenFrom !== null) {
+        row = Math.min(row, doc.lineAt(hiddenFrom).number + 1);
+        continue;
+      }
+    }
     const block = foldable(state, line.from, line.to);
     if (!block || isClosed(state, block) || !showsText(view, block.from)) continue;
     const lastRow = doc.lineAt(block.to).number;

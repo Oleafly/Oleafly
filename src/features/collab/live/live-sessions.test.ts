@@ -94,6 +94,29 @@ describe("LiveSessions", () => {
     expect(sessions.documentSession("main.tex")).toBeNull();
   });
 
+  it("reports the exact session text before each coauthor edit", async () => {
+    const channel = new FakeChannel("abc");
+    const pairs: [string, string][] = [];
+    const sessions = new LiveSessions(
+      options(channel, {
+        coauthorEdited: (_path, next, before) => pairs.push([before, next]),
+      }),
+    );
+    const session = sessions.documentSession("main.tex");
+    await flush();
+    session?.applyLocal([{ from: 3, to: 3, insert: "!" }], session.version());
+    channel.remote(new TextOperation().insert(">").retain(3));
+    channel.drain();
+    await flush();
+    channel.remote(new TextOperation().retain(5).insert("?"));
+    channel.drain();
+    await flush();
+    expect(pairs).toEqual([
+      ["abc!", ">abc!"],
+      [">abc!", ">abc!?"],
+    ]);
+  });
+
   it("opens a fresh session for a detached document once it goes live again", async () => {
     const channel = new FakeChannel("abc");
     const sessions = new LiveSessions(options(channel));

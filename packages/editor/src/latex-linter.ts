@@ -1,5 +1,5 @@
 import { linter, type Diagnostic } from "@codemirror/lint";
-import { embeddedBibliographyName, maskCodeChunks } from "@oleafly/latex";
+import { embeddedBibliographyAtStart, maskCodeChunks } from "@oleafly/latex";
 import { unmatchedEntryBraces } from "./bibtex-entries";
 import {
   latexBalancedGroupEnd,
@@ -814,7 +814,23 @@ function labelStep(
 function writesBibliography(text: string, begin: number, environment: string): boolean {
   if (!FILE_CONTENTS.has(environment)) return false;
   const newline = text.indexOf("\n", begin);
-  return embeddedBibliographyName(text.slice(begin, newline < 0 ? text.length : newline)) !== null;
+  return embeddedBibliographyAtStart(text.slice(begin, newline < 0 ? text.length : newline)) !== null;
+}
+
+function findEndEnvironment(text: string, from: number, environment: string): { from: number; to: number } | null {
+  const braced = `{${environment}}`;
+  const allowSpace = FILE_CONTENTS.has(environment);
+  let cursor = from;
+  for (;;) {
+    const at = text.indexOf("\\end", cursor);
+    if (at < 0) return null;
+    let after = at + 4;
+    if (allowSpace) {
+      while (after < text.length && /\s/u.test(text[after])) after += 1;
+    }
+    if (text.startsWith(braced, after)) return { from: at, to: after + braced.length };
+    cursor = at + 4;
+  }
 }
 
 function checkEntryBraces(scan: LatexLintScan, from: number, to: number): void {
@@ -833,9 +849,8 @@ function beginEnvironmentStep(
   const text = scan.text;
   const bibliography = writesBibliography(text, cursor, argument);
   if (bibliography || VERBATIM_ENVIRONMENTS.has(argument)) {
-    const closing = `\\end{${argument}}`;
-    const close = text.indexOf(closing, argumentEnd + 1);
-    if (close < 0) {
+    const close = findEndEnvironment(text, argumentEnd + 1, argument);
+    if (!close) {
       scan.diagnostics.push(
         diagnostic(
           cursor,
@@ -848,8 +863,8 @@ function beginEnvironmentStep(
       );
       return text.length;
     }
-    if (bibliography) checkEntryBraces(scan, argumentEnd + 1, close);
-    return close + closing.length;
+    if (bibliography) checkEntryBraces(scan, argumentEnd + 1, close.from);
+    return close.to;
   }
   scan.environments.push({
     name: argument,

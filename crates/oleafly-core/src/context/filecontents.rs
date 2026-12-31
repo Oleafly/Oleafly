@@ -9,7 +9,7 @@ use super::text::unquoted;
 const MARKER: &str = "filecontents";
 static HEADER: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r#"\\begin\s*\{filecontents\*?\}\s*(?:\[[^\]]*\]\s*)?\{([^{}]*\.[bB][iI][bB]"?)\s*\}"#,
+        r#"\\begin\s*\{filecontents\*?\}\s*(?:\[[^\[\]]*\]\s*)?\{([^{}]*\.[bB][iI][bB]"?)\s*\}"#,
     )
     .expect("a valid pattern")
 });
@@ -37,20 +37,36 @@ fn opens_comment(text: &str) -> bool {
     false
 }
 
-pub fn embedded_bibliography_name(line: &str) -> Option<String> {
+pub fn embedded_bibliography_header(line: &str) -> Option<(String, usize, usize)> {
     if !mentions_filecontents(line) {
         return None;
     }
     let header = HEADER.captures(line)?;
-    let before = &line[..header.get(0)?.start()];
-    (!opens_comment(before)).then(|| unquoted(&header[1]).to_string())
+    let whole = header.get(0)?;
+    (!opens_comment(&line[..whole.start()]))
+        .then(|| (unquoted(&header[1]).to_string(), whole.start(), whole.end()))
+}
+
+pub fn embedded_bibliography_name(line: &str) -> Option<String> {
+    embedded_bibliography_header(line).map(|(name, _, _)| name)
+}
+
+pub fn embedded_bibliography_at_start(line: &str) -> Option<(String, usize)> {
+    let (name, start, end) = embedded_bibliography_header(line)?;
+    (start == 0).then_some((name, end))
+}
+
+pub fn embedded_bibliography_end_span(text: &str) -> Option<(usize, usize)> {
+    if !mentions_filecontents(text) {
+        return None;
+    }
+    FOOTER
+        .find(text)
+        .map(|footer| (footer.start(), footer.end()))
 }
 
 fn footer_start(line: &str) -> Option<usize> {
-    if !mentions_filecontents(line) {
-        return None;
-    }
-    FOOTER.find(line).map(|footer| footer.start())
+    embedded_bibliography_end_span(line).map(|(start, _)| start)
 }
 
 pub fn embedded_bibliographies(text: &str) -> Vec<EmbeddedBibliography> {
@@ -63,7 +79,19 @@ pub fn embedded_bibliographies(text: &str) -> Vec<EmbeddedBibliography> {
     for line in text.split('\n') {
         let next = at + line.len() + 1;
         open = match open {
-            None => embedded_bibliography_name(line).map(|name| (name, next)),
+            None => match embedded_bibliography_header(line) {
+                None => None,
+                Some((name, _, header_end)) => match footer_start(&line[header_end..]) {
+                    Some(rel_end) => {
+                        found.push(EmbeddedBibliography {
+                            name,
+                            body: (at + header_end)..(at + header_end + rel_end),
+                        });
+                        None
+                    }
+                    None => Some((name, next)),
+                },
+            },
             Some((name, from)) => match footer_start(line) {
                 None => Some((name, from)),
                 Some(end) => {
@@ -82,15 +110,25 @@ pub fn embedded_bibliographies(text: &str) -> Vec<EmbeddedBibliography> {
     found
 }
 
+fn normalized_bib_key(name: &str) -> String {
+    let stripped = unquoted(name);
+    let mut without_dot = stripped;
+    while let Some(rest) = without_dot.strip_prefix("./") {
+        without_dot = rest;
+    }
+    without_dot.to_ascii_lowercase()
+}
+
 pub fn kept_bibliography(text: &str, name: &str) -> Option<Range<usize>> {
     if !mentions_filecontents(text) {
         return None;
     }
+    let wanted = normalized_bib_key(name);
     let chars: Vec<char> = text.chars().collect();
     let masked: String = mask_ignored(&chars).into_iter().collect();
     let body = embedded_bibliographies(&masked)
         .into_iter()
-        .find(|kept| kept.name == name)?
+        .find(|kept| normalized_bib_key(&kept.name) == wanted)?
         .body;
     let place = |at: usize| -> usize {
         let before = masked[..at].chars().count();

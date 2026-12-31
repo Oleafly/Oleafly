@@ -3,7 +3,7 @@ import { r } from "@codemirror/legacy-modes/mode/r";
 import { stex } from "@codemirror/legacy-modes/mode/stex";
 import {
   embeddedBibliographyEnd,
-  embeddedBibliographyName,
+  embeddedBibliographyHeader,
   inlineCodeEnd,
   isCodeChunkEnd,
   isCodeChunkHeader,
@@ -89,12 +89,23 @@ const MATH_ENVIRONMENTS: ReadonlySet<string> = new Set(
 );
 
 const COMMAND = /^\\[a-zA-Z@\xc0-῿⁠-￿]+$/;
+const OPAQUE_ENVIRONMENTS: ReadonlySet<string> = new Set([
+  "verbatim",
+  "verbatim*",
+  "Verbatim",
+  "Verbatim*",
+  "lstlisting",
+  "minted",
+  "comment",
+]);
+
 const DOCUMENT_COMMAND =
   /^\s*\\(?:begin|end|part|chapter|(?:sub){0,2}section|(?:sub)?paragraph|usepackage|bibliography|printbibliography)\b/;
 
 interface EmbeddedEntries {
   entries: BibtexState;
   pasted: boolean;
+  entered: boolean;
 }
 
 interface LatexStreamState {
@@ -105,6 +116,7 @@ interface LatexStreamState {
   argument: string;
   math: boolean;
   mathEnvironment: string | null;
+  opaqueEnvironment: string | null;
   url: { from: number; to: number } | null;
   chunk: { code: unknown } | null;
   bibtex: EmbeddedEntries | null;
@@ -116,8 +128,13 @@ const inner = stex as StreamParser<unknown>;
 
 function closeArgument(state: LatexStreamState): void {
   const name = state.argument.trim();
-  if (state.command === "begin" && MATH_ENVIRONMENTS.has(name)) state.mathEnvironment = name;
-  else if (state.command === "end" && name === state.mathEnvironment) state.mathEnvironment = null;
+  if (state.command === "begin") {
+    if (MATH_ENVIRONMENTS.has(name)) state.mathEnvironment = name;
+    else if (OPAQUE_ENVIRONMENTS.has(name)) state.opaqueEnvironment = name;
+  } else if (state.command === "end") {
+    if (name === state.mathEnvironment) state.mathEnvironment = null;
+    if (name === state.opaqueEnvironment) state.opaqueEnvironment = null;
+  }
   state.argument = "";
 }
 
@@ -184,13 +201,24 @@ function chunkToken(stream: StringStream, state: LatexStreamState): string | nul
 }
 
 function openEntries(stream: StringStream, state: LatexStreamState): void {
+  if (state.opaqueEnvironment !== null || state.math || state.mathEnvironment !== null) {
+    state.bibtexFollows = false;
+    return;
+  }
   if (state.bibtexFollows || pastedBibtexEntry(stream.string)) {
-    state.bibtex = { entries: bibtexParser.startState!(stream.indentUnit), pasted: !state.bibtexFollows };
+    const pasted = !state.bibtexFollows;
+    state.bibtex = {
+      entries: bibtexParser.startState!(stream.indentUnit),
+      pasted,
+      entered: !pasted,
+    };
     state.bibtexFollows = false;
     state.role = null;
     state.depth = 0;
   } else {
-    state.bibtexFollows = embeddedBibliographyName(stream.string) !== null;
+    const header = embeddedBibliographyHeader(stream.string);
+    state.bibtexFollows =
+      header !== null && embeddedBibliographyEnd(stream.string.slice(header.end)) < 0;
   }
 }
 
@@ -204,13 +232,14 @@ function entriesToken(stream: StringStream, state: LatexStreamState): string | n
   if (!state.bibtex) return undefined;
   const { entries, pasted } = state.bibtex;
   const end = pasted ? -1 : embeddedBibliographyEnd(stream.string);
-  if (pasted ? stream.sol() && pasteEndsAbove(stream.string, entries) : stream.pos === end) {
+  if (pasted ? stream.sol() && state.bibtex.entered && pasteEndsAbove(stream.string, entries) : stream.pos === end) {
     state.bibtex = null;
     return undefined;
   }
   const style = bibtexParser.token(stream, entries);
   if (end >= 0 && stream.pos > end) stream.pos = end;
-  if (pasted && entries.mode === "top") state.bibtex = null;
+  if (entries.mode !== "top") state.bibtex.entered = true;
+  if (pasted && state.bibtex.entered && entries.mode === "top") state.bibtex = null;
   return style;
 }
 
@@ -229,7 +258,7 @@ function urlToken(stream: StringStream, state: LatexStreamState): string | undef
   state.url = null;
   if (stream.pos >= to) return undefined;
   stream.pos = to;
-  return state.math ? "math" : "link";
+  return state.math || state.mathEnvironment !== null ? "math" : "link";
 }
 
 function latexToken(stream: StringStream, state: LatexStreamState): string | null {
@@ -268,6 +297,7 @@ export const latexStreamParser: StreamParser<LatexStreamState> = {
     argument: "",
     math: false,
     mathEnvironment: null,
+    opaqueEnvironment: null,
     url: null,
     chunk: null,
     bibtex: null,

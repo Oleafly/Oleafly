@@ -173,6 +173,16 @@ describe("folding BibTeX entries in a LaTeX file", () => {
     const doc = "\\begin{filecontents}{a.bib}\n@misc{a,\n  note = {one\n    two}\n}\n\\end{filecontents}";
     expect(Object.keys(folds(doc))).toEqual(["1", "2"]);
   });
+
+  it("ignores commented document edges, verbatim BibTeX, and sections inside filecontents", () => {
+    expect(
+      foldAt("\\newcommand{\\setup}{\n  % before \\begin{document}\n  \\hypersetup{colorlinks=true}\n}", 1),
+    ).toBe("\n  % before \\begin{document}\n  \\hypersetup{colorlinks=true}\n");
+    expect(foldAt("\\begin{verbatim}\n@article{a,\n  year = 1\n}\n\\end{verbatim}", 2)).toBeNull();
+    const doc = "\\begin{filecontents}{refs.bib}\n@article{a,\n  note = {\n  \\section{Not a section}\n  }\n}\n\\end{filecontents}\n\\section{Real}\nBody";
+    expect(foldAt(doc, 4)).toBeNull();
+    expect(foldAt("\\begin{filecontents}{a.bib}\\end{filecontents}\n\\newcommand{\\foo}{\n  bar\n}", 2)).toBe("\n  bar\n");
+  });
 });
 
 describe("LaTeX folding over a long chapter", () => {

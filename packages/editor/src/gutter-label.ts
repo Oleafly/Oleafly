@@ -18,6 +18,9 @@ export function showGutterLabel(text: string, right: number, middle: number): vo
     document.body.append(label);
   }
   if (!label) return;
-  label.style.left = `${Math.max(EDGE, Math.round(right + GAP))}px`;
-  label.style.top = `${Math.round(middle - label.getBoundingClientRect().height / 2)}px`;
+  const rect = label.getBoundingClientRect();
+  const maxLeft = Math.max(EDGE, window.innerWidth - rect.width - EDGE);
+  const maxTop = Math.max(EDGE, window.innerHeight - rect.height - EDGE);
+  label.style.left = `${Math.min(maxLeft, Math.max(EDGE, Math.round(right + GAP)))}px`;
+  label.style.top = `${Math.min(maxTop, Math.max(EDGE, Math.round(middle - rect.height / 2)))}px`;
 }

@@ -1,7 +1,10 @@
 use std::collections::HashMap;
 
 use super::bib::analyze_bibtex;
-use super::filecontents::{embedded_bibliographies, mentions_filecontents, EmbeddedBibliography};
+use super::filecontents::{
+    embedded_bibliographies, embedded_bibliography_at_start, embedded_bibliography_end_span,
+    mentions_filecontents, EmbeddedBibliography,
+};
 use super::text::{is_js_space, is_letter_mark, resolve_project_path, string_of, trim_js, Source};
 use super::{Def, DefKind, FileFacts, PackageUse, Use, UseKind, WrittenBibliography};
 
@@ -276,8 +279,31 @@ fn opaque_environment_end(
     Some(end.map_or(chars.len(), |index| index + closing.len()))
 }
 
+fn filecontents_bibliography_body(chars: &[char], from: usize) -> Option<(usize, usize, usize)> {
+    let line_end = (from..chars.len())
+        .find(|index| chars[*index] == '\n')
+        .unwrap_or(chars.len());
+    let line = string_of(&chars[from..line_end]);
+    let (_, header_end_bytes) = embedded_bibliography_at_start(&line)?;
+    let header_end = from + line[..header_end_bytes].chars().count();
+    let rest = string_of(&chars[header_end..]);
+    match embedded_bibliography_end_span(&rest) {
+        Some((rel_start, rel_end)) => {
+            let body_to = header_end + rest[..rel_start].chars().count();
+            let after_footer = header_end + rest[..rel_end].chars().count();
+            Some((header_end, body_to, after_footer))
+        }
+        None => Some((header_end, chars.len(), chars.len())),
+    }
+}
+
 pub(crate) fn mask_ignored(chars: &[char]) -> Vec<char> {
     mask_regions(chars, false)
+}
+
+pub fn mask_ignored_text(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    mask_ignored(&chars).into_iter().collect()
 }
 
 fn mask_regions(chars: &[char], closed_only: bool) -> Vec<char> {
@@ -321,6 +347,13 @@ fn mask_regions(chars: &[char], closed_only: bool) -> Vec<char> {
             if let Some(end) = opaque_environment_end(chars, cursor, command_end, closed_only) {
                 blank_span(&mut out, cursor, end);
                 cursor = end;
+                continue;
+            }
+            if let Some((body_from, body_to, after_footer)) =
+                filecontents_bibliography_body(chars, cursor)
+            {
+                blank_span(&mut out, body_from, body_to);
+                cursor = after_footer;
                 continue;
             }
         }

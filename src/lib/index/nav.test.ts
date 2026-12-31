@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isolateHistory } from "@codemirror/commands";
 import type { EditorView } from "@codemirror/view";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { useFolderAccessStore } from "@/store/folder-access";
@@ -916,7 +917,10 @@ describe("renaming in a text that changed after it was analysed", () => {
     plan("main.tex");
     const shown = editorView(`\n${ANALYSED}`, 0);
     await expect(applyRename(shown, SYMBOL, "fig:new")).resolves.toBe("renamed");
-    expect(shown.dispatch).toHaveBeenCalledExactlyOnceWith({ changes: [{ from: 10, to: 17, insert: "fig:new" }] });
+    expect(shown.dispatch).toHaveBeenCalledExactlyOnceWith({
+      changes: [{ from: 10, to: 17, insert: "fig:new" }],
+      annotations: isolateHistory.of("full"),
+    });
   });
 
   it("changes the document on screen before it waits for other files", async () => {
@@ -982,14 +986,34 @@ describe("applyProjectEdits", () => {
       editedFiles: 1,
       editedCount: 2,
       unwritten: [],
+      undo: {
+        edits: [
+          { file: "main.tex", from: 10, to: 14, newText: "word" },
+          { file: "main.tex", from: 32, to: 36, newText: "word" },
+        ],
+        texts: { "main.tex": "Zero.\none term, two wards\nthree terms\n" },
+      },
     });
     expect(shown.dispatch).toHaveBeenCalledExactlyOnceWith({
       changes: [
         { from: 10, to: 14, insert: "term" },
         { from: 32, to: 36, insert: "term" },
       ],
+      annotations: isolateHistory.of("full"),
     });
     expect(mocks.rebuildFromDisk).toHaveBeenCalledOnce();
+  });
+
+  it("marks a read-only active editor as unwritten instead of counting it as edited", async () => {
+    indexState.texts = { "main.tex": PLANNED };
+    const readonlyView = editorView(PLANNED, 0);
+    Object.defineProperty(readonlyView.state, "readOnly", { value: true });
+    await expect(applyProjectEdits(readonlyView, edits, { "main.tex": PLANNED })).resolves.toEqual({
+      editedFiles: 0,
+      editedCount: 0,
+      unwritten: ["main.tex"],
+    });
+    expect(readonlyView.dispatch).not.toHaveBeenCalled();
   });
 
   it("does not write a file in which nothing is left to change", async () => {
@@ -1048,6 +1072,7 @@ describe("applyRename edge cases", () => {
         { from: 9, to: 16, insert: "fig:new" },
         { from: 26, to: 33, insert: "fig:new" },
       ],
+      annotations: isolateHistory.of("full"),
     });
     expect(mocks.writeProjectFile).not.toHaveBeenCalled();
   });

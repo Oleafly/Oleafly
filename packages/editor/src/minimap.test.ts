@@ -218,14 +218,40 @@ describe("minimap", () => {
     expect(view.dom.style.getPropertyValue("--cm-minimap-room")).toBe("0px");
   });
 
-  it("keeps the caret clear of itself and of the room beside it", async () => {
+  it("keeps the caret clear of itself and of the room beside it without waiting for an edit", async () => {
     const view = await drawn();
     const margin = () =>
       Math.max(...view.state.facet(EditorView.scrollMargins).map((provide) => provide(view)?.right ?? 0));
     expect(margin()).toBe(118);
     setEditorEndRoom(view, "2rem");
-    view.dispatch({ changes: { from: 0, insert: "\n" } });
     await vi.waitFor(() => expect(margin()).toBe(96 + 8 + 36));
+  });
+
+  it("redraws when the tab size changes", async () => {
+    const tabs = new Compartment();
+    const view = await drawn("\tword", [tabs.of(EditorState.tabSize.of(2))]);
+    expect(row(0)[0].x).toBe(2);
+    view.dispatch({ effects: tabs.reconfigure(EditorState.tabSize.of(6)) });
+    await vi.waitFor(() => expect(row(0)[0].x).toBe(6));
+  });
+
+  it("stops dragging on lostpointercapture and ignores other pointers", async () => {
+    const view = await drawn();
+    const pointer = (type: string, clientY: number, pointerId: number) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientY });
+      Object.defineProperty(event, "pointerId", { value: pointerId });
+      map(view).dispatchEvent(event);
+    };
+    pointer("pointerdown", 150, 1);
+    expect(view.scrollDOM.scrollTop).toBeCloseTo(700);
+    pointer("pointermove", 50, 2);
+    expect(view.scrollDOM.scrollTop).toBeCloseTo(700);
+    pointer("pointerup", 50, 2);
+    expect(map(view).classList.contains("cm-minimapDragged")).toBe(true);
+    map(view).dispatchEvent(new Event("lostpointercapture"));
+    expect(map(view).classList.contains("cm-minimapDragged")).toBe(false);
+    pointer("pointermove", 0, 1);
+    expect(view.scrollDOM.scrollTop).toBeCloseTo(700);
   });
 
   it("takes everything with it when it is turned off", async () => {

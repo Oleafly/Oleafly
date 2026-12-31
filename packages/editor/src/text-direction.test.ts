@@ -6,6 +6,8 @@ import { EditorView } from "@codemirror/view";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { languageForPath } from "./languages";
 import { latexTreeSupport } from "./latex-tree";
+import { minimap } from "./minimap";
+import { setEditorEndRoom } from "./scroll-surface";
 import { stubRangeGeometry } from "./test-geometry";
 import { deletedLineDirection } from "./text-direction";
 import { editorTheme } from "./theme";
@@ -253,5 +255,26 @@ describe("textDirection", () => {
     await vi.waitFor(() =>
       expect(editor.scrollDOM.style.getPropertyValue("--cm-visible-text-width")).toBe("440px"),
     );
+
+    setEditorEndRoom(editor, "32px");
+    await vi.waitFor(() =>
+      expect(editor.scrollDOM.style.getPropertyValue("--cm-visible-text-width")).toBe("408px"),
+    );
+  });
+
+  it("subtracts the minimap width from unwrapped right-to-left lines", async () => {
+    const editor = new EditorView({
+      parent: document.body,
+      state: EditorState.create({ doc: "سلام", extensions: [languageForPath("main.tex") ?? [], minimap] }),
+    });
+    view = editor;
+    Object.defineProperty(editor.scrollDOM, "clientWidth", { configurable: true, value: 600 });
+    Object.defineProperty(editor.contentDOM, "offsetLeft", { configurable: true, value: 40 });
+    editor.dispatch({ changes: { from: 0, insert: "" } });
+    await vi.waitFor(() => {
+      const width = Number.parseFloat(editor.scrollDOM.style.getPropertyValue("--cm-visible-text-width"));
+      expect(width).toBeGreaterThan(0);
+      expect(width).toBeLessThan(560);
+    });
   });
 });

@@ -180,7 +180,11 @@ export function scanBibtexEntries(text: string): BibtexEntrySpan[] {
     }
     const { entry, next } = parseEntry(text, head);
     if (!suppressed) entries.push(entry);
-    lineStart = Math.max(next, lineEnd + 1);
+    if (entry.complete && bibtexEntryHead(text, next)) {
+      lineStart = next;
+    } else {
+      lineStart = lineEndFrom(text, Math.max(next, lineStart)) + 1;
+    }
   }
   return entries;
 }

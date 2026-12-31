@@ -4,7 +4,9 @@ import type {
   ZoteroHit,
   ZoteroProjectLink,
 } from "@oleafly/backend-port";
+import { maskLatexIgnoredRegions } from "@oleafly/editor/latex-analysis";
 import type { UndoStep } from "@oleafly/editor/undo-step";
+import { embeddedBibliographiesIn } from "@oleafly/latex";
 import { flushWysiwygPendingEdits } from "@/components/editor/wysiwyg/controller";
 import { i18n } from "@/i18n";
 import {
@@ -205,14 +207,16 @@ function bibliographyTexts(
   document = citedDocument(),
   read: ReadText = projectText,
 ): BibliographySourceText[] {
+  const kept = bibliographyInDocument(documentText(document, read), read);
   const isBibliography = (path: string) =>
-    path === also ? path !== document : /\.bib$/i.test(path) && !onlyInOtherDocuments(document, path);
+    path === also
+      ? path !== document && path !== kept?.file
+      : /\.bib$/i.test(path) && !onlyInOtherDocuments(document, path);
   const { tree } = useFilesStore.getState();
   const texts = tree
     .filter((entry) => !entry.is_dir && isBibliography(entry.path))
     .map(({ path }) => documentText(path, read));
-  const kept = bibliographyInDocument(documentText(document, read));
-  return kept ? [...texts, { file: document, content: kept.entries }] : texts;
+  return kept ? [...texts, { file: kept.file, content: kept.entries }] : texts;
 }
 
 export function bibliographyFilesByDoi(also?: string | null): ReadonlyMap<string, string> {
@@ -282,7 +286,8 @@ async function chooseTarget(
     rememberBibliography(projectId, chosen);
     return targetAt(chosen);
   }
-  if (bibliographyInDocument(documentText(document))) return targetAt(document);
+  const kept = bibliographyInDocument(documentText(document), projectText);
+  if (kept) return targetAt(kept.file);
   return targetAt(await citationBibliography(document, projectText));
 }
 
@@ -377,11 +382,16 @@ function exportedPicks(
   return { entries, links, added };
 }
 
-function withEntries({ file, content }: BibliographySourceText, entries: readonly string[]): string {
+function withEntries(
+  document: string,
+  { file, content }: BibliographySourceText,
+  entries: readonly string[],
+): string {
   if (isHayagrivaPath(file)) return appendHayagrivaEntries(content, entries);
   if (/\.bib$/i.test(file)) return appendEntries(content, entries);
-  const kept = bibliographyInDocument({ file, content });
-  if (!kept) throw new Error(i18n.t(($) => $.core.citation.fileChanged, { path: file }));
+  const read = readWith({ file, content });
+  const kept = bibliographyInDocument(documentText(document, read), read);
+  if (!kept || kept.file !== file) throw new Error(i18n.t(($) => $.core.citation.fileChanged, { path: file }));
   return kept.withEntries(appendEntries(kept.entries, entries));
 }
 
@@ -398,7 +408,7 @@ async function addPending(write: PendingWrite): Promise<EnsureResult> {
   const latest = await readText(path);
   const sources = () => sourceTexts(document, projectText);
   const moved = handList ? handListEntries(handList, { sources: sources(), bib: latest, adding: added }) : [];
-  const next = withEntries({ file: path, content: latest }, [...moved, ...entries]);
+  const next = withEntries(document, { file: path, content: latest }, [...moved, ...entries]);
   await writeText(projectId, path, next, exists, latest, step);
   const handText = handList ? handListText(handList, sources(), latexNameOf(document, path)) : null;
   if (handList && handText !== null) {
@@ -495,6 +505,15 @@ export async function findMissingInZotero(keys: readonly string[] = unresolvedCi
   return { found, duplicates, missing };
 }
 
+function findLinkedEntry(path: string, text: string, key: string): ReturnType<typeof findEntry> {
+  if (/\.bib$/i.test(path) || isHayagrivaPath(path)) return findEntry(text, key);
+  for (const { from, to } of embeddedBibliographiesIn(maskLatexIgnoredRegions(text))) {
+    const span = findEntry(text.slice(from, to), key);
+    if (span) return { ...span, from: from + span.from, to: from + span.to };
+  }
+  return null;
+}
+
 export async function staleZoteroEntries(): Promise<StaleEntry[]> {
   const projectId = useFilesStore.getState().projectId;
   if (!projectId) return [];
@@ -509,7 +528,7 @@ export async function staleZoteroEntries(): Promise<StaleEntry[]> {
     if (!hit?.dateModified || hit.dateModified <= link.dateModified) return;
     const text = projectText(link.bib);
     if (text === undefined) return;
-    const span = findEntry(text, key);
+    const span = findLinkedEntry(link.bib, text, key);
     if (!span) return;
     const handEdited = !link.hash || entryHash(text.slice(span.from, span.to)) !== link.hash;
     stale.push({ key, bib: link.bib, hit, link, handEdited });
@@ -528,7 +547,7 @@ async function updateBib(projectId: string, bib: string, group: readonly StaleEn
   const replacements = group
     .map((entry) => ({
       entry,
-      span: findEntry(text, entry.key),
+      span: findLinkedEntry(bib, text, entry.key),
       exported: exported.find((candidate) => candidate.library === entry.hit.library && candidate.itemKey === entry.hit.itemKey),
     }))
     .filter((candidate) => candidate.span && candidate.exported)

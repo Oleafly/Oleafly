@@ -132,9 +132,8 @@ export function startLiveEditing(live: LiveSession): () => void {
       mirrorFileText(projectId, path, text);
       indexer.schedule(path);
     },
-    coauthorEdited: (path, text) => {
-      const before = useFilesStore.getState().files[path];
-      if (before) keepOthersEdits(projectId, path, before.content, text);
+    coauthorEdited: (path, text, before) => {
+      keepOthersEdits(projectId, path, before, text);
       noteCoauthorText(projectId, path, text);
     },
     detached: (path, text, edited, shared) => {

@@ -1,3 +1,7 @@
+use oleafly_core::context::filecontents::{
+    embedded_bibliography_at_start, embedded_bibliography_end_span,
+};
+
 use crate::text::{
     index_of_units, is_js_space_unit, is_letter_unit, is_mark_unit, units_eq_str, BACKSLASH,
     CARRIAGE_RETURN, CLOSE_BRACE, NEWLINE, OPEN_BRACE, PERCENT, SPACE, TAB,
@@ -292,6 +296,34 @@ fn opaque_environment_range(
     ))
 }
 
+fn filecontents_bibliography_body_range(
+    text: &[u16],
+    cursor: usize,
+) -> Option<(IgnoredRange, usize)> {
+    let end_of_line = line_end(text, cursor);
+    let line = String::from_utf16_lossy(&text[cursor..end_of_line]);
+    let (_, header_end_bytes) = embedded_bibliography_at_start(&line)?;
+    let header_end = cursor + line[..header_end_bytes].encode_utf16().count();
+    let rest = String::from_utf16_lossy(&text[header_end..]);
+    let (body_to, after_footer, complete) = match embedded_bibliography_end_span(&rest) {
+        Some((rel_start, rel_end)) => (
+            header_end + rest[..rel_start].encode_utf16().count(),
+            header_end + rest[..rel_end].encode_utf16().count(),
+            true,
+        ),
+        None => (text.len(), text.len(), false),
+    };
+    Some((
+        IgnoredRange {
+            from: header_end,
+            to: body_to,
+            kind: IgnoredKind::VerbatimEnvironment,
+            complete,
+        },
+        after_footer,
+    ))
+}
+
 fn lex_ignored_step(text: &[u16], cursor: usize) -> (Option<IgnoredRange>, usize) {
     let unit = text[cursor];
     if unit == PERCENT {
@@ -329,6 +361,9 @@ fn lex_ignored_step(text: &[u16], cursor: usize) -> (Option<IgnoredRange>, usize
     }
     if units_eq_str(&text[cursor + 1..command_end], "begin") {
         if let Some((range, to)) = opaque_environment_range(text, cursor, command_end) {
+            return (Some(range), to);
+        }
+        if let Some((range, to)) = filecontents_bibliography_body_range(text, cursor) {
             return (Some(range), to);
         }
     }

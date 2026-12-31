@@ -1,5 +1,7 @@
-pub use oleafly_core::context::filecontents::embedded_bibliography_name;
 use oleafly_core::context::filecontents::{embedded_bibliographies, mentions_filecontents};
+pub use oleafly_core::context::filecontents::{
+    embedded_bibliography_at_start, embedded_bibliography_name,
+};
 
 use super::lexical::{latex_ignored_ranges, mask_latex_ignored_regions};
 use super::novalidate::mask_novalidate_regions;

@@ -67,6 +67,16 @@ describe("BibTeX highlighting", () => {
       ["k", "labelName"],
       ["}", "punctuation"],
     ]);
+    expect(tokens(`@comment{ % close } @misc{k}`)).toEqual([
+      ["@comment{", "comment"],
+      ["% close }", "comment"],
+      ["@misc", "keyword"],
+      ["{", "punctuation"],
+      ["k", "labelName"],
+      ["}", "punctuation"],
+    ]);
+    const wrapped = tokens("@comment{\n@article{old2020,\n  title = {Old}\n}\n}");
+    expect(wrapped.every(([, kind]) => kind === "comment")).toBe(true);
   });
 
   it("highlights line comments inside an entry and braced values across lines", () => {

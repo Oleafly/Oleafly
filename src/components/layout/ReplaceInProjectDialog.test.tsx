@@ -6,11 +6,22 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import type { Edit } from "@/lib/index/types";
 
 const mocks = vi.hoisted(() => ({
-  apply: vi.fn(async (_view: unknown, edits: readonly unknown[], _plannedFor: unknown) => ({
-    editedFiles: new Set(edits.map((edit) => (edit as { file: string }).file)).size,
-    editedCount: edits.length,
-    unwritten: [] as string[],
-  })),
+  apply: vi.fn(
+    async (
+      _view: unknown,
+      edits: readonly unknown[],
+      _plannedFor: unknown,
+    ): Promise<{
+      editedFiles: number;
+      editedCount: number;
+      unwritten: string[];
+      undo?: { readonly edits: readonly Edit[]; readonly texts: Readonly<Record<string, string>> };
+    }> => ({
+      editedFiles: new Set(edits.map((edit) => (edit as { file: string }).file)).size,
+      editedCount: edits.length,
+      unwritten: [] as string[],
+    }),
+  ),
   success: vi.fn(),
   error: vi.fn(),
   open: vi.fn(async () => undefined),
@@ -110,6 +121,21 @@ describe("ReplaceInProjectDialog", () => {
     open("colour");
     await userEvent.click(screen.getByRole("button", { name: /^Replace 4/u }));
     expect(mocks.success.mock.calls[0][0]).toContain("3 matches in 1 file");
+  });
+
+  it("undoes only the edits that applyProjectEdits actually applied", async () => {
+    const appliedUndo = {
+      edits: [{ file: "main.tex", from: 0, to: 3, newText: "colour" }],
+      texts: { "main.tex": "hue and edited\nColour" },
+    };
+    mocks.apply.mockResolvedValueOnce({ editedFiles: 1, editedCount: 1, unwritten: [], undo: appliedUndo });
+    open("colour");
+    await userEvent.type(screen.getByLabelText(copy.replace), "hue");
+    await userEvent.click(screen.getByRole("button", { name: /^Replace 4/u }));
+    (mocks.success.mock.calls[0][1] as { onClick: () => void }).onClick();
+    await waitFor(() => expect(mocks.apply).toHaveBeenCalledTimes(2));
+    expect(editsAsked()).toEqual(appliedUndo.edits);
+    expect(textsAsked()).toEqual(appliedUndo.texts);
   });
 
   it("names the files that could not be written", async () => {

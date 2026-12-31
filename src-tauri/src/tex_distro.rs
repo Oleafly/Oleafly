@@ -138,16 +138,22 @@ pub async fn set_tex_distribution(bin_dir: Option<String>) -> Result<(), String>
 
 #[tauri::command]
 pub async fn tex_has_bibliography(file: String, latexmk: bool) -> Result<bool, String> {
-    let _runtime = latexmk
-        .then(crate::latex_engine::acquire_tex_runtime_read)
-        .transpose()?;
+    if !core::is_valid_bibliography_lookup(&file) {
+        return Ok(false);
+    }
+    if core::is_shared_bibliography(&file) {
+        return Ok(true);
+    }
     tauri::async_runtime::spawn_blocking(move || {
+        let _runtime = latexmk
+            .then(crate::latex_engine::acquire_tex_runtime_read)
+            .transpose()?;
         let latexmk = latexmk.then(resolve_latexmk).and_then(Result::ok);
         core::tex_has_bibliography(latexmk.as_deref(), &file)
+            .ok_or_else(|| "kpsewhich gave no answer".to_string())
     })
     .await
     .map_err(|error| error.to_string())?
-    .ok_or_else(|| "kpsewhich gave no answer".to_string())
 }
 
 fn custom_folder_choice(folder: &str) -> Result<String, String> {

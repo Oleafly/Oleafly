@@ -450,6 +450,29 @@ describe("language service diagnostics", () => {
       expect(marked(view)).toEqual(["kept"]);
     });
 
+    it("stay marked when only another independent document keeps the entries", async () => {
+      const main = [
+        String.raw`\documentclass{article}`,
+        String.raw`\begin{document}`,
+        String.raw`\cite{kept}`,
+        String.raw`\end{document}`,
+        "",
+      ].join("\n");
+      const other = `${String.raw`\documentclass{article}`}\n${KEPT}${String.raw`\begin{document}\end{document}`}\n`;
+      activate(main);
+      const data = project({ "main.tex": main, "other.tex": other });
+      useIndexStore.setState(({ intelligenceState }) => ({
+        intelligenceState: {
+          ...intelligenceState,
+          data: { ...data, identity: { ...data.identity, projectId: PROJECT } },
+        } as typeof intelligenceState,
+      }));
+      install([diagnostic({ message: "Undefined reference", code: 11, range: range(2, 6, 10) })]);
+      const view = editor(main, languageServiceDiagnostics());
+      await settle(view);
+      expect(found(view).map(({ from, to }) => main.slice(from, to))).toEqual(["kept"]);
+    });
+
     it("lose their mark once the index has read the entries", async () => {
       vi.useFakeTimers();
       activate(KEPT);

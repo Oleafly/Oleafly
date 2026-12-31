@@ -42,12 +42,23 @@ const readBibtex: ReadBrackets = (state, from, to, pairs) => {
   while (at < text.length) {
     const head = bibtexEntryHead(text, at);
     if (head) {
-      pairs.apart(() => {
-        pairs.visit(text[head.bodyFrom - 1], from + head.bodyFrom - 1);
-        const { end, complete } = bibtexEntryEnd(text, head, (bracket, index) => pairs.visit(bracket, from + index));
-        if (complete) pairs.visit(head.close, from + end);
-        at = end;
-      });
+      if (head.type === "comment") {
+        const { end, complete } = bibtexEntryEnd(text, head);
+        at = complete ? end + 1 : end;
+        if (complete && bibtexEntryHead(text, at)) continue;
+      } else {
+        let ended = at;
+        let wasComplete = false;
+        pairs.apart(() => {
+          pairs.visit(text[head.bodyFrom - 1], from + head.bodyFrom - 1);
+          const { end, complete } = bibtexEntryEnd(text, head, (bracket, index) => pairs.visit(bracket, from + index));
+          if (complete) pairs.visit(head.close, from + end);
+          ended = complete ? end + 1 : end;
+          wasComplete = complete;
+        });
+        at = ended;
+        if (wasComplete && bibtexEntryHead(text, at)) continue;
+      }
     }
     const newline = text.indexOf("\n", at);
     at = newline < 0 ? text.length : newline + 1;
@@ -195,10 +206,18 @@ class BracketColors {
   }
 
   update({ view, state, startState, docChanged, viewportChanged }: ViewUpdate) {
+    const nextReader = bracketReader(state);
+    const treeUsed = nextReader === readTree || nextReader === readTokens;
+    const tree = syntaxTree(state);
+    const before = syntaxTree(startState);
+    const treeChangedInWindow =
+      treeUsed &&
+      tree !== before &&
+      !(before.length >= this.scan.to && tree.length > before.length);
     const stale =
       docChanged ||
-      bracketReader(state) !== this.scan.read ||
-      syntaxTree(state) !== syntaxTree(startState) ||
+      nextReader !== this.scan.read ||
+      treeChangedInWindow ||
       !reaches(this.scan, state, view.viewport);
     if (stale) this.scan = bracketsAround(state, view.viewport);
     if (stale || viewportChanged) this.decorations = coloredBrackets(view, this.scan);

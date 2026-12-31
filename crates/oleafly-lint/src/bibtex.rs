@@ -131,6 +131,7 @@ fn entry_type(text: &[u16], head: &EntryHead) -> String {
 
 fn entry_end(text: &[u16], head: &EntryHead) -> (usize, bool) {
     let free_text = entry_type(text, head) == "comment";
+    let paren_comment = free_text && head.close == CLOSE_PAREN;
     let mut braces = 0usize;
     let mut parens = 0usize;
     let mut quoted = false;
@@ -138,16 +139,16 @@ fn entry_end(text: &[u16], head: &EntryHead) -> (usize, bool) {
     while index < text.len() {
         let unit = text[index];
         if unit == NEWLINE {
-            if entry_head(text, index + 1).is_some() {
+            if !free_text && entry_head(text, index + 1).is_some() {
                 return (index, false);
             }
         } else if unit == BACKSLASH {
             if text.get(index + 1) != Some(&NEWLINE) {
                 index += 1;
             }
-        } else if unit == OPEN_BRACE {
+        } else if unit == OPEN_BRACE && !paren_comment {
             braces += 1;
-        } else if braces > 0 {
+        } else if braces > 0 && !paren_comment {
             if unit == CLOSE_BRACE {
                 braces -= 1;
             }
@@ -158,7 +159,7 @@ fn entry_end(text: &[u16], head: &EntryHead) -> (usize, bool) {
                 return (index, true);
             }
             parens -= 1;
-        } else if unit == OPEN_PAREN && head.close == CLOSE_PAREN && free_text {
+        } else if unit == OPEN_PAREN && paren_comment {
             parens += 1;
         } else if unit == PERCENT && !quoted && !free_text {
             index = line_end_from(text, index);
@@ -200,9 +201,9 @@ fn stray_closing_braces(text: &[u16], from: usize, to: usize) -> Vec<UnmatchedBr
 pub fn unmatched_entry_braces(text: &[u16]) -> Vec<UnmatchedBrace> {
     let mut found = Vec::new();
     let mut between = 0;
-    let mut line_start = 0;
-    while line_start < text.len() {
-        if let Some(head) = entry_head(text, line_start) {
+    let mut cursor = 0;
+    while cursor < text.len() {
+        if let Some(head) = entry_head(text, cursor) {
             let (end, complete) = entry_end(text, &head);
             found.extend(stray_closing_braces(text, between, head.at));
             if !complete {
@@ -212,8 +213,12 @@ pub fn unmatched_entry_braces(text: &[u16]) -> Vec<UnmatchedBrace> {
                 });
             }
             between = if complete { end + 1 } else { end };
+            if complete && entry_head(text, between).is_some() {
+                cursor = between;
+                continue;
+            }
         }
-        line_start = line_end_from(text, between.max(line_start)) + 1;
+        cursor = line_end_from(text, between.max(cursor)) + 1;
     }
     found.extend(stray_closing_braces(text, between, text.len()));
     found
@@ -393,10 +398,15 @@ pub fn scan_bibtex_entries(text: &[u16]) -> Vec<BibtexEntrySpan> {
             continue;
         };
         let (entry, next) = parse_entry(text, &head);
+        let complete = entry.complete;
         if !suppressed {
             entries.push(entry);
         }
-        line_start = next.max(line_end + 1);
+        if complete && entry_head(text, next).is_some() {
+            line_start = next;
+        } else {
+            line_start = line_end_from(text, next.max(line_start)) + 1;
+        }
     }
     entries
 }

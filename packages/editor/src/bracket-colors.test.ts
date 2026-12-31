@@ -128,6 +128,9 @@ describe("bracketColors in LaTeX", () => {
     expect(colored("main.tex", [String.raw`\begin{comment}`, "@misc{key, a = {b}}", String.raw`\end{comment}`])).toBe(
       [String.raw`\begin1comment1`, "@misc{key, a = {b}}", String.raw`\end1comment1`].join("\n"),
     );
+    expect(
+      colored("refs.bib", ["@comment{ (note {ignored}) }", "@article{a, title={x}}@book{b, title={y}}"]),
+    ).toBe(["@comment{ (note {ignored}) }", "@article1a, title=2x21@book1b, title=2y21"].join("\n"));
   });
 
   it("follows typing and folding", () => {

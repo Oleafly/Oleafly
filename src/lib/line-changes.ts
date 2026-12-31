@@ -315,10 +315,11 @@ export function movedEdits<Edit extends Side>(edits: readonly Edit[], before: st
   const lines = changesBy(wholeLinesIn, old, { from: 0, to: old.length, insert: `${after}\n` });
   const changes = lines.flatMap((change) => changesInside(old, change));
   return edits.flatMap((edit) => {
+    const empty = edit.from === edit.to;
     let shift = 0;
     for (const { from, to, insert } of changes) {
-      if (from >= edit.to) break;
-      if (to > edit.from) return [];
+      if (empty ? from > edit.to : from >= edit.to) break;
+      if (empty ? to >= edit.from : to > edit.from) return [];
       shift += insert.length - (to - from);
     }
     return [{ ...edit, from: edit.from + shift, to: edit.to + shift }];

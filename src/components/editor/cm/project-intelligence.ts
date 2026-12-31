@@ -73,6 +73,7 @@ import {
 import { analyzeProjectFile } from "@/lib/project-intelligence/analyze-file";
 import { withoutCopiedEntries } from "@/lib/project-intelligence/embedded-bibliography";
 import {
+  latexSearchFolders,
   latexUnitScope,
   type LatexUnitScope,
 } from "@/lib/project-intelligence/latex-units";
@@ -1870,8 +1871,9 @@ export function currentFileReferenceDiagnostics(
     return [];
   }
   const elsewhere = withoutFile(fallbackLookup(snapshot), path);
+  const folders = latexSearchFolders(indexed.compileFolder, files.mainDoc, path);
   const lookup = liveLookup(
-    definitionsByKey(withoutCopiedEntries(currentFile, elsewhere).definitions),
+    definitionsByKey(withoutCopiedEntries(currentFile, elsewhere, folders).definitions),
     elsewhere,
   );
   const scope = latexUnitScope(snapshot.latexUnits);

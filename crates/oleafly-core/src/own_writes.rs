@@ -1,4 +1,5 @@
-use std::fs::Metadata;
+use std::fs::{File, Metadata};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant, SystemTime};
@@ -63,10 +64,65 @@ pub fn note_write(path: &Path) {
     note_stamp(path, file_stamp(path));
 }
 
+fn open_for_verify(path: &Path) -> std::io::Result<File> {
+    #[cfg(windows)]
+    {
+        for attempt in 0..5 {
+            match File::open(path) {
+                Ok(file) => return Ok(file),
+                Err(error) if attempt < 4 && matches!(error.raw_os_error(), Some(32 | 33)) => {
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                Err(error) => return Err(error),
+            }
+        }
+    }
+    File::open(path)
+}
+
+fn file_matches_bytes(mut file: File, bytes: &[u8]) -> Option<Stamp> {
+    let metadata = file.metadata().ok().filter(Metadata::is_file)?;
+    if metadata.len() != bytes.len() as u64 {
+        return None;
+    }
+    let mut chunk = [0u8; 8192];
+    let mut offset = 0;
+    loop {
+        let read = file.read(&mut chunk).ok()?;
+        if read == 0 {
+            return (offset == bytes.len()).then(|| Stamp::of(&metadata));
+        }
+        let next = offset.checked_add(read)?;
+        if next > bytes.len() || chunk[..read] != bytes[offset..next] {
+            return None;
+        }
+        offset = next;
+    }
+}
+
+fn forget(path: &Path) {
+    let mut writes = ledger();
+    writes.retain(|write| write.path != path);
+}
+
 pub fn note_saved(path: &Path, bytes: &[u8]) {
-    let stamp = file_stamp(path);
-    if std::fs::read(path).is_ok_and(|current| current == bytes) {
-        note_stamp(path, stamp);
+    let Some(pre) = std::fs::symlink_metadata(path)
+        .ok()
+        .filter(Metadata::is_file)
+    else {
+        forget(path);
+        return;
+    };
+    if pre.len() != bytes.len() as u64 {
+        forget(path);
+        return;
+    }
+    match open_for_verify(path)
+        .ok()
+        .and_then(|file| file_matches_bytes(file, bytes))
+    {
+        Some(stamp) if stamp.identity == identity(&pre) => note_stamp(path, Some(stamp)),
+        _ => forget(path),
     }
 }
 
@@ -221,8 +277,21 @@ mod tests {
         note_saved(&target, b"Hello again\n");
         assert!(!is_own(&target));
 
+        std::fs::write(&target, "Hello\n").unwrap();
+        assert!(!is_own(&target));
+
         std::fs::remove_file(&target).unwrap();
         note_saved(&target, b"Hello again\n");
         assert!(!is_own(&target));
+
+        #[cfg(unix)]
+        {
+            let real = directory.path().join("real.tex");
+            let link = directory.path().join("link.tex");
+            std::fs::write(&real, "Hello\n").unwrap();
+            std::os::unix::fs::symlink(&real, &link).unwrap();
+            note_saved(&link, b"Hello\n");
+            assert!(!is_own(&link));
+        }
     }
 }

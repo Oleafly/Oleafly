@@ -279,6 +279,17 @@ describe("movedEdits", () => {
     expect(found(before, "")).toEqual([]);
   });
 
+  it("drops zero-width edits when text at or touching the insertion point changed", () => {
+    const at = (offset: number) => [{ from: offset, to: offset }];
+    expect(movedEdits(at(0), "\nbar", "typed\nbar")).toEqual([]);
+    expect(movedEdits(at(0), "\nbar", "\nbaz")).toEqual([{ from: 0, to: 0 }]);
+    expect(movedEdits(at(4), "bar\n", "bar\ntyped")).toEqual([]);
+    expect(movedEdits(at(4), "bar\n", "top\nbar\n")).toEqual([{ from: 8, to: 8 }]);
+    expect(movedEdits(at(2), "a  b", "a b")).toEqual([]);
+    expect(movedEdits(at(2), "a  b", "a x b")).toEqual([]);
+    expect(movedEdits(at(2), "a  b", "aa  b")).toEqual([{ from: 3, to: 3 }]);
+  });
+
   it("finds every place on an untouched line after random edits", () => {
     const next = random(5);
     const pick = (count: number) => Math.floor(next() * count);

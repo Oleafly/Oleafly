@@ -133,7 +133,7 @@ export function useModalAccessibility<T extends HTMLElement>(
       const wasTop = modalCoordinator.isTop(modalId);
       const restore = modalCoordinator.remove(modalId);
       if (modalIdRef.current === modalId) modalIdRef.current = null;
-      if (pressed?.eventPhase) pressed.preventDefault();
+      if (wasTop && pressed?.eventPhase) pressed.preventDefault();
       const backToWork = wasTop && workedIn?.isConnected && (!restore || isFocusTrigger(restore));
       (backToWork ? workedIn : restore)?.focus({ preventScroll: true });
     };

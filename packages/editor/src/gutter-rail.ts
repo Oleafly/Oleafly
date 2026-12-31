@@ -41,6 +41,17 @@ function labelFor({ name, from, end }: StructureBlock, doc: Text): string {
   return editorMessage("rail.block", { name, range: `${line}–${doc.lineAt(end).number}` });
 }
 
+function sameBlock(left: StructureBlock | null, right: StructureBlock | null): boolean {
+  return (
+    left !== null &&
+    right !== null &&
+    left.name === right.name &&
+    left.from === right.from &&
+    left.end === right.end &&
+    left.to === right.to
+  );
+}
+
 class BlockLine {
   readonly dom = document.createElement("div");
   block: StructureBlock | null = null;
@@ -97,6 +108,8 @@ class BlockLines {
     this.dom.addEventListener("mousedown", (event) => event.preventDefault());
     this.dom.addEventListener("mouseleave", this.leave);
     view.scrollDOM.addEventListener("scroll", this.leave, { passive: true });
+    view.dom.addEventListener("focusout", this.leave);
+    window.addEventListener("blur", this.leave);
     this.refresh();
   }
 
@@ -111,6 +124,8 @@ class BlockLines {
     this.leave();
     this.reader.destroy();
     this.view.scrollDOM.removeEventListener("scroll", this.leave);
+    this.view.dom.removeEventListener("focusout", this.leave);
+    window.removeEventListener("blur", this.leave);
   }
 
   private refresh(): void {
@@ -131,9 +146,14 @@ class BlockLines {
 
   private place(): void {
     const { view, shown } = this;
+    const hoveredLine = this.pointer?.line ?? null;
+    const hoveredBefore = hoveredLine?.block ?? null;
     const cursor = rowAt(view, view.state.selection.main.head).bottom;
     const reached = this.draw(this.current, shown?.block, cursor);
     this.draw(this.parent, this.showsParent ? shown?.parent : null, reached);
+    if (hoveredLine && (!hoveredLine.block || !sameBlock(hoveredBefore, hoveredLine.block))) {
+      this.leave();
+    }
   }
 
   private draw(line: BlockLine, block: StructureBlock | null | undefined, reached: number): number {
@@ -318,6 +338,10 @@ class ChangeMarks {
     const remote = update.transactions.some((transaction) => transaction.annotation(remoteChange));
     if (loaded) this.changes = this.port.forOpenFile();
     if (loaded || (!remote && this.cost <= INSTANT_COMPARE_MS)) {
+      if (this.timer !== null) {
+        clearTimeout(this.timer);
+        this.timer = null;
+      }
       this.ranges = this.compare(update.state.doc);
       return;
     }

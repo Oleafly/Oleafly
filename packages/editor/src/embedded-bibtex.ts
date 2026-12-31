@@ -7,8 +7,10 @@ import {
   mentionsFilecontents,
 } from "@oleafly/latex";
 import { type BibtexEntryHead, bibtexEntryHead } from "./bibtex-entries";
+import { inLatexIgnoredRegion } from "./latex-lexical";
 
-export const PASTED_ENTRY_STOP = /^\s*\\(?:begin|end|part|chapter|(?:sub){0,2}section|(?:sub)?paragraph)\b/;
+export const PASTED_ENTRY_STOP =
+  /^\s*\\(?:begin|end|part|chapter|(?:sub){0,2}section|(?:sub)?paragraph|usepackage|bibliography|printbibliography)\b/;
 
 export function pastedBibtexEntry(line: string): BibtexEntryHead | null {
   const head = bibtexEntryHead(line);
@@ -41,7 +43,8 @@ export const embeddedBibtexField = StateField.define<readonly EmbeddedBibliograp
 });
 
 export function embeddedBibtexIn(state: EditorState): readonly EmbeddedBibliography[] {
-  return state.field(embeddedBibtexField, false) ?? embeddedBibliographies(state.doc.iterLines());
+  const raw = state.field(embeddedBibtexField, false) ?? embeddedBibliographies(state.doc.iterLines());
+  return raw.filter((region) => !inLatexIgnoredRegion(state, region.from));
 }
 
 export function embeddedBibtexAt(state: EditorState, position: number): EmbeddedBibliography | null {

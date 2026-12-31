@@ -173,6 +173,26 @@
           "body": "@misc{a,}\r\n"
         }
       ]
+    },
+    {
+      "name": "one-line block",
+      "text": "\\begin{filecontents}{a.bib}\\end{filecontents}\n\\section{Intro}",
+      "found": [
+        {
+          "name": "a.bib",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "one-line block with entry",
+      "text": "\\begin{filecontents}{a.bib}@misc{a, year = 2024}\\end{filecontents}\n\\section{Intro}",
+      "found": [
+        {
+          "name": "a.bib",
+          "body": "@misc{a, year = 2024}"
+        }
+      ]
     }
   ]
 }

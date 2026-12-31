@@ -64,6 +64,17 @@ describe("entries a document keeps in filecontents", () => {
     expect(citations(snapshot)).toEqual(["main.tex k resolved chapters/one.tex"]);
   });
 
+  it("count once when a chapter writes a file that LaTeX emitted at the compile root", () => {
+    const snapshot = project({
+      "main.tex": paper(String.raw`\input{chapters/one}\cite{k}\bibliography{local}`),
+      "chapters/one.tex": block("local.bib", entry("k")),
+      "local.bib": `${entry("k")}\n`,
+    });
+    expect(codes(snapshot)).toEqual([]);
+    expect(citations(snapshot)).toEqual(["main.tex k resolved local.bib"]);
+    expect(entries(snapshot)).toEqual(["local.bib k"]);
+  });
+
   it("are found when a file outside the document writes it", () => {
     const snapshot = project({
       "main.tex": paper(String.raw`\cite{k}\bibliography{local}`),

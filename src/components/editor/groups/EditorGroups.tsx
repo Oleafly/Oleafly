@@ -5,7 +5,7 @@ import { GroupFrame } from "@oleafly/workspace/GroupFrame";
 import { groupsOf } from "@oleafly/workspace/groups";
 import type { GroupNode } from "@oleafly/workspace/layout";
 import type { TabGroups } from "@oleafly/workspace/tab-groups";
-import { type PointerEvent, type ReactNode, Suspense, useRef } from "react";
+import { type PointerEvent, type ReactNode, Suspense, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { movedItem, type StripDock } from "@/components/layout/strip-reorder";
@@ -130,20 +130,48 @@ const pressedIn = (target: EventTarget, selector: string): boolean =>
 
 function useGroupFocus(groupId: string) {
   const pressed = useRef(false);
+  const active = useRef<{
+    press: AbortController;
+    timer: ReturnType<typeof setTimeout> | null;
+    frame: number | null;
+  } | null>(null);
+
+  const cancel = useCallback(() => {
+    const current = active.current;
+    if (!current) return;
+    active.current = null;
+    current.press.abort();
+    if (current.timer !== null) clearTimeout(current.timer);
+    if (current.frame !== null) cancelAnimationFrame(current.frame);
+    pressed.current = false;
+  }, []);
+
+  useEffect(() => cancel, [cancel]);
 
   const focusOnRelease = (takesFocus: () => boolean) => {
-    const press = new AbortController();
+    cancel();
+    const state = {
+      press: new AbortController(),
+      timer: null as ReturnType<typeof setTimeout> | null,
+      frame: null as number | null,
+    };
+    active.current = state;
     const release = () => {
-      press.abort();
-      setTimeout(() =>
-        requestAnimationFrame(() => {
+      state.press.abort();
+      if (active.current !== state) return;
+      state.timer = setTimeout(() => {
+        state.timer = null;
+        if (active.current !== state) return;
+        state.frame = requestAnimationFrame(() => {
+          if (active.current !== state) return;
+          active.current = null;
           pressed.current = false;
           if (takesFocus()) focusEditorGroup(groupId);
-        }),
-      );
+        });
+      });
     };
     pressed.current = true;
-    for (const type of RELEASES) window.addEventListener(type, release, { signal: press.signal });
+    for (const type of RELEASES) window.addEventListener(type, release, { signal: state.press.signal });
   };
 
   return {

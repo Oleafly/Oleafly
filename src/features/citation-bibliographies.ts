@@ -48,8 +48,8 @@ function bibliographyFiles(document: string, hayagriva = true): BibliographyFile
   const linked = files.filter((entry) => entry.read_only).map((entry) => entry.path);
   const isBibtex = (path: string) => /\.bib$/i.test(path);
   return {
-    bibPaths: writable.filter(isBibtex),
-    linkedPaths: linked.filter(isBibtex),
+    bibPaths: writable.filter((path) => isBibtex(path)),
+    linkedPaths: linked.filter((path) => isBibtex(path)),
     hayagrivaPaths: hayagriva && kind === "typst" ? writable.filter(isHayagrivaPath) : undefined,
     folders: kind === "latex" ? (file) => latexSearchFolders(compileFolder, document, file) : undefined,
     elsewhere: (path) => onlyInOtherDocuments(document, path),
@@ -57,8 +57,8 @@ function bibliographyFiles(document: string, hayagriva = true): BibliographyFile
 }
 
 export function isCitationFile(document: string, path: string): boolean {
-  const { bibPaths, hayagrivaPaths = [] } = bibliographyFiles(document);
-  return bibPaths.includes(path) || hayagrivaPaths.includes(path);
+  const { bibPaths, linkedPaths = [], hayagrivaPaths = [] } = bibliographyFiles(document);
+  return bibPaths.includes(path) || linkedPaths.includes(path) || hayagrivaPaths.includes(path);
 }
 
 function documentSources(document: string, read: ReadText): Required<CitationSources> {
@@ -82,10 +82,14 @@ export function sourceTexts(document: string, read: ReadText): BibliographySourc
   return [...own, ...others];
 }
 
-export function bibliographyInDocument(document: BibliographySourceText): KeptBibliography | null {
+export function bibliographyInDocument(
+  document: BibliographySourceText,
+  read: ReadText = readWith(document),
+): KeptBibliography | null {
   if (profile() !== "latex") return null;
   const { bibPaths, linkedPaths = [], folders } = bibliographyFiles(document.file);
-  return keptBibliography(document, [...bibPaths, ...linkedPaths], folders);
+  const { own } = documentSources(document.file, read);
+  return keptBibliography(own, [...bibPaths, ...linkedPaths], folders);
 }
 
 export function declaredBibliographies(document: string, read: ReadText): string[] {
@@ -103,8 +107,17 @@ function outsideProject(name: string | undefined): Promise<boolean> {
 
 export async function citationBibliography(document: string, read: ReadText, hayagriva = true): Promise<string> {
   const targets = citationTargets(profile(), documentSources(document, read), bibliographyFiles(document, hayagriva));
-  const outside = await Promise.all(targets.map(({ missing }) => outsideProject(missing)));
-  return targets[outside.indexOf(false)].path;
+  const checked = new Map<string, boolean>();
+  for (const target of targets) {
+    if (!target.missing) return target.path;
+    let isOutside = checked.get(target.missing);
+    if (isOutside === undefined) {
+      isOutside = await outsideProject(target.missing);
+      checked.set(target.missing, isOutside);
+    }
+    if (!isOutside) return target.path;
+  }
+  return targets[targets.length - 1].path;
 }
 
 export function latexNameOf(document: string, bibliography: string): string {
@@ -135,7 +148,8 @@ export async function citationBibliographyChoices(): Promise<string[]> {
   const read = readWith(document);
   const declared = declaredBibliographies(file, read);
   if (declared.length > 1) return declared;
-  if (bibliographyInDocument(document)) return [file];
+  const kept = bibliographyInDocument(document, read);
+  if (kept) return [kept.file];
   const target = await citationBibliography(file, read);
   return current() ? [target] : [];
 }

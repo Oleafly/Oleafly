@@ -649,6 +649,39 @@ describe("updating an entry that changed in Zotero", () => {
     await expect(staleZoteroEntries()).resolves.toEqual([]);
     await expect(requestZoteroUpdate("smithBBT2020", async () => true)).resolves.toBe("current");
   });
+
+  it("updates only inside filecontents when a linked bibliography lives in a .tex file", async () => {
+    const tex = [
+      String.raw`\begin{verbatim}`,
+      "@article{smithBBT2020,\n  title = {Example only}\n}",
+      String.raw`\end{verbatim}`,
+      String.raw`\begin{filecontents}{refs.bib}`,
+      original,
+      String.raw`\end{filecontents}`,
+      PLAIN.replace("\\end{document}", "\\bibliography{refs}\n\\end{document}"),
+    ].join("\n");
+    project({ "main.tex": tex }, ["main.tex"]);
+    storedLinks.smithBBT2020 = {
+      library: "user",
+      itemKey: "SMITH234",
+      dateModified: "2024-01-01T00:00:00Z",
+      version: 3,
+      hash: entryHash(original),
+      bib: "main.tex",
+    };
+    mocks.items.mockResolvedValue([hit({ dateModified: "2024-02-01T00:00:00Z" })]);
+    mocks.exportEntries.mockResolvedValue([
+      exported("smithBBT2020", {
+        entry: "@article{smithBBT2020,\n  title = {Deep learning, revised},\n  doi = {10.1/smith}\n}",
+        dateModified: "2024-02-01T00:00:00Z",
+      }),
+    ]);
+    const stale = await staleZoteroEntries();
+    expect(stale).toMatchObject([{ key: "smithBBT2020", handEdited: false, bib: "main.tex" }]);
+    await expect(requestZoteroUpdate("smithBBT2020", vi.fn(async () => false))).resolves.toBe("updated");
+    expect(files.files["main.tex"].content).toContain("title = {Example only}");
+    expect(files.files["main.tex"].content).toContain("title = {Deep learning, revised}");
+  });
 });
 
 describe("latexCiteSources", () => {

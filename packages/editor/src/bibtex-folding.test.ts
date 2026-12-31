@@ -39,6 +39,10 @@ describe("BibTeX folding", () => {
     expect(folds("  @MyType {k,\n  year = 2024}")).toEqual({ 1: "\n  year = 2024" });
     expect(folds("@Comment{jabref-meta: groups:\n0 All;\n}")).toEqual({ 1: "\n0 All;\n" });
     expect(folds("@comment(see (a)\n and (b))")).toEqual({ 1: "\n and (b)" });
+    expect(folds("@comment{\n@article{old2020,\n  title = {Old}\n}\n}")).toEqual({
+      1: "\n@article{old2020,\n  title = {Old}\n}\n",
+    });
+    expect(folds("@comment(\n  unmatched {\n)")).toEqual({ 1: "\n  unmatched {\n" });
   });
 
   it("ignores escaped braces, comments, and braces and quotes that belong to a value", () => {

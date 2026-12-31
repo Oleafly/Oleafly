@@ -375,4 +375,32 @@ describe("modal focus handling", () => {
     expect(above).toHaveBeenCalledTimes(1);
     expect(below).not.toHaveBeenCalled();
   });
+
+  it("does not cancel the top dialog's key event when a background dialog closes during it", () => {
+    function Stacked() {
+      const [showBelow, setShowBelow] = useState(true);
+      return (
+        <>
+          <Dialog open={showBelow} onClose={vi.fn()}>
+            <button type="button">{"Below"}</button>
+          </Dialog>
+          <Dialog open onClose={vi.fn()}>
+            <input
+              aria-label={NAME_LABEL}
+              onKeyDown={() => {
+                flushSync(() => setShowBelow(false));
+              }}
+            />
+          </Dialog>
+        </>
+      );
+    }
+
+    render(<Stacked />);
+    const input = screen.getByRole("textbox", { name: NAME_LABEL });
+    input.focus();
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    input.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
 });

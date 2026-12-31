@@ -1,5 +1,5 @@
 import { forceParsing, syntaxTreeAvailable } from "@codemirror/language";
-import type { Extension } from "@codemirror/state";
+import { type Extension, StateEffect } from "@codemirror/state";
 import { type BlockInfo, BlockType, EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import {
   attachOverlayScrollbar,
@@ -53,6 +53,8 @@ export function textBlock(block: BlockInfo): BlockInfo {
 }
 
 export const END_ROOM = "--cm-end-room";
+export const endRoomChanged = StateEffect.define<null>();
+export const minimapRoomChanged = StateEffect.define<null>();
 const END_ROOM_PX = 36;
 
 const endRoomTheme = EditorView.baseTheme({
@@ -70,7 +72,20 @@ const endRoomTheme = EditorView.baseTheme({
 });
 
 export function editorEndRoomPx(view: EditorView): number {
-  return view.dom.style.getPropertyValue(END_ROOM) ? END_ROOM_PX : 0;
+  const raw = view.dom.style.getPropertyValue(END_ROOM).trim();
+  if (!raw) return 0;
+  if (raw.endsWith("px")) {
+    const px = Number.parseFloat(raw);
+    return Number.isFinite(px) && px > 0 ? Math.ceil(px) : 0;
+  }
+  if (raw.endsWith("rem")) {
+    const value = Number.parseFloat(raw);
+    const root = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if (Number.isFinite(value) && value > 0 && Number.isFinite(root) && root > 0) {
+      return Math.ceil(value * root);
+    }
+  }
+  return END_ROOM_PX;
 }
 
 const endRoomMargin = EditorView.scrollMargins.of((view) => ({ right: editorEndRoomPx(view) }));
@@ -80,8 +95,11 @@ export function editorEndRoom(): Extension {
 }
 
 export function setEditorEndRoom(view: EditorView, room: string | null): void {
+  const current = view.dom.style.getPropertyValue(END_ROOM);
+  if ((room ?? "") === current) return;
   if (room) view.dom.style.setProperty(END_ROOM, room);
   else view.dom.style.removeProperty(END_ROOM);
+  if (typeof view.dispatch === "function") view.dispatch({ effects: endRoomChanged.of(null) });
   view.requestMeasure();
 }
 

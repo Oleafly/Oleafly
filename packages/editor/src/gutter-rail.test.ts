@@ -178,6 +178,28 @@ describe("current block", () => {
     vi.advanceTimersByTime(300);
     view.dispatch({ changes: { from: 0, insert: "x" } });
     expect(labels()).toEqual([]);
+
+    hover("current");
+    vi.advanceTimersByTime(300);
+    expect(labels()).toEqual(["align* · lines 4–6"]);
+    moveTo(view, 9);
+    expect(labels()).toEqual([]);
+
+    moveTo(view, 5);
+    hover("current");
+    vi.advanceTimersByTime(300);
+    expect(labels()).toEqual(["align* · lines 4–6"]);
+    window.dispatchEvent(new Event("blur"));
+    expect(labels()).toEqual([]);
+  });
+
+  it("keeps the hover label inside the viewport", () => {
+    const view = mount(blocks(), PROOF);
+    lineOf(view, "current").dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientY: -50 }));
+    vi.advanceTimersByTime(300);
+    const tooltip = document.querySelector<HTMLElement>(".cm-fold-label");
+    expect(Number.parseFloat(tooltip?.style.top ?? "0")).toBeGreaterThanOrEqual(4);
+    expect(Number.parseFloat(tooltip?.style.left ?? "0")).toBeGreaterThanOrEqual(4);
   });
 
   it("says that a block is not closed", () => {

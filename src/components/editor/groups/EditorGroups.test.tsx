@@ -384,6 +384,19 @@ describe("editor groups in the editor pane", () => {
       expect(focused()).toBe(right);
     });
 
+    it("cancels a pending focus switch when the group unmounts", async () => {
+      const right = await splitRight();
+      const { unmount } = render(<Editor />);
+      const group = document.querySelector<HTMLElement>(`[data-editor-group="${FIRST_GROUP}"]`) as HTMLElement;
+      const rail = group.querySelector<HTMLElement>(".cm-railLine") as HTMLElement;
+
+      fireEvent.pointerDown(rail, { button: 0 });
+      fireEvent(window, new Event("pointerup"));
+      unmount();
+      await settle();
+      expect(focused()).toBe(right);
+    });
+
     it.each([
       [".cm-gutters", 0],
       ["[data-testid=breadcrumbs]", 0],

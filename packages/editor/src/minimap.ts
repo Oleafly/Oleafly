@@ -14,7 +14,7 @@ import {
   scrollAfterDrag,
   scrollCenteredOn,
 } from "./minimap-layout";
-import { END_ROOM, editorEndRoomPx, textBlock } from "./scroll-surface";
+import { END_ROOM, editorEndRoomPx, endRoomChanged, minimapRoomChanged, textBlock } from "./scroll-surface";
 import { MINIMAP_ROOM } from "./sticky-scroll";
 import { syntaxRoleHighlighter } from "./syntax-colors";
 import { rtlLineStarts } from "./text-direction";
@@ -125,7 +125,8 @@ class Minimap {
   private colors: readonly string[] | null = null;
   private drawn: { first: number; last: number; ratio: number; parsed: boolean } | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private drag: { readonly pointer: number; readonly scroll: number } | null = null;
+  private drag: { readonly id: number; readonly pointer: number; readonly scroll: number } | null = null;
+  private destroyed = false;
 
   constructor(private readonly view: EditorView) {
     this.dom.className = "cm-minimap";
@@ -138,8 +139,10 @@ class Minimap {
     this.dom.addEventListener("pointermove", this.move);
     this.dom.addEventListener("pointerup", this.release);
     this.dom.addEventListener("pointercancel", this.release);
+    this.dom.addEventListener("lostpointercapture", this.release);
     view.scrollDOM.append(this.dom);
     view.scrollDOM.addEventListener("scroll", this.refresh, { passive: true });
+    window.addEventListener("resize", this.onWindowResize);
     this.unwatch = watchEditorTheme(view, () => {
       this.colors = null;
       this.redraw();
@@ -148,19 +151,38 @@ class Minimap {
   }
 
   update(update: ViewUpdate) {
-    if (update.geometryChanged || update.state.facet(visualModeActive) !== update.startState.facet(visualModeActive)) {
+    const endRoomUpdated = update.transactions.some((transaction) =>
+      transaction.effects.some((effect) => effect.is(endRoomChanged)),
+    );
+    if (
+      update.geometryChanged ||
+      endRoomUpdated ||
+      update.state.facet(visualModeActive) !== update.startState.facet(visualModeActive)
+    ) {
       this.resize();
     }
-    if (loadsDocument(update)) this.redraw();
+    if (loadsDocument(update) || update.state.tabSize !== update.startState.tabSize) this.redraw();
     else if (update.docChanged || update.heightChanged || this.recolored(update)) this.redrawSoon();
   }
 
   destroy() {
+    this.destroyed = true;
     if (this.timer !== null) clearTimeout(this.timer);
     this.unwatch();
+    window.removeEventListener("resize", this.onWindowResize);
     this.view.scrollDOM.removeEventListener("scroll", this.refresh);
     this.view.dom.style.removeProperty(MINIMAP_ROOM);
     this.dom.remove();
+  }
+
+  private readonly onWindowResize = () => {
+    if (this.drawn && this.drawn.ratio !== devicePixelRatio) this.refresh();
+  };
+
+  private notifyRoomChanged() {
+    queueMicrotask(() => {
+      if (!this.destroyed) this.view.dispatch({ effects: minimapRoomChanged.of(null) });
+    });
   }
 
   private readonly refresh = () => {
@@ -199,8 +221,13 @@ class Minimap {
       },
       write: (columns, view) => {
         const width = Math.min(MAX_WIDTH, columns);
+        const previousWidth = this.width;
         this.width = width && width + INSET + Math.max(SCROLLBAR, editorEndRoomPx(view));
-        if (columns === this.columns) return;
+        if (this.width !== previousWidth) this.notifyRoomChanged();
+        if (columns === this.columns) {
+          if (this.drawn && this.drawn.ratio !== devicePixelRatio) this.refresh();
+          return;
+        }
         this.columns = columns;
         this.dom.style.display = width ? "" : "none";
         this.canvas.style.width = `${width}px`;
@@ -303,18 +330,20 @@ class Minimap {
     const y = (event.clientY - this.dom.getBoundingClientRect().top) / this.view.scaleY;
     const { top, height } = geometry.slider;
     if (y < top || y > top + height) this.view.scrollDOM.scrollTop = scrollCenteredOn(y, geometry, input);
-    this.drag = { pointer: event.clientY, scroll: this.view.scrollDOM.scrollTop };
+    this.drag = { id: event.pointerId ?? 0, pointer: event.clientY, scroll: this.view.scrollDOM.scrollTop };
     this.dom.setPointerCapture(event.pointerId);
     this.dom.classList.add("cm-minimapDragged");
   };
 
   private readonly move = (event: PointerEvent) => {
-    if (!this.drag) return;
+    if (!this.drag || (event.pointerId ?? 0) !== this.drag.id) return;
     const distance = (event.clientY - this.drag.pointer) / this.view.scaleY;
     this.view.scrollDOM.scrollTop = scrollAfterDrag(this.drag.scroll, distance, minimapGeometry(this.input()));
   };
 
-  private readonly release = () => {
+  private readonly release = (event: Event) => {
+    if (!this.drag) return;
+    if ("pointerId" in event && typeof event.pointerId === "number" && event.pointerId !== this.drag.id) return;
     this.drag = null;
     this.dom.classList.remove("cm-minimapDragged");
   };

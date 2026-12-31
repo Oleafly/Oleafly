@@ -122,7 +122,11 @@ export function editBackgroundDocument(
   base: string,
   changes: readonly BackgroundDocumentChange[],
 ): boolean {
-  return Array.from(backgroundDocumentEditors).some((edit) => edit(path, base, changes));
+  let applied = false;
+  for (const edit of Array.from(backgroundDocumentEditors)) {
+    if (edit(path, base, changes)) applied = true;
+  }
+  return applied;
 }
 
 export function getCurrentLine(): number | null {

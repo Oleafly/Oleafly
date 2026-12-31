@@ -20,6 +20,7 @@ import { embeddedBibtexAt, embeddedBibtexField } from "./embedded-bibtex";
 import { latexIgnoredRangesIn } from "./latex-lexical";
 import { type Isolate, type MarkupSyntax, readMarkupLine } from "./markup-direction";
 import { markRtlText, wrapText } from "./rtl-text";
+import { editorEndRoomPx, endRoomChanged, minimapRoomChanged } from "./scroll-surface";
 import { visualModeActive, visualPreambleEnd } from "./visual/facets";
 
 const BLANK_LOOKBACK_LINES = 100;
@@ -259,9 +260,14 @@ class DirectionPlugin {
       this.decorations = directionDecorations(update.view, this.syntax, this.wrapped);
       this.measureRows(update.view);
     }
-    if (update.geometryChanged) {
+    const roomChanged =
+      update.state.facet(EditorView.scrollMargins) !== update.startState.facet(EditorView.scrollMargins) ||
+      update.transactions.some((transaction) =>
+        transaction.effects.some((effect) => effect.is(endRoomChanged) || effect.is(minimapRoomChanged)),
+      );
+    if (update.geometryChanged || roomChanged) {
       this.measureWidth(update.view);
-      this.measureRows(update.view);
+      if (update.geometryChanged) this.measureRows(update.view);
     }
   }
 
@@ -301,7 +307,16 @@ class DirectionPlugin {
     if (view.lineWrapping || !view.state.field(hasRtlField)) return;
     view.requestMeasure({
       key: this,
-      read: ({ scrollDOM, contentDOM }) => scrollDOM.clientWidth - contentDOM.offsetLeft,
+      read: ({ scrollDOM, contentDOM }) => {
+        const map = scrollDOM.querySelector<HTMLElement>(".cm-minimap");
+        const mapWidth = map && map.style.display !== "none" ? map.offsetWidth : 0;
+        const marginRight = Math.max(
+          0,
+          ...view.state.facet(EditorView.scrollMargins).map((provide) => provide(view)?.right ?? 0),
+        );
+        const rightReserved = Math.max(mapWidth + editorEndRoomPx(view), marginRight);
+        return Math.max(0, scrollDOM.clientWidth - contentDOM.offsetLeft - rightReserved);
+      },
       write: (width, { scrollDOM }) => scrollDOM.style.setProperty(VISIBLE_WIDTH, `${width}px`),
     });
   }

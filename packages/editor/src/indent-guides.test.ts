@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { codeFolding, foldEffect } from "@codemirror/language";
-import { EditorState, type Extension } from "@codemirror/state";
+import { Compartment, EditorState, type Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { Indentation, indentGuides } from "./indent-guides";
@@ -156,6 +156,19 @@ describe("indentGuides", () => {
   it("draws nothing in Visual mode", () => {
     const editor = open(["one", "  two"], "main.tex", visualModeActive.of(true));
     expect(editor.contentDOM.querySelector(".cm-guides, .cm-indented")).toBeNull();
+  });
+
+  it("clears its custom properties when turned off", () => {
+    const slot = new Compartment();
+    view = new EditorView({
+      parent: document.body,
+      state: EditorState.create({ doc: "one\n  two", extensions: [slot.of(indentGuides)] }),
+    });
+    view.scrollDOM.style.setProperty("--cm-space-width", "8px");
+    view.scrollDOM.style.setProperty("--cm-hang-limit", "120px");
+    view.dispatch({ effects: slot.reconfigure([]) });
+    expect(view.scrollDOM.style.getPropertyValue("--cm-space-width")).toBe("");
+    expect(view.scrollDOM.style.getPropertyValue("--cm-hang-limit")).toBe("");
   });
 });
 

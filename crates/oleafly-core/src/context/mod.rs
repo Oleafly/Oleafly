@@ -13,6 +13,7 @@ use serde::Serialize;
 use serde_json::Value;
 use unicode_normalization::UnicodeNormalization;
 
+pub use self::latex::mask_ignored_text;
 pub use self::text::resolve_project_path_from;
 use self::text::{dirname, has_extension, normalize_project_path};
 use self::units::{LatexUnits, UnitPool};
@@ -546,7 +547,12 @@ fn add_facts(all: &mut FileFacts, facts: FileFacts) {
     all.written.extend(facts.written);
 }
 
-fn entries_not_on_disk(written: &[WrittenBibliography], defs: &[Def]) -> Vec<Def> {
+fn entries_not_on_disk(
+    written: &[WrittenBibliography],
+    defs: &[Def],
+    compile_folder: &str,
+    main_document: &str,
+) -> Vec<Def> {
     if written.is_empty() {
         return Vec::new();
     }
@@ -559,11 +565,12 @@ fn entries_not_on_disk(written: &[WrittenBibliography], defs: &[Def]) -> Vec<Def
         .collect();
     let mut entries = Vec::new();
     for bibliography in written {
-        let paths: Vec<String> = unique_directories(["", dirname(&bibliography.file)])
-            .iter()
-            .filter_map(|folder| resolve_project_path_from(folder, &bibliography.name, None))
-            .map(|path| path_fold_key(&path))
-            .collect();
+        let paths: Vec<String> =
+            latex_search_folders(compile_folder, main_document, &bibliography.file)
+                .iter()
+                .filter_map(|folder| resolve_project_path_from(folder, &bibliography.name, None))
+                .map(|path| path_fold_key(&path))
+                .collect();
         let copied = |entry: &Def| {
             paths
                 .iter()
@@ -581,7 +588,13 @@ fn entries_not_on_disk(written: &[WrittenBibliography], defs: &[Def]) -> Vec<Def
 }
 
 fn written_by_a_document(missing: &MissingFile, written: &[WrittenBibliography]) -> bool {
-    let key = |name: &str| name.strip_prefix("./").unwrap_or(name).to_lowercase();
+    let key = |name: &str| {
+        let mut s = text::unquoted(name);
+        while let Some(rest) = s.strip_prefix("./") {
+            s = rest;
+        }
+        s.to_lowercase()
+    };
     let target = key(&missing.target);
     missing.kind == "bibliography"
         && engine_for(&missing.file) == Some(Engine::Latex)
@@ -659,7 +672,12 @@ fn scan_sources_with(
         cites_all,
         written,
     } = all;
-    defs.extend(entries_not_on_disk(&written, &defs));
+    defs.extend(entries_not_on_disk(
+        &written,
+        &defs,
+        compile_folder,
+        main_document,
+    ));
     defs.sort_by(|left, right| left.file.cmp(&right.file).then(left.from.cmp(&right.from)));
     uses.sort_by(|left, right| left.file.cmp(&right.file).then(left.from.cmp(&right.from)));
     let read: Vec<String> = sources

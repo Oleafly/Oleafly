@@ -7,7 +7,8 @@ use futures_util::StreamExt;
 use oleafly_core::bibkey::{add_entry, parse_entries, AddOutcome};
 use oleafly_core::context::filecontents::kept_bibliography;
 use oleafly_core::context::{
-    latex_search_folders, resolve_project_path_from, scan_project_in, ContextLimits,
+    latex_search_folders, mask_ignored_text, resolve_project_path_from, scan_project_in,
+    ContextLimits,
 };
 use oleafly_core::tex_distro::{resolve_latexmk, tex_has_bibliography};
 use oleafly_core::{Engine, Workspace};
@@ -645,9 +646,24 @@ async fn search_titles(query: &str) -> Result<Vec<CitationHit>, CliError> {
     Ok(parse_crossref_hits(&body))
 }
 
-fn latex_bibliographies(text: &str) -> Vec<String> {
+fn unquote_bib_name(name: &str) -> &str {
+    let trimmed = name.trim();
+    if let Some(rest) = trimmed.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
+        return rest.trim();
+    }
+    if let Some(rest) = trimmed
+        .strip_prefix('\'')
+        .and_then(|s| s.strip_suffix('\''))
+    {
+        return rest.trim();
+    }
+    trimmed
+}
+
+fn latex_bibliography_declarations(text: &str) -> Vec<(String, bool)> {
+    let masked = mask_ignored_text(text);
     let mut names = Vec::new();
-    for line in text.lines() {
+    for line in masked.lines() {
         let line = strip_tex_comment(line);
         for command in ["\\bibliography", "\\addbibresource", "\\addglobalbib"] {
             let mut rest = line;
@@ -675,17 +691,41 @@ fn latex_bibliographies(text: &str) -> Vec<String> {
                     names.extend(
                         inside
                             .split(',')
-                            .map(str::trim)
+                            .map(unquote_bib_name)
                             .filter(|name| !name.is_empty())
-                            .map(str::to_string),
+                            .map(|name| (name.to_string(), true)),
                     );
-                } else if !inside.trim().is_empty() {
-                    names.push(inside.trim().to_string());
+                } else {
+                    let item = unquote_bib_name(inside);
+                    if !item.is_empty() {
+                        names.push((item.to_string(), false));
+                    }
                 }
             }
         }
     }
     names
+}
+
+#[cfg(test)]
+fn latex_bibliographies(text: &str) -> Vec<String> {
+    latex_bibliography_declarations(text)
+        .into_iter()
+        .map(|(name, _)| name)
+        .collect()
+}
+
+fn latex_bibliography_files(text: &str) -> Vec<String> {
+    latex_bibliography_declarations(text)
+        .into_iter()
+        .map(|(name, implies_bib)| {
+            if implies_bib {
+                latex_bibliography_file(&name)
+            } else {
+                name
+            }
+        })
+        .collect()
 }
 
 fn strip_tex_comment(line: &str) -> &str {
@@ -791,10 +831,7 @@ fn declared_target(workspace: &Workspace, engine: Engine, file: &str) -> Option<
     let text = read_bounded(&root.join(file), MAX_MAIN_BYTES)?;
     let (declared, folders) = if is_latex(engine) {
         let manifest = workspace.manifest();
-        let names = latex_bibliographies(&text)
-            .iter()
-            .map(|name| latex_bibliography_file(name))
-            .collect();
+        let names = latex_bibliography_files(&text);
         let compile_folder = manifest.compile_dir.as_deref().unwrap_or_default();
         let folders = latex_search_folders(compile_folder, &manifest.main_doc, file);
         (names, folders)
@@ -812,6 +849,9 @@ fn declared_target(workspace: &Workspace, engine: Engine, file: &str) -> Option<
     };
     let mut missing = Vec::new();
     for declared in declared.iter().filter(|name| is_bib_file(name)) {
+        if is_latex(engine) && declared.contains('\\') {
+            continue;
+        }
         let name = declared.replace('\\', "/");
         // In Typst a leading `/` means the project root (the usual form when
         // the main file sits in a folder).
@@ -851,6 +891,37 @@ fn declared_target(workspace: &Workspace, engine: Engine, file: &str) -> Option<
         .map(|(_, target)| target)
 }
 
+fn included_document_files(workspace: &Workspace) -> Vec<String> {
+    let manifest = workspace.manifest();
+    let mut files = vec![manifest.main_doc.clone()];
+    let Ok(scan) = scan_project_in(
+        workspace.root(),
+        &manifest.main_doc,
+        manifest.compile_dir.as_deref(),
+        &ContextLimits::default(),
+    ) else {
+        return files;
+    };
+    let mut next = 0;
+    while next < files.len() {
+        let current = files[next].clone();
+        let included: Vec<String> = scan
+            .map
+            .input_graph
+            .iter()
+            .filter(|edge| edge.from == current)
+            .filter_map(|edge| edge.to.clone())
+            .collect();
+        for file in included {
+            if !files.contains(&file) {
+                files.push(file);
+            }
+        }
+        next += 1;
+    }
+    files
+}
+
 fn declared_in_document(workspace: &Workspace, engine: Engine) -> Option<BibTarget> {
     let manifest = workspace.manifest();
     let main = declared_target(workspace, engine, &manifest.main_doc);
@@ -858,29 +929,7 @@ fn declared_in_document(workspace: &Workspace, engine: Engine) -> Option<BibTarg
     if settled || !(is_latex(engine) || is_typst(engine)) {
         return main;
     }
-    let scan = scan_project_in(
-        workspace.root(),
-        &manifest.main_doc,
-        manifest.compile_dir.as_deref(),
-        &ContextLimits::default(),
-    );
-    let Ok(scan) = scan else { return main };
-    let mut files = vec![manifest.main_doc.as_str()];
-    let mut next = 0;
-    while next < files.len() {
-        let included = scan
-            .map
-            .input_graph
-            .iter()
-            .filter(|edge| edge.from == files[next])
-            .filter_map(|edge| edge.to.as_deref());
-        for file in included.collect::<Vec<_>>() {
-            if !files.contains(&file) {
-                files.push(file);
-            }
-        }
-        next += 1;
-    }
+    let files = included_document_files(workspace);
     let included = files[1..]
         .iter()
         .filter_map(|file| declared_target(workspace, engine, file));
@@ -942,9 +991,13 @@ fn citation_target(
     requested: Option<&str>,
 ) -> Result<BibTarget, CliError> {
     let target = bibliography_target(ctx, workspace, requested)?;
-    let missing = requested.is_none() && target.declared && !target.exists;
-    let kept = missing.then(|| kept_in_document(workspace));
-    Ok(kept.flatten().unwrap_or(target))
+    let has_declared_on_disk = target.declared && target.exists;
+    if requested.is_none() && !has_declared_on_disk {
+        if let Some(kept) = kept_in_document(workspace) {
+            return Ok(kept);
+        }
+    }
+    Ok(target)
 }
 
 fn kept_in_document(workspace: &Workspace) -> Option<BibTarget> {
@@ -952,20 +1005,35 @@ fn kept_in_document(workspace: &Workspace) -> Option<BibTarget> {
     if !is_latex(manifest.engine().ok()?) {
         return None;
     }
-    let relative = manifest.main_doc.clone();
-    let path = workspace.root().join(&relative);
-    let text = read_bounded(&path, MAX_MAIN_BYTES)?;
-    let kept = latex_bibliographies(&text)
+    let files = included_document_files(workspace);
+    let texts: Vec<(String, PathBuf, String)> = files
+        .into_iter()
+        .filter_map(|relative| {
+            let path = workspace.root().join(&relative);
+            let text = read_bounded(&path, MAX_MAIN_BYTES)?;
+            Some((relative, path, text))
+        })
+        .collect();
+    let declared: Vec<String> = texts
         .iter()
-        .map(|name| latex_bibliography_file(name.trim_start_matches("./")))
-        .find(|name| kept_bibliography(&text, name).is_some())?;
-    Some(BibTarget {
-        relative,
-        path,
-        exists: true,
-        declared: true,
-        kept: Some(kept),
-    })
+        .flat_map(|(_, _, text)| latex_bibliography_files(text))
+        .filter(|name| is_bib_file(name))
+        .collect();
+    for (relative, path, text) in texts {
+        if let Some(kept) = declared
+            .iter()
+            .find(|name| kept_bibliography(&text, name).is_some())
+        {
+            return Some(BibTarget {
+                relative,
+                path,
+                exists: true,
+                declared: true,
+                kept: Some(kept.clone()),
+            });
+        }
+    }
+    None
 }
 
 fn declaration_hint(engine: Engine, relative: &str) -> String {
@@ -1004,10 +1072,10 @@ pub(crate) fn app_project_lock(
     crate::app_paths::worktree_lock(data_root, identity.id(), LOCK_BUDGET).map(Some)
 }
 
-fn keep_line_endings(content: &str, updated: String) -> String {
+fn keep_line_endings(content: &str, updated: String, crlf: bool) -> String {
     let kept = content.trim_end();
     match updated.strip_prefix(kept) {
-        Some(appended) if content.contains("\r\n") => format!(
+        Some(appended) if crlf => format!(
             "{kept}{}",
             appended.replace("\r\n", "\n").replace('\n', "\r\n")
         ),
@@ -1059,7 +1127,8 @@ fn add_to_bibliography(
         )
     })?;
     if matches!(outcome, AddOutcome::Added { .. }) {
-        let mut updated = keep_line_endings(&content[entries.clone()], updated);
+        let mut updated =
+            keep_line_endings(&content[entries.clone()], updated, content.contains("\r\n"));
         updated.insert_str(0, &content[..entries.start]);
         updated.push_str(&content[entries.end..]);
         if let Some(parent) = target.path.parent() {
@@ -2141,5 +2210,65 @@ mod tests {
         assert!(matches!(second, AddOutcome::AlreadyPresent { .. }));
         let written = std::fs::read_to_string(project.path().join("refs.bib")).unwrap();
         assert_eq!(written.matches("@article").count(), 1);
+    }
+
+    #[test]
+    fn kept_bibliographies_handle_jobname_dot_slash_case_quotes_and_included_files() {
+        let ctx = Context::for_test(Default::default());
+        let entry = "@article{x,\n  author = {Knuth, Donald},\n  title = {Literate Programming},\n  year = {1984}\n}";
+
+        let jobname_project = tempfile::tempdir().unwrap();
+        std::fs::write(
+            jobname_project.path().join("main.tex"),
+            "\\documentclass{article}\n\\begin{filecontents*}{\\jobname.bib}\n@book{a, title={A}}\n\\end{filecontents*}\n\\bibliography{\\jobname}\n",
+        )
+        .unwrap();
+        let ws = Workspace::detected(jobname_project.path(), None).unwrap();
+        let target = citation_target(&ctx, &ws, None).unwrap();
+        assert_eq!(target.relative, "main.tex");
+        assert_eq!(target.kept.as_deref(), Some("\\jobname.bib"));
+
+        let quoted_project = tempfile::tempdir().unwrap();
+        std::fs::write(
+            quoted_project.path().join("main.tex"),
+            "\\documentclass{article}\r\n\\begin{filecontents}{./Refs.BIB}\r\n\\end{filecontents}\r\n\\bibliography{\"refs\"}\r\n",
+        )
+        .unwrap();
+        let ws = Workspace::detected(quoted_project.path(), None).unwrap();
+        let target = citation_target(&ctx, &ws, None).unwrap();
+        assert_eq!(target.relative, "main.tex");
+        add_to_bibliography(&ctx, &ws, &target, entry).unwrap();
+        let written = std::fs::read_to_string(quoted_project.path().join("main.tex")).unwrap();
+        assert!(written.contains("@article{knuth1984literate,"));
+        assert_eq!(
+            written.matches('\n').count(),
+            written.matches("\r\n").count()
+        );
+
+        let split_project = tempfile::tempdir().unwrap();
+        std::fs::write(
+            split_project.path().join("main.tex"),
+            "\\documentclass{article}\n\\input{preamble}\n\\begin{filecontents}{refs.bib}\n@book{a, title={A}}\n\\end{filecontents}\n",
+        )
+        .unwrap();
+        std::fs::write(
+            split_project.path().join("preamble.tex"),
+            "\\addbibresource{refs.bib}\n\\addbibresource{other.ris}\n\\begin{verbatim}\n\\bibliography{fake}\n\\end{verbatim}\n",
+        )
+        .unwrap();
+        let ws = Workspace::detected(split_project.path(), None).unwrap();
+        let target = citation_target(&ctx, &ws, None).unwrap();
+        assert_eq!(target.relative, "main.tex");
+        assert_eq!(target.kept.as_deref(), Some("refs.bib"));
+
+        let quoted_missing = tempfile::tempdir().unwrap();
+        std::fs::write(
+            quoted_missing.path().join("main.tex"),
+            "\\documentclass{article}\n\\bibliography{\"my refs\"}\n\\addbibresource{other.ris}\n",
+        )
+        .unwrap();
+        let ws = Workspace::detected(quoted_missing.path(), None).unwrap();
+        let target = bibliography_target(&ctx, &ws, None).unwrap();
+        assert_eq!(target.relative, "my refs.bib");
     }
 }

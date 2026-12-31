@@ -163,6 +163,7 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
   const projectId = useFilesStore((s) => s.projectId);
   const activePath = useFilesStore((s) => s.activePath);
   const docVersion = useFilesStore((s) => s.docVersion);
+  const reloadVersion = useFilesStore((s) => s.reloadVersion);
   const saveFile = useFilesStore((s) => s.saveFile);
   const liveLock = useCollabRichTextLock(projectId);
   const readOnly = useActiveFileReadOnly() || liveLock !== null;
@@ -183,6 +184,7 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
   const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const visualDirtyRef = useRef(false);
   const shownRef = useRef(false);
+  const reloadVersionRef = useRef(reloadVersion);
   const [proofreadingIssue, setProofreadingIssue] =
     useState<VisualProofreadingIssue | null>(null);
   const closeProofreading = useCallback(
@@ -571,7 +573,9 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
   useCompositionSettled(editor ?? null, () => liveRef.current?.handle.compositionEnd());
 
   synchronizeRef.current = () => {
-    const activePath = useFilesStore.getState().activePath;
+    const { activePath, files, reloadVersion: latestReloadVersion } = useFilesStore.getState();
+    const reloaded = latestReloadVersion !== reloadVersionRef.current;
+    reloadVersionRef.current = latestReloadVersion;
     if (!editor) return;
     const stayedOpen = shownRef.current && wysiwyg;
     shownRef.current = wysiwyg;
@@ -584,17 +588,17 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
       setWysiwygDocument(editor, null);
       return;
     }
-    const raw = useFilesStore.getState().files[activePath]?.content ?? "";
+    const raw = files[activePath]?.content ?? "";
     const loaded = loadedRef.current;
     const samePath = loaded?.path === activePath;
-    if (samePath && loaded.text === raw) return;
-    load(editor, activePath, raw, samePath && stayedOpen);
+    if (samePath && loaded.text === raw && !reloaded) return;
+    load(editor, activePath, raw, samePath && stayedOpen && !reloaded);
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: path, visibility and document version deliberately retrigger the imperative editor synchronization.
   useEffect(() => {
     if (!editor) return;
     synchronizeRef.current();
-  }, [editor, activePath, wysiwyg, docVersion]);
+  }, [editor, activePath, wysiwyg, docVersion, reloadVersion]);
 
   useEffect(() => {
     if (!editor || !activePath) return;

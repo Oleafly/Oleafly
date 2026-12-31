@@ -273,6 +273,19 @@ describe("keptBibliography", () => {
     expect(kept(main)).not.toBeNull();
     expect(kept(main, ["more.bib"])).toBeNull();
   });
+
+  it("finds a filecontents block kept in an included source file", () => {
+    const found = keptBibliography(
+      [
+        { file: "main.tex", content: `${String.raw`\input{preamble}`}\n${NAMED}` },
+        { file: "preamble.tex", content: block("refs.bib") },
+      ],
+      [],
+    );
+    expect(found?.file).toBe("preamble.tex");
+    expect(found?.entries).toBe("@misc{a,}\n");
+    expect(found?.withEntries("@misc{b,}\n")).toBe(block("refs.bib", "@misc{b,}\n"));
+  });
 });
 
 describe("remembered bibliography", () => {

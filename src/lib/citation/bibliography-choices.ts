@@ -102,7 +102,7 @@ function bibtexName({ raw, engine }: Declaration): string | undefined {
 }
 
 function onlyMatch(paths: readonly string[], matches: (path: string) => boolean): string | undefined {
-  const found = paths.filter(matches);
+  const found = paths.filter((path) => matches(path));
   return found.length === 1 ? found[0] : undefined;
 }
 
@@ -178,28 +178,34 @@ export function latexBibliographyName(main: string, target: string, files: Bibli
 }
 
 export interface KeptBibliography {
+  readonly file: string;
   readonly entries: string;
   readonly withEntries: (entries: string) => string;
 }
 
 export function keptBibliography(
-  document: BibliographySourceText,
+  document: BibliographySourceText | readonly BibliographySourceText[],
   bibPaths: readonly string[],
   folders?: BibliographyFolders,
 ): KeptBibliography | null {
-  const { content } = document;
-  if (!mentionsFilecontents(content)) return null;
-  const declared = declarations("latex", document, folders);
+  const sources = Array.isArray(document) ? document : [document];
+  if (!sources.some(({ content }) => mentionsFilecontents(content))) return null;
+  const declared = sources.flatMap((source) => declarations("latex", source, folders));
   if (firstDeclared(declared, bibPaths)) return null;
-  const blocks = embeddedBibliographiesIn(maskLatexIgnoredRegions(content));
-  const kept = blocks.find(({ name }) => declared.some(({ raw, engine }) => namesBibliographyFile(raw, name, engine)));
-  if (!kept) return null;
-  const lastLine = content.lastIndexOf("\n", kept.to - 1) + 1;
-  const to = content.slice(lastLine, kept.to).trim() ? kept.to : lastLine;
-  return {
-    entries: content.slice(kept.from, to),
-    withEntries: (entries) => content.slice(0, kept.from) + entries + content.slice(to),
-  };
+  for (const { file, content } of sources) {
+    if (!mentionsFilecontents(content)) continue;
+    const blocks = embeddedBibliographiesIn(maskLatexIgnoredRegions(content));
+    const kept = blocks.find(({ name }) => declared.some(({ raw, engine }) => namesBibliographyFile(raw, name, engine)));
+    if (!kept) continue;
+    const lastLine = content.lastIndexOf("\n", kept.to - 1) + 1;
+    const to = content.slice(lastLine, kept.to).trim() ? kept.to : lastLine;
+    return {
+      file,
+      entries: content.slice(kept.from, to),
+      withEntries: (entries) => content.slice(0, kept.from) + entries + content.slice(to),
+    };
+  }
+  return null;
 }
 
 export function rememberedBibliography(projectId: string): string | null {

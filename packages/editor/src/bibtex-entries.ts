@@ -29,10 +29,12 @@ class EntryBody {
   private braces = 0;
   private parens = 0;
   private quoted = false;
-  private readonly freeText: boolean;
+  readonly freeText: boolean;
+  private readonly parenComment: boolean;
 
   constructor(private readonly head: BibtexEntryHead) {
     this.freeText = head.type === "comment";
+    this.parenComment = this.freeText && head.close === ")";
   }
 
   isClosedBy(token: string): boolean {
@@ -44,6 +46,10 @@ class EntryBody {
   }
 
   read(token: string): void {
+    if (this.parenComment) {
+      this.readBare(token);
+      return;
+    }
     if (token === "{") this.braces += 1;
     else if (token === "}") this.braces = Math.max(0, this.braces - 1);
     else if (this.braces === 0) this.readBare(token);
@@ -55,7 +61,7 @@ class EntryBody {
 
   private readBare(token: string): void {
     if (!this.freeText) this.quoted = this.quoted !== (token === '"');
-    else if (this.head.close !== ")") return;
+    else if (!this.parenComment) return;
     else if (token === "(") this.parens += 1;
     else if (token === ")") this.parens -= 1;
   }
@@ -71,7 +77,9 @@ export function bibtexEntryEnd(
   for (let match = TOKEN.exec(text); match; match = TOKEN.exec(text)) {
     const { 0: token, index } = match;
     if (body.isClosedBy(token)) return { end: index, complete: true };
-    if (token === "\n" && bibtexEntryHead(text, index + 1)) return { end: index, complete: false };
+    if (token === "\n" && !body.freeText && bibtexEntryHead(text, index + 1)) {
+      return { end: index, complete: false };
+    }
     if (body.startsComment(token)) {
       const newline = text.indexOf("\n", index);
       TOKEN.lastIndex = newline < 0 ? text.length : newline;
@@ -110,6 +118,10 @@ export function unmatchedEntryBraces(text: string): UnmatchedBrace[] {
       found.push(...strayClosingBraces(text, between, head.at));
       if (!complete) found.push({ at: head.bodyFrom - 1, opening: true });
       between = complete ? end + 1 : end;
+      if (complete && bibtexEntryHead(text, between)) {
+        lineStart = between;
+        continue;
+      }
     }
     const newline = text.indexOf("\n", Math.max(between, lineStart));
     lineStart = newline < 0 ? text.length : newline + 1;

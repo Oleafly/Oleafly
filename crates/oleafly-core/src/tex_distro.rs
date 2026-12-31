@@ -12,7 +12,7 @@ use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use crate::process_probe::probe_output;
+use crate::process_probe::probe_output_in;
 use crate::TexFlavor;
 
 const BIBLIOGRAPHY_LOOKUP_TIMEOUT: Duration = Duration::from_secs(15);
@@ -646,18 +646,100 @@ pub fn resolve_latexmk(search: &TexSearch) -> Result<PathBuf, TexBlocker> {
     resolve_latexmk_in(search, &tex_bin_dirs(search))
 }
 
+fn normalized_bibliography_name(file: &str) -> Option<&str> {
+    let mut name = file;
+    while let Some(rest) = name.strip_prefix("./") {
+        name = rest;
+    }
+    if name.is_empty() || name.len() > 255 || name.starts_with(['/', '\\', '~', '$', '-']) {
+        return None;
+    }
+    if !name
+        .get(name.len().saturating_sub(4)..)
+        .is_some_and(|ext| ext.eq_ignore_ascii_case(".bib"))
+    {
+        return None;
+    }
+    if name.chars().any(|ch| {
+        ch.is_control()
+            || matches!(
+                ch,
+                '\\' | ':'
+                    | '%'
+                    | '$'
+                    | '~'
+                    | '"'
+                    | '\''
+                    | ';'
+                    | '|'
+                    | '&'
+                    | '<'
+                    | '>'
+                    | '^'
+                    | '!'
+                    | '`'
+            )
+    }) {
+        return None;
+    }
+    if name
+        .split('/')
+        .any(|part| part.is_empty() || part == "." || part == "..")
+    {
+        return None;
+    }
+    Some(name)
+}
+
+pub fn is_valid_bibliography_lookup(file: &str) -> bool {
+    normalized_bibliography_name(file).is_some()
+}
+
+pub fn is_shared_bibliography(file: &str) -> bool {
+    normalized_bibliography_name(file).is_some_and(|name| {
+        SHARED_BIBLIOGRAPHIES
+            .iter()
+            .any(|shared| shared.eq_ignore_ascii_case(name))
+    })
+}
+
+fn is_distro_sample_path(path: &str) -> bool {
+    let normalized = path.replace('\\', "/").to_ascii_lowercase();
+    normalized.starts_with("./")
+        || normalized.contains("/texmf-dist/")
+        || normalized.contains("/miktex/bibtex/bib/")
+        || normalized.contains("/texmfs/install/bibtex/bib/")
+}
+
 pub fn tex_has_bibliography(latexmk: Option<&Path>, file: &str) -> Option<bool> {
-    if SHARED_BIBLIOGRAPHIES.contains(&file) {
+    let Some(name) = normalized_bibliography_name(file) else {
+        return Some(false);
+    };
+    if SHARED_BIBLIOGRAPHIES
+        .iter()
+        .any(|shared| shared.eq_ignore_ascii_case(name))
+    {
         return Some(true);
     }
     let folder = latexmk.and_then(Path::parent);
     let Some(kpsewhich) = folder.and_then(|dir| find_tool_in_dir(dir, "kpsewhich")) else {
         return Some(false);
     };
-    let args = ["--", file];
-    let found = probe_output(&kpsewhich, &args, BIBLIOGRAPHY_LOOKUP_TIMEOUT, 4096)?;
+    let neutral = tempfile::tempdir().ok()?;
+    let args = ["-format=bib", "--", name];
+    let found = probe_output_in(
+        &kpsewhich,
+        &args,
+        Some(neutral.path()),
+        BIBLIOGRAPHY_LOOKUP_TIMEOUT,
+        4096,
+    )?;
+    if !found.success {
+        return Some(false);
+    }
     let path = String::from_utf8_lossy(&found.stdout);
-    Some(!path.trim().is_empty() && !path.contains("/texmf-dist/"))
+    let trimmed = path.trim();
+    Some(!trimmed.is_empty() && !is_distro_sample_path(trimmed))
 }
 
 pub fn compiler_blocker(
@@ -1144,14 +1226,26 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let latexmk = directory.path().join("latexmk");
         assert_eq!(tex_has_bibliography(None, "xampl.bib"), Some(true));
+        assert_eq!(tex_has_bibliography(None, "./xampl.bib"), Some(true));
+        assert_eq!(tex_has_bibliography(None, "ieeeabrv.bib"), Some(true));
         for latexmk in [None, Some(latexmk.as_path())] {
             assert_eq!(tex_has_bibliography(latexmk, "my refs.bib"), Some(false));
         }
 
         let script = r#"#!/bin/sh
-case "$2" in
-  "my refs.bib") echo "/home/me/texmf/bibtex/bib/$2" ;;
-  report.bib) echo "/usr/local/texlive/2026/texmf-dist/bibtex/bib/spie/$2" ;;
+if [ "$1" != "-format=bib" ] || [ "$2" != "--" ]; then
+  exit 2
+fi
+if [ -f "$3" ]; then
+  echo "./$3"
+  exit 0
+fi
+case "$3" in
+  "my refs.bib") printf '%s\n' "/home/me/texmf/bibtex/bib/$3" ;;
+  report.bib) printf '%s\n' "/usr/local/texlive/2026/texmf-dist/bibtex/bib/spie/$3" ;;
+  win-sample.bib) printf '%s\n' 'C:\texlive\2026\texmf-dist\bibtex\bib\spie\win-sample.bib' ;;
+  miktex-sample.bib) printf '%s\n' 'C:\Program Files\MiKTeX\bibtex\bib\base\miktex-sample.bib' ;;
+  failed-noisy.bib) printf '%s\n' "/home/me/texmf/bibtex/bib/$3"; exit 1 ;;
   *) exit 1 ;;
 esac
 "#;
@@ -1164,8 +1258,18 @@ esac
         assert!(written.success());
         for (file, own) in [
             ("my refs.bib", true),
+            ("./my refs.bib", true),
             ("report.bib", false),
+            ("win-sample.bib", false),
+            ("miktex-sample.bib", false),
+            ("failed-noisy.bib", false),
             ("refs.bib", false),
+            ("/etc/passwd", false),
+            ("~/.zshrc", false),
+            ("$HOME/refs.bib", false),
+            ("../refs.bib", false),
+            ("foo.txt", false),
+            ("-version", false),
         ] {
             assert_eq!(
                 tex_has_bibliography(Some(&latexmk), file),

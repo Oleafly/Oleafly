@@ -95,11 +95,15 @@ function mentionOf(copy: ProjectDefinition, entries: readonly ProjectDefinition[
   };
 }
 
-export function withoutCopiedEntries(file: FileAnalysis, elsewhere: DefinitionLookup): FileAnalysis {
+export function withoutCopiedEntries(
+  file: FileAnalysis,
+  elsewhere: DefinitionLookup,
+  folders?: readonly string[],
+): FileAnalysis {
   const blocks = (file.embeddedBibliographies ?? []).map(({ name, from, to }) => ({
     from,
     to,
-    paths: new Set(bibliographyCandidatePaths(name, file.file).map((path) => pathFoldKey(path))),
+    paths: new Set(bibliographyCandidatePaths(name, file.file, "latex", folders).map((path) => pathFoldKey(path))),
   }));
   const mentions = new Map<number, ProjectUse>();
   for (const definition of blocks.length > 0 ? file.definitions : []) {

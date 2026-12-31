@@ -3,6 +3,7 @@ import type { EditorState } from "@codemirror/state";
 import { bibtexEntryEnd, type BibtexEntryHead, bibtexEntryHead } from "./bibtex-entries";
 
 const WINDOW = 100_000;
+const FIRST_CHUNK = 2_000;
 
 interface EntryBounds {
   to?: number;
@@ -15,6 +16,25 @@ export interface BibtexEntryReach {
   readonly complete: boolean;
 }
 
+function insideCommentDirective(state: EditorState, lineStart: number): boolean {
+  const from = Math.max(0, lineStart - WINDOW);
+  const before = state.sliceDoc(from, lineStart);
+  if (!/@comment\b/i.test(before)) return false;
+  let line = 0;
+  while (line < before.length) {
+    const head = bibtexEntryHead(before, line);
+    if (head) {
+      const { end, complete } = bibtexEntryEnd(before, head);
+      if (!complete) return head.type === "comment";
+      line = end + 1;
+      if (bibtexEntryHead(before, line)) continue;
+    }
+    const nl = before.indexOf("\n", line);
+    line = nl < 0 ? before.length : nl + 1;
+  }
+  return false;
+}
+
 export function bibtexEntryReach(
   state: EditorState,
   lineStart: number,
@@ -23,16 +43,31 @@ export function bibtexEntryReach(
 ): BibtexEntryReach | null {
   const { doc } = state;
   const head = bibtexEntryHead(state.sliceDoc(lineStart, lineEnd));
-  if (!head) return null;
+  if (!head || insideCommentDirective(state, lineStart)) return null;
+  const isComment = head.type === "comment";
   const limit = Math.min(to, lineEnd + WINDOW);
   let last = lineEnd;
-  for (let number = doc.lineAt(lineStart).number + 1; number <= doc.lines && last < limit; number += 1) {
-    const line = doc.line(number);
-    if (bibtexEntryHead(line.text) || stop?.test(line.text)) break;
-    last = line.to;
+  let number = doc.lineAt(lineStart).number + 1;
+  let chunk = FIRST_CHUNK;
+  for (;;) {
+    const chunkEnd = Math.min(limit, last + chunk);
+    let stopped = false;
+    while (number <= doc.lines && last < chunkEnd) {
+      const line = doc.line(number);
+      if ((!isComment && bibtexEntryHead(line.text)) || stop?.test(line.text)) {
+        stopped = true;
+        break;
+      }
+      last = line.to;
+      number += 1;
+    }
+    const sliceEnd = Math.min(last, to);
+    const { end, complete } = bibtexEntryEnd(state.sliceDoc(lineStart, sliceEnd), head);
+    if (complete || stopped || number > doc.lines || last >= limit) {
+      return { head, end: lineStart + end, complete };
+    }
+    chunk *= 4;
   }
-  const { end, complete } = bibtexEntryEnd(state.sliceDoc(lineStart, Math.min(last, to)), head);
-  return { head, end: lineStart + end, complete };
 }
 
 export function bibtexEntryClose(

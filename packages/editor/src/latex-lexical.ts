@@ -1,5 +1,11 @@
 import { StateField, type EditorState, type Text } from "@codemirror/state";
-import { inlineCodeEnd, isCodeChunkEnd, isCodeChunkHeader } from "@oleafly/latex";
+import {
+  embeddedBibliographyAtStart,
+  embeddedBibliographyEndSpan,
+  inlineCodeEnd,
+  isCodeChunkEnd,
+  isCodeChunkHeader,
+} from "@oleafly/latex";
 
 export type LatexIgnoredKind =
   | "comment"
@@ -376,6 +382,15 @@ function lexIgnoredStep(
       limits,
     );
     if (opaque) return { range: opaque.range, cursor: opaque.to };
+    const bibHeader = embeddedBibliographyAtStart(text.slice(cursor, lineEnd(text, cursor)));
+    if (bibHeader) {
+      const footer = embeddedBibliographyEndSpan(text.slice(cursor + bibHeader.end));
+      if (!footer) {
+        limits.truncated = true;
+        return { range: null, cursor: text.length };
+      }
+      return { range: null, cursor: cursor + bibHeader.end + footer.to };
+    }
   }
 
   return {
@@ -675,14 +690,26 @@ export function verbatimBody(
 }
 
 const LITERAL_AFTER_THE_NAME = new Set(["verbatim", "verbatim*", "comment"]);
-const VERBATIM_ARGUMENTS = /^(?:[ \t]*(?:\[[^\]]*\]|\{[^{}]*\}))*/u;
 const LEXICAL_CHARACTER = /[\\%{}[\]()]|\n[ \t]*\n/g;
+
+function verbatimArgumentsEnd(text: string, start: number): number {
+  let cursor = start;
+  while (cursor < text.length) {
+    const next = skipInlineWhitespace(text, cursor);
+    const ch = text[next];
+    if (ch !== "[" && ch !== "{") break;
+    const end = latexBalancedGroupEnd(text, next, ch, ch === "[" ? "]" : "}");
+    if (end === null) break;
+    cursor = end;
+  }
+  return cursor;
+}
 
 function opaqueSpan(doc: Text, range: LatexIgnoredRange): Span {
   const body = verbatimBody(doc, range);
   if (!body || LITERAL_AFTER_THE_NAME.has(body.name)) return body ?? range;
-  const [head] = VERBATIM_ARGUMENTS.exec(doc.sliceString(body.from, doc.lineAt(body.from).to)) ?? [""];
-  return { from: body.from + head.length, to: body.to };
+  const head = verbatimArgumentsEnd(doc.sliceString(body.from, doc.lineAt(body.from).to), 0);
+  return { from: body.from + head, to: body.to };
 }
 
 function* opaqueSpans(state: EditorState, from: number, to: number): Generator<Span, null> {
@@ -715,7 +742,14 @@ export function scanLatexBrackets(
     } else if (character === "\\") {
       const url = latexUrlArgument(text, index);
       LEXICAL_CHARACTER.lastIndex = url ? url.to + 1 : index + 2;
-      if (url && (visit("{", from + url.from) || visit("}", from + url.to))) return;
+      if (url) {
+        for (let at = index + 1; at < url.from; at += 1) {
+          const ch = text[at];
+          if (ch === "\\") at += 1;
+          else if ("{}[]()".includes(ch) && visit(ch, from + at)) return;
+        }
+        if (visit("{", from + url.from) || visit("}", from + url.to)) return;
+      }
     } else if (visit(character.charAt(0), from + index)) {
       return;
     }

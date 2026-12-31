@@ -28,8 +28,9 @@ const limits = {
   // 6,447,200 bytes with them.
   // +54 KB for folding and coloring BibTeX in LaTeX files and for the editor's
   // five visual aids. The aids are 35 KB of it and load only when one is on:
-  // 6,446,931 bytes before them, 6,500,141 after.
-  totalJavaScript: 6_505_000,
+  // 6,446,931 bytes before them, 6,500,141 after, and 6,505,727 with the
+  // follow-up fixes.
+  totalJavaScript: 6_515_000,
   wasm: {
     oleafly_synctex: 360_000,
   },

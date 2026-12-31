@@ -298,8 +298,8 @@ const limits = {
   // measures 29,797,813 bytes on macOS, and about 2 KB more on Windows.
   // +65 KB, on top of 29,810,000, for the entry growth above and the editor's
   // five visual aids, which are 30 KB. The graph measures 29,861,194 bytes on
-  // macOS.
-  totalJavaScript: 29_875_000,
+  // macOS, and 29,879,107 after the PR #727 audit and IME fixes.
+  totalJavaScript: 29_895_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.

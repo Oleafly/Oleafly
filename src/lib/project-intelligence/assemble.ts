@@ -1012,12 +1012,18 @@ function projectTypstUnits(
   return typstDocumentUnits([...typst], includes, mainDocument);
 }
 
-function withoutCopies(files: readonly FileAnalysis[]): readonly FileAnalysis[] {
+function withoutCopies(
+  files: readonly FileAnalysis[],
+  compileFolder: string,
+  mainDocument?: string,
+): readonly FileAnalysis[] {
   if (!files.some((file) => file.embeddedBibliographies)) return files;
   const onDisk = definitionsByKey(
     files.filter((file) => file.engine === "bibtex").flatMap((file) => file.definitions),
   );
-  return files.map((file) => withoutCopiedEntries(file, onDisk));
+  return files.map((file) =>
+    withoutCopiedEntries(file, onDisk, latexSearchFolders(compileFolder, mainDocument ?? "", file.file)),
+  );
 }
 
 export function assembleProjectIntelligenceResult(
@@ -1028,7 +1034,8 @@ export function assembleProjectIntelligenceResult(
       left.localeCompare(right),
     ),
   );
-  const fileList = withoutCopies(Object.values(orderedFiles));
+  const compileFolder = input.compileFolder ?? "";
+  const fileList = withoutCopies(Object.values(orderedFiles), compileFolder, input.mainDocument);
   const definitions: ProjectDefinition[] = fileList
     .flatMap((file) => file.definitions)
     .sort(
@@ -1043,7 +1050,6 @@ export function assembleProjectIntelligenceResult(
   const byKey = definitionsByKey(definitions);
 
   const { known, knownByLower } = knownFileIndex(input.knownFiles);
-  const compileFolder = input.compileFolder ?? "";
   const { linked: located, mainDocumentFiles } = linkDocuments(
     fileList.flatMap((file) => file.edges),
     input.mainDocument,
