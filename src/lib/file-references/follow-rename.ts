@@ -1,5 +1,4 @@
 import type { FileEntry } from "@oleafly/backend-port";
-import { editBackgroundDocument, getEditorDocumentPath, getEditorView } from "@oleafly/editor";
 import {
   applyTextEdits,
   type FileReferenceFileEdits,
@@ -9,6 +8,7 @@ import {
   referenceLanguageForPath,
 } from "@oleafly/editor/file-references";
 import { isVendoredTypstPackagePath } from "@oleafly/editor/typst-syntax";
+import { editOpenFile } from "@/lib/edit-project-file";
 import { logError } from "@/lib/log";
 import { isReadOnlyProjectPath } from "@/lib/project-paths";
 import { readFileContent } from "@/lib/tauri";
@@ -135,20 +135,6 @@ function ascendingChanges(file: FileReferenceFileEdits) {
     .map((edit) => ({ from: edit.from, to: edit.to, insert: edit.insert }));
 }
 
-function editOpenBuffer(file: FileReferenceFileEdits, next: string): boolean {
-  const files = useFilesStore.getState();
-  const changes = ascendingChanges(file);
-  const active = file.path === files.activePath;
-  const view = getEditorView();
-  if (active && view && getEditorDocumentPath() === file.path && view.state.doc.toString() === file.text) {
-    view.dispatch({ changes });
-    return true;
-  }
-  if (!files.setContent(file.path, next, { bumpVersion: active })) return false;
-  if (!active) editBackgroundDocument(file.path, file.text, changes);
-  return true;
-}
-
 async function applyFileEdits(projectId: string, file: FileReferenceFileEdits): Promise<FileOutcome> {
   const files = useFilesStore.getState();
   if (files.projectId !== projectId) return "failed";
@@ -157,7 +143,7 @@ async function applyFileEdits(projectId: string, file: FileReferenceFileEdits): 
   const open = files.files[file.path];
   if (open !== undefined) {
     if (open.content !== file.text) return "failed";
-    return editOpenBuffer(file, next) ? "buffer" : "failed";
+    return editOpenFile(file.path, next, { changes: ascendingChanges(file) }) ? "buffer" : "failed";
   }
   try {
     const raw = await readFileContent(projectId, file.path);

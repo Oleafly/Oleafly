@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   EditorState,
   Compartment,
@@ -7,6 +7,7 @@ import {
   Transaction,
   type Extension,
   type StateEffect,
+  type Text,
 } from "@codemirror/state";
 import {
   EditorView,
@@ -22,18 +23,16 @@ import {
 } from "@codemirror/view";
 import {
   foldEffect,
-  foldGutter,
   indentOnInput,
   indentUnit,
   bracketMatching,
-  foldKeymap,
 } from "@codemirror/language";
 import {
   defaultKeymap,
-  history,
   historyField,
   historyKeymap,
   indentWithTab,
+  isolateHistory,
 } from "@codemirror/commands";
 import {
   autocompletion,
@@ -52,7 +51,7 @@ import { cursorFillsLine, type EditorCursorHeight } from "./cursor-height";
 import { focusOnPointerWithoutScroll } from "./focus-without-scroll";
 import type { EditorTranslator } from "./messages";
 import { vscodeSearch } from "./search-panel";
-import { editorTheme } from "./theme";
+import { editorTheme, opaqueGutter } from "./theme";
 import { latexCommandCompletions, latexCompletions } from "./latex";
 import { editorLanguageForPath } from "./languages";
 import { markdownMathPairing } from "./markdown";
@@ -63,6 +62,7 @@ import { typstEditing } from "./typst-editing";
 import { typstMathPaste } from "./typst-math-paste";
 import { isVendoredTypstPackagePath } from "./typst-syntax";
 import {
+  type BackgroundDocumentEditor,
   centerWithinEditor,
   registerBackgroundDocumentEditor,
   setEditorDocumentPath,
@@ -79,6 +79,7 @@ import {
 import { mathPreviewEnabled, mathPreviewTooltip, setMathPreviewEnabled } from "./visual/math-preview";
 import { createLatexLinter } from "./latex-linter";
 import { bibtexCompletions } from "./bibtex-completions";
+import { bibtexFolding } from "./bibtex-folding";
 import { createBibtexLinter } from "./bibtex-linter";
 import { latexFolding } from "./latex-folding";
 import { ghostCompletion } from "./ghost-completion";
@@ -96,12 +97,19 @@ import { renumberMovedItems } from "./list-numbers";
 import { mathKeys, type MathKeysLanguage } from "./math-keys";
 import { tabOrderKeymap } from "./tab-order";
 import { backgroundFullParse, editorEndRoom, editorOverlayScrollbars } from "./scroll-surface";
-import { foldMarkerDOM, foldMarkerTheme } from "./fold-marker";
+import { foldKeys } from "./fold-around";
+import { cursorsAroundFolds } from "./fold-cursors";
+import { foldArrows } from "./fold-marker";
+import { gutterRail, type GutterRailSettings, visualAids, type VisualAids } from "./visual-aids";
+import type { LineChange } from "./gutter-rail";
+import type { BlockLanguage } from "./rail-blocks";
 import { gateCompletionSource, type CompletionSyntax } from "./completion-trigger";
 import { editorCommandKeymap, editorSearchKeymap } from "./editor-commands";
 import { registerHostActions, unregisterHostActions } from "./host-save";
 import "./vim-commands";
 import type { VisualPorts } from "./visual/types";
+import { minimalReplacement } from "./minimal-replacement";
+import { editHistory } from "./undo-step";
 import {
   assistantEditHistory,
   changesToUtf16Edits,
@@ -154,6 +162,10 @@ export interface EditorHost {
     reconcile: () => void;
   }): () => void;
   stickyScroll?(kind: "latex" | "typst"): Extension;
+  lineChanges?: {
+    changes(path: string, doc: Text): readonly LineChange[];
+    subscribe(onChange: () => void): () => void;
+  };
   emacs?(): Extension;
   useSettings(): {
     keymap: EditorKeymapMode;
@@ -176,7 +188,7 @@ export interface EditorHost {
     ghostCompletion: boolean;
     stickyScroll: boolean;
     mathPreview: boolean;
-  };
+  } & VisualAids & GutterRailSettings;
   useLintRefreshDeps(): readonly unknown[];
   useEditorKeymap(): Readonly<Partial<Record<string, string>>>;
   editorCommands?: Readonly<Partial<Record<string, Command>>>;
@@ -232,31 +244,6 @@ function recordedKeys(keys: ReturnType<EditorHost["useEditorKeymap"]>, host: Edi
 
 function indentExtensions(tabSize: number): Extension {
   return [indentUnit.of(" ".repeat(tabSize)), EditorState.tabSize.of(tabSize)];
-}
-
-function startsWithHighSurrogate(text: string, index: number): boolean {
-  const code = text.codePointAt(index) ?? 0;
-  return code > 0xffff || (code >= 0xd800 && code <= 0xdbff);
-}
-
-export function minimalReplacement(before: string, after: string) {
-  const limit = Math.min(before.length, after.length);
-  let prefix = 0;
-  while (prefix < limit && before[prefix] === after[prefix]) prefix++;
-  if (prefix > 0 && startsWithHighSurrogate(before, prefix - 1)) prefix--;
-  let suffix = 0;
-  while (
-    suffix < limit - prefix &&
-    before[before.length - 1 - suffix] === after[after.length - 1 - suffix]
-  ) {
-    suffix++;
-  }
-  if (suffix > 0 && startsWithHighSurrogate(before, before.length - suffix - 1)) suffix--;
-  return {
-    from: prefix,
-    to: before.length - suffix,
-    insert: after.slice(prefix, after.length - suffix),
-  };
 }
 
 const lfText = (text: string): string => text.replace(/\r\n?/gu, "\n");
@@ -522,7 +509,7 @@ function restorePathHistory(
 ): void {
   const saved = restorable?.state.field(historyField, false);
   view.dispatch({
-    effects: compartment.reconfigure(saved ? [historyField.init(() => saved), history()] : history()),
+    effects: compartment.reconfigure(saved ? [historyField.init(() => saved), editHistory()] : editHistory()),
   });
   if (restorable) view.dispatch({ effects: [restorable.scroll, ...restorable.folds.map((fold) => foldEffect.of(fold))] });
 }
@@ -544,7 +531,7 @@ function clearEditorDocument(
   });
   view.dispatch({
     effects: historyCompartment.reconfigure(
-      history(),
+      editHistory(),
     ),
   });
 }
@@ -604,10 +591,15 @@ function loadVisualModule(): Promise<VisualModule> {
   return visualModuleLoading;
 }
 
+function foldingForPath(path: string): Extension {
+  if (isLatexSourcePath(path)) return latexFolding();
+  return isBibtexSourcePath(path) ? bibtexFolding() : [];
+}
+
 function languageExtensionFor(path: string | null, visual: VisualModule | null): Extension {
   if (!path) return [];
-  if (visual && isLatexDocumentPath(path)) return visual.latexTreeSupport();
-  return editorLanguageForPath(path);
+  const language = visual && isLatexDocumentPath(path) ? visual.latexTreeSupport() : editorLanguageForPath(path);
+  return [language, foldingForPath(path)];
 }
 
 function visualExtensionFor(
@@ -668,7 +660,7 @@ function applyVisualModeWhenLoaded(
 }
 
 function lineWrapExtensionFor(lineWrap: boolean, visualRendered: boolean): Extension {
-  return lineWrap || visualRendered ? EditorView.lineWrapping : [];
+  return lineWrap || visualRendered ? EditorView.lineWrapping : opaqueGutter;
 }
 
 function mathPreviewForPath(path: string | null, enabled: boolean): Extension[] {
@@ -720,7 +712,6 @@ function latexSourceTools(
   const staticLatexSource =
     completionSources.length > 0 ? latexCommandCompletions : latexCompletions;
   return [
-    latexFolding(),
     ...ghostTools(ghost, [...ghostSources, staticLatexSource], syntax, snippets),
     autocompletion({
       override: overrideSources([...gatedCompletionSources, staticLatexSource], snippets),
@@ -827,6 +818,30 @@ function languageSourceTools(path: string | null, options: SourceToolOptions): E
 function stickyScrollFor(host: EditorHost, path: string | null): Extension[] {
   const kind = isTypstSourcePath(path) ? "typst" : isLatexSourcePath(path) ? "latex" : null;
   return kind && host.stickyScroll ? [host.stickyScroll(kind)] : [];
+}
+
+function blockLanguage(path: string | null): BlockLanguage | null {
+  if (isLatexSourcePath(path)) return "latex";
+  if (isTypstSourcePath(path)) return "typst";
+  return isBibtexSourcePath(path) ? "bibtex" : null;
+}
+
+function gutterRailFor(
+  host: EditorHost,
+  language: BlockLanguage | null,
+  { blockRail = "off", changeMarks = false }: GutterRailSettings,
+): Extension {
+  const { lineChanges } = host;
+  const changes = changeMarks && lineChanges
+    ? {
+        forOpenFile() {
+          const path = host.getActivePath();
+          return (doc: Text) => (path === null ? [] : lineChanges.changes(path, doc));
+        },
+        subscribe: lineChanges.subscribe,
+      }
+    : undefined;
+  return gutterRail(language, blockRail, changes);
 }
 
 function scriptGroupsFor(operators: boolean) {
@@ -959,6 +974,8 @@ export function CodeMirrorEditor({
 
   const editorPrefsCompartmentRef = useRef<Compartment | null>(null);
   const stickyCompartmentRef = useRef<Compartment | null>(null);
+  const aidsCompartmentRef = useRef<Compartment | null>(null);
+  const railCompartmentRef = useRef<Compartment | null>(null);
   const editabilityCompartmentRef = useRef<Compartment | null>(null);
   const indentCompartmentRef = useRef<Compartment | null>(null);
   const lineWrapCompartmentRef = useRef<Compartment | null>(null);
@@ -993,7 +1010,17 @@ export function CodeMirrorEditor({
     ghostCompletion: ghostCompletionEnabled,
     stickyScroll: stickyScrollEnabled,
     mathPreview,
+    indentGuides,
+    bracketColors,
+    minimap,
+    blockRail,
+    changeMarks,
   } = host.useSettings();
+  const railLanguage = blockLanguage(activePath);
+  const rail = useMemo(
+    () => gutterRailFor(host, railLanguage, { blockRail, changeMarks }),
+    [host, railLanguage, blockRail, changeMarks],
+  );
   const lineWrapRef = useRef(lineWrap);
   lineWrapRef.current = lineWrap;
   const vimEnabled = keymapMode === "vim";
@@ -1075,6 +1102,10 @@ export function CodeMirrorEditor({
     editorPrefsCompartmentRef.current = editorPrefsCompartment;
     const stickyCompartment = new Compartment();
     stickyCompartmentRef.current = stickyCompartment;
+    const aidsCompartment = new Compartment();
+    aidsCompartmentRef.current = aidsCompartment;
+    const railCompartment = new Compartment();
+    railCompartmentRef.current = railCompartment;
     const indentCompartment = new Compartment();
     indentCompartmentRef.current = indentCompartment;
     const lineWrapCompartment = new Compartment();
@@ -1110,8 +1141,9 @@ export function CodeMirrorEditor({
         focusOnPointerWithoutScroll,
         highlightActiveLineGutter(),
         highlightSpecialChars(),
-        foldGutter({ markerDOM: foldMarkerDOM }),
-        foldMarkerTheme,
+        railCompartment.of(rail),
+        foldArrows,
+        cursorsAroundFolds,
         regionFolding(),
         passive ? [] : bookmarkGutter(),
         editorPrefsCompartment.of(
@@ -1135,6 +1167,7 @@ export function CodeMirrorEditor({
         stickyCompartment.of(
           stickyScrollEnabled ? stickyScrollFor(host, initialPath) : [],
         ),
+        aidsCompartment.of(visualAids({ indentGuides, bracketColors, minimap })),
         dropCursor(),
         EditorState.allowMultipleSelections.of(true),
         indentOnInput(),
@@ -1151,7 +1184,7 @@ export function CodeMirrorEditor({
         editorOverlayScrollbars(),
         editorEndRoom(),
         backgroundFullParse(),
-        historyCompartment.of(history()),
+        historyCompartment.of(editHistory()),
         assistantEditHistory,
         vscodeSearch(host.t),
         sourceToolsCompartment.of(
@@ -1182,7 +1215,7 @@ export function CodeMirrorEditor({
           ...defaultKeymap,
           ...editorSearchKeymap,
           ...historyKeymap,
-          ...foldKeymap,
+          ...foldKeys,
         ]),
         spellCompartment.of(
           !passive && isProseSourcePath(initialPath) && (spellcheck || harper)
@@ -1229,14 +1262,23 @@ export function CodeMirrorEditor({
       },
     );
     registerHostActions(view, { save: host.saveActive, close: host.closeActive });
-    const unregisterBackgroundEditor = passive ? () => {} : registerBackgroundDocumentEditor((path, base, changes) => {
+    const editSavedDocument: BackgroundDocumentEditor = (path, base, changes) => {
       const saved = pathStatesRef.current.get(path);
       if (!saved || !holdsText(saved, base) || prevPathRef.current === path || sessionsRef.current.hasBackground(path)) {
         return false;
       }
       pathStatesRef.current.set(path, editedPathViewState(saved, changes));
       return true;
-    });
+    };
+    const editPassiveDocument: BackgroundDocumentEditor = (path, base, changes) => {
+      if (prevPathRef.current !== path || sessionsRef.current.active || view.state.doc.toString() !== base) return false;
+      const suppressed = suppressSyncRef.current;
+      suppressSyncRef.current = true;
+      view.dispatch({ changes: [...changes], annotations: isolateHistory.of("full") });
+      suppressSyncRef.current = suppressed;
+      return true;
+    };
+    const unregisterBackgroundEditor = registerBackgroundDocumentEditor(passive ? editPassiveDocument : editSavedDocument);
     if (vimEnabled) attachVimModeBridge(view);
     if (!passive) {
       setEditorView(view);
@@ -1454,6 +1496,20 @@ export function CodeMirrorEditor({
       ),
     });
   }, [activePath, stickyScrollEnabled, host]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    const compartment = aidsCompartmentRef.current;
+    if (!view || !compartment) return;
+    view.dispatch({ effects: compartment.reconfigure(visualAids({ indentGuides, bracketColors, minimap })) });
+  }, [indentGuides, bracketColors, minimap]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    const compartment = railCompartmentRef.current;
+    if (!view || !compartment) return;
+    view.dispatch({ effects: compartment.reconfigure(rail) });
+  }, [rail]);
 
   useEffect(() => {
     const view = viewRef.current;

@@ -1,3 +1,4 @@
+import type { UndoStep } from "@oleafly/editor/undo-step";
 import { getEditorView, insertAtCursor, replaceRange } from "@/components/editor/cm/controller";
 import { isWysiwygActive } from "@/components/editor/wysiwyg/controller";
 import { countUse } from "@/lib/app-usage";
@@ -33,7 +34,7 @@ export function citationText(doc: string, format: CiteFormat, site: CiteSite, ke
   });
 }
 
-export function insertCitationKey(key: string): string | null {
+export function insertCitationKey(key: string, step?: UndoStep): string | null {
   const format = activeCiteFormat();
   const view = getEditorView();
   if (!format || !view) return null;
@@ -41,8 +42,8 @@ export function insertCitationKey(key: string): string | null {
   const { from, to } = view.state.selection.main;
   const site = isWysiwygActive() ? caretCiteSite(from, to) : citeSiteAtCaret(doc, from, to, format);
   const text = citationText(doc, format, site, key);
-  if (site.from === from && site.to === to) insertAtCursor(text);
-  else replaceRange(site.from, site.to, text);
+  if (site.from === from && site.to === to) insertAtCursor(text, { step });
+  else replaceRange(site.from, site.to, text, { step });
   countUse("doc.cite.insert");
   return text.slice(site.separator.length);
 }

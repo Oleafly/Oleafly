@@ -16,6 +16,7 @@ import { Decoration, type DecorationSet, Direction, EditorView, ViewPlugin, type
 import type { SyntaxNode } from "@lezer/common";
 import { hasRtlText, type TextDirection } from "@oleafly/latex/text-direction";
 import { bidiView } from "./bidi-view";
+import { embeddedBibtexAt, embeddedBibtexField } from "./embedded-bibtex";
 import { latexIgnoredRangesIn } from "./latex-lexical";
 import { type Isolate, type MarkupSyntax, readMarkupLine } from "./markup-direction";
 import { markRtlText, wrapText } from "./rtl-text";
@@ -109,7 +110,12 @@ interface DirectedLine {
 
 const NO_ISOLATES: readonly Isolate[] = [];
 
-function directedLine(state: EditorState, syntax: MarkupSyntax, line: Line): DirectedLine | null {
+function syntaxAt(state: EditorState, syntax: MarkupSyntax, position: number): MarkupSyntax {
+  return syntax === "latex" && embeddedBibtexAt(state, position) ? "bibtex" : syntax;
+}
+
+function directedLine(state: EditorState, language: MarkupSyntax, line: Line): DirectedLine | null {
+  const syntax = syntaxAt(state, language, line.from);
   const within = hasRtlText(line.text)
     ? surroundings(state, syntax, line.from, line.from + line.text.search(/\S/))
     : "text";
@@ -163,6 +169,42 @@ function addIsolates(
   }
 }
 
+interface ReadLine extends DirectedLine {
+  line: Line;
+}
+
+function* readLines(
+  state: EditorState,
+  syntax: MarkupSyntax,
+  ranges: readonly { from: number; to: number }[],
+): Generator<ReadLine> {
+  let last = 0;
+  let above: TextDirection = "ltr";
+  for (const { from, to } of ranges) {
+    const first = Math.max(state.doc.lineAt(from).number, last + 1);
+    const end = state.doc.lineAt(to).number;
+    for (let number = first; number <= end; number += 1) {
+      const line = state.doc.line(number);
+      const found = directedLine(state, syntax, line);
+      if (found) above = found.direction;
+      else if (number !== last + 1 || last === 0) above = directionBefore(state, syntax, number);
+      last = number;
+      yield { line, direction: above, isolates: found?.isolates ?? NO_ISOLATES };
+    }
+  }
+}
+
+export function rtlLineStarts(
+  state: EditorState,
+  ranges: readonly { from: number; to: number }[],
+): ReadonlySet<number> {
+  const syntax = state.facet(markupSyntax);
+  const starts = new Set<number>();
+  if (!syntax || !state.field(hasRtlField, false)) return starts;
+  for (const { line, direction } of readLines(state, syntax, ranges)) if (direction === "rtl") starts.add(line.from);
+  return starts;
+}
+
 function directionDecorations(
   view: EditorView,
   syntax: MarkupSyntax,
@@ -173,20 +215,9 @@ function directionDecorations(
   const lines = new RangeSetBuilder<Decoration>();
   const isolates = new RangeSetBuilder<Decoration>();
   const commands: CommandRange[] = [];
-  let last = 0;
-  let above: TextDirection = "ltr";
-  for (const { from, to } of view.visibleRanges) {
-    const first = Math.max(state.doc.lineAt(from).number, last + 1);
-    const end = state.doc.lineAt(to).number;
-    for (let number = first; number <= end; number += 1) {
-      const line = state.doc.line(number);
-      const found = directedLine(state, syntax, line);
-      if (found) above = found.direction;
-      else if (number !== last + 1 || last === 0) above = directionBefore(state, syntax, number);
-      if (above === "rtl") lines.add(line.from, line.from, rtlLine);
-      addIsolates(isolates, commands, wrapped, line.from, found?.isolates ?? NO_ISOLATES);
-      last = number;
-    }
+  for (const read of readLines(state, syntax, view.visibleRanges)) {
+    if (read.direction === "rtl") lines.add(read.line.from, read.line.from, rtlLine);
+    addIsolates(isolates, commands, wrapped, read.line.from, read.isolates);
   }
   return { lines: lines.finish(), isolates: isolates.finish(), commands };
 }
@@ -361,7 +392,7 @@ export const deletedLineDirection: Extension = ViewPlugin.fromClass(DeletedLines
 const shared: Extension = [hasRtlField, bidiView, directionTheme];
 
 const directionBySyntax: Readonly<Record<MarkupSyntax, Extension>> = {
-  latex: [markupSyntax.of("latex"), directionPlugin("latex"), shared],
+  latex: [markupSyntax.of("latex"), embeddedBibtexField, directionPlugin("latex"), shared],
   typst: [markupSyntax.of("typst"), directionPlugin("typst"), shared],
   markdown: [markupSyntax.of("markdown"), directionPlugin("markdown"), shared],
   bibtex: [markupSyntax.of("bibtex"), directionPlugin("bibtex"), shared],

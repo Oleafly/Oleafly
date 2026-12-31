@@ -123,12 +123,21 @@ interface DiskSnapshot {
   length: number;
 }
 
+function usesCrlf(raw: string): boolean {
+  return raw.includes("\r\n") && !/(?<!\r)\n/u.test(raw);
+}
+
 function diskSnapshotOf(raw: string): DiskSnapshot {
-  return {
-    hash: diskHash(raw),
-    crlf: raw.includes("\r\n") && !/(?<!\r)\n/u.test(raw),
-    length: raw.length,
-  };
+  return { hash: diskHash(raw), crlf: usesCrlf(raw), length: raw.length };
+}
+
+async function usesCrlfOnDisk(projectId: string, path: string): Promise<boolean> {
+  try {
+    return usesCrlf(await readFileContent(projectId, path, true));
+  } catch (error) {
+    void logError("read line endings", error);
+    return false;
+  }
 }
 
 function crlfBytes(content: string): string {
@@ -2525,12 +2534,15 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
     const baselineRevision = fileReloadRevision;
     const adoptable = (file: FileState | undefined) =>
       file !== undefined && !editedSinceLoad(file) && fileReloadRevision === baselineRevision;
+    const crlf =
+      options?.crlf ??
+      diskSnapshots.get(writeKey(projectId, path))?.crlf ??
+      (await usesCrlfOnDisk(projectId, path));
     const expectedGeneration =
       options?.closedProject && get().projectId !== projectId
         ? await refreshMutationGeneration(projectId)
         : await get().prepareExternalMutation(projectId);
     const canonicalContent = normalizeTextContent(content);
-    const crlf = options?.crlf ?? diskSnapshots.get(writeKey(projectId, path))?.crlf ?? false;
     const bytes = crlf ? crlfBytes(canonicalContent) : canonicalContent;
     const base = options?.base === undefined ? undefined : normalizeTextContent(options.base);
     const shared = await writeSharedText(projectId, path, canonicalContent, base);

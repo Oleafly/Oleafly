@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { EditorState, type Extension, Facet } from "@codemirror/state";
 import { LocalDocumentSession } from "@oleafly/editor/document-session";
 import { emacsModeExtension } from "@oleafly/editor/emacs-mode";
@@ -105,6 +105,7 @@ import { setEditorView } from "@oleafly/editor";
 import { useGoToLineStore } from "@/store/go-to-line";
 import { installCollabEditorPort } from "@/lib/collab-live-bridge";
 import { setCollabEditorExtension } from "./cm/editor-slots";
+import { lineChangesSinceOpened } from "@/lib/opened-text";
 import { currentDictionaryLocale } from "@/lib/proofreading/effective-locale";
 import { useFilesStore } from "@/store/files";
 import { useInlineEditStore } from "@/store/inlineEdit";
@@ -150,6 +151,35 @@ describe("features only the desktop host supplies", () => {
     const { host } = mountProps();
     expect(host.stickyScroll).toBe(stickyScrollFor);
     for (const kind of ["latex", "typst"] as const) expect([host.stickyScroll?.(kind)].flat(4).length).toBeGreaterThan(0);
+  });
+
+  it("passes the visual aids from Settings to the editor", () => {
+    const { useSettings } = mountProps().host;
+    const shown: unknown[] = [];
+    function Probe() {
+      const { blockRail, changeMarks, indentGuides, bracketColors, minimap } = useSettings();
+      shown.push([blockRail, changeMarks, indentGuides, bracketColors, minimap]);
+      return null;
+    }
+    render(<Probe />);
+    expect(shown.at(-1)).toEqual(["off", false, false, false, false]);
+    const set = (values: Partial<ReturnType<typeof useSettingsStore.getState>>) =>
+      act(() => useSettingsStore.setState(values));
+    set({ editorBlockRail: "block" });
+    expect(shown.at(-1)).toEqual(["block", false, false, false, false]);
+    set({ editorBlockRail: "off", editorChangeMarks: true });
+    expect(shown.at(-1)).toEqual(["off", true, false, false, false]);
+    set({ editorChangeMarks: false, editorIndentGuides: true });
+    expect(shown.at(-1)).toEqual(["off", false, true, false, false]);
+    set({ editorIndentGuides: false, editorBracketColors: true });
+    expect(shown.at(-1)).toEqual(["off", false, false, true, false]);
+    set({ editorBracketColors: false, editorMinimap: true });
+    expect(shown.at(-1)).toEqual(["off", false, false, false, true]);
+    set({ editorMinimap: false });
+  });
+
+  it("compares the open file with its text when it was opened", () => {
+    expect(mountProps().host.lineChanges).toBe(lineChangesSinceOpened);
   });
 
   it("supplies Emacs mode", () => {

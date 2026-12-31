@@ -4,6 +4,7 @@ import {
   type StreamParser,
   type StringStream,
 } from "@codemirror/language";
+import { bibtexEntryHead } from "./bibtex-entries";
 import { textDirection } from "./text-direction";
 
 type Mode =
@@ -20,7 +21,7 @@ type Mode =
 
 type Directive = "entry" | "string" | "preamble" | "comment";
 
-interface BibtexState {
+export interface BibtexState {
   mode: Mode;
   braceDepth: number;
   directive: Directive;
@@ -33,7 +34,7 @@ type BibtexModeToken = (
 ) => string | null;
 
 function bibtexTop(stream: StringStream, state: BibtexState): string | null {
-  const match = stream.match(/^@([a-zA-Z]+)/);
+  const match = stream.match(/^@([a-zA-Z][a-zA-Z0-9_-]*)/);
   if (match) {
     const name =
       typeof match === "boolean" ? "" : (match[1] ?? "").toLowerCase();
@@ -72,7 +73,7 @@ function bibtexAfterType(
 function bibtexKey(stream: StringStream, state: BibtexState): string | null {
   if (stream.match(/^[^,{}()]+/)) {
     state.mode = "fieldName";
-    return "variableName";
+    return "labelName";
   }
   if (stream.peek() === ",") {
     stream.next();
@@ -117,6 +118,7 @@ function bibtexEq(stream: StringStream, state: BibtexState): string | null {
 function bibtexValue(stream: StringStream, state: BibtexState): string | null {
   if (stream.eat('"')) {
     state.mode = "quoteString";
+    state.braceDepth = 0;
     return "string";
   }
   if (stream.eat("{")) {
@@ -148,9 +150,11 @@ function bibtexQuoteString(
     const ch = stream.next();
     if (ch === "\\") {
       if (!stream.eol()) stream.next();
-      continue;
-    }
-    if (ch === '"') {
+    } else if (ch === "{") {
+      state.braceDepth += 1;
+    } else if (ch === "}") {
+      state.braceDepth = Math.max(0, state.braceDepth - 1);
+    } else if (ch === '"' && state.braceDepth === 0) {
       state.mode = "afterValue";
       break;
     }
@@ -164,9 +168,12 @@ function bibtexBraceString(
 ): string | null {
   while (!stream.eol()) {
     const ch = stream.next();
-    if (ch === "{") state.braceDepth++;
-    else if (ch === "}") {
-      state.braceDepth--;
+    if (ch === "\\") {
+      if (!stream.eol()) stream.next();
+    } else if (ch === "{") {
+      state.braceDepth += 1;
+    } else if (ch === "}") {
+      state.braceDepth -= 1;
       if (state.braceDepth === 0) {
         state.mode = "afterValue";
         break;
@@ -243,11 +250,7 @@ export const bibtexParser: StreamParser<BibtexState> = {
     entryOpen: "{",
   }),
   token(stream, state) {
-    if (
-      state.mode !== "top" &&
-      stream.sol() &&
-      stream.match(/^\s*@[a-zA-Z]+\s*[{(]/, false)
-    ) {
+    if (state.mode !== "top" && stream.sol() && bibtexEntryHead(stream.string)) {
       state.mode = "top";
       state.braceDepth = 0;
       state.directive = "entry";
@@ -276,8 +279,6 @@ const bibtexLanguageData = {
   closeBrackets: { brackets: ["{", '"', "("] },
 };
 
-export const bibtexLanguage = () =>
-  new LanguageSupport(
-    StreamLanguage.define({ ...bibtexParser, languageData: bibtexLanguageData }),
-    textDirection("bibtex"),
-  );
+export const bibtexStreamLanguage = StreamLanguage.define({ ...bibtexParser, languageData: bibtexLanguageData });
+
+export const bibtexLanguage = () => new LanguageSupport(bibtexStreamLanguage, textDirection("bibtex"));

@@ -92,7 +92,9 @@ export function useModalAccessibility<T extends HTMLElement>(
       initialFocusTarget(dialog).focus({ preventScroll: true });
     });
 
+    let pressed: KeyboardEvent | null = null;
     const onKeyDown = (event: KeyboardEvent) => {
+      pressed = event;
       if (!modalCoordinator.isTop(modalId)) return;
       if (event.key === "Escape") {
         if (event.target instanceof Element && event.target.closest("[data-modal-escape-inner]")) {
@@ -131,6 +133,7 @@ export function useModalAccessibility<T extends HTMLElement>(
       const wasTop = modalCoordinator.isTop(modalId);
       const restore = modalCoordinator.remove(modalId);
       if (modalIdRef.current === modalId) modalIdRef.current = null;
+      if (pressed?.eventPhase) pressed.preventDefault();
       const backToWork = wasTop && workedIn?.isConnected && (!restore || isFocusTrigger(restore));
       (backToWork ? workedIn : restore)?.focus({ preventScroll: true });
     };
@@ -141,6 +144,7 @@ export function useModalAccessibility<T extends HTMLElement>(
     onBackdropMouseDown: (event) => {
       const id = modalIdRef.current;
       if (id !== null && modalCoordinator.isTop(id) && event.target === event.currentTarget) {
+        event.preventDefault();
         closeRef.current();
       }
     },

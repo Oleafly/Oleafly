@@ -5,14 +5,16 @@ use std::sync::LazyLock;
 use oleafly_core::context::units::{LatexUnits, UnitPool};
 
 use crate::bib::{
-    bibliography_declarations, bibliography_engine_for_command, legacy_bib_keys, parse_entry,
-    resolve_bibliography_path, split_bib_entries, BibliographyEngine, ParsedBib,
+    bibliography_declarations, bibliography_engine_for_command, legacy_bib_keys,
+    names_bibliography_file, parse_entry, resolve_bibliography_path, split_bib_entries,
+    BibliographyEngine, ParsedBib,
 };
 use crate::index::{
     engine_for_path, label_scope, name_target_label, reference_target_file, IndexEngine,
     ProjectIndex, Sym, SymKind,
 };
 use crate::jsre::JsRegex;
+use crate::latex::filecontents::{bibliographies_written_in, WrittenBibliography};
 use crate::mask::mask_comments;
 use crate::refs_rules::{
     BibKeyDefinition, BibKeyDialect, DuplicateDoi, DuplicateLabel, RefsContext, UnreachableLabels,
@@ -57,91 +59,114 @@ static DOI_URL: LazyLock<JsRegex> = LazyLock::new(|| JsRegex::std(r"^https?://(?
 static FLOAT_LABEL: LazyLock<JsRegex> =
     LazyLock::new(|| JsRegex::std(r"(?i)^(?:fig|figure|tab|table|eq|equation)[:._-]"));
 
+type Written<'a> = (&'a str, WrittenBibliography);
+
 struct DeclaredBibliography {
     raw: String,
     file: String,
     engine: BibliographyEngine,
+    path: Option<String>,
+    writers: Vec<usize>,
 }
 
-fn declared_bibliographies(texts: &[(String, String)]) -> Vec<DeclaredBibliography> {
-    let mut declarations = Vec::new();
-    for (path, content) in texts {
-        if !TEX_SOURCE.is_match(path) {
-            continue;
-        }
+fn latex_texts(texts: &[(String, String)]) -> impl Iterator<Item = (&str, &str)> {
+    texts
+        .iter()
+        .map(|(path, content)| (path.as_str(), content.as_str()))
+        .filter(|(path, _)| TEX_SOURCE.is_match(path))
+}
+
+fn declared_bibliographies(
+    texts: &[(String, String)],
+    known_paths: &[String],
+    written: &[Written],
+) -> Vec<DeclaredBibliography> {
+    let mut declared = Vec::new();
+    for (file, content) in latex_texts(texts) {
         for declaration in bibliography_declarations(&mask_comments(content)) {
-            declarations.push(DeclaredBibliography {
-                raw: declaration.raw,
-                file: path.clone(),
-                engine: bibliography_engine_for_command(declaration.command),
+            let engine = bibliography_engine_for_command(declaration.command);
+            let raw = declaration.raw;
+            let writers = written
+                .iter()
+                .enumerate()
+                .filter(|(_, (_, source))| names_bibliography_file(&raw, &source.name, engine))
+                .map(|(at, _)| at)
+                .collect();
+            declared.push(DeclaredBibliography {
+                path: resolve_bibliography_path(&raw, file, known_paths, engine),
+                raw,
+                file: file.to_string(),
+                engine,
+                writers,
             });
         }
     }
-    declarations
+    declared
 }
 
-fn unresolved_bibliographies_for(
-    declared: &[DeclaredBibliography],
-    known_paths: &[String],
-) -> Vec<UnresolvedBibliography> {
-    let mut unresolved = Vec::new();
+fn unresolved_bibliographies_for(declared: &[DeclaredBibliography]) -> Vec<UnresolvedBibliography> {
     let mut seen = HashSet::new();
-    for declaration in declared {
-        if resolve_bibliography_path(
-            &declaration.raw,
-            &declaration.file,
-            known_paths,
-            declaration.engine,
-        )
-        .is_some()
-        {
-            continue;
-        }
-        if !seen.insert(format!("{}\n{}", declaration.file, declaration.raw)) {
-            continue;
-        }
-        unresolved.push(UnresolvedBibliography {
-            file: declaration.file.clone(),
-            name: declaration.raw.clone(),
-        });
-    }
-    unresolved
-}
-
-fn declared_bib_texts(
-    texts: &[(String, String)],
-    declared: &[DeclaredBibliography],
-    known_paths: &[String],
-) -> Vec<(String, String)> {
-    let loaded: HashSet<String> = declared
+    declared
         .iter()
-        .filter_map(|declaration| {
-            resolve_bibliography_path(
-                &declaration.raw,
-                &declaration.file,
-                known_paths,
-                declaration.engine,
-            )
+        .filter(|bibliography| bibliography.path.is_none() && bibliography.writers.is_empty())
+        .filter(|bibliography| seen.insert((&bibliography.file, &bibliography.raw)))
+        .map(|bibliography| UnresolvedBibliography {
+            file: bibliography.file.clone(),
+            name: bibliography.raw.clone(),
         })
-        .collect();
-    if loaded.is_empty() {
-        return texts.to_vec();
-    }
-    texts
-        .iter()
-        .filter(|(path, _)| !path.ends_with(".bib") || loaded.contains(path))
-        .cloned()
         .collect()
 }
 
-fn collect_bib_entries(texts: &[(String, String)]) -> (Vec<ParsedBib>, Vec<DuplicateDoi>) {
+fn bibliography_sources<'a>(
+    texts: &'a [(String, String)],
+    declared: &[DeclaredBibliography],
+    written: &'a [Written],
+    is_checked: impl Fn(&str) -> bool,
+) -> Vec<(&'a str, &'a str)> {
+    let loaded: HashSet<&str> = declared
+        .iter()
+        .filter_map(|bibliography| bibliography.path.as_deref())
+        .collect();
+    let mut kept: HashSet<usize> = HashSet::new();
+    for bibliography in declared
+        .iter()
+        .filter(|bibliography| bibliography.path.is_none() && is_checked(&bibliography.file))
+    {
+        let writers = bibliography.writers.iter().copied();
+        let own: Vec<usize> = writers
+            .clone()
+            .filter(|&at| is_checked(written[at].0))
+            .collect();
+        if own.is_empty() {
+            kept.extend(writers);
+        } else {
+            kept.extend(own);
+        }
+    }
+    let undeclared = loaded.is_empty() && kept.is_empty();
+    let on_disk = texts
+        .iter()
+        .map(|(path, content)| (path.as_str(), content.as_str()))
+        .filter(|(path, _)| path.ends_with(".bib") && (undeclared || loaded.contains(path)));
+    let in_documents = written
+        .iter()
+        .enumerate()
+        .filter(|(at, (file, _))| {
+            if undeclared {
+                is_checked(file)
+            } else {
+                kept.contains(at)
+            }
+        })
+        .map(|(_, (file, source))| (*file, source.text.as_str()));
+    on_disk.chain(in_documents).collect()
+}
+
+fn collect_bib_entries(sources: &[(&str, &str)]) -> (Vec<ParsedBib>, Vec<DuplicateDoi>) {
     let mut doi_order: Vec<String> = Vec::new();
     let mut doi_to_keys: HashMap<String, Vec<String>> = HashMap::new();
     let mut entries = Vec::new();
-    for (path, content) in texts {
-        if !path.ends_with(".bib") {
-            continue;
-        }
+    for (_, content) in sources {
         for chunk in split_bib_entries(content) {
             let Some(parsed) = parse_entry(js_trim(chunk)) else {
                 continue;
@@ -175,16 +200,15 @@ fn collect_bib_entries(texts: &[(String, String)]) -> (Vec<ParsedBib>, Vec<Dupli
     (entries, duplicates)
 }
 
-fn collect_bib_key_definitions(texts: &[(String, String)]) -> Vec<BibKeyDefinition> {
-    texts
+fn collect_bib_key_definitions(sources: &[(&str, &str)]) -> Vec<BibKeyDefinition> {
+    sources
         .iter()
-        .filter(|(path, _)| path.ends_with(".bib"))
-        .flat_map(|(path, content)| {
+        .flat_map(|(file, content)| {
             legacy_bib_keys(content)
                 .into_iter()
-                .map(move |key| BibKeyDefinition {
+                .map(|key| BibKeyDefinition {
                     key: key.key,
-                    file: path.clone(),
+                    file: file.to_string(),
                     line: key.line,
                     from: key.from,
                     to: key.to,
@@ -195,10 +219,7 @@ fn collect_bib_key_definitions(texts: &[(String, String)]) -> Vec<BibKeyDefiniti
 
 fn collect_cited_keys(texts: &[(String, String)]) -> Vec<String> {
     let mut cited = Vec::new();
-    for (path, content) in texts {
-        if !TEX_SOURCE.is_match(path) {
-            continue;
-        }
+    for (_, content) in latex_texts(texts) {
         let masked = mask_comments(content);
         for found in CITE_COMMAND.captures_str(&masked).0 {
             cited.extend(
@@ -449,21 +470,20 @@ pub fn build_refs_context(input: &ContextInput) -> RefsContext {
             .cloned()
             .chain(input.open_texts.keys().cloned()),
     );
-    let declared = declared_bibliographies(&texts);
-    let unresolved = unresolved_bibliographies_for(&declared, &known_paths);
+    let written: Vec<Written> = latex_texts(&texts)
+        .flat_map(|(file, content)| {
+            bibliographies_written_in(content)
+                .into_iter()
+                .map(move |source| (file, source))
+        })
+        .collect();
+    let declared = declared_bibliographies(&texts, &known_paths, &written);
+    let unresolved = unresolved_bibliographies_for(&declared);
     let bib_loaded = if declared.is_empty() {
         !bib_keys.is_empty() || known_paths.iter().any(|path| path.ends_with(".bib"))
     } else {
         unresolved.is_empty()
     };
-    let bib_texts = declared_bib_texts(&texts, &declared, &known_paths);
-    let (bib_entries, duplicate_dois) = collect_bib_entries(&bib_texts);
-    let all_cited_keys = collect_cited_keys(&texts);
-    let current_bib_keys = unique(
-        bib_keys
-            .into_iter()
-            .chain(bib_entries.iter().map(|entry| entry.key.clone())),
-    );
     let units = LatexUnits::build_in(
         texts
             .iter()
@@ -471,6 +491,16 @@ pub fn build_refs_context(input: &ContextInput) -> RefsContext {
         &known_paths,
         input.main_doc,
         input.compile_folder,
+    );
+    let sources = bibliography_sources(&texts, &declared, &written, |file| {
+        in_checked_document(units.as_ref(), input.main_doc, file)
+    });
+    let (bib_entries, duplicate_dois) = collect_bib_entries(&sources);
+    let all_cited_keys = collect_cited_keys(&texts);
+    let current_bib_keys = unique(
+        bib_keys
+            .into_iter()
+            .chain(bib_entries.iter().map(|entry| entry.key.clone())),
     );
     let pools = units
         .as_ref()
@@ -482,7 +512,7 @@ pub fn build_refs_context(input: &ContextInput) -> RefsContext {
     let unreachable_labels = latex
         .zip(input.index)
         .and_then(|((units, pools), index)| collect_unreachable_labels(units, pools, index));
-    let bib_key_definitions = collect_bib_key_definitions(&bib_texts);
+    let bib_key_definitions = collect_bib_key_definitions(&sources);
     let dialect = if declared
         .iter()
         .any(|declaration| declaration.engine == BibliographyEngine::Biblatex)
@@ -588,6 +618,35 @@ mod tests {
         assert_eq!(unreferenced.len(), 1);
         assert_eq!(unreferenced[0].label, "fig:x");
         assert_eq!(unreferenced[0].file, "shared.tex");
+    }
+
+    #[test]
+    fn reads_the_entries_a_document_keeps_in_filecontents() {
+        let written = "\n\\begin{filecontents}{refs.bib}\n@misc{a,}\n\\end{filecontents}\n";
+        let named = format!("\\bibliography{{refs}}{written}");
+        let entries = |files: &[(&str, &str)]| -> Vec<String> {
+            let tree: Vec<&str> = files.iter().map(|(path, _)| *path).collect();
+            let refs = refs_for(&tree, &texts(files), &BTreeMap::new());
+            assert_eq!(refs.unresolved_bibliographies, Some(Vec::new()));
+            refs.bib_key_definitions
+                .unwrap()
+                .into_iter()
+                .map(|entry| format!("{}:{} {}", entry.file, entry.line, entry.key))
+                .collect()
+        };
+        assert_eq!(entries(&[("main.tex", &named)]), ["main.tex:3 a"]);
+        assert_eq!(
+            entries(&[("main.tex", &named), ("refs.bib", "@misc{b,}")]),
+            ["refs.bib:1 b"]
+        );
+        assert_eq!(
+            entries(&[("main.tex", written), ("extra.bib", "@misc{b,}")]),
+            ["extra.bib:1 b", "main.tex:3 a"]
+        );
+        assert_eq!(
+            entries(&[("main.tex", "\\bibliography{refs}"), ("make.tex", written)]),
+            ["make.tex:3 a"]
+        );
     }
 
     #[test]

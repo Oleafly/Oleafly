@@ -274,6 +274,27 @@ describe("malformed source diagnostics", () => {
     expect(analysis.diagnostics[0].location.range.from).toBe(7);
   });
 
+  it("leaves a bibliography written by filecontents alone and still checks around it", () => {
+    const written = [
+      String.raw`\begin{filecontents*}[overwrite]{refs.bib}`,
+      "@misc{a, url = {https://x.org/a%20b},",
+      String.raw`  note = {See \begin{notes} and {this}`,
+      String.raw`\end{filecontents*}`,
+    ];
+    expect(analyzeProjectFile("main.tex", written.join("\n"), 1)).toMatchObject({ status: "success", diagnostics: [] });
+
+    const around = analyzeProjectFile("main.tex", ["{", ...written, String.raw`\begin{filecontents}{a.txt}`, "{"].join("\n"), 1);
+    expect(around.diagnostics.filter(({ message }) => message.key === "unclosedDelimiter").map(({ location }) => location.range.from)).toEqual([
+      0,
+      ["{", ...written, String.raw`\begin{filecontents}{a.txt}`, ""].join("\n").length,
+    ]);
+  });
+
+  it("still checks any other file written by filecontents", () => {
+    const part = [String.raw`\begin{filecontents}{part.tex}`, "{", String.raw`\end{filecontents}`].join("\n");
+    expect(keys(analyzeProjectFile("main.tex", part, 1))).toEqual([["unclosedDelimiter", { char: "{", expected: "}" }]]);
+  });
+
   it("reports mismatched Typst delimiters and an unclosed string", () => {
     const mismatched = analyzeProjectFile("a.typ", "#f(a]", 1);
     expect(keys(mismatched)).toEqual([

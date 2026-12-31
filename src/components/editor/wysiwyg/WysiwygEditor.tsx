@@ -37,7 +37,7 @@ import { editorRedo, editorUndo } from "@/components/editor/cm/controller";
 import { isRecompileShortcut } from "@/components/editor/cm/recompile-shortcut";
 import { requestLiveNoteComment, showCommentsTab } from "@/components/collab/comments-rail";
 import { NoteCommentMarks } from "@/components/notes/note-comment-marks";
-import { isRemoteTransaction, noteSourceOf, VISUAL_DIALECT } from "@/components/notes/note-live-doc";
+import { isRemoteTransaction, noteSourceOf, showNoteDoc, VISUAL_DIALECT } from "@/components/notes/note-live-doc";
 import { PasteOrder } from "@/components/editor/wysiwyg/paste-order";
 import { NOTE_CORE_EXTENSIONS } from "@/components/notes/note-markdown";
 import { NotePeerMarks } from "@/components/notes/note-presence-decorations";
@@ -182,6 +182,7 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
   const intelligenceRevisionRef = useRef("");
   const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const visualDirtyRef = useRef(false);
+  const shownRef = useRef(false);
   const [proofreadingIssue, setProofreadingIssue] =
     useState<VisualProofreadingIssue | null>(null);
   const closeProofreading = useCallback(
@@ -299,9 +300,9 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
       },
     },
     onUpdate: ({ editor: editorInstance, transaction }) => {
+      if (isRemoteTransaction(transaction)) return;
       const live = liveRef.current;
       if (live) {
-        if (isRemoteTransaction(transaction)) return;
         live.adapter.invalidate();
         live.handle.localChanged();
         return;
@@ -312,13 +313,14 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
     },
   });
 
-  const load = useCallback((editorInstance: Editor, path: string, raw: string) => {
+  const load = useCallback((editorInstance: Editor, path: string, raw: string, keepPlace = false) => {
     const { doc, frontmatter, separator, layout } = parseMarkdownBody(raw, {
       preservedInlineRanges: markdownMathRanges(raw),
     });
     frontmatterRef.current = frontmatter;
     separatorRef.current = separator;
-    replaceContentAndResetHistory(editorInstance, doc);
+    if (keepPlace) showNoteDoc(editorInstance, editorInstance.schema.nodeFromJSON(doc));
+    else replaceContentAndResetHistory(editorInstance, doc);
     markdownSourceRef.current = createMarkdownSourceSnapshot(layout, editorInstance.getJSON());
     loadedRef.current = { path, text: raw, doc: editorInstance.state.doc };
     visualDirtyRef.current = false;
@@ -570,7 +572,10 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
 
   synchronizeRef.current = () => {
     const activePath = useFilesStore.getState().activePath;
-    if (!editor || liveRef.current) return;
+    if (!editor) return;
+    const stayedOpen = shownRef.current && wysiwyg;
+    shownRef.current = wysiwyg;
+    if (liveRef.current) return;
     if (!activePath) {
       visualDirtyRef.current = false;
       loadedRef.current = null;
@@ -581,8 +586,9 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
     }
     const raw = useFilesStore.getState().files[activePath]?.content ?? "";
     const loaded = loadedRef.current;
-    if (loaded?.path === activePath && loaded.text === raw) return;
-    load(editor, activePath, raw);
+    const samePath = loaded?.path === activePath;
+    if (samePath && loaded.text === raw) return;
+    load(editor, activePath, raw, samePath && stayedOpen);
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: path, visibility and document version deliberately retrigger the imperative editor synchronization.
   useEffect(() => {

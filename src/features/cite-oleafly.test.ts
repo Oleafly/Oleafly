@@ -1,10 +1,15 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const target = vi.fn();
-vi.mock("@/features/citation", () => ({
+vi.mock("@/features/citation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/citation")>()),
   bibliographyTargetForProject: (...args: unknown[]) => target(...args),
 }));
-vi.mock("@/lib/tauri", () => ({ appVersion: async () => "0.4.0" }));
+const readFileContent = vi.fn();
+vi.mock("@/lib/tauri", () => ({
+  appVersion: async () => "0.4.0",
+  readFileContent: (...args: unknown[]) => readFileContent(...args),
+}));
 const toasts = { success: vi.fn(), info: vi.fn(), error: vi.fn() };
 vi.mock("@/lib/toast", () => ({
   toast: {
@@ -152,6 +157,20 @@ describe("citeOleafly", () => {
     await outcome.undo();
     expect(setContent).toHaveBeenLastCalledWith("extra.bib", "", { bumpVersion: false });
     expect(saveFile).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("citeOleafly with a file that is not open", () => {
+  it("keeps what that file holds, whichever bibliography the project uses", async () => {
+    target.mockResolvedValue({ path: "refs.bib", exists: true, content: "@book{k, title={T}}\n" });
+    readFileContent.mockResolvedValue("@book{other, title={O}}\n");
+    expect((await citeOleafly({ path: "extra.bib" })).kind).toBe("added");
+    expect(readFileContent).toHaveBeenCalledWith("paper", "extra.bib");
+    expect(writeProjectFile).toHaveBeenCalledWith(
+      "paper",
+      "extra.bib",
+      `@book{other, title={O}}\n\n${oleaflyBibtex("0.4.0")}\n`,
+    );
   });
 });
 

@@ -49,6 +49,12 @@ pub(crate) fn trim_js(text: &str) -> &str {
     text.trim_matches(is_js_space)
 }
 
+pub(crate) fn unquoted(text: &str) -> &str {
+    let trimmed = trim_js(text);
+    let opened = trimmed.strip_prefix(['"', '\'']).unwrap_or(trimmed);
+    opened.strip_suffix(['"', '\'']).unwrap_or(opened)
+}
+
 /// `[\p{L}\p{M}]`.
 pub(crate) fn is_letter_mark(character: char) -> bool {
     static LETTER_OR_MARK: LazyLock<Regex> =
@@ -141,14 +147,12 @@ pub(crate) fn has_extension(path: &str) -> bool {
     }
 }
 
-pub(crate) fn resolve_project_path_from(
+pub fn resolve_project_path_from(
     directory: &str,
     raw_target: &str,
     default_extension: Option<&str>,
 ) -> Option<String> {
-    let trimmed = trim_js(raw_target);
-    let raw = trimmed.strip_prefix(['"', '\'']).unwrap_or(trimmed);
-    let raw = raw.strip_suffix(['"', '\'']).unwrap_or(raw);
+    let raw = unquoted(raw_target);
     if raw.is_empty()
         || raw.starts_with('#')
         || raw.starts_with('@')

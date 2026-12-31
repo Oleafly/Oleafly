@@ -842,6 +842,14 @@
     "suggestInSource": "Your changes here would be suggestions, and visual mode can't show them. Switch to the source view to suggest edits."
   },
   "package": {
+    "fold": {
+      "foldLine": "Fold line",
+      "unfoldLine": "Unfold line"
+    },
+    "rail": {
+      "block": "{{name}} · lines {{range}}",
+      "unclosed": "{{name}} · line {{line}} · not closed"
+    },
     "search": {
       "panel": "Find and replace",
       "toggleReplace": "Toggle Replace",

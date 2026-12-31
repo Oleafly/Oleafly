@@ -21,7 +21,12 @@ vi.mock("../cm/controller", () => ({ wrapSelection: vi.fn(), getEditorView: vi.f
 vi.mock("../markdown-keymap", () => ({ runMarkdownFormatting: vi.fn(), editorKeyTaken: vi.fn(() => false) }));
 vi.mock("../CodeMirrorEditor", () => ({ CodeMirrorEditor: () => <div data-testid="codemirror" /> }));
 vi.mock("./PassiveFileEditor", () => ({
-  PassiveFileEditor: ({ path }: { path: string }) => <div data-testid="passive-editor" data-path={path} />,
+  PassiveFileEditor: ({ path }: { path: string }) => (
+    <div data-testid="passive-editor" data-path={path} className="cm-editor">
+      <div className="cm-gutters"><div className="cm-railLine" /><div className="cm-foldGutter" /></div>
+      <textarea className="cm-content" />
+    </div>
+  ),
 }));
 vi.mock("../diff/DiffView", () => ({ DiffView: () => <div data-testid="diff-view" /> }));
 vi.mock("../SelectionActionMenu", () => ({ SelectionActionMenu: () => null }));
@@ -327,6 +332,80 @@ describe("editor groups in the editor pane", () => {
     expect(useFilesStore.getState().activePath).toBe("a.tex");
     expect(main?.style.left).toBe("0px");
     expect(document.querySelector(`[data-editor-group="${right}"] [data-testid="passive-editor"]`)).toHaveAttribute("data-path", "c.tex");
+  });
+
+  describe("a press in another group's editor", () => {
+    const settle = () => act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+
+    async function otherEditor() {
+      await splitRight();
+      const right = focused();
+      render(<Editor />);
+      const part = (selector: string) =>
+        document.querySelector<HTMLElement>(`[data-editor-group="${FIRST_GROUP}"] ${selector}`) as HTMLElement;
+      return { right, part };
+    }
+
+    it.each(["pointerup", "pointercancel", "dragend"])("reaches that editor before its group takes the focus, which waits for %s", async (release) => {
+      const { right, part } = await otherEditor();
+
+      fireEvent.pointerDown(part(".cm-content"), { button: 0 });
+      act(() => part(".cm-content").focus());
+      await settle();
+      expect(focused()).toBe(right);
+      fireEvent(window, new Event(release));
+      expect(focused()).toBe(right);
+      await settle();
+      expect(focused()).toBe(FIRST_GROUP);
+    });
+
+    it.each([
+      ["the current block's line jump", ".cm-railLine"],
+      ["a fold arrow fold", ".cm-foldGutter"],
+    ])("lets a click on %s first", async (_name, control) => {
+      const { right, part } = await otherEditor();
+
+      fireEvent.pointerDown(part(control), { button: 0 });
+      fireEvent(window, new Event("pointerup"));
+      expect(focused()).toBe(right);
+      await settle();
+      expect(focused()).toBe(FIRST_GROUP);
+    });
+
+    it("leaves the focus alone when the press moves none into that editor", async () => {
+      const { right, part } = await otherEditor();
+
+      fireEvent.pointerDown(part(".cm-content"), { button: 0 });
+      fireEvent(window, new Event("pointerup"));
+      await settle();
+      expect(focused()).toBe(right);
+    });
+
+    it.each([
+      [".cm-gutters", 0],
+      ["[data-testid=breadcrumbs]", 0],
+      [".cm-foldGutter", 2],
+    ])("focuses the group at once when it is on %s with button %i", async (selector, button) => {
+      const { part } = await otherEditor();
+
+      fireEvent.pointerDown(part(selector), { button });
+      expect(focused()).toBe(FIRST_GROUP);
+    });
+
+    it.each([
+      ["the keyboard", null],
+      ["a right click", { button: 2 }],
+      ["a Control click, which opens the menu on a Mac", { button: 0, ctrlKey: true }],
+    ])("focuses the group at once when the focus comes from %s", async (_name, press) => {
+      const { part } = await otherEditor();
+
+      if (press) fireEvent.pointerDown(part(".cm-content"), press);
+      act(() => part(".cm-content").focus());
+      expect(focused()).toBe(FIRST_GROUP);
+    });
   });
 
   it("keeps the toolbar and breadcrumbs of a group that loses focus, so nothing moves", async () => {

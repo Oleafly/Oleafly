@@ -1,3 +1,4 @@
+import { EDITOR_BLOCK_RAILS } from "@oleafly/editor/block-rail";
 import { EDITOR_COLOR_IDS } from "@oleafly/editor/color-roles";
 import { EDITOR_CURSOR_BLINKING } from "@oleafly/editor/cursor-blink";
 import { EDITOR_CURSOR_HEIGHTS } from "@oleafly/editor/cursor-height";
@@ -792,6 +793,11 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.editor.highlightCurrentLine", "editorHighlightCurrentLine", bool),
   pref("appearance.editor.collaboratorNames", "collaboratorNames", oneOf(PEER_NAME_MODES)),
   pref("appearance.editor.stickyScroll", "editorStickyScroll", bool),
+  pref("appearance.editor.blockRail", "editorBlockRail", oneOf(EDITOR_BLOCK_RAILS)),
+  pref("appearance.editor.changeMarks", "editorChangeMarks", bool),
+  pref("appearance.editor.indentGuides", "editorIndentGuides", bool),
+  pref("appearance.editor.bracketColors", "editorBracketColors", bool),
+  pref("appearance.editor.minimap", "editorMinimap", bool),
   pref("appearance.editor.mathPreview", "editorMathPreview", bool),
   pref("appearance.editor.keepVisualMode", "editorKeepVisualMode", bool),
   pref("appearance.editor.modeSwitchStyle", "editorModeSwitchStyle", oneOf(EDITOR_MODE_SWITCH_STYLES)),

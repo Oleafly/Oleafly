@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   requestZoteroUpdate: vi.fn(),
   unresolvedCitationKeys: vi.fn((): string[] => []),
   citationKeyForHit: vi.fn((hit: { key: string }) => `key-${hit.key}`),
+  projectBibliography: vi.fn((also?: string) => ({ also })),
   insertCitationKey: vi.fn((_key: string): string | null => "\\cite{key}"),
   zoteroLibraryLookup: vi.fn(),
   zoteroHasKey: vi.fn((_key: string) => false),
@@ -39,6 +40,7 @@ vi.mock("./cite-insert", () => ({ insertCitationKey: mocks.insertCitationKey }))
 vi.mock("./zotero-cite", () => ({
   citationKeyForHit: mocks.citationKeyForHit,
   ensureZoteroEntries: mocks.ensureZoteroEntries,
+  projectBibliography: mocks.projectBibliography,
   requestZoteroUpdate: mocks.requestZoteroUpdate,
   staleZoteroEntries: mocks.staleZoteroEntries,
   unresolvedCitationKeys: mocks.unresolvedCitationKeys,
@@ -46,6 +48,7 @@ vi.mock("./zotero-cite", () => ({
 
 import {
   addCitedKeyFromZotero,
+  addZoteroEntry,
   insertZoteroCitation,
   missingKeysInZotero,
   openMissingCitations,
@@ -252,6 +255,15 @@ describe("bulk dialogs", () => {
   });
 });
 
+describe("adding a Zotero entry to a .bib file", () => {
+  it("names the entry by what that file holds and writes it there", async () => {
+    expect(await addZoteroEntry(hit, "extra.bib")).toBe("key-ABCD1234");
+    expect(mocks.citationKeyForHit).toHaveBeenCalledWith(hit, { also: "extra.bib" });
+    expect(mocks.ensureZoteroEntries).toHaveBeenCalledWith([{ hit, key: "key-ABCD1234" }], { bibliography: "extra.bib" });
+    expect(mocks.insertCitationKey).not.toHaveBeenCalled();
+  });
+});
+
 describe("inserting a Zotero citation", () => {
   it("does nothing when there is no place to cite", () => {
     mocks.insertCitationKey.mockReturnValue(null);
@@ -264,7 +276,7 @@ describe("inserting a Zotero citation", () => {
     expect(insertZoteroCitation(hit)).toBe("\\cite{key}");
     await settle();
 
-    expect(mocks.insertCitationKey).toHaveBeenCalledWith("key-ABCD1234");
+    expect(mocks.insertCitationKey).toHaveBeenCalledWith("key-ABCD1234", expect.any(Function));
     expect(mocks.ensureZoteroEntries).toHaveBeenCalledWith([{ hit, key: "key-ABCD1234" }], expect.any(Object));
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
@@ -275,7 +287,7 @@ describe("inserting a Zotero citation", () => {
     expect(insertZoteroCitation(hit, insert)).toBe("[@key-ABCD1234]");
     await settle();
 
-    expect(insert).toHaveBeenCalledWith("key-ABCD1234");
+    expect(insert).toHaveBeenCalledWith("key-ABCD1234", expect.any(Function));
     expect(mocks.insertCitationKey).not.toHaveBeenCalled();
     expect(mocks.ensureZoteroEntries).toHaveBeenCalledWith([{ hit, key: "key-ABCD1234" }], expect.any(Object));
   });

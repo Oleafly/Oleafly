@@ -715,6 +715,21 @@ page shows through it, hovered or not. It hides itself with fewer than two
 marks, and the host sets `hidden` when the pane is too narrow (code editor) or
 the margin is too small (Notes).
 
+The current block line and the changed-line marks share one gutter beside the
+line numbers, `gutterRail()` in `packages/editor/src/gutter-rail.ts`. It takes no
+room while both are off. The block line has the cursor's color, and the parent
+line is the same color at 35%. The marks differ in shape as well as in color: a
+plus, a tilde and a bar. The label you get by pointing at the line is the one the
+fold arrows use, `showGutterLabel` in `gutter-label.ts`.
+
+These aids take their colors from the editor theme. `--cm-theme-added`,
+`--cm-theme-modified` and `--cm-theme-deleted` color the marks, and
+`--cm-theme-bracket-1` to `--cm-theme-bracket-3` color the brackets. A
+`[data-editor-theme]` block sets them when the theme's syntax colors, which are
+the fallback, are too alike to tell apart. The minimap paints with the syntax
+colors. An editor that doesn't wrap its lines gets `opaqueGutter`, or text that
+scrolls sideways shows through the line numbers.
+
 Anything you can drag to a new place shows the same two marks while you drag
 it, both `DragMark` from `@oleafly/workspace/DragMark`. `kind="origin"` is a
 dashed 2px border on the place it came from, and `kind="landing"` is a solid

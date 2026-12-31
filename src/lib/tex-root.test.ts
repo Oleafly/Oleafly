@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { effectiveMainDocMissing, resolveCompileTarget, resolveEffectiveMainDoc } from "./tex-root";
+import { effectiveMainDocMissing, onlyInOtherDocuments, resolveCompileTarget, resolveEffectiveMainDoc } from "./tex-root";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import type { LatexUnits } from "@/lib/project-intelligence/types";
 import { parseTexMagicComments } from "@/lib/tex-magic-comments";
@@ -463,6 +463,44 @@ Supplement.
     expect(effectiveMainDocMissing()).toBe(false);
     open("sections/intro.tex", { "sections/intro.tex": "x" }, { mainDoc: "", manifestHome: "folder" });
     expect(effectiveMainDocMissing()).toBe(true);
+  });
+});
+
+describe("onlyInOtherDocuments", () => {
+  const units: LatexUnits = {
+    roots: ["paper.tex", "letter.tex"],
+    groups: [[0], [1], [0, 1]],
+    fileGroups: { "paper.tex": 0, "sections/intro.tex": 0, "letter.tex": 1, "address.tex": 1, "preamble.tex": 2 },
+    openUnits: [],
+    bibliographies: { "paper.tex": ["refs.bib", "shared.bib"], "letter.tex": ["letter.bib", "shared.bib"] },
+  };
+
+  beforeEach(() => {
+    useFilesStore.setState({ projectId: "paper" });
+    useCompileRootStore.setState({ latexUnits: { projectId: "paper", units } });
+  });
+
+  afterEach(() => {
+    useFilesStore.setState({ projectId: null });
+    useCompileRootStore.setState({ latexUnits: null });
+  });
+
+  it("knows the sources and bibliographies that belong to another document", () => {
+    const paths = [...Object.keys(units.fileGroups), "refs.bib", "shared.bib", "letter.bib", "spare.bib", "notes.tex"];
+    expect(paths.filter((path) => onlyInOtherDocuments("paper.tex", path))).toEqual(["letter.tex", "address.tex", "letter.bib"]);
+    expect(paths.filter((path) => onlyInOtherDocuments("letter.tex", path))).toEqual([
+      "paper.tex",
+      "sections/intro.tex",
+      "refs.bib",
+    ]);
+  });
+
+  it("claims nothing about a document or a project it has no analysis for", () => {
+    expect(onlyInOtherDocuments("draft.tex", "letter.bib")).toBe(false);
+    useCompileRootStore.setState({ latexUnits: { projectId: "other", units } });
+    expect(onlyInOtherDocuments("paper.tex", "letter.bib")).toBe(false);
+    useCompileRootStore.setState({ latexUnits: null });
+    expect(onlyInOtherDocuments("paper.tex", "letter.bib")).toBe(false);
   });
 });
 

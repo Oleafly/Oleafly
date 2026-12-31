@@ -65,8 +65,10 @@ import {
   refinableResult,
 } from "@oleafly/editor";
 import { i18n } from "@/i18n";
+import { embeddedEntryKeys } from "@/lib/project-intelligence/embedded-bibliography";
 import { useFilesStore } from "@/store/files";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
+import { useIndexStore } from "@/store/project-index";
 import { projectLatexCommandNames } from "./project-intelligence";
 
 const LANGUAGE_SERVICE_PATH =
@@ -925,6 +927,14 @@ function diagnosticsNeedRefresh(update: ViewUpdate): boolean {
   );
 }
 
+const TEXLAB_UNDEFINED_CITATION = 11;
+
+function keysKeptInDocuments(): ReadonlySet<string> {
+  const { data } = useIndexStore.getState().intelligenceState;
+  const current = data?.identity.projectId === useFilesStore.getState().projectId;
+  return embeddedEntryKeys(data && current ? data.definitions : []);
+}
+
 function currentLanguageServiceDiagnostics(
   view: EditorView,
 ): CodeMirrorDiagnostic[] {
@@ -952,6 +962,7 @@ function currentLanguageServiceDiagnostics(
   }
   const positions = new TextPositionIndex(text);
   const latex = !/\.typ$/i.test(path);
+  const keptKeys = keysKeptInDocuments();
   return entry.data.flatMap((diagnostic) => {
     if (
       diagnostic.projectRevision !==
@@ -973,6 +984,7 @@ function currentLanguageServiceDiagnostics(
     );
     if (from === null || to === null || to < from) return [];
     if (latex && inLatexIgnoredRegion(view.state, from, true)) return [];
+    if (latex && diagnostic.code === TEXLAB_UNDEFINED_CITATION && keptKeys.has(text.slice(from, to))) return [];
     return [
       {
         from,
@@ -1003,6 +1015,7 @@ export function languageServiceDiagnostics(): Extension[] {
     let queued = false;
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     let revision = diagnosticsRevision();
+    let keptKeys = [...keysKeptInDocuments()].join("\n");
     const refresh = () => {
       if (disposed) return;
       if (debounceTimer !== null) clearTimeout(debounceTimer);
@@ -1026,6 +1039,12 @@ export function languageServiceDiagnostics(): Extension[] {
       useProjectAnalysisStore.subscribe((state) => {
         if (state.snapshot.updatedAt !== revision) refresh();
       });
+    const unsubscribeIndex = useIndexStore.subscribe((state, previous) => {
+      if (state.intelligenceState.data === previous.intelligenceState.data) return;
+      const next = [...keysKeptInDocuments()].join("\n");
+      if (next !== keptKeys) refresh();
+      keptKeys = next;
+    });
     const unsubscribeRuntime =
       subscribeInteractiveLanguageService(refresh);
     return {
@@ -1033,6 +1052,7 @@ export function languageServiceDiagnostics(): Extension[] {
         disposed = true;
         if (debounceTimer !== null) clearTimeout(debounceTimer);
         unsubscribeStore();
+        unsubscribeIndex();
         unsubscribeRuntime();
       },
     };

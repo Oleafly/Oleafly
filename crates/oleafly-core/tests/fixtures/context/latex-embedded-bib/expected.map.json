@@ -1,0 +1,44 @@
+{
+  "files": [
+    "chapters/one.tex",
+    "main.tex",
+    "shared.bib"
+  ],
+  "sections": [
+    {
+      "title": "Chapter",
+      "level": 2,
+      "file": "chapters/one.tex",
+      "line": 4
+    },
+    {
+      "title": "Reading",
+      "level": 2,
+      "file": "main.tex",
+      "line": 16
+    }
+  ],
+  "labels": [],
+  "bibKeys": [
+    "chapterkey",
+    "sample2024",
+    "sample2023",
+    "onlyhere",
+    "copied"
+  ],
+  "macros": [],
+  "theorems": [],
+  "glossary": [],
+  "inputGraph": [
+    {
+      "from": "main.tex",
+      "to": "chapters/one.tex"
+    }
+  ],
+  "unresolvedRefs": [],
+  "unresolvedCites": [
+    "shown",
+    "missing"
+  ],
+  "ambiguousTypstAtUses": []
+}

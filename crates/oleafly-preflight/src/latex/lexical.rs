@@ -18,6 +18,8 @@ const OPAQUE_ENVIRONMENTS: &[&str] = &[
     "comment",
 ];
 
+const URL_COMMANDS: &[&str] = &["url", "nolinkurl", "path", "href"];
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IgnoredKind {
     Comment,
@@ -243,6 +245,21 @@ pub fn latex_inline_verbatim_span(text: &[u16], start: usize) -> Option<InlineVe
     listings_verbatim_span(text, start, cursor, command)
 }
 
+pub fn latex_url_argument_end(text: &[u16], start: usize, command_end: usize) -> Option<usize> {
+    let command = &text[start + 1..command_end];
+    if !URL_COMMANDS.iter().any(|name| units_eq_str(command, name)) {
+        return None;
+    }
+    let line = &text[..line_end(text, command_end)];
+    let star = usize::from(line.get(command_end) == Some(&STAR));
+    let mut cursor = skip_inline_whitespace(line, command_end + star);
+    if line.get(cursor) == Some(&OPEN_BRACKET) {
+        let close = index_of_units(line, &[CLOSE_BRACKET], cursor)?;
+        cursor = skip_inline_whitespace(line, close + 1);
+    }
+    latex_balanced_group_end(line, cursor, OPEN_BRACE, CLOSE_BRACE)
+}
+
 fn simple_braced_value(text: &[u16], start: usize) -> Option<(String, usize)> {
     let opening = skip_inline_whitespace(text, start);
     let end = latex_balanced_group_end(text, opening, OPEN_BRACE, CLOSE_BRACE)?;
@@ -306,6 +323,9 @@ fn lex_ignored_step(text: &[u16], cursor: usize) -> (Option<IgnoredRange>, usize
     let mut command_end = cursor + 1;
     while is_command_unit(text.get(command_end).copied()) {
         command_end += 1;
+    }
+    if let Some(end) = latex_url_argument_end(text, cursor, command_end) {
+        return (None, end);
     }
     if units_eq_str(&text[cursor + 1..command_end], "begin") {
         if let Some((range, to)) = opaque_environment_range(text, cursor, command_end) {
@@ -383,6 +403,19 @@ mod tests {
     fn escaped_percent_is_not_a_comment() {
         let ranges = latex_ignored_ranges(&to_units("50\\% off"));
         assert!(ranges.is_empty());
+    }
+
+    #[test]
+    fn a_percent_in_a_web_address_is_not_a_comment() {
+        let comments = |source: &str| {
+            let text = to_units(source);
+            let ranges = latex_ignored_ranges(&text);
+            let found = ranges.iter().map(|range| &text[range.from..range.to]);
+            found.map(String::from_utf16_lossy).collect::<Vec<_>>()
+        };
+        assert!(comments("\\url{a%20b} \\nolinkurl{a%20b} \\path {a%{2}0b}").is_empty());
+        assert_eq!(comments("\\href[pdf]{a%20b}{text % c}"), ["% c}"]);
+        assert_eq!(comments("\\url{a%\n20b} \\urlstyle{a%20b}"), ["%", "%20b}"]);
     }
 
     #[test]

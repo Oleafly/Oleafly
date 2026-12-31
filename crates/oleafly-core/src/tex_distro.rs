@@ -10,8 +10,37 @@
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
+use crate::process_probe::probe_output;
 use crate::TexFlavor;
+
+const BIBLIOGRAPHY_LOOKUP_TIMEOUT: Duration = Duration::from_secs(15);
+const SHARED_BIBLIOGRAPHIES: [&str; 23] = [
+    "IEEEabrv.bib",
+    "IEEEexample.bib",
+    "IEEEfull.bib",
+    "abntex2-options.bib",
+    "acompat.bib",
+    "amsj.bib",
+    "archaeologie-examples.bib",
+    "biblatex-examples-ms.bib",
+    "biblatex-examples.bib",
+    "dtk-bibliography.bib",
+    "epodd.bib",
+    "jourabbr.bib",
+    "jourfull.bib",
+    "jxampl.bib",
+    "plbib.bib",
+    "printing-history.bib",
+    "texbook1.bib",
+    "texbook2.bib",
+    "texbook3.bib",
+    "texgraph.bib",
+    "texjourn.bib",
+    "tugboat.bib",
+    "xampl.bib",
+];
 
 #[derive(Clone, Debug, Default)]
 pub struct TexSearch {
@@ -617,6 +646,20 @@ pub fn resolve_latexmk(search: &TexSearch) -> Result<PathBuf, TexBlocker> {
     resolve_latexmk_in(search, &tex_bin_dirs(search))
 }
 
+pub fn tex_has_bibliography(latexmk: Option<&Path>, file: &str) -> Option<bool> {
+    if SHARED_BIBLIOGRAPHIES.contains(&file) {
+        return Some(true);
+    }
+    let folder = latexmk.and_then(Path::parent);
+    let Some(kpsewhich) = folder.and_then(|dir| find_tool_in_dir(dir, "kpsewhich")) else {
+        return Some(false);
+    };
+    let args = ["--", file];
+    let found = probe_output(&kpsewhich, &args, BIBLIOGRAPHY_LOOKUP_TIMEOUT, 4096)?;
+    let path = String::from_utf8_lossy(&found.stdout);
+    Some(!path.trim().is_empty() && !path.contains("/texmf-dist/"))
+}
+
 pub fn compiler_blocker(
     search: &TexSearch,
     latexmk: &Path,
@@ -1092,6 +1135,43 @@ mod tests {
             assert_eq!(find_tool_in_dir(dir, "tlmgr"), Some(dir.join("tlmgr.exe")));
         } else {
             assert_eq!(find_tool_in_dir(dir, "tlmgr"), None);
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_library_of_the_tex_installation_is_told_from_the_samples_it_ships() {
+        let directory = tempfile::tempdir().unwrap();
+        let latexmk = directory.path().join("latexmk");
+        assert_eq!(tex_has_bibliography(None, "xampl.bib"), Some(true));
+        for latexmk in [None, Some(latexmk.as_path())] {
+            assert_eq!(tex_has_bibliography(latexmk, "my refs.bib"), Some(false));
+        }
+
+        let script = r#"#!/bin/sh
+case "$2" in
+  "my refs.bib") echo "/home/me/texmf/bibtex/bib/$2" ;;
+  report.bib) echo "/usr/local/texlive/2026/texmf-dist/bibtex/bib/spie/$2" ;;
+  *) exit 1 ;;
+esac
+"#;
+        let written = std::process::Command::new("sh")
+            .args(["-c", r#"printf %s "$2" > "$1" && chmod 700 "$1""#, "sh"])
+            .arg(directory.path().join("kpsewhich"))
+            .arg(script)
+            .status()
+            .unwrap();
+        assert!(written.success());
+        for (file, own) in [
+            ("my refs.bib", true),
+            ("report.bib", false),
+            ("refs.bib", false),
+        ] {
+            assert_eq!(
+                tex_has_bibliography(Some(&latexmk), file),
+                Some(own),
+                "{file}"
+            );
         }
     }
 

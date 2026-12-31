@@ -2,14 +2,14 @@ import { useEffect, useRef } from "react";
 import { EditorState } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
 import { getChunks, unifiedMergeView } from "@codemirror/merge";
-import { deletedLineDirection, scrollEditorPositionLocally } from "@oleafly/editor";
+import { deletedLineDirection, opaqueGutter, scrollEditorPositionLocally } from "@oleafly/editor";
 import { editorTheme } from "../cm/theme";
 import { languageForPath } from "../cm/languages";
 import { i18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/store/settings";
 import { MERGE_DIFF_CONFIG } from "./diff-config";
-import { COLLAPSE_UNCHANGED, OPAQUE_GUTTER, unchangedLinesPhrase } from "./merge-views";
+import { COLLAPSE_UNCHANGED, unchangedLinesPhrase } from "./merge-views";
 
 const MAX = 400_000;
 
@@ -75,7 +75,7 @@ export function InlineDiffPreview({
         ...(lang ? [lang] : []),
         EditorState.readOnly.of(true),
         EditorView.editable.of(false),
-        wrap ? EditorView.lineWrapping : OPAQUE_GUTTER,
+        wrap ? EditorView.lineWrapping : opaqueGutter,
         EditorView.theme({
           "&": { flex: "1 1 auto", minHeight: "0", fontSize: "0.75rem" },
           ".cm-scroller": {

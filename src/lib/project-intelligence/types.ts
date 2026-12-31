@@ -1,5 +1,5 @@
 import type { LatexSearchPaths } from "@oleafly/editor/file-references";
-import type { BibliographyEngine } from "@oleafly/latex";
+import type { BibliographyEngine, EmbeddedBibliography } from "@oleafly/latex";
 
 export const PROJECT_INTELLIGENCE_PROTOCOL_VERSION = 2 as const;
 
@@ -108,6 +108,7 @@ export type ProjectUseKind =
   | "link"
   | "asset"
   | "bibliography"
+  | "bibentry"
   | "macro"
   | "environment"
   | "glossary";
@@ -336,6 +337,7 @@ export interface LatexUnitFacts {
 
 export interface FileAnalysis extends FileIntelligence {
   readonly bibliographyEntries: readonly BibliographyEntryDetail[];
+  readonly embeddedBibliographies?: readonly EmbeddedBibliography[];
   readonly latexUnit?: LatexUnitFacts;
 }
 

@@ -1,7 +1,7 @@
-import { readFileSync, rmSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect } from "../fixtures";
-import { showView } from "../helpers";
+import { editorSource, replaceEditorSource, showView, waitEditorShowsFile } from "../helpers";
 import {
   expectFolderUnchanged,
   folderCard,
@@ -78,6 +78,31 @@ test("opening another folder while an edit is unsaved keeps the edit", async ({ 
 
   await goToLibrary(page);
   expectFolderUnchanged(second, secondBefore);
+});
+
+test("a formatter that rewrites the file right after each save never gets lost", async ({ tauriPage: page }) => {
+  const folder = fixtures.make("Formatted Draft", { "main.tex": article("Nothing typed yet.") });
+  const file = join(folder, "main.tex");
+  const onDisk = () => {
+    try {
+      return readFileSync(file, "utf8");
+    } catch {
+      return "";
+    }
+  };
+  await openFolder(page, folder);
+  await waitEditorShowsFile(page, "main.tex", 60_000);
+
+  for (const round of [1, 2, 3, 4]) {
+    const typed = article(`Typed    in round ${round}.`);
+    const formatted = article(`Typed in round ${round}.`);
+    await replaceEditorSource(page, typed);
+    await expect.poll(onDisk, { timeout: 20_000, intervals: [5] }).toBe(typed);
+    await expect(() => writeFileSync(file, formatted)).toPass({ timeout: 10_000, intervals: [5] });
+    await expect.poll(() => editorSource(page), { message: `round ${round}`, timeout: 10_000 }).toBe(formatted);
+  }
+  expect(onDisk()).toBe(article("Typed in round 4."));
+  await expect(page.locator('[data-testid="changed-on-disk-banner"]')).toHaveCount(0);
 });
 
 test("deleting an open folder shows it as unavailable with Locate", async ({ tauriPage: page }) => {

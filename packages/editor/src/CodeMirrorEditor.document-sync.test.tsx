@@ -6,8 +6,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { create } from "zustand";
 import { undo, undoDepth } from "@codemirror/commands";
 import { Transaction } from "@codemirror/state";
-import { CodeMirrorEditor, minimalReplacement, type EditorHost } from "./CodeMirrorEditor";
+import { CodeMirrorEditor, type EditorHost } from "./CodeMirrorEditor";
 import { editBackgroundDocument, getEditorView } from "./controller";
+import { minimalReplacement } from "./minimal-replacement";
 import { englishEditorMessage } from "./test-messages";
 import { stubRangeGeometry } from "./test-geometry";
 
@@ -218,6 +219,48 @@ describe("external changes to the open file", () => {
     const view = getEditorView()!;
     await act(async () => { undo(view); });
     expect(store.getState().files["a.tex"]).toBe(`${heading}${CHAPTER}`);
+  });
+});
+
+describe("text replaced under a selection", () => {
+  const TEXT = "One line.\nWe argue by cases here.\nLast line.\n";
+  const REPLACED = "One line.\nAnother way is short.\nLast line.\n";
+  const LINE = { from: TEXT.indexOf("We"), to: TEXT.indexOf("\nLast"), insert: "Another way is short." };
+
+  async function selectArgue() {
+    const from = TEXT.indexOf("argue");
+    await act(async () => getEditorView()!.dispatch({ selection: { anchor: from, head: from + "argue".length } }));
+  }
+
+  async function typesAt(store: Awaited<ReturnType<typeof mountEditor>>, path: string, text: string, at: number) {
+    const view = getEditorView()!;
+    expect(view.state.selection.main).toMatchObject({ from: at, to: at });
+    await act(async () => view.dispatch(view.state.replaceSelection("x")));
+    expect(store.getState().files[path]).toBe(`${text.slice(0, at)}x${text.slice(at)}`);
+  }
+
+  it("leaves a cursor at the top of a file opened for the first time", async () => {
+    const store = await mountEditor({ activePath: "a.tex", docVersion: 0, files: { "a.tex": TEXT, "b.tex": "\\section{B}\n" } });
+    await selectArgue();
+    await switchTo(store, "b.tex");
+    await typesAt(store, "b.tex", "\\section{B}\n", 0);
+  });
+
+  it("leaves a cursor where a line was rewritten on disk", async () => {
+    const store = await mountEditor({ activePath: "a.tex", docVersion: 0, files: { "a.tex": TEXT } });
+    await selectArgue();
+    await replaceOnDisk(store, "a.tex", REPLACED);
+    await typesAt(store, "a.tex", REPLACED, LINE.from);
+  });
+
+  it("leaves a cursor in a file that was rewritten in a background tab", async () => {
+    const store = await mountEditor({ activePath: "a.tex", docVersion: 0, files: { "a.tex": TEXT, "b.tex": "b" } });
+    await selectArgue();
+    await switchTo(store, "b.tex");
+    expect(editBackgroundDocument("a.tex", TEXT, [LINE])).toBe(true);
+    await act(async () => store.setState((s) => ({ files: { ...s.files, "a.tex": REPLACED } })));
+    await switchTo(store, "a.tex");
+    await typesAt(store, "a.tex", REPLACED, LINE.from);
   });
 });
 

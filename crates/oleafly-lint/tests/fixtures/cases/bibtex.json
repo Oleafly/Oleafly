@@ -150,5 +150,21 @@
   {
     "name": "indented-entry",
     "text": "  @book{b,\n    title = {T},\n  }"
+  },
+  {
+    "name": "brace-in-a-commented-out-field",
+    "text": "@misc{m,\n  % note = {x,\n  year = {20x},\n}"
+  },
+  {
+    "name": "percent-in-a-braced-url",
+    "text": "@misc{m,\n  url = {https://oleafly.edu/a%20b},\n  year = {20x},\n}\n@misc{n, year = {20y}}"
+  },
+  {
+    "name": "closing-parenthesis-in-braces",
+    "text": "@misc(m,\n  note = {a ) b},\n  year = {20x}\n)"
+  },
+  {
+    "name": "parenthesised-comment-with-parentheses",
+    "text": "@comment(see (a) here\n  year = {20x})\n@misc{m, year = {20y}}"
   }
 ]

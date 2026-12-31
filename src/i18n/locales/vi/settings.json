@@ -978,6 +978,31 @@
         "description": "Giữ phần, tiêu đề và môi trường hiện tại ở đầu khi bạn cuộn.",
         "label": "Cuộn dính"
       },
+      "blockRail": {
+        "description": "Vẽ một đường cạnh số dòng, từ đầu đến cuối khối chứa con trỏ: môi trường LaTeX, mục BibTeX hoặc khối Typst. Nhấp vào đường đó để nhảy giữa hai đầu.",
+        "label": "Đường kẻ khối hiện tại",
+        "options": {
+          "off": "Tắt",
+          "block": "Khối hiện tại",
+          "blockAndParent": "Khối hiện tại và khối cha"
+        }
+      },
+      "changeMarks": {
+        "description": "Đánh dấu các dòng bạn đã thêm, sửa hoặc xóa từ khi mở tệp. Khi lưu, các dấu vẫn còn. Khi hoàn tác một thay đổi, dấu của nó biến mất.",
+        "label": "Dấu dòng đã thay đổi"
+      },
+      "indentGuides": {
+        "description": "Vẽ một đường mảnh ở mỗi cấp thụt lề. Dòng bị ngắt sẽ tiếp tục với mức thụt lề ban đầu.",
+        "label": "Đường gióng thụt lề"
+      },
+      "bracketColors": {
+        "description": "Tô màu các dấu ngoặc khớp nhau theo độ sâu lồng nhau. Màu lấy từ chủ đề trình biên tập.",
+        "label": "Tô màu cặp ngoặc"
+      },
+      "minimap": {
+        "description": "Hiện hình thu nhỏ của tệp ở cạnh phải. Nhấp hoặc kéo để cuộn. Hình này ẩn trong chế độ Trực quan và trong các khung hẹp.",
+        "label": "Bản đồ thu nhỏ"
+      },
       "theme": {
         "description": "Chọn một chủ đề trình biên tập cho chế độ sáng và một cho chế độ tối. Trình biên tập hiển thị chủ đề khớp với ứng dụng.",
         "label": "Chủ đề trình biên tập"

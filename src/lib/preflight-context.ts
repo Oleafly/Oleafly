@@ -4,12 +4,14 @@ import {
   type BibliographyEngine,
   bibliographyDeclarations,
   bibliographyEngineForCommand,
+  namesBibliographyFile,
   resolveBibliographyPath,
 } from "@oleafly/latex";
 import { parseEntry } from "@/lib/citation/bibtex";
 import { nameTarget } from "@/lib/index/build";
-import { parseFile } from "@/lib/index/parse-file";
+import { parseBibliography } from "@/lib/index/parse-file";
 import type { ProjectIndex, Sym } from "@/lib/index/types";
+import { bibliographiesWrittenIn, type WrittenBibliography } from "@/lib/project-intelligence/embedded-bibliography";
 import { byCodePoint, type LatexUnitScope } from "@/lib/project-intelligence/latex-units";
 import { labelScope } from "@/lib/project-intelligence/resolution";
 import { engineForPath } from "@/lib/project-intelligence/source";
@@ -22,68 +24,81 @@ export interface PreflightContextInput {
   readonly index: ProjectIndex | null;
 }
 
-type DeclaredBibliography = { raw: string; file: string; engine: BibliographyEngine };
+type BibliographySource = Pick<WrittenBibliography, "file" | "text">;
 
-function declaredBibliographies(texts: Readonly<Record<string, string>>): DeclaredBibliography[] {
-  const declarations: DeclaredBibliography[] = [];
-  for (const [path, content] of Object.entries(texts)) {
-    if (!/\.(?:tex|ltx)$/i.test(path)) continue;
-    for (const declaration of bibliographyDeclarations(maskComments(content))) {
-      declarations.push({
-        raw: declaration.raw,
-        file: path,
-        engine: bibliographyEngineForCommand(declaration.command),
-      });
-    }
-  }
-  return declarations;
+interface DeclaredBibliography {
+  readonly raw: string;
+  readonly file: string;
+  readonly engine: BibliographyEngine;
+  readonly path: string | null;
+  readonly writers: readonly WrittenBibliography[];
+}
+
+function latexTexts(texts: Readonly<Record<string, string>>): [path: string, content: string][] {
+  return Object.entries(texts).filter(([path]) => /\.(?:tex|ltx)$/i.test(path));
+}
+
+function declaredBibliographies(
+  texts: Readonly<Record<string, string>>,
+  knownPaths: readonly string[],
+  written: readonly WrittenBibliography[],
+): DeclaredBibliography[] {
+  return latexTexts(texts).flatMap(([file, content]) =>
+    bibliographyDeclarations(maskComments(content)).map(({ raw, command }) => {
+      const engine = bibliographyEngineForCommand(command);
+      return {
+        raw,
+        file,
+        engine,
+        path: resolveBibliographyPath(raw, file, knownPaths, engine),
+        writers: written.filter(({ name }) => namesBibliographyFile(raw, name, engine)),
+      };
+    }),
+  );
 }
 
 function unresolvedBibliographiesFor(
   declared: readonly DeclaredBibliography[],
-  knownPaths: readonly string[],
 ): { file: string; name: string }[] {
-  const unresolved: { file: string; name: string }[] = [];
-  const seen = new Set<string>();
-  for (const declaration of declared) {
-    const resolved = resolveBibliographyPath(
-      declaration.raw,
-      declaration.file,
-      knownPaths,
-      declaration.engine,
-    );
-    if (resolved !== null) continue;
-    const key = `${declaration.file}\n${declaration.raw}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    unresolved.push({ file: declaration.file, name: declaration.raw });
+  const unresolved = new Map<string, { file: string; name: string }>();
+  for (const { raw, file, path, writers } of declared) {
+    if (path === null && writers.length === 0) unresolved.set(`${file}\n${raw}`, { file, name: raw });
   }
-  return unresolved;
+  return [...unresolved.values()];
 }
 
-function declaredBibTexts(
+function bibliographySources(
   texts: Readonly<Record<string, string>>,
   declared: readonly DeclaredBibliography[],
-  knownPaths: readonly string[],
-): Readonly<Record<string, string>> {
-  const loaded = new Set(
+  written: readonly WrittenBibliography[],
+  isChecked: (file: string) => boolean,
+): BibliographySource[] {
+  const loaded = new Set(declared.flatMap(({ path }) => (path === null ? [] : [path])));
+  const kept = new Set(
     declared
-      .map((declaration) => resolveBibliographyPath(declaration.raw, declaration.file, knownPaths, declaration.engine))
-      .filter((path): path is string => path !== null),
+      .filter(({ path, file }) => path === null && isChecked(file))
+      .flatMap(({ writers }) => {
+        const own = writers.filter(({ file }) => isChecked(file));
+        return own.length > 0 ? own : writers;
+      }),
   );
-  if (loaded.size === 0) return texts;
-  return Object.fromEntries(Object.entries(texts).filter(([path]) => !path.endsWith(".bib") || loaded.has(path)));
+  const undeclared = loaded.size + kept.size === 0;
+  return [
+    ...Object.entries(texts)
+      .filter(([path]) => path.endsWith(".bib") && (undeclared || loaded.has(path)))
+      .map(([file, text]) => ({ file, text })),
+    ...written.filter((source) => (undeclared ? isChecked(source.file) : kept.has(source))),
+  ];
 }
 
-function collectBibEntries(texts: Readonly<Record<string, string>>): {
+function collectBibEntries(sources: readonly BibliographySource[]): {
   bibEntries: NonNullable<RefsContext["bibEntries"]>;
   duplicateDois: { doi: string; keys: string[] }[];
 } {
   const doiToKeys = new Map<string, string[]>();
   const bibEntries: NonNullable<RefsContext["bibEntries"]> = [];
-  for (const [path, content] of Object.entries(texts)) {
-    if (!path.endsWith(".bib")) continue;
-    for (const chunk of content.split(/(?=@\w+\s*\{)/)) {
+  for (const { text } of sources) {
+    for (const chunk of text.split(/(?=@\w+\s*\{)/)) {
       const p = parseEntry(chunk.trim());
       if (!p) continue;
       bibEntries.push(p);
@@ -98,19 +113,11 @@ function collectBibEntries(texts: Readonly<Record<string, string>>): {
 }
 
 function collectBibKeyDefinitions(
-  texts: Readonly<Record<string, string>>,
+  sources: readonly BibliographySource[],
 ): NonNullable<RefsContext["bibKeyDefinitions"]> {
-  return Object.entries(texts)
-    .filter(([path]) => path.endsWith(".bib"))
-    .flatMap(([path, content]) => parseFile(path, content).defs)
-    .filter((definition) => definition.kind === "bibentry")
-    .map((definition) => ({
-      key: definition.name,
-      file: definition.file,
-      line: definition.line,
-      from: definition.from,
-      to: definition.to,
-    }));
+  return sources
+    .flatMap(({ file, text }) => parseBibliography(file, text).defs)
+    .map(({ name, file, line, from, to }) => ({ key: name, file, line, from, to }));
 }
 
 const CITE_COMMAND =
@@ -118,8 +125,7 @@ const CITE_COMMAND =
 
 function collectCitedKeys(texts: Readonly<Record<string, string>>): string[] {
   const allCitedKeys: string[] = [];
-  for (const [path, content] of Object.entries(texts)) {
-    if (!/\.(?:tex|ltx)$/i.test(path)) continue;
+  for (const [, content] of latexTexts(texts)) {
     for (const match of maskComments(content).matchAll(CITE_COMMAND)) {
       allCitedKeys.push(...match[1].split(",").map((key) => key.trim()).filter(Boolean));
     }
@@ -211,7 +217,7 @@ function selectedDefinitions(
 function collectLabelFacts(
   index: ProjectIndex | null,
   pools: LatexPools,
-  mainDoc: string,
+  isChecked: (file: string) => boolean,
 ): {
   duplicateLabels: { label: string; files: string[] }[];
   unreferencedLabels: { label: string; file: string }[];
@@ -227,7 +233,6 @@ function collectLabelFacts(
     const { scope, file } = nameTarget("label", use);
     referencedLabels.add(referenceKey(scope, file, use.name));
   }
-  const isChecked = checkedDocument(index, mainDoc);
   const selected = selectedDefinitions(index, pools, isChecked);
   const isReferenced = (definition: Sym) => {
     if (selected && engineForPath(definition.file) === "latex") return selected.has(definition);
@@ -284,19 +289,21 @@ export function buildRefsContext(input: PreflightContextInput): RefsContext {
 
   const projectFiles = [...input.treePaths];
   const knownPaths = [...new Set([...projectFiles, ...Object.keys(input.openTexts)])];
-  const declared = declaredBibliographies(texts);
-  const unresolvedBibliographies = unresolvedBibliographiesFor(declared, knownPaths);
+  const isChecked = checkedDocument(index, input.mainDoc);
+  const written = latexTexts(texts).flatMap(([path, content]) => bibliographiesWrittenIn(path, content));
+  const declared = declaredBibliographies(texts, knownPaths, written);
+  const unresolvedBibliographies = unresolvedBibliographiesFor(declared);
   const bibLoaded = declared.length > 0
     ? unresolvedBibliographies.length === 0
     : bibKeys.length > 0 || knownPaths.some((path) => path.endsWith(".bib"));
-  const bibTexts = declaredBibTexts(texts, declared, knownPaths);
-  const { bibEntries, duplicateDois } = collectBibEntries(bibTexts);
+  const sources = bibliographySources(texts, declared, written, isChecked);
+  const { bibEntries, duplicateDois } = collectBibEntries(sources);
   const allCitedKeys = collectCitedKeys(texts);
   const currentBibKeys = [...new Set([...bibKeys, ...bibEntries.map((entry) => entry.key)])];
   const pools = latexPools(index);
-  const { duplicateLabels, unreferencedLabels } = collectLabelFacts(index, pools, input.mainDoc);
+  const { duplicateLabels, unreferencedLabels } = collectLabelFacts(index, pools, isChecked);
   const unreachableLabels = collectUnreachableLabels(index, pools);
-  const bibKeyDefinitions = collectBibKeyDefinitions(bibTexts);
+  const bibKeyDefinitions = collectBibKeyDefinitions(sources);
   return {
     bibKeys: currentBibKeys,
     definedLabels,

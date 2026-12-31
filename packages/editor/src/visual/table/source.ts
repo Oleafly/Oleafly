@@ -3,6 +3,7 @@ import { ChangeSet, type ChangeSpec, EditorSelection, EditorState } from "@codem
 import type { EditorView } from "@codemirror/view";
 import { latexTreeLanguage } from "../../latex-tree";
 import { sourceTableRange } from "../../table-range";
+import { displayWidth } from "../../text-width";
 import { type ColumnAlignment, type ColumnSpec, parseColumnSpec, plainColumn, serializeColumnSpec } from "./column-spec";
 import {
   alignmentEdit,
@@ -301,14 +302,6 @@ function moveColumn(bench: Workbench, step: -1 | 1): TableProblem | null {
     changes.push(...swapped(bench.state, model.cellAt(index, left), model.cellAt(index, right)));
   }
   return change(bench, { changes, selection: CellSelection.cell(row, other) }) ? null : "unreadable";
-}
-
-const WIDE = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/u;
-
-function displayWidth(text: string): number {
-  let width = 0;
-  for (const character of text.normalize("NFC").replace(/\p{M}/gu, "")) width += WIDE.test(character) ? 2 : 1;
-  return width;
 }
 
 function padded(text: string, width: number, alignment: ColumnAlignment): string {

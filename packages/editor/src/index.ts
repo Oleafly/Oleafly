@@ -1,7 +1,7 @@
 export * from "./controller";
 export * from "./messages";
 export { reportEditorError, setEditorErrorReporter, type EditorErrorReporter } from "./error-report";
-export { editorTheme } from "./theme";
+export { editorTheme, opaqueGutter } from "./theme";
 export { EDITOR_CURSOR_BLINKING, type EditorCursorBlinking } from "./cursor-blink";
 export { EDITOR_CURSOR_HEIGHTS, type EditorCursorHeight } from "./cursor-height";
 export {
@@ -55,6 +55,8 @@ export { type BookmarkHost, bookmarksOf, setBookmarkHost, showBookmarkAgain } fr
 export { displayMathAt, isNumberedDisplay } from "./display-math-switch";
 export { latexMaskedSlice } from "./latex-lexical";
 export { setEditorEndRoom } from "./scroll-surface";
+export type { LineChange } from "./gutter-rail";
+export { preloadVisualAids } from "./visual-aids";
 export { latexFolding } from "./latex-folding";
 export {
   applyEnvironmentName,

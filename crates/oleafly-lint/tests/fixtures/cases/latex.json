@@ -418,5 +418,29 @@
   {
     "name": "pandoc-template-variable-arguments",
     "text": "$--\n$-- Pandoc's own templates comment like this, with a lone $.\n$--\n\\documentclass[$for(classoption)$$classoption$$sep$,$endfor$]{$documentclass$}\n\\usepackage{$fontfamily$}\n"
+  },
+  {
+    "name": "filecontents-body-skipped",
+    "text": "\\begin{filecontents}[overwrite]{refs.bib}\n@misc{a,\n  url = {https://oleafly.edu/a%20b?q=$1},\n  title = {{Deep} } Learning}\n\\end{filecontents}\n\\begin{filecontents*}{\\jobname.bib}$ {\\end{filecontents*}\nafter }"
+  },
+  {
+    "name": "filecontents-unclosed",
+    "text": "\\begin{filecontents*}{refs.bib}\n@misc{a, note = {$x}}\n"
+  },
+  {
+    "name": "filecontents-entry-unclosed",
+    "text": "\\begin{filecontents}{refs.bib}\n@misc{a,\n  title = {One}\n\n@Comment(kept (as) is)\n@misc{b, title = {Two}} @misc{c,}\n@book(d,\n  title = {\\} % 100%}\n\\end{filecontents}\n}"
+  },
+  {
+    "name": "filecontents-stray-closing-brace",
+    "text": "\\begin{filecontents*}[overwrite]{refs.bib}\n@misc{a,\n  title = {One}},\n  year = 2020\n}\nNotes {of mine} \\} % }\n} @misc{b}\n\\end{filecontents*}\n"
+  },
+  {
+    "name": "filecontents-other-files-are-latex",
+    "text": "\\begin{filecontents}{part.tex}\n\\begin{itemize}\n{\\end{filecontents}\n\\begin{filecontents*}{refs.bib.txt}\n$\n\\end{filecontents*}\n"
+  },
+  {
+    "name": "percent-in-a-web-address",
+    "text": "See \\url{https://oleafly.edu/a%20b?q=$1} and } then\n\\href[pdf]{https://oleafly.edu/c%20d}{text} }\n\\url{https://oleafly.edu/%\n}"
   }
 ]

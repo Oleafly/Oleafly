@@ -47,7 +47,7 @@ import {
 } from "@/components/layout/project-intelligence-view";
 import { latexUnitScope } from "@/lib/project-intelligence/latex-units";
 import { navigateToProjectRange } from "@/lib/project-intelligence/navigation";
-import { definitionFile } from "@/lib/project-intelligence/resolution";
+import { collidingDefinitions } from "@/lib/project-intelligence/resolution";
 import { acceptedProjectSnapshot } from "@/lib/project-intelligence/current";
 import {
   definitionsForUse,
@@ -128,7 +128,7 @@ function resolveQuery(
       ? {
           isDuplicate: (definition: ProjectDefinition) =>
             use?.resolution === "duplicate" &&
-            scope.peers(definition.location.file, definitions, definitionFile).length > 1,
+            collidingDefinitions(definition, definitions, scope).length > 1,
         }
       : {}),
   };

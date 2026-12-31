@@ -4,10 +4,13 @@ mod markdown;
 mod typst;
 
 use std::cmp::Ordering;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use crate::bib::is_hayagriva_path;
+use oleafly_core::context::path_fold_key;
+
+use crate::bib::{bibliography_candidate_paths, is_hayagriva_path, BibliographyEngine};
 use crate::collate::locale_compare;
+use crate::latex::filecontents::bibliographies_written_in;
 use crate::text::SourceText;
 
 pub use self::bibtex::bibtex_keys;
@@ -133,6 +136,30 @@ fn analyze_file(file: &str, text: &str) -> FileSymbols {
     }
 }
 
+fn entries_not_on_disk(
+    file: &str,
+    text: &str,
+    texts: &BTreeMap<String, String>,
+) -> Vec<Definition> {
+    let mut entries = Vec::new();
+    for written in bibliographies_written_in(text) {
+        let paths: Vec<String> =
+            bibliography_candidate_paths(&written.name, file, BibliographyEngine::Latex)
+                .iter()
+                .map(|path| path_fold_key(path))
+                .collect();
+        let on_disk: BTreeSet<String> = texts
+            .iter()
+            .filter(|(path, _)| paths.contains(&path_fold_key(path)))
+            .flat_map(|(_, bibliography)| bibtex_keys(bibliography))
+            .map(|(key, _, _)| key)
+            .collect();
+        let written = bibtex::analyze_bibtex(&written.text).defs.into_iter();
+        entries.extend(written.filter(|entry| !on_disk.contains(&entry.name)));
+    }
+    entries
+}
+
 pub fn build_index(texts: &BTreeMap<String, String>) -> ProjectIndex {
     let mut files: Vec<(&String, &String)> = texts.iter().collect();
     files.sort_by(|left, right| locale_compare(left.0, right.0).then_with(|| left.0.cmp(right.0)));
@@ -141,6 +168,9 @@ pub fn build_index(texts: &BTreeMap<String, String>) -> ProjectIndex {
         let symbols = analyze_file(file, text);
         let source = SourceText::new(text.clone());
         let mut defs = symbols.defs;
+        if engine_for_path(file) == Some(IndexEngine::Latex) {
+            defs.extend(entries_not_on_disk(file, text, texts));
+        }
         defs.sort_by(|left, right| {
             left.from
                 .cmp(&right.from)
@@ -211,6 +241,43 @@ mod tests {
             .map(|d| d.name.as_str())
             .collect();
         assert_eq!(bib, vec!["item", "Smith2020", "jones"]);
+    }
+
+    #[test]
+    fn entries_kept_in_a_document_are_indexed_unless_the_file_on_disk_has_them() {
+        let main = "\\begin{filecontents}{refs.bib}\n@misc{kept,}\n@misc{copied,}\n\\end{filecontents}\n\\bibitem{item}";
+        let bib = |project: &[(&str, &str)]| -> Vec<(String, String, u32)> {
+            build_index(&texts(project))
+                .defs
+                .into_iter()
+                .map(|entry| (entry.name, entry.file, entry.line))
+                .collect()
+        };
+        let row = |name: &str, file: &str, line| (name.to_string(), file.to_string(), line);
+        assert_eq!(
+            bib(&[("main.tex", main)]),
+            [
+                row("kept", "main.tex", 2),
+                row("copied", "main.tex", 3),
+                row("item", "main.tex", 5)
+            ]
+        );
+        assert_eq!(
+            bib(&[("main.tex", main), ("Refs.bib", "@misc{copied,}")]),
+            [
+                row("kept", "main.tex", 2),
+                row("item", "main.tex", 5),
+                row("copied", "Refs.bib", 1)
+            ]
+        );
+        assert_eq!(
+            bib(&[("a/main.tex", main), ("b/refs.bib", "@misc{copied,}")]).len(),
+            4
+        );
+        assert_eq!(
+            bib(&[("a/main.tex", main), ("a/refs.bib", "@misc{copied,}")]).len(),
+            3
+        );
     }
 
     #[test]

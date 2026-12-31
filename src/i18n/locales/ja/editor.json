@@ -828,6 +828,14 @@
     "suggestInSource": "ここでの変更は提案になりますが、ビジュアルモードでは提案を表示できません。編集を提案するには、ソース表示に切り替えてください。"
   },
   "package": {
+    "fold": {
+      "foldLine": "行を折りたたむ",
+      "unfoldLine": "行を展開する"
+    },
+    "rail": {
+      "block": "{{name}} · {{range}} 行目",
+      "unclosed": "{{name}} · {{line}} 行目 · 閉じられていません"
+    },
     "search": {
       "panel": "検索と置換",
       "toggleReplace": "置換の表示を切り替え",

@@ -1,7 +1,7 @@
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState, Text } from "@codemirror/state";
 import type { SyntaxNode, Tree } from "@lezer/common";
-import { STICKY_MAX_LINES, type StickyScope } from "./sticky-structure";
+import { STICKY_MAX_LINES, type StickyScope, type StructureBlock } from "./sticky-structure";
 
 export interface TypstHeading {
   node: SyntaxNode;
@@ -242,4 +242,34 @@ export function typstStickyScopes(state: EditorState): StickyScope[] {
   for (const heading of containers[0]) close(heading.line, doc.lines);
   scopes.sort((a, b) => a.line - b.line || b.endLine - a.endLine);
   return scopes;
+}
+
+const BLOCK_NAME = /^#(?:[\p{L}_][\p{L}\p{N}_.-]*(?:[ \t]+[\p{L}_][\p{L}\p{N}_.-]*)?|.)/u;
+
+function leftOpen(expression: SyntaxNode): boolean {
+  for (let node: SyntaxNode | null = expression; node; node = node.lastChild) {
+    const opening = node.firstChild;
+    if (opening?.type.isError && opening.to > opening.from) return true;
+  }
+  return false;
+}
+
+export function typstBlocks(state: EditorState): StructureBlock[] {
+  const { doc } = state;
+  if (doc.lines > STICKY_MAX_LINES) return [];
+  const blocks: StructureBlock[] = [];
+  syntaxTree(state).iterate({
+    enter(node) {
+      if (node.name !== "Hash") return TYPST_OPAQUE.has(node.name) ? false : undefined;
+      const expression = node.node.nextSibling;
+      const line = doc.lineAt(node.from);
+      if (expression?.from === node.to && expression.to > line.to && startsLine(doc, node.from)) {
+        const name = BLOCK_NAME.exec(doc.sliceString(node.from, line.to))?.[0] ?? "#";
+        const end = leftOpen(expression) ? null : expression.to - 1;
+        blocks.push({ name, from: node.from, end, to: expression.to });
+      }
+      return false;
+    },
+  });
+  return blocks;
 }

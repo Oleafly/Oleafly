@@ -71,6 +71,7 @@ import {
   requestPackageCatalogs,
 } from "@/lib/latex-corpus";
 import { analyzeProjectFile } from "@/lib/project-intelligence/analyze-file";
+import { withoutCopiedEntries } from "@/lib/project-intelligence/embedded-bibliography";
 import {
   latexUnitScope,
   type LatexUnitScope,
@@ -1868,9 +1869,10 @@ export function currentFileReferenceDiagnostics(
   } catch {
     return [];
   }
+  const elsewhere = withoutFile(fallbackLookup(snapshot), path);
   const lookup = liveLookup(
-    definitionsByKey(currentFile.definitions),
-    withoutFile(fallbackLookup(snapshot), path),
+    definitionsByKey(withoutCopiedEntries(currentFile, elsewhere).definitions),
+    elsewhere,
   );
   const scope = latexUnitScope(snapshot.latexUnits);
   const diagnostics: Diagnostic[] = [];

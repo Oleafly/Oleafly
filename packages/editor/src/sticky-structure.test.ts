@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { EditorState, Text } from "@codemirror/state";
-import { STICKY_MAX_LINES, scopesAtLine, stickyScopes } from "./sticky-structure";
+import { latexBlocks, STICKY_MAX_LINES, scopesAtLine, stickyScopes } from "./sticky-structure";
 import { typstStickyScopes } from "./typst-structure";
 import { loadTypstParser, typstLanguage } from "./typst";
 import { parsedState } from "./visual/test-document";
@@ -290,6 +290,66 @@ describe("stickyScopes", () => {
     const huge = Text.of(new Array(STICKY_MAX_LINES + 2).fill("\\section{A}"));
 
     expect(stickyScopes(huge)).toEqual([]);
+  });
+});
+
+describe("latexBlocks", () => {
+  const stateOf = (...lines: string[]) => EditorState.create({ doc: lines.join("\n") });
+
+  function blocks(...lines: string[]): string[] {
+    const state = stateOf(...lines);
+    const lineAt = (position: number) => state.doc.lineAt(position).number;
+    return latexBlocks(state).map(({ name, from, end, to }) =>
+      end === null ? `${name} ${lineAt(from)}-${lineAt(to)} open` : `${name} ${lineAt(from)}-${lineAt(end)}`,
+    );
+  }
+
+  it("lists every environment that spans lines, outer ones first", () => {
+    expect(
+      blocks(
+        "\\begin{itemize}",
+        "\\begin{itemize}",
+        "\\begin{center}x\\end{center}",
+        "\\end{itemize}",
+        "\\end{itemize}",
+        "\\begin{align*}",
+        "\\end{align*}",
+      ),
+    ).toEqual(["itemize 1-5", "itemize 2-4", "align* 6-7"]);
+  });
+
+  it("points at the commands themselves, not at the start of their lines", () => {
+    const state = stateOf("  \\begin{proof}", "x", "  \\end{proof} text");
+    const [{ from, end, to }] = latexBlocks(state);
+    expect([state.sliceDoc(from, from + 6), state.sliceDoc(end ?? 0, to)]).toEqual(["\\begin", "\\end{proof}"]);
+  });
+
+  it("leaves an environment open until the next heading, the end around it or the end of the text", () => {
+    expect(blocks("\\begin{figure}", "a", "\\section{B}", "b")).toEqual(["figure 1-2 open"]);
+    expect(blocks("\\begin{proof}", "\\begin{figure}", "a", "\\end{proof}")).toEqual(["proof 1-4", "figure 2-3 open"]);
+    expect(blocks("\\begin{figure}", "a", "b")).toEqual(["figure 1-3 open"]);
+    expect(blocks("\\begin{figure}", "\\begin{document}", "\\end{figure}", "\\end{document}")).toEqual(["figure 1-1 open"]);
+  });
+
+  it("ignores an end without a beginning, definitions, comments and verbatim text", () => {
+    expect(
+      blocks(
+        "\\end{proof}",
+        "\\newenvironment{note}{\\begin{center}}{\\end{center}}",
+        "% \\begin{figure}",
+        "\\begin{verbatim}",
+        "\\begin{figure}",
+        "\\end{verbatim}",
+        "\\begin{comment}",
+        "\\begin{figure}",
+        "\\end{comment}",
+      ),
+    ).toEqual(["verbatim 4-6", "comment 7-9"]);
+  });
+
+  it("reads each version of the text once", () => {
+    const state = stateOf("\\begin{proof}", "\\end{proof}");
+    expect(latexBlocks(state.update({ selection: { anchor: 3 } }).state)).toBe(latexBlocks(state));
   });
 });
 

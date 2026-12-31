@@ -1,0 +1,178 @@
+{
+  "cases": [
+    {
+      "name": "one block",
+      "text": "a\n\\begin{filecontents}{refs.bib}\n@misc{a,\n  year = {2024}\n}\n\\end{filecontents}\nb",
+      "found": [
+        {
+          "name": "refs.bib",
+          "body": "@misc{a,\n  year = {2024}\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "a star, options, spaces and a comment",
+      "text": "  \\begin {filecontents*} [overwrite, noheader] {my refs.bib} % the entries\n@misc{a,\n  year = {2024}\n}\n\\end {filecontents*}",
+      "found": [
+        {
+          "name": "my refs.bib",
+          "body": "@misc{a,\n  year = {2024}\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "a name in quotes",
+      "text": "\\begin{filecontents}{\"my refs.bib\"}\n@misc{a,\n  year = {2024}\n}\n\\end{filecontents}",
+      "found": [
+        {
+          "name": "my refs.bib",
+          "body": "@misc{a,\n  year = {2024}\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "a name from the document",
+      "text": "\\begin{filecontents*}{\\jobname.bib}\n@misc{a,\n  year = {2024}\n}\n\\end{filecontents*}",
+      "found": [
+        {
+          "name": "\\jobname.bib",
+          "body": "@misc{a,\n  year = {2024}\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "a folder and capitals in the name",
+      "text": "\\begin{filecontents}{ bib/Refs.BIB }\n@misc{a,\n  year = {2024}\n}\n\\end{filecontents}",
+      "found": [
+        {
+          "name": "bib/Refs.BIB",
+          "body": "@misc{a,\n  year = {2024}\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "two blocks around another file",
+      "text": "\\begin{filecontents}{a.bib}\n@misc{a,\n  year = {2024}\n}\n\\end{filecontents}\n\\begin{filecontents}{notes.sty}\n\\def\\x{}\n\\end{filecontents}\n\\begin{filecontents}{b.bib}\n@misc{b,}\n\\end{filecontents}",
+      "found": [
+        {
+          "name": "a.bib",
+          "body": "@misc{a,\n  year = {2024}\n}\n"
+        },
+        {
+          "name": "b.bib",
+          "body": "@misc{b,}\n"
+        }
+      ]
+    },
+    {
+      "name": "a commented header",
+      "text": "% \\begin{filecontents}{refs.bib}\n@misc{a,\n  year = {2024}\n}\n\\end{filecontents}",
+      "found": []
+    },
+    {
+      "name": "a percent sign that is printed",
+      "text": "50\\% \\begin{filecontents}{refs.bib}\n@misc{a,\n  year = {2024}\n}\n\\end{filecontents}",
+      "found": [
+        {
+          "name": "refs.bib",
+          "body": "@misc{a,\n  year = {2024}\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "a comment after an escaped backslash",
+      "text": "\\\\% \\begin{filecontents}{refs.bib}\n@misc{a,\n  year = {2024}\n}\n\\end{filecontents}",
+      "found": []
+    },
+    {
+      "name": "a header cut short",
+      "text": "\\begin{filecontents}{refs.bib\n@misc{a,\n  year = {2024}\n}\n\\end{filecontents}",
+      "found": []
+    },
+    {
+      "name": "another environment",
+      "text": "\\begin{filecontentsx}{refs.bib}\n@misc{a,\n  year = {2024}\n}\n\\end{filecontents}",
+      "found": []
+    },
+    {
+      "name": "the word alone",
+      "text": "filecontents refs.bib\n@misc{a,}",
+      "found": []
+    },
+    {
+      "name": "a block that never ends",
+      "text": "\\begin{filecontents}{a.bib}\n@misc{a,",
+      "found": [
+        {
+          "name": "a.bib",
+          "body": "@misc{a,"
+        }
+      ]
+    },
+    {
+      "name": "a header on the last line",
+      "text": "text\n\\begin{filecontents}{a.bib}",
+      "found": []
+    },
+    {
+      "name": "a header with one empty line after it",
+      "text": "\\begin{filecontents}{a.bib}\n",
+      "found": [
+        {
+          "name": "a.bib",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "an empty block",
+      "text": "\\begin{filecontents}{a.bib}\n\\end{filecontents}",
+      "found": [
+        {
+          "name": "a.bib",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "text in front of the end",
+      "text": "\\begin{filecontents}{a.bib}\n@misc{a,} \\end{filecontents}",
+      "found": [
+        {
+          "name": "a.bib",
+          "body": "@misc{a,} "
+        }
+      ]
+    },
+    {
+      "name": "a header inside a block",
+      "text": "\\begin{filecontents}{a.bib}\n\\begin{filecontents}{b.bib}\n@misc{b,}\n\\end{filecontents}",
+      "found": [
+        {
+          "name": "a.bib",
+          "body": "\\begin{filecontents}{b.bib}\n@misc{b,}\n"
+        }
+      ]
+    },
+    {
+      "name": "wide letters in front of the block",
+      "text": "😀 é א\n\\begin{filecontents}{refs.bib}\n@misc{𝐱,}\n\\end{filecontents}",
+      "found": [
+        {
+          "name": "refs.bib",
+          "body": "@misc{𝐱,}\n"
+        }
+      ]
+    },
+    {
+      "name": "Windows line ends",
+      "text": "\\begin{filecontents}{refs.bib}\r\n@misc{a,}\r\n\\end{filecontents}\r\n",
+      "found": [
+        {
+          "name": "refs.bib",
+          "body": "@misc{a,}\r\n"
+        }
+      ]
+    }
+  ]
+}

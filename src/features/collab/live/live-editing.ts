@@ -8,6 +8,7 @@ import {
 } from "@/lib/collab-live-bridge";
 import { i18n } from "@/i18n";
 import { mirrorFileText, noteCoauthorText } from "@/lib/live-file-mirror";
+import { keepOthersEdits } from "@/lib/opened-text";
 import { logError } from "@/lib/log";
 import { toast } from "@/lib/toast";
 import {
@@ -131,7 +132,11 @@ export function startLiveEditing(live: LiveSession): () => void {
       mirrorFileText(projectId, path, text);
       indexer.schedule(path);
     },
-    coauthorEdited: (path, text) => noteCoauthorText(projectId, path, text),
+    coauthorEdited: (path, text) => {
+      const before = useFilesStore.getState().files[path];
+      if (before) keepOthersEdits(projectId, path, before.content, text);
+      noteCoauthorText(projectId, path, text);
+    },
     detached: (path, text, edited, shared) => {
       const files = useFilesStore.getState();
       if (files.projectId !== projectId) return;

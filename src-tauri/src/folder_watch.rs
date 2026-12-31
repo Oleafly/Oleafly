@@ -270,7 +270,8 @@ fn wake_next(next: Option<(Restart, u64)>) {
 }
 
 pub(crate) use oleafly_core::own_writes::{
-    is_own as is_own_write, note_removal as note_own_removal, note_write as note_own_write,
+    is_own as is_own_write, note_removal as note_own_removal, note_saved as note_own_save,
+    note_write as note_own_write,
 };
 
 static BUILD_SCRATCH: Mutex<Vec<(u64, Vec<PathBuf>)>> = Mutex::new(Vec::new());

@@ -17,11 +17,17 @@ import {
   TYPST_LABEL_PATTERN,
   typstAutolinkEnd,
 } from "@oleafly/editor/typst-syntax";
-import { type BibliographyEngine, bibliographyCandidatePaths } from "@oleafly/latex";
+import {
+  type BibliographyEngine,
+  bibliographyCandidatePaths,
+  type EmbeddedBibliography,
+  embeddedBibliographiesIn,
+} from "@oleafly/latex";
 import { type LatexSearchPaths, latexSearchPaths } from "@oleafly/editor/file-references";
 import { astAugmentLatexFile } from "./latex-ast";
 import { latexUnitFacts } from "./latex-units";
 import { bibliographyEntrySummary } from "./bibliography-summary";
+import { embeddedBibliographyEntries } from "./embedded-bibliography";
 import { parseBibtexIntelligence } from "./parse-bibtex";
 import { parseHayagrivaIntelligence } from "./parse-hayagriva";
 import { THEOREM_ENVIRONMENT_DETAIL } from "./resolution";
@@ -3302,6 +3308,7 @@ function analyzeLatexBody(
   context: LegacyContext,
   ignored: LatexIgnoredRange[],
   masked: string,
+  bibliographies: readonly EmbeddedBibliography[],
   diagnostics: ProjectDiagnostic[],
 ): {
   partial: boolean;
@@ -3334,7 +3341,7 @@ function analyzeLatexBody(
   if (novalidate.fileDisabled) {
     return { partial: false, packageRefs, searchPaths, unitFacts };
   }
-  const checked = maskNovalidateRegions(masked, novalidate.regions);
+  const checked = maskNovalidateRegions(masked, [...novalidate.regions, ...bibliographies]);
   const delimiterPartial = addDelimiterDiagnostics(
     file,
     source,
@@ -3460,12 +3467,15 @@ export function analyzeProjectFile(
   let packageRefs: PackageReference[] = [];
   let searchPaths = NO_SEARCH_PATHS;
   let unitFacts: LatexUnitFacts | undefined;
+  let embedded: ReturnType<typeof embeddedBibliographyEntries> = null;
   if (engine === "latex") {
-    const latex = analyzeLatexBody(context, ignored, masked, diagnostics);
+    const bibliographies = embeddedBibliographiesIn(masked);
+    const latex = analyzeLatexBody(context, ignored, masked, bibliographies, diagnostics);
     partial = latex.partial;
     packageRefs = latex.packageRefs;
     searchPaths = latex.searchPaths;
     unitFacts = latex.unitFacts;
+    embedded = embeddedBibliographyEntries(file, source, bibliographies, sourceRevision);
   } else if (engine === "markdown") {
     partial = markdownAdditionalSyntax(
       file,
@@ -3504,11 +3514,12 @@ export function analyzeProjectFile(
       uniqueDefinitions,
       context.fullRanges,
     ),
-    definitions: uniqueDefinitions,
-    uses: uniqueUses,
+    definitions: [...uniqueDefinitions, ...(embedded?.definitions ?? [])],
+    uses: [...uniqueUses, ...(embedded?.uses ?? [])],
     edges: uniqueEdges,
     diagnostics,
-    bibliographyEntries,
+    bibliographyEntries: [...bibliographyEntries, ...(embedded?.bibliographyEntries ?? [])],
+    ...(embedded ? { embeddedBibliographies: embedded.embeddedBibliographies } : {}),
     ...(packageRefs.length ? { packageRefs } : {}),
     ...(searchPaths.graphics.length || searchPaths.svg.length
       ? { latexSearchPaths: searchPaths }

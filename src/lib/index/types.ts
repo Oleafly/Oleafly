@@ -1,7 +1,7 @@
 import type { LatexUnitScope } from "@/lib/project-intelligence/latex-units";
 
 export type DefKind = "label" | "macro" | "bibentry" | "theorem" | "glossary" | "environment" | "section" | "file";
-export type UseKind = "ref" | "cite" | "atuse" | "macrouse" | "envuse" | "glossaryuse" | "inputedge";
+export type UseKind = "ref" | "cite" | "atuse" | "bibcopy" | "macrouse" | "envuse" | "glossaryuse" | "inputedge";
 export type SymKind = DefKind | UseKind;
 
 export interface Sym {

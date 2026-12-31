@@ -72,6 +72,21 @@ describe("textDirection", () => {
     expect(directions(editor)).toEqual(["rtl", "rtl", "ltr", "ltr"]);
   });
 
+  it("directs entries in filecontents the way it does in a .bib file", () => {
+    const entry = ["@book{key,", "  title = {کتاب LaTeX فارسی},", "  note = \"یادداشت\",", "}"];
+    const shown = (editor: EditorView) =>
+      [...editor.contentDOM.querySelectorAll<HTMLElement>(".cm-line")].map((line) => [line.dir, line.innerHTML]);
+    const bibliography = shown(open("refs.bib", [...entry, ""].join("\n"))).slice(0, 4);
+    view?.destroy();
+    const editor = open(
+      "visual.tex",
+      [String.raw`\begin{filecontents}{refs.bib}`, ...entry, String.raw`\end{filecontents}`, "کتاب"].join("\n"),
+    );
+    expect(directions(editor)).toEqual(["ltr", ...bibliography.map(([dir]) => dir || "ltr"), "ltr", "rtl"]);
+    const text = (html: string) => html.replaceAll(/<\/?span(?: class="ͼ[^"]*")?>/g, "");
+    expect(shown(editor).slice(1, 5).map(([, html]) => text(html))).toEqual(bibliography.map(([, html]) => text(html)));
+  });
+
   it("nests the argument of a command inside right-to-left prose", () => {
     const line = String.raw`متن \footnote{یک \emph{مهم} دو} ادامه`;
     const editor = open("main.tex", line);

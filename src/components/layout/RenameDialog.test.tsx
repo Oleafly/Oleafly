@@ -93,8 +93,12 @@ describe("RenameDialog", () => {
     expect(screen.getByLabelText(copy.commit)).toBeEnabled();
   });
 
-  it("refuses a name that already exists", async () => {
+  it.each([
+    ["label", copy.symbolKinds.label],
+    ["bibcopy", copy.symbolKinds.bibentry],
+  ] as const)("refuses a name that already exists for a %s", async (kind, called) => {
     mocks.renamePlan.mockReturnValue({ edits: [], fileCount: 0, collision: true });
+    useRenameStore.setState({ sym: { ...SYMBOL, kind } });
     render(<RenameDialog />);
     const user = userEvent.setup();
     const field = screen.getByLabelText(copy.newName);
@@ -103,7 +107,7 @@ describe("RenameDialog", () => {
     expect(
       await screen.findByText(
         copy.collision
-          .replace("{{kind}}", copy.symbolKinds.label)
+          .replace("{{kind}}", called)
           .replace("{{name}}", "sec:taken"),
       ),
     ).toBeInTheDocument();

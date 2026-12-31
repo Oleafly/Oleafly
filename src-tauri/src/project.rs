@@ -2619,10 +2619,10 @@ pub(crate) fn write_project_bytes(
     }
     if location.kind == ProjectKind::Library {
         atomic_write(target, bytes).map_err(failed)?;
+        crate::folder_watch::note_own_save(target, bytes);
         if path == NOTE_FILE {
             crate::note_index::note_file_written(project_id, bytes);
         }
-        crate::folder_watch::note_own_write(target);
         crate::agent_turns::note_app_write(project_id, path);
         if crate::collab::live::wants_local_events(project_id) {
             crate::collab::live::app_wrote(project_id, path);
@@ -2634,10 +2634,10 @@ pub(crate) fn write_project_bytes(
         location.ensure_linked_state(&backups)
     })
     .map_err(|failure| folder.describe(target, path, failure, |failure| failed(failure.into())))?;
+    crate::folder_watch::note_own_save(target, bytes);
     if path == NOTE_FILE {
         crate::note_index::note_file_written(project_id, bytes);
     }
-    crate::folder_watch::note_own_write(target);
     crate::agent_turns::note_app_write(project_id, path);
     Ok(true)
 }
@@ -9729,6 +9729,42 @@ mod tests {
         assert!(solo_written);
         assert_eq!(shared_change, None);
         assert_eq!(solo_change, None);
+    }
+
+    #[test]
+    fn a_file_another_program_rewrites_during_a_save_is_never_taken_for_ours() {
+        let library = crate::collab::testing::TempLibrary::new();
+        let library_root = library.project("rewritten-during-save", &[]);
+        let folder = tempfile::tempdir().unwrap();
+        let linked = crate::linked_registry::register_folder_for_test(folder.path());
+        let linked_root = crate::project_location::locate(&linked.id).unwrap().root;
+
+        for (project_id, root) in [
+            ("rewritten-during-save", library_root),
+            (linked.id.as_str(), linked_root),
+        ] {
+            let target = root.join("main.tex");
+            for round in 0..20 {
+                let saved = format!("saved by Oleafly {round}\n");
+                let (seen, path) = (saved.clone(), target.clone());
+                let formatter = std::thread::spawn(move || {
+                    let pause = || std::thread::sleep(std::time::Duration::from_millis(1));
+                    while std::fs::read_to_string(&path).unwrap_or_default() != seen {
+                        pause();
+                    }
+                    while std::fs::write(&path, format!("{seen}formatted\n")).is_err() {
+                        pause();
+                    }
+                });
+                super::write_project_bytes(project_id, &target, "main.tex", saved.as_bytes())
+                    .unwrap();
+                formatter.join().unwrap();
+                assert!(
+                    !crate::folder_watch::is_own_write(&target),
+                    "{project_id}, round {round}"
+                );
+            }
+        }
     }
 
     #[test]

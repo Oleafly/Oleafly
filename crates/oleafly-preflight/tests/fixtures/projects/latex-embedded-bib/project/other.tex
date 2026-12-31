@@ -1,0 +1,9 @@
+\documentclass{article}
+\begin{filecontents}{refs.bib}
+@misc{otherkey, title = {From another document}, year = {2016}}
+@misc{sample2023, title = {Another document's entry}, year = {2015}}
+\end{filecontents}
+\begin{document}
+\cite{otherkey}
+\bibliography{refs}
+\end{document}

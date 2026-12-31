@@ -91,6 +91,14 @@ export function rootsReaching(units: LatexUnits, path: string): string[] {
   });
 }
 
+export function onlyInOtherDocuments(mainDoc: string, path: string): boolean {
+  const known = useCompileRootStore.getState().latexUnits;
+  if (known?.projectId !== useFilesStore.getState().projectId || !known?.units.roots.includes(mainDoc)) return false;
+  const { roots, bibliographies } = known.units;
+  const documents = [...rootsReaching(known.units, path), ...roots.filter((root) => bibliographies?.[root]?.includes(path))];
+  return documents.length > 0 && !documents.includes(mainDoc);
+}
+
 function includingRoot(files: FilesState, projectId: string, path: string, stored: string): string | null {
   const known = useCompileRootStore.getState().latexUnits;
   if (known?.projectId !== projectId) return null;

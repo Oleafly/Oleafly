@@ -988,6 +988,31 @@
         "description": "Hold gjeldende seksjoner, overskrifter og miljøer øverst mens du ruller.",
         "label": "Klebrig rulling"
       },
+      "blockRail": {
+        "description": "Tegn en linje ved siden av linjenumrene fra begynnelsen til slutten av blokken markøren står i: et LaTeX-miljø, en BibTeX-oppføring eller en Typst-blokk. Klikk på den for å hoppe mellom de to endene.",
+        "label": "Linje for gjeldende blokk",
+        "options": {
+          "off": "Av",
+          "block": "Gjeldende blokk",
+          "blockAndParent": "Gjeldende og ytre blokk"
+        }
+      },
+      "changeMarks": {
+        "description": "Merk linjene du har lagt til, endret eller slettet siden du åpnet filen. Merkene blir stående når du lagrer, og når du angrer en endring, forsvinner merket.",
+        "label": "Merker for endrede linjer"
+      },
+      "indentGuides": {
+        "description": "Tegn en tynn linje for hvert innrykksnivå. Linjer som brettes, fortsetter med innrykket de begynte med.",
+        "label": "Innrykkslinjer"
+      },
+      "bracketColors": {
+        "description": "Fargelegg parenteser som hører sammen, etter hvor dypt de ligger. Fargene kommer fra editortemaet.",
+        "label": "Fargede parentespar"
+      },
+      "minimap": {
+        "description": "Vis et lite bilde av filen ved høyre kant. Klikk eller dra i det for å rulle. Det skjules i Visuell modus og i smale ruter.",
+        "label": "Minikart"
+      },
       "theme": {
         "description": "Velg et editortema for lys modus og ett for mørk modus. Editoren viser det som passer til appen.",
         "label": "Editortema"

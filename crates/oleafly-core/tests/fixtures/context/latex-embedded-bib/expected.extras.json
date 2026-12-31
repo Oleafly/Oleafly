@@ -1,0 +1,18 @@
+{
+  "missing_files": [
+    {
+      "file": "main.tex",
+      "kind": "bibliography",
+      "line": 25,
+      "target": "gone"
+    }
+  ],
+  "packages": [],
+  "roles": {
+    "chapters/one.tex": "source",
+    "main.tex": "main",
+    "shared.bib": "bibliography"
+  },
+  "unused_cites": [],
+  "unused_labels": []
+}

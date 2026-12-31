@@ -842,6 +842,14 @@
     "suggestInSource": "Buradaki değişiklikleriniz öneri olur ve görsel mod bunları gösteremez. Düzenleme önermek için kaynak görünümüne geçin."
   },
   "package": {
+    "fold": {
+      "foldLine": "Satırı daralt",
+      "unfoldLine": "Satırı genişlet"
+    },
+    "rail": {
+      "block": "{{name}} · satır {{range}}",
+      "unclosed": "{{name}} · satır {{line}} · kapatılmamış"
+    },
     "search": {
       "panel": "Bul ve değiştir",
       "toggleReplace": "Değiştirmeyi aç/kapat",

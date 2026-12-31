@@ -23,8 +23,12 @@ describe("function key text", () => {
     expect(withoutFunctionKeyText(`Say hello in five words.${END}${APPLE_LOGO}`)).toBe(`Say hello in five words.${APPLE_LOGO}`);
   });
 
-  it("knows the Carbon codes the arrow keys carry, and no other control character", () => {
+  it("knows the Carbon codes the arrow, Home and End keys carry, and no other control character", () => {
     expect(onlyFunctionKeyText("\u001D\u001D")).toBe(true);
+    expect(onlyFunctionKeyText("\u0001\u0004")).toBe(true);
+    expect(functionKeyTextOffsets("\u0004a\u0001")).toEqual([0, 2]);
+    expect(hasFunctionKeyText("\u0003")).toBe(false);
+    expect(hasFunctionKeyText("\v\f")).toBe(false);
     expect(hasFunctionKeyText("\u001C")).toBe(true);
     expect(hasFunctionKeyText("\u001F")).toBe(true);
     expect(hasFunctionKeyText("\u001B")).toBe(false);

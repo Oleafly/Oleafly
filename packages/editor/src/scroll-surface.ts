@@ -1,6 +1,6 @@
 import { forceParsing, syntaxTreeAvailable } from "@codemirror/language";
 import type { Extension } from "@codemirror/state";
-import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
+import { type BlockInfo, BlockType, EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import {
   attachOverlayScrollbar,
   NATIVE_SCROLLBAR_HIDDEN_CLASS,
@@ -48,7 +48,11 @@ export function editorOverlayScrollbars(): Extension {
   return [nativeScrollbarHidden, overlayScrollbarPlugin];
 }
 
-const END_ROOM = "--cm-end-room";
+export function textBlock(block: BlockInfo): BlockInfo {
+  return Array.isArray(block.type) ? (block.type.find(({ type }) => type === BlockType.Text) ?? block) : block;
+}
+
+export const END_ROOM = "--cm-end-room";
 const END_ROOM_PX = 36;
 
 const endRoomTheme = EditorView.baseTheme({
@@ -65,9 +69,11 @@ const endRoomTheme = EditorView.baseTheme({
   },
 });
 
-const endRoomMargin = EditorView.scrollMargins.of((view) =>
-  view.dom.style.getPropertyValue(END_ROOM) ? { right: END_ROOM_PX } : null,
-);
+export function editorEndRoomPx(view: EditorView): number {
+  return view.dom.style.getPropertyValue(END_ROOM) ? END_ROOM_PX : 0;
+}
+
+const endRoomMargin = EditorView.scrollMargins.of((view) => ({ right: editorEndRoomPx(view) }));
 
 export function editorEndRoom(): Extension {
   return [endRoomTheme, endRoomMargin];

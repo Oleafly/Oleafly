@@ -2,8 +2,9 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use oleafly_preflight::jsre::JsRegex;
+use oleafly_preflight::latex::filecontents::embedded_bibliography_name;
 use oleafly_preflight::latex::lexical::{
-    is_command_unit, latex_balanced_group_end, latex_inline_verbatim_span,
+    is_command_unit, latex_balanced_group_end, latex_inline_verbatim_span, latex_url_argument_end,
 };
 use oleafly_preflight::latex::novalidate::{
     novalidate_directive_at, skip_novalidate_region, Novalidate,
@@ -13,6 +14,7 @@ use oleafly_preflight::msg;
 use oleafly_preflight::text::{index_of_units, js_trim, to_units, units_eq_str, SourceText};
 use oleafly_preflight::types::Severity;
 
+use crate::bibtex::{unmatched_entry_braces, UnmatchedBrace};
 use crate::diagnostic::{compare, LintDiagnostic, LintSource};
 use crate::xparse::validate_xparse_argument_specification;
 
@@ -40,6 +42,7 @@ const VERBATIM_ENVIRONMENTS: &[&str] = &[
     "minted",
     "comment",
 ];
+const FILE_CONTENTS: &[&str] = &["filecontents", "filecontents*"];
 const REQUIRED_BRACED_COMMANDS: &[&str] = &[
     "documentclass",
     "usepackage",
@@ -571,6 +574,14 @@ fn open_math_errors(frames: &[OpenMath]) -> impl Iterator<Item = LintDiagnostic>
     })
 }
 
+fn writes_bibliography(text: &[u16], begin: usize, environment: &str) -> bool {
+    if !FILE_CONTENTS.contains(&environment) {
+        return false;
+    }
+    let line_end = index_of_units(text, &[NEWLINE], begin).unwrap_or(text.len());
+    embedded_bibliography_name(&String::from_utf16_lossy(&text[begin..line_end])).is_some()
+}
+
 impl Scan<'_> {
     fn comment_step(&mut self, cursor: usize) -> Option<usize> {
         let text = self.text;
@@ -767,6 +778,18 @@ impl Scan<'_> {
         argument_end + 1
     }
 
+    fn check_entry_braces(&mut self, from: usize, to: usize) {
+        for UnmatchedBrace { at, opening } in unmatched_entry_braces(&self.text[from..to]) {
+            let message = if opening {
+                msg!("latex.lint.unclosedOpeningBrace")
+            } else {
+                msg!("latex.lint.unmatchedClosingBrace")
+            };
+            self.diagnostics
+                .push(error(from + at, from + at + 1, message));
+        }
+    }
+
     fn begin_environment_step(
         &mut self,
         cursor: usize,
@@ -774,10 +797,16 @@ impl Scan<'_> {
         argument: &str,
     ) -> usize {
         let text = self.text;
-        if VERBATIM_ENVIRONMENTS.contains(&argument) {
+        let bibliography = writes_bibliography(text, cursor, argument);
+        if bibliography || VERBATIM_ENVIRONMENTS.contains(&argument) {
             let closing: Vec<u16> = format!("\\end{{{argument}}}").encode_utf16().collect();
             return match index_of_units(text, &closing, argument_end + 1) {
-                Some(close) => close + closing.len(),
+                Some(close) => {
+                    if bibliography {
+                        self.check_entry_braces(argument_end + 1, close);
+                    }
+                    close + closing.len()
+                }
                 None => {
                     self.diagnostics.push(error(
                         cursor,
@@ -930,6 +959,9 @@ impl Scan<'_> {
             || units_eq_str(command_units, "mintinline")
         {
             return Some(self.inline_verbatim_step(cursor, command_end, &command));
+        }
+        if let Some(end) = latex_url_argument_end(text, cursor, command_end) {
+            return Some(end);
         }
         self.validate_command_arguments(cursor, command_end, &command);
         if !self.math.is_empty() && TEXT_MODE_COMMANDS.contains(&command.as_str()) {

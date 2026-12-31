@@ -63,6 +63,13 @@ pub fn note_write(path: &Path) {
     note_stamp(path, file_stamp(path));
 }
 
+pub fn note_saved(path: &Path, bytes: &[u8]) {
+    let stamp = file_stamp(path);
+    if std::fs::read(path).is_ok_and(|current| current == bytes) {
+        note_stamp(path, stamp);
+    }
+}
+
 pub fn note_stamp(path: &Path, stamp: Option<Stamp>) {
     if let Some(stamp) = stamp {
         remember(path, Some(stamp));
@@ -115,7 +122,8 @@ pub fn is_own(path: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        commit_own, file_stamp, is_own, note_removal, note_stamp, note_write, stamp_of, write_own,
+        commit_own, file_stamp, is_own, note_removal, note_saved, note_stamp, note_write, stamp_of,
+        write_own,
     };
     use std::path::Path;
     use std::time::{Duration, SystemTime};
@@ -198,6 +206,23 @@ mod tests {
         commit_own(staged, &target).unwrap();
         assert!(is_own(&target));
         std::fs::write(&target, "Hello there!\n").unwrap();
+        assert!(!is_own(&target));
+    }
+
+    #[test]
+    fn a_save_is_ours_only_while_the_file_still_holds_what_we_saved() {
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("main.tex");
+        std::fs::write(&target, "Hello\n").unwrap();
+        note_saved(&target, b"Hello\n");
+        assert!(is_own(&target));
+
+        std::fs::write(&target, "Hello, formatted\n").unwrap();
+        note_saved(&target, b"Hello again\n");
+        assert!(!is_own(&target));
+
+        std::fs::remove_file(&target).unwrap();
+        note_saved(&target, b"Hello again\n");
         assert!(!is_own(&target));
     }
 }

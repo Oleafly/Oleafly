@@ -302,6 +302,12 @@
   --cm-meta: #a78bfa;
   --cm-tag: #6e7bf2;
   --cm-operator: #8b92a8;
+  --cm-theme-bracket-1: var(--cm-number);
+  --cm-theme-bracket-2: var(--cm-meta);
+  --cm-theme-bracket-3: var(--cm-string);
+  --cm-theme-added: var(--cm-string);
+  --cm-theme-modified: var(--cm-number);
+  --cm-theme-deleted: #eb5757;
 }
 
 [data-editor-theme="github-dark"] {
@@ -342,6 +348,11 @@
   --cm-meta: #ff79c6;
   --cm-tag: #50fa7b;
   --cm-operator: #ff79c6;
+  --cm-theme-bracket-1: var(--cm-variable);
+  --cm-theme-bracket-2: var(--cm-number);
+  --cm-theme-bracket-3: var(--cm-tag);
+  --cm-theme-modified: #8be9fd;
+  --cm-theme-deleted: #ff5555;
 }
 
 [data-editor-theme="nord"] {
@@ -362,6 +373,12 @@
   --cm-meta: #5e81ac;
   --cm-tag: #88c0d0;
   --cm-operator: #81a1c1;
+  --cm-theme-bracket-1: var(--cm-string);
+  --cm-theme-bracket-2: var(--cm-number);
+  --cm-theme-bracket-3: var(--cm-tag);
+  --cm-theme-added: var(--cm-string);
+  --cm-theme-modified: #ebcb8b;
+  --cm-theme-deleted: #bf616a;
 }
 
 [data-editor-theme="tokyo-night"] {
@@ -382,6 +399,12 @@
   --cm-meta: #7aa2f7;
   --cm-tag: #f7768e;
   --cm-operator: #89ddff;
+  --cm-theme-bracket-1: var(--cm-number);
+  --cm-theme-bracket-2: var(--cm-keyword);
+  --cm-theme-bracket-3: var(--cm-meta);
+  --cm-theme-added: var(--cm-string);
+  --cm-theme-modified: var(--cm-meta);
+  --cm-theme-deleted: var(--cm-tag);
 }
 
 [data-editor-theme="rose-pine"] {
@@ -402,6 +425,12 @@
   --cm-meta: #c4a7e7;
   --cm-tag: #eb6f92;
   --cm-operator: #9ccfd8;
+  --cm-theme-bracket-1: var(--cm-string);
+  --cm-theme-bracket-2: var(--cm-meta);
+  --cm-theme-bracket-3: var(--cm-operator);
+  --cm-theme-added: var(--cm-operator);
+  --cm-theme-modified: var(--cm-string);
+  --cm-theme-deleted: var(--cm-tag);
 }
 
 [data-editor-theme="catppuccin"] {
@@ -422,6 +451,12 @@
   --cm-meta: #f9e2af;
   --cm-tag: #f38ba8;
   --cm-operator: #89dceb;
+  --cm-theme-bracket-1: var(--cm-number);
+  --cm-theme-bracket-2: var(--cm-keyword);
+  --cm-theme-bracket-3: var(--cm-operator);
+  --cm-theme-added: var(--cm-string);
+  --cm-theme-modified: var(--cm-meta);
+  --cm-theme-deleted: var(--cm-tag);
 }
 
 [data-editor-theme="one-dark"] {
@@ -442,6 +477,12 @@
   --cm-meta: #e5c07b;
   --cm-tag: #e06c75;
   --cm-operator: #56b6c2;
+  --cm-theme-bracket-1: var(--cm-meta);
+  --cm-theme-bracket-2: var(--cm-keyword);
+  --cm-theme-bracket-3: var(--cm-operator);
+  --cm-theme-added: var(--cm-string);
+  --cm-theme-modified: var(--cm-meta);
+  --cm-theme-deleted: var(--cm-tag);
 }
 
 [data-editor-theme="paper"] {
@@ -465,6 +506,11 @@
   --cm-theme-formatting: #49693a;
   --cm-theme-environment: #5d6b2d;
   --cm-theme-reference: #74467a;
+  --cm-theme-bracket-1: var(--cm-number);
+  --cm-theme-bracket-2: var(--cm-theme-reference);
+  --cm-theme-bracket-3: var(--cm-string);
+  --cm-theme-added: var(--cm-theme-formatting);
+  --cm-theme-modified: var(--cm-string);
 }
 
 [data-editor-theme="one-light"] {
@@ -485,6 +531,12 @@
   --cm-meta: #c18401;
   --cm-tag: #e45649;
   --cm-operator: #0184bc;
+  --cm-theme-bracket-1: var(--cm-number);
+  --cm-theme-bracket-2: var(--cm-keyword);
+  --cm-theme-bracket-3: var(--cm-operator);
+  --cm-theme-added: var(--cm-string);
+  --cm-theme-modified: var(--cm-operator);
+  --cm-theme-deleted: var(--cm-tag);
 }
 
 .wysiwyg-content .ProseMirror {

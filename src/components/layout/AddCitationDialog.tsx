@@ -165,8 +165,8 @@ function CitationDialog() {
   const [bibliographies, bibliography, setBibliography] = useBibliographies(target);
   const keyId = useId();
   const { hits: zoteroHits } = useZoteroSearch(source === "zotero" ? query : "", 8);
-  const doiFiles = useMemo(() => bibliographyFilesByDoi(), []);
-  const taken = useMemo(() => projectBibliography().keys, []);
+  const doiFiles = useMemo(() => bibliographyFilesByDoi(target), [target]);
+  const taken = useMemo(() => projectBibliography(target).keys, [target]);
   const entry = source === "bibtex" ? pasted : found;
   const parsed = useMemo(() => entry.trim() !== "" && suggestedCiteKey(entry, taken) !== null, [entry, taken]);
   const ready = parsed && validCiteKey(key) && adding === null;

@@ -34,7 +34,7 @@ export function RenameDialog() {
       return (
         <span className="text-red-500">
           {t(($) => $.shell.renameDialog.collision, {
-            kind: t(($) => $.shell.renameDialog.symbolKinds[sym.kind]),
+            kind: t(($) => $.shell.renameDialog.symbolKinds[sym.kind === "bibcopy" ? "bibentry" : sym.kind]),
             name,
           })}
         </span>

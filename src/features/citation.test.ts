@@ -48,7 +48,7 @@ vi.mock("@/store/settings", () => ({
 
 vi.mock("@/store/project-index", () => ({
   useIndexStore: {
-    getState: () => ({ index: null, rebuildFromDisk: mocks.rebuildFromDisk }),
+    getState: () => ({ index: null, texts: {}, rebuildFromDisk: mocks.rebuildFromDisk }),
   },
 }));
 
@@ -68,13 +68,10 @@ vi.mock("@/lib/tauri", () => ({
 import {
   addCitation,
   addCitations,
-  markdownBibliographyPaths,
   parseCitationFile,
-  selectCitationBibliography,
   suggestedCiteKey,
   validCiteKey,
 } from "./citation";
-import { resolveBibliographyPath } from "@oleafly/latex";
 import { hayagrivaEntries } from "@/lib/citation/hayagriva";
 import { useFolderAccessStore } from "@/store/folder-access";
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";
@@ -152,157 +149,6 @@ beforeEach(() => {
   };
 });
 
-describe("markdownBibliographyPaths", () => {
-  it("reads an inline YAML list", () => {
-    expect(markdownBibliographyPaths(markdown('bibliography: [a.bib, "refs/b.bib"]'))).toEqual([
-      "a.bib",
-      "refs/b.bib",
-    ]);
-  });
-
-  it("drops entries the inline list cannot quote", () => {
-    expect(markdownBibliographyPaths(markdown("bibliography: [ , a.bib]"))).toEqual(["a.bib"]);
-  });
-
-  it("stops a block list at the next unindented key", () => {
-    const source = markdown("bibliography:\n  - first.bib\ntitle: Paper\n  - never.bib");
-    expect(markdownBibliographyPaths(source)).toEqual(["first.bib"]);
-  });
-
-  it("ignores a double-quoted scalar that is not valid JSON", () => {
-    expect(markdownBibliographyPaths(markdown('bibliography: "refs\\qbroken.bib"'))).toEqual([]);
-  });
-
-  it("strips a trailing comment from a scalar", () => {
-    expect(markdownBibliographyPaths(markdown("bibliography: refs.bib # the library"))).toEqual([
-      "refs.bib",
-    ]);
-  });
-
-  it("trims a block list item and keeps its inner spacing", () => {
-    const source = markdown(
-      "bibliography:\n  -   refs/my library.bib   \n  -\t'quoted one.bib'\t\n  -   \n  - last.bib",
-    );
-    expect(markdownBibliographyPaths(source)).toEqual([
-      "refs/my library.bib",
-      "quoted one.bib",
-      "last.bib",
-    ]);
-  });
-
-  it("returns nothing without front matter or a bibliography key", () => {
-    expect(markdownBibliographyPaths("# Paper\n")).toEqual([]);
-    expect(markdownBibliographyPaths(markdown("title: Paper"))).toEqual([]);
-  });
-
-  it("reads a block list from a file saved with CRLF endings", () => {
-    const source = "---\r\nbibliography:\r\n  - refs/a.bib\r\n  -   b.bib  \r\n---\r\n\r\nBody\r\n";
-    expect(markdownBibliographyPaths(source)).toEqual(["refs/a.bib", "b.bib"]);
-  });
-
-  it("skips a block list item that carries a stray carriage return", () => {
-    const source = markdown("bibliography:\n  - good.bib\n  - bro\rken.bib\n  - after.bib");
-    expect(markdownBibliographyPaths(source)).toEqual(["good.bib", "after.bib"]);
-  });
-});
-
-describe("selectCitationBibliography", () => {
-  it("follows a LaTeX declaration and supplies the .bib extension", () => {
-    expect(
-      selectCitationBibliography("latex", "\\bibliography{refs}\n", ["other.bib", "refs.bib"]),
-    ).toBe("refs.bib");
-    expect(
-      selectCitationBibliography("latex", "\\addbibresource{lib/refs.bib}\n", ["lib/refs.bib"]),
-    ).toBe("lib/refs.bib");
-  });
-
-  it("follows a declaration that carries an options bracket", () => {
-    expect(
-      selectCitationBibliography(
-        "latex",
-        "\\addbibresource[location=local]{refs.bib}\n",
-        ["other.bib", "refs.bib"],
-        "main.tex",
-      ),
-    ).toBe("refs.bib");
-    expect(
-      selectCitationBibliography("latex", "\\bibliography*{refs}\n", ["other.bib", "refs.bib"], "main.tex"),
-    ).toBe("refs.bib");
-  });
-
-  it("resolves a declaration the same way the preflight resolver does", () => {
-    expect(
-      selectCitationBibliography(
-        "latex",
-        "\\addbibresource[location=local]{refs.bib}\n",
-        ["other.bib", "refs.bib"],
-        "main.tex",
-      ),
-    ).toBe(
-      resolveBibliographyPath("refs.bib", "main.tex", ["other.bib", "refs.bib"], "biblatex"),
-    );
-  });
-
-  it("prefers the bib file next to the declaring document over a root-level namesake", () => {
-    expect(
-      selectCitationBibliography("latex", "\\bibliography{refs}\n", ["paper/refs.bib"], "paper/main.tex"),
-    ).toBe("paper/refs.bib");
-  });
-
-  it("ignores a commented-out declaration", () => {
-    expect(
-      selectCitationBibliography("latex", "% \\bibliography{refs}\n", ["other.bib", "refs.bib"], "main.tex"),
-    ).toBe("other.bib");
-  });
-
-  it("takes only the first entry of a multi-file LaTeX declaration", () => {
-    expect(
-      selectCitationBibliography("latex", "\\bibliography{first, second}\n", [
-        "second.bib",
-        "first.bib",
-      ]),
-    ).toBe("first.bib");
-  });
-
-  it("follows a Typst declaration", () => {
-    expect(
-      selectCitationBibliography("typst", '#bibliography("lib/refs.bib")\n', ["lib/refs.bib"]),
-    ).toBe("lib/refs.bib");
-  });
-
-  it("matches a declaration against a unique path suffix", () => {
-    expect(
-      selectCitationBibliography("typst", '#bibliography("refs.bib")\n', ["chapters/refs.bib"]),
-    ).toBe("chapters/refs.bib");
-  });
-
-  it("matches a declaration against a unique basename", () => {
-    expect(
-      selectCitationBibliography("typst", '#bibliography("a/refs.bib")\n', ["deep/refs.bib"]),
-    ).toBe("deep/refs.bib");
-  });
-
-  it("trusts a declared relative path the project has not created yet", () => {
-    expect(selectCitationBibliography("latex", "\\bibliography{planned}\n", [])).toBe(
-      "planned.bib",
-    );
-  });
-
-  it("refuses an absolute or escaping declaration and falls back", () => {
-    expect(
-      selectCitationBibliography("typst", '#bibliography("/etc/refs.bib")\n', ["safe.bib"]),
-    ).toBe("safe.bib");
-    expect(
-      selectCitationBibliography("typst", '#bibliography("../outside/refs.bib")\n', []),
-    ).toBe("references.bib");
-  });
-
-  it("falls back to the first bib file, then to a default name", () => {
-    expect(selectCitationBibliography("latex", "no declaration\n", ["only.bib"])).toBe("only.bib");
-    expect(selectCitationBibliography("latex", "no declaration\n", [])).toBe("references.bib");
-  });
-});
-
 describe("citation keys", () => {
   it("accepts only keys BibTeX can read", () => {
     expect(validCiteKey("lovelace2024edge")).toBe(true);
@@ -346,7 +192,7 @@ describe("addCitation", () => {
     );
     expect(mocks.saveFile).toHaveBeenCalledWith("refs.bib");
     expect(mocks.saveFile).toHaveBeenCalledWith("paper.md");
-    expect(mocks.insertAtCursor).toHaveBeenCalledWith("[@lovelace2024edge]");
+    expect(mocks.insertAtCursor).toHaveBeenCalledWith("[@lovelace2024edge]", expect.any(Object));
     expect(mocks.rebuildFromDisk).toHaveBeenCalled();
   });
 
@@ -369,7 +215,7 @@ describe("addCitation", () => {
       "paper.typ",
       '= Paper\n\n#bibliography("refs.bib")\n',
     );
-    expect(mocks.insertAtCursor).toHaveBeenCalledWith("@lovelace2024edge");
+    expect(mocks.insertAtCursor).toHaveBeenCalledWith("@lovelace2024edge", expect.any(Object));
   });
 
   it("leaves an already declared Typst bibliography alone", async () => {
@@ -406,7 +252,7 @@ describe("addCitation", () => {
 
     expect(result).toEqual({ key: "earlier2020work", cite: "[@earlier2020work]" });
     expect(mocks.saveFile).not.toHaveBeenCalled();
-    expect(mocks.insertAtCursor).toHaveBeenCalledWith("[@earlier2020work]");
+    expect(mocks.insertAtCursor).toHaveBeenCalledWith("[@earlier2020work]", expect.any(Object));
   });
 
   it("adds under the key the writer chose and leaves the text alone when asked not to cite", async () => {
@@ -790,7 +636,7 @@ describe("Typst Hayagriva bibliographies", () => {
     expect(filesState.files["unused.bib"].content).toBe("");
     expect(mocks.saveFile).toHaveBeenCalledWith("refs.yml");
     expect(mocks.saveFile).not.toHaveBeenCalledWith("paper.typ");
-    expect(mocks.insertAtCursor).toHaveBeenCalledWith("@lovelace2024edge");
+    expect(mocks.insertAtCursor).toHaveBeenCalledWith("@lovelace2024edge", expect.any(Object));
   });
 
   it("writes BibTeX when the declaration also lists a .bib file", async () => {
@@ -847,6 +693,21 @@ describe("Typst Hayagriva bibliographies", () => {
       ["lovelace1843cards", "article", undefined],
     ]);
   });
+});
+
+it("cites nothing when the open bibliography stops taking edits", async () => {
+  const bib = "@book{old,\n  title = {Old}\n}\n";
+  filesState.files = { "paper.md": { content: markdown("bibliography: refs.bib") }, "refs.bib": { content: bib } };
+  filesState.tree = [{ path: "refs.bib", is_dir: false }];
+  mocks.setContent.mockReturnValue(false);
+
+  const refused = enCore.citation.linkedBibliography.replace("{{path}}", "refs.bib");
+  expect(await addCitation(BIBTEX)).toEqual({ error: refused });
+  expect(await addCitations([{ key: "x", type: "article", fields: { title: "New" } } as ParsedBib])).toMatchObject({
+    errors: [refused],
+  });
+  expect(mocks.insertAtCursor).not.toHaveBeenCalled();
+  expect(mocks.saveFile).not.toHaveBeenCalled();
 });
 
 describe("adding a citation in a live shared project", () => {

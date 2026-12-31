@@ -978,6 +978,31 @@
         "description": "滚动时将当前章节、标题和环境固定在顶部。",
         "label": "粘性滚动"
       },
+      "blockRail": {
+        "description": "在行号旁画一条线，从光标所在块的开头连到结尾，适用于 LaTeX 环境、BibTeX 条目和 Typst 块。点击这条线可在两端之间跳转。",
+        "label": "当前块指示线",
+        "options": {
+          "off": "关闭",
+          "block": "当前块",
+          "blockAndParent": "当前块和上一级"
+        }
+      },
+      "changeMarks": {
+        "description": "标记打开文件后新增、修改或删除的行。保存后标记仍会保留，撤销某处更改后，对应的标记会消失。",
+        "label": "更改行标记"
+      },
+      "indentGuides": {
+        "description": "在每一级缩进处画一条细线。自动换行的内容会与该行的缩进对齐。",
+        "label": "缩进参考线"
+      },
+      "bracketColors": {
+        "description": "按嵌套深度为成对的括号着色，颜色取自编辑器主题。",
+        "label": "括号对着色"
+      },
+      "minimap": {
+        "description": "在右侧边缘显示文件的缩略图，点击或拖动即可滚动。在可视化模式和较窄的面板中会隐藏。",
+        "label": "缩略图"
+      },
       "theme": {
         "description": "为浅色模式和深色模式各选一个编辑器主题。编辑器显示与应用相符的那一个。",
         "label": "编辑器主题"

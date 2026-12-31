@@ -988,6 +988,31 @@
         "description": "Keep the current sections, headings and environments at the top while you scroll.",
         "label": "Sticky scroll"
       },
+      "blockRail": {
+        "description": "Draw a line beside the line numbers from the start to the end of the block around the cursor: a LaTeX environment, a BibTeX entry or a Typst block. Click it to jump between the two ends.",
+        "label": "Current block rail",
+        "options": {
+          "off": "Off",
+          "block": "Current block",
+          "blockAndParent": "Current block and parent"
+        }
+      },
+      "changeMarks": {
+        "description": "Mark the lines you have added, changed or deleted since you opened the file. Saving keeps the marks, and undoing a change removes its mark.",
+        "label": "Changed-line marks"
+      },
+      "indentGuides": {
+        "description": "Draw a thin line at each level of indentation. Lines that wrap continue at the indent they started with.",
+        "label": "Indentation guides"
+      },
+      "bracketColors": {
+        "description": "Color matching brackets by how deeply they are nested. The colors come from the editor theme.",
+        "label": "Bracket pair colorization"
+      },
+      "minimap": {
+        "description": "Show a small picture of the file at the right edge. Click or drag it to scroll. It hides in Visual mode and in narrow panes.",
+        "label": "Minimap"
+      },
       "theme": {
         "description": "Choose an editor theme for light mode and one for dark mode. The editor shows the one that matches the app.",
         "label": "Editor theme"

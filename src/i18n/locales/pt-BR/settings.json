@@ -998,6 +998,31 @@
         "description": "Mantém no topo as seções, os títulos e os ambientes atuais enquanto você rola.",
         "label": "Rolagem fixa"
       },
+      "blockRail": {
+        "description": "Desenha uma linha ao lado dos números de linha, do início ao fim do bloco em que está o cursor: um ambiente LaTeX, uma entrada BibTeX ou um bloco do Typst. Clique nela para ir de uma ponta à outra.",
+        "label": "Guia do bloco atual",
+        "options": {
+          "off": "Desligado",
+          "block": "Bloco atual",
+          "blockAndParent": "Bloco atual e externo"
+        }
+      },
+      "changeMarks": {
+        "description": "Marca as linhas que você adicionou, alterou ou excluiu desde que abriu o arquivo. Salvar mantém as marcas, e desfazer uma alteração remove a marca dela.",
+        "label": "Marcas de linhas alteradas"
+      },
+      "indentGuides": {
+        "description": "Desenha uma linha fina em cada nível de recuo. As linhas quebradas continuam no recuo em que começaram.",
+        "label": "Guias de recuo"
+      },
+      "bracketColors": {
+        "description": "Colore os parênteses, colchetes e chaves correspondentes conforme o nível de aninhamento. As cores vêm do tema do editor.",
+        "label": "Colorir pares de parênteses"
+      },
+      "minimap": {
+        "description": "Mostra uma imagem pequena do arquivo na borda direita. Clique ou arraste nela para rolar. Fica oculta no modo Visual e em painéis estreitos.",
+        "label": "Minimapa"
+      },
       "theme": {
         "description": "Escolha um tema do editor para o modo claro e outro para o modo escuro. O editor mostra o que combina com o app.",
         "label": "Tema do editor"

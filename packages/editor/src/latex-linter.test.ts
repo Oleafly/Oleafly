@@ -514,3 +514,46 @@ describe("lintLatexText: package and definition edge cases", () => {
     ]);
   });
 });
+
+describe("lintLatexText: files written by filecontents", () => {
+  const written = (name: string, ...body: string[]) =>
+    [String.raw`\begin{filecontents*}[overwrite]{${name}}`, ...body, String.raw`\end{filecontents*}`, "after"].join("\n");
+  const marks = (text: string) =>
+    lintLatexText(text).map(({ from, message }) => {
+      const before = text.slice(0, from);
+      return `${before.split("\n").length}:${from - before.lastIndexOf("\n")} ${message}`;
+    });
+
+  it("reads a bibliography as BibTeX", () => {
+    const entry = ["@misc{a,", "  url = {https://oleafly.edu/a%20b?q=$1},", String.raw`  note = {\begin{notes}}`, "}"];
+    expect(marks(written("refs.bib", "% {old", ...entry, "Notes {of mine} on @misc{x}"))).toEqual([]);
+  });
+
+  it("marks an entry that never closes at its opening brace, and only that entry", () => {
+    const open = ["@misc{a,", "  title = {One}", "", "@misc{b, title = {Two}}", "@book(c,", "  title = {Three"];
+    expect(marks(written("refs.bib", ...open))).toEqual([
+      "2:6 Opening brace is not closed",
+      "6:6 Opening brace is not closed",
+    ]);
+  });
+
+  it("marks the brace left over when an entry closes too early", () => {
+    expect(marks(written("refs.bib", "@misc{a,", "  title = {One}},", "  year = 2020", "}", String.raw`\} % }`))).toEqual([
+      "5:1 Closing brace has no matching opening brace",
+    ]);
+  });
+
+  it("still reads every other file as LaTeX", () => {
+    expect(marks(written("part.tex", String.raw`\begin{itemize}`))).toEqual([
+      String.raw`2:1 Unclosed environment \begin{itemize}`,
+      String.raw`3:1 Mismatched environment: expected \end{itemize}, got \end{filecontents*}`,
+    ]);
+    expect(marks(written("part.tex", "{", "}}"))).toEqual(["3:2 Closing brace has no matching opening brace"]);
+  });
+
+  it("says that the block itself is not closed", () => {
+    expect(marks("\\begin{filecontents}{refs.bib}\n@misc{a,\n")).toEqual([
+      String.raw`1:1 Unclosed environment \begin{filecontents}`,
+    ]);
+  });
+});

@@ -988,6 +988,31 @@
         "description": "Houd de huidige secties, koppen en omgevingen bovenaan terwijl je scrolt.",
         "label": "Vastgezette scrollkoppen"
       },
+      "blockRail": {
+        "description": "Teken naast de regelnummers een lijn van het begin tot het einde van het blok waarin de cursor staat: een LaTeX-omgeving, een BibTeX-item of een Typst-blok. Klik erop om van het ene uiteinde naar het andere te springen.",
+        "label": "Lijn bij het huidige blok",
+        "options": {
+          "off": "Uit",
+          "block": "Huidig blok",
+          "blockAndParent": "Blok en omringend blok"
+        }
+      },
+      "changeMarks": {
+        "description": "Markeer de regels die je hebt toegevoegd, gewijzigd of verwijderd sinds je het bestand opende. Bij het opslaan blijven de markeringen staan. Maak je een wijziging ongedaan, dan verdwijnt de markering.",
+        "label": "Markeringen bij gewijzigde regels"
+      },
+      "indentGuides": {
+        "description": "Teken een dunne lijn bij elk inspringniveau. Afgebroken regels lopen door met de inspringing waarmee ze beginnen.",
+        "label": "Inspringlijnen"
+      },
+      "bracketColors": {
+        "description": "Kleur haakjes die bij elkaar horen naar hoe diep ze genest zijn. De kleuren komen uit het editorthema.",
+        "label": "Haakjesparen kleuren"
+      },
+      "minimap": {
+        "description": "Toon aan de rechterrand een kleine afbeelding van het bestand. Klik of sleep erin om te scrollen. In de visuele modus en in smalle panelen is de minimap verborgen.",
+        "label": "Minimap"
+      },
       "theme": {
         "description": "Kies een editorthema voor de lichte modus en een voor de donkere modus. De editor toont het thema dat bij de app past.",
         "label": "Editorthema"

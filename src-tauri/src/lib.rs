@@ -1227,6 +1227,7 @@ pub fn run() {
             tex_distro::tex_distributions,
             tex_distro::set_tex_distribution,
             tex_distro::set_custom_tex_folder,
+            tex_distro::tex_has_bibliography,
             download_settings::get_download_settings,
             download_settings::set_download_settings,
             latex_engine::has_tagging_engine,

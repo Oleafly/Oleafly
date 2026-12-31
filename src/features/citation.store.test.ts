@@ -358,7 +358,7 @@ describe("a bibliography linked from outside the folder", () => {
     const result = await addCitation("@article{fresh,\n  doi = {10.1000/kept}\n}");
 
     expect(result).toEqual({ key: "kept2020", cite: "\\cite{kept2020}" });
-    expect(mocks.insertAtCursor).toHaveBeenCalledWith("\\cite{kept2020}");
+    expect(mocks.insertAtCursor).toHaveBeenCalledWith("\\cite{kept2020}", expect.any(Object));
     expect(mocks.writeFileContent).not.toHaveBeenCalled();
   });
 
@@ -370,7 +370,7 @@ describe("a bibliography linked from outside the folder", () => {
     const result = await addCitation("@article{fresh,\n  doi = {10.1000/kept}\n}");
 
     expect(result).toEqual({ key: "kept2020", cite: "kept2020" });
-    expect(mocks.replaceRange).toHaveBeenCalledWith(doc.indexOf("}"), doc.indexOf("}"), ",kept2020");
+    expect(mocks.replaceRange).toHaveBeenCalledWith(doc.indexOf("}"), doc.indexOf("}"), ",kept2020", expect.any(Object));
     expect(mocks.insertAtCursor).not.toHaveBeenCalled();
   });
 
@@ -411,6 +411,7 @@ describe("citation import failures", () => {
   });
 
   it("stops when the main document changes while it is being read", async () => {
+    mocks.preferredCitationBibliography.mockResolvedValueOnce(null);
     mocks.readFileContent.mockImplementation(async (_id: string, path: string) => {
       if (path === "paper.md") {
         useFilesStore.setState({ files: { "paper.md": { content: "# Edited\n", dirty: true } } });

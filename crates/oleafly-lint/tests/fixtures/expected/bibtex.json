@@ -1,7 +1,39 @@
 {
   "bare-year": [],
   "biblatex-alternatives": [],
-  "closing-brace-in-quoted-value": [],
+  "brace-in-a-commented-out-field": [
+    {
+      "from": 33,
+      "key": "bibtex.lint.invalidYear",
+      "params": {
+        "year": "20x"
+      },
+      "severity": "warning",
+      "to": 38
+    }
+  ],
+  "closing-brace-in-quoted-value": [
+    {
+      "from": 36,
+      "key": "bibtex.lint.invalidYear",
+      "params": {
+        "year": "20x"
+      },
+      "severity": "warning",
+      "to": 41
+    }
+  ],
+  "closing-parenthesis-in-braces": [
+    {
+      "from": 36,
+      "key": "bibtex.lint.invalidYear",
+      "params": {
+        "year": "20x"
+      },
+      "severity": "warning",
+      "to": 41
+    }
+  ],
   "complete-article": [],
   "crlf-line-endings": [
     {
@@ -281,6 +313,17 @@
       "to": 38
     }
   ],
+  "parenthesised-comment-with-parentheses": [
+    {
+      "from": 54,
+      "key": "bibtex.lint.invalidYear",
+      "params": {
+        "year": "20y"
+      },
+      "severity": "warning",
+      "to": 59
+    }
+  ],
   "parenthesised-one-line": [
     {
       "from": 9,
@@ -301,6 +344,26 @@
       },
       "severity": "error",
       "to": 12
+    }
+  ],
+  "percent-in-a-braced-url": [
+    {
+      "from": 55,
+      "key": "bibtex.lint.invalidYear",
+      "params": {
+        "year": "20x"
+      },
+      "severity": "warning",
+      "to": 60
+    },
+    {
+      "from": 80,
+      "key": "bibtex.lint.invalidYear",
+      "params": {
+        "year": "20y"
+      },
+      "severity": "warning",
+      "to": 85
     }
   ],
   "quoted-and-parenthesised": [],
@@ -328,6 +391,15 @@
     }
   ],
   "type-longer-than-lookahead": [
+    {
+      "from": 1,
+      "key": "bibtex.lint.unknownEntryType",
+      "params": {
+        "type": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "severity": "warning",
+      "to": 131
+    },
     {
       "from": 150,
       "key": "bibtex.lint.invalidYear",

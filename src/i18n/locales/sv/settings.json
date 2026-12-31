@@ -988,6 +988,31 @@
         "description": "Håll kvar aktuella avsnitt, rubriker och miljöer högst upp medan du rullar.",
         "label": "Klistrig rullning"
       },
+      "blockRail": {
+        "description": "Rita en linje bredvid radnumren från början till slutet av blocket där markören står: en LaTeX-miljö, en BibTeX-post eller ett Typst-block. Klicka på den för att hoppa mellan de två ändarna.",
+        "label": "Linje för aktuellt block",
+        "options": {
+          "off": "Av",
+          "block": "Aktuellt block",
+          "blockAndParent": "Aktuellt och yttre block"
+        }
+      },
+      "changeMarks": {
+        "description": "Märk raderna du har lagt till, ändrat eller tagit bort sedan du öppnade filen. Märkena finns kvar när du sparar, och när du ångrar en ändring försvinner dess märke.",
+        "label": "Märken vid ändrade rader"
+      },
+      "indentGuides": {
+        "description": "Rita en tunn linje vid varje indragsnivå. Rader som bryts fortsätter med indraget de började med.",
+        "label": "Indragslinjer"
+      },
+      "bracketColors": {
+        "description": "Färga parenteser som hör ihop efter hur djupt de ligger. Färgerna kommer från redigerarens tema.",
+        "label": "Färgade parentespar"
+      },
+      "minimap": {
+        "description": "Visa en liten bild av filen vid högerkanten. Klicka eller dra i den för att rulla. Den döljs i visuellt läge och i smala paneler.",
+        "label": "Minikarta"
+      },
       "theme": {
         "description": "Välj ett tema för redigeraren i ljust läge och ett i mörkt läge. Redigeraren visar det som passar appen.",
         "label": "Tema för redigeraren"

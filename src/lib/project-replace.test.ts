@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editsOf, patternProblem, planReplace, type ReplaceQuery, undoEditsOf } from "./project-replace";
+import { editsOf, patternProblem, planReplace, type ReplaceQuery, undoOf } from "./project-replace";
 
 const query = (find: string, replace: string, rest: Partial<ReplaceQuery> = {}): ReplaceQuery => ({
   find,
@@ -17,7 +17,7 @@ const TEXTS = {
   "refs.bib": "title = {Colour}\n",
 };
 
-function applied(texts: Record<string, string>, edits: { file: string; from: number; to: number; newText: string }[]) {
+function applied(texts: Record<string, string>, edits: readonly { file: string; from: number; to: number; newText: string }[]) {
   const next = { ...texts };
   for (const edit of [...edits].sort((a, b) => b.from - a.from)) {
     next[edit.file] = next[edit.file].slice(0, edit.from) + edit.newText + next[edit.file].slice(edit.to);
@@ -71,7 +71,9 @@ describe("replacing across a project", () => {
     const { matches } = planReplace(TEXTS, query("colour", "a much longer word", { matchCase: false }));
     const changed = applied(TEXTS, editsOf(matches));
     expect(changed["main.tex"]).toContain("One a much longer word.");
-    expect(applied(changed, undoEditsOf(matches))).toEqual(TEXTS);
+    const undo = undoOf(matches, TEXTS);
+    expect(undo.texts).toEqual(changed);
+    expect(applied(changed, undo.edits)).toEqual(TEXTS);
   });
 
   it("does not hang on matches without any text", () => {

@@ -14,7 +14,9 @@ const mocks = vi.hoisted(() => ({
   writeProjectFile: vi.fn(),
   updateFile: vi.fn(),
   rebuildFromDisk: vi.fn(),
+  texHasBibliography: vi.fn(),
   remembered: new Map<string, string>(),
+  elsewhere: new Set<string>(),
 }));
 
 type FileState = { content: string; dirty: boolean };
@@ -26,6 +28,7 @@ const files = {
   files: {} as Record<string, FileState>,
   tree: [] as Array<{ path: string; is_dir: boolean; read_only?: boolean }>,
   engine: {
+    id: "latex",
     source_extensions: ["tex"],
     capabilities: { formatting_profile: "latex" },
   },
@@ -36,6 +39,7 @@ const files = {
 
 const index = {
   texts: {} as Record<string, string>,
+  compileFolder: "",
   intelligenceState: { data: null as unknown },
   updateFile: mocks.updateFile,
   rebuildFromDisk: mocks.rebuildFromDisk,
@@ -48,7 +52,10 @@ vi.mock("@/store/folder-access", () => ({
   projectFolderIsReadOnly: () => false,
   readOnlyFolderMessage: () => "read only",
 }));
-vi.mock("@/lib/tex-root", () => ({ resolveEffectiveMainDoc: () => ({ mainDoc: files.mainDoc }) }));
+vi.mock("@/lib/tex-root", () => ({
+  resolveEffectiveMainDoc: () => ({ mainDoc: files.mainDoc }),
+  onlyInOtherDocuments: (_document: string, path: string) => mocks.elsewhere.has(path),
+}));
 vi.mock("@/lib/citation/bibliography-choices", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/citation/bibliography-choices")>()),
   rememberedBibliography: (projectId: string) => mocks.remembered.get(projectId) ?? null,
@@ -61,12 +68,14 @@ vi.mock("@/lib/tauri", () => ({
   zoteroLibraryLookup: mocks.lookup,
   zoteroLibraryItems: mocks.items,
   readFileContent: mocks.readFileContent,
+  texHasBibliography: mocks.texHasBibliography,
 }));
 
 import { entryHash } from "@/lib/zotero/bib-text";
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";
 import { loadNamespace } from "@/i18n";
 import {
+  bibliographyFilesByDoi,
   citationKeyForHit,
   ensureZoteroEntries,
   findMissingInZotero,
@@ -122,6 +131,7 @@ function project(sources: Record<string, string>, open: string[] = [], profile =
   files.mainDoc = main;
   files.activePath = main;
   files.engine = {
+    id: profile,
     source_extensions: [main.split(".").pop() ?? "tex"],
     capabilities: { formatting_profile: profile },
   };
@@ -134,6 +144,7 @@ let storedLinks: Record<string, ZoteroProjectLink> = {};
 beforeEach(() => {
   for (const mock of Object.values(mocks)) if (typeof mock === "function") mock.mockReset();
   mocks.remembered.clear();
+  mocks.elsewhere.clear();
   resetZoteroCiteForTest();
   files.projectId = "p1";
   index.intelligenceState = { data: null };
@@ -148,8 +159,16 @@ beforeEach(() => {
   });
   mocks.writeProjectFile.mockImplementation(async (_id: string, path: string, content: string) => {
     disk[path] = content;
+    if (!files.tree.some((entry) => entry.path === path)) files.tree = [...files.tree, { path, is_dir: false }];
   });
-  mocks.readFileContent.mockImplementation(async (_id: string, path: string) => disk[path] ?? "");
+  mocks.updateFile.mockImplementation((path: string, content: string) => {
+    index.texts[path] = content;
+  });
+  mocks.rebuildFromDisk.mockImplementation(async () => {
+    Object.assign(index.texts, disk);
+  });
+  mocks.readFileContent.mockImplementation(async (_id: string, path: string) => disk[path] ?? index.texts[path] ?? "");
+  mocks.texHasBibliography.mockResolvedValue(false);
   mocks.links.mockImplementation(async () => ({ ...storedLinks }));
   mocks.updateLinks.mockImplementation(async (_id: string, changes: Record<string, ZoteroProjectLink | null>) => {
     for (const [key, link] of Object.entries(changes)) {
@@ -192,6 +211,61 @@ describe("adding a Zotero item to the project", () => {
     expect(mocks.saveFile).toHaveBeenCalledWith("refs.bib");
     expect(files.files["main.tex"].content).toBe(main);
     expect(mocks.writeProjectFile).not.toHaveBeenCalled();
+  });
+
+  describe("whose document keeps its entries in filecontents", () => {
+    const kept = (...entries: string[]) =>
+      [
+        String.raw`\begin{filecontents}{refs.bib}`,
+        ...entries,
+        String.raw`\end{filecontents}`,
+        PLAIN.replace(String.raw`\end{document}`, String.raw`\bibliography{refs}\end{document}`),
+      ].join("\n");
+
+    it("adds the entry to the document", async () => {
+      project({ "main.tex": kept("@book{doe2019,}") }, ["main.tex"]);
+      const result = await ensureZoteroEntries([{ hit: hit(), key: "smithBBT2020" }]);
+      expect(result).toMatchObject({ added: ["smithBBT2020"], bibPath: "main.tex" });
+      expect(files.files["main.tex"].content).toBe(kept("@book{doe2019,}", "", exported("smithBBT2020").entry));
+      expect(storedLinks.smithBBT2020).toMatchObject({ bib: "main.tex" });
+      expect(Object.keys(disk)).toEqual(["main.tex"]);
+    });
+
+    it("knows the entries that are already there", async () => {
+      project({ "main.tex": kept("@article{mine, doi = {10.1/smith}}") }, ["main.tex"]);
+      expect(citationKeyForHit(hit())).toBe("mine");
+      expect(bibliographyFilesByDoi().get("10.1/smith")).toBe("main.tex");
+      const result = await ensureZoteroEntries([{ hit: hit(), key: "mine" }]);
+      expect(result).toMatchObject({ added: [], reused: ["mine"] });
+      expect(mocks.exportEntries).not.toHaveBeenCalled();
+    });
+
+    it("updates an entry in place when it changed in Zotero", async () => {
+      const old = exported("smithBBT2020").entry.replace("Deep", "Shallow");
+      project({ "main.tex": kept(old) }, ["main.tex"]);
+      storedLinks = {
+        smithBBT2020: { library: "user", itemKey: "SMITH234", dateModified: "2023", version: 1, hash: entryHash(old), bib: "main.tex" },
+      };
+      mocks.items.mockResolvedValue([hit()]);
+      expect(await requestZoteroUpdate("smithBBT2020", async () => false)).toBe("updated");
+      expect(files.files["main.tex"].content).toBe(kept(exported("smithBBT2020").entry));
+    });
+
+    it("uses the file once it is on disk", async () => {
+      project({ "main.tex": kept("@book{doe2019,}"), "refs.bib": "@book{doe2019,}\n" }, ["main.tex"]);
+      const result = await ensureZoteroEntries([{ hit: hit(), key: "smithBBT2020" }]);
+      expect(result).toMatchObject({ bibPath: "refs.bib" });
+      expect(files.files["main.tex"].content).toBe(kept("@book{doe2019,}"));
+    });
+  });
+
+  it("adds nothing when the open bibliography stops taking edits", async () => {
+    const bib = "@book{doe2019,\n  title = {Kept}\n}\n";
+    project({ "main.tex": PLAIN.replace("\\end{document}", "\\bibliography{refs}\n\\end{document}"), "refs.bib": bib }, ["main.tex", "refs.bib"]);
+    mocks.setContent.mockReturnValue(false);
+    await expect(ensureZoteroEntries([{ hit: hit(), key: "smithBBT2020" }])).rejects.toThrow("refs.bib links to a file outside this folder");
+    expect(mocks.saveFile).not.toHaveBeenCalled();
+    expect(storedLinks).toEqual({});
   });
 
   it("never adds a key that is already in the .bib", async () => {
@@ -272,6 +346,165 @@ describe("adding a Zotero item to the project", () => {
     );
     expect(choose).toHaveBeenCalledTimes(1);
     expect(second.bibPath).toBe("b.bib");
+  });
+});
+
+describe("which bibliography a Zotero item goes to", () => {
+  const item = { hit: hit(), key: "smithBBT2020" };
+  const entry = `${exported("smithBBT2020").entry}\n`;
+  const citing = (names: string) =>
+    PLAIN.replace(String.raw`\end{document}`, `\\bibliography{${names}}\n\\end{document}`);
+  const open = (sources: Record<string, string>, main = Object.keys(sources)[0]) =>
+    project(sources, [main], { md: "markdown", typ: "typst" }[main.split(".")[1]] ?? "latex", main);
+  const add = async (options?: Parameters<typeof ensureZoteroEntries>[1]) => {
+    const { added, bibPath } = await ensureZoteroEntries([item], options);
+    return { added, bibPath, written: Object.keys(disk) };
+  };
+  const wrote = (path: string) => ({ added: [item.key], bibPath: path, written: [path] });
+
+  it.each<[string, Record<string, string>, string]>([
+    ["the document names", { "main.tex": citing("refs") }, "refs.bib"],
+    ["it names beside another .bib", { "main.tex": citing("refs"), "old.bib": "" }, "refs.bib"],
+    [
+      "its preamble file names",
+      { "main.tex": `\\input{preamble}\n${PLAIN}`, "preamble.tex": String.raw`\addbibresource{refs.bib}` },
+      "refs.bib",
+    ],
+    ["a Typst document in a folder names", { "paper/main.typ": '#bibliography("refs.bib")' }, "paper/refs.bib"],
+    ["the front matter names", { "main.md": "---\nbibliography: refs.bib\n---\n" }, "refs.bib"],
+  ])("creates the file %s", async (_case, sources, expected) => {
+    open(sources);
+    expect(await add()).toEqual(wrote(expected));
+  });
+
+  it("takes the file beside the document first, as LaTeX does", async () => {
+    open({ "paper/main.tex": citing("refs"), "refs.bib": "", "paper/refs.bib": "" });
+    expect(await add()).toEqual(wrote("paper/refs.bib"));
+  });
+
+  it("keeps what is on disk when the file tree does not list the file yet", async () => {
+    open({ "main.tex": citing("refs") });
+    disk = { "refs.bib": "@book{doe2019,}\n" };
+    await add();
+    expect(disk["refs.bib"]).toBe(`@book{doe2019,}\n\n${entry}`);
+  });
+
+  it("follows the .bib the paper was picked from", async () => {
+    open({ "main.tex": citing("first,second"), "first.bib": "", "second.bib": "", "extra.bib": "" });
+    mocks.remembered.set("p1", "first.bib");
+    expect(await add({ bibliography: "extra.bib" })).toEqual(wrote("extra.bib"));
+    expect(mocks.remembered.get("p1")).toBe("first.bib");
+  });
+
+  it.each([
+    ["paper/main.tex", String.raw`\bibliography{references}`],
+    ["paper/main.typ", '#bibliography("../references.bib")'],
+  ])("names a file above %s the way its compiler finds it", async (main, declaration) => {
+    open({ [main]: "", "references.bib": "" });
+    await add();
+    expect(files.files[main].content).toContain(declaration);
+  });
+
+  it("adds no second bibliography when an included Typst file has one", async () => {
+    open({ "main.typ": '#include "back.typ"', "back.typ": '#bibliography("refs.bib")', "refs.bib": "" });
+    expect(await add()).toEqual(wrote("refs.bib"));
+  });
+
+  it("does not add a paper that is already in the Typst .yml file", async () => {
+    const yml = 'smithBBT2020:\n  type: article\n  title: Deep learning\n  serial-number:\n    doi: "10.1/smith"\n';
+    open({ "main.typ": '#bibliography("refs.yml")', "refs.yml": yml });
+    expect(await add()).toEqual({ added: [], bibPath: "refs.yml", written: [] });
+  });
+
+  it.each<[string, Record<string, string>]>([
+    ["its entry was taken out of the file", { "refs.bib": "@book{doe2019,}\n" }],
+    ["the file was deleted", {}],
+  ])("adds a paper again after %s", async (_case, bibliography) => {
+    const start = () => {
+      open({ "main.tex": citing("refs"), ...bibliography });
+      disk = { ...bibliography };
+    };
+    start();
+    expect(await add()).toEqual(wrote("refs.bib"));
+    const cited = disk["refs.bib"];
+    start();
+    expect(projectBibliography().keys.has(item.key)).toBe(false);
+    expect(await add()).toEqual(wrote("refs.bib"));
+    expect(disk["refs.bib"]).toBe(cited);
+  });
+
+  it("keeps what another program wrote to the file a moment ago", async () => {
+    open({ "main.tex": citing("refs"), "refs.bib": "" });
+    disk = { "refs.bib": "@book{doe2019,}\n" };
+    await add();
+    expect(disk["refs.bib"]).toBe(`@book{doe2019,}\n\n${entry}`);
+  });
+
+  it("does not add a paper that another program added a moment ago", async () => {
+    open({ "main.tex": citing("refs"), "refs.bib": "" });
+    disk = { "refs.bib": entry };
+    expect(await add()).toEqual({ added: [], bibPath: "refs.bib", written: ["refs.bib"] });
+    expect(disk["refs.bib"]).toBe(entry);
+  });
+
+  it("adds a paper once when it is cited twice in a row", async () => {
+    open({ "main.tex": citing("refs") });
+    const [first, second] = await Promise.all([ensureZoteroEntries([item]), ensureZoteroEntries([item])]);
+    expect([first.added, second.reused]).toEqual([[item.key], [item.key]]);
+    expect(disk["refs.bib"]).toBe(entry);
+  });
+
+  describe("in a folder with another document", () => {
+    beforeEach(() => {
+      for (const path of ["letter.tex", "letter.bib"]) mocks.elsewhere.add(path);
+    });
+
+    it("ignores the choice made for the other one", async () => {
+      open({ "thesis.tex": citing("refs"), "letter.tex": citing("letter"), "letter.bib": "", "refs.bib": "" });
+      mocks.remembered.set("p1", "letter.bib");
+      expect(await add()).toEqual(wrote("refs.bib"));
+    });
+
+    it("adds a paper that only the other one has", async () => {
+      open({ "thesis.tex": citing("refs"), "letter.tex": citing("letter"), "letter.bib": entry, "refs.bib": "" });
+      expect(await add()).toEqual(wrote("refs.bib"));
+    });
+
+    it("gives a document without a bibliography its own", async () => {
+      open({ "thesis.tex": PLAIN, "letter.tex": citing("letter"), "letter.bib": "" });
+      expect(await add()).toMatchObject({ bibPath: "references.bib" });
+      expect(files.files["thesis.tex"].content).toContain(String.raw`\bibliography{references}`);
+    });
+
+    it("stays with the document that was cited when the other one is opened meanwhile", async () => {
+      open({ "thesis.tex": PLAIN, "letter.tex": PLAIN });
+      mocks.exportEntries.mockImplementationOnce(async () => {
+        files.mainDoc = "letter.tex";
+        return [exported(item.key)];
+      });
+      await add();
+      expect(files.files["thesis.tex"].content).toContain(String.raw`\bibliography{references}`);
+      expect(disk).not.toHaveProperty(["letter.tex"]);
+    });
+  });
+
+  it("writes nothing when the document's own entries are gone by the time Zotero answers", async () => {
+    const own = `\\begin{filecontents}{refs.bib}\n\\end{filecontents}\n${citing("refs")}`;
+    open({ "main.tex": own });
+    mocks.exportEntries.mockImplementationOnce(async () => {
+      files.files["main.tex"] = { content: citing("refs"), dirty: true };
+      return [exported(item.key)];
+    });
+    await expect(add()).rejects.toThrow("main.tex");
+    expect(disk).toEqual({});
+  });
+
+  it("adds nothing to a project opened while it waited", async () => {
+    open({ "main.tex": citing("refs") });
+    const waiting = ensureZoteroEntries([item]);
+    files.projectId = "p2";
+    expect(await waiting).toMatchObject({ added: [], error: expect.any(String) });
+    expect(disk).toEqual({});
   });
 });
 

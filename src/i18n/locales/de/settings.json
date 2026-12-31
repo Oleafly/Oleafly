@@ -988,6 +988,31 @@
         "description": "Die aktuellen Abschnitte, Überschriften und Umgebungen beim Scrollen oben halten.",
         "label": "Haftende Kopfzeile"
       },
+      "blockRail": {
+        "description": "Neben den Zeilennummern eine Linie vom Anfang bis zum Ende des Blocks zeichnen, in dem der Cursor steht: eine LaTeX-Umgebung, ein BibTeX-Eintrag oder ein Typst-Block. Ein Klick darauf springt zwischen den beiden Enden.",
+        "label": "Linie für den aktuellen Block",
+        "options": {
+          "off": "Aus",
+          "block": "Aktueller Block",
+          "blockAndParent": "Block und äußerer Block"
+        }
+      },
+      "changeMarks": {
+        "description": "Zeilen markieren, die Sie seit dem Öffnen der Datei hinzugefügt, geändert oder gelöscht haben. Beim Speichern bleiben die Markierungen stehen. Machen Sie eine Änderung rückgängig, verschwindet ihre Markierung.",
+        "label": "Markierungen geänderter Zeilen"
+      },
+      "indentGuides": {
+        "description": "Auf jeder Einrückungsebene eine dünne Linie zeichnen. Umbrochene Zeilen laufen mit der Einrückung weiter, mit der sie beginnen.",
+        "label": "Einrückungslinien"
+      },
+      "bracketColors": {
+        "description": "Zusammengehörende Klammern nach ihrer Verschachtelungstiefe einfärben. Die Farben kommen aus dem Editor-Design.",
+        "label": "Klammerpaare einfärben"
+      },
+      "minimap": {
+        "description": "Am rechten Rand ein kleines Bild der Datei anzeigen. Klicken oder ziehen Sie darin, um zu scrollen. Im visuellen Modus und in schmalen Bereichen ist es ausgeblendet.",
+        "label": "Minimap"
+      },
       "theme": {
         "description": "Wählen Sie ein Editor-Design für den hellen Modus und eines für den dunklen Modus. Der Editor zeigt das, das zur App passt.",
         "label": "Editor-Design"

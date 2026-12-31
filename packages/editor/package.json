@@ -12,6 +12,7 @@
     "./color-roles": "./src/color-roles.ts",
     "./cursor-blink": "./src/cursor-blink.ts",
     "./cursor-height": "./src/cursor-height.ts",
+    "./block-rail": "./src/block-rail.ts",
     "./diagnostic-card": "./src/diagnostic-card.ts",
     "./latex-analysis": "./src/latex-analysis.ts",
     "./math-macros": "./src/math-macros.ts",
@@ -44,6 +45,8 @@
     "./document-session": "./src/document-session.ts",
     "./collaboration": "./src/collaboration.ts",
     "./message-keys": "./src/message-keys.ts",
+    "./minimal-replacement": "./src/minimal-replacement.ts",
+    "./undo-step": "./src/undo-step.ts",
     "./snippets/runtime": "./src/snippets/runtime.ts"
   },
   "dependencies": {

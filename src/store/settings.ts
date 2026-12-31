@@ -3,6 +3,7 @@ import { appFontSizeOf } from "@/lib/app-font-sizes";
 import { readString, removeKey, writeString } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
 import type { EditorColorId } from "@oleafly/editor/color-roles";
+import { EDITOR_BLOCK_RAILS, type EditorBlockRail } from "@oleafly/editor/block-rail";
 import { EDITOR_CURSOR_BLINKING, type EditorCursorBlinking } from "@oleafly/editor/cursor-blink";
 import { EDITOR_CURSOR_HEIGHTS, type EditorCursorHeight } from "@oleafly/editor/cursor-height";
 import {
@@ -901,6 +902,7 @@ export function clampEditorFontSize(value: number): number {
 export const EDITOR_CURSOR_WIDTH_RANGE = { min: 1, max: 3, step: 1 } as const;
 
 export { EDITOR_CURSOR_BLINKING, EDITOR_CURSOR_HEIGHTS, type EditorCursorBlinking, type EditorCursorHeight };
+export { EDITOR_BLOCK_RAILS, type EditorBlockRail } from "@oleafly/editor/block-rail";
 
 export type EditorSurface = "light" | "dark";
 
@@ -1000,6 +1002,16 @@ interface SettingsState extends FolderLook {
   setEditorHighlightCurrentLine: (v: boolean) => void;
   editorStickyScroll: boolean;
   setEditorStickyScroll: (v: boolean) => void;
+  editorBlockRail: EditorBlockRail;
+  setEditorBlockRail: (v: EditorBlockRail) => void;
+  editorChangeMarks: boolean;
+  setEditorChangeMarks: (v: boolean) => void;
+  editorIndentGuides: boolean;
+  setEditorIndentGuides: (v: boolean) => void;
+  editorBracketColors: boolean;
+  setEditorBracketColors: (v: boolean) => void;
+  editorMinimap: boolean;
+  setEditorMinimap: (v: boolean) => void;
   editorMathPreview: boolean;
   setEditorMathPreview: (v: boolean) => void;
   editorKeepVisualMode: boolean;
@@ -1404,6 +1416,11 @@ const PREF_DEFAULTS = {
   collaboratorNames: "active" as PeerNameMode,
   editorHighlightCurrentLine: true,
   editorStickyScroll: true,
+  editorBlockRail: "off" as EditorBlockRail,
+  editorChangeMarks: false,
+  editorIndentGuides: false,
+  editorBracketColors: false,
+  editorMinimap: false,
   editorMathPreview: true,
   editorKeepVisualMode: false,
   editorModeSwitchStyle: "labels" as EditorModeSwitchStyle,
@@ -1557,6 +1574,11 @@ export const SECTION_SETTINGS = {
     collaboratorNames: "oleafly.editor.collaboratorNames",
     editorHighlightCurrentLine: "oleafly.editor.highlightCurrentLine",
     editorStickyScroll: "oleafly.editor.stickyScroll",
+    editorBlockRail: "oleafly.editor.blockRail",
+    editorChangeMarks: "oleafly.editor.changeMarks",
+    editorIndentGuides: "oleafly.editor.indentGuides",
+    editorBracketColors: "oleafly.editor.bracketColors",
+    editorMinimap: "oleafly.editor.minimap",
     editorMathPreview: "oleafly.editor.mathPreview",
     editorKeepVisualMode: "oleafly.editor.keepVisualMode",
     editorModeSwitchStyle: "oleafly.editor.modeSwitchStyle",
@@ -1915,6 +1937,33 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   setEditorStickyScroll: (v) => {
     saveLs("oleafly.editor.stickyScroll", v ? "1" : "0");
     set({ editorStickyScroll: v });
+  },
+  editorBlockRail:
+    EDITOR_BLOCK_RAILS.find((rail) => rail === ls("oleafly.editor.blockRail", "")) ?? PREF_DEFAULTS.editorBlockRail,
+  setEditorBlockRail: (v) => {
+    const rail = EDITOR_BLOCK_RAILS.includes(v) ? v : PREF_DEFAULTS.editorBlockRail;
+    saveLs("oleafly.editor.blockRail", rail);
+    set({ editorBlockRail: rail });
+  },
+  editorChangeMarks: ls("oleafly.editor.changeMarks", "0") === "1",
+  setEditorChangeMarks: (v) => {
+    saveLs("oleafly.editor.changeMarks", v ? "1" : "0");
+    set({ editorChangeMarks: v });
+  },
+  editorIndentGuides: ls("oleafly.editor.indentGuides", "0") === "1",
+  setEditorIndentGuides: (v) => {
+    saveLs("oleafly.editor.indentGuides", v ? "1" : "0");
+    set({ editorIndentGuides: v });
+  },
+  editorBracketColors: ls("oleafly.editor.bracketColors", "0") === "1",
+  setEditorBracketColors: (v) => {
+    saveLs("oleafly.editor.bracketColors", v ? "1" : "0");
+    set({ editorBracketColors: v });
+  },
+  editorMinimap: ls("oleafly.editor.minimap", "0") === "1",
+  setEditorMinimap: (v) => {
+    saveLs("oleafly.editor.minimap", v ? "1" : "0");
+    set({ editorMinimap: v });
   },
   editorCursorBlinking: readEditorCursorBlinking(),
   setEditorCursorBlinking: (v) => {

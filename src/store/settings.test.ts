@@ -407,6 +407,23 @@ describe("useSettingsStore reset", () => {
     expect(localStorage.getItem("oleafly.editor.cursorHeight")).toBe("text");
   });
 
+  it("shows the current block rail once chosen and turns it off on reset", () => {
+    const settings = useSettingsStore.getState();
+    expect(useSettingsStore.getState().editorBlockRail).toBe("off");
+    for (const rail of ["block", "blockAndParent"] as const) {
+      settings.setEditorBlockRail(rail);
+      expect(useSettingsStore.getState().editorBlockRail).toBe(rail);
+      expect(localStorage.getItem("oleafly.editor.blockRail")).toBe(rail);
+      expect(sectionDiffersFromDefaults("appearance", useSettingsStore.getState())).toBe(true);
+    }
+    settings.setEditorBlockRail("grandparent" as never);
+    expect(useSettingsStore.getState().editorBlockRail).toBe("off");
+    settings.setEditorBlockRail("block");
+    settings.resetToDefaults();
+    expect(useSettingsStore.getState().editorBlockRail).toBe("off");
+    expect(localStorage.getItem("oleafly.editor.blockRail")).toBe("off");
+  });
+
   it("highlights the current line until it is turned off and restores it on reset", () => {
     const settings = useSettingsStore.getState();
     expect(useSettingsStore.getState().editorHighlightCurrentLine).toBe(true);

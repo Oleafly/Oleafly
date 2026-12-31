@@ -20,7 +20,7 @@ describe("BibTeX highlighting", () => {
     expect(tokens(`@article(key, title = "A \\"q\\" b", year = 2020, month = jan # " 1")`)).toEqual([
       ["@article", "keyword"],
       ["(", "punctuation"],
-      ["key", "variableName"],
+      ["key", "labelName"],
       ["title", "propertyName"],
       ["=", "operator"],
       [`"A \\"q\\" b"`, "string"],
@@ -64,7 +64,7 @@ describe("BibTeX highlighting", () => {
       ["@comment(text (inner) \\) more)", "comment"],
       ["@misc", "keyword"],
       ["{", "punctuation"],
-      ["k", "variableName"],
+      ["k", "labelName"],
       ["}", "punctuation"],
     ]);
   });
@@ -73,7 +73,7 @@ describe("BibTeX highlighting", () => {
     expect(tokens("@book{k, % note\n title = {a {b} c\n d}}")).toEqual([
       ["@book", "keyword"],
       ["{", "punctuation"],
-      ["k", "variableName"],
+      ["k", "labelName"],
       ["% note", "comment"],
       ["title", "propertyName"],
       ["=", "operator"],
@@ -95,7 +95,7 @@ describe("BibTeX highlighting", () => {
     expect(tokens("@article{k, title = {a} , year = 1 }").map(([, kind]) => kind)).toEqual([
       "keyword",
       "punctuation",
-      "variableName",
+      "labelName",
       "propertyName",
       "operator",
       "string",
@@ -105,6 +105,27 @@ describe("BibTeX highlighting", () => {
       "punctuation",
     ]);
     expect(tokens("@article x {k}").map(([text]) => text)).toEqual(["@article", "{", "k", "}"]);
+  });
+
+  it("keeps escaped braces and quotes inside braces in the value they belong to", () => {
+    expect(tokens("@misc{k, note = {a \\} b}, year = 1}").slice(3)).toEqual([
+      ["note", "propertyName"],
+      ["=", "operator"],
+      ["{a \\} b}", "string"],
+      ["year", "propertyName"],
+      ["=", "operator"],
+      ["1", "number"],
+      ["}", "punctuation"],
+    ]);
+    expect(tokens(`@misc{k, note = "a {"b"} } c", year = 1}`).slice(3)).toEqual([
+      ["note", "propertyName"],
+      ["=", "operator"],
+      [`"a {"b"} } c"`, "string"],
+      ["year", "propertyName"],
+      ["=", "operator"],
+      ["1", "number"],
+      ["}", "punctuation"],
+    ]);
   });
 
   it("leaves text outside entries unstyled and keeps unterminated strings as strings", () => {

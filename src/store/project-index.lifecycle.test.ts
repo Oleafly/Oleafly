@@ -159,6 +159,22 @@ describe("project index editing", () => {
     expect(labels(intelligence().data)).toEqual(["sec:body", "sec:extra", "sec:intro"]);
   });
 
+  it("keeps the texts its positions were found in until the next analysis", async () => {
+    await loadProject();
+    const analysed = { ...diskTexts };
+    const typed = `\n${analysed["main.tex"]}`;
+    useIndexStore.getState().updateFile("main.tex", typed);
+    const waiting = useIndexStore.getState();
+    expect(waiting.texts["main.tex"]).toBe(typed);
+    expect(waiting.indexedTexts).toEqual(analysed);
+    const label = waiting.index?.defs.find((symbol) => symbol.name === "sec:intro");
+    expect(waiting.indexedTexts["main.tex"].slice(label?.nameFrom, label?.nameTo)).toBe("sec:intro");
+    await settled();
+    expect(useIndexStore.getState().indexedTexts["main.tex"]).toBe(typed);
+    useIndexStore.getState().reset();
+    expect(useIndexStore.getState().indexedTexts).toEqual({});
+  });
+
   it("combines edits made inside one idle window into one analysis", async () => {
     await loadProject();
     vi.useFakeTimers();

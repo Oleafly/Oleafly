@@ -1830,6 +1830,8 @@ export const setTexDistribution = (binDir: string | null) =>
   invoke<void>("set_tex_distribution", { binDir });
 export const setCustomTexFolder = (folder: string) =>
   invoke<string>("set_custom_tex_folder", { folder });
+export const texHasBibliography = (file: string, latexmk: boolean) =>
+  invoke<boolean>("tex_has_bibliography", { file, latexmk });
 
 export type DownloadSourceChoice = "automatic" | "original" | "custom";
 

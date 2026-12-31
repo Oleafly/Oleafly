@@ -828,6 +828,14 @@
     "suggestInSource": "你在这里的更改会成为建议，而可视化模式无法显示建议。要提出修改建议，请切换到源码视图。"
   },
   "package": {
+    "fold": {
+      "foldLine": "折叠此行",
+      "unfoldLine": "展开此行"
+    },
+    "rail": {
+      "block": "{{name}} · 第 {{range}} 行",
+      "unclosed": "{{name}} · 第 {{line}} 行 · 未闭合"
+    },
     "search": {
       "panel": "查找和替换",
       "toggleReplace": "切换替换",

@@ -998,6 +998,31 @@
         "description": "Garder les sections, titres et environnements en cours affichés en haut pendant le défilement.",
         "label": "Défilement ancré"
       },
+      "blockRail": {
+        "description": "Tracer un trait à côté des numéros de ligne, du début à la fin du bloc où se trouve le curseur : un environnement LaTeX, une entrée BibTeX ou un bloc Typst. Cliquez dessus pour passer d'une extrémité à l'autre.",
+        "label": "Repère du bloc actuel",
+        "options": {
+          "off": "Désactivé",
+          "block": "Bloc actuel",
+          "blockAndParent": "Bloc actuel et parent"
+        }
+      },
+      "changeMarks": {
+        "description": "Marquer les lignes ajoutées, modifiées ou supprimées depuis l'ouverture du fichier. L'enregistrement conserve les marques, et annuler une modification retire sa marque.",
+        "label": "Marques des lignes modifiées"
+      },
+      "indentGuides": {
+        "description": "Tracer un trait fin à chaque niveau de retrait. Les lignes renvoyées à la ligne gardent le retrait de leur début.",
+        "label": "Repères de retrait"
+      },
+      "bracketColors": {
+        "description": "Colorer les parenthèses, crochets et accolades qui vont ensemble selon leur niveau d'imbrication. Les couleurs viennent du thème de l'éditeur.",
+        "label": "Coloration des paires de parenthèses"
+      },
+      "minimap": {
+        "description": "Afficher une petite image du fichier au bord droit. Cliquez ou faites glisser dedans pour faire défiler le texte. Elle est masquée en mode Visuel et dans les panneaux étroits.",
+        "label": "Minicarte"
+      },
       "theme": {
         "description": "Choisissez un thème d'éditeur pour le mode clair et un autre pour le mode sombre. L'éditeur affiche celui qui correspond à l'application.",
         "label": "Thème de l'éditeur"

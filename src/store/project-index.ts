@@ -46,7 +46,9 @@ const MAX_UNLISTED_ASSET_CHECKS = 200;
 
 export interface IndexStore {
   index: ProjectIndex | null;
+  indexedTexts: Record<string, string>;
   texts: Record<string, string>;
+  compileFolder: string;
   building: boolean;
   projectRevision: number;
   requestGeneration: number;
@@ -87,7 +89,6 @@ let unreadableFiles = new Set<string>();
 let sourceRevisions = new Map<string, number>();
 let analysisTimer: ReturnType<typeof setTimeout> | null = null;
 let scheduledAnalysis: ScheduledAnalysis | null = null;
-let compileFolder: string | undefined;
 let workerClient: ProjectIntelligenceWorkerClient | null = null;
 let externalContribution: ExternalProjectIntelligence | null = null;
 // Assets a source names inside hidden or generated folders, which the file
@@ -137,7 +138,6 @@ function resetRuntimeState(): void {
   unreadableFiles = new Set();
   sourceRevisions = new Map();
   externalContribution = null;
-  compileFolder = undefined;
   unlistedAssets = new Set();
   unlistedAssetGeneration++;
 }
@@ -671,6 +671,7 @@ export const useIndexStore = create<IndexStore>((set, get) => {
         : snapshot;
     set({
       index: lazyLegacyIndex(merged),
+      indexedTexts: current.texts,
       building: false,
       intelligenceState: {
         status: merged.status,
@@ -736,7 +737,8 @@ export const useIndexStore = create<IndexStore>((set, get) => {
       workerNeedsReset = false;
       workerProjectId = projectId;
     }
-    const analysisTexts = options.texts ?? get().texts;
+    const { compileFolder, texts } = get();
+    const analysisTexts = options.texts ?? texts;
     const upserts = reset
       ? upsertsForReset(options.knownFiles, options.upserts, analysisTexts)
       : options.upserts;
@@ -845,16 +847,18 @@ export const useIndexStore = create<IndexStore>((set, get) => {
 
   return {
     index: null,
+    indexedTexts: {},
     texts: {},
+    compileFolder: "",
     building: false,
     projectRevision: 0,
     requestGeneration: 0,
     intelligenceState: initialIntelligenceState(),
 
     setCompileFolder: (folder) => {
-      const next = folder ?? undefined;
-      if (next === compileFolder) return;
-      compileFolder = next;
+      const compileFolder = folder ?? "";
+      if (compileFolder === get().compileFolder) return;
+      set({ compileFolder });
       // Nothing on disk changed, so a rebuild would stop short. Before the first
       // analysis there is nothing to redo, and that analysis reads the folder.
       const { projectId } = useFilesStore.getState();
@@ -1126,7 +1130,9 @@ export const useIndexStore = create<IndexStore>((set, get) => {
       resetRuntimeState();
       set({
         index: null,
+        indexedTexts: {},
         texts: {},
+        compileFolder: "",
         building: false,
         projectRevision: 0,
         requestGeneration: 0,
@@ -1141,7 +1147,9 @@ export const useIndexStore = create<IndexStore>((set, get) => {
       workerClient = null;
       set({
         index: null,
+        indexedTexts: {},
         texts: {},
+        compileFolder: "",
         building: false,
         projectRevision: 0,
         requestGeneration: 0,

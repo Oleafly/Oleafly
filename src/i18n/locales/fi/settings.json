@@ -988,6 +988,31 @@
         "description": "Pidä nykyiset luvut, otsikot ja ympäristöt ylhäällä vierittäessä.",
         "label": "Tarttuva vieritys"
       },
+      "blockRail": {
+        "description": "Piirrä rivinumeroiden viereen viiva sen lohkon alusta loppuun, jossa kohdistin on: LaTeX-ympäristö, BibTeX-viite tai Typst-lohko. Napsauta viivaa, niin siirryt päästä toiseen.",
+        "label": "Nykyisen lohkon viiva",
+        "options": {
+          "off": "Pois",
+          "block": "Nykyinen lohko",
+          "blockAndParent": "Nykyinen ja ulompi lohko"
+        }
+      },
+      "changeMarks": {
+        "description": "Merkitse rivit, jotka olet lisännyt, muuttanut tai poistanut tiedoston avaamisen jälkeen. Tallentaminen säilyttää merkit, ja muutoksen kumoaminen poistaa sen merkin.",
+        "label": "Muuttuneiden rivien merkit"
+      },
+      "indentGuides": {
+        "description": "Piirrä ohut viiva jokaiselle sisennystasolle. Rivittyvät rivit jatkuvat samalla sisennyksellä, jolla ne alkavat.",
+        "label": "Sisennysviivat"
+      },
+      "bracketColors": {
+        "description": "Väritä toisiinsa kuuluvat sulkeet sen mukaan, kuinka syvällä ne ovat. Värit tulevat editorin teemasta.",
+        "label": "Sulkuparien väritys"
+      },
+      "minimap": {
+        "description": "Näytä oikeassa reunassa pieni kuva tiedostosta. Vieritä napsauttamalla tai vetämällä sitä. Se piilotetaan visuaalisessa tilassa ja kapeissa paneeleissa.",
+        "label": "Pienoiskartta"
+      },
       "theme": {
         "description": "Valitse editorin teema vaalealle tilalle ja toinen tummalle tilalle. Editori näyttää sen, joka vastaa sovellusta.",
         "label": "Editorin teema"

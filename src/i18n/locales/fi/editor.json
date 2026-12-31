@@ -842,6 +842,14 @@
     "suggestInSource": "Muutoksesi olisivat täällä ehdotuksia, eikä visuaalinen tila voi näyttää niitä. Vaihda lähdekoodinäkymään, jos haluat ehdottaa muokkauksia."
   },
   "package": {
+    "fold": {
+      "foldLine": "Kutista rivi",
+      "unfoldLine": "Laajenna rivi"
+    },
+    "rail": {
+      "block": "{{name}} · rivit {{range}}",
+      "unclosed": "{{name}} · rivi {{line}} · sulkematta"
+    },
     "search": {
       "panel": "Etsi ja korvaa",
       "toggleReplace": "Näytä tai piilota korvaus",

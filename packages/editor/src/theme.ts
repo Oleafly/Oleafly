@@ -1,3 +1,4 @@
+import { Prec } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { syntaxHighlighting } from "@codemirror/language";
 import { EDITOR_USER_FONT_SMOOTHING, editorColor, editorColorDeclarations } from "./color-roles";
@@ -290,6 +291,10 @@ const chromeTheme = EditorView.theme({
 });
 
 export { editorHighlightStyle };
+
+export const opaqueGutter = Prec.high(
+  EditorView.theme({ ".cm-gutters": { backgroundColor: editorColor("background") } }),
+);
 
 export const editorTheme = () => [
   chromeTheme,

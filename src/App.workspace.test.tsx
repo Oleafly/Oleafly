@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { Text } from "@codemirror/state";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" };
@@ -61,6 +62,7 @@ vi.mock("@/store/files", async () => {
   }));
   return {
     useFilesStore,
+    onPathsMoved: () => () => {},
     useActiveContent: () =>
       useFilesStore((state) => (state.activePath ? state.files[state.activePath]?.content ?? "" : "")),
   };
@@ -281,6 +283,7 @@ import { useProjectAnalysisStore } from "@/store/project-analysis";
 import { useTypstFormsStore } from "@/store/typst-forms";
 import { setWysiwygEditor } from "@/components/editor/wysiwyg/controller";
 import { ownHistory } from "@/lib/field-history";
+import { lineChangesSinceOpened } from "@/lib/opened-text";
 import { registerNoteEditor } from "@/lib/open-note-editors";
 import { noteEditorHandle } from "@/lib/tests/open-note-editor-fixtures";
 import { useNoteTabsStore } from "@/store/note-tabs";
@@ -746,6 +749,12 @@ describe("project workspace", () => {
     useSettingsStore.setState({ editorFontFamily: "   " });
     await renderApp();
     expect(document.documentElement.style.getPropertyValue("--cm-font-family")).toBe("");
+  });
+
+  it("keeps the text each file had when it was opened", async () => {
+    await renderApp();
+    act(() => useFilesStore.setState({ files: { "main.tex": { content: "a\nb", dirty: true } } }));
+    expect(lineChangesSinceOpened.changes("main.tex", Text.of(["a", "b"]))).toEqual([{ kind: "added", line: 2, lines: 1 }]);
   });
 
   it("refreshes git status and open files once each time the window comes back", async () => {

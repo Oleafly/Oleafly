@@ -6,7 +6,6 @@ import {
   findClusterBreak,
   type SelectionRange,
   type Text,
-  type TransactionSpec,
 } from "@codemirror/state";
 import { isolateHistory, undo, redo } from "@codemirror/commands";
 import { openSearchPanel } from "@codemirror/search";
@@ -14,6 +13,7 @@ import { CodeMirror, getCM } from "@replit/codemirror-vim";
 import { byAssistant } from "./collaboration";
 import type { SourceWord } from "./forward-sync";
 import { renderedTex, sourceOffset } from "./tex-text";
+import { undoStep, type UndoStep } from "./undo-step";
 import {
   contextMatches,
   contextScores,
@@ -108,12 +108,12 @@ export type BackgroundDocumentEditor = (
   changes: readonly BackgroundDocumentChange[],
 ) => boolean;
 
-let backgroundDocumentEditor: BackgroundDocumentEditor | null = null;
+const backgroundDocumentEditors = new Set<BackgroundDocumentEditor>();
 
 export function registerBackgroundDocumentEditor(editor: BackgroundDocumentEditor): () => void {
-  backgroundDocumentEditor = editor;
+  backgroundDocumentEditors.add(editor);
   return () => {
-    if (backgroundDocumentEditor === editor) backgroundDocumentEditor = null;
+    backgroundDocumentEditors.delete(editor);
   };
 }
 
@@ -122,7 +122,7 @@ export function editBackgroundDocument(
   base: string,
   changes: readonly BackgroundDocumentChange[],
 ): boolean {
-  return backgroundDocumentEditor?.(path, base, changes) ?? false;
+  return Array.from(backgroundDocumentEditors).some((edit) => edit(path, base, changes));
 }
 
 export function getCurrentLine(): number | null {
@@ -582,22 +582,12 @@ export function gotoRange(from: number, to: number) {
 
 export interface InsertOptions {
   byAssistant?: boolean;
-}
-
-function insertedBy(options: InsertOptions | undefined): Pick<TransactionSpec, "annotations" | "effects"> {
-  return options?.byAssistant ? byAssistant() : { annotations: isolateHistory.of("full") };
+  step?: UndoStep;
 }
 
 export function insertAtCursor(text: string, options?: InsertOptions) {
-  const v = getEditorView();
-  if (!v) return;
-  const sel = v.state.selection.main;
-  v.dispatch({
-    changes: { from: sel.from, to: sel.to, insert: text },
-    selection: { anchor: sel.from + text.length },
-    ...insertedBy(options),
-  });
-  v.focus();
+  const selection = getEditorView()?.state.selection.main;
+  if (selection) replaceRange(selection.from, selection.to, text, options);
 }
 
 export function replaceRange(from: number, to: number, text: string, options?: InsertOptions) {
@@ -606,11 +596,9 @@ export function replaceRange(from: number, to: number, text: string, options?: I
   const len = v.state.doc.length;
   const a = Math.max(0, Math.min(from, len));
   const b = Math.max(a, Math.min(to, len));
-  v.dispatch({
-    changes: { from: a, to: b, insert: text },
-    selection: { anchor: a + text.length },
-    ...insertedBy(options),
-  });
+  const edit = { changes: { from: a, to: b, insert: text }, selection: { anchor: a + text.length } };
+  if (options?.byAssistant) v.dispatch({ ...edit, ...byAssistant() });
+  else (options?.step ?? undoStep())(v, edit);
   v.focus();
 }
 

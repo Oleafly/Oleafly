@@ -588,8 +588,9 @@ describe("NewProjectDialog focus and dismissal", () => {
     fireEvent.mouseDown(dialog);
     expect(onClose).not.toHaveBeenCalled();
 
-    fireEvent.mouseDown(dialog.parentElement as HTMLElement);
+    const browserMovesFocus = fireEvent.mouseDown(dialog.parentElement as HTMLElement);
     expect(onClose).toHaveBeenCalledOnce();
+    expect(browserMovesFocus).toBe(false);
   });
 
   it("ignores the backdrop when closing is not allowed", () => {

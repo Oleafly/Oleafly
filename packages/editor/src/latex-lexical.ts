@@ -35,6 +35,12 @@ const OPAQUE_ENVIRONMENTS = new Set([
 const commandCharacter = (character: string | undefined): boolean =>
   Boolean(character && /[\p{L}\p{M}@]/u.test(character));
 
+function latexCommandEnd(text: string, start: number): number {
+  let end = start + 1;
+  while (commandCharacter(text[end])) end += 1;
+  return end;
+}
+
 const inlineWhitespace = (character: string | undefined): boolean =>
   character === " " || character === "\t";
 
@@ -120,8 +126,7 @@ function inlineVerbatimHead(
   start: number,
 ): { command: LatexInlineVerbatimSpan["command"]; cursor: number } | null {
   if (text[start] !== "\\") return null;
-  let commandEnd = start + 1;
-  while (commandCharacter(text[commandEnd])) commandEnd += 1;
+  const commandEnd = latexCommandEnd(text, start);
   const command = text.slice(start + 1, commandEnd);
   if (
     command !== "verb" &&
@@ -207,12 +212,32 @@ function simpleBracedValue(
   };
 }
 
+interface Span {
+  from: number;
+  to: number;
+}
+
+const URL_ARGUMENT = /\\(?:url|nolinkurl|path|href)\*?[ \t]*(?:\[[^\]\n]*\][ \t]*)?\{/uy;
+
+export function latexUrlArgument(text: string, start: number): Span | null {
+  URL_ARGUMENT.lastIndex = start;
+  const head = URL_ARGUMENT.exec(text);
+  if (!head) return null;
+  const opening = start + head[0].length - 1;
+  const end = latexBalancedGroupEnd(text.slice(opening, lineEnd(text, opening)), 0);
+  return end === null ? null : { from: opening, to: opening + end - 1 };
+}
+
+function environmentEnding(name: string): string {
+  return String.raw`\end{${name}}`;
+}
+
 function verbatimEnvironmentEnd(
   text: string,
   start: number,
   name: string,
 ): number {
-  const close = `\\end{${name}}`;
+  const close = environmentEnding(name);
   const closing = text.indexOf(close, start);
   return closing < 0 ? text.length : closing + close.length;
 }
@@ -257,7 +282,7 @@ function opaqueEnvironmentRange(
 ): { range: LatexIgnoredRange; to: number } | null {
   const environment = simpleBracedValue(text, commandEnd, limits);
   if (!environment || !OPAQUE_ENVIRONMENTS.has(environment.value)) return null;
-  const closing = `\\end{${environment.value}}`;
+  const closing = environmentEnding(environment.value);
   const to = verbatimEnvironmentEnd(text, environment.to, environment.value);
   const range: LatexIgnoredRange = {
     from: base + cursor,
@@ -332,9 +357,10 @@ function lexIgnoredStep(
       cursor: Math.max(cursor + 1, inline.to),
     };
   }
+  const url = latexUrlArgument(text, cursor);
+  if (url) return { range: null, cursor: url.to + 1 };
 
-  let commandEnd = cursor + 1;
-  while (commandCharacter(text[commandEnd])) commandEnd += 1;
+  const commandEnd = latexCommandEnd(text, cursor);
   if (text[commandEnd] === "{" && text.slice(cursor + 1, commandEnd) === "Sexpr") {
     const to = inlineCodeEnd(text, commandEnd);
     if (to !== null) {
@@ -634,6 +660,68 @@ export function latexMaskedSlice(
   return characters ? characters.join("") : text;
 }
 
+interface VerbatimBody extends Span {
+  name: string;
+}
+
+export function verbatimBody(
+  doc: Text,
+  { from, to, kind, complete, openingLength }: LatexIgnoredRange,
+): VerbatimBody | null {
+  if (kind !== "verbatim-environment" || openingLength === undefined) return null;
+  const opening = doc.sliceString(from, from + openingLength);
+  const name = opening.slice(opening.indexOf("{") + 1, -1);
+  return { name, from: from + openingLength, to: complete ? to - environmentEnding(name).length : to };
+}
+
+const LITERAL_AFTER_THE_NAME = new Set(["verbatim", "verbatim*", "comment"]);
+const VERBATIM_ARGUMENTS = /^(?:[ \t]*(?:\[[^\]]*\]|\{[^{}]*\}))*/u;
+const LEXICAL_CHARACTER = /[\\%{}[\]()]|\n[ \t]*\n/g;
+
+function opaqueSpan(doc: Text, range: LatexIgnoredRange): Span {
+  const body = verbatimBody(doc, range);
+  if (!body || LITERAL_AFTER_THE_NAME.has(body.name)) return body ?? range;
+  const [head] = VERBATIM_ARGUMENTS.exec(doc.sliceString(body.from, doc.lineAt(body.from).to)) ?? [""];
+  return { from: body.from + head.length, to: body.to };
+}
+
+function* opaqueSpans(state: EditorState, from: number, to: number): Generator<Span, null> {
+  const ranges = latexIgnoredRangesIn(state);
+  for (let next = firstRangeEndingAfter(ranges, from + 1); next < ranges.length && ranges[next].from < to; next += 1) {
+    if (ranges[next].kind !== "comment") yield opaqueSpan(state.doc, ranges[next]);
+  }
+  return null;
+}
+
+export const PARAGRAPH_BREAK = "\n";
+
+export function scanLatexBrackets(
+  state: EditorState,
+  from: number,
+  to: number,
+  visit: (bracket: string, at: number) => boolean,
+): void {
+  const text = state.sliceDoc(from, to);
+  const spans = opaqueSpans(state, from, to);
+  let opaque = spans.next().value;
+  LEXICAL_CHARACTER.lastIndex = 0;
+  for (let match = LEXICAL_CHARACTER.exec(text); match; match = LEXICAL_CHARACTER.exec(text)) {
+    const { 0: character, index } = match;
+    if (opaque && from + index >= opaque.from) {
+      LEXICAL_CHARACTER.lastIndex = Math.max(index, opaque.to - from);
+      opaque = spans.next().value;
+    } else if (character === "%") {
+      LEXICAL_CHARACTER.lastIndex = lineEnd(text, index);
+    } else if (character === "\\") {
+      const url = latexUrlArgument(text, index);
+      LEXICAL_CHARACTER.lastIndex = url ? url.to + 1 : index + 2;
+      if (url && (visit("{", from + url.from) || visit("}", from + url.to))) return;
+    } else if (visit(character.charAt(0), from + index)) {
+      return;
+    }
+  }
+}
+
 export type LatexMathDelimiter = "$" | "\\(" | "\\[" | "env";
 
 export interface LatexMathContext {
@@ -719,8 +807,7 @@ function mathEnvironmentStep(
   cursor: number,
   stack: OpenMath[],
 ): number {
-  let commandEnd = cursor + 1;
-  while (commandCharacter(text[commandEnd])) commandEnd += 1;
+  const commandEnd = latexCommandEnd(text, cursor);
   const command = text.slice(cursor + 1, commandEnd);
   if (command !== "begin" && command !== "end") return commandEnd;
   const environment = simpleBracedValue(text, commandEnd);

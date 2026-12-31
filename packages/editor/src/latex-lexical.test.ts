@@ -217,7 +217,10 @@ describe("latexIgnoredRangesField incremental rescans", () => {
         blocks.push("\\end{lstlisting}");
       }
       if (index % 7 === 0) {
-        blocks.push(`Inline \\verb!raw ${index}! and \\% escaped.`);
+        blocks.push(
+          String.raw`Inline \verb!raw ${index}! and \% escaped.`,
+          String.raw`See \href{https://oleafly.edu/a%20${index}}{page % ${index}}.`,
+        );
       }
     }
     const source = blocks.join("\n");
@@ -305,6 +308,28 @@ describe("a braced \\lstinline body", () => {
     const doc = "Use \\lstinline{a\n\nb \\label{x} c\n";
     const state = stateWith(doc);
     expectMatchesFullScan(apply(state, { from: doc.length - 1, insert: "}" }));
+  });
+});
+
+describe("a web address", () => {
+  const spans = (doc: string) =>
+    latexIgnoredRanges(doc).map((range) => doc.slice(range.from, range.to));
+
+  it("keeps its percent signs", () => {
+    expect(spans("\\url{a%20b} \\nolinkurl{a%20b} \\path {a%{2}0b} % c")).toEqual(["% c"]);
+    expect(spans("\\href[pdf]{a%20b}{text % c}")).toEqual(["% c}"]);
+    expect(spans("\\url{a%20b} \\verb|%| x")).toEqual(["\\verb|%|"]);
+  });
+
+  it("ends with its line, and only the commands that take one read it", () => {
+    expect(spans("\\url{a%\n20b} \\urlstyle{a%20b}")).toEqual(["%", "%20b}"]);
+  });
+
+  it("becomes a comment again when its brace goes", () => {
+    const doc = "See \\url{a%20b} now\nand % later";
+    const state = apply(stateWith(doc), { from: doc.indexOf("}"), to: doc.indexOf("}") + 1 });
+    expect(trackedRanges(state)).toHaveLength(2);
+    expectMatchesFullScan(state);
   });
 });
 

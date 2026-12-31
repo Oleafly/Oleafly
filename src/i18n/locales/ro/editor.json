@@ -856,6 +856,14 @@
     "suggestInSource": "Aici modificările tale ar fi sugestii, iar modul Vizual nu le poate afișa. Treci la vizualizarea sursei ca să sugerezi modificări."
   },
   "package": {
+    "fold": {
+      "foldLine": "Restrânge linia",
+      "unfoldLine": "Extinde linia"
+    },
+    "rail": {
+      "block": "{{name}} · liniile {{range}}",
+      "unclosed": "{{name}} · linia {{line}} · neînchis"
+    },
     "search": {
       "panel": "Caută și înlocuiește",
       "toggleReplace": "Arată sau ascunde înlocuirea",

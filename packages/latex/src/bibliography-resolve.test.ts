@@ -4,6 +4,7 @@ import {
   bibliographyDeclarations,
   bibliographyDisplayName,
   bibliographyEngineForCommand,
+  namesBibliographyFile,
   resolveBibliographyPath,
 } from "./bibliography-resolve";
 
@@ -283,5 +284,34 @@ describe("bibliographyDisplayName", () => {
   it("reports an \\addbibresource target exactly as the author wrote it", () => {
     expect(bibliographyDisplayName("refs", "biblatex")).toBe("refs");
     expect(bibliographyDisplayName("refs.v1", "biblatex")).toBe("refs.v1");
+  });
+});
+
+describe("namesBibliographyFile", () => {
+  it.each([
+    ["refs", "refs.bib"],
+    ["refs.bib", "refs.bib"],
+    ["./refs", "refs.bib"],
+    ["refs", "./refs.bib"],
+    ["Refs", "refs.bib"],
+    ["refs.v2", "refs.v2.bib"],
+    ['"my refs"', "my refs.bib"],
+    ["bib/refs", "bib/refs.bib"],
+    [String.raw`\jobname`, String.raw`\jobname.bib`],
+  ])("says that \\bibliography{%s} reads %s", (target, file) => {
+    expect(namesBibliographyFile(target, file)).toBe(true);
+  });
+
+  it.each([
+    ["refs", "refs2.bib"],
+    ["refs", "bib/refs.bib"],
+    ["bib/refs", "refs.bib"],
+  ])("says that \\bibliography{%s} does not read %s", (target, file) => {
+    expect(namesBibliographyFile(target, file)).toBe(false);
+  });
+
+  it("asks \\addbibresource for the whole name", () => {
+    expect(namesBibliographyFile("refs.bib", "refs.bib", "biblatex")).toBe(true);
+    expect(namesBibliographyFile("refs", "refs.bib", "biblatex")).toBe(false);
   });
 });

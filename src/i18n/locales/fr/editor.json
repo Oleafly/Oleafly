@@ -856,6 +856,14 @@
     "suggestInSource": "Ici, vos modifications seraient des suggestions, et le mode Visuel ne peut pas les afficher. Basculez en vue source pour suggérer des modifications."
   },
   "package": {
+    "fold": {
+      "foldLine": "Replier la ligne",
+      "unfoldLine": "Déplier la ligne"
+    },
+    "rail": {
+      "block": "{{name}} · lignes {{range}}",
+      "unclosed": "{{name}} · ligne {{line}} · non fermé"
+    },
     "search": {
       "panel": "Rechercher et remplacer",
       "toggleReplace": "Afficher ou masquer Remplacer",

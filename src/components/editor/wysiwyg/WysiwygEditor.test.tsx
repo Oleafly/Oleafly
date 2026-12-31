@@ -411,6 +411,88 @@ Platí 1 < 2.
   });
 });
 
+describe("a change to the open file from outside Visual mode", () => {
+  const SOURCE = "---\ntitle: My Doc\n---\n\n# Heading\n\nFirst words here.\n\nLast line.\n";
+
+  beforeEach(() => {
+    lastEditor = null;
+    setFiles({ "main.md": { content: SOURCE, dirty: false } }, "main.md");
+  });
+
+  const content = () => useFilesStore.getState().files["main.md"].content;
+
+  function change(from: string, to: string) {
+    act(() => {
+      useFilesStore.getState().setContent("main.md", content().replace(from, to), { bumpVersion: true });
+    });
+  }
+
+  function type(text: string) {
+    act(() => {
+      requireEditor().commands.insertContent(text);
+      flushWysiwygPendingEdits();
+    });
+  }
+
+  function placeCaretAfter(text: string) {
+    const editor = requireEditor();
+    let at = -1;
+    editor.state.doc.descendants((node, pos) => {
+      const index = node.isText ? (node.text ?? "").indexOf(text) : -1;
+      if (index >= 0) at = pos + index + text.length;
+    });
+    act(() => {
+      editor.commands.setTextSelection(at);
+    });
+  }
+
+  it("keeps the caret and the undo steps when only the front matter changes", () => {
+    render(<WysiwygEditor wysiwyg={true} />);
+    placeCaretAfter("First ");
+    type("two ");
+    change("title: My Doc", "title: New title");
+    type("cited ");
+    expect(content()).toBe(SOURCE.replace("My Doc", "New title").replace("First words", "First two cited words"));
+
+    act(() => {
+      requireEditor().commands.undo();
+      requireEditor().commands.undo();
+      flushWysiwygPendingEdits();
+    });
+    expect(content()).toBe(SOURCE.replace("My Doc", "New title"));
+  });
+
+  it("keeps the caret in its words when the text around it changes", () => {
+    render(<WysiwygEditor wysiwyg={true} />);
+    placeCaretAfter("First words");
+    change("# Heading\n", "# A longer heading\n\nA new paragraph.\n");
+    change("Last line.", "Last changed line.");
+    type(" typed");
+    expect(content()).toContain("A new paragraph.\n\nFirst words typed here.\n\nLast changed line.\n");
+  });
+
+  it("does not write the change back or mark the page as edited", () => {
+    render(<WysiwygEditor wysiwyg={true} />);
+    change("Last line.", "Last   line  with *odd* spacing.");
+    const changed = content();
+    act(() => flushWysiwygPendingEdits());
+    expect(content()).toBe(changed);
+  });
+
+  it("starts with empty history after the file was edited in Source", () => {
+    const { rerender } = render(<WysiwygEditor wysiwyg={true} />);
+    type("Visual ");
+    rerender(<WysiwygEditor wysiwyg={false} />);
+    act(() => {
+      useFilesStore.getState().setContent("main.md", content().replace("Last line.", "Last source line."));
+    });
+    rerender(<WysiwygEditor wysiwyg={true} />);
+    expect(requireEditor().getText()).toContain("Last source line.");
+    act(() => {
+      expect(requireEditor().commands.undo()).toBe(false);
+    });
+  });
+});
 
 it("blocks visual commands while leased and flushes edits made before acquisition", async () => {
   useFilesStore.setState({ projectId: "lease-project", activePath: "main.md", files: { "main.md": { content: MARKDOWN_A, dirty: false } } });

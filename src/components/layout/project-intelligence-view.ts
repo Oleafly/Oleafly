@@ -12,7 +12,7 @@ import type {
 } from "@/lib/project-intelligence/types";
 import { latexUnitScope } from "@/lib/project-intelligence/latex-units";
 import { projectDiagnosticText } from "@/lib/project-intelligence/reason";
-import { definitionFile } from "@/lib/project-intelligence/resolution";
+import { collidingDefinitions } from "@/lib/project-intelligence/resolution";
 import { citationsByKey } from "@/lib/project-intelligence/selectors";
 import { basename } from "@/lib/path-utils";
 import type {
@@ -682,10 +682,7 @@ export function buildSymbolNodes(
   const isDuplicate = (definition: ProjectDefinition): boolean => {
     const named = sameName.get(`${definition.kind}\0${definition.name}`) ?? [];
     if (named.length < 2) return false;
-    return (
-      !scope ||
-      scope.peers(definition.location.file, named, definitionFile).length > 1
-    );
+    return !scope || collidingDefinitions(definition, named, scope).length > 1;
   };
 
   const groups: readonly {

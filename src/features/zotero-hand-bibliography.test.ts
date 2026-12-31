@@ -44,7 +44,10 @@ vi.mock("@/store/folder-access", () => ({
   projectFolderIsReadOnly: () => false,
   readOnlyFolderMessage: () => "read only",
 }));
-vi.mock("@/lib/tex-root", () => ({ resolveEffectiveMainDoc: () => ({ mainDoc: files.mainDoc }) }));
+vi.mock("@/lib/tex-root", () => ({
+  resolveEffectiveMainDoc: () => ({ mainDoc: files.mainDoc }),
+  onlyInOtherDocuments: () => false,
+}));
 vi.mock("@/lib/citation/bibliography-choices", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/citation/bibliography-choices")>()),
   rememberedBibliography: () => null,
@@ -57,6 +60,7 @@ vi.mock("@/lib/tauri", () => ({
   zoteroLibraryLookup: vi.fn(),
   zoteroLibraryItems: vi.fn(),
   readFileContent: mocks.readFileContent,
+  texHasBibliography: async () => false,
 }));
 
 import { useZoteroDialogStore } from "@/store/zotero-dialogs";
@@ -151,7 +155,10 @@ beforeEach(() => {
   mocks.writeProjectFile.mockImplementation(async (_id: string, path: string, content: string) => {
     disk[path] = content;
   });
-  mocks.readFileContent.mockImplementation(async (_id: string, path: string) => disk[path] ?? "");
+  mocks.readFileContent.mockImplementation(async (_id: string, path: string) => disk[path] ?? index.texts[path] ?? "");
+  mocks.updateFile.mockImplementation((path: string, content: string) => {
+    index.texts[path] = content;
+  });
   mocks.links.mockResolvedValue({});
   mocks.updateLinks.mockImplementation(async (_id: string, changes: Record<string, ZoteroProjectLink | null>) => changes);
   mocks.exportEntries.mockImplementation(async (refs: { itemKey: string }[]) =>
@@ -213,14 +220,14 @@ describe("citing from Zotero in a paper with a hand-written reference list", () 
     expect(text("main.tex")).toBe(MOVED);
   });
 
-  it("moves a list kept in an included file and points at the .bib from the main document", async () => {
+  it("moves a list kept in an included file and names the .bib as LaTeX finds it", async () => {
     const main = "\\documentclass{article}\n\\begin{document}\n\\cite{knuth1984}\n\\input{back/refs}\n\\end{document}\n";
     const refs = `% back matter\n${LIST}\n`;
     project({ "paper/main.tex": main, "paper/back/refs.tex": refs }, ["paper/main.tex"], "latex", "paper/main.tex");
     const confirm = vi.fn(async () => true);
     await ensureZoteroEntries([pick], { confirmHandList: confirm });
     expect(confirm).toHaveBeenCalledWith({ file: "paper/back/refs.tex", bib: "references.bib", count: 1 });
-    expect(disk["paper/back/refs.tex"]).toBe("% back matter\n\\bibliographystyle{unsrt}\n\\bibliography{../references}\n");
+    expect(disk["paper/back/refs.tex"]).toBe("% back matter\n\\bibliographystyle{unsrt}\n\\bibliography{references}\n");
     expect(mocks.updateFile).toHaveBeenCalledWith("paper/back/refs.tex", disk["paper/back/refs.tex"]);
     expect(text("paper/main.tex")).toBe(main);
     expect(disk["references.bib"]).toBe(`${KNUTH_ENTRY}\n\n${SMITH}\n`);

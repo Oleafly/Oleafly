@@ -1,6 +1,10 @@
 import { type EditorMessageKey, editorMessage } from "./messages";
 
 export const EDITOR_MESSAGE_KEYS = [
+  "fold.foldLine",
+  "fold.unfoldLine",
+  "rail.block",
+  "rail.unclosed",
   "search.panel",
   "search.toggleReplace",
   "search.find",

@@ -1,8 +1,17 @@
 import type { StreamParser, StringStream } from "@codemirror/language";
 import { r } from "@codemirror/legacy-modes/mode/r";
 import { stex } from "@codemirror/legacy-modes/mode/stex";
-import { inlineCodeEnd, isCodeChunkEnd, isCodeChunkHeader } from "@oleafly/latex";
+import {
+  embeddedBibliographyEnd,
+  embeddedBibliographyName,
+  inlineCodeEnd,
+  isCodeChunkEnd,
+  isCodeChunkHeader,
+} from "@oleafly/latex";
 import { tags as t } from "@lezer/highlight";
+import { bibtexParser, type BibtexState } from "./bibtex";
+import { pastedBibtexEntry } from "./embedded-bibtex";
+import { latexUrlArgument } from "./latex-lexical";
 import { syntaxTags } from "./syntax-colors";
 
 type CommandRole = "heading" | "structure" | "reference" | "environment" | "formatting" | "link";
@@ -80,6 +89,13 @@ const MATH_ENVIRONMENTS: ReadonlySet<string> = new Set(
 );
 
 const COMMAND = /^\\[a-zA-Z@\xc0-῿⁠-￿]+$/;
+const DOCUMENT_COMMAND =
+  /^\s*\\(?:begin|end|part|chapter|(?:sub){0,2}section|(?:sub)?paragraph|usepackage|bibliography|printbibliography)\b/;
+
+interface EmbeddedEntries {
+  entries: BibtexState;
+  pasted: boolean;
+}
 
 interface LatexStreamState {
   inner: unknown;
@@ -89,7 +105,10 @@ interface LatexStreamState {
   argument: string;
   math: boolean;
   mathEnvironment: string | null;
+  url: { from: number; to: number } | null;
   chunk: { code: unknown } | null;
+  bibtex: EmbeddedEntries | null;
+  bibtexFollows: boolean;
 }
 
 const code = r as StreamParser<unknown>;
@@ -148,6 +167,7 @@ function copyCode(state: unknown): unknown {
 }
 
 function chunkToken(stream: StringStream, state: LatexStreamState): string | null | undefined {
+  if (state.bibtex || !(state.chunk || stream.sol())) return undefined;
   if (!state.chunk) {
     if (!isCodeChunkHeader(stream.string)) return undefined;
     state.chunk = { code: code.startState?.(stream.indentUnit) };
@@ -163,6 +183,81 @@ function chunkToken(stream: StringStream, state: LatexStreamState): string | nul
   return code.token(stream, state.chunk.code);
 }
 
+function openEntries(stream: StringStream, state: LatexStreamState): void {
+  if (state.bibtexFollows || pastedBibtexEntry(stream.string)) {
+    state.bibtex = { entries: bibtexParser.startState!(stream.indentUnit), pasted: !state.bibtexFollows };
+    state.bibtexFollows = false;
+    state.role = null;
+    state.depth = 0;
+  } else {
+    state.bibtexFollows = embeddedBibliographyName(stream.string) !== null;
+  }
+}
+
+function pasteEndsAbove(line: string, { mode }: BibtexState): boolean {
+  if (mode === "quoteString" || mode === "braceString") return DOCUMENT_COMMAND.test(line);
+  return line.trimStart().startsWith("\\");
+}
+
+function entriesToken(stream: StringStream, state: LatexStreamState): string | null | undefined {
+  if (stream.sol() && !state.bibtex) openEntries(stream, state);
+  if (!state.bibtex) return undefined;
+  const { entries, pasted } = state.bibtex;
+  const end = pasted ? -1 : embeddedBibliographyEnd(stream.string);
+  if (pasted ? stream.sol() && pasteEndsAbove(stream.string, entries) : stream.pos === end) {
+    state.bibtex = null;
+    return undefined;
+  }
+  const style = bibtexParser.token(stream, entries);
+  if (end >= 0 && stream.pos > end) stream.pos = end;
+  if (pasted && entries.mode === "top") state.bibtex = null;
+  return style;
+}
+
+function inlineCodeToken(stream: StringStream): string | undefined {
+  if (!stream.match("\\Sexpr{", false)) return undefined;
+  const end = inlineCodeEnd(stream.string, stream.pos + 6);
+  if (end === null) return undefined;
+  stream.pos = end;
+  return "meta";
+}
+
+function urlToken(stream: StringStream, state: LatexStreamState): string | undefined {
+  if (stream.sol()) state.url = null;
+  if (!state.url || stream.pos <= state.url.from) return undefined;
+  const { to } = state.url;
+  state.url = null;
+  if (stream.pos >= to) return undefined;
+  stream.pos = to;
+  return state.math ? "math" : "link";
+}
+
+function latexToken(stream: StringStream, state: LatexStreamState): string | null {
+  const style = inner.token(stream, state.inner);
+  const text = stream.current();
+  if (style === "comment") return style;
+  if (style === "keyword") {
+    state.math = !state.math;
+    return "math";
+  }
+  const inMath = state.math || state.mathEnvironment !== null;
+  if (style === "tag" && COMMAND.test(text)) {
+    state.url = latexUrlArgument(stream.string, stream.start) ?? state.url;
+    return commandToken(text.slice(1), state, inMath);
+  }
+  if (style === "bracket") return bracketToken(text, state, inMath);
+  if (state.role && state.depth > 0) return argumentToken(text, style, state, inMath);
+  if (state.role && text === "*") return state.role;
+  if (state.role && text.trim()) state.role = null;
+  if (!inMath && style === null && text.length > 1 && (text.startsWith("~") || text.startsWith("&"))) {
+    stream.backUp(text.length - 1);
+    return "operator";
+  }
+  return plainToken(text, style, inMath);
+}
+
+const EMBEDDED_TOKENS = [chunkToken, entriesToken, inlineCodeToken, urlToken];
+
 export const latexStreamParser: StreamParser<LatexStreamState> = {
   name: "stex",
   startState: (indentUnit) => ({
@@ -173,50 +268,30 @@ export const latexStreamParser: StreamParser<LatexStreamState> = {
     argument: "",
     math: false,
     mathEnvironment: null,
+    url: null,
     chunk: null,
+    bibtex: null,
+    bibtexFollows: false,
   }),
   copyState: (state) => ({
     ...state,
     inner: inner.copyState?.(state.inner) ?? state.inner,
     chunk: state.chunk && { code: copyCode(state.chunk.code) },
+    bibtex: state.bibtex && { ...state.bibtex, entries: { ...state.bibtex.entries } },
   }),
   blankLine: (state, indentUnit) => {
-    if (state.chunk) return;
+    if (state.chunk || state.bibtex) return;
     inner.blankLine?.(state.inner, indentUnit);
     state.math = false;
     state.role = null;
     state.depth = 0;
   },
   token(stream: StringStream, state: LatexStreamState): string | null {
-    if (state.chunk || stream.sol()) {
-      const chunkStyle = chunkToken(stream, state);
-      if (chunkStyle !== undefined) return chunkStyle;
+    for (const token of EMBEDDED_TOKENS) {
+      const style = token(stream, state);
+      if (style !== undefined) return style;
     }
-    if (stream.match("\\Sexpr{", false)) {
-      const end = inlineCodeEnd(stream.string, stream.pos + 6);
-      if (end !== null) {
-        stream.pos = end;
-        return "meta";
-      }
-    }
-    const style = inner.token(stream, state.inner);
-    const text = stream.current();
-    if (style === "comment") return style;
-    if (style === "keyword") {
-      state.math = !state.math;
-      return "math";
-    }
-    const inMath = state.math || state.mathEnvironment !== null;
-    if (style === "tag" && COMMAND.test(text)) return commandToken(text.slice(1), state, inMath);
-    if (style === "bracket") return bracketToken(text, state, inMath);
-    if (state.role && state.depth > 0) return argumentToken(text, style, state, inMath);
-    if (state.role && text === "*") return state.role;
-    if (state.role && text.trim()) state.role = null;
-    if (!inMath && style === null && text.length > 1 && (text[0] === "~" || text[0] === "&")) {
-      stream.backUp(text.length - 1);
-      return "operator";
-    }
-    return plainToken(text, style, inMath);
+    return latexToken(stream, state);
   },
   tokenTable: {
     heading: t.heading,

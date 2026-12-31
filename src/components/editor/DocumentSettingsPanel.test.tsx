@@ -46,6 +46,7 @@ vi.mock("@/store/files", () => ({
 
 import { DocumentSettingsDialog, DocumentSettingsPanel } from "./DocumentSettingsPanel";
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";
+import { setWysiwygEditor, setWysiwygVisible } from "./wysiwyg/controller";
 
 const settings = enEditor.typstSettings;
 const doc = enEditor.documentSettings;
@@ -303,6 +304,27 @@ describe("DocumentSettingsPanel for Markdown", () => {
     );
   });
 
+  it("changes the page itself while Visual mode hides the source editor", async () => {
+    const source = "---\nlang: en\n---\n\n# Title\n";
+    mocks.state.activePath = "main.md";
+    mocks.state.files = { "main.md": { content: source } };
+    mocks.state.setContent.mockReturnValue(true);
+    const hidden = editorWith(source);
+    setWysiwygEditor({} as never);
+    setWysiwygVisible(true);
+    try {
+      render(<DocumentSettingsPanel onClose={vi.fn()} />);
+      fireEvent.change(await screen.findByLabelText(settings.fields.lang), { target: { value: "de" } });
+      fireEvent.click(screen.getByRole("button", { name: settings.apply }));
+      await waitFor(() => expect(mocks.state.saveFile).toHaveBeenCalledWith("main.md"));
+    } finally {
+      setWysiwygVisible(false);
+      setWysiwygEditor(null);
+    }
+    expect(hidden.dispatch).not.toHaveBeenCalled();
+    expect(mocks.state.setContent).toHaveBeenCalledExactlyOnceWith("main.md", source.replace("en", "de"), { bumpVersion: true });
+  });
+
   it("explains a front matter that never closes", async () => {
     mocks.readFile.mockResolvedValue("---\ntitle: Draft\n\n# Title\n");
     render(<DocumentSettingsPanel onClose={vi.fn()} />);
@@ -354,7 +376,7 @@ describe("DocumentSettingsDialog failures and storage", () => {
     fireEvent.change(await screen.findByLabelText(settings.fields.fontSize), { target: { value: "12pt" } });
     fireEvent.click(screen.getByRole("button", { name: settings.apply }));
     await waitFor(() => expect(mocks.state.saveFile).toHaveBeenCalledWith("main.typ"));
-    expect(mocks.state.setContent).toHaveBeenCalledWith("main.typ", MAIN.replace("11pt", "12pt"));
+    expect(mocks.state.setContent).toHaveBeenCalledWith("main.typ", MAIN.replace("11pt", "12pt"), { bumpVersion: false });
     expect(mocks.readFile).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
   });

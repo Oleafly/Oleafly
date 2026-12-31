@@ -101,6 +101,7 @@ import { resolveCompileTarget } from "@/lib/tex-root";
 import { useGitStatusStore } from "@/store/git-status";
 import { forwardFromCursor } from "@/features/synctex";
 import { startEditorFollowsPdf } from "@/lib/editor-follows-pdf";
+import { startOpenedTexts } from "@/lib/opened-text";
 import { checkForUpdatesOnStartup, openUpdateWindow } from "@/lib/updater";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -1511,6 +1512,7 @@ export default function App() {
   const projectId = useFilesStore((state) => state.projectId);
   const projectName = useFilesStore((state) => (state.projectId ? state.projectName : ""));
   useEffect(() => showProjectInTitle(projectName), [projectName]);
+  useEffect(() => startOpenedTexts(), []);
   useEffect(() => startWarming((error) => void logWarning("load a view ahead of time", error)), []);
   useEffect(() => {
     const stopSettings = useSettingsStore.subscribe((state, previous) => {

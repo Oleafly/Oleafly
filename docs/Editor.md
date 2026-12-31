@@ -144,6 +144,13 @@ are exercised by `src/lib/editor-support-contract.test.ts`.
   project index reads the same markers, so the LaTeX syntax findings it
   contributes go quiet along with the editor's. Compile errors, spelling,
   grammar and the reference and citation checks carry on as before.
+- BibTeX inside LaTeX: a `filecontents` or `filecontents*` environment that
+  writes a `.bib` file has the colors of a `.bib` file. Entry types, keys and
+  field names each get their own. An entry pasted straight into a `.tex` file
+  gets them too if its line starts with a type BibTeX or biblatex knows, such
+  as `@article{`, so an email address or `\@` in a macro never sets it off. The
+  LaTeX syntax check reads such a block as BibTeX. The `%` in a web address there
+  isn't a comment, and an entry that never closes is marked at its opening brace.
 - Right-to-left text: a line written in Persian, Arabic, Hebrew or another
   right-to-left script starts at the right edge on its own. There is nothing
   to turn on. This covers LaTeX, Typst and Markdown in Code and Visual view,
@@ -423,6 +430,16 @@ own folder. The language is the one spelling uses for the document.
 - `% region Notes` and `% endregion` make the lines between them foldable, and can
   nest. In Typst write `// region`, in Markdown `<!-- region -->`. TeXstudio's
   `% BEGIN_FOLD` and `% END_FOLD` work too.
+- A BibTeX entry that takes up several lines folds, both in a `.bib` file and
+  inside a `.tex` file. So does a LaTeX brace group, such as the body of a
+  `\newcommand`, and a long list of options in square brackets. Escaped braces
+  and braces in comments don't count. An entry or a group that never closes has
+  no arrow.
+- Ctrl-Shift-[ (Command-Option-[ on macOS) folds the block around the cursor, and
+  pressing it again folds the next one out. Ctrl-Shift-] opens the block again.
+- When you fold the block the cursor is in, the cursor waits at the end of the
+  block's first line. Opening the block puts it back where it was. A click on an
+  arrow leaves the keyboard in the text, and every pane of a split has arrows.
 - **Number this equation** in the context menu turns `\[ \]` into a numbered
   `equation`, or takes the number off again, for `align` and `gather` too.
 - **Highlight**, **Strikethrough** and **Insert page break** are commands for
@@ -430,6 +447,42 @@ own folder. The language is the one spelling uses for the document.
   package, and strikethrough writes `\sout` from `ulem`.
 - Moving, copying or deleting a line in a list such as `1.` `2.` `3.` renumbers
   the list in Typst and Markdown.
+
+### The current block and changed lines
+
+Two settings in Settings > Appearance > Editor use a narrow column beside the
+line numbers. Both are off until you turn them on, and the column isn't there
+without them.
+
+- Current block rail draws a line from `\begin` to `\end` of the environment
+  around the cursor, and it moves with the cursor. Current block and parent adds
+  a fainter line for the environment one level out. In BibTeX the line covers the
+  entry. In Typst it covers a block that starts with `#` on a line of its own.
+  Point at the line to see the name and where it runs, such as
+  `proof · lines 870–912`. A click goes to the end, and another click comes back
+  to the start. If the `\end` is missing, the line is dashed and fades out below
+  the cursor.
+- Changed-line marks put `+` beside a line you added, `~` beside a line you
+  changed and a short bar where lines are gone. Oleafly compares with the file as
+  it was when you opened it in this session, so saving doesn't clear a mark but
+  undoing the change does. Your co-authors' edits in a shared project get no
+  marks.
+
+### Guides, bracket colors and the minimap
+
+These three are in the same place and also start switched off. Visual mode
+doesn't show them.
+
+- Indentation guides draw a thin line at each level of indentation. The level the
+  cursor is in is a bit darker. A long line that wraps continues at the indent it
+  started with.
+- Bracket pair colorization gives both halves of a pair one of three colors from
+  the editor theme, by how deep the pair is nested. Brackets in comments or
+  verbatim text, escaped ones such as `\{` and brackets with no partner keep
+  their normal color.
+- Minimap draws a small picture of the file at the right edge, next to the outline
+  marks. Click it or drag it to scroll. It hides when the editor is less than
+  480 pixels wide.
 
 ### Previewing a part
 
@@ -445,7 +498,8 @@ Ctrl-Shift-H (Command-Shift-H) opens **Find and replace in the project** with th
 selected text. It lists every match, with the new text beside the old, and you can
 leave a file out by unticking it. Match case, whole word, regular expressions with
 `$1`, and a file filter such as `*.tex` narrow it down. Nothing changes until you
-replace, and the message afterwards has an **Undo** for all files.
+replace, and the message afterwards has an **Undo** for all files. It still works
+when you have typed something since. A match you changed yourself stays as it is.
 
 ### Files in older encodings
 
@@ -792,6 +846,13 @@ Reset to defaults at the foot of Appearance.
   superscripts, keep operators in subscripts and superscripts (off by
   default), auto-close environments, inline suggestion, non-blinking cursor
   and sticky scroll.
+- Current block rail, Changed-line marks, Indentation guides, Bracket pair
+  colorization and Minimap. All five are off by default and change the open
+  editors right away. See
+  [The current block and changed lines](#the-current-block-and-changed-lines) and
+  [Guides, bracket colors and the minimap](#guides-bracket-colors-and-the-minimap).
+  Their code in `packages/editor` loads only once one of them is on.
+  `src/lib/opened-text.ts` keeps the text the change marks compare with.
 - Tab out of brackets and math, Tab and Enter in matrices, and Grow brackets
   around tall math. See [Moving through math](#moving-through-math).
 - LaTeX: Format on save, Align columns, Formatter indent, Break long lines and

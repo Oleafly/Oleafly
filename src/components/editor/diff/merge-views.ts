@@ -1,7 +1,7 @@
 import { Compartment, EditorState, type Extension, Prec, type Text } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
 import { type DiffConfig, getOriginalDoc, MergeView, unifiedMergeView } from "@codemirror/merge";
-import { deletedLineDirection, editorColor } from "@oleafly/editor";
+import { deletedLineDirection, opaqueGutter } from "@oleafly/editor";
 import { i18n } from "@/i18n";
 import type { DiffMode } from "@/store/diff";
 import { editorTheme } from "../cm/theme";
@@ -9,10 +9,6 @@ import { languageForPath } from "../cm/languages";
 import { MERGE_DIFF_CONFIG } from "./diff-config";
 
 export const COLLAPSE_UNCHANGED = { margin: 3, minSize: 4 } as const;
-
-export const OPAQUE_GUTTER = Prec.high(
-  EditorView.theme({ ".cm-gutters": { backgroundColor: editorColor("background") } }),
-);
 
 export function unchangedLinesPhrase(): Extension {
   return EditorState.phrases.of({
@@ -56,7 +52,7 @@ export function mountDiff(host: HTMLElement, parts: DiffParts): MountedDiff {
   const base = [
     Prec.lowest(lineNumbers()),
     editorTheme(),
-    OPAQUE_GUTTER,
+    opaqueGutter,
     unchangedLinesPhrase(),
     wrap.of(wrapping(parts.wrap)),
     ...(lang ? [lang] : []),
