@@ -1,7 +1,7 @@
 import { EditorState } from "@codemirror/state";
 import { ensureSyntaxTree } from "@codemirror/language";
 import { describe, expect, it } from "vitest";
-import { inLatexIgnoredRegion, latexIgnoredRanges, latexIgnoredRangesField, mathContextAt } from "./latex-lexical";
+import { inLatexIgnoredRegion, latexIgnoredRanges, latexIgnoredRangesIn, mathContextAt } from "./latex-lexical";
 import { lintLatexText } from "./latex-linter";
 import { maskLatexForProse } from "./latex-mask";
 import { languageForPath } from "./languages";
@@ -44,15 +44,15 @@ describe("R code inside a LaTeX document", () => {
 
   it("follows edits that open and close a chunk", () => {
     let state = editor("a\nx <- 1$2\n@\n$b$\n");
-    expect(state.field(latexIgnoredRangesField)).toHaveLength(0);
+    expect(latexIgnoredRangesIn(state)).toHaveLength(0);
     state = state.update({ changes: { from: 2, insert: "<<>>=\n" } }).state;
-    expect(state.field(latexIgnoredRangesField)).toEqual(latexIgnoredRanges(state.doc.toString()));
+    expect(latexIgnoredRangesIn(state)).toEqual(latexIgnoredRanges(state.doc.toString()));
     const closing = state.doc.toString().indexOf("@");
     state = state.update({ changes: { from: closing, to: closing + 1 } }).state;
-    expect(state.field(latexIgnoredRangesField)).toEqual(latexIgnoredRanges(state.doc.toString()));
-    expect(state.field(latexIgnoredRangesField)[0]).toMatchObject({ complete: false, to: state.doc.length });
+    expect(latexIgnoredRangesIn(state)).toEqual(latexIgnoredRanges(state.doc.toString()));
+    expect(latexIgnoredRangesIn(state)[0]).toMatchObject({ complete: false, to: state.doc.length });
     state = state.update({ changes: { from: closing, insert: "@" } }).state;
-    expect(state.field(latexIgnoredRangesField)).toEqual(latexIgnoredRanges(state.doc.toString()));
+    expect(latexIgnoredRangesIn(state)).toEqual(latexIgnoredRanges(state.doc.toString()));
     expect(mathContextAt(state, state.doc.toString().indexOf("b$")).inMath).toBe(true);
   });
 

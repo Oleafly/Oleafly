@@ -391,7 +391,7 @@ function withEntries(
   if (/\.bib$/i.test(file)) return appendEntries(content, entries);
   const read = readWith({ file, content });
   const kept = bibliographyInDocument(documentText(document, read), read);
-  if (!kept || kept.file !== file) throw new Error(i18n.t(($) => $.core.citation.fileChanged, { path: file }));
+  if (kept?.file !== file) throw new Error(i18n.t(($) => $.core.citation.fileChanged, { path: file }));
   return kept.withEntries(appendEntries(kept.entries, entries));
 }
 

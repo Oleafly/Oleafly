@@ -1,5 +1,5 @@
 use oleafly_core::context::filecontents::{
-    embedded_bibliography_at_start, embedded_bibliography_end_span,
+    closed_bibliography_end_span, embedded_bibliography_at_start,
 };
 
 use crate::text::{
@@ -305,22 +305,15 @@ fn filecontents_bibliography_body_range(
     let (_, header_end_bytes) = embedded_bibliography_at_start(&line)?;
     let header_end = cursor + line[..header_end_bytes].encode_utf16().count();
     let rest = String::from_utf16_lossy(&text[header_end..]);
-    let (body_to, after_footer, complete) = match embedded_bibliography_end_span(&rest) {
-        Some((rel_start, rel_end)) => (
-            header_end + rest[..rel_start].encode_utf16().count(),
-            header_end + rest[..rel_end].encode_utf16().count(),
-            true,
-        ),
-        None => (text.len(), text.len(), false),
-    };
+    let (rel_start, rel_end) = closed_bibliography_end_span(&rest)?;
     Some((
         IgnoredRange {
             from: header_end,
-            to: body_to,
+            to: header_end + rest[..rel_start].encode_utf16().count(),
             kind: IgnoredKind::VerbatimEnvironment,
-            complete,
+            complete: true,
         },
-        after_footer,
+        header_end + rest[..rel_end].encode_utf16().count(),
     ))
 }
 

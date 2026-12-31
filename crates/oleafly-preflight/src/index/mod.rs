@@ -244,6 +244,23 @@ mod tests {
     }
 
     #[test]
+    fn a_bibliography_without_its_last_line_hides_nothing_below_it() {
+        let names = |text: &str| -> (Vec<String>, Vec<String>) {
+            let index = build_index(&texts(&[("main.tex", text)]));
+            (
+                index.defs.into_iter().map(|def| def.name).collect(),
+                index.uses.into_iter().map(|used| used.name).collect(),
+            )
+        };
+        let paper = "% \\label{old}\n\\label{new}\n\\ref{new}\n\\begin{verbatim}\n\\ref{shown}\n\\end{verbatim}";
+        let open = "\\begin{filecontents}{refs.bib}\n";
+        assert_eq!(names(paper), (vec!["new".into()], vec!["new".into()]));
+        assert_eq!(names(&format!("{open}{paper}")), names(paper));
+        let closed = "\\begin{filecontents}{more.bib}\n\\label{kept}\n\\end{filecontents}";
+        assert_eq!(names(&format!("{open}{paper}\n{closed}")), names(paper));
+    }
+
+    #[test]
     fn entries_kept_in_a_document_are_indexed_unless_the_file_on_disk_has_them() {
         let main = "\\begin{filecontents}{refs.bib}\n@misc{kept,}\n@misc{copied,}\n\\end{filecontents}\n\\bibitem{item}";
         let bib = |project: &[(&str, &str)]| -> Vec<(String, String, u32)> {

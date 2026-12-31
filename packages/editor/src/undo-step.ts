@@ -17,9 +17,8 @@ export function undoStep(): UndoStep {
   let left: Text | null = null;
   return (view, spec) => {
     const before = view.state.doc;
-    const step = before === left ? joinedToLastStep : [isolateHistory.of("full")];
-    const extra = spec.annotations ? (Array.isArray(spec.annotations) ? spec.annotations : [spec.annotations]) : [];
-    view.dispatch({ ...spec, annotations: [...extra, ...step] });
+    const step = before === left ? joinedToLastStep : isolateHistory.of("full");
+    view.dispatch({ ...spec, annotations: [spec.annotations ?? [], step].flat() });
     if (view.state.doc !== before) left = view.state.doc;
   };
 }

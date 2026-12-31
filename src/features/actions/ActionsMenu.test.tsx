@@ -9,6 +9,7 @@ import { useFolderAccessStore } from "@/store/folder-access";
 import { useSettingsStore } from "@/store/settings";
 import { useSnippetStore } from "@/features/snippets/store";
 import { ActionsButton, toggleActionsMenu, useActionsMenu } from "./ActionsButton";
+import "./ActionsMenu";
 import { lowerKeyShield } from "./key-shield";
 import { useAutomationSettings } from "./open-settings";
 import { type ActionRun, useRunStore } from "./runs";

@@ -1,4 +1,4 @@
-import { skipInlineWhitespace } from "./latex-lexical";
+import { lineEnd, skipInlineWhitespace } from "./latex-lexical";
 
 const BRACKETS = "{}[]()";
 const TOKEN = /\\[^\n]|[\n"%{}[\]()]/g;
@@ -67,11 +67,16 @@ class EntryBody {
   }
 }
 
+interface BibtexEntryEnd {
+  readonly end: number;
+  readonly complete: boolean;
+}
+
 export function bibtexEntryEnd(
   text: string,
   head: BibtexEntryHead,
   visit?: (bracket: string, at: number) => void,
-): { end: number; complete: boolean } {
+): BibtexEntryEnd {
   const body = new EntryBody(head);
   TOKEN.lastIndex = head.bodyFrom;
   for (let match = TOKEN.exec(text); match; match = TOKEN.exec(text)) {
@@ -81,14 +86,18 @@ export function bibtexEntryEnd(
       return { end: index, complete: false };
     }
     if (body.startsComment(token)) {
-      const newline = text.indexOf("\n", index);
-      TOKEN.lastIndex = newline < 0 ? text.length : newline;
+      TOKEN.lastIndex = lineEnd(text, index);
       continue;
     }
     if (BRACKETS.includes(token)) visit?.(token, index);
     body.read(token);
   }
   return { end: text.length, complete: false };
+}
+
+export function afterBibtexEntry(text: string, { end, complete }: BibtexEntryEnd): number {
+  const next = complete ? end + 1 : end;
+  return complete && bibtexEntryHead(text, next) ? next : lineEnd(text, next) + 1;
 }
 
 export interface UnmatchedBrace {
@@ -110,21 +119,18 @@ function strayClosingBraces(text: string, from: number, to: number): UnmatchedBr
 export function unmatchedEntryBraces(text: string): UnmatchedBrace[] {
   const found: UnmatchedBrace[] = [];
   let between = 0;
-  let lineStart = 0;
-  while (lineStart < text.length) {
-    const head = bibtexEntryHead(text, lineStart);
-    if (head) {
-      const { end, complete } = bibtexEntryEnd(text, head);
-      found.push(...strayClosingBraces(text, between, head.at));
-      if (!complete) found.push({ at: head.bodyFrom - 1, opening: true });
-      between = complete ? end + 1 : end;
-      if (complete && bibtexEntryHead(text, between)) {
-        lineStart = between;
-        continue;
-      }
+  let at = 0;
+  while (at < text.length) {
+    const head = bibtexEntryHead(text, at);
+    if (!head) {
+      at = lineEnd(text, at) + 1;
+      continue;
     }
-    const newline = text.indexOf("\n", Math.max(between, lineStart));
-    lineStart = newline < 0 ? text.length : newline + 1;
+    const entry = bibtexEntryEnd(text, head);
+    found.push(...strayClosingBraces(text, between, head.at));
+    if (!entry.complete) found.push({ at: head.bodyFrom - 1, opening: true });
+    between = entry.complete ? entry.end + 1 : entry.end;
+    at = afterBibtexEntry(text, entry);
   }
   return [...found, ...strayClosingBraces(text, between, text.length)];
 }

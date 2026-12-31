@@ -4,12 +4,12 @@ import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate
 import { NodeProp, type SyntaxNode, type SyntaxNodeRef } from "@lezer/common";
 import { highlightTree, tagHighlighter, tags as t } from "@lezer/highlight";
 import { bibtexStreamLanguage } from "./bibtex";
-import { bibtexEntryEnd, bibtexEntryHead } from "./bibtex-entries";
+import { afterBibtexEntry, bibtexEntryEnd, type BibtexEntryHead, bibtexEntryHead } from "./bibtex-entries";
 import { bibtexEntryClose } from "./bibtex-folding";
 import { BracketPairs, UNPAIRED } from "./bracket-pairs";
 import { editorColor } from "./color-roles";
 import { embeddedBibtexAt, embeddedBibtexIn, PASTED_ENTRY_STOP, pastedBibtexEntry } from "./embedded-bibtex";
-import { inLatexIgnoredRegion, latexIgnoredRangesField, scanLatexBrackets } from "./latex-lexical";
+import { inLatexIgnoredRegion, latexIgnoredRangesField, lineEnd, scanLatexBrackets, type Span } from "./latex-lexical";
 import { visualModeActive } from "./visual/facets";
 
 const MARGIN = 30_000;
@@ -36,38 +36,29 @@ const literal = tagHighlighter([{ tag: [t.comment, t.string, t.regexp, t.escape,
 
 type ReadBrackets = (state: EditorState, from: number, to: number, pairs: BracketPairs) => void;
 
+function readEntry(text: string, head: BibtexEntryHead, from: number, pairs: BracketPairs): number {
+  if (head.type === "comment") return afterBibtexEntry(text, bibtexEntryEnd(text, head));
+  const visit = (bracket: string, index: number) => pairs.visit(bracket, from + index);
+  return pairs.apart(() => {
+    visit(text[head.bodyFrom - 1], head.bodyFrom - 1);
+    const entry = bibtexEntryEnd(text, head, visit);
+    if (entry.complete) visit(head.close, entry.end);
+    return afterBibtexEntry(text, entry);
+  });
+}
+
 const readBibtex: ReadBrackets = (state, from, to, pairs) => {
   const text = state.sliceDoc(from, to);
   let at = 0;
   while (at < text.length) {
     const head = bibtexEntryHead(text, at);
-    if (head) {
-      if (head.type === "comment") {
-        const { end, complete } = bibtexEntryEnd(text, head);
-        at = complete ? end + 1 : end;
-        if (complete && bibtexEntryHead(text, at)) continue;
-      } else {
-        let ended = at;
-        let wasComplete = false;
-        pairs.apart(() => {
-          pairs.visit(text[head.bodyFrom - 1], from + head.bodyFrom - 1);
-          const { end, complete } = bibtexEntryEnd(text, head, (bracket, index) => pairs.visit(bracket, from + index));
-          if (complete) pairs.visit(head.close, from + end);
-          ended = complete ? end + 1 : end;
-          wasComplete = complete;
-        });
-        at = ended;
-        if (wasComplete && bibtexEntryHead(text, at)) continue;
-      }
-    }
-    const newline = text.indexOf("\n", at);
-    at = newline < 0 ? text.length : newline + 1;
+    at = head ? readEntry(text, head, from, pairs) : lineEnd(text, at) + 1;
   }
 };
 
-function bibtexRegions(state: EditorState, from: number, to: number): { from: number; to: number }[] {
+function bibtexRegions(state: EditorState, from: number, to: number): Span[] {
   const regions = embeddedBibtexIn(state)
-    .filter((region) => region.from < to && region.to > from && !inLatexIgnoredRegion(state, region.from))
+    .filter((region) => region.from < to && region.to > from)
     .map((region) => ({ from: Math.max(from, region.from), to: Math.min(to, region.to) }));
   for (const { index } of state.sliceDoc(from, to).matchAll(ENTRY_LINE)) {
     const line = state.doc.lineAt(from + index);

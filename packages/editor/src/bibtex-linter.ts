@@ -4,7 +4,8 @@ import {
   isBibtexDirective,
   missingBibtexRequiredFields,
 } from "@oleafly/latex";
-import { bibtexEntryEnd, type BibtexEntryHead, bibtexEntryHead } from "./bibtex-entries";
+import { afterBibtexEntry, bibtexEntryEnd, type BibtexEntryHead, bibtexEntryHead } from "./bibtex-entries";
+import { lineEnd } from "./latex-lexical";
 import { novalidateDirective } from "./latex-novalidate";
 import { editorMessage, type EditorMessageKey } from "./messages";
 
@@ -32,11 +33,6 @@ interface BibtexEntrySpan {
 const FIELD_HEAD = /^([A-Za-z][A-Za-z0-9_+:-]*)[ \t\r\n]*=/u;
 const YEAR_VALUE = /^\d{4}[a-z]?$/u;
 const HEAD_LOOKAHEAD = 128;
-
-function lineEndFrom(text: string, cursor: number): number {
-  const newline = text.indexOf("\n", cursor);
-  return newline < 0 ? text.length : newline;
-}
 
 function skipBlank(text: string, cursor: number, limit: number): number {
   let index = cursor;
@@ -139,7 +135,8 @@ function skipToFieldBoundary(
 
 function parseEntry(text: string, head: BibtexEntryHead): { entry: BibtexEntrySpan; next: number } {
   const { type, at, bodyFrom } = head;
-  const { end, complete } = bibtexEntryEnd(text, head);
+  const read = bibtexEntryEnd(text, head);
+  const { end, complete } = read;
   const keyFrom = skipBlank(text, bodyFrom, end);
   let keyTo = keyFrom;
   while (keyTo < end && text[keyTo] !== "," && !/\s/u.test(text[keyTo])) {
@@ -156,7 +153,7 @@ function parseEntry(text: string, head: BibtexEntryHead): { entry: BibtexEntrySp
       fields: parseFields(text, fieldsFrom, end),
       complete,
     },
-    next: complete ? end + 1 : end,
+    next: afterBibtexEntry(text, read),
   };
 }
 
@@ -165,26 +162,22 @@ export function scanBibtexEntries(text: string): BibtexEntrySpan[] {
   let suppressed = false;
   let lineStart = 0;
   while (lineStart < text.length) {
-    const lineEnd = lineEndFrom(text, lineStart);
-    const directive = novalidateDirective(text.slice(lineStart, lineEnd));
+    const end = lineEnd(text, lineStart);
+    const directive = novalidateDirective(text.slice(lineStart, end));
     if (directive === "file") return [];
     if (directive === "begin" || directive === "end") {
       suppressed = directive === "begin";
-      lineStart = lineEnd + 1;
+      lineStart = end + 1;
       continue;
     }
     const head = bibtexEntryHead(text, lineStart);
     if (!head) {
-      lineStart = lineEnd + 1;
+      lineStart = end + 1;
       continue;
     }
     const { entry, next } = parseEntry(text, head);
     if (!suppressed) entries.push(entry);
-    if (entry.complete && bibtexEntryHead(text, next)) {
-      lineStart = next;
-    } else {
-      lineStart = lineEndFrom(text, Math.max(next, lineStart)) + 1;
-    }
+    lineStart = next;
   }
   return entries;
 }

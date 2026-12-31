@@ -53,7 +53,7 @@ export {
 export { inSourceTable, sourceTableRange } from "./table-range";
 export { type BookmarkHost, bookmarksOf, setBookmarkHost, showBookmarkAgain } from "./bookmarks";
 export { displayMathAt, isNumberedDisplay } from "./display-math-switch";
-export { latexMaskedSlice } from "./latex-lexical";
+export { inLatexIgnoredRegion, latexMaskedSlice, mathContextAt } from "./latex-lexical";
 export { setEditorEndRoom } from "./scroll-surface";
 export type { LineChange } from "./gutter-rail";
 export { preloadVisualAids } from "./visual-aids";
@@ -64,11 +64,6 @@ export {
   innermostOpenEnvironment,
   openArgumentCompletion,
 } from "./latex-environments";
-export {
-  inLatexIgnoredRegion,
-  latexIgnoredRangesField,
-  mathContextAt,
-} from "./latex-lexical";
 export type { SlashCommand, SnippetPort, SnippetSwitches } from "./snippets/port";
 export { loadedSnippetRuntime, loadSnippetRuntime, snippetFieldSelected } from "./snippets/loader";
 export { insertTemplate as insertSnippetTemplate, templateApply } from "./snippets/template";

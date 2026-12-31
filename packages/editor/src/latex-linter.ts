@@ -822,7 +822,7 @@ function findEndEnvironment(text: string, from: number, environment: string): { 
   const allowSpace = FILE_CONTENTS.has(environment);
   let cursor = from;
   for (;;) {
-    const at = text.indexOf("\\end", cursor);
+    const at = text.indexOf(String.raw`\end`, cursor);
     if (at < 0) return null;
     let after = at + 4;
     if (allowSpace) {

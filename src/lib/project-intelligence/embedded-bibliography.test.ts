@@ -19,6 +19,12 @@ function entries(snapshot: ProjectIntelligenceSnapshot): string[] {
   return snapshot.bibliography.entries.map(({ file, key }) => `${file} ${key}`);
 }
 
+function structure(snapshot: ProjectIntelligenceSnapshot): string[] {
+  return snapshot.definitions
+    .filter(({ kind }) => kind === "section" || kind === "label")
+    .map(({ kind, name }) => `${kind} ${name}`);
+}
+
 describe("entries a document keeps in filecontents", () => {
   const own = block("refs.bib", entry("a"), entry("b")) + paper(String.raw`\cite{a,b}\bibliography{refs}`);
 
@@ -140,6 +146,36 @@ describe("entries a document keeps in filecontents", () => {
     const snapshot = project({ "main.tex": wrap(block("refs.bib", entry("k"))) + paper(String.raw`\cite{k}`) });
     expect(citations(snapshot)).toEqual(["main.tex k unresolved"]);
     expect(entries(snapshot)).toEqual([]);
+  });
+
+  it("keep what they comment out away from the document", () => {
+    const old = String.raw`% \section{Old} \input{gone} \label{gone} @misc{z, note = {\cite{gone} and \ref{lost}}}`;
+    const snapshot = project({
+      "main.tex": block("refs.bib", entry("k"), old) + paper(String.raw`\section{New}\cite{k}\bibliography{refs}`),
+    });
+    expect(codes(snapshot)).toEqual([]);
+    expect(citations(snapshot)).toEqual(["main.tex k resolved main.tex"]);
+    expect(structure(snapshot)).toEqual(["section New"]);
+  });
+
+  it("change nothing for the document below while their last line is missing", () => {
+    const body = [
+      String.raw`\section{New}\label{new}`,
+      String.raw`% \section{Old} \input{gone} \cite{gone}`,
+      String.raw`\begin{verbatim}`,
+      String.raw`\label{shown} \ref{gone}`,
+      String.raw`\end{verbatim}`,
+      String.raw`\input{chapter}`,
+    ].join("\n");
+    const sources = (main: string) => ({ "main.tex": main, "chapter.tex": String.raw`\ref{new}` });
+    const before = project(sources(paper(body)));
+    const during = project(sources(`\\begin{filecontents}{refs.bib}\n${paper(body)}`));
+    expect(codes(before)).toEqual([]);
+    expect(during.diagnostics.map(({ message }) => message)).toEqual([
+      { key: "beginWithoutEnd", params: { command: String.raw`\begin{filecontents}` } },
+    ]);
+    expect(structure(before)).toEqual(["section New", "label new"]);
+    expect(structure(during)).toEqual(structure(before));
   });
 
   it("leave a label that is defined twice as it was", () => {

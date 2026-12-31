@@ -336,7 +336,7 @@ class Minimap {
   };
 
   private readonly move = (event: PointerEvent) => {
-    if (!this.drag || (event.pointerId ?? 0) !== this.drag.id) return;
+    if ((event.pointerId ?? 0) !== this.drag?.id) return;
     const distance = (event.clientY - this.drag.pointer) / this.view.scaleY;
     this.view.scrollDOM.scrollTop = scrollAfterDrag(this.drag.scroll, distance, minimapGeometry(this.input()));
   };

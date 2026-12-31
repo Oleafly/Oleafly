@@ -97,8 +97,8 @@ export function declaredBibliographies(document: string, read: ReadText): string
   return declaredBibliographyFiles(profile(), sourceTexts(document, read), bibPaths, hayagrivaPaths, folders);
 }
 
-function outsideProject(name: string | undefined): Promise<boolean> {
-  if (!name || profile() !== "latex") return Promise.resolve(false);
+function outsideProject(name: string): Promise<boolean> {
+  if (profile() !== "latex") return Promise.resolve(false);
   return texHasBibliography(name, useFilesStore.getState().engine.id === "latexmk").catch((error: unknown) => {
     void logError("look for a bibliography outside the project", error);
     return false;
@@ -107,17 +107,15 @@ function outsideProject(name: string | undefined): Promise<boolean> {
 
 export async function citationBibliography(document: string, read: ReadText, hayagriva = true): Promise<string> {
   const targets = citationTargets(profile(), documentSources(document, read), bibliographyFiles(document, hayagriva));
-  const checked = new Map<string, boolean>();
-  for (const target of targets) {
-    if (!target.missing) return target.path;
-    let isOutside = checked.get(target.missing);
-    if (isOutside === undefined) {
-      isOutside = await outsideProject(target.missing);
-      checked.set(target.missing, isOutside);
-    }
-    if (!isOutside) return target.path;
+  const outside = new Set<string>();
+  let last = "";
+  for (const { path, missing } of targets) {
+    if (!missing) return path;
+    if (!outside.has(missing) && !(await outsideProject(missing))) return path;
+    outside.add(missing);
+    last = path;
   }
-  return targets[targets.length - 1].path;
+  return last;
 }
 
 export function latexNameOf(document: string, bibliography: string): string {

@@ -16,7 +16,7 @@ import { Decoration, type DecorationSet, Direction, EditorView, ViewPlugin, type
 import type { SyntaxNode } from "@lezer/common";
 import { hasRtlText, type TextDirection } from "@oleafly/latex/text-direction";
 import { bidiView } from "./bidi-view";
-import { embeddedBibtexAt, embeddedBibtexField } from "./embedded-bibtex";
+import { embeddedBibtexAt } from "./embedded-bibtex";
 import { latexIgnoredRangesIn } from "./latex-lexical";
 import { type Isolate, type MarkupSyntax, readMarkupLine } from "./markup-direction";
 import { markRtlText, wrapText } from "./rtl-text";
@@ -407,7 +407,7 @@ export const deletedLineDirection: Extension = ViewPlugin.fromClass(DeletedLines
 const shared: Extension = [hasRtlField, bidiView, directionTheme];
 
 const directionBySyntax: Readonly<Record<MarkupSyntax, Extension>> = {
-  latex: [markupSyntax.of("latex"), embeddedBibtexField, directionPlugin("latex"), shared],
+  latex: [markupSyntax.of("latex"), directionPlugin("latex"), shared],
   typst: [markupSyntax.of("typst"), directionPlugin("typst"), shared],
   markdown: [markupSyntax.of("markdown"), directionPlugin("markdown"), shared],
   bibtex: [markupSyntax.of("bibtex"), directionPlugin("bibtex"), shared],

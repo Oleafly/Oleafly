@@ -1,0 +1,13 @@
+{
+  "missing_files": [],
+  "packages": [],
+  "roles": {
+    "chapter.tex": "source",
+    "main.tex": "main"
+  },
+  "unused_cites": [
+    "first",
+    "old"
+  ],
+  "unused_labels": []
+}

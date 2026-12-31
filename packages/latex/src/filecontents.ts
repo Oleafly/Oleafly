@@ -40,7 +40,7 @@ export function embeddedBibliographyHeader(line: string): EmbeddedBibliographyHe
 
 export function embeddedBibliographyAtStart(line: string): { readonly name: string; readonly end: number } | null {
   const header = embeddedBibliographyHeader(line);
-  return header && header.start === 0 ? { name: header.name, end: header.end } : null;
+  return header?.start === 0 ? { name: header.name, end: header.end } : null;
 }
 
 export function embeddedBibliographyName(line: string): string | null {
@@ -57,35 +57,41 @@ export function embeddedBibliographyEnd(line: string): number {
   return embeddedBibliographyEndSpan(line)?.from ?? -1;
 }
 
-export function embeddedBibliographies(lines: Iterable<string>): EmbeddedBibliography[] {
-  const found: EmbeddedBibliography[] = [];
-  let open: { readonly name: string; readonly from: number } | null = null;
-  let at = 0;
-  for (const line of lines) {
-    const next = at + line.length + 1;
-    if (open) {
-      const end = embeddedBibliographyEnd(line);
-      if (end >= 0) {
-        found.push({ ...open, to: at + end });
-        open = null;
-      }
-    } else {
-      const header = embeddedBibliographyHeader(line);
-      if (header !== null) {
-        const sameLineEnd = embeddedBibliographyEnd(line.slice(header.end));
-        if (sameLineEnd >= 0) {
-          found.push({ name: header.name, from: at + header.end, to: at + header.end + sameLineEnd });
-        } else {
-          open = { name: header.name, from: next };
-        }
-      }
-    }
-    at = next;
-  }
-  if (open && open.from < at) found.push({ ...open, to: at - 1 });
-  return found;
+interface OpenBibliography extends Omit<EmbeddedBibliography, "to"> {
+  readonly to?: undefined;
+}
+
+type Bibliography = EmbeddedBibliography | OpenBibliography;
+
+function openedIn(line: string, at: number): Bibliography | null {
+  const header = embeddedBibliographyHeader(line);
+  if (!header) return null;
+  const { name } = header;
+  const from = at + header.end;
+  const end = embeddedBibliographyEnd(line.slice(header.end));
+  return end < 0 ? { name, from: at + line.length + 1 } : { name, from, to: from + end };
+}
+
+function continuedIn(open: OpenBibliography, line: string, at: number): Bibliography {
+  const end = embeddedBibliographyEnd(line);
+  return end < 0 ? open : { ...open, to: at + end };
 }
 
 export function embeddedBibliographiesIn(text: string): EmbeddedBibliography[] {
-  return mentionsFilecontents(text) ? embeddedBibliographies(text.split("\n")) : [];
+  if (!mentionsFilecontents(text)) return [];
+  const found: EmbeddedBibliography[] = [];
+  let open: OpenBibliography | null = null;
+  let at = 0;
+  for (const line of text.split("\n")) {
+    const block: Bibliography | null = open ? continuedIn(open, line, at) : openedIn(line, at);
+    at += line.length + 1;
+    if (block?.to === undefined) {
+      open = block;
+      continue;
+    }
+    found.push(block);
+    open = null;
+  }
+  if (open && open.from < at) found.push({ ...open, to: at - 1 });
+  return found;
 }

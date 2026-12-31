@@ -6,8 +6,8 @@ import { type Extension, EditorState, type Text } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { documentLoad, remoteChange } from "./collaboration";
-import { embeddedBibtexField } from "./embedded-bibtex";
 import { gutterRail, type GutterRailOptions, type LineChange } from "./gutter-rail";
+import { latexIgnoredRangesField } from "./latex-lexical";
 import type { BlockLanguage } from "./rail-blocks";
 import { stubRangeGeometry } from "./test-geometry";
 import { installEnglishEditorMessages } from "./test-messages";
@@ -47,7 +47,7 @@ function mount(options: GutterRailOptions, lines: readonly string[], extensions:
     EditorState.create({
       doc,
       selection: { anchor: Math.max(0, cursor) },
-      extensions: [gutterRail(options), codeFolding(), history(), embeddedBibtexField, ...extensions],
+      extensions: [gutterRail(options), codeFolding(), history(), latexIgnoredRangesField, ...extensions],
     }),
   );
 }

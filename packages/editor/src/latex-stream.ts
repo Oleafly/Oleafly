@@ -11,7 +11,7 @@ import {
 import { tags as t } from "@lezer/highlight";
 import { bibtexParser, type BibtexState } from "./bibtex";
 import { pastedBibtexEntry } from "./embedded-bibtex";
-import { latexUrlArgument } from "./latex-lexical";
+import { latexUrlArgument, OPAQUE_ENVIRONMENTS } from "./latex-lexical";
 import { syntaxTags } from "./syntax-colors";
 
 type CommandRole = "heading" | "structure" | "reference" | "environment" | "formatting" | "link";
@@ -89,15 +89,6 @@ const MATH_ENVIRONMENTS: ReadonlySet<string> = new Set(
 );
 
 const COMMAND = /^\\[a-zA-Z@\xc0-῿⁠-￿]+$/;
-const OPAQUE_ENVIRONMENTS: ReadonlySet<string> = new Set([
-  "verbatim",
-  "verbatim*",
-  "Verbatim",
-  "Verbatim*",
-  "lstlisting",
-  "minted",
-  "comment",
-]);
 
 const DOCUMENT_COMMAND =
   /^\s*\\(?:begin|end|part|chapter|(?:sub){0,2}section|(?:sub)?paragraph|usepackage|bibliography|printbibliography)\b/;

@@ -63,6 +63,24 @@ describe("BibTeX folding", () => {
     expect(folds("user@oleafly.edu {\n}")).toEqual({});
   });
 
+  it("offers nothing inside a comment group below a broken entry, and folds again after it", () => {
+    const group = "@comment{\n@article{old2020,\n  year = 2020\n}\n}";
+    expect(folds(`@misc{k,\n  title = {open,\n${group}\n@book{new2026,\n  year = 2026\n}`)).toEqual({
+      3: "\n@article{old2020,\n  year = 2020\n}\n",
+      8: "\n  year = 2026\n",
+    });
+  });
+
+  it("knows the comment groups of a long file, whichever line it is asked about first", () => {
+    const group = "@comment{\n@article{old2020,\n  year = 2020\n}\n}\n";
+    const doc = [group, group, group].join("@misc{k,\n  year = 2026\n}\n".repeat(6_000));
+    const state = EditorState.create({ doc, extensions: [bibtexFolding()] });
+    const foldsAt = (at: number) => foldable(state, state.doc.lineAt(at).from, state.doc.lineAt(at).to) !== null;
+    const inside = [...doc.matchAll(/@article/g)].map(({ index }) => index);
+    expect([...inside].reverse().concat(inside).map(foldsAt)).toEqual(Array(6).fill(false));
+    expect(foldsAt(doc.lastIndexOf("@misc"))).toBe(true);
+  });
+
   it("gives up on an entry longer than it is willing to read", () => {
     const entry = (length: number) => `@misc{k,\n${"  x\n".repeat(length)}}`;
     expect(Object.keys(folds(entry(1_000)))).toEqual(["1"]);

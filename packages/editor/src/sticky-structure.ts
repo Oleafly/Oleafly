@@ -2,7 +2,7 @@ import type { EditorState, Text } from "@codemirror/state";
 import { isBackslashEscaped } from "@oleafly/latex";
 import {
   closedLatexIgnoredRanges,
-  latexIgnoredRangesIn,
+  latexIgnoredInPaper,
   type LatexIgnoredRange,
   verbatimBody,
 } from "./latex-lexical";
@@ -229,7 +229,7 @@ const structures = new WeakMap<Text, LatexStructure>();
 function latexStructureIn(state: EditorState): LatexStructure {
   const known = structures.get(state.doc);
   if (known) return known;
-  const structure = latexStructure(state.doc, latexIgnoredRangesIn(state));
+  const structure = latexStructure(state.doc, latexIgnoredInPaper(state));
   structures.set(state.doc, structure);
   return structure;
 }

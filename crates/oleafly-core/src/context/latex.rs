@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use super::bib::analyze_bibtex;
 use super::filecontents::{
-    embedded_bibliographies, embedded_bibliography_at_start, embedded_bibliography_end_span,
+    closed_bibliography_end_span, embedded_bibliographies, embedded_bibliography_at_start,
     mentions_filecontents, EmbeddedBibliography,
 };
 use super::text::{is_js_space, is_letter_mark, resolve_project_path, string_of, trim_js, Source};
@@ -287,14 +287,10 @@ fn filecontents_bibliography_body(chars: &[char], from: usize) -> Option<(usize,
     let (_, header_end_bytes) = embedded_bibliography_at_start(&line)?;
     let header_end = from + line[..header_end_bytes].chars().count();
     let rest = string_of(&chars[header_end..]);
-    match embedded_bibliography_end_span(&rest) {
-        Some((rel_start, rel_end)) => {
-            let body_to = header_end + rest[..rel_start].chars().count();
-            let after_footer = header_end + rest[..rel_end].chars().count();
-            Some((header_end, body_to, after_footer))
-        }
-        None => Some((header_end, chars.len(), chars.len())),
-    }
+    let (rel_start, rel_end) = closed_bibliography_end_span(&rest)?;
+    let body_to = header_end + rest[..rel_start].chars().count();
+    let after_footer = header_end + rest[..rel_end].chars().count();
+    Some((header_end, body_to, after_footer))
 }
 
 pub(crate) fn mask_ignored(chars: &[char]) -> Vec<char> {

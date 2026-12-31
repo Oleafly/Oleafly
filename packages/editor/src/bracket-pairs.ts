@@ -24,12 +24,13 @@ export class BracketPairs {
     return false;
   };
 
-  apart(read: () => void): void {
+  apart<T>(read: () => T): T {
     const floor = this.floor;
     this.floor = this.open.length;
-    read();
+    const result = read();
     this.open.length = this.floor;
     this.floor = floor;
+    return result;
   }
 
   levels(): number[] {

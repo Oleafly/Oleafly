@@ -13,12 +13,31 @@ export type LatexIgnoredKind =
   | "code-chunk"
   | "inline-verbatim";
 
-export interface LatexIgnoredRange {
+export interface Span {
   from: number;
   to: number;
+}
+
+export interface LatexIgnoredRange extends Span {
   kind: LatexIgnoredKind;
   complete: boolean;
   openingLength?: number;
+}
+
+interface BibliographyBlock extends Span {
+  kind: "bibliography";
+  complete: boolean;
+  headerLength: number;
+  entries: Span;
+}
+
+type LexedRange = LatexIgnoredRange | BibliographyBlock;
+type ReadText = (from: number, to: number) => string;
+
+interface LexedLatex {
+  readonly ranges: readonly LexedRange[];
+  readonly ignored: LatexIgnoredRange[];
+  readonly bibliographies: readonly Span[];
 }
 
 export interface LatexInlineVerbatimSpan {
@@ -28,7 +47,7 @@ export interface LatexInlineVerbatimSpan {
   complete: boolean;
 }
 
-const OPAQUE_ENVIRONMENTS = new Set([
+export const OPAQUE_ENVIRONMENTS: ReadonlySet<string> = new Set([
   "verbatim",
   "verbatim*",
   "Verbatim",
@@ -56,10 +75,13 @@ export function skipInlineWhitespace(text: string, start: number): number {
   return cursor;
 }
 
-interface LexLimits {
+interface LexOptions {
+  readonly closedOnly?: boolean;
+  readonly latexOnly?: boolean;
+}
+
+interface LexLimits extends LexOptions {
   truncated: boolean;
-  closedOnly?: boolean;
-  startsLine?: boolean;
 }
 
 export function latexBalancedGroupEnd(
@@ -87,7 +109,7 @@ export function latexBalancedGroupEnd(
   return null;
 }
 
-function lineEnd(text: string, start: number): number {
+export function lineEnd(text: string, start: number): number {
   const newline = text.indexOf("\n", start);
   return newline < 0 ? text.length : newline;
 }
@@ -218,11 +240,6 @@ function simpleBracedValue(
   };
 }
 
-interface Span {
-  from: number;
-  to: number;
-}
-
 const URL_ARGUMENT = /\\(?:url|nolinkurl|path|href)\*?[ \t]*(?:\[[^[\]\n]*\][ \t]*)?\{/uy;
 
 export function latexUrlArgument(text: string, start: number): Span | null {
@@ -250,19 +267,54 @@ function verbatimEnvironmentEnd(
 
 function leavesBlockOpen(
   { from, to, complete, openingLength }: LatexIgnoredRange,
-  read: (from: number, to: number) => string,
+  read: ReadText,
 ): boolean {
   if (openingLength === undefined) return false;
   const body = from + openingLength;
   return !complete || read(body, to).includes(read(from, body));
 }
 
+function lexedLatex(ranges: readonly LexedRange[]): LexedLatex {
+  const ignored: LatexIgnoredRange[] = [];
+  const bibliographies: Span[] = [];
+  for (const range of ranges) {
+    if (range.kind !== "bibliography") ignored.push(range);
+    else bibliographies.push({ from: range.from + range.entries.from, to: range.from + range.entries.to });
+  }
+  return { ranges, ignored, bibliographies };
+}
+
+function lexLatex(text: string, base = 0, options?: LexOptions): LexedLatex {
+  return lexedLatex(lexIgnoredRanges(text, base, null, options).ranges);
+}
+
+function ignoredInPaper(
+  { ranges, ignored, bibliographies }: LexedLatex,
+  read: ReadText,
+  { from, to }: Span,
+  closedOnly = false,
+): LatexIgnoredRange[] {
+  if (bibliographies.length === 0) return ignored;
+  return ranges.flatMap((range) => {
+    if (range.kind !== "bibliography") return [range];
+    const body = range.from + range.headerLength;
+    const start = range.complete ? Math.max(body, from) : body;
+    const end = Math.min(range.from + range.entries.to, to);
+    return start < end ? lexLatex(read(start, end), start, { closedOnly, latexOnly: true }).ignored : [];
+  });
+}
+
 export function latexIgnoredRanges(text: string): LatexIgnoredRange[] {
-  return lexIgnoredRanges(text, 0, true, null).ranges;
+  return ignoredInPaper(lexLatex(text), (from, to) => text.slice(from, to), { from: 0, to: text.length });
+}
+
+interface LexStep {
+  range: LexedRange | null;
+  cursor: number;
 }
 
 interface LexPass {
-  ranges: LatexIgnoredRange[];
+  ranges: LexedRange[];
   resumedAt: number | null;
   truncated: boolean;
 }
@@ -271,21 +323,20 @@ function resumesAt(
   text: string,
   base: number,
   cursor: number,
-  baseStartsLine: boolean,
   resumable: ((position: number) => boolean) | null,
 ): boolean {
   if (!resumable) return false;
-  const startsLine = cursor === 0 ? baseStartsLine : text[cursor - 1] === "\n";
+  const startsLine = cursor === 0 || text[cursor - 1] === "\n";
   return startsLine && resumable(base + cursor);
 }
 
-function opaqueEnvironmentRange(
+function opaqueEnvironment(
   text: string,
   base: number,
   cursor: number,
   commandEnd: number,
   limits: LexLimits,
-): { range: LatexIgnoredRange; to: number } | null {
+): LexStep | null {
   const environment = simpleBracedValue(text, commandEnd, limits);
   if (!environment || !OPAQUE_ENVIRONMENTS.has(environment.value)) return null;
   const closing = environmentEnding(environment.value);
@@ -298,18 +349,33 @@ function opaqueEnvironmentRange(
     openingLength: environment.to - cursor,
   };
   if (limits.closedOnly && leavesBlockOpen(range, (start, end) => text.slice(start - base, end - base))) return null;
-  return { range, to };
+  return { range, cursor: to };
 }
 
-function codeChunkRange(
-  text: string,
-  base: number,
-  cursor: number,
-  limits: LexLimits,
-): { range: LatexIgnoredRange; to: number } | null {
+function embeddedBibliography(text: string, base: number, cursor: number): LexStep | null {
+  const block = text.slice(cursor);
+  const header = embeddedBibliographyAtStart(block.slice(0, lineEnd(block, 0)));
+  if (!header) return null;
+  const footer = embeddedBibliographyEndSpan(block.slice(header.end));
+  const nextLine = Math.min(block.length, lineEnd(block, header.end) + 1);
+  const last = footer ? header.end + footer.from : block.length;
+  const length = footer ? header.end + footer.to : block.length;
+  return {
+    range: {
+      from: base + cursor,
+      to: base + cursor + length,
+      kind: "bibliography",
+      complete: footer !== null,
+      headerLength: header.end,
+      entries: { from: last < nextLine ? header.end : nextLine, to: last },
+    },
+    cursor: cursor + length,
+  };
+}
+
+function codeChunk(text: string, base: number, cursor: number, limits: LexLimits): LexStep | null {
   if (text[cursor + 1] !== "<") return null;
   const lineStart = text.lastIndexOf("\n", cursor) + 1;
-  if (lineStart === 0 && limits.startsLine === false) return null;
   const headerEnd = lineEnd(text, cursor);
   if (!isCodeChunkHeader(text.slice(lineStart, headerEnd))) return null;
   let to = headerEnd;
@@ -322,35 +388,31 @@ function codeChunkRange(
   if (!complete && limits.closedOnly) return null;
   return {
     range: { from: base + cursor, to: base + to, kind: "code-chunk", complete, openingLength: headerEnd - cursor },
-    to,
+    cursor: to,
   };
 }
 
-function lexIgnoredStep(
+function inlineCode(text: string, base: number, cursor: number, commandEnd: number): LexStep | null {
+  const to = text[commandEnd] === "{" ? inlineCodeEnd(text, commandEnd) : null;
+  if (to === null) return null;
+  return { range: { from: base + cursor, to: base + to, kind: "inline-verbatim", complete: true }, cursor: to };
+}
+
+function commandBlock(
   text: string,
   base: number,
   cursor: number,
+  commandEnd: number,
   limits: LexLimits,
-): { range: LatexIgnoredRange | null; cursor: number } {
-  const character = text[cursor];
-  if (character === "<") {
-    const chunk = codeChunkRange(text, base, cursor, limits);
-    return chunk ? { range: chunk.range, cursor: chunk.to } : { range: null, cursor: cursor + 1 };
-  }
-  if (character === "%") {
-    const to = lineEnd(text, cursor + 1);
-    return {
-      range: {
-        from: base + cursor,
-        to: base + to,
-        kind: "comment",
-        complete: text[to] === "\n",
-      },
-      cursor: to,
-    };
-  }
-  if (character !== "\\") return { range: null, cursor: cursor + 1 };
+): LexStep | null {
+  const command = text.slice(cursor + 1, commandEnd);
+  if (command === "Sexpr") return inlineCode(text, base, cursor, commandEnd);
+  if (command !== "begin") return null;
+  const environment = opaqueEnvironment(text, base, cursor, commandEnd, limits);
+  return environment || limits.latexOnly ? environment : embeddedBibliography(text, base, cursor);
+}
 
+function lexCommand(text: string, base: number, cursor: number, limits: LexLimits): LexStep {
   const inline = latexInlineVerbatimSpan(text, cursor, limits);
   if (inline) {
     return {
@@ -367,54 +429,41 @@ function lexIgnoredStep(
   if (url) return { range: null, cursor: url.to + 1 };
 
   const commandEnd = latexCommandEnd(text, cursor);
-  if (text[commandEnd] === "{" && text.slice(cursor + 1, commandEnd) === "Sexpr") {
-    const to = inlineCodeEnd(text, commandEnd);
-    if (to !== null) {
-      return { range: { from: base + cursor, to: base + to, kind: "inline-verbatim", complete: true }, cursor: to };
-    }
-  }
-  if (text.slice(cursor + 1, commandEnd) === "begin") {
-    const opaque = opaqueEnvironmentRange(
-      text,
-      base,
-      cursor,
-      commandEnd,
-      limits,
-    );
-    if (opaque) return { range: opaque.range, cursor: opaque.to };
-    const bibHeader = embeddedBibliographyAtStart(text.slice(cursor, lineEnd(text, cursor)));
-    if (bibHeader) {
-      const footer = embeddedBibliographyEndSpan(text.slice(cursor + bibHeader.end));
-      if (!footer) {
-        limits.truncated = true;
-        return { range: null, cursor: text.length };
-      }
-      return { range: null, cursor: cursor + bibHeader.end + footer.to };
-    }
-  }
+  const next = commandEnd > cursor + 1 ? commandEnd : Math.min(text.length, cursor + 2);
+  return commandBlock(text, base, cursor, commandEnd, limits) ?? { range: null, cursor: next };
+}
 
-  return {
-    range: null,
-    cursor:
-      commandEnd > cursor + 1
-        ? commandEnd
-        : Math.min(text.length, cursor + 2),
-  };
+function lexIgnoredStep(text: string, base: number, cursor: number, limits: LexLimits): LexStep {
+  const character = text[cursor];
+  if (character === "\\") return lexCommand(text, base, cursor, limits);
+  if (character === "%") {
+    const to = lineEnd(text, cursor + 1);
+    return {
+      range: {
+        from: base + cursor,
+        to: base + to,
+        kind: "comment",
+        complete: text[to] === "\n",
+      },
+      cursor: to,
+    };
+  }
+  const chunk = character === "<" ? codeChunk(text, base, cursor, limits) : null;
+  return chunk ?? { range: null, cursor: cursor + 1 };
 }
 
 function lexIgnoredRanges(
   text: string,
   base: number,
-  baseStartsLine: boolean,
   resumable: ((position: number) => boolean) | null,
-  closedOnly = false,
+  options?: LexOptions,
 ): LexPass {
-  const ranges: LatexIgnoredRange[] = [];
-  const limits: LexLimits = { truncated: false, closedOnly, startsLine: baseStartsLine };
+  const ranges: LexedRange[] = [];
+  const limits: LexLimits = { ...options, truncated: false };
   let cursor = 0;
 
   while (cursor < text.length) {
-    if (resumesAt(text, base, cursor, baseStartsLine, resumable)) {
+    if (resumesAt(text, base, cursor, resumable)) {
       return { ranges, resumedAt: base + cursor, truncated: limits.truncated };
     }
     const step = lexIgnoredStep(text, base, cursor, limits);
@@ -443,22 +492,13 @@ export function closedLatexIgnoredRanges(
   doc: Text | string,
   ignored?: readonly LatexIgnoredRange[],
 ): readonly LatexIgnoredRange[] {
-  const read =
+  const read: ReadText =
     typeof doc === "string"
-      ? (from: number, to: number) => doc.slice(from, to)
-      : (from: number, to: number) => doc.sliceString(from, to);
-  const ranges =
-    ignored ?? latexIgnoredRanges(typeof doc === "string" ? doc : doc.toString());
-  if (ranges.some((range) => leavesBlockOpen(range, read))) {
-    return lexIgnoredRanges(
-      typeof doc === "string" ? doc : doc.toString(),
-      0,
-      true,
-      null,
-      true,
-    ).ranges;
-  }
-  return ranges;
+      ? (from, to) => doc.slice(from, to)
+      : (from, to) => doc.sliceString(from, to);
+  const ranges = ignored ?? latexIgnoredRanges(doc.toString());
+  if (!ranges.some((range) => leavesBlockOpen(range, read))) return ranges;
+  return ignoredInPaper(lexLatex(doc.toString(), 0, { closedOnly: true }), read, { from: 0, to: doc.length }, true);
 }
 
 export function maskClosedLatexRegions(
@@ -493,12 +533,12 @@ function positionIsIgnored(
   );
 }
 
-const documentIgnoredRanges = new WeakMap<Text, LatexIgnoredRange[]>();
+const lexedDocuments = new WeakMap<Text, LexedLatex>();
 
 const RESCAN_WINDOWS = [4 * 1024, 64 * 1024];
 
 function restartOffset(
-  previous: readonly LatexIgnoredRange[],
+  previous: readonly LexedRange[],
   doc: Text,
   earliest: number,
 ): number {
@@ -508,30 +548,30 @@ function restartOffset(
     const range = previous[index];
     if (range.to < restart) break;
     if (range.to === restart && range.complete) break;
-    if (range.from < restart) restart = range.from;
+    if (range.from < restart) restart = doc.lineAt(range.from).from;
     index -= 1;
   }
   return restart;
 }
 
-export const latexIgnoredRangesField = StateField.define<LatexIgnoredRange[]>({
-  create: (state) => latexIgnoredRanges(state.doc.toString()),
-  update: (previous, transaction) => {
-    if (!transaction.docChanged) return previous;
+export const latexIgnoredRangesField = StateField.define<LexedLatex>({
+  create: (state) => lexLatex(state.doc.toString()),
+  update: (lexed, transaction) => {
+    if (!transaction.docChanged) return lexed;
     let earliest = Number.POSITIVE_INFINITY;
     let latest = -1;
     transaction.changes.iterChangedRanges((fromA, toA) => {
       if (fromA < earliest) earliest = fromA;
       if (toA > latest) latest = toA;
     });
-    if (!Number.isFinite(earliest)) return previous;
+    if (!Number.isFinite(earliest)) return lexed;
 
+    const previous = lexed.ranges;
     const startDoc = transaction.startState.doc;
     const newDoc = transaction.newDoc;
     const restart = restartOffset(previous, startDoc, earliest);
     const delta = newDoc.length - startDoc.length;
     const keepCount = firstRangeEndingAfter(previous, restart + 1);
-    const startsLine = newDoc.lineAt(restart).from === restart;
 
     let probe = 0;
     const resumable = (position: number): boolean => {
@@ -547,10 +587,10 @@ export const latexIgnoredRangesField = StateField.define<LatexIgnoredRange[]>({
       return !range || range.from >= before;
     };
 
-    const merge = (pass: LexPass): LatexIgnoredRange[] => {
+    const merge = (pass: LexPass): LexedLatex => {
       const merged = previous.slice(0, keepCount);
       for (const range of pass.ranges) merged.push(range);
-      if (pass.resumedAt === null) return merged;
+      if (pass.resumedAt === null) return lexedLatex(merged);
       const resume = pass.resumedAt - delta;
       for (
         let index = firstRangeStartingAtOrAfter(previous, resume);
@@ -564,7 +604,7 @@ export const latexIgnoredRangesField = StateField.define<LatexIgnoredRange[]>({
           to: range.to + delta,
         });
       }
-      return merged;
+      return lexedLatex(merged);
     };
 
     for (const window of RESCAN_WINDOWS) {
@@ -573,7 +613,6 @@ export const latexIgnoredRangesField = StateField.define<LatexIgnoredRange[]>({
       const pass = lexIgnoredRanges(
         newDoc.sliceString(restart, restart + window),
         restart,
-        startsLine,
         resumable,
       );
       if (pass.resumedAt !== null && !pass.truncated) return merge(pass);
@@ -584,27 +623,32 @@ export const latexIgnoredRangesField = StateField.define<LatexIgnoredRange[]>({
       lexIgnoredRanges(
         newDoc.sliceString(restart),
         restart,
-        startsLine,
         resumable,
       ),
     );
   },
 });
 
+export function lexedLatexIn(state: EditorState): LexedLatex {
+  const known = state.field(latexIgnoredRangesField, false) ?? lexedDocuments.get(state.doc);
+  if (known) return known;
+  const lexed = lexLatex(state.doc.toString());
+  lexedDocuments.set(state.doc, lexed);
+  return lexed;
+}
+
 export function latexIgnoredRangesIn(
   state: EditorState,
 ): LatexIgnoredRange[] {
-  const tracked = state.field(latexIgnoredRangesField, false);
-  if (tracked) return tracked;
-  const cached = documentIgnoredRanges.get(state.doc);
-  if (cached) return cached;
-  const computed = latexIgnoredRanges(state.doc.toString());
-  documentIgnoredRanges.set(state.doc, computed);
-  return computed;
+  return lexedLatexIn(state).ignored;
+}
+
+export function latexIgnoredInPaper(state: EditorState, from = 0, to = state.doc.length): LatexIgnoredRange[] {
+  return ignoredInPaper(lexedLatexIn(state), (start, end) => state.sliceDoc(start, end), { from, to });
 }
 
 function firstRangeEndingAfter(
-  ranges: readonly LatexIgnoredRange[],
+  ranges: readonly Span[],
   position: number,
 ): number {
   let low = 0;
@@ -618,7 +662,7 @@ function firstRangeEndingAfter(
 }
 
 function firstRangeStartingAtOrAfter(
-  ranges: readonly LatexIgnoredRange[],
+  ranges: readonly Span[],
   position: number,
 ): number {
   let low = 0;
@@ -656,7 +700,7 @@ export function latexMaskedSlice(
   to: number,
 ): string {
   const text = state.sliceDoc(from, to);
-  const ranges = latexIgnoredRangesIn(state);
+  const ranges = latexIgnoredInPaper(state, state.doc.lineAt(from).from, state.doc.lineAt(to).to);
   let characters: string[] | null = null;
   for (
     let index = firstRangeEndingAfter(ranges, from + 1);
@@ -721,6 +765,20 @@ function* opaqueSpans(state: EditorState, from: number, to: number): Generator<S
 }
 
 export const PARAGRAPH_BREAK = "\n";
+const ESCAPE_OR_BRACKET = /\\.|[{}[\]()]/gsu;
+
+function visitUrlBrackets(
+  text: string,
+  command: number,
+  { from, to }: Span,
+  visit: (bracket: string, at: number) => boolean,
+): boolean {
+  const options = command + 1;
+  for (const { 0: found, index } of text.slice(options, from).matchAll(ESCAPE_OR_BRACKET)) {
+    if (!found.startsWith("\\") && visit(found, options + index)) return true;
+  }
+  return visit("{", from) || visit("}", to);
+}
 
 export function scanLatexBrackets(
   state: EditorState,
@@ -730,6 +788,7 @@ export function scanLatexBrackets(
 ): void {
   const text = state.sliceDoc(from, to);
   const spans = opaqueSpans(state, from, to);
+  const visitInText = (bracket: string, index: number) => visit(bracket, from + index);
   let opaque = spans.next().value;
   LEXICAL_CHARACTER.lastIndex = 0;
   for (let match = LEXICAL_CHARACTER.exec(text); match; match = LEXICAL_CHARACTER.exec(text)) {
@@ -741,16 +800,9 @@ export function scanLatexBrackets(
       LEXICAL_CHARACTER.lastIndex = lineEnd(text, index);
     } else if (character === "\\") {
       const url = latexUrlArgument(text, index);
+      if (url && visitUrlBrackets(text, index, url, visitInText)) return;
       LEXICAL_CHARACTER.lastIndex = url ? url.to + 1 : index + 2;
-      if (url) {
-        for (let at = index + 1; at < url.from; at += 1) {
-          const ch = text[at];
-          if (ch === "\\") at += 1;
-          else if ("{}[]()".includes(ch) && visit(ch, from + at)) return;
-        }
-        if (visit("{", from + url.from) || visit("}", from + url.to)) return;
-      }
-    } else if (visit(character.charAt(0), from + index)) {
+    } else if (visitInText(character.charAt(0), index)) {
       return;
     }
   }

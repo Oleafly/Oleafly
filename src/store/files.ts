@@ -1685,6 +1685,9 @@ function reconciledProjectState(
   }
   const retained = (path: string) => reconciliation.filePaths.has(path) || files[path]?.dirty;
   const openTabs = state.openTabs.filter(retained);
+  const activePath =
+    state.activePath && retained(state.activePath) ? state.activePath : (openTabs.at(-1) ?? null);
+  const reloaded = activePath !== null && files[activePath]?.content !== state.files[activePath]?.content;
   return {
     ...metadata,
     tree,
@@ -1692,10 +1695,9 @@ function reconciledProjectState(
     openTabs,
     tabOrder: Object.fromEntries(Object.entries(state.tabOrder).filter(([path]) => retained(path))),
     assistantTabs: keepAssistantTabs(state.assistantTabs, openTabs),
-    activePath:
-      state.activePath && retained(state.activePath) ? state.activePath : (openTabs.at(-1) ?? null),
+    activePath,
     docVersion: state.docVersion + 1,
-    reloadVersion: state.reloadVersion + 1,
+    reloadVersion: state.reloadVersion + Number(reloaded),
   };
 }
 
@@ -1774,7 +1776,6 @@ function settleProjectStateReloadFailure(
         assistantTabs: keepAssistantTabs(state.assistantTabs, openTabs),
         activePath: state.activePath && files[state.activePath] ? state.activePath : openTabs.at(-1) ?? null,
         docVersion: state.docVersion + 1,
-        reloadVersion: state.reloadVersion + 1,
       };
     });
   } else set(metadata);

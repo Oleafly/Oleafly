@@ -1,5 +1,5 @@
 import { foldable, foldCode, foldedRanges, foldEffect, foldKeymap } from "@codemirror/language";
-import type { EditorState } from "@codemirror/state";
+import type { EditorState, Line } from "@codemirror/state";
 import { BlockType, type Command, EditorView, type KeyBinding } from "@codemirror/view";
 import type { FoldRange } from "./fold-cursors";
 
@@ -18,12 +18,12 @@ function showsText(view: EditorView, at: number): boolean {
     : type === BlockType.Text;
 }
 
-function enclosingFoldStart(state: EditorState, lineFrom: number, lineTo: number): number | null {
-  let start: number | null = null;
-  foldedRanges(state).between(lineFrom, lineTo, (from, to) => {
-    if (from < lineFrom && lineTo <= to && (start === null || from < start)) start = from;
+function rowHiding(state: EditorState, line: Line): number | null {
+  let start = line.from;
+  foldedRanges(state).between(line.from, line.to, (from, to) => {
+    if (line.to <= to) start = Math.min(start, from);
   });
-  return start;
+  return start < line.from ? state.doc.lineAt(start).number : null;
 }
 
 function openBlocksAroundCursors(view: EditorView): FoldRange[] {
@@ -33,17 +33,13 @@ function openBlocksAroundCursors(view: EditorView): FoldRange[] {
   const ahead = new Set(rows);
   const blocks: FoldRange[] = [];
   let inside: number[] = [];
-  for (let row = rows.at(-1) ?? 0; row > 0 && ahead.size + inside.length > 0; row -= 1) {
+  let row = rows.at(-1) ?? 0;
+  while (row > 0 && ahead.size + inside.length > 0) {
     if (ahead.delete(row)) inside.push(row);
-    if (inside.length === 0) continue;
     const line = doc.line(row);
-    if (ahead.size === 0) {
-      const hiddenFrom = enclosingFoldStart(state, line.from, line.to);
-      if (hiddenFrom !== null) {
-        row = Math.min(row, doc.lineAt(hiddenFrom).number + 1);
-        continue;
-      }
-    }
+    const hidingRow = ahead.size === 0 ? rowHiding(state, line) : null;
+    row = hidingRow ?? row - 1;
+    if (hidingRow !== null || inside.length === 0) continue;
     const block = foldable(state, line.from, line.to);
     if (!block || isClosed(state, block) || !showsText(view, block.from)) continue;
     const lastRow = doc.lineAt(block.to).number;

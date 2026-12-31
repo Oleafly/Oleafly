@@ -1,7 +1,7 @@
 import type { EditorState, Text } from "@codemirror/state";
-import type { EmbeddedBibliography } from "@oleafly/latex";
 import { bibtexEntryReach } from "./bibtex-folding";
 import { embeddedBibtexAt } from "./embedded-bibtex";
+import type { Span } from "./latex-lexical";
 import { latexBlocks, type StructureBlock } from "./sticky-structure";
 import type { StructureSource } from "./structure-reader";
 import { typstTools } from "./typst";
@@ -23,7 +23,7 @@ const ENTRY_KEY = /^\s*([^\s,=#"{}()%]+)\s*[,=]/;
 function bibtexEntryAt(
   state: EditorState,
   at: number,
-  { from, to }: Pick<EmbeddedBibliography, "from" | "to">,
+  { from, to }: Span,
 ): StructureBlock | null {
   const { doc } = state;
   const here = doc.lineAt(at);

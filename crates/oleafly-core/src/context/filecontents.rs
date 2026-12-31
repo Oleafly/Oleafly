@@ -56,13 +56,21 @@ pub fn embedded_bibliography_at_start(line: &str) -> Option<(String, usize)> {
     (start == 0).then_some((name, end))
 }
 
-pub fn embedded_bibliography_end_span(text: &str) -> Option<(usize, usize)> {
+fn embedded_bibliography_end_span(text: &str) -> Option<(usize, usize)> {
     if !mentions_filecontents(text) {
         return None;
     }
     FOOTER
         .find(text)
         .map(|footer| (footer.start(), footer.end()))
+}
+
+pub fn closed_bibliography_end_span(after_header: &str) -> Option<(usize, usize)> {
+    let (start, end) = embedded_bibliography_end_span(after_header)?;
+    let opened_again = after_header[..start]
+        .lines()
+        .any(|line| embedded_bibliography_header(line).is_some());
+    (!opened_again).then_some((start, end))
 }
 
 fn footer_start(line: &str) -> Option<usize> {

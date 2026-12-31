@@ -1,9 +1,11 @@
 import { codeFolding, foldService } from "@codemirror/language";
-import type { EditorState } from "@codemirror/state";
+import type { EditorState, Text } from "@codemirror/state";
 import { bibtexEntryEnd, type BibtexEntryHead, bibtexEntryHead } from "./bibtex-entries";
+import type { Span } from "./latex-lexical";
 
 const WINDOW = 100_000;
 const FIRST_CHUNK = 2_000;
+const COMMENT_LINE = /^[ \t]*@comment[ \t]*[{(]/gim;
 
 interface EntryBounds {
   to?: number;
@@ -16,23 +18,34 @@ export interface BibtexEntryReach {
   readonly complete: boolean;
 }
 
-function insideCommentDirective(state: EditorState, lineStart: number): boolean {
-  const from = Math.max(0, lineStart - WINDOW);
-  const before = state.sliceDoc(from, lineStart);
-  if (!/@comment\b/i.test(before)) return false;
-  let line = 0;
-  while (line < before.length) {
-    const head = bibtexEntryHead(before, line);
-    if (head) {
-      const { end, complete } = bibtexEntryEnd(before, head);
-      if (!complete) return head.type === "comment";
-      line = end + 1;
-      if (bibtexEntryHead(before, line)) continue;
-    }
-    const nl = before.indexOf("\n", line);
-    line = nl < 0 ? before.length : nl + 1;
+interface CommentWindow extends Span {
+  readonly comments: readonly Span[];
+}
+
+const commentWindows = new WeakMap<Text, CommentWindow>();
+
+function readComments(doc: Text, near: number): CommentWindow {
+  const { from } = doc.lineAt(Math.max(0, near - WINDOW));
+  const to = Math.min(doc.length, near + WINDOW);
+  const text = doc.sliceString(from, to);
+  const comments: Span[] = [];
+  let covered = 0;
+  for (const { index } of text.matchAll(COMMENT_LINE)) {
+    const head = bibtexEntryHead(text, index);
+    if (!head || head.at < covered) continue;
+    covered = bibtexEntryEnd(text, head).end;
+    comments.push({ from: from + head.at, to: from + covered });
   }
-  return false;
+  return { from, to, comments };
+}
+
+function insideComment(doc: Text, at: number): boolean {
+  let window = commentWindows.get(doc);
+  if (!window || at > window.to || (window.from > 0 && at < window.from + WINDOW)) {
+    window = readComments(doc, at);
+    commentWindows.set(doc, window);
+  }
+  return window.comments.some(({ from, to }) => from < at && at <= to);
 }
 
 export function bibtexEntryReach(
@@ -43,7 +56,7 @@ export function bibtexEntryReach(
 ): BibtexEntryReach | null {
   const { doc } = state;
   const head = bibtexEntryHead(state.sliceDoc(lineStart, lineEnd));
-  if (!head || insideCommentDirective(state, lineStart)) return null;
+  if (!head || insideComment(doc, lineStart)) return null;
   const isComment = head.type === "comment";
   const limit = Math.min(to, lineEnd + WINDOW);
   let last = lineEnd;
