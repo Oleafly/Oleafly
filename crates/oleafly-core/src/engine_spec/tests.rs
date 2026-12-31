@@ -614,6 +614,31 @@ fn latexmk_args_match_the_app_contract() {
 }
 
 #[test]
+fn the_japanese_compilers_of_miktex_run_without_the_synctex_option_they_refuse() {
+    for (flavor, distribution, synctex) in [
+        (TexFlavor::Uplatex, "miktex", false),
+        (TexFlavor::Platex, "miktex", false),
+        (TexFlavor::Uplatex, "texlive", true),
+        (TexFlavor::Pdflatex, "miktex", true),
+    ] {
+        let args = latexmk_args(
+            "./.oleafly/build",
+            "./main.tex",
+            ENTRY_STEM,
+            flavor,
+            EngineFlags::default(),
+            false,
+            distribution,
+        );
+        assert_eq!(
+            args.contains(&"-synctex=1".to_owned()),
+            synctex,
+            "{flavor:?} {distribution}"
+        );
+    }
+}
+
+#[test]
 fn no_perl_or_quoting_ever_reaches_the_latexmk_command_line() {
     for flavor in TexFlavor::ALL {
         for out_dir in [

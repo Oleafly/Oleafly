@@ -78,6 +78,7 @@
     "downloadImage": "Stáhnout obrázek",
     "downloadPdf": "Stáhnout PDF",
     "downloadStalePdf": "Stáhnout zastaralé, neaktuální PDF",
+    "downloadPartialPdf": "Stáhnout částečné PDF",
     "saveImage": "Uložit obrázek do projektu",
     "savePdf": "Uložit PDF do projektu",
     "invert": "Invertovat barvy náhledu PDF",
@@ -92,6 +93,7 @@
     "fullscreen": "Náhled na celou obrazovku",
     "exitFullscreen": "Ukončit celou obrazovku",
     "retryCompile": "Zkusit kompilaci znovu",
+    "compileDespiteErrors": "Kompilovat i přes chyby",
     "chooseEngine": "Vybrat engine",
     "installJapanese": "Nainstalovat podporu japonštiny (asi 450 MB)",
     "useCompiler": "Použít {{compiler}}",
@@ -129,11 +131,19 @@
     "syncTexAvailable": "Synchronizace se zdrojem u úprav používá nejbližší nezměněný řádek.",
     "syncTexUnavailable": "Synchronizace se zdrojem vyžaduje aktuální kompilaci."
   },
+  "partial": {
+    "badge": "Částečné PDF",
+    "badgeLabel": "Částečné PDF. Otevřít protokol.",
+    "explanation": "Při kompilaci došlo k chybám, takže části tohoto PDF mohou chybět nebo vypadat špatně.",
+    "edited": "Zdrojový kód se od té doby změnil.",
+    "openLog": "Kliknutím otevřete protokol."
+  },
   "save": {
     "title": "Uložení PDF do projektu",
     "imageTitle": "Uložení obrázku do projektu",
     "close": "Zavřít dialog ukládání",
     "staleDescription": "Uloží do stromu projektu zobrazené zastaralé PDF. Neodpovídá aktivní revizi.",
+    "partialDescription": "Uloží zobrazené částečné PDF do stromu projektu. Při jeho kompilaci došlo k chybám, takže části mohou chybět.",
     "description": "Uloží zobrazené PDF do stromu projektu (zapíše se přes Git).",
     "nameLabel": "Název pro uložení do projektu",
     "namePlaceholder": "dokument.pdf",

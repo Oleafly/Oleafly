@@ -9,6 +9,7 @@ import { favoriteChanges } from "@/lib/ai-model-state";
 import { getConfig, setAiModelFavorites, setConfig, type AppConfig } from "@/lib/tauri";
 import { actionSettingsFiles, actionsReady, importActionSettingsFiles, useActionStore } from "@/features/actions/store";
 import { importSnippetSettingsFiles, snippetSettingsFiles, snippetsReady, useSnippetStore } from "@/features/snippets/store";
+import { replaceCompilerOptions } from "@/store/compiler-options";
 import { useCompileStore } from "@/store/compile";
 import { useCompileRootStore } from "@/store/compile-root";
 import { useDictationStore } from "@/store/dictation";
@@ -120,6 +121,7 @@ function pickConfig(config: AppConfig): ConfigPreferences {
     research_notifications: config.research_notifications !== false,
     research_command_network: config.research_command_network === true,
     research_time_budget_minutes: config.research_time_budget_minutes ?? 120,
+    compiler_options: config.compiler_options ?? {},
   };
 }
 
@@ -361,4 +363,5 @@ export async function applySettingsPlan(plan: SettingsPlan, theme: ThemeControl)
   await applyConfig(plan.config);
   if (plan.snippetFiles && plan.snippetFiles.length > 0) await importSnippetSettingsFiles(plan.snippetFiles);
   if (plan.actionFiles && plan.actionFiles.length > 0) await importActionSettingsFiles(plan.actionFiles);
+  if (plan.compilerOptions) await replaceCompilerOptions(plan.compilerOptions);
 }

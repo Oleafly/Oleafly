@@ -12,6 +12,9 @@ use oleafly_core::build_output::{
     DirLock, OutputStaging,
 };
 use oleafly_core::compile_limit::{extended_limit, CompileClock};
+use oleafly_core::compiler_options::{
+    explain_refused_options, insert_before_document, CompilerOptions,
+};
 use oleafly_core::engine_spec::{
     self, bundle_fetch_excerpt, bundle_retry_needed, bundle_retry_replaces_first_run,
     compiler_crash_note, latex_entry_source_after, tex_bundle_url, write_markdown_filters,
@@ -25,7 +28,9 @@ use oleafly_core::pandoc::{
 };
 use oleafly_core::process_probe::{probe_output, PROBE_TIMEOUT};
 use oleafly_core::source_places::{place_in_sources, BuildBefore, BuildFolders};
-use oleafly_core::tex_distro::{distribution_for_tool, find_tool_in_dir, TexSearch};
+use oleafly_core::tex_distro::{
+    distribution_for_tool, distribution_kind_for_tool, find_tool_in_dir, TexSearch,
+};
 use oleafly_core::tex_errors::{
     latexmk_tool_error, parse_pandoc_diagnostics, parse_tectonic_log_errors, parse_tex_log_errors,
     point_at_unclosed_environments, rebase_log_files, resolve_extensionless_inputs, CompileError,
@@ -662,6 +667,7 @@ pub struct NativeCompiler {
     log: CompilerLog,
     timeout: Duration,
     typst: TypstSettings,
+    compiler_options: CompilerOptions,
     on_lock_wait: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 
@@ -672,12 +678,18 @@ impl NativeCompiler {
             log: CompilerLog::default(),
             timeout: DEFAULT_TIMEOUT,
             typst: TypstSettings::default(),
+            compiler_options: CompilerOptions::default(),
             on_lock_wait: None,
         }
     }
 
     pub(crate) fn with_typst_settings(mut self, settings: TypstSettings) -> Self {
         self.typst = settings;
+        self
+    }
+
+    pub(crate) fn with_compiler_options(mut self, options: CompilerOptions) -> Self {
+        self.compiler_options = options;
         self
     }
 
@@ -837,12 +849,16 @@ impl NativeCompiler {
         if build.engine() == Engine::Latexmk && status.success() {
             if let Some(latexmk) = self.tools.latexmk.as_deref() {
                 engine_spec::record_latexmk_binary(&build_dir, latexmk);
-                latex_build::record_recipe(&build_dir, code_only_recipe(build).as_ref());
+                latex_build::record_build(
+                    &build_dir,
+                    code_only_recipe(build).as_ref(),
+                    &command.compiler_options,
+                );
             }
         }
         errors.extend(recipe_note(build).map(BuildError::from));
         let fresh = output_is_fresh(build.engine(), ok, wrote_pdf, produced_pdf);
-        self.explain_build_failure(build, ok, tex_engine, &mut log, &mut errors)
+        self.explain_build_failure(build, ok, &command.compiler_options, &mut log, &mut errors)
             .await;
         let diagnostics = diagnostics_for(
             build,
@@ -957,7 +973,7 @@ impl NativeCompiler {
         &self,
         build: &PreparedBuild,
         ok: bool,
-        tex_engine: bool,
+        compiler_options: &[String],
         log: &mut String,
         errors: &mut Vec<BuildError>,
     ) {
@@ -965,10 +981,11 @@ impl NativeCompiler {
             self.explain_image_failures(build, log, errors).await;
         }
         if !ok && build.engine() == Engine::Latexmk {
+            self.name_refused_options(compiler_options, log, errors);
             self.explain_blocked_shell_escape(build, log, errors);
             self.add_tlmgr_hints(errors);
         }
-        if !ok && tex_engine && !errors.iter().any(|error| error.kind == "error") {
+        if !ok && is_latex(build) && !errors.iter().any(|error| error.kind == "error") {
             errors.extend(tex_failure_reason(log).map(BuildError::from));
         }
     }
@@ -1024,6 +1041,20 @@ impl NativeCompiler {
             ..TexSearch::from_env()
         }
         .refusing_foreign_parent(oleafly_secrets::fsperm::owned_by_current_user)
+    }
+
+    fn name_refused_options(&self, options: &[String], log: &str, errors: &mut Vec<BuildError>) {
+        let Some(latexmk) = self.tools.latexmk.as_deref() else {
+            return;
+        };
+        if options.is_empty() {
+            return;
+        }
+        let kind = distribution_kind_for_tool(&self.tex_search(), latexmk);
+        let mut found: Vec<CompileError> =
+            errors.iter().map(BuildError::to_compile_error).collect();
+        explain_refused_options(&mut found, log, options, &kind);
+        *errors = found.into_iter().map(BuildError::from).collect();
     }
 
     fn add_tlmgr_hints(&self, errors: &mut [BuildError]) {
@@ -1114,6 +1145,7 @@ impl NativeCompiler {
         let mut staging = None;
         let mut environment: Vec<(&'static str, OsString)> = Vec::new();
         let mut unset: Vec<&'static str> = Vec::new();
+        let mut compiler_options = Vec::new();
         if oleafly_core::weave::is_woven_source(build.main_document()) {
             return Err(code_not_in_command_line(build.main_document()));
         }
@@ -1144,13 +1176,14 @@ impl NativeCompiler {
                     engine_spec::write_tex_defaults(&tex_defaults)?;
                     search.push(&tex_defaults);
                 }
-                let arguments = engine_spec::tectonic_args(
+                let mut arguments = engine_spec::tectonic_args(
                     staged.path(),
                     &search,
                     &entry,
                     bundle_url.as_deref(),
                     flags,
                 );
+                insert_before_document(&mut arguments, self.compiler_options.for_tectonic(flags));
                 let produced = staged.path().join(format!("{ENTRY_STEM}.pdf"));
                 environment.extend(self.tex_environment(&executable, build.project_root()));
                 staging = Some(staged);
@@ -1162,8 +1195,7 @@ impl NativeCompiler {
                 (arguments, produced, working)
             }
             Engine::Latexmk => {
-                let (arguments, texmf_output) =
-                    self.latexmk_arguments(build, flags, &executable)?;
+                let latexmk = self.latexmk_arguments(build, flags, &executable)?;
                 if let Some(bbl) = shipped_bibliography(build.project_root(), build.main_document())
                 {
                     seed_shipped_bibliography(build.project_root(), &bbl, build_dir)?;
@@ -1174,12 +1206,13 @@ impl NativeCompiler {
                 let _ = engine_spec::create_include_output_dirs(working_folder(build), build_dir);
                 environment.extend(latexmk_environment(build));
                 environment.extend(self.latexmk_tex_environment(&executable, build.project_root()));
-                if let Some(output) = texmf_output {
+                if let Some(output) = latexmk.texmf_output {
                     environment.push(("TEXMFOUTPUT", output.into()));
                 }
                 unset.push("openin_any");
+                compiler_options = latexmk.compiler_options;
                 (
-                    arguments,
+                    latexmk.arguments,
                     build_dir.join(format!("{ENTRY_STEM}.pdf")),
                     working_folder(build).to_path_buf(),
                 )
@@ -1268,6 +1301,7 @@ impl NativeCompiler {
             bundle_pinned: bundle_url.is_some()
                 && matches!(build.engine(), Engine::Tectonic | Engine::Markdown),
             staging,
+            compiler_options,
             _scratch: scratch,
             _compiler_alias: compiler_alias,
         })
@@ -1336,7 +1370,7 @@ impl NativeCompiler {
         build: &PreparedBuild,
         flags: EngineFlags,
         latexmk: &Path,
-    ) -> Result<(Vec<OsString>, Option<String>)> {
+    ) -> Result<LatexmkArguments> {
         engine_spec::validate_latex_main_document(build.main_document())?;
         let flavor = build.tex_flavor().map_or_else(
             || {
@@ -1389,8 +1423,7 @@ impl NativeCompiler {
             (absolute.clone(), Some(absolute))
         };
         engine_spec::write_latexmk_rc(build_dir, flavor)?;
-        let distribution =
-            oleafly_core::tex_distro::distribution_kind_for_tool(&self.tex_search(), latexmk);
+        let distribution = distribution_kind_for_tool(&self.tex_search(), latexmk);
         let mut arguments = engine_spec::latexmk_args(
             &out_dir,
             &entry,
@@ -1400,6 +1433,8 @@ impl NativeCompiler {
             false,
             &distribution,
         );
+        let compiler_options = self.compiler_options.for_latexmk(flavor, &distribution);
+        insert_before_document(&mut arguments, compiler_options.clone());
         let head = std::fs::read(build.source_path()).unwrap_or_default();
         if let Some(program) = oleafly_core::bib_program_magic(&String::from_utf8_lossy(&head)) {
             engine_spec::use_bibliography_program(&mut arguments, program);
@@ -1413,12 +1448,16 @@ impl NativeCompiler {
             oleafly_core::atomic::write_atomic(&build_dir.join(ENTRY_TEX), content.as_bytes())?;
         }
         if engine_spec::latexmk_binary_changed(build_dir, latexmk)
-            || latex_build::recipe_changed(build_dir, recipe.as_ref())
+            || latex_build::build_changed(build_dir, recipe.as_ref(), &compiler_options)
         {
             arguments.insert(0, "-gg".into());
         }
         let arguments = arguments.into_iter().map(OsString::from).collect();
-        Ok((arguments, texmf_output))
+        Ok(LatexmkArguments {
+            arguments,
+            texmf_output,
+            compiler_options,
+        })
     }
 }
 
@@ -1843,6 +1882,12 @@ pub(crate) struct Launch<'a> {
     pub variables: &'a [(String, String)],
 }
 
+struct LatexmkArguments {
+    arguments: Vec<OsString>,
+    texmf_output: Option<String>,
+    compiler_options: Vec<String>,
+}
+
 struct BuildCommand {
     executable: PathBuf,
     arguments: Vec<OsString>,
@@ -1852,6 +1897,7 @@ struct BuildCommand {
     unset: Vec<&'static str>,
     bundle_pinned: bool,
     staging: Option<OutputStaging>,
+    compiler_options: Vec<String>,
     _scratch: Option<EngineScratch>,
     _compiler_alias: Option<CompilerAlias>,
 }

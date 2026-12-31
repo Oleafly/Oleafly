@@ -1826,6 +1826,67 @@
         "name": "Tectonic (indbygget)"
       }
     },
+    "compiling": {
+      "heading": "Kompilering",
+      "despiteErrors": {
+        "label": "Prøv at kompilere trods fejl",
+        "description": "Fortsætter forbi LaTeX-fejl og viser den PDF, der kommer ud af det, markeret som ufuldstændig. Slå det fra for at stoppe ved den første fejl. Hvert projekt kan selv vælge i kompileringsmenuen."
+      },
+      "checkSyntax": {
+        "label": "Tjek syntaksen før kompilering",
+        "description": "Leder efter miljøer, klammer og matematik, der ikke er lukket, før kompilatoren kører. Når der findes noget, kompileres intet, før du retter det eller vælger Kompiler trods fejl."
+      },
+      "options": {
+        "title": "Kompilatortilvalg",
+        "description": "Ekstra tilvalg til hver kompilator. De gælder for alle projekter på denne computer.",
+        "none": "Ingen ekstra tilvalg",
+        "inputLabel": "Tilvalg til {{compiler}}",
+        "add": "Tilføj et tilvalg til {{compiler}}",
+        "useful": "Nyttige tilvalg",
+        "reset": "Nulstil {{compiler}}",
+        "resetAll": "Nulstil alle",
+        "systemTex": "System-TeX: {{distribution}}",
+        "noSystemTex": "System-TeX (ikke fundet på denne computer)",
+        "systemTexHelp": "latexmk kører den kompilator, du vælger i kompileringsmenuen. latexmks egne tilvalg gælder for dem alle.",
+        "yourDistribution": "Din TeX-distribution",
+        "command": "Kommando til {{compiler}}",
+        "commandHelp": "Det er det, Oleafly kører, med kortere stier. Dine tilvalg er fremhævet.",
+        "oneProject": "Hvis du kun vil bruge tilvalg i ét projekt, så opret en byggeopskrift i dets kompileringsmenu.",
+        "phitex": "PhiTeX kan ikke bruge disse tilvalg. Hvis du angiver nogen til pdfLaTeX eller XeLaTeX, kompilerer din TeX-distribution de dokumenter i stedet.",
+        "saveFailed": "Kompilatortilvalgene kunne ikke gemmes.",
+        "lineErrors": {
+          "open_quote": "Denne linje har et anførselstegn, der aldrig bliver lukket, så den gemmes ikke.",
+          "too_long": "Denne linje er for lang, så den gemmes ikke."
+        },
+        "benefits": {
+          "a4Pages": "Lav A4-sider, når ingen pakke angiver sidestørrelsen",
+          "fileAndLine": "Start hver fejl i loggen med fil og linje",
+          "installPackages": "Installer manglende pakker under kompileringen",
+          "keepTabs": "Bevar tabulatorer i kodelister, som udskriver ^^I",
+          "moreMemory": "Giv TeX mere hukommelse, når den stopper med \"TeX capacity exceeded\"",
+          "moreRuns": "Kør TeX tre gange mere efter den første kørsel",
+          "noBibliography": "Kør aldrig BibTeX eller Biber",
+          "shiftJis": "Læs dokumenter, der er gemt som Shift JIS",
+          "shortLog": "Hold kompileringsloggen kort",
+          "stepTimes": "Vis, hvor lang tid hvert trin tager"
+        },
+        "uses": {
+          "unknown": "Oleafly kender ikke dette tilvalg. Det sendes med, som du har skrevet det, og kompilatoren kan afvise det.",
+          "not_here": "Sendes ikke med. {{distribution}} har ikke dette tilvalg.",
+          "already_on": "Allerede slået til ved hver kompilering.",
+          "set_by_oleafly": "Sendes ikke med. Oleafly angiver selv dette for at kunne finde PDF'en og loggen.",
+          "error_setting": "Sendes ikke med. Det styres af indstillingen »{{setting}}«.",
+          "runs_programs": "Sendes ikke med, fordi det kan køre programmer på denne computer. Når et projekt skal bruge eksterne kommandoer, spørger Oleafly dig først.",
+          "needs_value": "Sendes ikke med. Dette tilvalg skal have en værdi.",
+          "needs_number": "Sendes ikke med. Dette tilvalg skal have et helt tal.",
+          "loses_sync": "Sendes med. Med dette tilvalg kan du ikke klikke dig mellem kildekoden og PDF'en.",
+          "no_effect": "Sendes ikke med. Det tæller kun, mens TeX-formaterne bygges. Brug {{option}} i stedet.",
+          "other_task": "Sendes ikke med. Det hjælper ikke med at lave PDF'en.",
+          "characters": "Sendes ikke med. Et tilvalg må kun indeholde bogstaver, tal og disse tegn: - _ . , / : = + @",
+          "not_an_option": "Udeladt. Kun tilvalg, der starter med en bindestreg, sendes med."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Standardmotor til kompilering",
       "tooltip": "Gælder for nye projekter. Hvert projekt fastlåser sin egen motor i project.json, så samarbejdspartnere, der åbner det samme projekt, kompilerer det på samme måde uanset denne indstilling."

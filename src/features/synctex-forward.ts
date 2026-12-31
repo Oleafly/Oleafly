@@ -6,7 +6,7 @@ import {
   wordAtCursor,
 } from "@/components/editor/cm/controller";
 import { gotoRect, pdfPageText, type PdfTextRun } from "@/components/pdf/pdfController";
-import { sameCompileOutput, type CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
+import { sameCompileOutput, shownCheckpoint, shownSources, type CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
 import { engineSyncsPath } from "@/lib/document-engine";
 import { countUse } from "@/lib/app-usage";
 import { logError } from "@/lib/log";
@@ -105,7 +105,7 @@ async function forwardJump(settled: boolean): Promise<PreviewForwardJump | typeo
   const column = typst ? cursorColumn() : null;
   const spot = wordAtCursor();
   const overtaken = () =>
-    !sameCompileOutput(useCompileStore.getState().lastCompileCheckpoint, context[0]) || (settled && compileIsBusy());
+    !sameCompileOutput(shownCheckpoint(useCompileStore.getState()), context[0]) || (settled && compileIsBusy());
   let compiledPath = activePath;
   let compiledLine = line;
   if (context[1]) {
@@ -157,7 +157,7 @@ export async function forwardFromCursor(): Promise<void> {
     }
     if (showForwardHere(jump)) return;
     const target = await forwardTarget(jump);
-    if (sameCompileOutput(useCompileStore.getState().lastCompileCheckpoint, jump.checkpoint)) gotoRect(target);
+    if (sameCompileOutput(shownCheckpoint(useCompileStore.getState()), jump.checkpoint)) gotoRect(target);
   } catch (e) {
     void logError("synctex forward", e);
   }
@@ -174,9 +174,9 @@ export async function typesetLinesOf(
   const files = useFilesStore.getState();
   const { projectId } = files;
   if (!projectId || !files.engineLoaded || !files.engine.capabilities.supports_synctex) return null;
-  const checkpoint = useCompileStore.getState().lastCompileCheckpoint;
+  const checkpoint = shownCheckpoint(useCompileStore.getState());
   if (!checkpoint || (expectedCheckpoint && !sameCompileOutput(checkpoint, expectedCheckpoint))) return null;
-  const sameOutput = () => sameCompileOutput(useCompileStore.getState().lastCompileCheckpoint, checkpoint);
+  const sameOutput = () => sameCompileOutput(shownCheckpoint(useCompileStore.getState()), checkpoint);
   const mainDoc = resolveEffectiveMainDoc().mainDoc;
   if (mainDoc !== checkpoint.mainDocument) return null;
   const typst = files.engine.id === "typst";
@@ -215,7 +215,7 @@ export function compiledSourceText(
   expectedCheckpoint: CompileSuccessCheckpoint | null = null,
 ): CompiledSource | null {
   const context = currentSyncTexContext(expectedCheckpoint);
-  const snapshot = context?.[1] ?? useCompileStore.getState().compiledSources;
+  const snapshot = context?.[1] ?? shownSources(useCompileStore.getState());
   const compiledPath = snapshot ? resolveCompilePath(path, Object.keys(snapshot.texts)) : null;
   const current = currentSource(path);
   if (snapshot && compiledPath) {
@@ -227,7 +227,7 @@ export function compiledSourceText(
 }
 
 export function sourceTexts(): Record<string, string> {
-  const snapshot = useCompileStore.getState().compiledSources?.texts ?? {};
+  const snapshot = shownSources(useCompileStore.getState())?.texts ?? {};
   const mainDoc = resolveEffectiveMainDoc().mainDoc;
   const paths = [...new Set([...(mainDoc ? [mainDoc] : []), ...Object.keys(snapshot)])];
   const texts: Record<string, string> = {};

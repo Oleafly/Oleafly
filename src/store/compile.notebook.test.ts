@@ -246,9 +246,11 @@ describe("a notebook open in a LaTeX project", () => {
 describe("a compile that writes a web page", () => {
   it("records the page and reads no PDF", async () => {
     mocks.compileProject.mockResolvedValue(htmlResult());
+    useCompileStore.setState({ partialOutput: { bytes: new Uint8Array([1]) } as never });
     await useCompileStore.getState().recompile();
     const state = useCompileStore.getState();
     expect(state.status).toBe("success");
+    expect(state.partialOutput).toBeNull();
     expect(state.failureReason).toBeNull();
     expect(state.htmlOutput).toEqual({
       projectId: "project",

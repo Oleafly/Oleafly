@@ -1826,6 +1826,67 @@
         "name": "Tectonic (built in)"
       }
     },
+    "compiling": {
+      "heading": "Compiling",
+      "despiteErrors": {
+        "label": "Try to compile despite errors",
+        "description": "Keeps going past LaTeX errors and shows the PDF that comes out, marked as partial. Turn it off to stop at the first error. Any project can choose for itself in the compile menu."
+      },
+      "checkSyntax": {
+        "label": "Check syntax before compile",
+        "description": "Looks for unclosed environments, braces and math before the compiler runs. When it finds one, nothing compiles until you fix it or choose Compile despite errors."
+      },
+      "options": {
+        "title": "Compiler options",
+        "description": "Extra options for each compiler. They apply to every project on this computer.",
+        "none": "No extra options",
+        "inputLabel": "Options for {{compiler}}",
+        "add": "Add an option for {{compiler}}",
+        "useful": "Useful options",
+        "reset": "Reset {{compiler}}",
+        "resetAll": "Reset all",
+        "systemTex": "System TeX: {{distribution}}",
+        "noSystemTex": "System TeX (not found on this computer)",
+        "systemTexHelp": "latexmk runs the compiler you choose in the compile menu. Its own options apply to all of them.",
+        "yourDistribution": "Your TeX distribution",
+        "command": "Command for {{compiler}}",
+        "commandHelp": "This is what Oleafly runs, with shorter paths. Your options are highlighted.",
+        "oneProject": "To use options in one project only, make a build recipe in its compile menu.",
+        "phitex": "PhiTeX can't take these options. If you set some for pdfLaTeX or XeLaTeX, your TeX distribution compiles those documents instead.",
+        "saveFailed": "Could not save the compiler options.",
+        "lineErrors": {
+          "open_quote": "This line has a quote that is never closed, so it isn't saved.",
+          "too_long": "This line is too long, so it isn't saved."
+        },
+        "benefits": {
+          "a4Pages": "Make A4 pages when no package sets the page size",
+          "fileAndLine": "Start each error in the log with its file and line",
+          "installPackages": "Install missing packages while compiling",
+          "keepTabs": "Keep tabs in code listings that print ^^I",
+          "moreMemory": "Give TeX more memory when it stops with \"TeX capacity exceeded\"",
+          "moreRuns": "Run TeX three more times after the first run",
+          "noBibliography": "Never run BibTeX or Biber",
+          "shiftJis": "Read documents saved as Shift JIS",
+          "shortLog": "Keep the compile log short",
+          "stepTimes": "Show how long each step takes"
+        },
+        "uses": {
+          "unknown": "Oleafly doesn't know this option. It is passed as you typed it, and the compiler may refuse it.",
+          "not_here": "Not passed. {{distribution}} doesn't have this option.",
+          "already_on": "Already on for every compile.",
+          "set_by_oleafly": "Not passed. Oleafly sets this itself, so it can find the PDF and the log.",
+          "error_setting": "Not passed. The setting \"{{setting}}\" controls this.",
+          "runs_programs": "Not passed, because it can run programs on this computer. When a project needs external commands, Oleafly asks you first.",
+          "needs_value": "Not passed. This option needs a value.",
+          "needs_number": "Not passed. This option needs a whole number.",
+          "loses_sync": "Passed. With it, clicks can't jump between the source and the PDF.",
+          "no_effect": "Not passed. It only counts while TeX's formats are built. Use {{option}} instead.",
+          "other_task": "Not passed. It doesn't help to make the PDF.",
+          "characters": "Not passed. An option can only have letters, numbers and these characters: - _ . , / : = + @",
+          "not_an_option": "Left out. Only options that start with a hyphen are passed."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Default compile engine",
       "tooltip": "Applies to new projects. Each project pins its own engine in project.json, so collaborators opening the same project compile it the same way regardless of this setting."

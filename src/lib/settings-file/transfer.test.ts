@@ -14,6 +14,7 @@ vi.mock("@/lib/tauri", () => ({
   getConfig: mocks.getConfig,
   setConfig: mocks.setConfig,
   setAiModelFavorites: mocks.setAiModelFavorites,
+  setCompilerOptions: vi.fn(async (lines) => lines),
 }));
 
 vi.mock("@/i18n/desktop", () => ({
@@ -92,6 +93,7 @@ function configPreferences(config: AppConfig): ConfigPreferences {
     research_notifications: config.research_notifications !== false,
     research_command_network: config.research_command_network === true,
     research_time_budget_minutes: config.research_time_budget_minutes ?? 120,
+    compiler_options: config.compiler_options ?? {},
   };
 }
 

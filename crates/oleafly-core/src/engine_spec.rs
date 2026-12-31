@@ -379,6 +379,11 @@ pub fn restricted_miktex_shell_commands() -> String {
     MIKTEX_RESTRICTED_SHELL_COMMANDS.join(if cfg!(windows) { ";" } else { ":" })
 }
 
+// MiKTeX's upTeX and pTeX have no SyncTeX and stop at the option.
+pub(crate) const fn writes_synctex(flavor: TexFlavor, miktex: bool) -> bool {
+    !(miktex && flavor.goes_through_dvi())
+}
+
 pub fn latexmk_args(
     out_dir_arg: &str,
     entry_arg: &str,
@@ -397,12 +402,11 @@ pub fn latexmk_args(
         "-r".into(),
         latexmk_rc_arg(out_dir_arg, latexmk_rc_file(flavor)),
     ]);
-    args.extend([
-        "-interaction=nonstopmode".into(),
-        "-synctex=1".into(),
-        format!("-outdir={out_dir_arg}"),
-        format!("-jobname={stem}"),
-    ]);
+    args.push("-interaction=nonstopmode".into());
+    if writes_synctex(flavor, distribution_kind == "miktex") {
+        args.push("-synctex=1".into());
+    }
+    args.extend([format!("-outdir={out_dir_arg}"), format!("-jobname={stem}")]);
     if flags.halt_on_error {
         args.push("-halt-on-error".into());
     } else {

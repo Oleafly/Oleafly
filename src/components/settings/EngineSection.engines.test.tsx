@@ -60,6 +60,7 @@ function backend(overrides: Record<string, unknown> = {}) {
     if (command in overrides) return overrides[command];
     if (command === "latex_engine_info") return systemEngine;
     if (command === "tlmgr_installed" || command === "tex_distributions") return [];
+    if (command === "compiler_options") return {};
     if (command === "tinytex_install_state") return { partial_download_bytes: 0 };
     if (command === "has_pandoc") return true;
     return null;
@@ -467,7 +468,8 @@ describe("EngineSection Markdown tab", () => {
       if (command === "has_pandoc") throw new Error("probe failed");
       if (command === "latex_engine_info") return systemEngine;
       if (command === "tlmgr_installed" || command === "tex_distributions") return [];
-      if (command === "tinytex_install_state") return { partial_download_bytes: 0 };
+      if (command === "compiler_options") return {};
+    if (command === "tinytex_install_state") return { partial_download_bytes: 0 };
       return null;
     });
     render(<EngineSection />);

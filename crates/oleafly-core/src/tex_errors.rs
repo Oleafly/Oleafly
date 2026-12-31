@@ -843,6 +843,7 @@ const LATEXMK_PROGRAMS: [&str; 17] = [
 ];
 
 const LATEXMK_PREFIX: &str = "Latexmk: ";
+const LATEXMK_QUIET_RUN: &str = "Latexmk: Run number ";
 const LATEXMK_RC_FAILED: &str = "Initialization file '";
 const LATEXMK_GAVE_ERROR: &str = "gave an error:";
 const LATEXMK_RC_MISSING: &str = "RC file [";
@@ -905,11 +906,25 @@ fn latexmk_startup_error(lines: &[&str]) -> Option<CompileError> {
 }
 
 pub fn latexmk_programs_run(output: &str) -> Vec<String> {
+    let run = programs_named(output, |line| line.strip_prefix("Running '"));
+    if !run.is_empty() {
+        return run;
+    }
+    programs_named(output, |line| {
+        let (_, rule) = line
+            .strip_prefix(LATEXMK_QUIET_RUN)?
+            .split_once(" of rule '")?;
+        Some(rule)
+    })
+}
+
+fn programs_named<'a>(
+    output: &'a str,
+    command: impl Fn(&'a str) -> Option<&'a str>,
+) -> Vec<String> {
     let mut programs: Vec<String> = Vec::new();
     for line in output.lines() {
-        let Some(program) = line
-            .trim_start()
-            .strip_prefix("Running '")
+        let Some(program) = command(line.trim_start())
             .and_then(|command| command.split_whitespace().next())
             .map(|program| program.trim_matches(['\'', '"']))
         else {
@@ -1371,6 +1386,13 @@ mod tests {
         assert_eq!(error.params.get("tool").map(String::as_str), Some("biber"));
 
         assert!(latexmk_tool_error("Running 'pdflatex  main.tex'\n", &path).is_none());
+
+        let quiet = "Latexmk: Run number 1 of rule 'pdflatex'\nLatexmk: Run number 1 of rule 'makeindex main.idx'\nsh: makeindex: command not found\n";
+        let error = latexmk_tool_error(quiet, &path).unwrap();
+        assert_eq!(
+            error.params.get("tool").map(String::as_str),
+            Some("makeindex")
+        );
     }
 
     #[test]

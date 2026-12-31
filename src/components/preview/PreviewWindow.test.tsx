@@ -533,6 +533,25 @@ describe("detached preview request identity", () => {
     expect(screen.getByTestId("detached-pdf-bytes")).toHaveTextContent("1");
   });
 
+  it("loads the partial PDF of a failed compile and stays on it instead of the log", async () => {
+    mocks.native = true;
+    mocks.readCompiledPdf.mockResolvedValue(buffer(1));
+    render(<PreviewWindow />);
+    const success = successState("alpha", 1, 1);
+    const partial = { ...success.checkpoint, outputKind: "partial" as const, outputRevision: 0 };
+    act(() =>
+      mocks.listeners.get("preview:workspace")?.({
+        payload: {
+          projectId: "alpha", engine: LATEX_ENGINE, engineLoaded: true, mainDoc: "main.tex", status: "error", log: "",
+          errors: [], diagnostics: null, checkpoint: partial, checkpointCurrent: true,
+          previewState: { ...success, status: "error", checkpoint: partial },
+        } as Partial<PreviewWorkspace>,
+      }),
+    );
+    expect(await screen.findByTestId("detached-pdf-bytes")).toHaveTextContent("1");
+    expect(await screen.findByTestId("preview-partial-badge")).toBeInTheDocument();
+  });
+
   it("requires checkpoints to match the advertised request identity", () => {
     const accepted = successState("alpha", 1, 10, 10);
     expect(isPreviewWindowState(accepted)).toBe(true);

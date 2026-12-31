@@ -150,6 +150,14 @@
       "keywords": "레시피 빌드 latexmkrc 인자 초안 단계",
       "label": "빌드 레시피 편집"
     },
+    "compilerOptions": {
+      "label": "컴파일러 옵션 편집",
+      "keywords": "컴파일러 옵션 플래그 인자 명령줄 compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "오류가 있어도 컴파일",
+      "keywords": "컴파일 다시 컴파일 오류 무시 강제 불완전 PDF compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "서식 정리 들여쓰기 typstyle typst",
       "label": "문서 서식 정리"
@@ -548,12 +556,16 @@
       "tectonic": "Tectonic <note>[내장]</note>",
       "title": "컴파일러(이 프로젝트)",
       "uplatex": "upLaTeX <note>[시스템 TeX]</note>",
-      "xelatex": "XeLaTeX <note>[시스템 TeX]</note>"
+      "xelatex": "XeLaTeX <note>[시스템 TeX]</note>",
+      "options": "컴파일러 옵션"
     },
     "errors": {
       "continue": "오류가 있어도 컴파일 시도",
+      "defaultContinue": "기본(오류가 있어도 시도)",
+      "defaultStop": "기본(첫 오류에서 중단)",
+      "help": "기본은 설정 > 엔진 > LaTeX를 따릅니다. 여기에서 고른 값은 이 컴퓨터의 이 프로젝트에 적용됩니다. 오류가 있어도 컴파일을 시도하면 Oleafly는 만들어진 PDF를 불완전한 PDF로 표시해 보여 줍니다.",
       "stop": "첫 오류에서 중단",
-      "title": "컴파일 오류 처리"
+      "title": "컴파일 오류(이 프로젝트)"
     },
     "fromScratch": "처음부터 다시 컴파일",
     "wholeProject": "Quarto 프로젝트 전체 렌더링",

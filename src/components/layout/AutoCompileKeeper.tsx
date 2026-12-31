@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { livePagesInFront, useLivePagesStore } from "@/features/live-pages/store";
 import { fromCoauthor } from "@/lib/live-file-mirror";
-import { resolveCompileTarget } from "@/lib/tex-root";
+import { resolveCompileTarget, useCompileTarget } from "@/lib/tex-root";
 import {
   automaticCompileStillWanted,
   isCompileCheckpointCurrent,
+  showHeldPdfOf,
   stopOutdatedAutomaticCompile,
   typstLivePreviewWanted,
   useCompileStore,
@@ -32,9 +33,12 @@ export function AutoCompileKeeper() {
   const autoCompile = useCompileStore((state) => state.autoCompile);
   const recompile = useCompileStore((state) => state.recompile);
   const livePagesShown = useLivePagesStore(livePagesInFront);
+  const mainDoc = useCompileTarget((target) => target.mainDoc);
   const restingRef = useRef(false);
   const pathRef = useRef<string | null>(null);
   const pendingRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => showHeldPdfOf(mainDoc), [mainDoc]);
 
   useEffect(() => {
     const cancel = () => {

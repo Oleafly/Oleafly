@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   logCleared: false,
   unsubscribe: vi.fn(),
   unsubscribeFiles: vi.fn(),
-  setAutoCompile: vi.fn(), setCompileMode: vi.fn(), setCheckSyntaxBeforeCompile: vi.fn(), setStopOnFirstError: vi.fn(),
+  setAutoCompile: vi.fn(), setCompileMode: vi.fn(), setCheckSyntaxBeforeCompile: vi.fn(),
   setEngine: vi.fn(async () => {}), refreshTree: vi.fn(async () => {}),
   setTypstVersion: vi.fn(async (_version: string | null) => {}),
   applyTypstCompileOptions: vi.fn(async (_update: unknown) => {}),
@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => ({
   forwardFromCursor: vi.fn(async () => {}),
   askAiAboutCompileErrors: vi.fn(async () => {}),
   openSettingsAt: vi.fn(),
+  setSettingsScrollTarget: vi.fn(),
   setSettingsOpen: vi.fn(),
   activeTourId: null as string | null,
   tauri: true,
@@ -51,7 +52,7 @@ vi.mock("@/features/synctex", () => ({
 }));
 vi.mock("@/features/export", () => ({ exportCurrentDocument: mocks.exportCurrentDocument }));
 vi.mock("@/features/ask-ai-compile-errors", () => ({ askAiAboutCompileErrors: mocks.askAiAboutCompileErrors }));
-vi.mock("@/store/settings", () => ({ useSettingsStore: { getState: () => ({ openSettingsAt: mocks.openSettingsAt, setSettingsOpen: mocks.setSettingsOpen }) } }));
+vi.mock("@/store/settings", () => ({ useSettingsStore: { getState: () => ({ openSettingsAt: mocks.openSettingsAt, setSettingsScrollTarget: mocks.setSettingsScrollTarget, setSettingsOpen: mocks.setSettingsOpen }) } }));
 vi.mock("@/store/tours", () => ({ useTourStore: { getState: () => ({ activeTourId: mocks.activeTourId }) } }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@/lib/toast", () => ({ toast: { errorUnique: mocks.errorUnique }, notifyError: mocks.notifyError }));
@@ -81,7 +82,7 @@ vi.mock("@/store/compile", () => ({ compileLogCleared: () => mocks.logCleared, i
     autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
     livePreview: { projectId: "current", enabled: false, status: "off", message: null },
     setAutoCompile: mocks.setAutoCompile, setCompileMode: mocks.setCompileMode,
-    setCheckSyntaxBeforeCompile: mocks.setCheckSyntaxBeforeCompile, setStopOnFirstError: mocks.setStopOnFirstError }),
+    setCheckSyntaxBeforeCompile: mocks.setCheckSyntaxBeforeCompile }),
   subscribe: () => mocks.unsubscribe,
 } }));
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
@@ -89,6 +90,7 @@ import { useCommentsRail } from "@/components/collab/comments-rail";
 import { useAiReviewRun } from "@/features/pdf-review/ai-review-run";
 import { useFolderAccessStore } from "@/store/folder-access";
 import { usePdfViewStore } from "@/store/pdf-view";
+import { useStopOnErrorStore } from "@/store/stop-on-error";
 import { PREVIEW_PROTOCOL } from "./preview-protocol";
 import { startPreviewWorkspaceBridge } from "./preview-workspace";
 
@@ -188,7 +190,8 @@ describe("detached compile commands", () => {
     expect(mocks.emitTo).toHaveBeenCalledWith("preview", "preview:workspace", expect.objectContaining({
       v: PREVIEW_PROTOCOL, epoch: expect.any(String), seq: expect.any(Number),
       projectId: "current", status: "success", log: "Build output", errors: [], diagnostics: [], compileTimeMs: 120,
-      compileRevision: 0, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
+      compileRevision: 0, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true,
+      stopOnFirstError: null, stopOnErrorByDefault: false,
       engine: { id: "latex", label: "LaTeX" }, engineLoaded: true, mainDoc: "main.tex",
       noMainDocument: false, systemTexLocked: false,
       typstVariant: null, livePreview: { projectId: "current", enabled: false, status: "off", message: null },
@@ -328,7 +331,10 @@ describe("detached compile commands", () => {
     expect(mocks.setAutoCompile).toHaveBeenCalledExactlyOnceWith(true);
     expect(mocks.setCompileMode).toHaveBeenCalledWith("fast");
     expect(mocks.setCheckSyntaxBeforeCompile).toHaveBeenCalledWith(false);
-    expect(mocks.setStopOnFirstError).toHaveBeenCalledWith(true);
+    expect(useStopOnErrorStore.getState().selections).toEqual({ current: true });
+    command({ projectId: "current", action: "stop-on-error", value: "yes" });
+    command({ projectId: "current", action: "stop-on-error", value: null });
+    await vi.waitFor(() => expect(useStopOnErrorStore.getState().selections).toEqual({}));
     command({ projectId: "current", action: "engine", engine: "latexmk", flavor: "xelatex" });
     await vi.waitFor(() => expect(mocks.setEngine).toHaveBeenCalledWith("latexmk", "xelatex"));
     command({ projectId: "current", action: "engine", engine: "latexmk", flavor: "invalid" });
@@ -519,6 +525,15 @@ describe("detached compile commands", () => {
     mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "pdf-settings" } });
     await vi.waitFor(() => expect(mocks.setFocus).toHaveBeenCalledOnce());
     expect(mocks.openSettingsAt).toHaveBeenCalledWith("appearance", "pdf");
+    cleanup();
+  });
+
+  it("opens the compiler options and focuses the main window", async () => {
+    const cleanup = await startPreviewWorkspaceBridge();
+    mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "compiler-options" } });
+    await vi.waitFor(() => expect(mocks.setFocus).toHaveBeenCalledOnce());
+    expect(mocks.openSettingsAt).toHaveBeenCalledWith("engine");
+    expect(mocks.setSettingsScrollTarget).toHaveBeenCalledWith("latex-compiler-options");
     cleanup();
   });
 

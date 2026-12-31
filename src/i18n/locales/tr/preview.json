@@ -78,6 +78,7 @@
     "downloadImage": "Görseli indir",
     "downloadPdf": "PDF'i indir",
     "downloadStalePdf": "Eski, güncel olmayan PDF'i indir",
+    "downloadPartialPdf": "Kısmi PDF'i indir",
     "saveImage": "Görseli projeye kaydet",
     "savePdf": "PDF'i projeye kaydet",
     "invert": "PDF önizleme renklerini tersine çevir",
@@ -92,6 +93,7 @@
     "fullscreen": "Tam ekran önizleme",
     "exitFullscreen": "Tam ekrandan çık",
     "retryCompile": "Derlemeyi yeniden dene",
+    "compileDespiteErrors": "Hatalara rağmen derle",
     "chooseEngine": "Motor seç",
     "installJapanese": "Japonca desteğini kur (yaklaşık 450 MB)",
     "useCompiler": "{{compiler}} kullan",
@@ -127,11 +129,19 @@
     "syncTexAvailable": "Kaynak eşitleme, düzenlemeler için en yakın değişmemiş satırı kullanır.",
     "syncTexUnavailable": "Kaynak eşitleme için güncel bir derleme gerekir."
   },
+  "partial": {
+    "badge": "Kısmi PDF",
+    "badgeLabel": "Kısmi PDF. Günlüğü aç.",
+    "explanation": "Derlemede hatalar oluştu, bu yüzden bu PDF'in bazı bölümleri eksik olabilir veya yanlış görünebilir.",
+    "edited": "Kaynak o zamandan beri değişti.",
+    "openLog": "Günlüğü açmak için tıklayın."
+  },
   "save": {
     "title": "PDF'i projeye kaydet",
     "imageTitle": "Görseli projeye kaydet",
     "close": "Kaydetme penceresini kapat",
     "staleDescription": "Görüntülenen eski PDF'i proje ağacına kaydeder. Etkin sürümü temsil etmez.",
+    "partialDescription": "Görüntülenen kısmi PDF'i proje ağacına kaydeder. Derlemesinde hatalar oluştuğu için bazı bölümler eksik olabilir.",
     "description": "Görüntülenen PDF'i proje ağacına kaydeder (Git ile işlenir).",
     "nameLabel": "Projeye kaydetme adı",
     "namePlaceholder": "belge.pdf",

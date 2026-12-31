@@ -171,6 +171,10 @@ the file.
   Shift+F1 to Shift+F10. A shortcut that Oleafly uses itself, such as Shift+F9,
   is left out, and the import says so.
 - Shortcuts come along when no other action and nothing in Oleafly uses them.
+- Options you added to pdfLaTeX, XeLaTeX, LuaLaTeX or latexmk go to
+  [Compiler options](CompilationEngines.md#compiler-options), next to the ones
+  you have there. Oleafly leaves out what it already does, and the import names
+  the options it can't take, such as `--shell-escape`.
 - Scripts written for TeXstudio's own editor can't be converted.
 
 You can paste a TeXstudio command straight into a step too. The editor offers

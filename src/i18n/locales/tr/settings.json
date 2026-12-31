@@ -1826,6 +1826,67 @@
         "name": "Tectonic (yerleşik)"
       }
     },
+    "compiling": {
+      "heading": "Derleme",
+      "despiteErrors": {
+        "label": "Hatalara rağmen derlemeyi dene",
+        "description": "LaTeX hatalarını geçerek devam eder ve ortaya çıkan PDF'i kısmi olarak işaretleyip gösterir. İlk hatada durması için kapatın. Her proje derleme menüsünden kendi seçimini yapabilir."
+      },
+      "checkSyntax": {
+        "label": "Derlemeden önce sözdizimini denetle",
+        "description": "Derleyici çalışmadan önce kapatılmamış ortamları, ayraçları ve matematik ifadelerini arar. Birini bulursa, siz düzeltene veya Hatalara rağmen derle seçeneğini seçene kadar hiçbir şey derlenmez."
+      },
+      "options": {
+        "title": "Derleyici seçenekleri",
+        "description": "Her derleyici için ek seçenekler. Bu bilgisayardaki tüm projelere uygulanır.",
+        "none": "Ek seçenek yok",
+        "inputLabel": "{{compiler}} için seçenekler",
+        "add": "{{compiler}} için seçenek ekle",
+        "useful": "Yararlı seçenekler",
+        "reset": "{{compiler}} ayarını sıfırla",
+        "resetAll": "Tümünü sıfırla",
+        "systemTex": "Sistem TeX'i: {{distribution}}",
+        "noSystemTex": "Sistem TeX'i (bu bilgisayarda bulunamadı)",
+        "systemTexHelp": "latexmk, derleme menüsünde seçtiğiniz derleyiciyi çalıştırır. latexmk'in kendi seçenekleri hepsi için geçerlidir.",
+        "yourDistribution": "TeX dağıtımınız",
+        "command": "{{compiler}} için komut",
+        "commandHelp": "Oleafly'nin çalıştırdığı komut budur, yollar kısaltılmıştır. Sizin seçenekleriniz vurgulanır.",
+        "oneProject": "Seçenekleri yalnızca tek bir projede kullanmak için o projenin derleme menüsünden bir derleme tarifi oluşturun.",
+        "phitex": "PhiTeX bu seçenekleri alamaz. pdfLaTeX veya XeLaTeX için seçenek belirlerseniz bu belgeleri onun yerine TeX dağıtımınız derler.",
+        "saveFailed": "Derleyici seçenekleri kaydedilemedi.",
+        "lineErrors": {
+          "open_quote": "Bu satırda kapatılmamış bir tırnak işareti var, bu yüzden kaydedilmiyor.",
+          "too_long": "Bu satır çok uzun, bu yüzden kaydedilmiyor."
+        },
+        "benefits": {
+          "a4Pages": "Sayfa boyutunu belirleyen bir paket yoksa A4 sayfalar oluştur",
+          "fileAndLine": "Günlükteki her hatayı dosyası ve satırıyla başlat",
+          "installPackages": "Eksik paketleri derleme sırasında kur",
+          "keepTabs": "^^I yazdıran kod listelerinde sekmeleri koru",
+          "moreMemory": "TeX \"TeX capacity exceeded\" hatasıyla durduğunda ona daha fazla bellek ver",
+          "moreRuns": "İlk çalıştırmadan sonra TeX'i üç kez daha çalıştır",
+          "noBibliography": "BibTeX veya Biber'i hiç çalıştırma",
+          "shiftJis": "Shift JIS olarak kaydedilmiş belgeleri oku",
+          "shortLog": "Derleme günlüğünü kısa tut",
+          "stepTimes": "Her adımın ne kadar sürdüğünü göster"
+        },
+        "uses": {
+          "unknown": "Oleafly bu seçeneği tanımıyor. Yazdığınız gibi iletilir ve derleyici onu reddedebilir.",
+          "not_here": "İletilmez. {{distribution}} dağıtımında bu seçenek yok.",
+          "already_on": "Her derlemede zaten açık.",
+          "set_by_oleafly": "İletilmez. PDF'i ve günlüğü bulabilmek için bunu Oleafly kendisi ayarlar.",
+          "error_setting": "İletilmez. Bunu “{{setting}}” ayarı denetler.",
+          "runs_programs": "Bu bilgisayarda program çalıştırabildiği için iletilmez. Bir proje dış komutlara ihtiyaç duyduğunda Oleafly önce size sorar.",
+          "needs_value": "İletilmez. Bu seçenek bir değer gerektirir.",
+          "needs_number": "İletilmez. Bu seçenek bir tam sayı gerektirir.",
+          "loses_sync": "İletilir. Bu seçenekle tıklayarak kaynak ile PDF arasında geçiş yapılamaz.",
+          "no_effect": "İletilmez. Yalnızca TeX biçim dosyaları oluşturulurken geçerlidir. Bunun yerine {{option}} kullanın.",
+          "other_task": "İletilmez. PDF'in oluşturulmasına katkısı yoktur.",
+          "characters": "İletilmez. Bir seçenekte yalnızca harfler, rakamlar ve şu karakterler bulunabilir: - _ . , / : = + @",
+          "not_an_option": "Dışarıda bırakıldı. Yalnızca kısa çizgiyle başlayan seçenekler iletilir."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Varsayılan derleme motoru",
       "tooltip": "Yeni projeler için geçerlidir. Her proje kendi motorunu project.json içinde sabitler, böylece aynı projeyi açan iş arkadaşlarınız bu ayardan bağımsız olarak onu aynı şekilde derler."

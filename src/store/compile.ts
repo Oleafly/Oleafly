@@ -49,6 +49,7 @@ import { useProjectAnalysisStore } from "@/store/project-analysis";
 import { useSettingsStore } from "@/store/settings";
 import { duringPackageOperation, useEngineStore } from "@/store/engine";
 import { lintLatexText } from "@oleafly/editor";
+import { useStopOnErrorStore } from "@/store/stop-on-error";
 import { activeTypstVariant } from "@/store/typst-variant";
 import { notifyError, toast } from "@/lib/toast";
 import { logError } from "@/lib/log";
@@ -86,6 +87,7 @@ import {
   hasCompileCheckpointAdvanced,
   sameCompileOutput,
   type CompileSuccessCheckpoint,
+  type PartialCompileOutput,
 } from "@/lib/compile-checkpoint";
 import {
   currentCompileProducerId,
@@ -102,6 +104,7 @@ import {
 import { lineStarts, rangeFromOffsets } from "@/lib/project-intelligence/source";
 import { resolveCompileTarget } from "@/lib/tex-root";
 import { livePagesInFront, useLivePagesStore } from "@/features/live-pages/store";
+import { followStorage } from "@/lib/storage-sync";
 import { readStoredFlag, storeFlag } from "@/lib/stored-flag";
 import { documentFamily, mainDocumentMissing } from "@/lib/main-document";
 import { compiledHtmlOutput, notebookOutput, runsDocumentCode } from "@/lib/notebook-engines";
@@ -110,13 +113,13 @@ import { runtimeNeedFor, type RuntimeNeed } from "@/lib/runtime-needs";
 import { runningCompileOrigin, setRunningCompileOrigin } from "@/store/compile-origin";
 
 let compileSeq = 0;
-let rerunQueued = false;
-let rerunOrigin: CompileOrigin = "automatic";
+let queuedRerun: RecompileOptions | null = null;
 let compileIntentGeneration = 0;
 
-function clearQueuedRerun(): void {
-  rerunQueued = false;
-  rerunOrigin = "automatic";
+function takeQueuedRerun(): RecompileOptions | null {
+  const queued = queuedRerun;
+  queuedRerun = null;
+  return queued;
 }
 
 const COMPILE_ORIGIN_RANK: Readonly<Record<CompileOrigin, number>> = {
@@ -125,9 +128,13 @@ const COMPILE_ORIGIN_RANK: Readonly<Record<CompileOrigin, number>> = {
   explicit: 2,
 };
 
-function queueRerun(origin: CompileOrigin): void {
-  rerunQueued = true;
-  if (COMPILE_ORIGIN_RANK[origin] > COMPILE_ORIGIN_RANK[rerunOrigin]) rerunOrigin = origin;
+function queueRerun(options: RecompileOptions | undefined, origin: CompileOrigin): void {
+  const waiting = queuedRerun?.origin ?? "automatic";
+  queuedRerun = {
+    ...queuedRerun,
+    ...options,
+    origin: COMPILE_ORIGIN_RANK[origin] > COMPILE_ORIGIN_RANK[waiting] ? origin : waiting,
+  };
 }
 
 let activeCompileIntent: number | null = null;
@@ -344,13 +351,20 @@ export function isCompileCheckpointCurrent(
   }
 
   const compile = useCompileStore.getState();
-  return (
-    sameCompileOutput(checkpoint, compile.lastCompileCheckpoint) &&
-    compile.compiledSources !== null &&
-    sourceSnapshotMatchesCurrent(
-      compile.compiledSources,
-      checkpoint.projectId,
-    )
+  const sources = [
+    { checkpoint: compile.lastCompileCheckpoint, sources: compile.compiledSources },
+    compile.partialOutput,
+  ].find((output) => sameCompileOutput(checkpoint, output?.checkpoint ?? null))?.sources;
+  return sources ? sourceSnapshotMatchesCurrent(sources, checkpoint.projectId) : false;
+}
+
+export function showHeldPdfOf(mainDocument: string): void {
+  useCompileStore.setState((state) =>
+    state.partialOutput &&
+    state.partialOutput.checkpoint.mainDocument !== mainDocument &&
+    state.lastCompileCheckpoint?.mainDocument === mainDocument
+      ? { partialOutput: null }
+      : state,
   );
 }
 
@@ -374,6 +388,7 @@ export interface CompileState {
   errors: CompileError[];
   diagnostics: LogDiagnostic[] | null;
   pdfBytes: Uint8Array | null;
+  partialOutput: PartialCompileOutput | null;
   lastAttemptIdentity: CompileRequestIdentity | null;
   failureReason: string | null;
   lastCompiledAt: number | null;
@@ -551,11 +566,16 @@ export type CompileOrigin = "explicit" | "agent" | "automatic";
 
 export interface RecompileOptions {
   readonly fromScratch?: boolean;
+  readonly despiteErrors?: boolean;
   readonly wholeProject?: boolean;
   readonly origin?: CompileOrigin;
 }
 
 export type CompileOffer =
+  | {
+      readonly kind: "despite-errors";
+      readonly projectId: string;
+    }
   | {
       readonly kind: "engine-gap";
       readonly projectId: string;
@@ -1068,7 +1088,9 @@ function reportLostText(ctx: CompileApplyContext, errors: CompileError[]): void 
 
 export function acceptCompileOffer(offer: CompileOffer): void {
   if (useFilesStore.getState().projectId !== offer.projectId) return;
-  if (offer.kind === "engine-gap") {
+  if (offer.kind === "despite-errors") {
+    void useCompileStore.getState().recompile({ despiteErrors: true });
+  } else if (offer.kind === "engine-gap") {
     useEnginePickerStore.getState().openPicker("compile-failure", offer.findings);
   } else if (offer.kind === "typst-version-missing") {
     void downloadMissingTypst(offer.projectId, offer.version);
@@ -1344,7 +1366,7 @@ export function stopOutdatedAutomaticCompile(editedAt: number, now = Date.now())
   if (compileTimeMs && now - runningSnapshotAt >= compileTimeMs * NEARLY_DONE_SHARE) return false;
   outdatedStopRequested = true;
   nextIsRestart = true;
-  clearQueuedRerun();
+  queuedRerun = null;
   void stopOwnCompile().catch((error: unknown) => logError("stop compile", error));
   return true;
 }
@@ -1356,8 +1378,12 @@ export function endTinytexWait(reason: string): void {
   }
 }
 
+function stopsOnFirstError(projectId: string): boolean {
+  return useStopOnErrorStore.getState().selections[projectId] ?? useCompileStore.getState().stopOnFirstError;
+}
+
 export function compileIsBusy(): boolean {
-  return activeCompileIntent !== null || rerunQueued || useCompileStore.getState().status === "compiling";
+  return activeCompileIntent !== null || queuedRerun !== null || useCompileStore.getState().status === "compiling";
 }
 
 export function failureOutsideSource(): string | null {
@@ -1369,7 +1395,7 @@ export function failureOutsideSource(): string | null {
 
 export function stopRunningCompileQuietly(): boolean {
   if (useCompileStore.getState().status !== "compiling") return false;
-  clearQueuedRerun();
+  queuedRerun = null;
   void stopOwnCompile().catch((error: unknown) => logError("stop compile", error));
   return true;
 }
@@ -1659,6 +1685,7 @@ async function syntaxCheckGate(ctx: CompileGateContext, projectId: string): Prom
     errors: syntaxErrors,
     failureReason: syntaxCheckFailureMessage(),
     log: syntaxCheckLog(ctx.mainDoc, syntaxErrors),
+    offer: { kind: "despite-errors", projectId },
     lastAttemptIdentity: identityForGeneration(projectId, ctx.mainDoc, ctx.intent),
   });
   ctx.abortIntent();
@@ -1737,7 +1764,7 @@ async function runCompileGates(
     lastAttemptIdentity: identityForGeneration(projectId, ctx.mainDoc, ctx.intent),
   });
   if (!(await saveBeforeCompileGate(ctx))) return null;
-  if (!(await syntaxCheckGate(ctx, projectId))) return null;
+  if (!options?.despiteErrors && !(await syntaxCheckGate(ctx, projectId))) return null;
   if (!(await clearBuildDirGate(ctx, projectId, options?.fromScratch))) return null;
   return { projectId, engine };
 }
@@ -1844,12 +1871,12 @@ function createCompileLogPump(
 }
 
 function applyStoppedCompile(set: CompileSet, identityStale: () => boolean): void {
-  clearQueuedRerun();
+  queuedRerun = null;
   set((state) =>
     identityStale()
       ? state
       : {
-          status: state.lastCompileCheckpoint ? "success" : "idle",
+          status: state.lastCompileCheckpoint && !state.partialOutput ? "success" : "idle",
           phase: "idle",
           failureReason: null,
           log: `${state.log}\nCompile stopped.\n`,
@@ -1872,6 +1899,7 @@ interface CompileApplyContext {
   readonly offline: boolean;
   readonly compiledSourceSnapshot: CompileSourceSnapshot | null;
   readonly origin: CompileOrigin;
+  readonly stopOnError: boolean;
 }
 
 function successfulOutputRevision(result: CompileResult): number | null {
@@ -1938,6 +1966,31 @@ function compileSuccessCheckpointFor(
     outputId: verified.verifiedOutputId,
     previousCompletedAt: ctx.get().lastCompiledAt,
   });
+}
+
+function partialOutputFor(
+  ctx: CompileApplyContext,
+  verified: {
+    readonly verifiedBytes: Uint8Array | null;
+    readonly verifiedOutputId: string | null;
+  },
+): PartialCompileOutput | null {
+  if (!verified.verifiedBytes || !verified.verifiedOutputId) return null;
+  return {
+    bytes: verified.verifiedBytes,
+    checkpoint: createCompileSuccessCheckpoint({
+      projectId: ctx.projectId,
+      mainDocument: ctx.mainDoc,
+      projectRevision: ctx.requestIdentity.projectRevision,
+      requestGeneration: ctx.requestIdentity.requestGeneration,
+      outputKind: "partial",
+      producerId: currentCompileProducerId(),
+      outputRevision: 0,
+      outputId: verified.verifiedOutputId,
+      previousCompletedAt: ctx.get().lastCompiledAt,
+    }),
+    sources: ctx.compiledSourceSnapshot,
+  };
 }
 
 const TYPST_PACKAGE_ERROR = /\bpackage\b/;
@@ -2009,6 +2062,7 @@ function settleAlreadyShownOutput(
       diagnostics: result.diagnostics ?? null,
       log: `${ctx.offlineNoticePrefix}${result.log}`,
       clearedLog: null,
+      partialOutput: null,
       compiledSources: ctx.compiledSourceSnapshot ?? state.compiledSources,
       htmlOutput: null,
     };
@@ -2048,6 +2102,7 @@ async function applyHtmlCompileResult(
       diagnostics: result.diagnostics ?? null,
       log: `${ctx.offlineNoticePrefix}${result.log}`,
       clearedLog: null,
+      partialOutput: null,
       compileTimeMs: result.compile_time_ms ?? 0,
       htmlOutput: { projectId: ctx.projectId, mainDocument: ctx.mainDoc, path, builtAt: Date.now() },
     };
@@ -2077,6 +2132,7 @@ async function applyCompileResult(
   if (ctx.identityStale()) return result;
   const verified = verifiedCompileOutput(result, bytes);
   const checkpoint = compileSuccessCheckpointFor(ctx, result, verified);
+  const partial = checkpoint ? null : partialOutputFor(ctx, verified);
   let applied = false;
   ctx.set((state) => {
     if (
@@ -2093,7 +2149,8 @@ async function applyCompileResult(
     return {
       status: checkpoint ? "success" : "error",
       phase: "idle",
-      pdfBytes: verified.verifiedBytes ?? state.pdfBytes,
+      pdfBytes: checkpoint ? verified.verifiedBytes : state.pdfBytes,
+      partialOutput: checkpoint ? null : (partial ?? state.partialOutput),
       failureReason: checkpoint
         ? null
         : (texSetupReason(errors) ?? compileFailureMessage(verified.outputIdentityError)),
@@ -2120,13 +2177,14 @@ async function applyCompileResult(
     maybeOfferRuntimeSetup(ctx, result.errors);
     maybeOfferCompilerSwitch(ctx, result.errors);
     maybeSuggestMissingPackages(ctx, result.log);
+    if (!partial) maybeOfferDespiteErrors(ctx);
   }
   void import("@/lib/preview-window")
     .then((module) =>
       module.refreshPreviewWindow({
         identity: ctx.requestIdentity,
         status: checkpoint ? "success" : "error",
-        checkpoint,
+        checkpoint: checkpoint ?? partial?.checkpoint ?? null,
         message: checkpoint ? undefined : compileFailureMessage(verified.outputIdentityError),
       }),
     )
@@ -2178,6 +2236,7 @@ export async function applyTypstLiveResult(live: TypstLiveResult): Promise<boole
     offline: false,
     compiledSourceSnapshot: null,
     origin: "automatic",
+    stopOnError: false,
   };
   await applyCompileResult(ctx, result);
   return true;
@@ -2344,6 +2403,11 @@ function maybeOfferCompilerSwitch(ctx: CompileApplyContext, errors: readonly Com
   }
 }
 
+function maybeOfferDespiteErrors(ctx: CompileApplyContext): void {
+  if (!ctx.stopOnError || ctx.get().offer || !compileSettingsForEngine(ctx.engine).stopOnFirstError) return;
+  offerForAttempt(ctx, { kind: "despite-errors", projectId: ctx.projectId });
+}
+
 const MAIN_DOCUMENT_MISSING = "compile.main_missing";
 const CODES_SHOWN_AS_CARDS: ReadonlySet<string> = new Set([NOTEBOOK_CODE_NEEDED, RECIPE_NEEDS_PERMISSION, MAIN_DOCUMENT_MISSING]);
 
@@ -2447,12 +2511,10 @@ function finishCompileAttempt(args: {
     clearOrphanedCompilingState(args.set, args.requestIdentity, args.checkpointAtStart);
   }
   args.releaseIntent();
-  if (ownsIntent && rerunQueued) {
-    const origin = rerunOrigin;
-    clearQueuedRerun();
-    if (useFilesStore.getState().projectId === args.requestIdentity.projectId) {
-      void args.get().recompile({ origin });
-    }
+  if (!ownsIntent) return;
+  const waiting = takeQueuedRerun();
+  if (waiting && useFilesStore.getState().projectId === args.requestIdentity.projectId) {
+    void args.get().recompile(waiting);
   }
 }
 
@@ -2468,6 +2530,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
   errors: [],
   diagnostics: null,
   pdfBytes: null,
+  partialOutput: null,
   lastAttemptIdentity: null,
   failureReason: null,
   lastCompiledAt: null,
@@ -2514,7 +2577,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
   },
   stopCompile: async () => {
     userStops++;
-    clearQueuedRerun();
+    queuedRerun = null;
     try {
       await stopOwnCompile();
     } catch (error) {
@@ -2528,7 +2591,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       void stopOwnCompile().catch((error: unknown) => logError("stop compile", error));
     }
     compileSeq++;
-    clearQueuedRerun();
+    queuedRerun = null;
     forgetOutdatedStops();
     activeCompileIntent = null;
     compileIntentGeneration++;
@@ -2540,6 +2603,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       errors: [],
       diagnostics: null,
       pdfBytes: null,
+      partialOutput: null,
       lastAttemptIdentity: null,
       failureReason: null,
       lastCompiledAt: null,
@@ -2593,6 +2657,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       status: "success",
       phase: "idle",
       pdfBytes: bytes,
+      partialOutput: null,
       failureReason: null,
       errors: [],
       diagnostics: null,
@@ -2616,7 +2681,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       if (preparing) await preparing;
     }
     if (activeCompileIntent !== null || get().status === "compiling") {
-      queueRerun(origin);
+      queueRerun(options, origin);
       return undefined;
     }
     const intent = ++compileIntentGeneration;
@@ -2631,8 +2696,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       const ownsIntent = activeCompileIntent === intent;
       releaseIntent();
       if (!ownsIntent) return;
-      const waitingOrigin = rerunQueued ? rerunOrigin : null;
-      clearQueuedRerun();
+      const waiting = takeQueuedRerun();
       set((state) => {
         if (
           state.status !== "compiling" ||
@@ -2645,8 +2709,8 @@ export const useCompileStore = create<CompileState>((set, get) => ({
           phase: "idle",
         };
       });
-      if (waitingOrigin !== null && useFilesStore.getState().projectId === capturedProjectId) {
-        queueMicrotask(() => void get().recompile({ origin: waitingOrigin }));
+      if (waiting && useFilesStore.getState().projectId === capturedProjectId) {
+        queueMicrotask(() => void get().recompile(waiting));
       }
     };
 
@@ -2738,6 +2802,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       checkpointAdvanced,
       checkpointAtStart,
     });
+    const stopOnError = !options?.despiteErrors && stopsOnFirstError(projectId);
     const applyContext: CompileApplyContext = {
       set,
       get,
@@ -2753,6 +2818,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       offline: offlinePolicy.offline,
       compiledSourceSnapshot: captured.snapshot,
       origin,
+      stopOnError,
     };
     let stopLogListener: (() => void) | undefined;
     try {
@@ -2768,7 +2834,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
           mainDoc,
           offlinePolicy.offline,
           get().compileMode === "fast",
-          get().stopOnFirstError,
+          stopOnError,
           activeTypstVariant(projectId, engine),
           ...scope,
         );
@@ -2811,6 +2877,13 @@ export const useCompileStore = create<CompileState>((set, get) => ({
   },
 }));
 
+followStorage([STOP_ON_ERROR_KEY], () =>
+  useCompileStore.setState({ stopOnFirstError: readStoredFlag(STOP_ON_ERROR_KEY, false) }),
+);
+
 useCompileStore.subscribe((state, previous) => {
   if (state.pdfBytes !== previous.pdfBytes) compiledBytesReplaced(previous.pdfBytes, state.pdfBytes);
+  if (state.partialOutput !== previous.partialOutput) {
+    compiledBytesReplaced(previous.partialOutput?.bytes ?? null, state.partialOutput?.bytes ?? null);
+  }
 });

@@ -617,6 +617,13 @@ pub async fn build_opened(
     );
     let compiler = NativeCompiler::new(tools)
         .with_typst_settings(settings)
+        .with_compiler_options(
+            discovery
+                .data_root
+                .as_deref()
+                .map(crate::app_config::compiler_options)
+                .unwrap_or_default(),
+        )
         .with_log(request.log.clone())
         .with_timeout(request.timeout())
         .with_lock_wait(request.on_lock_wait.clone());

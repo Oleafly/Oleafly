@@ -12,12 +12,14 @@ import { toast } from "@/lib/toast";
 import { applyTypstCompileOptions, chooseTypstVariant } from "@/lib/typst-compile-actions";
 import type { TypstOptionsUpdate } from "@/lib/typst-options";
 import { useCompileStore } from "@/store/compile";
+import { openCompilerOptionsSettings } from "@/store/compiler-options";
 import { engineSwitchToastKey, useFilesStore } from "@/store/files";
 import { useFolderAccessStore } from "@/store/folder-access";
 import { useFontPacksStore } from "@/store/font-packs";
 import { usePdfViewStore } from "@/store/pdf-view";
 import { loadCompileOfferView, mainPreviewWorkspace, type PreviewWorkspace, type PreviewWorkspaceCommand } from "@/store/preview-workspace";
 import { useSettingsStore } from "@/store/settings";
+import { useStopOnErrorStore } from "@/store/stop-on-error";
 
 const OFFER_KINDS = new Set([
   "accept",
@@ -102,7 +104,9 @@ async function run(projectId: string, payload: PreviewWorkspaceCommand, raise: (
       if (typeof payload.value === "boolean") compile.setCheckSyntaxBeforeCompile(payload.value);
       return null;
     case "stop-on-error":
-      if (typeof payload.value === "boolean") compile.setStopOnFirstError(payload.value);
+      if (payload.value === null || typeof payload.value === "boolean") {
+        useStopOnErrorStore.getState().select(projectId, payload.value);
+      }
       return null;
     case "compile-mode":
       if (payload.value === "normal" || payload.value === "fast") compile.setCompileMode(payload.value);
@@ -147,6 +151,10 @@ async function run(projectId: string, payload: PreviewWorkspaceCommand, raise: (
     }
     case "pdf-settings":
       useSettingsStore.getState().openSettingsAt("appearance", "pdf");
+      await raise();
+      return null;
+    case "compiler-options":
+      openCompilerOptionsSettings();
       await raise();
       return null;
     case "source-location": {

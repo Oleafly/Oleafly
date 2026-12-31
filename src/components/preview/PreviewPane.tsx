@@ -3,7 +3,7 @@ import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 import { SidebarCollapseToggle } from "@/components/layout/WorkspaceControls";
 import { ZenCompileButton } from "@/components/layout/ZenChrome";
 import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
-import { previewIdentity } from "@/lib/compile-checkpoint";
+import { previewIdentity, shownCheckpoint, shownPdfBytes } from "@/lib/compile-checkpoint";
 import { holdCompiledBytes } from "@/lib/compiled-pdf";
 import { detachPreview, subscribeCompileLogRequests, takeCompileLogRequest } from "@/lib/compile-preview";
 import { holdForwardJumps, type PreviewForwardJump } from "@/lib/preview-forward";
@@ -40,8 +40,8 @@ const LivePagesSurface = lazy(() => import("./LivePagesSurface").then((module) =
 });
 
 function useCompiledCandidate(): SurfaceDocument | null {
-  const pdfBytes = useCompileStore((state) => state.pdfBytes);
-  const checkpoint = useCompileStore((state) => state.lastCompileCheckpoint);
+  const pdfBytes = useCompileStore(shownPdfBytes);
+  const checkpoint = useCompileStore(shownCheckpoint);
   const previous = useRef<SurfaceDocument | null>(null);
   const candidate = useMemo(() => {
     if (!pdfBytes) return null;

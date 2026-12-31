@@ -38,6 +38,7 @@ function toastCount(): number {
 }
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
+import { useCompilerOptionsStore } from "@/store/compiler-options";
 import { packageErrorMessage, useEngineStore } from "@/store/engine";
 import { EngineSection } from "@/components/settings/EngineSection";
 
@@ -52,6 +53,7 @@ const engine = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  useCompilerOptionsStore.setState({ load: async () => {} });
   mocks.invoke.mockImplementation(async (command: string) => {
     if (command === "latex_engine_info") return engine;
     if (command === "tlmgr_installed" || command === "tex_distributions") return [];

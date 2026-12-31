@@ -153,6 +153,14 @@
       "keywords": "recept sestavení latexmkrc argumenty koncept kroky",
       "label": "Upravit recepty sestavení"
     },
+    "compilerOptions": {
+      "label": "Upravit volby překladače",
+      "keywords": "překladač volby parametry argumenty příkazový řádek compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Kompilovat i přes chyby",
+      "keywords": "kompilovat znovu i přes chyby vynutit částečné pdf compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "formátovat uklidit odsazení typstyle typst",
       "label": "Formátovat dokument"
@@ -551,12 +559,16 @@
       "tectonic": "Tectonic <note>[vestavěný]</note>",
       "title": "Překladač (tento projekt)",
       "uplatex": "upLaTeX <note>[systémový TeX]</note>",
-      "xelatex": "XeLaTeX <note>[systémový TeX]</note>"
+      "xelatex": "XeLaTeX <note>[systémový TeX]</note>",
+      "options": "Volby překladače"
     },
     "errors": {
       "continue": "Zkusit kompilovat i přes chyby",
+      "defaultContinue": "Výchozí (zkusit i přes chyby)",
+      "defaultStop": "Výchozí (zastavit u první chyby)",
+      "help": "Volba Výchozí se řídí podle Nastavení > Enginy > LaTeX. Co zvolíte zde, platí pro tento projekt v tomto počítači. Když Oleafly kompiluje i přes chyby, zobrazí výsledné PDF a označí ho jako částečné.",
       "stop": "Zastavit u první chyby",
-      "title": "Chování při chybách kompilace"
+      "title": "Chyby kompilace (tento projekt)"
     },
     "fromScratch": "Kompilovat znovu od začátku",
     "wholeProject": "Vykreslit celý projekt Quarto",

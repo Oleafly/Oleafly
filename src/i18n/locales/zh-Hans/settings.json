@@ -1814,6 +1814,67 @@
         "name": "Tectonic（内置）"
       }
     },
+    "compiling": {
+      "heading": "编译",
+      "despiteErrors": {
+        "label": "忽略错误继续编译",
+        "description": "遇到 LaTeX 错误时继续编译，并显示生成的 PDF，标记为不完整 PDF。关闭后会在首个错误处停止。每个项目都可以在编译菜单中单独选择。"
+      },
+      "checkSyntax": {
+        "label": "在编译前检查语法。",
+        "description": "在编译器运行前检查未闭合的环境、花括号和数学公式。如果发现问题，在你修复或选择“忽略错误编译”之前不会编译任何内容。"
+      },
+      "options": {
+        "title": "编译器选项",
+        "description": "为每个编译器添加的额外选项，适用于这台电脑上的所有项目。",
+        "none": "没有额外选项",
+        "inputLabel": "{{compiler}} 的选项",
+        "add": "为 {{compiler}} 添加选项",
+        "useful": "常用选项",
+        "reset": "重置 {{compiler}}",
+        "resetAll": "全部重置",
+        "systemTex": "系统 TeX：{{distribution}}",
+        "noSystemTex": "系统 TeX（未在这台电脑上找到）",
+        "systemTexHelp": "latexmk 会运行你在编译菜单中选择的编译器。它自身的选项对所有这些编译器都生效。",
+        "yourDistribution": "你的 TeX 发行版",
+        "command": "{{compiler}} 的命令",
+        "commandHelp": "这是 Oleafly 实际运行的命令，路径已缩短。你添加的选项会高亮显示。",
+        "oneProject": "如果只想在某个项目中使用选项，请在该项目的编译菜单中创建构建方案。",
+        "phitex": "PhiTeX 无法使用这些选项。如果你为 pdfLaTeX 或 XeLaTeX 设置了选项，这些文档将改由你的 TeX 发行版编译。",
+        "saveFailed": "无法保存编译器选项。",
+        "lineErrors": {
+          "open_quote": "此行有未闭合的引号，因此不会保存。",
+          "too_long": "此行太长，因此不会保存。"
+        },
+        "benefits": {
+          "a4Pages": "当没有宏包设置纸张大小时，使用 A4 页面",
+          "fileAndLine": "日志中的每个错误以文件名和行号开头",
+          "installPackages": "编译时安装缺失的宏包",
+          "keepTabs": "在会输出 ^^I 的代码清单中保留制表符",
+          "moreMemory": "当 TeX 因“TeX capacity exceeded”停止时，为它分配更多内存",
+          "moreRuns": "首次运行后再运行 TeX 三次",
+          "noBibliography": "从不运行 BibTeX 或 Biber",
+          "shiftJis": "读取以 Shift JIS 保存的文档",
+          "shortLog": "保持编译日志简短",
+          "stepTimes": "显示每个步骤的耗时"
+        },
+        "uses": {
+          "unknown": "Oleafly 不认识此选项。它会按你输入的内容传递，编译器可能会拒绝它。",
+          "not_here": "未传递。{{distribution}} 没有此选项。",
+          "already_on": "每次编译都已启用。",
+          "set_by_oleafly": "未传递。Oleafly 会自行设置此项，以便找到 PDF 和日志。",
+          "error_setting": "未传递。此行为由设置“{{setting}}”控制。",
+          "runs_programs": "未传递，因为它可以在这台电脑上运行程序。当项目需要外部命令时，Oleafly 会先询问你。",
+          "needs_value": "未传递。此选项需要一个值。",
+          "needs_number": "未传递。此选项需要一个整数。",
+          "loses_sync": "已传递。启用后，无法通过点击在源文件和 PDF 之间跳转。",
+          "no_effect": "未传递。它只在构建 TeX 格式文件时起作用。请改用 {{option}}。",
+          "other_task": "未传递。它对生成 PDF 没有帮助。",
+          "characters": "未传递。选项只能包含字母、数字和以下字符：- _ . , / : = + @",
+          "not_an_option": "已忽略。只传递以连字符开头的选项。"
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "默认编译引擎",
       "tooltip": "适用于新项目。每个项目都会在 project. 中固定自己的引擎，因此协作者打开同一项目时会以相同方式编译，不受此设置影响。"

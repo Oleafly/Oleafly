@@ -125,7 +125,8 @@ function WindowCompileControls({ projectId, onDockBack }: Readonly<{ projectId: 
         setCompileMode={(value) => void command({ action: "compile-mode", value })}
         checkSyntaxBeforeCompile={workspace?.checkSyntaxBeforeCompile ?? true}
         setCheckSyntaxBeforeCompile={(value) => void command({ action: "syntax-check", value })}
-        stopOnFirstError={workspace?.stopOnFirstError ?? false}
+        stopOnFirstError={workspace?.stopOnFirstError ?? null}
+        stopOnErrorByDefault={workspace?.stopOnErrorByDefault ?? false}
         setStopOnFirstError={(value) => void command({ action: "stop-on-error", value })}
         blockedReason={workspace?.noMainDocument ? t(($) => $.shell.openedFolder.noMain) : null}
         systemTexLocked={workspace?.systemTexLocked ?? false}
@@ -137,6 +138,7 @@ function WindowCompileControls({ projectId, onDockBack }: Readonly<{ projectId: 
         setTypstVariant={(variant) => void command({ action: "typst-variant", variant })}
         livePreview={workspace?.livePreview}
         setCodeExecution={(allow) => command({ action: "code-execution", value: allow })}
+        onCompilerOptions={() => void command({ action: "compiler-options" })}
         onOptionsOpen={() => {
           if (workspace?.engine.id === "typst") void refreshTypstToolchain();
         }}
@@ -363,7 +365,7 @@ export function PreviewWindow({ harnessBytes, disableNativeBridge = false }: Rea
     if (disableNativeBridge) return;
     void artifactRetry;
     const checkpoint = compileState?.checkpoint ?? null;
-    if (compileState?.status !== "success" || !checkpoint || checkpoint.projectId !== projectId) return;
+    if (!compileState || !checkpoint || checkpoint.projectId !== projectId) return;
     if (sameCompileOutput(documentRef.current?.checkpoint ?? null, checkpoint)) return;
     const generation = ++artifactLoadGenerationRef.current;
     const expectedStateKey = previewStateKey(compileState);

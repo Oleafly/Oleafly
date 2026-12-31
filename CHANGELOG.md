@@ -11,10 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Send every open PDF annotation in a section to the assistant at once. Each section in the Annotations list has a send button that shows how many will go, subsections included, and a box that ticks or unticks them all. (#620)
 - In shared projects, your co-authors now get the assistant's changes as suggestions, and can accept or reject each one. Until now they went in as plain edits. It works for the built-in assistant, inline AI edits, edits applied from the PDF review and CLI agents, on an Oleafly Server and in live editing with your online LaTeX service. If you want the assistant to edit directly, open Suggesting options in the editor toolbar and turn off Suggest the assistant's changes. (#620)
+- A LaTeX compile with errors now shows the PDF it still made, including the first time you compile a project. A Partial PDF label on the preview opens the log, and the errors stay in the Logs tab. Your last good PDF is still the one that Oleafly shares, keeps in versions and copies with Sync PDF on compiles. (#689)
+- Try to compile despite errors is now a default for all your projects, in Settings > Engines > LaTeX. Any project can choose for itself in the compile menu. (#689)
+- When a compile stops at the first error or at the syntax check and there is no PDF to show, Compile despite errors makes one from what works. It is also in the command palette, and an action can run it, so it can have a shortcut. (#689)
+- Compiler options: add your own options to Tectonic, pdfLaTeX, XeLaTeX, LuaLaTeX, upLaTeX, pLaTeX and latexmk in Settings > Engines > LaTeX, such as `-file-line-error`, more memory for TeX or a short log. Each option is checked as you type against the TeX distribution you use, the plus button lists useful ones, and you see the full command with your options highlighted. You can paste a whole command from another editor. Options that run programs, such as `-shell-escape`, stay behind the permission each project already has. (#689)
+- Import from another editor, in Settings > Automation > Actions, also brings over the options you added to the compile commands in TeXstudio or Texmaker. (#689)
 
 ### Changed
 
 - Your first PDF from a LaTeX or Markdown project is ready in seconds, even without internet. The installer now includes the LaTeX files most papers need, which adds about 15 MB. Oleafly used to download them during the first compile, and that could take minutes on a slow connection. It still downloads less common packages when a document asks for them.
+- With system TeX, a document that has errors compiles again up to three times faster, because Oleafly keeps the helper files when the compile made a PDF.
 
 ### Fixed
 
@@ -29,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ollama and other model servers on your own computer work when Windows or macOS is set to use a proxy. Oleafly sent those requests to the proxy, which answered "502 Bad Gateway". MCP servers and LanguageTool running on your computer had the same problem.
 - On Windows, jumping between the source and the PDF works when the project folder has a name in Chinese, Japanese or another script that TeX writes in the Windows code page.
 - On Windows, version history includes files in OneDrive and other synced folders once they are downloaded. It could take them for links and leave them out.
-- A click on the PDF goes to the right place in the source while the next compile runs, and after one that fails. The click could do nothing when the word was in another file or repeated many times.
+- A click on the PDF goes to the right place in the source while the next compile runs, and after one that fails or that you stop. The click could do nothing when the word was in another file or repeated many times.
 - Suggestions, hover help and error checks in Typst and LaTeX files keep working when you type an emoji. Some emoji could stop them.
 - On Windows, a save goes through when another program has the file open for a moment. It could fail with error 1175.
 - With TinyTeX, documents in Russian, Ukrainian, Bulgarian and Vietnamese compile once you accept the package offers. Oleafly missed some of the packages they need. For Russian and Ukrainian it also asked TeX Live for a language file that doesn't exist.
@@ -46,6 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When a project's version history is full, Oleafly says so and asks you to delete older checkpoints. It used to stop saving without telling you.
 - Glossaries that use `bib2gls` now build with the TeX Live that comes with Ubuntu 22.04, Ubuntu 24.04 and Debian 12. The older `bib2gls` in those releases couldn't work in Oleafly's build folder, so the compile failed and the glossary was missing from the PDF.
 - On a Mac, a window that opens blank and gets stuck there now recovers within a minute. Oleafly already did this for a page that had finished loading, but not for one that froze while loading. The log in Settings > Logs now also says when a window stops answering.
+- upLaTeX and pLaTeX documents compile with MiKTeX. MiKTeX doesn't have the SyncTeX option for them that TeX Live has, and Oleafly passed it anyway.
+- A build recipe that fails no longer shows the PDF of an earlier run as if it were new.
 
 ## [0.6.0] - 2026-12-28
 

@@ -109,6 +109,7 @@ async function applyTaggedPdfOutcome(
     outcomeApplied = true;
     return {
       pdfBytes: verified ? bytes : state.pdfBytes,
+      partialOutput: checkpoint ? null : state.partialOutput,
       status: checkpoint ? "success" : "error",
       phase: "idle",
       lastAttemptIdentity: requestIdentity,

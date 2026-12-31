@@ -9,6 +9,7 @@ import { currentSystem } from "./system";
 const APP_LABELS: Readonly<Record<AppCommandId, () => string>> = {
   recompile: () => i18n.t(($) => $.automation.app.recompile),
   "recompile-from-scratch": () => i18n.t(($) => $.automation.app.recompileFromScratch),
+  "recompile-despite-errors": () => i18n.t(($) => $.automation.app.recompileDespiteErrors),
   "save-all": () => i18n.t(($) => $.automation.app.saveAll),
   "show-pdf": () => i18n.t(($) => $.automation.app.showPdf),
   "go-to-pdf": () => i18n.t(($) => $.automation.app.goToPdf),

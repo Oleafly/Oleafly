@@ -1,4 +1,5 @@
 import { useCompileStore, type RecompileOptions } from "@/store/compile";
+import { shownPdfBytes } from "@/lib/compile-checkpoint";
 import { useFilesStore } from "@/store/files";
 import { createEmitter } from "@/lib/emitter";
 import { logError } from "@/lib/log";
@@ -22,7 +23,7 @@ export function showPreviewPane(): void {
 }
 
 export function canDetachPreview(projectId: string | null): boolean {
-  return projectId !== null && !isPreviewDetached(projectId) && useCompileStore.getState().pdfBytes !== null;
+  return projectId !== null && !isPreviewDetached(projectId) && shownPdfBytes(useCompileStore.getState()) !== null;
 }
 
 export async function detachPreview(): Promise<void> {

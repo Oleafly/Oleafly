@@ -1826,6 +1826,67 @@
         "name": "Tectonic (følger med)"
       }
     },
+    "compiling": {
+      "heading": "Kompilering",
+      "despiteErrors": {
+        "label": "Prøv å kompilere tross feil",
+        "description": "Fortsetter forbi LaTeX-feil og viser PDF-en som kommer ut, merket som ufullstendig. Slå det av for å stoppe ved første feil. Hvert prosjekt kan velge selv i kompileringsmenyen."
+      },
+      "checkSyntax": {
+        "label": "Sjekk syntaksen før kompilering",
+        "description": "Ser etter uavsluttede miljøer, klammer og matematikk før kompilatoren kjører. Når den finner noe, kompileres ingenting før du retter det eller velger Kompiler tross feil."
+      },
+      "options": {
+        "title": "Kompilatorvalg",
+        "description": "Ekstra valg for hver kompilator. De gjelder for alle prosjekter på denne datamaskinen.",
+        "none": "Ingen ekstra valg",
+        "inputLabel": "Valg for {{compiler}}",
+        "add": "Legg til et valg for {{compiler}}",
+        "useful": "Nyttige valg",
+        "reset": "Tilbakestill {{compiler}}",
+        "resetAll": "Tilbakestill alt",
+        "systemTex": "System-TeX: {{distribution}}",
+        "noSystemTex": "System-TeX (ikke funnet på denne datamaskinen)",
+        "systemTexHelp": "latexmk kjører kompilatoren du velger i kompileringsmenyen. latexmks egne valg gjelder for alle.",
+        "yourDistribution": "TeX-distribusjonen din",
+        "command": "Kommando for {{compiler}}",
+        "commandHelp": "Dette er det Oleafly kjører, med kortere stier. Valgene dine er uthevet.",
+        "oneProject": "Hvis du vil bruke valg i bare ett prosjekt, lager du en byggeoppskrift i kompileringsmenyen til prosjektet.",
+        "phitex": "PhiTeX kan ikke bruke disse valgene. Hvis du angir noen for pdfLaTeX eller XeLaTeX, kompilerer TeX-distribusjonen din disse dokumentene i stedet.",
+        "saveFailed": "Kunne ikke lagre kompilatorvalgene.",
+        "lineErrors": {
+          "open_quote": "Denne linjen har et anførselstegn som aldri lukkes, så den lagres ikke.",
+          "too_long": "Denne linjen er for lang, så den lagres ikke."
+        },
+        "benefits": {
+          "a4Pages": "Lag A4-sider når ingen pakke angir sidestørrelsen",
+          "fileAndLine": "Start hver feil i loggen med fil og linje",
+          "installPackages": "Installer manglende pakker under kompileringen",
+          "keepTabs": "Behold tabulatorer i kodelister som skriver ut ^^I",
+          "moreMemory": "Gi TeX mer minne når den stopper med «TeX capacity exceeded»",
+          "moreRuns": "Kjør TeX tre ganger til etter den første kjøringen",
+          "noBibliography": "Kjør aldri BibTeX eller Biber",
+          "shiftJis": "Les dokumenter som er lagret som Shift JIS",
+          "shortLog": "Hold kompileringsloggen kort",
+          "stepTimes": "Vis hvor lang tid hvert trinn tar"
+        },
+        "uses": {
+          "unknown": "Oleafly kjenner ikke dette valget. Det sendes slik du skrev det, og kompilatoren kan avvise det.",
+          "not_here": "Sendes ikke. {{distribution}} har ikke dette valget.",
+          "already_on": "Allerede på ved hver kompilering.",
+          "set_by_oleafly": "Sendes ikke. Oleafly setter dette selv, slik at PDF-en og loggen kan finnes.",
+          "error_setting": "Sendes ikke. Innstillingen «{{setting}}» styrer dette.",
+          "runs_programs": "Sendes ikke, fordi det kan kjøre programmer på denne datamaskinen. Når et prosjekt trenger eksterne kommandoer, spør Oleafly deg først.",
+          "needs_value": "Sendes ikke. Dette valget trenger en verdi.",
+          "needs_number": "Sendes ikke. Dette valget trenger et helt tall.",
+          "loses_sync": "Sendes med. Med dette valget kan du ikke klikke deg mellom kildekoden og PDF-en.",
+          "no_effect": "Sendes ikke. Det har bare virkning mens TeX-formatene bygges. Bruk {{option}} i stedet.",
+          "other_task": "Sendes ikke. Det bidrar ikke til å lage PDF-en.",
+          "characters": "Sendes ikke. Et valg kan bare ha bokstaver, tall og disse tegnene: - _ . , / : = + @",
+          "not_an_option": "Utelatt. Bare valg som starter med en bindestrek, sendes med."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Standard kompileringsmotor",
       "tooltip": "Gjelder nye prosjekter. Hvert prosjekt låser sin egen motor i project.json, så samarbeidspartnere som åpner det samme prosjektet, kompilerer det likt uansett hva denne innstillingen er."

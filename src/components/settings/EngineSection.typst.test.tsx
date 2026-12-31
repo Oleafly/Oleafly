@@ -66,6 +66,7 @@ function backend(handlers: Record<string, Handler> = {}) {
     if (command === "typst_toolchain_status") return status();
     if (command === "latex_engine_info") return { kind: "none", lualatex: null, tlmgr: null, latexmk: null, version: "" };
     if (command === "tlmgr_installed" || command === "tex_distributions") return [];
+    if (command === "compiler_options") return {};
     if (command === "tinytex_install_state") return { partial_download_bytes: 0 };
     return null;
   });

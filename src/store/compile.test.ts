@@ -213,7 +213,11 @@ import { useProjectAnalysisStore } from "@/store/project-analysis";
 import {
   createCompileSuccessCheckpoint,
   fingerprintCompileOutput,
+  shownCheckpoint,
+  shownPdfBytes,
+  shownSources,
 } from "@/lib/compile-checkpoint";
+import { useStopOnErrorStore } from "@/store/stop-on-error";
 import { CHANGED_COMPILED_PDF } from "@/lib/compiled-pdf";
 
 function deferred<T>() {
@@ -322,6 +326,7 @@ beforeEach(() => {
     checkSyntaxBeforeCompile: true,
     stopOnFirstError: false,
   });
+  useStopOnErrorStore.setState({ selections: {} });
 });
 
 describe("compile output lifecycle", () => {
@@ -801,12 +806,81 @@ describe("compile output lifecycle", () => {
     mocks.readCompiledPdf.mockResolvedValue(bestEffort.buffer);
     useCompileStore.setState({ pdfBytes: new Uint8Array([9]), lastCompiledAt: 123 });
     await useCompileStore.getState().recompile();
-    expect(useCompileStore.getState().status).toBe("error");
-    expect(useCompileStore.getState().pdfBytes).toEqual(new Uint8Array([1]));
-    expect(useCompileStore.getState().lastCompiledAt).toBe(123);
-    expect(useCompileStore.getState().lastCompileCheckpoint).toBeNull();
+    const failed = useCompileStore.getState();
+    expect(failed.status).toBe("error");
+    expect(shownPdfBytes(failed)).toEqual(bestEffort);
+    expect(shownCheckpoint(failed)).toMatchObject({
+      projectId: "project",
+      mainDocument: "main.tex",
+      outputKind: "partial",
+      outputRevision: 0,
+      outputId: fingerprintCompileOutput(bestEffort),
+    });
+    expect(failed.pdfBytes).toEqual(new Uint8Array([9]));
+    expect(failed.lastCompiledAt).toBe(123);
+    expect(failed.lastCompileCheckpoint).toBeNull();
     expect(mocks.notifyCompileSucceeded).not.toHaveBeenCalled();
     expect(mocks.readCompiledPdf).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a partial PDF through a failure without one and drops it on the next success", async () => {
+    const result = (bytes: Uint8Array | null, revision: number | null) => ({
+      ok: revision !== null,
+      has_pdf: bytes !== null,
+      output_id: bytes && fingerprintCompileOutput(bytes),
+      output_revision: revision,
+      log: "",
+      errors: [],
+      synctex_path: null,
+      out_dir: "/build",
+      compile_time_ms: 1,
+    });
+    const partial = new Uint8Array([1]);
+    const finished = new Uint8Array([2]);
+    const compile = async (bytes: Uint8Array | null, revision: number | null) => {
+      mocks.compileProject.mockResolvedValue(result(bytes, revision));
+      if (bytes) mocks.readCompiledPdf.mockResolvedValue(bytes.buffer);
+      await useCompileStore.getState().recompile();
+      return useCompileStore.getState();
+    };
+
+    expect(shownPdfBytes(await compile(partial, null))).toEqual(partial);
+    expect(shownSources(useCompileStore.getState())).not.toBeNull();
+    const without = await compile(null, null);
+    expect(without.status).toBe("error");
+    expect(shownPdfBytes(without)).toEqual(partial);
+    const succeeded = await compile(finished, 3);
+    expect(succeeded.partialOutput).toBeNull();
+    expect(shownPdfBytes(succeeded)).toEqual(finished);
+    expect(shownCheckpoint(succeeded)).toBe(succeeded.lastCompileCheckpoint);
+
+    await compile(partial, null);
+    useCompileStore.getState().reset();
+    expect(shownPdfBytes(useCompileStore.getState())).toBeNull();
+  });
+
+  it("knows whether a partial PDF still matches the sources it was built from", async () => {
+    const bytes = new Uint8Array([1]);
+    mocks.compileProject.mockResolvedValue({
+      ok: false,
+      has_pdf: true,
+      output_id: fingerprintCompileOutput(bytes),
+      output_revision: null,
+      log: "",
+      errors: [],
+      synctex_path: null,
+      out_dir: "/build",
+      compile_time_ms: 1,
+    });
+    mocks.readCompiledPdf.mockResolvedValue(bytes.buffer);
+    await useCompileStore.getState().recompile();
+    const shown = shownCheckpoint(useCompileStore.getState());
+    expect(isCompileCheckpointCurrent(shown)).toBe(true);
+    useProjectAnalysisStore.getState().setProjectRevision(1);
+    expect(isCompileCheckpointCurrent(shown)).toBe(true);
+    mocks.files.files["main.tex"].content = "edited";
+    mocks.index.texts["main.tex"] = "edited";
+    expect(isCompileCheckpointCurrent(shown)).toBe(false);
   });
 
   it("rejects a successful result when the readable PDF belongs to another output", async () => {
@@ -1011,6 +1085,22 @@ describe("compile output lifecycle", () => {
     finishSave?.();
     await first;
     await vi.waitFor(() => expect(mocks.compileProject).toHaveBeenCalledTimes(2));
+  });
+
+  it("keeps what a waiting request asked for", async () => {
+    useCompileStore.setState({ stopOnFirstError: true });
+    const pendingSave = deferred<void>();
+    mocks.saveAllDirty.mockReturnValueOnce(pendingSave.promise);
+    mocks.compileProject.mockResolvedValue({ ok: false, has_pdf: false, log: "", errors: [], synctex_path: null, out_dir: null, compile_time_ms: 1 });
+    const first = useCompileStore.getState().recompile();
+    await Promise.resolve();
+    await useCompileStore.getState().recompile({ despiteErrors: true });
+    await useCompileStore.getState().recompile({ origin: "automatic" });
+    pendingSave.resolve();
+    await first;
+    await vi.waitFor(() => expect(mocks.compileProject).toHaveBeenCalledTimes(2));
+    expect(mocks.compileProject.mock.calls.map((call) => call[4])).toEqual([true, false]);
+    useCompileStore.setState({ stopOnFirstError: false });
   });
 
   it("still compiles a request that waited behind a compile an edit made out of date", async () => {
@@ -1754,6 +1844,41 @@ describe("compile options", () => {
     );
   });
 
+  it("lets a project choose its own error handling over the default", async () => {
+    mocks.compileProject.mockResolvedValue(failedResult);
+    const sent = () => mocks.compileProject.mock.lastCall?.[4];
+
+    useCompileStore.setState({ stopOnFirstError: true });
+    useStopOnErrorStore.getState().select("project", false);
+    await useCompileStore.getState().recompile();
+    expect(sent()).toBe(false);
+
+    useCompileStore.setState({ stopOnFirstError: false });
+    useStopOnErrorStore.getState().select("project", true);
+    await useCompileStore.getState().recompile();
+    expect(sent()).toBe(true);
+
+    useStopOnErrorStore.getState().select("project", null);
+    await useCompileStore.getState().recompile();
+    expect(sent()).toBe(false);
+    expect(useCompileStore.getState().offer).toBeNull();
+  });
+
+  it("offers to compile despite errors when the first error stopped it, then does so once", async () => {
+    mocks.compileProject.mockResolvedValue(failedResult);
+    useCompileStore.setState({ stopOnFirstError: true });
+
+    await useCompileStore.getState().recompile();
+    const offer = useCompileStore.getState().offer;
+    expect(offer).toEqual({ kind: "despite-errors", projectId: "project" });
+
+    acceptCompileOffer(offer as NonNullable<typeof offer>);
+    await vi.waitFor(() => expect(mocks.compileProject).toHaveBeenCalledTimes(2));
+    expect(mocks.compileProject.mock.lastCall?.[4]).toBe(false);
+    await vi.waitFor(() => expect(useCompileStore.getState().status).toBe("error"));
+    expect(useCompileStore.getState()).toMatchObject({ offer: null, stopOnFirstError: true });
+  });
+
   it("sends the active file's % !TEX root target to the compiler", async () => {
     mocks.compileProject.mockResolvedValue(failedResult);
     mocks.files.activePath = "chapters/ch1.tex";
@@ -1796,6 +1921,11 @@ describe("compile options", () => {
     expect(state.errors.length).toBeGreaterThan(0);
     expect(state.errors[0].file).toBe("main.tex");
     expect(state.log).toContain("the compiler was not run");
+    expect(state.offer).toEqual({ kind: "despite-errors", projectId: "project" });
+
+    acceptCompileOffer(state.offer as NonNullable<typeof state.offer>);
+    await vi.waitFor(() => expect(mocks.compileProject).toHaveBeenCalledOnce());
+    expect(useCompileStore.getState().checkSyntaxBeforeCompile).toBe(true);
   });
 
   it("gives the place and the text of the line for an error the syntax check finds", async () => {

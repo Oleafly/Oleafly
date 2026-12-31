@@ -230,6 +230,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   useEffect(() => () => keepLastReady(null), [keepLastReady]);
   useEffect(() => (viewerDocument ? holdCompiledBytes(viewerDocument.bytes) : undefined), [viewerDocument]);
   const rejectedDocumentIdentitiesRef = useRef(new Set<string>());
+  const logsUntilPdf = useRef(false);
   const adoptedRef = useRef<{ candidate: SurfaceDocument | null } | null>(null);
   const waitingSinceRef = useRef<number | null>(null);
   const [overdue, setOverdue] = useState<SurfaceDocument | null>(null);
@@ -317,6 +318,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     model.checkpointCurrent &&
     sameCompileOutput(displayedCheckpoint, model.checkpoint);
   const pdfIsStale = viewerDocument !== null && !pdfIsCurrent && model.known;
+  const pdfIsPartial = displayedCheckpoint?.outputKind === "partial";
   const displayedBytes = viewerDocument?.bytes ?? null;
   const shownHtml = model.htmlOutput;
   const htmlBuiltAt = shownHtml?.builtAt ?? null;
@@ -342,7 +344,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   const pdfSync = usePdfSync({
     projectId,
     available: isTauri() && !isImage && (!showHtmlOutput || (savablePage && shownHtml?.mainDocument === model.mainDoc)),
-    outputId: currentOutputId(displayedCheckpoint, pdfIsCurrent),
+    outputId: currentOutputId(displayedCheckpoint, pdfIsCurrent && !pdfIsPartial),
     fastCompile: model.fastCompile,
     page: showHtmlOutput,
   });
@@ -364,6 +366,8 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     ? t(($) => $.preview.stale.explanation)
     : t(($) => $.preview.stale.noIdentity);
   const sourceFailure = source?.failure ?? null;
+  const partialMade = model.checkpoint?.outputKind === "partial" && !sourceFailure;
+  const pdfArriving = candidate !== null || partialMade;
   const shownFailure = retainedLoadFailure ?? sourceFailure;
   const recompile = () => host.send({ action: "compile" });
   const startupProgress = (
@@ -578,13 +582,28 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   useEffect(() => {
     if (holdTab || liveShown) return;
     if (targetUnbuilt) setTab("pdf");
-    else if (status === "error" && !displayedBytes) setTab("logs");
-    if (status === "success") setTab("pdf");
-  }, [holdTab, liveShown, displayedBytes, status, targetUnbuilt, setTab]);
+    else if (status === "error" && !displayedBytes && !pdfArriving) {
+      logsUntilPdf.current = true;
+      setTab("logs");
+    } else if (status === "success" || (status === "error" && partialMade && logsUntilPdf.current)) {
+      logsUntilPdf.current = false;
+      setTab("pdf");
+    }
+  }, [holdTab, liveShown, displayedBytes, partialMade, pdfArriving, status, targetUnbuilt, setTab]);
+
+  const pickTab = (next: PreviewTab) => {
+    logsUntilPdf.current = false;
+    setTab(next);
+  };
 
   const hasError = status === "error" || status === "unavailable" || errors.some((error) => error.kind === "error");
   const pageAnnouncement = (): string =>
     numPages > 0 ? t(($) => $.preview.a11y.page, { page, total: numPages }) : "";
+  const shownAnnouncement = (): string => {
+    if (pdfIsPartial) return `${t(($) => $.preview.partial.badge)}. ${partialExplanation}`;
+    if (pdfIsStale) return t(($) => $.preview.a11y.stale, { explanation: staleAnnouncement });
+    return pageAnnouncement();
+  };
   const pdfLoadFailureTitle = (): string => {
     if (pdfLoadState.status === "invalid") return t(($) => $.preview.viewer.invalidTitle);
     if (pdfLoadState.status === "empty") return t(($) => $.preview.viewer.emptyTitle);
@@ -598,6 +617,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   };
   const downloadActionLabel = (): string => {
     if (isImage) return t(($) => $.preview.actions.downloadImage);
+    if (pdfIsPartial) return t(($) => $.preview.actions.downloadPartialPdf);
     if (pdfIsStale) return t(($) => $.preview.actions.downloadStalePdf);
     return t(($) => $.preview.actions.downloadPdf);
   };
@@ -643,14 +663,21 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
       {props.toolbarStart}
       <PreviewModes
         mode={tab}
-        onModeChange={setTab}
+        onModeChange={pickTab}
         compact={!roomy}
         live={live?.engine ?? null}
         status={status}
         errors={model.logCleared ? NO_ERRORS : errors}
         compileTimeMs={model.compileTimeMs}
       />
-      {logActions && <PreviewLogActions onAskAi={hasError ? () => host.send({ action: "ask-ai" }) : null} />}
+      {logActions && (
+        <PreviewLogActions
+          onAskAi={hasError ? () => host.send({ action: "ask-ai" }) : null}
+          onOffer={() => {
+            logsUntilPdf.current = true;
+          }}
+        />
+      )}
       {tab !== "logs" && (
         <PdfToolbarControls
           live={liveShown}
@@ -714,33 +741,60 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     </div>
   );
 
-  const renderStaleMarker = () =>
-    (pdfIsStale || shownFailure) && (
+  const partialExplanation = [
+    t(($) => $.preview.partial.explanation),
+    pdfIsStale ? t(($) => $.preview.partial.edited) : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const outputMarker = () => {
+    if (pdfIsPartial && !shownFailure) {
+      return {
+        testId: "preview-partial-badge",
+        text: t(($) => $.preview.partial.badge),
+        label: t(($) => $.preview.partial.badgeLabel),
+        tooltip: `${partialExplanation} ${t(($) => $.preview.partial.openLog)}`,
+        dot: "bg-destructive",
+        onClick: () => pickTab("logs"),
+      };
+    }
+    if (!pdfIsStale && !shownFailure) return null;
+    return {
+      testId: "preview-stale-badge",
+      text: t(($) => $.preview.stale.badge),
+      label: t(($) => $.preview.stale.badgeLabel),
+      tooltip: (
+        <StaleTooltipLabel
+          checkpoint={displayedCheckpoint}
+          pdfIsStale={pdfIsStale}
+          retainedLoadFailure={shownFailure}
+          syncTexAvailable={staleSyncTexAvailable}
+        />
+      ),
+      dot: "bg-amber-500 dark:bg-amber-400",
+      onClick: sourceFailure && source ? source.retry : recompile,
+    };
+  };
+  const renderOutputMarker = () => {
+    const marker = outputMarker();
+    if (!marker) return null;
+    return (
       <div className={cn("absolute bottom-3 z-30", annotations?.toolbar?.panelOpen ? "right-[21rem]" : "right-3")}>
-        <Tooltip
-          label={
-            <StaleTooltipLabel
-              checkpoint={displayedCheckpoint}
-              pdfIsStale={pdfIsStale}
-              retainedLoadFailure={shownFailure}
-              syncTexAvailable={staleSyncTexAvailable}
-            />
-          }
-          side="left"
-        >
+        <Tooltip label={marker.tooltip} side="left">
           <button
             type="button"
-            onClick={sourceFailure && source ? source.retry : recompile}
-            data-testid="preview-stale-badge"
-            aria-label={t(($) => $.preview.stale.badgeLabel)}
+            onClick={marker.onClick}
+            data-testid={marker.testId}
+            aria-label={marker.label}
             className="flex h-7 items-center justify-center gap-1.5 rounded-full border border-neutral-300 bg-neutral-100 px-2.5 text-[0.6875rem] font-semibold text-neutral-700 shadow-sm transition-colors hover:bg-neutral-200 dark:border-neutral-700 dark:bg-[#181818] dark:text-neutral-300 dark:hover:bg-[#222222]"
           >
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
-            {t(($) => $.preview.stale.badge)}
+            <span aria-hidden="true" className={cn("size-1.5 rounded-full", marker.dot)} />
+            {marker.text}
           </button>
         </Tooltip>
       </div>
     );
+  };
 
   const pdfLoadMessage =
     pdfLoadState.status === "loading" ? (
@@ -883,7 +937,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           }
           scrollTestId={props.scrollTestId}
         >
-          {renderStaleMarker()}
+          {renderOutputMarker()}
           {showHtmlOutput || pageHidden ? null : (
             <PdfZoomBar
               scale={scale}
@@ -912,7 +966,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           </Suspense>
         ) : null}
         <div className="sr-only" aria-live="polite">
-          {pdfIsStale && !liveShown ? t(($) => $.preview.a11y.stale, { explanation: staleAnnouncement }) : pageAnnouncement()}
+          {liveShown ? pageAnnouncement() : shownAnnouncement()}
           {searchState.status === "success" && searchInput.trim()
             ? ` ${t(($) => $.preview.a11y.searchResult, { current: searchState.current, total: searchState.total })}`
             : ""}
@@ -925,6 +979,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
         isImage={isImage}
         webPage={showHtmlOutput}
         pdfIsStale={pdfIsStale}
+        pdfIsPartial={pdfIsPartial}
         saveName={saveName}
         setSaveName={setSaveName}
         saving={saving}

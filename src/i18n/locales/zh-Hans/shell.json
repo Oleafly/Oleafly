@@ -150,6 +150,14 @@
       "keywords": "构建 方案 配方 编译 latexmkrc 参数 草稿 步骤",
       "label": "编辑构建方案"
     },
+    "compilerOptions": {
+      "label": "编辑编译器选项",
+      "keywords": "编译器 选项 标志 参数 命令行 compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "忽略错误编译",
+      "keywords": "编译 重新编译 错误 忽略 强制 不完整 PDF compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "格式化 整理 缩进 typstyle typst",
       "label": "格式化文档"
@@ -548,12 +556,16 @@
       "tectonic": "Tectonic <note>[内置]</note>",
       "title": "编译器（本项目）",
       "uplatex": "upLaTeX <note>[系统 TeX]</note>",
-      "xelatex": "XeLaTeX <note>[系统 TeX]</note>"
+      "xelatex": "XeLaTeX <note>[系统 TeX]</note>",
+      "options": "编译器选项"
     },
     "errors": {
       "continue": "忽略错误继续编译",
+      "defaultContinue": "默认（忽略错误尝试编译）",
+      "defaultStop": "默认（遇到首个错误即停止）",
+      "help": "“默认”跟随设置 > 引擎 > LaTeX。你在此处的选择适用于这台电脑上的此项目。当 Oleafly 忽略错误尝试编译时，会显示生成的 PDF，并标记为不完整 PDF。",
       "stop": "遇到首个错误即停止",
-      "title": "编译错误处理"
+      "title": "编译错误（本项目）"
     },
     "fromScratch": "从头重新编译",
     "wholeProject": "渲染整个 Quarto 项目",

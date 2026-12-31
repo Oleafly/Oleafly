@@ -13,6 +13,7 @@ use crate::contract::ErrorKind as CliErrorKind;
 use crate::typst::PinnedTypst;
 use crate::typst_settings::TypstSettings;
 use oleafly_core::build_output::{BuildLock, OutputStaging};
+use oleafly_core::compiler_options::{Compiler, CompilerOptions};
 #[cfg(unix)]
 use oleafly_core::engine_spec::compiler_crash_note;
 use oleafly_core::engine_spec::{
@@ -1080,6 +1081,100 @@ fn latexmk_rebuilds_from_scratch_after_a_tex_distribution_switch() {
             .unwrap(),
     );
     assert_ne!(second[0], "-gg");
+}
+
+fn own_options(lines: &[(Compiler, &str)]) -> CompilerOptions {
+    let mut options = CompilerOptions::default();
+    for (compiler, line) in lines {
+        options.set(*compiler, line).unwrap();
+    }
+    options
+}
+
+#[test]
+fn compiler_options_from_the_app_reach_the_build_and_a_change_rebuilds() {
+    let tools_directory = TempDir::new().unwrap();
+    let latexmk = tools_directory.path().join(executable_name("latexmk"));
+    std::fs::write(&latexmk, "tool").unwrap();
+    let tectonic = tools_directory.path().join(executable_name("tectonic"));
+    std::fs::write(&tectonic, "tool").unwrap();
+    let compiler = |lines: &[(Compiler, &str)]| {
+        NativeCompiler::new(BuildTools {
+            latexmk: Some(latexmk.clone()),
+            tectonic: Some(tectonic.clone()),
+            ..BuildTools::default()
+        })
+        .with_compiler_options(own_options(lines))
+    };
+    let lines = [
+        (Compiler::Latexmk, "-time -shell-escape"),
+        (Compiler::Tex(TexFlavor::Pdflatex), "-file-line-error"),
+        (Compiler::Tex(TexFlavor::Xelatex), "-8bit"),
+        (Compiler::Tectonic, "--reruns=3"),
+    ];
+    let command = |engine, flavor, lines: &[(Compiler, &str)], project: &TempDir| {
+        let build = workspace_for_engine(project, engine, flavor)
+            .prepare_build()
+            .unwrap();
+        let command = compiler(lines)
+            .command(&build, BuildOptions::default(), true)
+            .unwrap();
+        (
+            arguments(&command),
+            command.compiler_options,
+            build.build_directory().to_owned(),
+        )
+    };
+
+    let project = TempDir::new().unwrap();
+    let flavor = Some("pdflatex");
+    let (passed, added, build_dir) = command(Engine::Latexmk, flavor, &lines, &project);
+    assert_eq!(added, ["-time", "-latexoption=-file-line-error"]);
+    let end = passed.len() - 1;
+    assert_eq!(passed[end - 2..end], added);
+    assert!(passed[end].ends_with("main.tex"));
+    assert_eq!(passed[0], "-gg");
+    engine_spec::record_latexmk_binary(&build_dir, &latexmk);
+    oleafly_core::latex_build::record_build(&build_dir, None, &added);
+    let (passed, ..) = command(Engine::Latexmk, flavor, &lines, &project);
+    assert_ne!(passed[0], "-gg");
+    let (passed, added, _) = command(Engine::Latexmk, flavor, &[], &project);
+    assert_eq!(passed[0], "-gg");
+    assert!(added.is_empty());
+
+    let project = TempDir::new().unwrap();
+    let (passed, ..) = command(Engine::Tectonic, None, &lines, &project);
+    assert_eq!(passed[passed.len() - 2], "--reruns=3");
+    assert!(!passed.iter().any(|argument| argument == "-time"));
+}
+
+#[test]
+fn an_option_the_compiler_refused_is_named_in_the_build_result() {
+    let tools_directory = TempDir::new().unwrap();
+    let latexmk = tools_directory.path().join(executable_name("latexmk"));
+    std::fs::write(&latexmk, "tool").unwrap();
+    let compiler = NativeCompiler::new(BuildTools {
+        latexmk: Some(latexmk),
+        ..BuildTools::default()
+    });
+    let log = "Latexmk: -made-up unknown option\nLatexmk: Bad options specified\n";
+    let explained = |options: &[String]| {
+        let mut errors = parse_errors(Engine::Latexmk, log);
+        compiler.name_refused_options(options, log, &mut errors);
+        errors
+    };
+    let errors = explained(&["-made-up".to_owned()]);
+    assert_eq!(errors.len(), 1);
+    assert_eq!(
+        errors[0].code.as_deref(),
+        Some("tex.compiler_option_refused")
+    );
+    assert!(
+        errors[0].message.contains("-made-up"),
+        "{}",
+        errors[0].message
+    );
+    assert_eq!(explained(&[]), parse_errors(Engine::Latexmk, log));
 }
 
 #[test]

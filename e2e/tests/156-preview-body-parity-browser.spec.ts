@@ -152,6 +152,24 @@ test("a failed compile shows the same log, Ask AI, offer and retry in both windo
 });
 
 for (const theme of ["light", "dark"] as const) {
+  test(`a first compile with errors shows its partial PDF in both windows in ${theme}`, async ({ page }, info) => {
+    const parity = await openParity(page, { start: "partial", theme });
+    await bothReady(parity);
+    for (const side of parity.sides) {
+      await expect(side.root.getByTestId("preview-partial-badge"), side.name).toHaveText("Partial PDF");
+      await expect(side.frame.getByTestId("preview-stale-badge"), side.name).toHaveCount(0);
+      await expect(side.root.getByRole("button", { name: "Retry compile" }), side.name).toHaveCount(0);
+      expect(await exportRows(side), side.name).toContain("Download partial PDF");
+    }
+    await shot(page, info, `partial-${theme}`);
+    for (const side of parity.sides) {
+      await side.root.getByTestId("preview-partial-badge").click();
+      await expect(side.frame.getByTestId("compile-log-scroll"), side.name).toContainText("not set up for use with LaTeX");
+      await side.root.getByTestId("preview-mode-pdf").click();
+      await expect(side.frame.getByTestId("pdf-renderer"), side.name).toHaveAttribute("data-pdf-state", "ready");
+    }
+  });
+
   test(`the first compile shows the same staged startup in both windows in ${theme}`, async ({ page }, info) => {
     const parity = await openParity(page, { start: "compiling", theme });
     for (const side of parity.sides) {

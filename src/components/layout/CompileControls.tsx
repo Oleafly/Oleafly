@@ -46,11 +46,14 @@ import { typstSupports, type TypstOptionsUpdate } from "@/lib/typst-options";
 import { applyTypstCompileOptions, chooseTypstVariant } from "@/lib/typst-compile-actions";
 import { applyShellEscape, chooseLatexRecipe, offerTexSetupAfterSwitch } from "@/lib/latex-compile-actions";
 import { useBuildRecipesStore } from "@/store/build-recipes";
+import { openCompilerOptionsSettings } from "@/store/compiler-options";
 import { isCalepinEngine, isNotebookEngine, runsDocumentCode } from "@/lib/notebook-engines";
 import { openNotebookToolSettings, useNotebookToolchainStore } from "@/store/notebook-toolchain";
 import { recompileWithPreview, showPreviewPane, subscribeCompileOptionsRequests } from "@/lib/compile-preview";
 import { type LiveObstacle, type LiveOffer, useLiveOffer } from "@/features/live-pages/availability";
 import { formatBytes } from "@/lib/format-bytes";
+import { COMPILER_NAMES } from "@/lib/tex-compilers";
+import { useStopOnErrorStore } from "@/store/stop-on-error";
 import { activeTypstVariant, useTypstVariantStore } from "@/store/typst-variant";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
@@ -161,8 +164,9 @@ export function CompileControls({ iconOnly = false }: Readonly<{ iconOnly?: bool
   const setCheckSyntaxBeforeCompile = useCompileStore(
     (s) => s.setCheckSyntaxBeforeCompile,
   );
-  const stopOnFirstError = useCompileStore((s) => s.stopOnFirstError);
-  const setStopOnFirstError = useCompileStore((s) => s.setStopOnFirstError);
+  const stopOnErrorByDefault = useCompileStore((s) => s.stopOnFirstError);
+  const stopOnFirstError = useStopOnErrorStore((s) => (projectId ? (s.selections[projectId] ?? null) : null));
+  const chooseStopOnError = useStopOnErrorStore((s) => s.select);
   const status = useCompileStore((s) => s.status);
   const compileRevision = useCompileStore(
     (s) => s.lastCompileCheckpoint?.outputRevision ?? 0,
@@ -218,7 +222,10 @@ export function CompileControls({ iconOnly = false }: Readonly<{ iconOnly?: bool
       checkSyntaxBeforeCompile={checkSyntaxBeforeCompile}
       setCheckSyntaxBeforeCompile={setCheckSyntaxBeforeCompile}
       stopOnFirstError={stopOnFirstError}
-      setStopOnFirstError={setStopOnFirstError}
+      stopOnErrorByDefault={stopOnErrorByDefault}
+      setStopOnFirstError={(stop) => {
+        if (projectId) chooseStopOnError(projectId, stop);
+      }}
       followOpenFile={followOpenFile}
       setFollowOpenFile={setFollowOpenFile}
       onChangeMainDocument={
@@ -245,6 +252,7 @@ export function CompileControls({ iconOnly = false }: Readonly<{ iconOnly?: bool
       setCodeExecution={(allow) => applyShellEscape(allow, { recompile: true })}
       setLatexRecipe={(name) => void chooseLatexRecipe(name)}
       onEditRecipes={projectId ? () => openBuildRecipes(projectId) : undefined}
+      onCompilerOptions={openCompilerOptionsSettings}
     />
   </>;
 }
@@ -253,7 +261,10 @@ type FileState = ReturnType<typeof useFilesStore.getState>;
 type CompileState = ReturnType<typeof useCompileStore.getState>;
 export type CompileControlsViewProps = Pick<FileState, "engine" | "engineLoaded" | "setEngine"> &
   Pick<CompileState, "status" | "compileMode" | "setCompileMode" |
-    "checkSyntaxBeforeCompile" | "setCheckSyntaxBeforeCompile" | "stopOnFirstError" | "setStopOnFirstError" | "stopCompile"> & {
+    "checkSyntaxBeforeCompile" | "setCheckSyntaxBeforeCompile" | "stopCompile"> & {
+      stopOnFirstError: boolean | null;
+      stopOnErrorByDefault?: boolean;
+      setStopOnFirstError: (stop: boolean | null) => void;
       compileRevision: number;
       timing: CompileTiming;
       setTiming: (timing: CompileTiming) => void;
@@ -276,6 +287,7 @@ export type CompileControlsViewProps = Pick<FileState, "engine" | "engineLoaded"
       setCodeExecution?: (allow: boolean) => unknown;
       setLatexRecipe?: (name: string | null) => void;
       onEditRecipes?: () => void;
+      onCompilerOptions?: () => void;
       livePreview?: LivePreviewState;
       followOpenFile?: boolean;
       setFollowOpenFile?: (follow: boolean) => void;
@@ -471,18 +483,10 @@ function UnsupportedNote() {
   return <span className="ml-1 text-muted-foreground">{t(($) => $.shell.compile.typstFonts.unsupported)}</span>;
 }
 
-const FLAVOR_NAMES: Record<TexFlavor, string> = {
-  pdflatex: "pdfLaTeX",
-  xelatex: "XeLaTeX",
-  lualatex: "LuaLaTeX",
-  uplatex: "upLaTeX",
-  platex: "pLaTeX",
-};
-
 /** The program that makes the PDF, by its own name. */
 function compilerName(engine: DocumentEngineDescriptor, systemTex: string): string {
-  if (engine.id === "latex") return "Tectonic";
-  if (engine.id === "latexmk") return engine.tex_flavor ? FLAVOR_NAMES[engine.tex_flavor] : systemTex;
+  if (engine.id === "latex") return COMPILER_NAMES.tectonic;
+  if (engine.id === "latexmk") return engine.tex_flavor ? COMPILER_NAMES[engine.tex_flavor] : systemTex;
   if (engine.id === "typst" && engine.typst_resolved) return `${engine.label} ${engine.typst_resolved.version}`;
   return engine.label;
 }
@@ -711,6 +715,49 @@ function TypstVariantMenuGroup({
   );
 }
 
+const ERROR_CHOICES = { default: null, continue: false, stop: true } as const;
+
+type ErrorChoice = keyof typeof ERROR_CHOICES;
+
+function errorChoice(stopOnError: boolean | null): ErrorChoice {
+  if (stopOnError === null) return "default";
+  return stopOnError ? "stop" : "continue";
+}
+
+function ErrorHandlingMenuGroup({
+  stopOnError,
+  stopByDefault,
+  choose,
+}: Readonly<{
+  stopOnError: boolean | null;
+  stopByDefault: boolean;
+  choose: (stop: boolean | null) => void;
+}>) {
+  const { t } = useTranslation(["shell"]);
+  return (
+    <>
+      <DropdownMenuSeparator />
+      <MenuGroupLabel title={t(($) => $.shell.compile.errors.title)} help={t(($) => $.shell.compile.errors.help)} />
+      <DropdownMenuRadioGroup
+        value={errorChoice(stopOnError)}
+        onValueChange={(value) => choose(ERROR_CHOICES[value as ErrorChoice])}
+      >
+        <DropdownMenuRadioItem value="default" data-testid="compile-errors-default">
+          {stopByDefault
+            ? t(($) => $.shell.compile.errors.defaultStop)
+            : t(($) => $.shell.compile.errors.defaultContinue)}
+        </DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="continue" data-testid="compile-errors-continue">
+          {t(($) => $.shell.compile.errors.continue)}
+        </DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="stop" data-testid="compile-errors-stop">
+          {t(($) => $.shell.compile.errors.stop)}
+        </DropdownMenuRadioItem>
+      </DropdownMenuRadioGroup>
+    </>
+  );
+}
+
 const STANDARD_RECIPE = "\u0000standard";
 
 function LatexRecipeMenuGroup({
@@ -859,11 +906,11 @@ function TypstVersionMenuGroup({
 }
 
 export function CompileControlsView({
-  engine, engineLoaded, setEngine, recompile, stopCompile, timing, setTiming, live = null, compileMode, setCompileMode, checkSyntaxBeforeCompile, setCheckSyntaxBeforeCompile, stopOnFirstError, setStopOnFirstError, status, compileRevision, iconOnly = false,
+  engine, engineLoaded, setEngine, recompile, stopCompile, timing, setTiming, live = null, compileMode, setCompileMode, checkSyntaxBeforeCompile, setCheckSyntaxBeforeCompile, stopOnFirstError, stopOnErrorByDefault = false, setStopOnFirstError, status, compileRevision, iconOnly = false,
   targetNote = null, blockedReason = null, systemTexLocked = false, sharedSettingsLocked = false, coauthorsChanged = false, onTrustForSystemTex,
   typstToolchain = null, setTypstVersion, onOptionsOpen, wholeProject = false,
   typstVariant = null, setTypstVariant, setTypstOptions, setCodeExecution, livePreview,
-  setLatexRecipe, onEditRecipes,
+  setLatexRecipe, onEditRecipes, onCompilerOptions,
   followOpenFile = true, setFollowOpenFile, onChangeMainDocument,
 }: Readonly<CompileControlsViewProps>) {
   const { t } = useTranslation(["shell", "errors"]);
@@ -1152,6 +1199,11 @@ export function CompileControlsView({
                 <span className="whitespace-normal">{t(($) => $.errors.trust.system_tex)}</span>
               </DropdownMenuItem>
             )}
+            {onCompilerOptions ? (
+              <DropdownMenuItem data-testid="compiler-options-open" onSelect={onCompilerOptions}>
+                {t(($) => $.shell.compile.compiler.options)}
+              </DropdownMenuItem>
+            ) : null}
             {setLatexRecipe && (
               <LatexRecipeMenuGroup
                 build={engine.latex_build}
@@ -1219,23 +1271,11 @@ export function CompileControlsView({
         )}
 
         {settings.stopOnFirstError && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>{t(($) => $.shell.compile.errors.title)}</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={stopOnFirstError ? "stop" : "continue"}
-              onValueChange={(value) =>
-                setStopOnFirstError(value === "stop")
-              }
-            >
-              <DropdownMenuRadioItem value="stop">
-                {t(($) => $.shell.compile.errors.stop)}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="continue">
-                {t(($) => $.shell.compile.errors.continue)}
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </>
+          <ErrorHandlingMenuGroup
+            stopOnError={stopOnFirstError}
+            stopByDefault={stopOnErrorByDefault}
+            choose={setStopOnFirstError}
+          />
         )}
 
         <DropdownMenuSeparator />

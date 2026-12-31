@@ -78,6 +78,7 @@
     "downloadImage": "Afbeelding downloaden",
     "downloadPdf": "PDF downloaden",
     "downloadStalePdf": "Verouderde, niet-actuele PDF downloaden",
+    "downloadPartialPdf": "Onvolledige PDF downloaden",
     "saveImage": "Afbeelding opslaan in project",
     "savePdf": "PDF opslaan in project",
     "invert": "Kleuren van het PDF-voorbeeld omkeren",
@@ -92,6 +93,7 @@
     "fullscreen": "Voorbeeld op volledig scherm",
     "exitFullscreen": "Volledig scherm verlaten",
     "retryCompile": "Opnieuw compileren",
+    "compileDespiteErrors": "Compileren ondanks fouten",
     "chooseEngine": "Engine kiezen",
     "installJapanese": "Japanse ondersteuning installeren (ongeveer 450 MB)",
     "useCompiler": "{{compiler}} gebruiken",
@@ -127,11 +129,19 @@
     "syncTexAvailable": "Bronsynchronisatie gebruikt de dichtstbijzijnde ongewijzigde regel voor bewerkingen.",
     "syncTexUnavailable": "Bronsynchronisatie heeft een actuele compilatie nodig."
   },
+  "partial": {
+    "badge": "Onvolledige PDF",
+    "badgeLabel": "Onvolledige PDF. Open het logboek.",
+    "explanation": "Bij het compileren waren er fouten, dus delen van deze PDF kunnen ontbreken of er verkeerd uitzien.",
+    "edited": "De brontekst is sindsdien gewijzigd.",
+    "openLog": "Klik om het logboek te openen."
+  },
   "save": {
     "title": "PDF opslaan in project",
     "imageTitle": "Afbeelding opslaan in project",
     "close": "Opslaanvenster sluiten",
     "staleDescription": "Slaat de weergegeven, verouderde PDF op in de projectboom. Deze hoort niet bij de actieve revisie.",
+    "partialDescription": "Slaat de getoonde onvolledige PDF op in de projectboom. Bij het compileren waren er fouten, dus er kunnen delen ontbreken.",
     "description": "Slaat de weergegeven PDF op in de projectboom (vastgelegd via Git).",
     "nameLabel": "Naam in het project",
     "namePlaceholder": "document.pdf",

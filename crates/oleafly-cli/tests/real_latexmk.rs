@@ -41,19 +41,27 @@ fn project(folder: &str, manifest: Value, files: &[(&str, &str)]) -> (TempDir, P
     (scratch, root)
 }
 
-fn build(root: &Path) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_oleaflyc"))
+fn cli(root: &Path) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_oleaflyc"));
+    command
         .args(["--json", "--log", "full", "build"])
-        .current_dir(root)
-        .output()
-        .unwrap();
-    let value: Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|error| {
+        .current_dir(root);
+    command
+}
+
+fn printed(command: &mut Command) -> Value {
+    let output = command.output().unwrap();
+    serde_json::from_slice(&output.stdout).unwrap_or_else(|error| {
         panic!(
             "oleaflyc printed no JSON ({error})\nstdout: {}\nstderr: {}",
             String::from_utf8_lossy(&output.stdout),
             String::from_utf8_lossy(&output.stderr)
         )
-    });
+    })
+}
+
+fn build(root: &Path) -> Value {
+    let value = printed(&mut cli(root));
     let log = value["build"]["log"].as_str().unwrap_or_default();
     assert!(
         !log.contains("Stopping because") && !log.contains("Unterminated"),
@@ -149,4 +157,44 @@ fn real_latexmk_builds_a_nested_main_with_lualatex() {
         "the index of a nested main was not built"
     );
     assert!(built(&root, "pdf"));
+}
+
+#[test]
+#[ignore = "runs the installed TeX distribution"]
+fn real_latexmk_takes_the_compiler_options_set_in_the_app() {
+    if !real_tex_ready() {
+        return;
+    }
+    let digits = "0123456789";
+    let (scratch, root) = project(
+        "options",
+        serde_json::json!({"name": "options", "main_doc": "main.tex", "engine": "latexmk", "tex_flavor": "pdflatex"}),
+        &[(
+            "main.tex",
+            &format!("\\documentclass{{article}}\n\\begin{{document}}\n\\typeout{{{}}}Text.\n\\undefinedmacro\n\\end{{document}}\n", digits.repeat(20)),
+        )],
+    );
+    let data = scratch.path().join("data");
+    std::fs::create_dir(&data).unwrap();
+    let log_with = |options: Value| {
+        let config = serde_json::json!({"compiler_options": options});
+        std::fs::write(data.join("config.json"), config.to_string()).unwrap();
+        let value = printed(cli(&root).env("OLEAFLY_DATA_DIR", &data));
+        assert_eq!(value["ok"], false, "{value:#}");
+        value["build"]["log"].as_str().unwrap().to_owned()
+    };
+    let breaks_at_60 = |log: &str| log.lines().any(|line| line == digits.repeat(6));
+    let plain = log_with(serde_json::json!({}));
+    assert!(plain.contains("! Undefined control sequence"), "{plain}");
+    assert!(!breaks_at_60(&plain), "{plain}");
+    let options = log_with(serde_json::json!({
+        "latexmk": "-silent",
+        "pdflatex": "-file-line-error -cnf-line=max_print_line=60 -shell-escape",
+        "xelatex": "-made-up",
+    }));
+    assert!(
+        options.contains("main.tex:4: Undefined control sequence"),
+        "{options}"
+    );
+    assert!(breaks_at_60(&options), "{options}");
 }

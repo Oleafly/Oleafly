@@ -258,6 +258,35 @@ describe("every compile state main sends passes the detached window's checks", (
     expect(window.take({ ...previewWindowState("success", identity("main.tex", 4, 6), late, null), projectStateRevision: 0 })?.checkpoint).toBe(late);
   });
 
+  it("hands over the partial PDF of a failed compile, then the next good one", () => {
+    openProject(PROJECT, 2);
+    const attempt = identity("main.tex", 2, 5);
+    const partial = {
+      ...checkpoint("main.tex", 2, 5, 1),
+      outputKind: "partial" as const,
+      outputRevision: 0,
+    };
+    useCompileStore.setState({
+      status: "error",
+      lastAttemptIdentity: attempt,
+      lastCompileCheckpoint: checkpoint("main.tex", 1, 4, 3),
+      partialOutput: { bytes: new Uint8Array([1]), checkpoint: partial, sources: null },
+    });
+    const shown = new DetachedWindow(PROJECT);
+    expect(shown.open(detachState())?.checkpoint).toEqual(partial);
+
+    const again = identity("main.tex", 2, 6);
+    for (const status of ["compiling", "error", "idle"] as const) {
+      useCompileStore.setState({ status, lastAttemptIdentity: again });
+      expect(new DetachedWindow(PROJECT).open(detachState())).toMatchObject({ checkpoint: partial, attempt: again });
+    }
+    useCompileStore.setState({ status: "compiling" });
+    expect(shown.take(detachState())?.checkpoint).toEqual(partial);
+    const fixed = checkpoint("main.tex", 2, 6, 4);
+    useCompileStore.setState({ status: "success", lastCompileCheckpoint: fixed, partialOutput: null });
+    expect(shown.take(detachState())?.checkpoint).toEqual(fixed);
+  });
+
   it("never sends a success the window would refuse", () => {
     const verified = checkpoint("main.tex", 2, 1, 4);
     for (const status of ["idle", "compiling", "success", "error", "unavailable"] as const) {

@@ -78,6 +78,7 @@
     "downloadImage": "Download billedet",
     "downloadPdf": "Download PDF",
     "downloadStalePdf": "Download forældet PDF, der ikke er aktuel",
+    "downloadPartialPdf": "Download ufuldstændig PDF",
     "saveImage": "Gem billedet i projektet",
     "savePdf": "Gem PDF i projektet",
     "invert": "Inverter farverne i PDF-forhåndsvisningen",
@@ -92,6 +93,7 @@
     "fullscreen": "Forhåndsvisning i fuld skærm",
     "exitFullscreen": "Forlad fuld skærm",
     "retryCompile": "Kompiler igen",
+    "compileDespiteErrors": "Kompiler trods fejl",
     "chooseEngine": "Vælg motor",
     "installJapanese": "Installer japansk understøttelse (cirka 450 MB)",
     "useCompiler": "Brug {{compiler}}",
@@ -127,11 +129,19 @@
     "syncTexAvailable": "Kildesynkronisering bruger den nærmeste uændrede linje ved redigeringer.",
     "syncTexUnavailable": "Kildesynkronisering kræver en aktuel kompilering."
   },
+  "partial": {
+    "badge": "Ufuldstændig PDF",
+    "badgeLabel": "Ufuldstændig PDF. Åbn loggen.",
+    "explanation": "Der var fejl under kompileringen, så dele af denne PDF kan mangle eller se forkerte ud.",
+    "edited": "Kildekoden er ændret siden da.",
+    "openLog": "Klik for at åbne loggen."
+  },
   "save": {
     "title": "Gem PDF i projektet",
     "imageTitle": "Gem billedet i projektet",
     "close": "Luk dialogen Gem",
     "staleDescription": "Gemmer den viste, forældede PDF i projekttræet. Den svarer ikke til den aktive revision.",
+    "partialDescription": "Gemmer den viste, ufuldstændige PDF i projekttræet. Der var fejl under kompileringen, så der kan mangle dele.",
     "description": "Gemmer den viste PDF i projekttræet (committes via Git).",
     "nameLabel": "Navn i projektet",
     "namePlaceholder": "dokument.pdf",

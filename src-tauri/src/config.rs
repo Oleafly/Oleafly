@@ -5,6 +5,7 @@ use std::sync::{Mutex, MutexGuard, OnceLock};
 
 use crate::paths;
 use crate::secrets;
+use oleafly_core::compiler_options::CompilerOptions;
 use oleafly_core::locking::{lock_file, lock_mutex, STORAGE_LOCK_TIMEOUT};
 
 static CONFIG_WRITE_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
@@ -360,6 +361,8 @@ pub struct AppConfig {
     pub phitex_enabled: bool,
     #[serde(default)]
     pub pdf_sync_by_default: bool,
+    #[serde(default, skip_serializing_if = "CompilerOptions::is_empty")]
+    pub compiler_options: CompilerOptions,
     #[serde(default)]
     pub cua_driver: crate::cua_driver::CuaDriverConfig,
 }
@@ -440,6 +443,7 @@ impl Default for AppConfig {
             research_background_at_login: false,
             phitex_enabled: false,
             pdf_sync_by_default: false,
+            compiler_options: CompilerOptions::default(),
             cua_driver: crate::cua_driver::CuaDriverConfig::default(),
         }
     }
@@ -830,6 +834,24 @@ pub(crate) fn set_pdf_sync_by_default(enabled: bool) -> Result<(), String> {
         config.pdf_sync_by_default = enabled;
         Ok(())
     })
+}
+
+pub(crate) fn compiler_options() -> CompilerOptions {
+    stored_value("compiler_options")
+        .and_then(|value| serde_json::from_value(value).ok())
+        .unwrap_or_default()
+}
+
+pub(crate) fn update_compiler_options(
+    update: impl FnOnce(&mut CompilerOptions) -> Result<(), String>,
+) -> Result<CompilerOptions, String> {
+    let mut saved = CompilerOptions::default();
+    update_config(|config| {
+        update(&mut config.compiler_options)?;
+        saved = config.compiler_options.clone();
+        Ok(())
+    })?;
+    Ok(saved)
 }
 
 pub(crate) fn set_tex_distribution_choice(bin_dir: Option<String>) -> Result<(), String> {
@@ -1459,6 +1481,7 @@ fn set_config_blocking(mut config: AppConfig) -> Result<(), String> {
     config.research_background_at_login = stored.research_background_at_login;
     config.phitex_enabled = stored.phitex_enabled;
     config.pdf_sync_by_default = stored.pdf_sync_by_default;
+    config.compiler_options = stored.compiler_options;
     config.notes_starter_note_created = stored.notes_starter_note_created;
     config.github_connected = false;
     write_config_unlocked(&config)
@@ -2491,6 +2514,40 @@ mod tests {
         let missing_text: SavedInstruction =
             serde_json::from_str(r#"{"id":"a","name":"Short"}"#).unwrap();
         assert_eq!(missing_text.text, "");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn compiler_options_survive_a_full_config_write_and_a_refused_line_changes_nothing() {
+        use oleafly_core::compiler_options::Compiler;
+
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let dir = temp_dir();
+        std::env::set_var("OLEAFLY_DATA_DIR", &dir);
+        let _guard = DataDirGuard;
+
+        assert!(compiler_options().is_empty());
+        let set = |line: &'static str| {
+            update_compiler_options(|options| {
+                options
+                    .set(Compiler::Latexmk, line)
+                    .map_err(|_| "refused".to_owned())
+            })
+        };
+        let saved = set("-time").unwrap();
+        set_config_blocking(AppConfig::default()).unwrap();
+        assert_eq!(compiler_options(), saved);
+        assert_eq!(set("-silent \"").unwrap_err(), "refused");
+        assert_eq!(compiler_options(), saved);
+        assert!(set("").unwrap().is_empty());
+        let stored = std::fs::read_to_string(config_path().unwrap()).unwrap();
+        assert!(!stored.contains("compiler_options"), "{stored}");
+
+        let edited: AppConfig =
+            serde_json::from_str(r#"{"mcp_port":65001,"compiler_options":{"pdflatex":3}}"#)
+                .unwrap();
+        assert_eq!(edited.mcp_port, 65001);
+        assert!(edited.compiler_options.is_empty());
         std::fs::remove_dir_all(&dir).ok();
     }
 

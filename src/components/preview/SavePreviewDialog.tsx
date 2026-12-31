@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ModalShell } from "@/components/ui/modal-shell";
 
-export function SavePreviewDialog({ saveOpen, closeSave, isImage = false, webPage = false, pdfIsStale, saveName, setSaveName, saving, hasDocument, submitSavePdf }: Readonly<{
+export function SavePreviewDialog({ saveOpen, closeSave, isImage = false, webPage = false, pdfIsStale, pdfIsPartial = false, saveName, setSaveName, saving, hasDocument, submitSavePdf }: Readonly<{
   saveOpen: boolean;
   closeSave: () => void;
   isImage?: boolean;
   webPage?: boolean;
   pdfIsStale: boolean;
+  pdfIsPartial?: boolean;
   saveName: string;
   setSaveName: (value: string) => void;
   saving: boolean;
@@ -21,6 +22,7 @@ export function SavePreviewDialog({ saveOpen, closeSave, isImage = false, webPag
   if (isImage) title = t(($) => $.preview.save.imageTitle);
   if (webPage) title = t(($) => $.preview.actions.saveHtml);
   let description = pdfIsStale ? t(($) => $.preview.save.staleDescription) : t(($) => $.preview.save.description);
+  if (pdfIsPartial) description = t(($) => $.preview.save.partialDescription);
   if (webPage) description = t(($) => $.preview.save.htmlDescription);
   return (
     <ModalShell

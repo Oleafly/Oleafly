@@ -21,6 +21,7 @@ import {
   type PreviewWorkspace,
   type PreviewWorkspaceCommand,
 } from "@/store/preview-workspace";
+import { useStopOnErrorStore } from "@/store/stop-on-error";
 import { activeTypstVariant, useTypstVariantStore } from "@/store/typst-variant";
 
 const FOREIGN = ["annotations:", "review:"];
@@ -65,7 +66,8 @@ function windowWorkspace(): PreviewWorkspace | null {
     ...workspace,
     compileRevision: compile.lastCompileCheckpoint?.outputRevision ?? 0,
     checkSyntaxBeforeCompile: compile.checkSyntaxBeforeCompile,
-    stopOnFirstError: compile.stopOnFirstError,
+    stopOnFirstError: useStopOnErrorStore.getState().selections[projectId] ?? null,
+    stopOnErrorByDefault: compile.stopOnFirstError,
     systemTexLocked: folderIsRestricted(useFolderAccessStore.getState(), projectId),
     typstVariant: activeTypstVariant(projectId, engine),
     livePreview: compile.livePreview,
@@ -135,7 +137,7 @@ export async function startPreviewWorkspaceBridge(): Promise<() => void> {
       );
   });
   const offModel = followMainPreviewWorkspace(schedule);
-  const offExtras = [useAiReviewRun, useFolderAccessStore, useTypstVariantStore].map((store) =>
+  const offExtras = [useAiReviewRun, useFolderAccessStore, useTypstVariantStore, useStopOnErrorStore].map((store) =>
     (store as { subscribe: (listener: () => void) => () => void }).subscribe(schedule),
   );
   const offDetached = usePreviewDetachedStore.subscribe(() => {

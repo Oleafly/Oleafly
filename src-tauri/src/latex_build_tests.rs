@@ -1,5 +1,6 @@
 use super::*;
-use oleafly_core::latex_build::{recipe_changed, record_recipe};
+use oleafly_core::compiler_options::{Compiler, CompilerOptions};
+use oleafly_core::latex_build::{build_changed, record_build};
 
 use crate::document_engine::{
     engine_for, prepare_compile_spec, with_latex_recipe, CompileOptions, CompileTarget,
@@ -174,13 +175,20 @@ fn switching_the_recipe_is_noticed_by_the_next_build() {
         run_first: "x".into(),
         ..recipe("Draft")
     };
-    assert!(!recipe_changed(out.path(), None));
-    assert!(recipe_changed(out.path(), Some(&draft)));
-    record_recipe(out.path(), Some(&draft));
-    assert!(!recipe_changed(out.path(), Some(&draft)));
-    assert!(recipe_changed(out.path(), None));
-    record_recipe(out.path(), None);
-    assert!(!recipe_changed(out.path(), None));
+    assert!(!build_changed(out.path(), None, &[]));
+    assert!(build_changed(out.path(), Some(&draft), &[]));
+    record_build(out.path(), Some(&draft), &[]);
+    assert!(!build_changed(out.path(), Some(&draft), &[]));
+    assert!(build_changed(out.path(), None, &[]));
+    record_build(out.path(), None, &[]);
+    assert!(!build_changed(out.path(), None, &[]));
+
+    let options = ["-latexoption=-8bit".to_owned()];
+    assert!(build_changed(out.path(), None, &options));
+    record_build(out.path(), None, &options);
+    assert!(!build_changed(out.path(), None, &options));
+    assert!(build_changed(out.path(), Some(&draft), &options));
+    assert!(build_changed(out.path(), None, &[]));
 }
 
 fn placed(project: &Path, out: &Path, recipe: &LatexRecipe) -> RecipeSteps {
@@ -205,7 +213,7 @@ fn the_pdf_is_found_where_the_steps_or_the_recipe_say() {
     let started = std::time::SystemTime::now();
     let mine = placed(folder.path(), &out, &steps(&["make"]));
     let adopt = |steps: &RecipeSteps, started| {
-        adopt_step_output(steps, folder.path(), &pdf, started).unwrap()
+        adopt_step_output(steps, folder.path(), &pdf, started, false).unwrap()
     };
     assert!(!adopt(&mine, started));
 
@@ -238,6 +246,14 @@ fn the_pdf_is_found_where_the_steps_or_the_recipe_say() {
     );
     assert!(adopt(&named, later));
     assert_eq!(std::fs::read(&pdf).unwrap(), b"named");
+
+    let adopt_failed = |steps: &RecipeSteps, started| {
+        adopt_step_output(steps, folder.path(), &pdf, started, true).unwrap()
+    };
+    for recipe in [&mine, &named] {
+        assert!(!adopt_failed(recipe, later));
+        assert!(adopt_failed(recipe, started));
+    }
 }
 
 #[test]
@@ -339,11 +355,45 @@ async fn real_latexmk_runs_code_first_reads_the_projects_rc_and_takes_arguments(
     assert!(output.contains("-file-line-error"), "{output}");
     assert!(log.contains("MARK draft"), "{log}");
     assert!(out.join("_oleafly_entry.pdf").is_file());
-    record_recipe(&out, Some(&draft));
+    record_build(&out, Some(&draft), &[]);
     let (output, log) = run(built(project, &out, None).await).await;
     assert!(!output.contains("RC WAS READ"), "{output}");
     assert!(log.contains("MARK final"), "{log}");
     assert!(engine_for("latexmk", "main.tex").is_ok());
+}
+
+#[tokio::test]
+async fn tectonic_gets_its_own_compiler_options_before_the_document() {
+    let folder = tempfile::tempdir().unwrap();
+    let mut compiler_options = CompilerOptions::default();
+    for (compiler, line) in [
+        (Compiler::Tectonic, "-Z paper-size=a4 --untrusted"),
+        (Compiler::Latexmk, "-time"),
+    ] {
+        compiler_options.set(compiler, line).unwrap();
+    }
+    let spec = prepare_compile_spec(
+        DocumentEngineId::Latex,
+        folder.path().join("build"),
+        folder.path().to_owned(),
+        CompileTarget::Main {
+            main_document: "main.tex",
+        },
+        CompileOptions {
+            compiler_options: Arc::new(compiler_options),
+            ..CompileOptions::default()
+        },
+    )
+    .await
+    .unwrap();
+    let end = spec.args.len() - 1;
+    assert!(spec.args[end].ends_with(".tex"), "{:?}", spec.args);
+    assert!(
+        spec.args.iter().any(|arg| arg == "-Zpaper-size=a4"),
+        "{:?}",
+        spec.args
+    );
+    assert!(!spec.args.iter().any(|arg| arg == "-time"));
 }
 
 #[test]

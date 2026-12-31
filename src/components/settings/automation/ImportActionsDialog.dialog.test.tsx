@@ -11,12 +11,19 @@ import { useActionStore } from "@/features/actions/store";
 import { testAction } from "@/features/actions/test-helpers";
 import { useSnippetStore } from "@/features/snippets/store";
 import { loadNamespace } from "@/i18n";
+import type { CompilerLines, CompilerOptionUse } from "@/lib/tauri";
 import english from "@/i18n/locales/en/automation.json" with { type: "json" };
 import { useFilesStore } from "@/store/files";
 import { useToastStore } from "@/store/toast";
 import { ImportActionsDialog } from "./ImportActionsDialog";
 
-const mocks = vi.hoisted(() => ({ pick: vi.fn(async (): Promise<PickedImportFile | null> => null), save: vi.fn(async (_actions: unknown[]) => undefined) }));
+const mocks = vi.hoisted(() => ({ pick: vi.fn(async (): Promise<PickedImportFile | null> => null), save: vi.fn(async (_actions: unknown[]) => undefined), check: vi.fn(), setOptions: vi.fn(async (lines: CompilerLines) => lines) }));
+vi.mock("@/lib/tauri", async (original) => ({
+  ...(await original<typeof import("@/lib/tauri")>()),
+  checkCompilerOptions: mocks.check,
+  compilerOptions: async () => ({ xelatex: "-8bit" }),
+  setCompilerOptions: mocks.setOptions,
+}));
 vi.mock("@/features/actions/store", async (original) => ({ ...(await original<typeof import("@/features/actions/store")>()), saveActions: mocks.save }));
 vi.mock("@/features/actions/ipc", () => ({
   pickActionImportFile: mocks.pick,
@@ -26,6 +33,7 @@ vi.mock("@/features/actions/ipc", () => ({
 
 const TEXMAKER = ["[texmaker]", "User\\Tool1=bibtex8 --wolfgang %", "User\\ToolName1=BibTeX8", "User\\Tool2=asy %.asy", "User\\ToolName2=Asymptote", "User\\Menu1=price", 'User\\Tag1="\\\\price{@}"', "User\\Menu2=price", 'User\\Tag2="\\\\Price{@}"'].join("\n");
 const TEXSTUDIO = ["[texmaker]", 'Tools\\Commands\\user0="makeglossaries ?m)"', "Tools\\User%20Order=user0", "Tools\\Display%20Names=Glossary"].join("\n");
+const checked = (...options: [string, CompilerOptionUse][]) => ({ problem: null, command: [], options: options.map(([text, use]) => ({ text, use })) });
 const snippets = vi.fn(async (_name: string, _text: string) => ({ records: [{}, {}] }));
 const saved = () => mocks.save.mock.calls.at(-1)?.[0] as Action[];
 const toasts = () => useToastStore.getState().toasts.map(({ message }) => message);
@@ -39,7 +47,7 @@ async function open() {
 }
 const drop = async (user: ReturnType<typeof userEvent.setup>, name: string, text: string) => user.upload(screen.getByTestId("action-import-file"), new File([text], name));
 
-beforeAll(() => loadNamespace("automation"));
+beforeAll(() => Promise.all([loadNamespace("automation"), loadNamespace("settings")]));
 beforeEach(() => {
   vi.clearAllMocks();
   useAutomationSettings.setState({ importing: false });
@@ -83,6 +91,38 @@ describe("importing from another editor", () => {
     await user.click(screen.getByRole("button", { name: "Import 1 item" }));
     await waitFor(() => expect(saved()).toMatchObject([{ name: "Glossary", group: "From TeXstudio", steps: [{ command: "makeglossaries ${BUILD_NAME}", folder: "build" }] }]));
     expect(snippets).not.toHaveBeenCalled();
+  });
+
+  it("takes over the compiler options that Oleafly can use, next to the ones already there", async () => {
+    mocks.check.mockResolvedValueOnce({
+      pdflatex: checked(["-synctex=1", "already_on"], ["%.tex", "not_an_option"]),
+      xelatex: checked(["-8bit", "added"], ["-file-line-error", "added"], ["--shell-escape", "runs_programs"]),
+      lualatex: checked(["--shell-escape", "runs_programs"]),
+    });
+    const user = await open();
+    const command = (id: string, options: string) => `Tools\\Commands\\${id}="${id} ${options} %.tex"`;
+    const text = ["[texmaker]", command("pdflatex", "-synctex=1"), command("xelatex", "-8bit -file-line-error --shell-escape"), command("lualatex", "--shell-escape")].join("\n");
+    await drop(user, "texstudio.ini", text);
+    const box = await screen.findByRole("checkbox", { name: /XeLaTeX/u });
+    expect(mocks.check).toHaveBeenCalledWith({ pdflatex: "-synctex=1 %.tex", xelatex: "-8bit -file-line-error --shell-escape %.tex", lualatex: "--shell-escape %.tex" }, false);
+    expect(screen.queryByText("pdfLaTeX")).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /LuaLaTeX/u })).toBeDisabled();
+    expect(screen.getAllByTestId("compiler-option-note-runs_programs")).toHaveLength(2);
+    expect(screen.getByText(english.import.compilerNote)).toBeInTheDocument();
+    await user.click(box);
+    expect(screen.queryByText(english.import.compilerNote)).not.toBeInTheDocument();
+    await user.click(box);
+    await user.click(screen.getByRole("button", { name: "Import 1 item" }));
+    await waitFor(() => expect(mocks.setOptions).toHaveBeenCalledWith({ xelatex: "-8bit -file-line-error" }));
+    expect(mocks.save).not.toHaveBeenCalled();
+    expect(toasts()).toEqual(["Imported options for 1 compiler"]);
+  });
+
+  it("finds nothing in a file whose compile commands were never changed", async () => {
+    mocks.check.mockResolvedValueOnce({ pdflatex: checked(["-synctex=1", "already_on"]) });
+    const user = await open();
+    await drop(user, "texstudio.ini", '[texmaker]\nTools\\Commands\\pdflatex="pdflatex -synctex=1 %.tex"');
+    expect(await screen.findByRole("alert")).toHaveTextContent("Oleafly found nothing to import in texstudio.ini.");
   });
 
   it("reads filtered LaTeX Workshop recipes from a picked VS Code settings.json", async () => {

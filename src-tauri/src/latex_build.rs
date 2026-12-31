@@ -192,8 +192,9 @@ pub(crate) fn adopt_step_output(
     working_dir: &Path,
     pdf: &Path,
     started: std::time::SystemTime,
+    failed: bool,
 ) -> std::io::Result<bool> {
-    let Some(found) = built_pdf(steps, working_dir, pdf, started) else {
+    let Some(found) = built_pdf(steps, working_dir, pdf, started, failed) else {
         return Ok(false);
     };
     if found != pdf {
@@ -219,18 +220,25 @@ fn built_pdf(
     working_dir: &Path,
     pdf: &Path,
     started: std::time::SystemTime,
+    failed: bool,
 ) -> Option<PathBuf> {
-    if let Some(named) = &steps.pdf {
-        return named.is_file().then(|| named.clone());
-    }
-    let file = format!("{}.pdf", steps.places.main_stem());
-    let in_build = steps.places.out_dir.join(&file);
-    if in_build.is_file() {
-        return Some(in_build);
-    }
     let started = started
         .checked_sub(std::time::Duration::from_secs(2))
         .unwrap_or(started);
+    let is_new = |path: &PathBuf| {
+        std::fs::metadata(path)
+            .and_then(|metadata| metadata.modified())
+            .is_ok_and(|modified| modified >= started)
+    };
+    let counts = |path: &PathBuf| path.is_file() && (!failed || is_new(path));
+    if let Some(named) = &steps.pdf {
+        return Some(named.clone()).filter(counts);
+    }
+    let file = format!("{}.pdf", steps.places.main_stem());
+    let in_build = steps.places.out_dir.join(&file);
+    if counts(&in_build) {
+        return Some(in_build);
+    }
     let main_folder = steps.places.main.parent().map(|folder| folder.join(&file));
     [
         Some(pdf.to_owned()),
@@ -239,11 +247,7 @@ fn built_pdf(
     ]
     .into_iter()
     .flatten()
-    .find(|path| {
-        std::fs::metadata(path)
-            .and_then(|metadata| metadata.modified())
-            .is_ok_and(|modified| modified >= started)
-    })
+    .find(is_new)
 }
 
 #[tauri::command]

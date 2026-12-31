@@ -466,7 +466,7 @@ describe("app steps", () => {
     expect(run().steps[0].note).toBe("The document didn't compile.");
     recompile.mockResolvedValue({ ok: true } as never);
     expect(await start("a")).toBe("ok");
-    expect(recompile).toHaveBeenCalledWith({ fromScratch: false });
+    expect(recompile).toHaveBeenCalledWith({});
   });
 
   it("prefills the assistant with the selection and asks for approval on every run", async () => {

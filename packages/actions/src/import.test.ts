@@ -7,7 +7,7 @@ const brief = (item: ImportedItem) =>
     ? [item.name, ...item.steps.map((step) => (step.kind === "program" ? step.command : step.kind === "app" ? `@${step.command}` : step.kind)), item.keys].filter(Boolean)
     : item.kind === "snippet"
       ? [item.name, item.body, item.trigger, item.keys].filter(Boolean)
-      : [item.name, "skipped"];
+      : [item.name, item.kind === "compiler" ? item.options : "skipped"];
 
 describe("Qt settings files", () => {
   it("reads quotes, lists, escapes and encoded keys", () => {
@@ -48,9 +48,36 @@ describe("Texmaker", () => {
   });
 });
 
+describe("the compile commands of an editor", () => {
+  const TEXSTUDIO = {
+    pdflatex: 'pdflatex="pdflatex -synctex=1 -interaction=nonstopmode %.tex"',
+    xelatex: 'xelatex="\\"C:\\\\Program Files\\\\TeX\\\\XeLaTeX.exe\\" --shell-escape -8bit %.tex | bibtex %"',
+    lualatex: "lualatex=lualatex",
+    latexmk: 'latexmk="latexmk -pdf -silent -synctex=1 %"',
+  };
+  const texstudio = (lines: typeof TEXSTUDIO) => importTexstudio(["[texmaker]", ...Object.values(lines).map((line) => `Tools\\Commands\\${line}`)].join("\n"), []).map(brief);
+
+  it("come from TeXstudio without the program, the next command and an untouched latexmk", () => {
+    expect(texstudio(TEXSTUDIO)).toEqual([
+      ["pdflatex", "-synctex=1 -interaction=nonstopmode %.tex"],
+      ["xelatex", "--shell-escape -8bit %.tex"],
+    ]);
+    const changed = { ...TEXSTUDIO, latexmk: 'latexmk="latexmk -pdf -time %"', xelatex: 'xelatex="my-xelatex -8bit %"' };
+    expect(texstudio(changed).slice(1)).toEqual([["latexmk", "-pdf -time %"]]);
+  });
+
+  it("come from Texmaker, where latexmk has its own command inside", () => {
+    const latexmk = (options: string) => `Tools\\Latexmk="\\"latexmk\\" ${options} %.tex"`;
+    const untouched = '-e \\"$pdflatex=q/pdflatex -synctex=1 -interaction=nonstopmode/\\" -pdf';
+    const read = (options: string) => importTexmaker(["[texmaker]", 'Tools\\Pdflatex="\\"pdflatex\\" -file-line-error %.tex"', latexmk(options)].join("\n")).map(brief);
+    expect(read(untouched)).toEqual([["pdflatex", "-file-line-error %.tex"]]);
+    expect(read(`${untouched} -time`)[1]).toEqual(["latexmk", '-e "$pdflatex=q/pdflatex -synctex=1 -interaction=nonstopmode/" -pdf -time %.tex']);
+  });
+});
+
 describe("TeXstudio", () => {
-  it("reads only the commands a person added", () => {
-    const ini = ["[texmaker]", 'Tools\\Commands\\pdflatex="pdflatex -synctex=1 %.tex"', 'Tools\\Commands\\user0="txs:///compile | makeglossaries ?m)"', "Tools\\Commands\\crop=pdfcrop ?am.pdf", "Tools\\User%20Order=user0, crop", 'Tools\\Display%20Names="Glossary build", "Crop, please"'].join("\n");
+  it("reads the commands a person added", () => {
+    const ini = ["[texmaker]", 'Tools\\Commands\\user0="txs:///compile | makeglossaries ?m)"', "Tools\\Commands\\crop=pdfcrop ?am.pdf", "Tools\\User%20Order=user0, crop", 'Tools\\Display%20Names="Glossary build", "Crop, please"'].join("\n");
     expect(importTexstudio(ini, []).map(brief)).toEqual([
       ["Glossary build", "@recompile", "makeglossaries ${BUILD_NAME}"],
       ["Crop, please", "pdfcrop ${PDF_FILE}"],

@@ -7,6 +7,7 @@ import {
   useSettingsStore,
   type DefaultLatexEngine,
 } from "@/store/settings";
+import { LatexCompileSettings, resetLatexCompiling, useLatexCompileChanged } from "./LatexCompileSettings";
 import { TexPackagesSection } from "./TexPackagesSection";
 import {
   hasPandoc,
@@ -46,6 +47,7 @@ import {
   typstInstallPercent,
   useTypstToolchainStore,
 } from "@/store/typst-toolchain";
+import { COMPILER_OPTIONS_SETTINGS_TARGET } from "@/store/compiler-options";
 import { useFilesStore } from "@/store/files";
 import { openTypstUpgrade } from "@/components/typst-upgrade/open";
 import { newerInstalledTypstVersions, projectTypstVersion } from "@/components/typst-upgrade/versions";
@@ -152,6 +154,7 @@ type EngineTab = (typeof ENGINE_TABS)[number];
 
 function engineTabForTarget(target: string | null): EngineTab | null {
   if (target === TYPST_SETTINGS_TARGET) return "typst";
+  if (target === COMPILER_OPTIONS_SETTINGS_TARGET) return "latex";
   return notebookToolForSettingsTarget(target);
 }
 
@@ -461,8 +464,8 @@ export function EngineSection() {
   const cancellingInstall = useEngineStore((s) => s.cancellingInstall);
   const defaultLatexEngine = useSettingsStore((s) => s.defaultLatexEngine);
   const setDefaultLatexEngine = useSettingsStore((s) => s.setDefaultLatexEngine);
-  const resetEnginePreferences = useSettingsStore((s) => s.resetEnginePreferences);
   const engineChanged = useSettingsStore((s) => sectionDiffersFromDefaults("engine", s));
+  const compilingChanged = useLatexCompileChanged();
   const installPhase = useEngineStore((s) => s.installPhase);
   const partialDownloadBytes = useEngineStore((s) => s.partialDownloadBytes);
   const distros = useEngineStore((s) => s.distributions) ?? NO_DISTRIBUTIONS;
@@ -472,11 +475,13 @@ export function EngineSection() {
   const setScrollTarget = useSettingsStore((s) => s.setSettingsScrollTarget);
   const [tab, setTab] = useSettingsTab("engine", () => engineTabForTarget(scrollTarget) ?? "latex", ENGINE_TABS);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const [optionsRevealed, setOptionsRevealed] = useState(0);
   useEffect(() => {
     const target = engineTabForTarget(scrollTarget);
     if (!target) return;
     setTab(target);
     setScrollTarget(null);
+    if (scrollTarget === COMPILER_OPTIONS_SETTINGS_TARGET) setOptionsRevealed((count) => count + 1);
   }, [scrollTarget, setScrollTarget, setTab]);
 
   useEffect(() => {
@@ -623,6 +628,8 @@ export function EngineSection() {
           );
         })}
       </div>
+
+      <LatexCompileSettings revealOptions={optionsRevealed} />
 
       <div className="flex items-center gap-1.5">
         <SectionHeading>
@@ -784,8 +791,11 @@ export function EngineSection() {
       </TabsContent>
       <ResetToDefaults
         sectionName={t(($) => $.settings.engine.sectionName)}
-        onReset={resetEnginePreferences}
-        changed={engineChanged}
+        onReset={() => {
+          useSettingsStore.getState().resetEnginePreferences();
+          resetLatexCompiling();
+        }}
+        changed={engineChanged || compilingChanged}
       />
       <ConfirmationDialog
         open={confirmingRemove}

@@ -18,6 +18,8 @@ import {
 } from "@/store/compile";
 import {
   sameCompileOutput,
+  shownCheckpoint,
+  shownSources,
   type CompileSuccessCheckpoint,
 } from "@/lib/compile-checkpoint";
 import {
@@ -74,7 +76,7 @@ export function currentSyncTexContext(
   expectedCheckpoint: CompileSuccessCheckpoint | null = null,
 ): SyncTexContext | null {
   const compile = useCompileStore.getState();
-  const checkpoint = compile.lastCompileCheckpoint;
+  const checkpoint = shownCheckpoint(compile);
   const files = useFilesStore.getState();
   if (
     !checkpoint ||
@@ -89,7 +91,7 @@ export function currentSyncTexContext(
   if (fresh) {
     return [checkpoint, null];
   }
-  const snapshot = compile.compiledSources;
+  const snapshot = shownSources(compile);
   if (!snapshot) return null;
   return [checkpoint, snapshot];
 }

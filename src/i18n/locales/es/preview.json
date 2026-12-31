@@ -78,6 +78,7 @@
     "downloadImage": "Descargar la imagen",
     "downloadPdf": "Descargar el PDF",
     "downloadStalePdf": "Descargar el PDF desactualizado",
+    "downloadPartialPdf": "Descargar el PDF parcial",
     "saveImage": "Guardar la imagen en el proyecto",
     "savePdf": "Guardar el PDF en el proyecto",
     "invert": "Invertir los colores de la vista previa del PDF",
@@ -92,6 +93,7 @@
     "fullscreen": "Vista previa a pantalla completa",
     "exitFullscreen": "Salir de la pantalla completa",
     "retryCompile": "Volver a compilar",
+    "compileDespiteErrors": "Compilar a pesar de los errores",
     "chooseEngine": "Elegir motor",
     "installJapanese": "Instalar compatibilidad con japonés (unos 450 MB)",
     "useCompiler": "Usar {{compiler}}",
@@ -128,11 +130,19 @@
     "syncTexAvailable": "La sincronización con el código usa la línea sin cambios más cercana para las ediciones.",
     "syncTexUnavailable": "La sincronización con el código necesita una compilación actualizada."
   },
+  "partial": {
+    "badge": "PDF parcial",
+    "badgeLabel": "PDF parcial. Abrir el registro.",
+    "explanation": "La compilación tuvo errores, así que puede que falten partes de este PDF o que se vean mal.",
+    "edited": "El código fuente ha cambiado desde entonces.",
+    "openLog": "Haz clic para abrir el registro."
+  },
   "save": {
     "title": "Guardar el PDF en el proyecto",
     "imageTitle": "Guardar la imagen en el proyecto",
     "close": "Cerrar el diálogo de guardado",
     "staleDescription": "Guarda en el árbol del proyecto el PDF desactualizado que se muestra. No representa la revisión activa.",
+    "partialDescription": "Guarda en el árbol del proyecto el PDF parcial que se muestra. Su compilación tuvo errores, así que puede que falten partes.",
     "description": "Guarda en el árbol del proyecto el PDF que se muestra (se confirma con Git).",
     "nameLabel": "Nombre con el que se guarda en el proyecto",
     "namePlaceholder": "documento.pdf",

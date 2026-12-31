@@ -151,6 +151,14 @@
       "keywords": "recept build bouwen latexmkrc argumenten concept stappen",
       "label": "Buildrecepten bewerken"
     },
+    "compilerOptions": {
+      "label": "Compileropties bewerken",
+      "keywords": "compiler opties vlaggen argumenten opdrachtregel compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Compileren ondanks fouten",
+      "keywords": "compileren opnieuw ondanks fouten forceren onvolledige pdf compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "opmaken netjes inspringen typstyle typst format",
       "label": "Document opmaken"
@@ -549,12 +557,16 @@
       "tectonic": "Tectonic <note>[ingebouwd]</note>",
       "title": "Compiler (dit project)",
       "uplatex": "upLaTeX <note>[systeem-TeX]</note>",
-      "xelatex": "XeLaTeX <note>[systeem-TeX]</note>"
+      "xelatex": "XeLaTeX <note>[systeem-TeX]</note>",
+      "options": "Compileropties"
     },
     "errors": {
       "continue": "Toch proberen te compileren bij fouten",
+      "defaultContinue": "Standaard (proberen bij fouten)",
+      "defaultStop": "Standaard (stoppen bij de eerste fout)",
+      "help": "Standaard volgt Instellingen > Engines > LaTeX. Een keuze die je hier maakt, geldt voor dit project op deze computer. Als Oleafly ondanks fouten probeert te compileren, wordt de PDF die eruit komt getoond en als onvolledig gemarkeerd.",
       "stop": "Stoppen bij de eerste fout",
-      "title": "Omgaan met compileerfouten"
+      "title": "Compileerfouten (dit project)"
     },
     "fromScratch": "Helemaal opnieuw compileren",
     "wholeProject": "Hele Quarto-project renderen",

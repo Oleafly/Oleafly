@@ -78,6 +78,7 @@
     "downloadImage": "Download image",
     "downloadPdf": "Download PDF",
     "downloadStalePdf": "Download stale, non-current PDF",
+    "downloadPartialPdf": "Download partial PDF",
     "saveImage": "Save image to project",
     "savePdf": "Save PDF to project",
     "invert": "Invert PDF preview colors",
@@ -92,6 +93,7 @@
     "fullscreen": "Fullscreen preview",
     "exitFullscreen": "Exit fullscreen",
     "retryCompile": "Retry compile",
+    "compileDespiteErrors": "Compile despite errors",
     "chooseEngine": "Choose engine",
     "installJapanese": "Install Japanese support (about 450 MB)",
     "useCompiler": "Use {{compiler}}",
@@ -127,11 +129,19 @@
     "syncTexAvailable": "Source sync uses the nearest unchanged line for edits.",
     "syncTexUnavailable": "Source sync needs a current compile."
   },
+  "partial": {
+    "badge": "Partial PDF",
+    "badgeLabel": "Partial PDF. Open the log.",
+    "explanation": "The compile had errors, so parts of this PDF may be missing or look wrong.",
+    "edited": "The source has changed since.",
+    "openLog": "Click to open the log."
+  },
   "save": {
     "title": "Save PDF to project",
     "imageTitle": "Save image to project",
     "close": "Close save dialog",
     "staleDescription": "Saves the displayed stale PDF into the project tree. It does not represent the active revision.",
+    "partialDescription": "Saves the displayed partial PDF into the project tree. Its compile had errors, so parts may be missing.",
     "description": "Saves the displayed PDF into the project tree (committed via Git).",
     "nameLabel": "Project save name",
     "namePlaceholder": "document.pdf",

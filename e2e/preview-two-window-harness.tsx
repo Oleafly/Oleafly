@@ -907,6 +907,23 @@ async function mainFrame() {
       offer: { kind: "engine-gap", projectId: PROJECT, findings: [] },
     });
   }
+  if (start === "partial") {
+    useCompileStore.setState({
+      status: "error",
+      pdfBytes: null,
+      lastCompileCheckpoint: null,
+      compiledSources: null,
+      lastAttemptIdentity: { projectId: PROJECT, mainDocument: MAIN_DOC, projectRevision: 2, requestGeneration: 1 },
+      partialOutput: {
+        bytes,
+        checkpoint: { ...checkpoint, outputKind: "partial", outputRevision: 0 },
+        sources: { fsEpoch: 0, texts: { [MAIN_DOC]: compiledText } } as never,
+      },
+      failureReason: "The compile finished with errors.",
+      log: "! LaTeX Error: Unicode character \u0627 (U+0627)\n               not set up for use with LaTeX.",
+      errors: [{ kind: "error", message: "Unicode character \u0627 (U+0627) not set up for use with LaTeX.", file: MAIN_DOC, line: 4 } as never],
+    });
+  }
   if (start === "html") {
     useFilesStore.setState({
       mainDoc: "report.qmd",

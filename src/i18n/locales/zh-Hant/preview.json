@@ -78,6 +78,7 @@
     "downloadImage": "下載圖片",
     "downloadPdf": "下載 PDF",
     "downloadStalePdf": "下載已過期、非目前版本的 PDF",
+    "downloadPartialPdf": "下載不完整 PDF",
     "saveImage": "將圖片儲存到專案",
     "savePdf": "將 PDF 儲存到專案",
     "invert": "反轉 PDF 預覽顏色",
@@ -92,6 +93,7 @@
     "fullscreen": "全螢幕預覽",
     "exitFullscreen": "結束全螢幕",
     "retryCompile": "重試編譯",
+    "compileDespiteErrors": "即使有錯誤也編譯",
     "chooseEngine": "選擇引擎",
     "installJapanese": "安裝日文支援（約 450 MB）",
     "useCompiler": "使用 {{compiler}}",
@@ -126,11 +128,19 @@
     "syncTexAvailable": "對編輯過的內容，原始碼同步會使用最接近的未變更行。",
     "syncTexUnavailable": "原始碼同步需要目前版本的編譯結果。"
   },
+  "partial": {
+    "badge": "不完整 PDF",
+    "badgeLabel": "不完整 PDF。開啟記錄檔。",
+    "explanation": "編譯時發生錯誤，因此這份 PDF 的部分內容可能缺漏或顯示異常。",
+    "edited": "原始檔在此之後已有變更。",
+    "openLog": "按一下即可開啟記錄檔。"
+  },
   "save": {
     "title": "將 PDF 儲存到專案",
     "imageTitle": "將圖片儲存到專案",
     "close": "關閉儲存對話框",
     "staleDescription": "將顯示中、已過期的 PDF 儲存到專案檔案樹。它不是使用中的修訂版本。",
+    "partialDescription": "將顯示中的不完整 PDF 儲存到專案檔案樹。編譯時發生錯誤，因此部分內容可能缺漏。",
     "description": "將顯示中的 PDF 儲存到專案檔案樹（透過 Git 提交）。",
     "nameLabel": "專案中的儲存名稱",
     "namePlaceholder": "文件.pdf",

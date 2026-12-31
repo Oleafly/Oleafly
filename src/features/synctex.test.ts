@@ -30,6 +30,7 @@ const mocks = vi.hoisted(() => ({
     filesystemEpoch: number;
     texts: Record<string, string>;
   },
+  partialOutput: null as unknown,
   index: {
     texts: {} as Record<string, string>,
   },
@@ -106,6 +107,7 @@ vi.mock("@/store/compile", () => ({
     getState: () => ({
       lastCompileCheckpoint: mocks.compileCheckpoint,
       compiledSources: mocks.compiledSnapshot,
+      partialOutput: mocks.partialOutput,
     }),
   },
 }));
@@ -366,6 +368,17 @@ describe("stale SyncTeX source translation", () => {
     );
 
     expect(mocks.gotoLine).toHaveBeenCalledWith(4);
+  });
+
+  it("maps against the partial PDF on screen, not the last good one", async () => {
+    const partial = { ...mocks.compileCheckpoint, outputKind: "partial" as const, outputRevision: 0, outputId: "pdf-v1:4:000000000000000b" };
+    mocks.partialOutput = { bytes: new Uint8Array([1]), checkpoint: partial, sources: mocks.compiledSnapshot };
+    try {
+      expect(canUseSyncTexForCheckpoint(partial)).toBe(true);
+      expect(canUseSyncTexForCheckpoint(mocks.compileCheckpoint)).toBe(false);
+    } finally {
+      mocks.partialOutput = null;
+    }
   });
 
   it("translates the live cursor back to its compiled source line", async () => {

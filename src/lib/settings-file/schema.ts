@@ -62,7 +62,8 @@ import { isLintRuleName } from "@/lib/proofreading/lint-profile";
 import type { ThemePreference } from "@/lib/theme";
 import { parseThemeCustomizationImport, type ThemeCustomization } from "@/lib/theme-customization";
 import { themePresetIds } from "@/lib/theme-presets";
-import type { AppConfig, Persona, SavedInstruction } from "@/lib/tauri";
+import type { AppConfig, CompilerLines, Persona, SavedInstruction } from "@/lib/tauri";
+import { COMPILER_IDS } from "@/lib/tex-compilers";
 import type { CompileMode } from "@/store/compile";
 import { DICTATION_ENTER_ACTIONS, type SharedDictation } from "@/store/dictation";
 import {
@@ -159,6 +160,7 @@ export type ConfigPreferences = Pick<
   research_notifications: boolean;
   research_command_network: boolean;
   research_time_budget_minutes: number;
+  compiler_options: CompilerLines;
 };
 
 export interface KeymapPreferences {
@@ -194,6 +196,7 @@ export interface SettingsPlan {
   compile: Partial<CompilePreferences>;
   dictation: Partial<SharedDictation>;
   config: Partial<ConfigPreferences>;
+  compilerOptions?: CompilerLines;
 }
 
 export interface SettingField {
@@ -255,6 +258,22 @@ function dictation<K extends keyof SharedDictation>(key: K, values: readonly Sha
     if (value !== null) plan.dictation[key] = value;
   });
 }
+
+const compilerLine = text(16_384);
+
+const compilerLines: ValueType<CompilerLines> = {
+  parse: (raw) => {
+    if (!isRecord(raw)) return fail({ kind: "object" });
+    const lines: CompilerLines = {};
+    for (const compiler of COMPILER_IDS) {
+      if (!Object.hasOwn(raw, compiler)) continue;
+      const line = compilerLine.parse(raw[compiler]);
+      if (!line.ok) return fail(line.issue, compiler);
+      lines[compiler] = line.value;
+    }
+    return ok(lines);
+  },
+};
 
 const MODIFIERS = ["Mod", "Ctrl", "Alt", "Shift"] as const;
 const MODIFIER_NAMES: ReadonlyMap<string, (typeof MODIFIERS)[number]> = new Map([
@@ -937,6 +956,9 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   compile("engine.compile.checkSyntaxFirst", "checkSyntaxBeforeCompile", bool),
   compile("engine.compile.stopOnFirstError", "stopOnFirstError", bool),
   compile("engine.compile.followOpenFile", "followOpenFile", bool),
+  field("engine.compilerOptions", compilerLines, (snapshot) => snapshot.config?.compiler_options, (value, plan) => {
+    plan.compilerOptions = value;
+  }),
 
   field("shortcuts.profile", text(80, { required: true }), (snapshot) => snapshot.keymap.active, (value, plan) => {
     plan.keymap.active = value;

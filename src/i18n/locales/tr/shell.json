@@ -151,6 +151,14 @@
       "keywords": "tarif derleme latexmkrc argümanlar taslak adımlar recipe build arguments draft steps",
       "label": "Derleme tariflerini düzenle"
     },
+    "compilerOptions": {
+      "label": "Derleyici seçeneklerini düzenle",
+      "keywords": "derleyici seçenekleri parametreler argümanlar komut satırı compiler options flags arguments command line pdflatex xelatex lualatex latexmk tectonic"
+    },
+    "despiteErrors": {
+      "label": "Hatalara rağmen derle",
+      "keywords": "derle yeniden derle hatalara rağmen zorla kısmi pdf compile recompile despite errors force partial pdf"
+    },
     "formatDocument": {
       "keywords": "biçimlendir düzenle girinti typstyle typst format tidy indent",
       "label": "Belgeyi biçimlendir"
@@ -549,12 +557,16 @@
       "tectonic": "Tectonic <note>[yerleşik]</note>",
       "title": "Derleyici (bu proje)",
       "uplatex": "upLaTeX <note>[sistem TeX]</note>",
-      "xelatex": "XeLaTeX <note>[sistem TeX]</note>"
+      "xelatex": "XeLaTeX <note>[sistem TeX]</note>",
+      "options": "Derleyici seçenekleri"
     },
     "errors": {
       "continue": "Hatalara rağmen derlemeyi dene",
+      "defaultContinue": "Varsayılan (hatalara rağmen dene)",
+      "defaultStop": "Varsayılan (ilk hatada dur)",
+      "help": "Varsayılan seçeneği Ayarlar > Motorlar > LaTeX bölümündeki ayarı izler. Burada yaptığınız seçim bu bilgisayarda bu projeye uygulanır. Oleafly hatalara rağmen derlemeyi denediğinde ortaya çıkan PDF'i gösterir ve kısmi olarak işaretler.",
       "stop": "İlk hatada dur",
-      "title": "Derleme hatası işleme"
+      "title": "Derleme hataları (bu proje)"
     },
     "fromScratch": "Sıfırdan yeniden derle",
     "wholeProject": "Quarto projesinin tamamını işle",

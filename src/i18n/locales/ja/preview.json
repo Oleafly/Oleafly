@@ -78,6 +78,7 @@
     "downloadImage": "画像をダウンロード",
     "downloadPdf": "PDF をダウンロード",
     "downloadStalePdf": "古い（最新ではない）PDF をダウンロード",
+    "downloadPartialPdf": "不完全な PDF をダウンロード",
     "saveImage": "画像をプロジェクトに保存",
     "savePdf": "PDF をプロジェクトに保存",
     "invert": "PDF プレビューの色を反転",
@@ -92,6 +93,7 @@
     "fullscreen": "全画面プレビュー",
     "exitFullscreen": "全画面を終了",
     "retryCompile": "コンパイルを再試行",
+    "compileDespiteErrors": "エラーがあってもコンパイル",
     "chooseEngine": "エンジンを選択",
     "installJapanese": "日本語対応をインストール（約 450 MB）",
     "useCompiler": "{{compiler}} を使う",
@@ -126,11 +128,19 @@
     "syncTexAvailable": "ソース同期では、編集した箇所について最も近い未変更の行を使います。",
     "syncTexUnavailable": "ソース同期には最新のコンパイルが必要です。"
   },
+  "partial": {
+    "badge": "不完全な PDF",
+    "badgeLabel": "不完全な PDF です。ログを開きます。",
+    "explanation": "コンパイルでエラーが発生したため、この PDF は一部が欠けていたり、表示が崩れていたりする可能性があります。",
+    "edited": "その後、ソースが変更されています。",
+    "openLog": "クリックするとログが開きます。"
+  },
   "save": {
     "title": "PDF をプロジェクトに保存",
     "imageTitle": "画像をプロジェクトに保存",
     "close": "保存ダイアログを閉じる",
     "staleDescription": "表示中の古い PDF をプロジェクトツリーに保存します。この PDF は現在のリビジョンを反映していません。",
+    "partialDescription": "表示中の不完全な PDF をプロジェクトツリーに保存します。コンパイルでエラーが発生したため、一部が欠けている可能性があります。",
     "description": "表示中の PDF をプロジェクトツリーに保存します（Git でコミットされます）。",
     "nameLabel": "プロジェクト内での保存名",
     "namePlaceholder": "document.pdf",

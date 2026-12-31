@@ -19,6 +19,7 @@ import { isNotebookEngine } from "@/lib/notebook-engines";
 import { pickSavePath } from "@/lib/native-file-dialog";
 import { useFilesStore } from "@/store/files";
 import { isCompileCheckpointCurrent, useCompileStore } from "@/store/compile";
+import { shownPdfBytes } from "@/lib/compile-checkpoint";
 import { usePdfViewStore } from "@/store/pdf-view";
 import { useSettingsStore } from "@/store/settings";
 import { notifyError, toast } from "@/lib/toast";
@@ -231,8 +232,8 @@ function typstContentNotice(notes: Partial<ExportOutcome> | undefined): ExportNo
 }
 
 function compiledOutputNotice(): ExportNotice | undefined {
-  const { status, lastCompileCheckpoint } = useCompileStore.getState();
-  if (status === "error" || status === "unavailable") {
+  const { status, lastCompileCheckpoint, partialOutput } = useCompileStore.getState();
+  if (partialOutput || status === "error" || status === "unavailable") {
     return (names) => i18n.t(($) => $.core.export.savedAfterFailedCompile, names);
   }
   if (isCompileCheckpointCurrent(lastCompileCheckpoint)) return undefined;
@@ -249,7 +250,7 @@ function compiledPdfMatchesPreview(): boolean {
 export async function exportCurrentPdf(): Promise<void> {
   const { projectId, projectName } = useFilesStore.getState();
   if (!projectId) return;
-  if (!useCompileStore.getState().pdfBytes) {
+  if (!shownPdfBytes(useCompileStore.getState())) {
     toast.info(i18n.t(($) => $.shell.toolbar.compilePdfFirst));
     return;
   }
@@ -264,7 +265,7 @@ export async function exportCurrentPdf(): Promise<void> {
     });
     if (!dest) return;
     assertProjectOpen(projectId);
-    const { pdfBytes } = useCompileStore.getState();
+    const pdfBytes = shownPdfBytes(useCompileStore.getState());
     if (!pdfBytes) return;
     const notice = compiledOutputNotice();
     await exportPdf(projectId, dest, compiledPdfMatchesPreview() ? undefined : uint8ToBase64(pdfBytes));
@@ -344,7 +345,7 @@ export async function exportCurrentPagePng(scale = 3, mainDoc = resolveEffective
 
 export async function exportCurrentImagePng(scale = 3): Promise<void> {
   const { projectId, projectName } = useFilesStore.getState();
-  if (!projectId || !useCompileStore.getState().pdfBytes || documentExportInFlight) return;
+  if (!projectId || !shownPdfBytes(useCompileStore.getState()) || documentExportInFlight) return;
   noteUnreviewedSuggestions(projectId, "export");
   const name = exportFileStem(projectName, "figure");
   documentExportInFlight = true;
@@ -357,7 +358,7 @@ export async function exportCurrentImagePng(scale = 3): Promise<void> {
     });
     if (!dest) return;
     assertProjectOpen(projectId);
-    const { pdfBytes } = useCompileStore.getState();
+    const pdfBytes = shownPdfBytes(useCompileStore.getState());
     if (!pdfBytes) return;
     const notice = compiledOutputNotice();
     const dataUrl = await renderExportedPage(pdfBytes, usePdfViewStore.getState().page, scale);

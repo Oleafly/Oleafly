@@ -82,6 +82,7 @@ vi.mock("@/store/compile", async () => {
   return {
     useCompileStore,
     isCompileCheckpointCurrent: () => false,
+    showHeldPdfOf: vi.fn(),
     stopOutdatedAutomaticCompile: mocks.stopOutdatedAutomaticCompile,
     typstLivePreviewWanted: mocks.typstLivePreviewWanted,
   };

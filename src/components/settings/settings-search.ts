@@ -124,6 +124,7 @@ export const SETTINGS_SEARCH_TABS: Readonly<Record<string, string>> = {
   "mcp.section": "oleafly-mcp",
   "engine.defaultEngine": "latex",
   "engine.choices": "latex",
+  "engine.compiling": "latex",
   "engine.distributions": "latex",
   "engine.packages": "latex",
   "engine.tagging": "latex",

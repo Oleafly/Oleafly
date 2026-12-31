@@ -1826,6 +1826,67 @@
         "name": "Tectonic (inbyggd)"
       }
     },
+    "compiling": {
+      "heading": "Kompilering",
+      "despiteErrors": {
+        "label": "Försök kompilera trots fel",
+        "description": "Fortsätter förbi LaTeX-fel och visar PDF-filen som skapas, märkt som ofullständig. Stäng av det för att stoppa vid första felet. Varje projekt kan välja själv i kompileringsmenyn."
+      },
+      "checkSyntax": {
+        "label": "Kontrollera syntaxen före kompilering",
+        "description": "Letar efter oavslutade miljöer, klamrar och matematik innan kompilatorn körs. När något hittas kompileras ingenting förrän du rättar det eller väljer Kompilera trots fel."
+      },
+      "options": {
+        "title": "Kompilatoralternativ",
+        "description": "Extra alternativ för varje kompilator. De gäller alla projekt på den här datorn.",
+        "none": "Inga extra alternativ",
+        "inputLabel": "Alternativ för {{compiler}}",
+        "add": "Lägg till ett alternativ för {{compiler}}",
+        "useful": "Användbara alternativ",
+        "reset": "Återställ {{compiler}}",
+        "resetAll": "Återställ allt",
+        "systemTex": "Systemets TeX: {{distribution}}",
+        "noSystemTex": "Systemets TeX (hittades inte på den här datorn)",
+        "systemTexHelp": "latexmk kör den kompilator du väljer i kompileringsmenyn. Alternativen för själva latexmk gäller för alla.",
+        "yourDistribution": "Din TeX-distribution",
+        "command": "Kommando för {{compiler}}",
+        "commandHelp": "Det här är vad Oleafly kör, med kortare sökvägar. Dina alternativ är markerade.",
+        "oneProject": "Om du vill använda alternativ i bara ett projekt skapar du ett byggrecept i projektets kompileringsmeny.",
+        "phitex": "PhiTeX kan inte ta emot de här alternativen. Om du anger några för pdfLaTeX eller XeLaTeX kompileras de dokumenten av din TeX-distribution i stället.",
+        "saveFailed": "Det gick inte att spara kompilatoralternativen.",
+        "lineErrors": {
+          "open_quote": "Den här raden har ett citattecken som aldrig avslutas, så den sparas inte.",
+          "too_long": "Den här raden är för lång, så den sparas inte."
+        },
+        "benefits": {
+          "a4Pages": "Skapa A4-sidor när inget paket anger sidstorleken",
+          "fileAndLine": "Inled varje fel i loggen med fil och rad",
+          "installPackages": "Installera saknade paket under kompileringen",
+          "keepTabs": "Behåll tabbar i kodlistningar som skriver ut ^^I",
+          "moreMemory": "Ge TeX mer minne när det stoppar med ”TeX capacity exceeded”",
+          "moreRuns": "Kör TeX tre gånger till efter den första körningen",
+          "noBibliography": "Kör aldrig BibTeX eller Biber",
+          "shiftJis": "Läs dokument som sparats som Shift JIS",
+          "shortLog": "Håll kompileringsloggen kort",
+          "stepTimes": "Visa hur lång tid varje steg tar"
+        },
+        "uses": {
+          "unknown": "Oleafly känner inte till det här alternativet. Det skickas som du skrev det, och kompilatorn kan neka det.",
+          "not_here": "Skickas inte med. {{distribution}} har inte det här alternativet.",
+          "already_on": "Redan på vid varje kompilering.",
+          "set_by_oleafly": "Skickas inte med. Oleafly ställer in detta själv för att kunna hitta PDF-filen och loggen.",
+          "error_setting": "Skickas inte med. Inställningen ”{{setting}}” styr detta.",
+          "runs_programs": "Skickas inte med eftersom det kan köra program på den här datorn. När ett projekt behöver externa kommandon frågar Oleafly dig först.",
+          "needs_value": "Skickas inte med. Det här alternativet behöver ett värde.",
+          "needs_number": "Skickas inte med. Det här alternativet behöver ett heltal.",
+          "loses_sync": "Skickas med. Med det går det inte att klicka sig mellan källkoden och PDF-filen.",
+          "no_effect": "Skickas inte med. Det har bara effekt när TeX-formaten byggs. Använd {{option}} i stället.",
+          "other_task": "Skickas inte med. Det hjälper inte till att skapa PDF-filen.",
+          "characters": "Skickas inte med. Ett alternativ får bara innehålla bokstäver, siffror och dessa tecken: - _ . , / : = + @",
+          "not_an_option": "Utelämnat. Bara alternativ som börjar med ett bindestreck skickas med."
+        }
+      }
+    },
     "defaultEngine": {
       "heading": "Standardmotor för kompilering",
       "tooltip": "Gäller nya projekt. Varje projekt nålar fast sin egen motor i project.json, så medarbetare som öppnar samma projekt kompilerar det på samma sätt oavsett den här inställningen."
