@@ -55,6 +55,10 @@ describe("createSourceEditor", () => {
     element.value = "typed";
     element.dispatchEvent(new Event("input"));
     expect(onInput).toHaveBeenCalledWith("typed");
+    element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229 }));
+    element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", keyCode: 229 }));
+    expect(commit).not.toHaveBeenCalled();
+    expect(editor.editing).toBe(true);
     element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
     expect(commit).toHaveBeenCalledWith("typed");
     expect(focusAfter).toHaveBeenCalled();
@@ -69,20 +73,17 @@ describe("createSourceEditor", () => {
     expect(element).toBeInstanceOf(HTMLTextAreaElement);
     expect((element as HTMLTextAreaElement).rows).toBe(3);
     element?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    element?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", metaKey: true, isComposing: true }));
     expect(commit).not.toHaveBeenCalled();
     element?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", metaKey: true }));
     expect(commit).toHaveBeenCalledWith("a\nb\nc");
   });
 
-  it("cancels on Escape, commits on blur and ignores keys while composing", () => {
+  it("cancels on Escape and commits on blur", () => {
     const { editor, commit, input } = build();
     editor.open();
     const element = input();
     if (!element) throw new Error("input missing");
-    element.dispatchEvent(new CompositionEvent("compositionstart"));
-    element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    expect(editor.editing).toBe(true);
-    element.dispatchEvent(new CompositionEvent("compositionend"));
     element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(commit).not.toHaveBeenCalled();
     expect(editor.editing).toBe(false);

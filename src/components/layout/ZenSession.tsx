@@ -21,7 +21,7 @@ function useEscapeLeaves(): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (event.repeat || event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.repeat || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
       if (escapeIsClaimed(event)) return;
       exitZenMode();
     };

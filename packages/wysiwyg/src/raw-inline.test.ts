@@ -223,13 +223,11 @@ describe("RawInline node view", () => {
     const input = view.input() as HTMLTextAreaElement;
     input.value = "$z$";
 
-    input.dispatchEvent(new CompositionEvent("compositionstart"));
-    press(input, { key: "Escape" });
-    press(input, { key: "Enter", ctrlKey: true });
+    press(input, { key: "Escape", keyCode: 229 });
+    press(input, { key: "Enter", ctrlKey: true, isComposing: true });
     expect(view.input()).toBe(input);
     expect(view.source()).toBe("$x$");
 
-    input.dispatchEvent(new CompositionEvent("compositionend"));
     press(input, { key: "Escape" });
     expect(view.input()).toBeNull();
     expect(view.source()).toBe("$x$");

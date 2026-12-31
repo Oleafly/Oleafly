@@ -7,7 +7,6 @@ import { ChevronLeft, ChevronRight, SmilePlus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { QuoteOrBoldKey } from "@/components/editor/rich-text-controls";
 import { requestLiveNoteComment, showCommentsTab, useCommentsRail } from "@/components/collab/comments-rail";
 import { noteCommentSurface, onNoteCommentSurfaces, requestNoteComments } from "@/lib/collab-live-bridge";
@@ -1152,7 +1151,6 @@ function NoteEditor({
               onBlur={commitTitle}
               readOnly={collab.state.readOnly}
               onKeyDown={(event) => {
-                if (isImeEnter(event)) return;
                 if (event.key === "Enter") {
                   event.preventDefault();
                   editor.commands.focus("start");

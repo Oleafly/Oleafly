@@ -27,6 +27,7 @@ import { useIndexStore } from "@/store/project-index";
 import { useRenameStore } from "@/store/rename";
 import { buildIndex } from "@/lib/index/build";
 import type { Sym } from "@/lib/index/types";
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { RenameDialog } from "./RenameDialog";
 
 const copy = enShell.renameDialog;
@@ -142,12 +143,17 @@ describe("RenameDialog", () => {
     expect(screen.getByLabelText(copy.commit)).toBeEnabled();
   });
 
-  it("applies the rename on enter", async () => {
+  it("applies the rename on enter, not while an input method uses the key", async () => {
     render(<RenameDialog />);
     const user = userEvent.setup();
     const field = screen.getByLabelText(copy.newName);
     await user.clear(field);
-    await user.type(field, "sec:overview{Enter}");
+    await user.type(field, "sec:overview");
+    confirmWord(field);
+    cancelWord(field);
+    expect(mocks.applyRename).not.toHaveBeenCalled();
+    expect(useRenameStore.getState().sym).toBe(SYMBOL);
+    await user.type(field, "{Enter}");
     await waitFor(() =>
       expect(mocks.applyRename).toHaveBeenCalledWith(
         expect.anything(),

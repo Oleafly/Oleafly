@@ -180,7 +180,7 @@ function usePaletteShortcuts({
         else setOpen(true);
         return;
       }
-      if (!open || event.key !== "Escape" || event.isComposing) return;
+      if (!open || event.key !== "Escape") return;
       if (!actionsOpen && !page) return;
       event.preventDefault();
       event.stopPropagation();

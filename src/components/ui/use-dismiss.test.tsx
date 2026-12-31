@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { cancelWord } from "@/lib/test-utils";
 import { useDismiss, type DismissOptions, type DismissReason } from "./use-dismiss";
 
 const INSIDE = "inside";
@@ -65,6 +66,8 @@ describe("useDismiss", () => {
 
     view.rerender(<Harness active onDismiss={onDismiss} options={{ closeOnEscape: true }} />);
     fireEvent.keyDown(document, { key: "Enter" });
+    cancelWord(document.body);
+    expect(onDismiss).not.toHaveBeenCalled();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onDismiss).toHaveBeenCalledExactlyOnceWith("escape");
   });

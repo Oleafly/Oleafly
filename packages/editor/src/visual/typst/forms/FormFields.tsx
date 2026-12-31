@@ -74,16 +74,6 @@ export function historyCommand(event: {
   return key === "y" ? "redo" : null;
 }
 
-// An Enter or Escape that confirms or cancels an IME candidate belongs to the IME. WebKit sends
-// that key after compositionend, with keyCode 229 and isComposing false.
-export function imeKeyEvent(event: { readonly isComposing?: boolean; readonly keyCode?: number }): boolean {
-  return event.isComposing === true || event.keyCode === 229;
-}
-
-function composing(event: KeyboardEvent): boolean {
-  return imeKeyEvent(event.nativeEvent);
-}
-
 type EditingDocument = { execCommand(command: string): boolean };
 
 const REASONS: Record<ReadOnlyReason, EditorMessageKey> = {
@@ -253,7 +243,7 @@ const DraftControl: FC<
   }, [editing]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    if (composing(event)) return;
+    if (event.nativeEvent.isComposing) return;
     const command = historyCommand(event);
     if (command) {
       event.preventDefault();

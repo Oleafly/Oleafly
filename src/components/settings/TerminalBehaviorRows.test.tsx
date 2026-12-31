@@ -7,6 +7,7 @@ import en from "@/i18n/locales/en/settings.json" with { type: "json" };
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
+import { confirmWord } from "@/lib/test-utils";
 import { useSettingsStore } from "@/store/settings";
 import { TerminalBehaviorRows } from "./TerminalBehaviorRows";
 
@@ -112,7 +113,9 @@ describe("terminal behavior settings", () => {
 
     const path = screen.getByLabelText(labels.shell.path.ariaLabel);
     fireEvent.change(path, { target: { value: "/usr/local/bin/fish" } });
-    fireEvent.blur(path);
+    confirmWord(path);
+    expect(useSettingsStore.getState().terminalShellPath).toBe("");
+    fireEvent.keyDown(path, { key: "Enter" });
     await waitFor(() => expect(screen.queryByTestId("terminal-shell-path-note")).toBeNull());
   });
 

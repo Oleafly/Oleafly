@@ -1,7 +1,6 @@
 import { Search, X } from "lucide-react";
 import { type KeyboardEvent, type RefObject, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { SEARCH_INPUT } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -66,9 +65,7 @@ export function SearchField({
           const claimed = event.defaultPrevented;
           onKeyDown?.(event);
           const taken = event.defaultPrevented && !claimed;
-          if (taken || !clearOnEscape || event.key !== "Escape" || value === "" || isImeEnter(event)) {
-            return;
-          }
+          if (taken || !clearOnEscape || event.key !== "Escape" || value === "") return;
           event.preventDefault();
           event.stopPropagation();
           onChange("");

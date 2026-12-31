@@ -1,6 +1,7 @@
 import type { ProjectIndex, Sym } from "@/lib/index/types";
 import { analyzeProjectFile } from "./analyze-file";
 import { assembleProjectIntelligence } from "./assemble";
+import { byCodePoint } from "./latex-units";
 import type { ProjectIntelligenceSnapshot, ProjectUse } from "./types";
 
 const DOC = "\\documentclass{article}\n\\begin{document}\n";
@@ -32,7 +33,7 @@ export function project(
 }
 
 export function codes(snapshot: ProjectIntelligenceSnapshot) {
-  return snapshot.diagnostics.map((diagnostic) => `${diagnostic.code} ${diagnostic.location.file}`).sort();
+  return snapshot.diagnostics.map((diagnostic) => `${diagnostic.code} ${diagnostic.location.file}`).sort(byCodePoint);
 }
 
 export function referencesIn(snapshot: ProjectIntelligenceSnapshot, file: string): ProjectUse[] {
@@ -54,5 +55,5 @@ export function symbol(index: ProjectIndex, file: string, kind: Sym["kind"], nam
 }
 
 export function editedFiles(index: ProjectIndex, sym: Sym, name = "new") {
-  return index.renamePlan(sym, name).edits.map((edit) => edit.file).sort();
+  return index.renamePlan(sym, name).edits.map((edit) => edit.file).sort(byCodePoint);
 }

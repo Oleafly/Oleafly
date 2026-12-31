@@ -1,3 +1,4 @@
+import "/packages/preview/src/polyfills";
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { prepareHarnessI18n } from "./harness-i18n";
 import "/src/styles/globals.css";

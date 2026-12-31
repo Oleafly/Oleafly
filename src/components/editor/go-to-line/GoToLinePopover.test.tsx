@@ -10,6 +10,7 @@ vi.mock("@/components/editor/ProjectInfo", () => ({ ProjectInfoPanel: () => null
 import { setEditorView } from "@/components/editor/cm/controller";
 import { cursorSignalExtension } from "@/components/editor/cm/cursor-signal";
 import { StatusLine } from "@/components/editor/status-line/StatusLine";
+import { confirmWord } from "@/lib/test-utils";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { useGoToLineStore } from "@/store/go-to-line";
@@ -150,7 +151,7 @@ describe("GoToLinePopover", () => {
     openShortcut();
     await box();
     fireEvent.change(field(), { target: { value: "20" } });
-    fireEvent.keyDown(field(), { key: "Enter", isComposing: true });
+    confirmWord(field());
     expect(useGoToLineStore.getState().open).toBe(true);
     fireEvent.keyDown(field(), { key: "a" });
     expect(useGoToLineStore.getState().open).toBe(true);

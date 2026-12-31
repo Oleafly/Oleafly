@@ -191,7 +191,6 @@ async function marksShowEdits(page: Page): Promise<void> {
   await page.keyboard.press("End");
   await page.keyboard.type(" Really.");
   await expect.poll(() => marks(page)).toEqual({ modified: [13] });
-  await page.waitForTimeout(600);
   await page.keyboard.press("Enter");
   await page.keyboard.type("One more line.");
   await expect.poll(() => marks(page)).toEqual({ modified: [13], added: [14] });
@@ -297,6 +296,7 @@ for (const [name, scenario] of Object.entries(SCENARIOS)) {
   test(name, ({ page }) => run(page, scenario));
 
   test(`${name} in WebKit`, async () => {
+    // Ignored on purpose when that Playwright browser was never downloaded on this runner.
     test.skip(!existsSync(webkit.executablePath()), "Playwright WebKit is not installed");
     let browser: Browser | null = null;
     try {

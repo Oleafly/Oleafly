@@ -7,7 +7,7 @@ export interface EmbeddedBibliography {
 }
 
 const MARKER = "filecontents";
-const HEADER = /\\begin\s*\{filecontents\*?\}\s*(?:\[[^\]]*\]\s*)?\{([^{}]*\.[bB][iI][bB]"?)\s*\}/;
+const HEADER = /\\begin\s*\{filecontents\*?\}\s*(?:\[[^[\]]*\]\s*)?\{([^{}]*\.[bB][iI][bB]"?)\s*\}/;
 const FOOTER = /\\end\s*\{filecontents\*?\}/;
 
 export function mentionsFilecontents(text: string): boolean {

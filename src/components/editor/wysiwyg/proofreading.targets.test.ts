@@ -278,12 +278,9 @@ describe("IME composition", () => {
     await settle();
     editor.setEditable(false, false);
     const [finding] = findings(editor);
-    const confirming = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, isComposing: true });
+    const confirming = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true });
     finding.dispatchEvent(confirming);
-    const webkit = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true });
-    finding.dispatchEvent(webkit);
     expect(confirming.defaultPrevented).toBe(false);
-    expect(webkit.defaultPrevented).toBe(false);
     expect(target.published.filter(Boolean)).toEqual([]);
 
     finding.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));

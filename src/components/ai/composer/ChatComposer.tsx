@@ -79,13 +79,11 @@ import {
 import { DictationBar, DictationNotice } from "./DictationBar";
 import { DictationButton } from "./DictationButton";
 import { spliceDictation } from "./dictation-text";
-import { isImeEnter } from "./ime";
 import type { ComposerAttachment, MentionItem, SlashItem } from "./types";
 import { useComposerDrop } from "./use-composer-drop";
 import { useDictation } from "./use-dictation";
 import { useMentionResults } from "./use-mention-results";
 
-export { isImeEnter } from "./ime";
 export { COMPOSER_SHELL_SELECTOR } from "./contract";
 export type { ComposerAttachment, MentionItem, SlashItem } from "./types";
 
@@ -477,7 +475,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     typedKey.current = event.key;
-    if (isImeEnter(event)) return;
+    if (event.nativeEvent.isComposing) return;
     if (dictation.handleKey(event)) return;
     if (mentionOpen && mentionMenuRef.current?.handleKeyDown(event)) return;
     if (menuMode && menuRef.current?.handleKeyDown(event)) return;

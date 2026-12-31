@@ -19,4 +19,10 @@ describe("bibliographies a document writes with filecontents", () => {
       found,
     );
   });
+
+  it("does not slow down on options that never close", () => {
+    const start = performance.now();
+    expect(embeddedBibliographiesIn("\\begin{filecontents}[".repeat(20_000))).toEqual([]);
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
 });

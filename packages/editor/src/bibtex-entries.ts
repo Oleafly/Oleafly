@@ -1,6 +1,8 @@
+import { skipInlineWhitespace } from "./latex-lexical";
+
 const BRACKETS = "{}[]()";
 const TOKEN = /\\[^\n]|[\n"%{}[\]()]/g;
-const ENTRY_HEAD = /[ \t]*@([A-Za-z][A-Za-z0-9_-]*)[ \t]*([{(])/uy;
+const ENTRY_HEAD = /@([A-Za-z][A-Za-z0-9_-]*)[ \t]*([{(])/uy;
 const BETWEEN_ENTRIES = /\\[^\n]|%[^\n]*|[{}]/gu;
 
 export interface BibtexEntryHead {
@@ -11,13 +13,14 @@ export interface BibtexEntryHead {
 }
 
 export function bibtexEntryHead(text: string, lineStart = 0): BibtexEntryHead | null {
-  ENTRY_HEAD.lastIndex = lineStart;
+  const at = skipInlineWhitespace(text, lineStart);
+  ENTRY_HEAD.lastIndex = at;
   const head = ENTRY_HEAD.exec(text);
   if (!head) return null;
   return {
     type: head[1].toLowerCase(),
-    at: head.index + head[0].indexOf("@"),
-    bodyFrom: head.index + head[0].length,
+    at,
+    bodyFrom: at + head[0].length,
     close: head[2] === "(" ? ")" : "}",
   };
 }

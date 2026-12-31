@@ -41,6 +41,7 @@ vi.mock("@/lib/tauri", () => ({
 vi.mock("@/lib/system-browser", () => ({ openInSystemBrowser: mocks.open }));
 vi.mock("@/lib/native-file-dialog", () => ({ pickOpenPath: mocks.pickOpenPath }));
 
+import { confirmWord } from "@/lib/test-utils";
 import { useForgeAccountsStore } from "@/store/forge-accounts";
 import { GitHostingSection } from "./GitHostingSection";
 
@@ -307,12 +308,16 @@ describe("GitHostingSection accounts", () => {
     await user.click(await screen.findByTestId("git-hosting-add"));
     await user.click(screen.getByTestId("git-hosting-preset-other"));
     await user.type(screen.getByTestId("git-hosting-server-url"), "ghe.example.edu");
-    await user.click(screen.getByTestId("git-hosting-server-continue"));
+    confirmWord(screen.getByTestId("git-hosting-server-url"));
+    expect(mocks.forgeDetect).not.toHaveBeenCalled();
+    await user.type(screen.getByTestId("git-hosting-server-url"), "{Enter}");
     expect(await screen.findByTestId("git-hosting-kind-github")).toHaveTextContent(copy.add.kindGithub);
 
     await user.click(screen.getByTestId("git-hosting-kind-github"));
     await user.type(screen.getByTestId("git-hosting-token"), "ghp_enterprise1");
-    await user.click(screen.getByTestId("git-hosting-token-connect"));
+    confirmWord(screen.getByTestId("git-hosting-token"));
+    expect(mocks.forgeSignInToken).not.toHaveBeenCalled();
+    await user.type(screen.getByTestId("git-hosting-token"), "{Enter}");
     expect(mocks.forgeSignInToken).toHaveBeenCalledWith("https://ghe.example.edu", "github", "ghp_enterprise1", null);
   });
 

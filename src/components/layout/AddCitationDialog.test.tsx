@@ -26,6 +26,7 @@ vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enResearchTools from "@/i18n/locales/en/researchTools.json" with { type: "json" };
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { useCitationStore } from "@/store/citation";
 import { AddCitationDialog } from "./AddCitationDialog";
 
@@ -86,6 +87,16 @@ describe("AddCitationDialog", () => {
     expect(mocks.resolveCitation).toHaveBeenCalledWith("1706.03762");
     expect(await screen.findByLabelText(copy.citationKey)).toHaveValue("a");
     expect(document.querySelector("code[data-language=bibtex]")).toHaveTextContent("@article{a}");
+  });
+
+  it("neither looks up nor closes on the keys an input method uses for a word", async () => {
+    render(<AddCitationDialog />);
+    const field = screen.getByPlaceholderText(copy.placeholder);
+    await userEvent.type(field, "注意");
+    confirmWord(field);
+    expect(mocks.resolveCitation).not.toHaveBeenCalled();
+    cancelWord(field);
+    expect(useCitationStore.getState().open).toBe(true);
   });
 
   it("reports a lookup error", async () => {

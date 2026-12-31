@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { ColorPickerPanel } from "./color-picker-panel";
 
 const copy = enCommon.colorPicker;
@@ -16,6 +17,8 @@ describe("ColorPickerPanel", () => {
     fireEvent.click(screen.getByRole("radio", { name: "RGB" }));
     expect(field).toHaveValue("59, 130, 246");
     fireEvent.change(field, { target: { value: "255, 0, 0" } });
+    confirmWord(field);
+    expect(onChange).not.toHaveBeenCalled();
     fireEvent.keyDown(field, { key: "Enter" });
     expect(onChange).toHaveBeenLastCalledWith("#ff0000");
   });
@@ -29,6 +32,8 @@ describe("ColorPickerPanel", () => {
     fireEvent.blur(field);
     expect(field).toHaveValue("#3b82f6");
     fireEvent.change(field, { target: { value: "#000" } });
+    cancelWord(field);
+    expect(field).toHaveValue("#000");
     fireEvent.keyDown(field, { key: "Escape" });
     expect(field).toHaveValue("#3b82f6");
     expect(onChange).not.toHaveBeenCalled();

@@ -7,7 +7,6 @@ import { type TextAlign, textAlignOf } from "@oleafly/wysiwyg/text-align-values"
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Baseline, Eraser, type LucideIcon, Smile } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
@@ -225,7 +224,6 @@ export function FieldForm({
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") return;
     event.stopPropagation();
-    if (isImeEnter(event)) return;
     const trimmed = value.trim();
     if (event.key !== "Enter" || (!trimmed && !(allowEmpty ?? start !== ""))) return;
     event.preventDefault();

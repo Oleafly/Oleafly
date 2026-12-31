@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/workspace.json" with { type: "json" };
+import { confirmWord } from "@/lib/test-utils";
 import TerminalFindBar, { type TerminalSearch } from "./TerminalFindBar";
 
 const find = en.terminal.find;
@@ -42,8 +43,7 @@ describe("terminal find bar", () => {
     expect(search.findPrevious).toHaveBeenLastCalledWith("error");
 
     const calls = search.findNext.mock.calls.length;
-    fireEvent.keyDown(input(), { key: "Enter", keyCode: 229 });
-    fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+    confirmWord(input());
     expect(search.findNext).toHaveBeenCalledTimes(calls);
 
     fireEvent.click(screen.getByRole("button", { name: find.previous }));

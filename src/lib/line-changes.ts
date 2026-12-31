@@ -23,7 +23,6 @@ const BUCKETS = 256;
 const MISSING = -1;
 const REPEATED = -2;
 const LINE_BREAK = /\r\n?|\n/u;
-const LINES = /[^\n]*\n/gu;
 const WORDS = /[\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]/gu;
 const NESTING = /\\(?:(begin)|(end))\b|\\.|([([{])|([)\]}])/gu;
 
@@ -281,9 +280,17 @@ function startsOf(parts: readonly string[]): number[] {
   return starts;
 }
 
-function changesBy(unit: RegExp, before: string, { from, to, insert }: TextChange): TextChange[] {
-  const old = before.slice(from, to).match(unit) ?? [];
-  const now = insert.match(unit) ?? [];
+function wordsIn(text: string): string[] {
+  return text.match(WORDS) ?? [];
+}
+
+function wholeLinesIn(text: string): string[] {
+  return text.split("\n").slice(0, -1).map((line) => `${line}\n`);
+}
+
+function changesBy(partsIn: (text: string) => string[], before: string, { from, to, insert }: TextChange): TextChange[] {
+  const old = partsIn(before.slice(from, to));
+  const now = partsIn(insert);
   const starts = startsOf(old);
   return findHunks(old, now).map((hunk) => ({
     from: from + starts[hunk.oldFrom],
@@ -293,7 +300,7 @@ function changesBy(unit: RegExp, before: string, { from, to, insert }: TextChang
 }
 
 function changesInside(before: string, change: TextChange): TextChange[] {
-  const words = changesBy(WORDS, before, change);
+  const words = changesBy(wordsIn, before, change);
   const lost = words.reduce((sum, { from, to }) => sum + to - from, 0);
   const rewritten = lost * 2 > change.to - change.from;
   return (rewritten ? [change] : words).map(({ from, to, insert }) => {
@@ -305,7 +312,7 @@ function changesInside(before: string, change: TextChange): TextChange[] {
 export function movedEdits<Edit extends Side>(edits: readonly Edit[], before: string, after: string): Edit[] {
   if (before === after) return [...edits];
   const old = `${before}\n`;
-  const lines = changesBy(LINES, old, { from: 0, to: old.length, insert: `${after}\n` });
+  const lines = changesBy(wholeLinesIn, old, { from: 0, to: old.length, insert: `${after}\n` });
   const changes = lines.flatMap((change) => changesInside(old, change));
   return edits.flatMap((edit) => {
     let shift = 0;

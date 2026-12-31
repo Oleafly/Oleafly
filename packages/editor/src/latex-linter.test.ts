@@ -546,7 +546,7 @@ describe("lintLatexText: files written by filecontents", () => {
   it("still reads every other file as LaTeX", () => {
     expect(marks(written("part.tex", String.raw`\begin{itemize}`))).toEqual([
       String.raw`2:1 Unclosed environment \begin{itemize}`,
-      String.raw`3:1 Mismatched environment: expected \end{itemize}, got \end{filecontents*}`,
+      String.raw`3:1 \end{itemize} is missing before \end{filecontents*}`,
     ]);
     expect(marks(written("part.tex", "{", "}}"))).toEqual(["3:2 Closing brace has no matching opening brace"]);
   });

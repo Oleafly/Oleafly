@@ -13,7 +13,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Listbox } from "@/components/ui/listbox";
 import { Popover, PopoverItem } from "@/components/ui/popover";
 import { SearchField } from "@/components/ui/search-field";
@@ -234,7 +233,7 @@ function CitationPickerContent({
     onHover: () => setChosen({ query: deferredQuery, index }),
   });
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (isImeEnter(event) || choices.length === 0) return;
+    if (choices.length === 0) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;

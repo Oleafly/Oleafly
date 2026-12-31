@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GitWorkspaceSnapshot } from "@oleafly/backend-port";
@@ -11,6 +11,7 @@ import enErrors from "@/i18n/locales/en/errors.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { useFolderAccessStore } from "@/store/folder-access";
 import type { ForgeAccount } from "@/lib/tauri";
+import { confirmWord } from "@/lib/test-utils";
 
 const mocks = vi.hoisted(() => ({
   gitWorkspaceSnapshot: vi.fn(),
@@ -1521,13 +1522,17 @@ describe("GitMissingGuide", () => {
 describe("SourceControl commit, sync and publish flows", () => {
   const sourceControl = enShell.sourceControl;
 
-  it("commits with Enter in the title", async () => {
+  it("commits with Enter in the title, but not in the middle of a word", async () => {
     const user = userEvent.setup();
     render(<SourceControl />);
 
-    await user.type(await screen.findByTestId("commit-title"), "Add results{Enter}");
+    const title = await screen.findByTestId("commit-title");
+    await user.type(title, "Add");
+    fireEvent.keyDown(title, { key: "Enter", metaKey: true, isComposing: true });
+    confirmWord(title);
+    await user.type(title, " results{Enter}");
 
-    await waitFor(() => expect(mocks.gitCommit).toHaveBeenCalledWith("project-1", "Add results"));
+    await waitFor(() => expect(mocks.gitCommit).toHaveBeenCalledExactlyOnceWith("project-1", "Add results"));
     expect(await screen.findByText(sourceControl.committed.replace("{{subject}}", "Add results"))).toBeInTheDocument();
   });
 

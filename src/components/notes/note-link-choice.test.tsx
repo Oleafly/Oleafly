@@ -5,6 +5,7 @@ import { Slice } from "@tiptap/pm/model";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import { remoteImageAllowed, resetRemoteImagesForTest } from "@/lib/remote-image";
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { NoteImageDrop } from "./note-image-drop";
 import { NoteLinkChoice } from "./note-link-choice";
 import { chooseSlash, NoteSlash, visibleSlashItems } from "./note-slash";
@@ -277,6 +278,10 @@ describe("the Bookmark slash command", () => {
     expect(field).toHaveFocus();
 
     fireEvent.change(field, { target: { value: "example.org" } });
+    confirmWord(field);
+    cancelWord(field);
+    expect(field).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     fireEvent.keyDown(field, { key: "Enter" });
     expect(screen.getByRole("alert")).toHaveTextContent(enNotes.toolbar.linkInvalid);
     expect(bridge.preview).not.toHaveBeenCalled();

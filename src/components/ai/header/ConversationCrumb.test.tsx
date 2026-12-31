@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AssistantHeaderModel, HeaderMenuItem } from "@/components/ai/assistant-contracts";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
+import { confirmWord } from "@/lib/test-utils";
 import { ConversationCrumb } from "./ConversationCrumb";
 
 const TITLE = "Draft the related work";
@@ -218,7 +219,7 @@ describe("ConversationCrumb", () => {
     fireEvent.doubleClick(titleButton());
     const field = await screen.findByRole("textbox", { name: enAi.acp.history.renameLabel });
     fireEvent.change(field, { target: { value: "日本語" } });
-    fireEvent.keyDown(field, { key: "Enter", isComposing: true });
+    confirmWord(field);
     expect(field).toBeInTheDocument();
 
     fireEvent.blur(field, { relatedTarget: screen.getByRole("button", { name: "New chat" }) });

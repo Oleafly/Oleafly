@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { confirmWord } from "@/lib/test-utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 
 beforeAll(() => {
@@ -99,6 +100,7 @@ describe("Select", () => {
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Cherry"]);
     fireEvent.keyDown(field, { key: "ArrowDown" });
     fireEvent.keyDown(field, { key: "Tab" });
+    confirmWord(field);
     expect(onEnter).not.toHaveBeenCalled();
     fireEvent.keyDown(field, { key: "Enter" });
     expect(onEnter).toHaveBeenCalledOnce();
@@ -108,12 +110,22 @@ describe("Select", () => {
     expect(onQuery).toHaveBeenLastCalledWith("");
   });
 
-  it("brings focus back to the field when the list takes it while typing", async () => {
+  it.each([
+    ["a letter", { key: "c" }],
+    ["a word of an input method", { key: "Process", keyCode: 229 }],
+  ])("brings focus back to the field when the list takes it while %s is typed", async (_, press) => {
     render(<Fruits onEnter={vi.fn()} onQuery={vi.fn()} />);
     const list = await open();
-    fireEvent.keyDown(list, { key: "c" });
+    const field = screen.getByRole("searchbox");
     const option = screen.getByRole("option", { name: "Cherry" });
-    fireEvent.focus(option);
-    expect(screen.getByRole("searchbox")).toHaveFocus();
+    act(() => field.focus());
+    fireEvent.pointerMove(list);
+    act(() => option.focus());
+    expect(option).toHaveFocus();
+    act(() => field.focus());
+    fireEvent.pointerMove(list);
+    fireEvent.keyDown(field, press);
+    act(() => option.focus());
+    expect(field).toHaveFocus();
   });
 });

@@ -2,7 +2,6 @@ import { AlertCircle, Braces, Circle, CircleCheck, Globe, Library, Quote, X } fr
 import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ZoteroHit } from "@oleafly/backend-port";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -271,7 +270,7 @@ function CitationDialog() {
             initialFocus
             className="flex-1"
             onKeyDown={(event) => {
-              if (event.key !== "Enter" || isImeEnter(event)) return;
+              if (event.key !== "Enter") return;
               event.preventDefault();
               void search();
             }}

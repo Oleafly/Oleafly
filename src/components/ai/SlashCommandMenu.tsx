@@ -18,7 +18,6 @@ import { cn } from "@/lib/utils";
 interface SlashCommandKeyEvent {
   key: string;
   shiftKey?: boolean;
-  nativeEvent?: { isComposing?: boolean };
   preventDefault: () => void;
 }
 
@@ -95,12 +94,7 @@ export const SlashCommandMenu = forwardRef<SlashCommandMenuHandle, SlashCommandM
             return true;
           }
           if (filteredCommands.length === 0) return false;
-          if (
-            event.nativeEvent?.isComposing ||
-            (event.key === "Enter" && event.shiftKey)
-          ) {
-            return false;
-          }
+          if (event.key === "Enter" && event.shiftKey) return false;
           if (event.key === "Escape") {
             event.preventDefault();
             onClose();

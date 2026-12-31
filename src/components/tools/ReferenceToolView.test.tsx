@@ -66,6 +66,7 @@ vi.mock("@/components/tools/CodeField", () => ({
 
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enResearchTools from "@/i18n/locales/en/researchTools.json" with { type: "json" };
+import { confirmWord } from "@/lib/test-utils";
 import { ReferenceToolView } from "./ReferenceToolView";
 
 const references = enResearchTools.references;
@@ -171,6 +172,8 @@ describe("ReferenceToolView", () => {
     fireEvent.change(screen.getByTestId("reference-lookup-input"), {
       target: { value: "10.1000/example" },
     });
+    confirmWord(screen.getByTestId("reference-lookup-input"));
+    expect(mocks.resolveCitation).not.toHaveBeenCalled();
     fireEvent.keyDown(screen.getByTestId("reference-lookup-input"), { key: "Enter" });
     expect(await screen.findByDisplayValue("Computing Machinery and Intelligence")).toBeVisible();
     expect(mocks.resolveCitation).toHaveBeenCalledWith("10.1000/example");

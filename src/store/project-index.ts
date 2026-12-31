@@ -55,7 +55,7 @@ export interface IndexStore {
   intelligenceState: ProjectIntelligenceState;
   rebuildFromDisk: () => Promise<void>;
   invalidateFilesystem: () => void;
-  setCompileFolder: (folder: string | null) => void;
+  setCompileFolder: (folder: string) => void;
   updateFile: (path: string, text: string) => void;
   deleteFile: (path: string) => void;
   renameFile: (from: string, to: string) => void;
@@ -855,8 +855,7 @@ export const useIndexStore = create<IndexStore>((set, get) => {
     requestGeneration: 0,
     intelligenceState: initialIntelligenceState(),
 
-    setCompileFolder: (folder) => {
-      const compileFolder = folder ?? "";
+    setCompileFolder: (compileFolder) => {
       if (compileFolder === get().compileFolder) return;
       set({ compileFolder });
       // Nothing on disk changed, so a rebuild would stop short. Before the first

@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ModelPickerModel, PickerSource } from "@/components/ai/assistant-contracts";
 import en from "@/i18n/locales/en/ai.json" with { type: "json" };
 import { configuredModelGroups } from "@/lib/ai-model-groups";
+import { cancelWord } from "@/lib/test-utils";
 import { AssistantModelPicker, preloadModelPicker } from "./AssistantModelPicker";
 import { builtInPickerSource } from "./built-in-source";
 
@@ -279,8 +280,7 @@ describe("AssistantModelPicker", () => {
     fireEvent.click(trigger());
     const popup = await screen.findByTestId("assistant-model-popup");
     const field = within(popup).getByRole("searchbox");
-    fireEvent.keyDown(field, { key: "Escape", isComposing: true });
-    fireEvent.keyDown(field, { key: "Escape", keyCode: 229 });
+    cancelWord(field);
     expect(screen.getByTestId("assistant-model-popup")).toBeInTheDocument();
     fireEvent.keyDown(field, { key: "Escape" });
     await waitFor(() => expect(screen.queryByTestId("assistant-model-popup")).toBeNull());

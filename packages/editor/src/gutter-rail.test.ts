@@ -41,7 +41,7 @@ function open(options: GutterRailOptions, state: EditorState): EditorView {
 function mount(options: GutterRailOptions, lines: readonly string[], extensions: Extension[] = []): EditorView {
   const source = lines.join("\n");
   const cursor = source.indexOf("|");
-  const doc = source.replace("|", "");
+  const doc = source.replaceAll("|", "");
   return open(
     options,
     EditorState.create({

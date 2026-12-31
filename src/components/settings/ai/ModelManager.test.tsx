@@ -15,6 +15,7 @@ import {
 import { resetModelListRefreshLedger } from "@/lib/ai-model-state";
 import { formatDate } from "@/lib/intl";
 import { createAppQueryClient } from "@/lib/query";
+import { confirmWord } from "@/lib/test-utils";
 import { ModelManager, ModelMetadataStatusLine, type ModelManagerProps } from "./ModelManager";
 
 const favoritesState = vi.hoisted(() => ({
@@ -663,6 +664,8 @@ describe("ModelManager list editing", () => {
     fireEvent.change(field, { target: { value: "gpt-beta" } });
     expect(screen.queryByTestId("ai-add-model-error-openai")).not.toBeInTheDocument();
 
+    confirmWord(field);
+    expect(onChange).not.toHaveBeenCalled();
     fireEvent.keyDown(field, { key: "Enter" });
     expect(onChange).toHaveBeenCalled();
     expect(onChange.mock.calls[0][0].some((m: StoredModel) => m.id === "gpt-beta")).toBe(

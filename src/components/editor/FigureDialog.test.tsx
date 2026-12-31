@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { FileEntry } from "@oleafly/backend-port";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
+import { confirmWord } from "@/lib/test-utils";
 
 const mocks = vi.hoisted(() => ({
   insertFigureFromDialog: vi.fn(),
@@ -242,6 +243,8 @@ describe("FigureDialog", () => {
 
     fireEvent.change(search, { target: { value: "results val" } });
     expect(screen.getAllByTestId("figure-dialog-image").map((node) => node.dataset.path)).toEqual(["results/loss-val.png"]);
+    confirmWord(search);
+    expect(screen.getByTestId("figure-dialog-image")).toHaveAttribute("aria-pressed", "false");
     fireEvent.keyDown(search, { key: "Enter" });
     expect(screen.getByTestId("figure-dialog-image")).toHaveAttribute("aria-pressed", "true");
     expect((screen.getByTestId("figure-dialog-label") as HTMLInputElement).value).toBe("fig:loss-val");

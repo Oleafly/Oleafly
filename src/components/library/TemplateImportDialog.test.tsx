@@ -38,6 +38,7 @@ import {
   type OverleafProject,
 } from "@/lib/overleaf";
 import { importTemplateFromPath } from "@/lib/tauri";
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { useOverleafImportStore } from "@/store/overleaf-import";
 import { TemplateImportDialog } from "./TemplateImportDialog";
 
@@ -400,7 +401,10 @@ describe("TemplateImportDialog", () => {
     expect(importTemplateFromPath).not.toHaveBeenCalled();
     fireEvent.change(name, { target: { value: "Thesis" } });
     fireEvent.keyDown(name, { key: "a" });
+    confirmWord(name);
+    cancelWord(name);
     expect(importTemplateFromPath).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
     fireEvent.keyDown(name, { key: "Enter" });
     await waitFor(() => expect(importTemplateFromPath).toHaveBeenCalledWith("/tmp/a.zip", "Thesis"));
     await waitFor(() => expect(screen.getByTestId("template-import-save")).toBeEnabled());

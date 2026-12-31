@@ -25,7 +25,6 @@ import {
   type EditorView,
 } from "@tiptap/pm/view";
 import { visualSourceLanguage } from "@/lib/document-engine";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import {
   cancelProofreading,
   proofreadDocument,
@@ -701,7 +700,7 @@ function proofreadingPlugin(
           if (event.key !== "Enter" && event.key !== " ") {
             return false;
           }
-          if (view.composing || isImeEnter(event)) return false;
+          if (view.composing) return false;
           const issue = issueFromTarget(view, event.target);
           if (!issue) return false;
           event.preventDefault();

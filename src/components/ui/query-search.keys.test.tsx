@@ -4,6 +4,7 @@ import { type KeyboardEvent, useMemo, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { analyze, defineSchema } from "@oleafly/search-query";
 import type { QueryMeta } from "@/lib/query-suggestions";
+import { cancelWord } from "@/lib/test-utils";
 import { QuerySearch } from "./query-search";
 
 const PLACEHOLDER = "Search";
@@ -120,7 +121,7 @@ describe("QuerySearch pointer and focus", () => {
     render(<Harness />);
     fireEvent.focus(input());
 
-    fireEvent.keyDown(input(), { key: "Escape", isComposing: true });
+    cancelWord(input());
 
     expect(input().getAttribute("aria-expanded")).toBe("true");
   });

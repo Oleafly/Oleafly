@@ -104,7 +104,6 @@ function createInput(options: SourceEditorOptions): SourceInput {
 
 export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
   let input: SourceInput | null = null;
-  let composing = false;
 
   const close = () => {
     if (!input) return;
@@ -121,7 +120,7 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
   };
 
   const onKeyDown = (event: KeyboardEvent, element: SourceInput) => {
-    if (composing) return;
+    if (event.isComposing) return;
     if (event.key === "Escape") {
       event.preventDefault();
       finish(null);
@@ -137,12 +136,6 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
     if (input) return;
     const element = createInput(options);
     const host: HTMLElement = element;
-    host.addEventListener("compositionstart", () => {
-      composing = true;
-    });
-    host.addEventListener("compositionend", () => {
-      composing = false;
-    });
     host.addEventListener("input", () => options.onInput?.(element.value));
     host.addEventListener("keydown", (event) => onKeyDown(event, element));
     host.addEventListener("blur", () => {

@@ -224,13 +224,11 @@ describe("RawBlock node view", () => {
     const input = view.input() as HTMLTextAreaElement;
     input.value = "composed";
 
-    input.dispatchEvent(new CompositionEvent("compositionstart"));
-    key(input, { key: "Escape" });
-    key(input, { key: "Enter", ctrlKey: true });
+    key(input, { key: "Escape", keyCode: 229 });
+    key(input, { key: "Enter", ctrlKey: true, isComposing: true });
     expect(view.input()).toBe(input);
     expect(view.source()).toBe(String.raw`\title{On Graphs}`);
 
-    input.dispatchEvent(new CompositionEvent("compositionend"));
     key(input, { key: "Enter", ctrlKey: true });
     expect(view.source()).toBe("composed");
     view.teardown();

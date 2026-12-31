@@ -325,6 +325,12 @@ describe("a web address", () => {
     expect(spans("\\url{a%\n20b} \\urlstyle{a%20b}")).toEqual(["%", "%20b}"]);
   });
 
+  it("does not slow down on options that never close", () => {
+    const start = performance.now();
+    expect(spans("\\url[".repeat(20_000))).toEqual([]);
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
+
   it("becomes a comment again when its brace goes", () => {
     const doc = "See \\url{a%20b} now\nand % later";
     const state = apply(stateWith(doc), { from: doc.indexOf("}"), to: doc.indexOf("}") + 1 });

@@ -43,7 +43,7 @@ function deferred<T>() {
 }
 
 function key(name: string, extra: Partial<KeyboardEvent<HTMLElement>> = {}) {
-  return { key: name, shiftKey: false, preventDefault: vi.fn(), nativeEvent: {}, ...extra } as unknown as KeyboardEvent<HTMLElement>;
+  return { key: name, shiftKey: false, preventDefault: vi.fn(), ...extra } as unknown as KeyboardEvent<HTMLElement>;
 }
 
 function mount(insert = vi.fn()) {
@@ -250,7 +250,8 @@ describe("useDictation", () => {
     expect(result.current.handleKey(key("Enter"))).toBe(false);
     await act(async () => result.current.start());
     expect(result.current.handleKey(key("Enter", { shiftKey: true }))).toBe(false);
-    expect(result.current.handleKey(key("Enter", { nativeEvent: { isComposing: true } } as never))).toBe(false);
+    const confirming = new window.KeyboardEvent("keydown", { key: "Enter", keyCode: 229 });
+    expect(result.current.handleKey(confirming as never)).toBe(false);
     expect(result.current.handleKey(key("a"))).toBe(false);
     useDictationStore.setState({ enter: "send" });
     const enter = key("Enter");

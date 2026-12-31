@@ -156,15 +156,8 @@ export const RawBlock = Node.create({
         keepTypedText(input);
         input.setAttribute("aria-label", wysiwygMessage("block.inputLabel"));
 
-        let composing = false;
-        input.addEventListener("compositionstart", () => {
-          composing = true;
-        });
-        input.addEventListener("compositionend", () => {
-          composing = false;
-        });
         input.addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && !composing) {
+          if (event.key === "Escape") {
             event.preventDefault();
             showSummary();
             view.dom.focus({ preventScroll: true });
@@ -173,7 +166,7 @@ export const RawBlock = Node.create({
           if (
             event.key === "Enter" &&
             (event.metaKey || event.ctrlKey) &&
-            !composing
+            !event.isComposing
           ) {
             event.preventDefault();
             updateNodeSource(input.value);

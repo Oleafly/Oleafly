@@ -44,7 +44,7 @@ function latexCommandEnd(text: string, start: number): number {
 const inlineWhitespace = (character: string | undefined): boolean =>
   character === " " || character === "\t";
 
-function skipInlineWhitespace(text: string, start: number): number {
+export function skipInlineWhitespace(text: string, start: number): number {
   let cursor = start;
   while (inlineWhitespace(text[cursor])) cursor += 1;
   return cursor;
@@ -217,7 +217,7 @@ interface Span {
   to: number;
 }
 
-const URL_ARGUMENT = /\\(?:url|nolinkurl|path|href)\*?[ \t]*(?:\[[^\]\n]*\][ \t]*)?\{/uy;
+const URL_ARGUMENT = /\\(?:url|nolinkurl|path|href)\*?[ \t]*(?:\[[^[\]\n]*\][ \t]*)?\{/uy;
 
 export function latexUrlArgument(text: string, start: number): Span | null {
   URL_ARGUMENT.lastIndex = start;

@@ -175,15 +175,8 @@ export const RawInline = Node.create({
         keepTypedText(input);
         input.setAttribute("aria-label", wysiwygMessage("inline.inputLabel"));
 
-        let composing = false;
-        input.addEventListener("compositionstart", () => {
-          composing = true;
-        });
-        input.addEventListener("compositionend", () => {
-          composing = false;
-        });
         input.addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && !composing) {
+          if (event.key === "Escape") {
             event.preventDefault();
             showSource();
             view.dom.focus({ preventScroll: true });
@@ -192,7 +185,7 @@ export const RawInline = Node.create({
           if (
             event.key === "Enter" &&
             (event.metaKey || event.ctrlKey) &&
-            !composing
+            !event.isComposing
           ) {
             event.preventDefault();
             updateNodeSource(input.value);

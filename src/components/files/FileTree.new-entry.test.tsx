@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" };
 import { i18n } from "@/i18n";
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { NewEntryInput, RenameEntryInput } from "./FileTree";
 
 const handlers = {
@@ -68,6 +69,8 @@ describe("NewEntryInput accessibility", () => {
     );
 
     const input = screen.getByRole("textbox", { name: enWorkspace.files.newEntry.fileInRoot });
+    confirmWord(input);
+    expect(onSubmit).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: "Enter" });
     fireEvent.blur(input);
 
@@ -90,6 +93,8 @@ describe("NewEntryInput accessibility", () => {
     );
 
     const input = screen.getByRole("textbox", { name: enWorkspace.files.newEntry.fileInRoot });
+    cancelWord(input);
+    expect(onCancel).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: "Escape" });
     fireEvent.blur(input);
 
@@ -112,6 +117,8 @@ describe("RenameEntryInput", () => {
     );
 
     const input = screen.getByRole("textbox", { name: enWorkspace.files.renameAriaLabel });
+    confirmWord(input);
+    expect(onSubmit).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: "Enter" });
     fireEvent.blur(input);
 
@@ -132,6 +139,8 @@ describe("RenameEntryInput", () => {
     );
 
     const input = screen.getByRole("textbox", { name: enWorkspace.files.renameAriaLabel });
+    cancelWord(input);
+    expect(onCancel).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: "Escape" });
     fireEvent.blur(input);
 

@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { afterAll, afterEach, vi } from "vitest";
 import { configure, getQueriesForElement, queries, screen } from "@testing-library/dom";
+import { installInputMethodKeys } from "./packages/preview/src/inputMethodKeys";
 import { resetSidebarViewState } from "./src/store/sidebar-view-state";
 import { provideTestCatalogs } from "@oleafly/i18n-contract/testing";
 import { setCorpusTransport } from "@oleafly/latex-intelligence";
@@ -29,6 +30,8 @@ provideTestCatalogs({
 // catalog set their own transport, and `setCorpusTransport(null)` still
 // restores the fetch-based default for the tests that exercise it.
 setCorpusTransport(async () => null);
+
+installInputMethodKeys(globalThis.KeyboardEvent);
 
 // Testing Library's findBy and waitFor give up after one second, which a full
 // run on a busy machine can miss. They still return as soon as they can.

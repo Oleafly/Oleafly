@@ -9,7 +9,6 @@ import type {
   PickerSource,
   PickerStatus,
 } from "@/components/ai/assistant-contracts";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Spinner } from "@/components/ui/spinner";
 import { TONES } from "@/components/ui/tones";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -156,9 +155,6 @@ function AssistantModelPickerView({ model, open, onOpenChange, dataTour }: Assis
             collisionPadding={12}
             aria-label={t(($) => $.ai.models.ariaLabel)}
             onOpenAutoFocus={(event) => event.preventDefault()}
-            onEscapeKeyDown={(event) => {
-              if (isImeEnter(event)) event.preventDefault();
-            }}
             onInteractOutside={focusReturn.onInteractOutside}
             onCloseAutoFocus={focusReturn.onCloseAutoFocus}
             data-glass=""

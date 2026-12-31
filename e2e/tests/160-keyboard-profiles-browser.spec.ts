@@ -92,6 +92,21 @@ async function writesAsBothEditorsDo(page: Page, platform: string, mod: string) 
   await expectWrites(page, root, "beta", wrapped("\\sqrt{beta}"));
 }
 
+async function nameNewProfile(page: Page) {
+  await open(page);
+  await menu(page, S.profiles.saveAs);
+  const field = page.getByRole("dialog", { name: S.profiles.saveTitle }).getByRole("textbox");
+  await field.fill("");
+  return field;
+}
+
+async function expectSavedByEnter(page: Page, name: string) {
+  await expect(page.getByRole("dialog", { name: S.profiles.saveTitle }).getByRole("textbox")).toHaveValue(name);
+  await expect(page.getByTestId("keymap-profile-trigger")).toHaveText("Oleafly");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("keymap-profile-trigger")).toHaveText(name);
+}
+
 function describeKeys(engine: string, newPage: () => Promise<Page>) {
   for (const { name, platform, mod } of PLATFORMS) {
     test(`TeXstudio's keys write what TeXstudio writes on ${name} (${engine})`, async () => {
@@ -167,6 +182,19 @@ test.describe("keyboard profiles", () => {
     });
     test.afterAll(() => browser.close());
     describeKeys("WebKit", () => browser.newPage());
+
+    test("keeps the name dialog open for an input method's Enter and Escape, as a Mac sends them", async () => {
+      const page = await browser.newPage();
+      const field = await nameNewProfile(page);
+      await field.fill("论文");
+      await field.evaluate((element) => {
+        for (const key of ["Escape", "Enter"]) {
+          element.dispatchEvent(new KeyboardEvent("keydown", { key, code: key, keyCode: 229, bubbles: true, cancelable: true }));
+        }
+      });
+      await expectSavedByEnter(page, "论文");
+      await page.close();
+    });
   });
 
   test("keeps changes to a built-in profile, marks it, and can put it back", async ({ page }) => {
@@ -267,6 +295,24 @@ test.describe("keyboard profiles", () => {
     await menu(page, S.profiles.delete);
     await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
     await expect(page.getByTestId("keymap-profile-trigger")).toHaveText("TeXstudio");
+  });
+
+  test("names a profile in Chinese, where Enter and Escape belong to the input method until the word is in", async ({ page }) => {
+    const field = await nameNewProfile(page);
+    const session = await page.context().newCDPSession(page);
+    const compose = (text: string) =>
+      session.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
+    const usedKey = (key: string) =>
+      session.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: key, windowsVirtualKeyCode: 229 });
+
+    await compose("lun");
+    await usedKey("Escape");
+    await compose("");
+    await expect(field).toHaveValue("");
+    await compose("lunwen");
+    await usedKey("Enter");
+    await session.send("Input.insertText", { text: "论文" });
+    await expectSavedByEnter(page, "论文");
   });
 
   test("exports a profile that imports again as it was", async ({ page }) => {

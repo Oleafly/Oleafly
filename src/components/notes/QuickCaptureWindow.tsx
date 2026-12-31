@@ -284,7 +284,7 @@ export function QuickCaptureWindow({ bridge = desktopBridge }: Readonly<{ bridge
       }
     };
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       const target = event.target;
       if (target instanceof Node && editor.view.dom.contains(target)) return;
       if (target instanceof Element && target.closest(LAYERS)) return;

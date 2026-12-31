@@ -155,7 +155,6 @@ export function ActionsMenu({ close }: Readonly<{ close: (work?: () => void) => 
   };
   const edit = (record: ActionRecord) => close(() => editActionRecord(record));
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return;
     if (onSnippets && !query && (event.key === "Backspace" || event.key === "ArrowLeft")) {
       event.preventDefault();
       go("actions");

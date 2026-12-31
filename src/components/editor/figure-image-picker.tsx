@@ -2,7 +2,6 @@ import { type KeyboardEvent, useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FolderOpen, ImageOff } from "lucide-react";
 import type { FileEntry } from "@oleafly/backend-port";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyArt } from "@/components/ui/empty-art";
@@ -228,7 +227,7 @@ export function ProjectImagePicker({
   };
 
   const chooseFirst = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== "Enter" || isImeEnter(event) || shown.length === 0) return;
+    if (event.key !== "Enter" || shown.length === 0) return;
     event.preventDefault();
     onChoose(shown[0]);
   };

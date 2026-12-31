@@ -58,7 +58,7 @@ function GoToLineBox({ view }: Readonly<{ view: EditorView }>) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    if (event.key !== "Enter") return;
     event.preventDefault();
     submit();
   };

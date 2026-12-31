@@ -1,6 +1,5 @@
 import { GitFork, X } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Button } from "@/components/ui/button";
 import { EmptyArt } from "@/components/ui/empty-art";
 import { Input } from "@/components/ui/input";
@@ -56,7 +55,7 @@ export function ForkProjectDialog({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.repeat && !isImeEnter(event) && !busy) onSubmit();
+            if (event.key === "Enter" && !event.repeat && !busy) onSubmit();
           }}
           placeholder={placeholder}
           className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm dark:bg-field"

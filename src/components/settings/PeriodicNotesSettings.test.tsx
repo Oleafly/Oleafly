@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import { NOTES_PERIODIC_DEFAULTS, NOTES_PERIODIC_KEY } from "@/lib/notes-periodic";
+import { confirmWord } from "@/lib/test-utils";
 import { useSettingsStore } from "@/store/settings";
 import { NotesDataProvider } from "@/components/notes/notes-data";
 import { fakeNotesData } from "@/components/notes/tests/notes-data-fixture";
@@ -35,9 +36,11 @@ describe("periodic notes settings", () => {
     expect(within(row("daily")).getByText(copy.invalidFormat)).toBeTruthy();
     fireEvent.blur(field);
     expect(useSettingsStore.getState().notesPeriodic.daily.format).toBe("YYYY-MM-DD");
+    act(() => field.focus());
     fireEvent.change(field, { target: { value: "DD.MM.YYYY" } });
+    confirmWord(field);
+    expect(field).toHaveFocus();
     fireEvent.keyDown(field, { key: "Enter" });
-    fireEvent.blur(field);
     expect(useSettingsStore.getState().notesPeriodic.daily.format).toBe("DD.MM.YYYY");
     expect(JSON.parse(localStorage.getItem(NOTES_PERIODIC_KEY) ?? "{}").daily.format).toBe("DD.MM.YYYY");
   });

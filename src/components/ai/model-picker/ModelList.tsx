@@ -15,7 +15,6 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { ProviderLogo } from "@/components/ai/ProviderLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -199,7 +198,6 @@ export function useModelListNav({
     setRevealed((count) => count + 1);
   };
   const onKeyDown = (event: KeyboardEvent): boolean => {
-    if (isImeEnter(event)) return false;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       move(event.key === "ArrowDown" ? 1 : -1);

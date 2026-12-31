@@ -288,6 +288,9 @@ describe("search panel keyboard and edge cases", () => {
     fill("Find", "target");
     fill("Replace", "thing");
     key("Find", { key: "Enter" });
+    key("Replace", { key: "Enter", keyCode: 229 });
+    key("Replace", { key: "Escape", keyCode: 229 });
+    expect(editor.state.doc.toString()).toBe("one target two");
     key("Replace", { key: "Enter" });
     expect(editor.state.doc.toString()).toBe("one thing two");
     key("Replace", { key: "a" });

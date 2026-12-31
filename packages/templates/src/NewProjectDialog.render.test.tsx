@@ -461,6 +461,8 @@ describe("NewProjectDialog", () => {
   it("closes on Escape and from the close button", () => {
     const { onClose } = open();
 
+    fireEvent.keyDown(window, { key: "Escape", keyCode: 229 });
+    expect(onClose).not.toHaveBeenCalled();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).toHaveBeenCalledOnce();
 
@@ -487,6 +489,8 @@ describe("NewProjectDialog", () => {
     fireEvent.keyDown(document, { key: "Enter", metaKey: true });
     await waitFor(() => expect(onCreate).toHaveBeenCalledWith("Chorded", "blank", "#334155"));
 
+    fireEvent.keyDown(field, { key: "Enter", keyCode: 229 });
+    expect(onCreate).toHaveBeenCalledOnce();
     fireEvent.keyDown(field, { key: "Enter" });
     await waitFor(() => expect(onCreate).toHaveBeenCalledTimes(2));
   });

@@ -11,6 +11,7 @@
 // builds keep this file in a chunk of its own (`polyfillsChunk` in
 // vite.config.ts): inside the entry chunk it would run after the pdf.js chunk.
 
+import { installInputMethodKeys } from "./inputMethodKeys";
 import { isWebKit } from "./worker-decompression";
 
 type Ctor = { prototype: { getOrInsert?: unknown; getOrInsertComputed?: unknown } };
@@ -680,3 +681,5 @@ export function installSettledFontFaceLoad(ctor: FontFaceCtor | undefined) {
 installSettledFontFaceLoad(
   typeof FontFace !== "undefined" ? (FontFace as unknown as FontFaceCtor) : undefined,
 );
+
+installInputMethodKeys(typeof KeyboardEvent !== "undefined" ? KeyboardEvent : undefined);

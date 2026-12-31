@@ -12,7 +12,7 @@ import {
 import { createPortal } from "react-dom";
 import { editorMessage } from "../../../messages";
 import { FormPicking } from "./ImageControls";
-import { FormSaves, historyCommand, imeKeyEvent, shortSummary } from "./FormFields";
+import { FormSaves, historyCommand, shortSummary } from "./FormFields";
 import { FormBody, type FormHost, holdFormFocus, TypstFormWidget } from "./widget";
 
 export function chipText(host: FormHost): string {
@@ -182,7 +182,7 @@ const Popover: FC<{
       requestClose(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (picking.current || event.key !== "Escape" || event.defaultPrevented || imeKeyEvent(event)) return;
+      if (picking.current || event.key !== "Escape" || event.defaultPrevented) return;
       const inside = container.contains(document.activeElement);
       if (inside) event.stopPropagation();
       requestClose(inside);

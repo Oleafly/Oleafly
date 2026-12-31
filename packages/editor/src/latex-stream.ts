@@ -215,7 +215,7 @@ function entriesToken(stream: StringStream, state: LatexStreamState): string | n
 }
 
 function inlineCodeToken(stream: StringStream): string | undefined {
-  if (!stream.match("\\Sexpr{", false)) return undefined;
+  if (!stream.match(String.raw`\Sexpr{`, false)) return undefined;
   const end = inlineCodeEnd(stream.string, stream.pos + 6);
   if (end === null) return undefined;
   stream.pos = end;
