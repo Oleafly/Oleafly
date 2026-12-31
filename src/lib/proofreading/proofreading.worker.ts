@@ -1408,6 +1408,11 @@ async function analyzeCombinedMode(
     malformedLintCount,
   );
   const missing = spellingResult.status === "fulfilled" ? spellingResult.value.missing : [];
+  if (spellingResult.status === "rejected" &&
+    spellingResult.reason instanceof DictionaryLoadError &&
+    spellingResult.reason.reason === "not_installed") {
+    missing.push(activeDictionaryLocaleFor(request));
+  }
   if (reasons.length > 0 || missing.length) {
     return resultResponse(request, "partial", diagnostics, {
       ...(missing.length ? { missingDictionaryLocales: missing } : {}),
