@@ -603,6 +603,7 @@
     "resultLabel": "제안된 편집",
     "noChange": "변경 사항이 없습니다. AI가 같은 텍스트를 돌려주었습니다.",
     "generateFailed": "편집안을 만들지 못했습니다. {{message}}",
+    "cutOff": "모델이 다 끝내기 전에 출력 공간이 부족해졌습니다. 텍스트를 더 적게 선택한 뒤 다시 시도하세요.",
     "dismiss": "닫기",
     "withdrawn": "다른 사람이 이 텍스트를 편집해서 이 제안을 적용할 수 없습니다.",
     "setUpProvider": "AI 제공자 설정",
@@ -1212,7 +1213,7 @@
         "duplicateLabel": "중복된 레이블 “{{label}}”(이 파일 앞쪽에서 먼저 정의됨)",
         "unclosedEnvironment": "{{environment}} 환경이 닫히지 않았습니다",
         "endWithoutBegin": "{{end}}에 대응하는 {{begin}}이(가) 없습니다",
-        "mismatchedEnvironment": "환경이 맞지 않습니다. {{expected}}이(가) 와야 하는데 {{found}}이(가) 있습니다",
+        "mismatchedEnvironment": "{{found}} 앞에 {{expected}}이(가) 없습니다",
         "unclosedOpeningBrace": "여는 중괄호가 닫히지 않았습니다",
         "unclosedMathDelimiter": "수식 구분자 {{delimiter}}이(가) 닫히지 않았습니다. {{expected}}이(가) 와야 합니다"
       },

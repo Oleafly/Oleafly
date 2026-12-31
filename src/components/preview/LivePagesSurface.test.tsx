@@ -49,9 +49,13 @@ const page = (index: number, part: Partial<LivePageInfo> = {}): LivePageInfo => 
 function renderSurface(pages: LivePageInfo[], state: Partial<ReturnType<typeof useLivePagesStore.getState>> = {}, savedPage = 1, over: object = {}) {
   useLivePagesStore.setState({ ...LIVE_PAGES_OFF, projectId: "p1", engine: "latex", status: "ready", drawn: true, pages, ...state });
   const pdfRef = createRef<PdfViewerHandle>();
+  const scrollBoxRef = createRef<HTMLElement>();
   const reader = {
     pdfRef,
-    scrollBoxRef: { current: null },
+    scrollBoxRef,
+    attachScrollBox: (element: HTMLElement | null) => {
+      scrollBoxRef.current = element;
+    },
     scale: 1,
     pdfPageColors: undefined,
     searchOpen: false,
@@ -187,6 +191,71 @@ describe("LivePagesSurface", () => {
     act(() => useLivePagesStore.setState({ pages: pages.map((info) => ({ ...info })) }));
     expect(pdfRef.current?.getPosition()).toEqual({ page: 12, fraction: 0.5 });
     expect(reader.resumePosition.current).toHaveBeenCalledOnce();
+  });
+
+  describe("the place asked for", () => {
+    const pages = Array.from({ length: 4 }, (_, index) => page(index));
+    const topAt = (index: number, y: number, scale = 1) => (layoutPages(pages, scale).tops[index] ?? 0) + y * scale;
+
+    function openedAt(asked: { page: number; fraction: number }, shown: LivePageInfo[], partial = false) {
+      const { pdfRef, reader, rerender } = renderSurface(shown, { partial }, 1, { fitMode: "width" });
+      const box = document.querySelector("section") as HTMLElement;
+      const end = () => Number.parseFloat((box.firstElementChild as HTMLElement).style.height) - box.clientHeight;
+      let top = 0;
+      Object.defineProperty(box, "scrollTop", {
+        configurable: true,
+        get: () => {
+          top = Math.max(0, Math.min(top, end()));
+          return top;
+        },
+        set: (next: number) => {
+          top = next;
+        },
+      });
+      const zoomed = (scale: number, fitMode: "width" | null) =>
+        rerender(<LivePagesSurface reader={{ ...reader, scale, fitMode } as unknown as PdfReader} projectId="p1" active />);
+      act(() => pdfRef.current?.gotoPosition(asked));
+      fireEvent.scroll(box);
+      expect(box.scrollTop).toBe(end());
+      expect(pdfRef.current?.getPosition()).toEqual(asked);
+      return { box, end, zoomed, position: () => pdfRef.current?.getPosition() };
+    }
+
+    it("is reached once the rest of the document is there", () => {
+      const asked = { page: 3, fraction: 0.5 };
+      const { box, end, position } = openedAt(asked, pages.slice(0, 2), true);
+      act(() => useLivePagesStore.setState({ pages: pages.slice(0, 3), partial: true }));
+      expect(box.scrollTop).toBe(end());
+      expect(position()).toEqual(asked);
+      act(() => useLivePagesStore.setState({ pages, partial: false }));
+      expect(box.scrollTop).toBe(topAt(2, 400));
+      expect(position()).toEqual(asked);
+    });
+
+    it("is reached once the pages fit the window", () => {
+      const asked = { page: 4, fraction: 0.25 };
+      const { box, zoomed, position } = openedAt(asked, pages);
+      zoomed(2, "width");
+      expect(box.scrollTop).toBe(topAt(3, 200, 2));
+      expect(position()).toEqual(asked);
+    });
+
+    it("moves nothing when the reader types, zooms or scrolls", () => {
+      const asked = { page: 2, fraction: 0.5 };
+      const { box, end, zoomed, position } = openedAt(asked, pages.slice(0, 2));
+      const shown = box.scrollTop;
+      act(() => useLivePagesStore.setState({ pages }));
+      expect(box.scrollTop).toBe(shown);
+      expect(position()).toEqual(asked);
+
+      zoomed(2, null);
+      expect(box.scrollTop).toBe(topAt(0, shown - topAt(0, 0), 2));
+      expect(position()?.page).toBe(1);
+
+      box.scrollTop = end();
+      fireEvent.scroll(box);
+      expect(position()?.page).toBe(4);
+    });
   });
 
   it("asks for the page the reader was on before there are any pages", () => {

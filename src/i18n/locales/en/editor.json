@@ -610,6 +610,7 @@
     "resultLabel": "Proposed edit",
     "noChange": "No change. The AI returned the same text.",
     "generateFailed": "Couldn't generate the edit. {{message}}",
+    "cutOff": "The model ran out of room before it finished. Select less text and try again.",
     "dismiss": "Dismiss",
     "withdrawn": "Someone else edited this text, so this suggestion can't be applied.",
     "setUpProvider": "Set up an AI provider",
@@ -1229,7 +1230,7 @@
         "duplicateLabel": "Duplicate label “{{label}}” (first defined earlier in this file)",
         "unclosedEnvironment": "Unclosed environment {{environment}}",
         "endWithoutBegin": "{{end}} has no matching {{begin}}",
-        "mismatchedEnvironment": "Mismatched environment: expected {{expected}}, got {{found}}",
+        "mismatchedEnvironment": "{{expected}} is missing before {{found}}",
         "unclosedOpeningBrace": "Opening brace is not closed",
         "unclosedMathDelimiter": "Unclosed math delimiter {{delimiter}}. Expected {{expected}}"
       },

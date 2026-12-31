@@ -78,6 +78,12 @@ function LiveErrors({ errors }: Readonly<{ errors: readonly LiveProblem[] }>) {
   );
 }
 
+interface AskedPlace extends PagePlace {
+  readonly top: number;
+  readonly scale: number;
+  readonly partial: boolean;
+}
+
 export interface LivePagesSurfaceProps {
   readonly reader: PdfReader;
   readonly projectId: string;
@@ -107,10 +113,11 @@ export function LivePagesSurface({ reader, projectId, active }: Readonly<LivePag
   const [range, setRange] = useState<readonly [number, number]>([0, 0]);
   const [flash, setFlash] = useState<Flash | null>(null);
   const place = useRef<PagePlace>({ page: 0, fraction: 0 });
+  const asked = useRef<AskedPlace | null>(null);
   const restored = useRef(false);
   const shownScale = useRef<number | null>(null);
-  const now = useRef({ pages, layout, scale });
-  now.current = { pages, layout, scale };
+  const now = useRef({ pages, layout, scale, partial });
+  now.current = { pages, layout, scale, partial };
 
   useEffect(() => (active ? showLivePages() : undefined), [active]);
   // A pointer that only rests on the pages while someone types asks for nothing.
@@ -127,6 +134,7 @@ export function LivePagesSurface({ reader, projectId, active }: Readonly<LivePag
     const { pages: shown, layout: placed, scale: at } = now.current;
     if (!box || shown.length === 0 || box.clientHeight === 0) return;
     place.current = placeAt(shown, placed, at, box.scrollTop);
+    if (asked.current?.top !== box.scrollTop) asked.current = null;
     const next = visiblePages(placed, box.scrollTop, box.clientHeight);
     setRange((held) => (held[0] === next[0] && held[1] === next[1] ? held : next));
     markPage.current(currentPage(placed, box.scrollTop, box.clientHeight) + 1, shown.length);
@@ -157,9 +165,16 @@ export function LivePagesSurface({ reader, projectId, active }: Readonly<LivePag
     pdfRef,
     () => ({
       gotoPage: goToPage,
-      getPosition: () =>
-        now.current.pages.length > 0 ? { page: place.current.page + 1, fraction: place.current.fraction } : null,
-      gotoPosition: ({ page, fraction }) => goTo({ page: page - 1, fraction }),
+      getPosition: () => {
+        const { page, fraction } = asked.current ?? place.current;
+        return now.current.pages.length > 0 ? { page: page + 1, fraction } : null;
+      },
+      gotoPosition: ({ page, fraction }) => {
+        const next = { page: page - 1, fraction };
+        goTo(next);
+        const { scale: at, partial: cut } = now.current;
+        asked.current = { ...next, top: scrollBoxRef.current?.scrollTop ?? 0, scale: at, partial: cut };
+      },
       getFitScale: (mode) => {
         const box = scrollBoxRef.current;
         const page = now.current.pages[place.current.page] ?? now.current.pages[0];
@@ -186,10 +201,13 @@ export function LivePagesSurface({ reader, projectId, active }: Readonly<LivePag
       look();
       return;
     }
-    const top = topOf(pages, layout, scale, place.current);
+    const held = asked.current;
+    const sought = held && (held.partial || (fitMode && held.scale !== scale)) ? held : null;
+    const top = topOf(pages, layout, scale, sought ?? place.current);
     if (Math.abs(box.scrollTop - top) > 1) box.scrollTop = top;
+    if (sought) asked.current = { ...sought, top: box.scrollTop, scale, partial };
     look();
-  }, [layout, look, pages, resumePosition, scale, scrollBoxRef]);
+  }, [fitMode, layout, look, pages, partial, resumePosition, scale, scrollBoxRef]);
 
   const pageWidth = pages[0]?.width ?? 0;
   const pageHeight = pages[0]?.height ?? 0;
@@ -307,7 +325,7 @@ export function LivePagesSurface({ reader, projectId, active }: Readonly<LivePag
         />
       ) : null}
       <section
-        ref={scrollBoxRef}
+        ref={reader.attachScrollBox}
         aria-label={t(($) => $.preview.live.label)}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the pages scroll with the keyboard
         tabIndex={0}

@@ -5,6 +5,7 @@ import type { ConversationUsage, ModelPickerModel } from "@/components/ai/assist
 import type { ConversationHistoryDialogProps } from "@/components/ai/history/ConversationHistoryDialog";
 import type { AgentUsage } from "@oleafly/ai-core";
 import type { ModelMessage, ToolSet } from "@/lib/chat-types";
+import type { CompileError } from "@/lib/tauri";
 import { TREE_DRAG_TYPE } from "@/lib/tree-drag";
 import type { ChatMessage, ChatTurnChanges, StoredChat } from "@/store/chats";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
@@ -28,6 +29,8 @@ interface HarnessOptions {
   clientTurnId?: string;
   effort?: string;
   web?: { search: boolean; fetch: boolean };
+  endRun?: (calls: readonly { name: string; args: unknown; output: unknown }[]) => string | null;
+  replyLimit?: number;
   onRequestId?: (requestId: string) => void;
   handlers: {
     onStep?: (step: number) => void;
@@ -72,6 +75,7 @@ type PickerMockProps = {
 const mocks = vi.hoisted(() => ({
   runs: [] as PendingRun[],
   runAgentHarness: vi.fn(),
+  runTool: vi.fn(),
   agentProbeModel: vi.fn(),
   agentWebSearchReady: vi.fn(),
   agentSteer: vi.fn(),
@@ -290,7 +294,9 @@ vi.mock("@oleafly/registry", () => ({
         mode: "chat",
         create: () => ({
           read_file: { execute: async () => ({ content: "" }) },
-          update_todos: { execute: async () => ({ ok: true }) },
+          update_todos: { execute: (input: unknown) => mocks.runTool("update_todos", input) },
+          replace_in_file: { execute: (input: unknown) => mocks.runTool("replace_in_file", input) },
+          compile: { execute: (input: unknown) => mocks.runTool("compile", input) },
         }),
       },
       {
@@ -434,7 +440,14 @@ vi.mock("@/components/ai/chat-parts", () => ({
 vi.mock("@/components/ai/agent-status", async () => {
   const React = await import("react");
   return {
-    RunStatusLine: () => React.createElement("div", { "data-testid": "agent-status-pill" }),
+    RunStatusLine: ({ approval }: { approval?: { status: string; onApprove: () => void } }) =>
+      React.createElement(
+        "div",
+        { "data-testid": "agent-status-pill" },
+        approval?.status === "awaiting"
+          ? React.createElement("button", { type: "button", onClick: approval.onApprove }, "Approve plan")
+          : null,
+      ),
   };
 });
 
@@ -467,6 +480,7 @@ let useAiToolSettingsStore: typeof import("@/store/ai-tool-settings").useAiToolS
 let useAssistantRuntimeStore: typeof import("@/store/assistant-runtime").useAssistantRuntimeStore;
 let useAgentHandoffStore: typeof import("@/store/agent-handoff").useAgentHandoffStore;
 let registerComposerContextKind: typeof import("@/lib/composer-context").registerComposerContextKind;
+let compileErrorsItem: typeof import("@/features/ask-ai-compile-errors").compileErrorsItem;
 let activeChatRun: typeof import("./chat-run-registry").activeChatRun;
 let AgentTabFrameContext: typeof import("./tabs/agent-tab-frame").AgentTabFrameContext;
 let endChatRun: typeof import("./chat-run-registry").endChatRun;
@@ -556,6 +570,7 @@ beforeAll(async () => {
   ({ useAssistantRuntimeStore } = await import("@/store/assistant-runtime"));
   ({ useAgentHandoffStore } = await import("@/store/agent-handoff"));
   ({ registerComposerContextKind } = await import("@/lib/composer-context"));
+  ({ compileErrorsItem } = await import("@/features/ask-ai-compile-errors"));
   ({ activeChatRun, endChatRun } = await import("./chat-run-registry"));
   ({ AgentTabFrameContext } = await import("./tabs/agent-tab-frame"));
   await import("@/components/usage/UsageReport");
@@ -582,6 +597,7 @@ beforeEach(() => {
   mocks.agentProbeModel
     .mockReset()
     .mockResolvedValue({ verdict: "verified", reason: "", probedAt: 1 });
+  mocks.runTool.mockReset().mockResolvedValue({ success: true });
   mocks.agentWebSearchReady.mockReset().mockResolvedValue(true);
   mocks.agentSteer.mockReset().mockResolvedValue({ status: "delivered" });
   mocks.agentThreadRead.mockReset().mockResolvedValue([]);
@@ -699,6 +715,8 @@ beforeEach(() => {
   useAiToolSettingsStore.setState({ enabledByName: {} });
   useAssistantRuntimeStore.setState({ runtime: "built-in" });
   useAgentHandoffStore.setState({ pendingPrompt: null, autoSend: false, pendingImages: [] });
+  useCompileStore.setState({ errors: [] });
+  useFilesStore.setState({ files: {} });
 });
 
 async function renderChat(): Promise<RenderResult> {
@@ -3187,13 +3205,65 @@ describe("ChatCore local model requests", () => {
     return Object.keys(mocks.runs[index].options.tools).sort();
   }
 
+  const FIX_IN_ONE_REPLY =
+    "Make every fix in one reply: one replace_in_file call for each error, then one compile call.";
+  const BRACE_ERROR: CompileError = {
+    line: 2,
+    file: "main.tex",
+    message: "Missing } inserted.",
+    kind: "error",
+    explanation: null,
+  };
+  const BRACE_SOURCE = "\\begin{equation}\n  \\frac{1}{2,\n\\end{equation}";
+  const BRACE_TEXT = [
+    "Compile errors:",
+    "````",
+    "Fix these compile errors with the smallest change, then compile to confirm.",
+    "- main.tex:2: Missing } inserted. in this line: \\frac{1}{2,",
+    "",
+    "main.tex:",
+    "```",
+    BRACE_SOURCE,
+    "```",
+    "````",
+  ].join("\n");
+  const BRACE_PLAN = [{ id: "brace", content: "Close the brace in line 2", status: "pending" as const }];
+
+  function showErrors(errors: CompileError[]) {
+    useCompileStore.setState({ errors });
+    useFilesStore.setState((state) => ({
+      files: { ...state.files, "main.tex": { content: BRACE_SOURCE, dirty: false } },
+    }));
+  }
+
+  function turnOnPlanMode() {
+    usePlanModeStore.getState().setEnabled(useFilesStore.getState().projectId, true);
+  }
+
+  async function askAboutErrors(rendered: RenderResult, text = "") {
+    const { projectId, activeId } = { ...useFilesStore.getState(), ...useChatsStore.getState() };
+    const run = mocks.runs.length;
+    act(() =>
+      useComposerDrafts
+        .getState()
+        .addContext(builtinComposerId(projectId, activeId), [compileErrorsItem(useCompileStore.getState().errors)]),
+    );
+    await rendered.findByTestId("composer-context-chip");
+    sendFromComposer(text);
+    await waitFor(() => expect(mocks.runs).toHaveLength(run + 1));
+  }
+
+  function callTool(index: number, name: string, input: Record<string, unknown>) {
+    return mocks.runs[index].options.tools[name].execute?.(input);
+  }
+
   it("leaves figure tools out of a plain turn on a model served from this computer", async () => {
     configureLocal();
     await renderChat();
     sendFromComposer("Tighten the introduction");
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
-    expect(toolNames(0)).toEqual(["read_file", "update_todos"]);
+    expect(toolNames(0)).toEqual(["compile", "read_file", "replace_in_file", "update_todos"]);
     expect(mocks.runs[0].options.system).toContain("not loaded for this turn");
     expect(mocks.runs[0].options.system).toContain("figure drawing");
     expect(mocks.runs[0].options.system).not.toContain("verify_citation");
@@ -3206,7 +3276,15 @@ describe("ChatCore local model requests", () => {
     sendFromComposer("Draw a figure of the rod");
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
-    expect(toolNames(0)).toEqual(["insert_figure", "load_image", "preview_figure", "read_file", "update_todos"]);
+    expect(toolNames(0)).toEqual([
+      "compile",
+      "insert_figure",
+      "load_image",
+      "preview_figure",
+      "read_file",
+      "replace_in_file",
+      "update_todos",
+    ]);
     expect(mocks.runs[0].options.system).toContain("not loaded for this turn, to keep the request small for a local model: linked research folders.");
     await completeRun(0, "Done.");
   });
@@ -3222,46 +3300,270 @@ describe("ChatCore local model requests", () => {
     await completeRun(0, "Done.");
   });
 
-  it("uses the lean compile-fix profile when compile errors are submitted directly in Assistant on a local model", async () => {
+  it("lets the model read the log and the source when the user pastes an error the app has not seen", async () => {
     configureLocal();
     await renderChat();
     sendFromComposer("Fix these compilation errors in main.tex:\n! Missing } inserted.\nl.29 \\frac{1}{2");
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
-    const run = mocks.runs[0].options;
-    expect(toolNames(0)).toEqual(["read_file"]);
-    expect(run.system).toContain("call compile once");
-    expect(run.system).not.toContain("Agentic workflow");
+    expect(toolNames(0)).toEqual(["compile", "read_file", "replace_in_file"]);
+    expect(mocks.runs[0].options.system).toContain(FIX_IN_ONE_REPLY);
+    expect(mocks.runs[0].options.system).toContain("Use read_file only when that is not enough.");
+    expect(mocks.runs[0].options.system).not.toContain("Agentic workflow");
+    expect(lastUserContent(0)).toContain("The app has no parsed error to show.");
     expect(mocks.buildWorkspaceContext).not.toHaveBeenCalled();
     expect(mocks.retrieveProjectChunks).not.toHaveBeenCalled();
     await completeRun(0, "Fixed.");
   });
 
-  it("attaches live compile errors with source lines when asking a local model to fix compile errors directly", async () => {
+  it("adds the live compile errors with their source to a typed request, and saves only what was typed", async () => {
     configureLocal();
-    const prevErrors = useCompileStore.getState().errors;
-    const prevFiles = useFilesStore.getState().files;
-    useCompileStore.setState({
-      errors: [
-        { line: 2, file: ".\\main.tex", message: "Missing } inserted.", kind: "error", explanation: null },
-      ],
-    });
-    useFilesStore.setState({
-      files: { ...prevFiles, "main.tex": { content: "\\begin{equation}\n  \\frac{1}{2,\n\\end{equation}", dirty: false } },
-    });
-    try {
-      await renderChat();
-      sendFromComposer("Fix the compile errors");
-      await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    showErrors([BRACE_ERROR]);
+    await renderChat();
+    sendFromComposer("Fix the compile errors");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
-      expect(mocks.runs[0].options.system).toContain("call compile once");
-      expect(lastUserContent(0)).toContain("> 2 |   \\frac{1}{2,");
-      expect(savedMessages()[0]?.content).toBe("Fix the compile errors");
-      await completeRun(0, "Fixed.");
-    } finally {
-      useCompileStore.setState({ errors: prevErrors });
-      useFilesStore.setState({ files: prevFiles });
-    }
+    expect(toolNames(0)).toEqual(["compile", "replace_in_file"]);
+    expect(lastUserContent(0)).toBe(`Fix the compile errors\n\n${BRACE_TEXT}`);
+    expect(savedMessages()[0]?.content).toBe("Fix the compile errors");
+    await completeRun(0, "Fixed.");
+  });
+
+  it("fixes the errors of a chip with only the edit and compile tools", async () => {
+    configureLocal();
+    showErrors([BRACE_ERROR]);
+    const rendered = await renderChat();
+    await askAboutErrors(rendered);
+
+    expect(toolNames(0)).toEqual(["compile", "replace_in_file"]);
+    expect(mocks.runs[0].options.system).toContain(FIX_IN_ONE_REPLY);
+    expect(mocks.runs[0].options.system).not.toContain("Plan mode");
+    expect(lastUserContent(0)).toBe(BRACE_TEXT);
+    expect(mocks.buildWorkspaceContext).not.toHaveBeenCalled();
+    await completeRun(0, "Fixed.");
+  });
+
+  it.each([
+    ["stops a fix at an error the user's words left out", "Only fix line 1 for now", "errors_left"],
+    ["goes on with a fix until no error is left when the user only sent the errors", "", null],
+  ])("%s", async (_name, text, stop) => {
+    configureLocal();
+    showErrors([{ ...BRACE_ERROR, line: 1, message: "Environment equation undefined." }, BRACE_ERROR]);
+    const rendered = await renderChat();
+    await askAboutErrors(rendered, text);
+
+    mocks.runTool.mockResolvedValueOnce({ success: true }).mockResolvedValue({ success: false, errors: [BRACE_ERROR] });
+    await callTool(0, "replace_in_file", { path: "main.tex" });
+    await callTool(0, "compile", {});
+    expect(mocks.runs[0].options.endRun?.([])).toBe(stop);
+    await completeRun(0, "Fixed line 1.");
+  });
+
+  it("plans the fix with one checklist call in Plan mode and ends the turn after the closing reply", async () => {
+    configureLocal();
+    showErrors([BRACE_ERROR]);
+    turnOnPlanMode();
+    const rendered = await renderChat();
+    await askAboutErrors(rendered);
+
+    const { system, endRun } = mocks.runs[0].options;
+    expect(toolNames(0)).toEqual(["update_todos"]);
+    expect(system).toContain("Plan mode is on, so this turn only plans the fix.");
+    expect(system).not.toContain("Read and inspect the project freely");
+    expect(system).not.toContain("replace_in_file");
+    expect(lastUserContent(0)).toBe(BRACE_TEXT);
+    expect(endRun?.([])).toBeNull();
+
+    mocks.runTool.mockResolvedValue({ success: true, count: 1 });
+    expect(await callTool(0, "update_todos", { todos: BRACE_PLAN })).toMatchObject({
+      next_step: expect.stringContaining("ask them to approve it"),
+    });
+    expect(endRun?.([])).toBeNull();
+    expect(endRun?.([])).toBe("done");
+    await completeRun(0, "Approve the plan to close the brace.");
+  });
+
+  it("carries out an approved fix with the edit and compile tools and ticks it off once it compiles", async () => {
+    configureLocal();
+    showErrors([BRACE_ERROR]);
+    turnOnPlanMode();
+    const rendered = await renderChat();
+    await askAboutErrors(rendered);
+    act(() => useAgentTodoStore.getState().setTodos(BRACE_PLAN));
+    await completeRun(0, "Approve the plan to close the brace.");
+
+    fireEvent.click(await rendered.findByRole("button", { name: "Approve plan" }));
+    await waitFor(() => expect(mocks.runs).toHaveLength(2));
+    const { system } = mocks.runs[1].options;
+    expect(toolNames(1)).toEqual(["compile", "replace_in_file"]);
+    expect(system).toContain(FIX_IN_ONE_REPLY);
+    expect(system).toContain(
+      "The user approved this plan:\n1. Close the brace in line 2\nMake these changes and nothing else. If the compile then finds new errors, fix those too.",
+    );
+    expect(system).not.toContain("Keep the checklist current");
+    expect(lastUserContent(1)).toBe(`Carry out the approved plan.\n\n${BRACE_TEXT}`);
+
+    mocks.runTool.mockResolvedValue({ success: true, errors: [] });
+    await callTool(1, "compile", {});
+    await completeRun(1, "Closed the brace.");
+    expect(useAgentTodoStore.getState().todosForChat("chat-1")).toEqual([{ ...BRACE_PLAN[0], status: "completed" }]);
+  });
+
+  it("leaves the approved plan open and says so when errors are left", async () => {
+    configureLocal();
+    showErrors([BRACE_ERROR]);
+    turnOnPlanMode();
+    const rendered = await renderChat();
+    await askAboutErrors(rendered);
+    act(() => useAgentTodoStore.getState().setTodos(BRACE_PLAN));
+    await completeRun(0, "Approve the plan to close the brace.");
+    fireEvent.click(await rendered.findByRole("button", { name: "Approve plan" }));
+    await waitFor(() => expect(mocks.runs).toHaveLength(2));
+
+    mocks.runTool.mockResolvedValue({ success: false, errors: [BRACE_ERROR] });
+    await callTool(1, "compile", {});
+    expect(mocks.runs[1].options.endRun?.([])).toBeNull();
+    await callTool(1, "compile", {});
+    expect(mocks.runs[1].options.endRun?.([])).toBe("errors_left");
+    await completeRun(1, "Closed the brace.", { stop_reason: "errors_left" });
+    expect(savedMessages().at(-1)?.content).toBe(
+      "Closed the brace.\n\n_Some compile errors are left. Send another message to fix them next._",
+    );
+    expect(useAgentTodoStore.getState().todosForChat("chat-1")).toEqual(BRACE_PLAN);
+  });
+
+  it("revises a planned fix with the same small request", async () => {
+    configureLocal();
+    showErrors([BRACE_ERROR]);
+    turnOnPlanMode();
+    const rendered = await renderChat();
+    await askAboutErrors(rendered);
+    act(() => useAgentTodoStore.getState().setTodos(BRACE_PLAN));
+    await completeRun(0, "Approve the plan to close the brace.");
+
+    sendFromComposer("Leave the line as it is and drop the fraction");
+    await waitFor(() => expect(mocks.runs).toHaveLength(2));
+    expect(toolNames(1)).toEqual(["update_todos"]);
+    expect(mocks.runs[1].options.system).toContain(
+      "The user's message asks for changes to this plan:\n1. Close the brace in line 2\n",
+    );
+    expect(lastUserContent(1)).toBe(`Leave the line as it is and drop the fraction\n\n${BRACE_TEXT}`);
+    await completeRun(1, "Here is the new plan.");
+  });
+
+  it("plans new errors from scratch when a chip arrives while a plan waits", async () => {
+    configureLocal();
+    showErrors([BRACE_ERROR]);
+    turnOnPlanMode();
+    const rendered = await renderChat();
+    await askAboutErrors(rendered);
+    act(() => useAgentTodoStore.getState().setTodos(BRACE_PLAN));
+    await completeRun(0, "Approve the plan to close the brace.");
+
+    await askAboutErrors(rendered);
+    expect(toolNames(1)).toEqual(["update_todos"]);
+    expect(mocks.runs[1].options.system).not.toContain("this plan:");
+    await completeRun(1, "Here is the new plan.");
+  });
+
+  it("keeps a follow-up to a fix small, with the errors of now and only the last exchange", async () => {
+    configureLocal();
+    seedChat([
+      { id: "u1", role: "user", content: "Summarise the introduction" },
+      { id: "a1", role: "assistant", content: "A long answer. ".repeat(400) },
+    ]);
+    showErrors([BRACE_ERROR]);
+    const rendered = await renderChat();
+    await askAboutErrors(rendered);
+    expect(JSON.stringify(mocks.runs[0].options.messages).length).toBeLessThan(2_500);
+    await completeRun(0, "One error is left.");
+
+    showErrors([{ ...BRACE_ERROR, message: "Undefined control sequence." }]);
+    sendFromComposer("fix the rest");
+    await waitFor(() => expect(mocks.runs).toHaveLength(2));
+    expect(toolNames(1)).toEqual(["compile", "replace_in_file"]);
+    expect(plainTranscript(mocks.runs[1].options.messages)).toEqual([
+      { role: "user", content: "" },
+      { role: "assistant", content: "One error is left." },
+      {
+        role: "user",
+        content: `fix the rest\n\n${BRACE_TEXT.replace("Missing } inserted.", "Undefined control sequence.")}`,
+      },
+    ]);
+    await completeRun(1, "Fixed.");
+  });
+
+  it("reads a short reply as an ordinary message when the last turn fixed nothing", async () => {
+    configureLocal();
+    seedChat([
+      { id: "u1", role: "user", content: "Summarise the introduction" },
+      { id: "a1", role: "assistant", content: "Shall I go on with the methods?" },
+    ]);
+    showErrors([BRACE_ERROR]);
+    await renderChat();
+    sendFromComposer("go ahead");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    expect(toolNames(0)).toContain("update_todos");
+    expect(mocks.runs[0].options.system).toContain("Agentic workflow");
+    await completeRun(0, "Done.");
+  });
+
+  it("ends an ordinary planning turn once the plan is saved", async () => {
+    configureLocal();
+    turnOnPlanMode();
+    await renderChat();
+    sendFromComposer("Tighten the introduction");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    const { endRun } = mocks.runs[0].options;
+    mocks.runTool.mockResolvedValue({ success: true, count: 1 });
+    await callTool(0, "update_todos", { todos: BRACE_PLAN });
+    expect(endRun?.([])).toBeNull();
+    expect(endRun?.([])).toBe("done");
+    await completeRun(0, "Here is the plan.", { stop_reason: "done" });
+    expect(savedMessages().at(-1)?.content).toBe("Here is the plan.");
+  });
+
+  it("ends a turn that repeats itself and says why", async () => {
+    configureLocal();
+    await renderChat();
+    sendFromComposer("Tighten the introduction");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    const read = { name: "read_file", args: { path: "main.tex" }, output: { content: "The introduction." } };
+    for (const stop of [null, null, null, "repeated"]) expect(mocks.runs[0].options.endRun?.([read])).toBe(stop);
+    expect(mocks.runs[0].options.replyLimit).toBeUndefined();
+    await completeRun(0, "Let me read it.", { stop_reason: "repeated" });
+    expect(savedMessages().at(-1)?.content).toBe(
+      "Let me read it.\n\n_The model kept repeating the same step, so Oleafly stopped it. Send another message, or pick a larger model._",
+    );
+  });
+
+  it("limits the length of a reply that fixes compile errors and marks a call it cut off as stopped", async () => {
+    configureLocal();
+    showErrors([BRACE_ERROR]);
+    const rendered = await renderChat();
+    await askAboutErrors(rendered);
+    expect(mocks.runs[0].options.replyLimit).toBe(10_000);
+
+    await act(async () => mocks.runs[0].options.handlers.onToolCall({ id: "c1", name: "replace_in_file", args: {} }));
+    await completeRun(0, "Wait, let me look again.", { stop_reason: "repeated" });
+    expect(savedMessages().at(-1)).toMatchObject({
+      content: expect.stringMatching(/^Wait, let me look again\.\n\n_The model kept repeating the same step/),
+      toolCalls: [{ id: "c1", status: "done", interrupted: true }],
+    });
+  });
+
+  it("never ends the turn of a hosted model", async () => {
+    configureLocal("https://gateway.example.com/v1");
+    showErrors([BRACE_ERROR]);
+    const rendered = await renderChat();
+    await askAboutErrors(rendered);
+    expect(toolNames(0)).toEqual(["compile", "read_file", "replace_in_file"]);
+    expect(mocks.runs[0].options.system).toContain("Use read_file only when that is not enough.");
+    expect(mocks.runs[0].options.endRun).toBeUndefined();
+    expect(mocks.runs[0].options.replyLimit).toBeUndefined();
+    await completeRun(0, "Fixed.");
   });
 
   it("keeps the local system prompt stable across turns and puts volatile workspace context on the user turn", async () => {
@@ -3291,7 +3593,7 @@ describe("ChatCore local model requests", () => {
     sendFromComposer("What does ! Missing } inserted mean?");
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
-    expect(mocks.runs[0].options.system).not.toContain("call compile once");
+    expect(mocks.runs[0].options.system).not.toContain(FIX_IN_ONE_REPLY);
     expect(mocks.runs[0].options.system).toContain("Agentic workflow");
     await completeRun(0, "It means a closing brace is missing.");
   });
@@ -3336,36 +3638,6 @@ describe("ChatCore context chips", () => {
     await waitFor(() => expect(rendered.queryByTestId("composer-context-chip")).toBeNull());
     expect(composerDraft()).toBeUndefined();
     await completeRun(0, "Fixed.");
-  });
-
-  it("sends a compile errors chip as a lean turn that compiles once", async () => {
-    const errors = { id: "compileErrors:e1", kind: "compileErrors", refId: "e1", label: "Compile errors" };
-    const expandErrors = vi.fn((_projectId: string, refIds: readonly string[]) =>
-      Promise.resolve(
-        refIds.map((refId) => ({ refId, path: null, heading: "Compile errors", text: "- main.tex:3: Missing $ inserted." })),
-      ),
-    );
-    const unregisterErrors = registerComposerContextKind("compileErrors", { expand: expandErrors });
-    try {
-      const rendered = await renderChat();
-      const { projectId, activeId } = { ...useFilesStore.getState(), ...useChatsStore.getState() };
-      act(() => useComposerDrafts.getState().addContext(builtinComposerId(projectId, activeId), [errors]));
-      await rendered.findByTestId("composer-context-chip");
-      fireEvent.click(rendered.getByRole("button", { name: enAi.composer.send }));
-      await waitFor(() => expect(mocks.runs).toHaveLength(1));
-
-      const run = mocks.runs[0].options;
-      expect(Object.keys(run.tools)).toEqual(["read_file"]);
-      expect(run.system).toContain("call compile once");
-      expect(run.system).not.toContain("Agentic workflow");
-      expect(run.system).not.toContain("Live workspace context");
-      expect(mocks.buildWorkspaceContext).not.toHaveBeenCalled();
-      expect(mocks.retrieveProjectChunks).not.toHaveBeenCalled();
-      expect(lastUserContent(0)).toBe("Compile errors:\n```\n- main.tex:3: Missing $ inserted.\n```");
-      await completeRun(0, "Fixed.");
-    } finally {
-      unregisterErrors();
-    }
   });
 
   it("appends the context after the typed text and lets a chip be removed before sending", async () => {

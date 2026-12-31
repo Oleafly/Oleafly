@@ -610,6 +610,7 @@
     "resultLabel": "Föreslagen ändring",
     "noChange": "Ingen ändring. AI:n returnerade samma text.",
     "generateFailed": "Det gick inte att generera ändringen. {{message}}",
+    "cutOff": "Modellen fick slut på utrymme innan den blev klar. Markera mindre text och försök igen.",
     "dismiss": "Stäng",
     "withdrawn": "Någon annan har redigerat texten, så förslaget kan inte längre användas.",
     "setUpProvider": "Konfigurera en AI-leverantör",
@@ -1229,7 +1230,7 @@
         "duplicateLabel": "Dubblerad etikett ”{{label}}” (definierades tidigare i den här filen)",
         "unclosedEnvironment": "Oavslutad miljö {{environment}}",
         "endWithoutBegin": "{{end}} saknar matchande {{begin}}",
-        "mismatchedEnvironment": "Miljöerna stämmer inte: förväntade {{expected}}, fick {{found}}",
+        "mismatchedEnvironment": "{{expected}} saknas före {{found}}",
         "unclosedOpeningBrace": "Den inledande klammern är inte stängd",
         "unclosedMathDelimiter": "Oavslutad matematikavgränsare {{delimiter}}. Förväntade {{expected}}"
       },

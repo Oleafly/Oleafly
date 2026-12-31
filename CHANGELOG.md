@@ -30,6 +30,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Plan mode works with a small model on your own computer. The assistant used to read the same file over and over until it reached its limit of 50 steps, so after a long wait there was no plan and no fix. Now the plan comes in its first replies and waits for you to approve it. (#660)
+- A local model needs fewer steps to fix compile errors. It gets every error together with the line it points to, changes them all in one reply and compiles to check. If errors are left it tries again, up to four compiles in one turn. It stops as soon as a try fixes nothing, and tells you. (#660)
+- The assistant can change text that runs over several lines in a file with Windows line endings. With any model, those edits always failed before.
+- A turn on a local model ends when the model keeps repeating a step that gives the same result. Before, it went on to the step limit. It also ends when a single reply to compile errors runs on without an end. (#660)
+- An error found by Oleafly's own syntax check now shows its line in the log with the place marked, as LaTeX errors do. When an inner environment is not closed, the message now names what to add, for example `\end{tabular}` is missing before `\end{table}`.
+- With a model on your own computer, an inline AI edit leaves the text around your selection alone. Oleafly also sent the text after the selection, and small models wrote it again or sent back only the new part. Accepting that left you with text twice, a second `\end{document}`, or a missing paragraph. (#660)
+- Accepting an inline AI edit keeps the indentation of the first line. The model leaves it out, so a nested list item in Markdown or Typst moved up a level. A space at the end of your selection stays too, and the words no longer run together.
+- When a model wraps an inline AI edit in a code block, the marks around it stay out of your document. When the model runs out of room in the middle of an edit, Oleafly says so and doesn't offer the half it got.
 - Ollama and other model servers on your own computer work when Windows or macOS is set to use a proxy. Oleafly sent those requests to the proxy, which answered "502 Bad Gateway". MCP servers and LanguageTool running on your computer had the same problem.
 - On Windows, jumping between the source and the PDF works when the project folder has a name in Chinese, Japanese or another script that TeX writes in the Windows code page.
 - On Windows, version history includes files in OneDrive and other synced folders once they are downloaded. It could take them for links and leave them out.
@@ -79,6 +87,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a Mac, a window that opens blank and gets stuck there now recovers within a minute. Oleafly already did this for a page that had finished loading, but not for one that froze while loading. The log in Settings > Logs now also says when a window stops answering.
 - upLaTeX and pLaTeX documents compile with MiKTeX. MiKTeX doesn't have the SyncTeX option for them that TeX Live has, and Oleafly passed it anyway.
 - A build recipe that fails no longer shows the PDF of an earlier run as if it were new.
+- The PDF opens at the place you left and at the size that fits the window, also on a slow computer. It could stay at 100% and end up a page too high, and Oleafly then saved that as your place. Live pages could open up to a screen too high, and now they don't.
+- The PDF still fits the window when you resize it after a look at the Logs. It used to keep its old size.
+- On macOS and Linux, Fit to width from a high zoom keeps the page you were reading. The PDF could jump several pages ahead.
+- On a Mac, typing a page number above the PDF and pressing Tab goes to that page. The PDF used to jump back to where it was.
+- Your annotations and the changes under review are marked on the PDF also when the computer is busy. The marks could stay missing, for example after docking the PDF back in the middle of a review.
 
 ## [0.6.0] - 2026-12-28
 

@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   notifyError: vi.fn(),
   listeners: new Map<string, (event: { payload?: unknown }) => void>(),
   gotoPage: vi.fn(),
-  getFitScale: vi.fn(() => 1.25),
+  getFitScale: vi.fn((_mode: string) => 1.25),
   viewer: null as null | {
     documentIdentity: string;
     password?: string;
@@ -86,7 +86,7 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
       mocks.viewer = props;
       React.useImperativeHandle(ref, () => ({
         gotoPage: mocks.gotoPage,
-        getFitScale: mocks.getFitScale,
+        getFitScale: (mode: string) => mocks.getFitScale(mode),
       }));
       const latest = React.useRef(props);
       latest.current = props;
@@ -481,6 +481,38 @@ describe("detached preview zoom and settings", () => {
       await user.click(screen.getByLabelText(zoomLabel(50)));
       await user.click(await screen.findByRole("menuitem", { name: enPreview.zoom.fitToHeight }));
       expect(mocks.getFitScale).toHaveBeenLastCalledWith("height");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps fitting the page to the window after a look at the logs", async () => {
+    const observers = new Map<Element, ResizeObserverCallback>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private readonly callback: ResizeObserverCallback) {}
+        observe(element: Element) {
+          observers.set(element, this.callback);
+        }
+        disconnect() {}
+      },
+    );
+    try {
+      await showDocument();
+      const user = userEvent.setup();
+      mocks.getFitScale.mockReturnValue(2);
+      await user.click(screen.getByLabelText(/^Zoom \d+ percent$/));
+      await user.click(await screen.findByRole("menuitem", { name: enPreview.zoom.fitToWidth }));
+      await user.click(screen.getByTestId("preview-mode-logs"));
+      await user.click(screen.getByTestId("preview-mode-pdf"));
+
+      mocks.getFitScale.mockReturnValue(0.5);
+      await act(async () => {
+        observers.get(screen.getByTestId("detached-preview-scroll"))?.([], {} as ResizeObserver);
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      });
+      expect(screen.getByLabelText(zoomLabel(50))).toBeInTheDocument();
     } finally {
       vi.unstubAllGlobals();
     }

@@ -603,6 +603,7 @@
     "resultLabel": "提案された編集",
     "noChange": "変更はありません。AI は同じテキストを返しました。",
     "generateFailed": "編集を生成できませんでした。{{message}}",
+    "cutOff": "モデルが書き終える前に出力の上限に達しました。選択するテキストを減らして、もう一度お試しください。",
     "dismiss": "閉じる",
     "withdrawn": "他の人がこのテキストを編集したため、この提案は適用できません。",
     "setUpProvider": "AI プロバイダを設定する",
@@ -1212,7 +1213,7 @@
         "duplicateLabel": "ラベル「{{label}}」が重複しています（このファイルの前の位置で定義済み）",
         "unclosedEnvironment": "環境 {{environment}} が閉じられていません",
         "endWithoutBegin": "{{end}} に対応する {{begin}} がありません",
-        "mismatchedEnvironment": "環境が一致しません: {{expected}} が必要ですが {{found}} でした",
+        "mismatchedEnvironment": "{{found}} の前に {{expected}} がありません",
         "unclosedOpeningBrace": "開き波括弧が閉じられていません",
         "unclosedMathDelimiter": "数式の区切り {{delimiter}} が閉じられていません。{{expected}} が必要です"
       },

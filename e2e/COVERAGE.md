@@ -203,6 +203,7 @@ paths it expects to change. Trust prompts are answered through
 | --- | --- | --- |
 | Rail tabs + panels (files/search/git/preflight/refs/ai) | visibility, panel render, collapsed-sidebar recovery | 05 |
 | Agentic AI (no live model) | settings tools + PDF capture toggle, plan checklist, sticky memory, handoff hook, MCP activity rail | 36 |
+| Assistant with a scripted model | streamed reply, tool calls, a write that lands on disk, Stop, a custom provider; a small model that repeats the same step is stopped; compile errors sent in Plan mode get a plan, then the fix after approval | 67 |
 | Command palette | open, full command inventory, run (theme), filter | 04, 07 |
 | Omnibar | open, keyword commands, /docs, /projects search | 04, 09 |
 | Actions | the menu opens with F9 and runs the match; a restricted folder runs nothing; the commands with the answer filled in are shown first and only then remembered; a failed step stops the run, shows a toast and opens the output | 160 |
@@ -242,7 +243,7 @@ paths it expects to change. Trust prompts are answered through
 | ATS project-section aliases | a real compiled `GitHub Projects` heading is detected in reader text, store report, and accessible UI status; canonical matcher unit coverage includes singular/plural, 19 prefixes, Unicode/PDF run normalization, punctuation, and prose false positives | 13, `resume-sections.test.ts` |
 | Reader view, prep-export apply, tagged compile | | — / 🔑 [engine] |
 | AI keyless onboarding (connect buttons -> settings AI) | 20 |
-| Saved AI instructions | a saved instruction picked under Ask AI reaches the mock model with the Custom instructions and counts one use; an instruction typed in the inline AI box is saved, picked and sent on its own | 150 |
+| Saved AI instructions | a saved instruction picked under Ask AI reaches the mock model with the Custom instructions and without the text after the selection, the reply goes in without its code fence, and it counts one use; an instruction typed in the inline AI box is saved, picked and sent on its own | 150 |
 | AI provider connect (settings UI), real conversation, real tool call | `E2E_AI_TOKEN` | 28 🔑 |
 | AI model selection (GLM-4.6) persists in settings | `E2E_AI_TOKEN` | 28 🔑 |
 | AI figure generation (figure mode -> preview_figure -> approve -> insert_figure lands TikZ) | `E2E_AI_TOKEN` | 31 🔑 |

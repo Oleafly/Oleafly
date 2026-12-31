@@ -861,6 +861,185 @@ describe("PdfViewer imperative handle", () => {
   });
 });
 
+describe("PdfViewer place", () => {
+  function pagesOnScreen({ width = 644, height = 600 } = {}): HTMLElement {
+    const box = scroller();
+    const wraps = () => [...renderer().querySelectorAll<HTMLElement>("[data-page]")];
+    const heightOf = (wrap: HTMLElement) => Number.parseFloat(wrap.style.height);
+    const heightUpTo = (last?: HTMLElement) => {
+      const all = wraps();
+      return all.slice(0, last ? all.indexOf(last) : undefined).reduce((sum, wrap) => sum + heightOf(wrap), 0);
+    };
+    let top = 0;
+    const scrolled = (next: number) => {
+      top = Math.max(0, Math.min(next, heightUpTo() - height));
+      return top;
+    };
+    Object.defineProperties(box, {
+      clientWidth: { configurable: true, value: width },
+      clientHeight: { configurable: true, value: height },
+      scrollHeight: { configurable: true, get: () => Math.max(height, heightUpTo()) },
+      scrollTop: { configurable: true, get: () => scrolled(top), set: scrolled },
+    });
+    scrollTo.mockImplementation((options: ScrollToOptions) => {
+      box.scrollTop = options.top ?? 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+      return this.dataset.page ? heightUpTo(this) : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return this.dataset.page ? heightOf(this) : 0;
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this === box) return rect(0, 0, width, height);
+      const wrap = this as HTMLElement;
+      return wrap.dataset.page ? rect(0, heightUpTo(wrap) - box.scrollTop, width, heightOf(wrap)) : rect(0, 0, 0, 0);
+    });
+    return box;
+  }
+
+  async function exact(pageNumber: number) {
+    await waitFor(() => expect(pageWrap(pageNumber).dataset.pdfGeometry).toBe("exact"));
+  }
+
+  const at = (pageNumber: number, fraction: number) => ({ page: pageNumber, fraction: expect.closeTo(fraction, 3) });
+  const settled = () => act(() => new Promise<void>((done) => setTimeout(done, 200)));
+
+  it("answers a fit once the size of the page is known, and goes to the place asked for however long that took", async () => {
+    harness.pages = [page("one"), page("two"), page("three")];
+    const late = harness.gate();
+    const later = harness.gate();
+    harness.gates.set(2, late);
+    harness.gates.set(3, later);
+    const view = renderViewer();
+    await ready();
+    const box = pagesOnScreen({ width: 1256 });
+
+    act(() => view.ref.current?.gotoPosition({ page: 2, fraction: 0.5 }));
+    expect(box.scrollTop).toBe(792 + 410);
+    expect(view.ref.current?.getPosition()).toEqual(at(2, 0.5));
+
+    const known = vi.fn();
+    expect(view.ref.current?.getFitScale("width", known)).toBeNull();
+    const now = performance.now();
+    vi.spyOn(performance, "now").mockImplementation(() => now + 60_000);
+    expect(known).not.toHaveBeenCalled();
+    act(() => late.resolve());
+    await exact(2);
+    expect(known).toHaveBeenCalledOnce();
+    expect(box.scrollTop).toBe(792 + 396);
+    expect(view.ref.current?.getPosition()).toEqual(at(2, 0.5));
+
+    const fit = view.ref.current?.getFitScale("width", known) ?? 0;
+    expect(fit).toBeCloseTo(2);
+    view.rerender({ scale: fit });
+    await waitFor(() => expect(box.scrollTop).toBeCloseTo(1584 + 792));
+    act(() => later.resolve());
+    await exact(3);
+    expect(view.ref.current?.getPosition()).toEqual(at(2, 0.5));
+    expect(known).toHaveBeenCalledOnce();
+  });
+
+  it("goes to a place that is out of reach until the pages fit the window", async () => {
+    harness.pages = [page("one"), page("two")];
+    const view = renderViewer();
+    await ready();
+    await exact(2);
+    const box = pagesOnScreen({ width: 1256 });
+
+    act(() => view.ref.current?.gotoPosition({ page: 2, fraction: 0.5 }));
+    expect(box.scrollTop).toBe(792 + 792 - 600);
+    expect(view.ref.current?.getPosition()).toEqual(at(2, 0.5));
+    view.rerender({ scale: view.ref.current?.getFitScale("width") ?? 0 });
+    await waitFor(() => expect(box.scrollTop).toBeCloseTo(1584 + 792));
+    expect(view.ref.current?.getPosition()).toEqual(at(2, 0.5));
+  });
+
+  it("forgets the place asked for when the reader goes to a page", async () => {
+    harness.pages = [page("one"), page("two")];
+    const view = renderViewer();
+    await ready();
+    await exact(2);
+    const box = pagesOnScreen({ width: 1256 });
+
+    act(() => view.ref.current?.gotoPosition({ page: 2, fraction: 0.5 }));
+    scrollTo.mockImplementation(() => {});
+    act(() => view.ref.current?.gotoPage(1));
+    view.rerender({ scale: view.ref.current?.getFitScale("width") ?? 0 });
+    await waitFor(() => expect(box.scrollTop).toBeCloseTo(1584 + 2 * 192));
+  });
+
+  it("draws a page that a zoom overtook once, at the new zoom, without going back to its old size", async () => {
+    harness.pages = [page("one"), page("two")];
+    const view = renderViewer();
+    await ready();
+    await exact(2);
+    const slow = harness.gate();
+    harness.gates.set(2, slow);
+    act(() => view.ref.current?.gotoPage(2));
+    await waitFor(() => expect(pageWrap(2).dataset.pdfRendered).toBe("true"));
+    view.rerender({ scale: 2 });
+    expect(pageWrap(2)).toHaveStyle({ height: "1584px" });
+
+    const heights: string[] = [];
+    const watch = new MutationObserver(() => heights.push(pageWrap(2).style.height));
+    watch.observe(pageWrap(2), { attributes: true, attributeFilter: ["style"] });
+    act(() => slow.resolve());
+    await waitFor(() => expect(pageWrap(2).dataset.pdfRasterScale).toBe("2"));
+    watch.disconnect();
+    expect(heights).not.toContain("792px");
+    expect(harness.renderCalls.filter(({ pageNumber }) => pageNumber === 2)).toHaveLength(1);
+  });
+
+  it("keeps the page on screen when the reader zooms by hand where the place asked for is out of reach", async () => {
+    harness.pages = [page("one"), page("two")];
+    const view = renderViewer();
+    await ready();
+    await exact(2);
+    const box = pagesOnScreen();
+
+    act(() => view.ref.current?.gotoPosition({ page: 2, fraction: 0.9 }));
+    expect(box.scrollTop).toBe(984);
+    view.rerender({ scale: 2 });
+
+    expect(box.scrollTop).toBeCloseTo(1584 + 192);
+    await settled();
+    expect(box.scrollTop).toBeCloseTo(1584 + 2 * 192);
+    expect(view.ref.current?.getPosition()).toEqual(at(2, 192 / 792));
+  });
+
+  it("stays with a reader who scrolled on before the fit", async () => {
+    harness.pages = [page("one"), page("two")];
+    const view = renderViewer();
+    await ready();
+    await exact(2);
+    const box = pagesOnScreen({ width: 1256 });
+
+    act(() => view.ref.current?.gotoPosition({ page: 2, fraction: 0.5 }));
+    box.scrollTop = 396;
+    expect(view.ref.current?.getPosition()).toEqual(at(1, 0.5));
+    view.rerender({ scale: view.ref.current?.getFitScale("width") ?? 0 });
+
+    await waitFor(() => expect(box.scrollTop).toBeCloseTo(792));
+    expect(view.ref.current?.getPosition()).toEqual(at(1, 0.5));
+  });
+
+  it("keeps the place when zooming out makes the document shorter than the scroll position", async () => {
+    harness.pages = Array.from({ length: 6 }, (_, index) => page(`page ${index + 1}`));
+    const view = renderViewer({ scale: 3 });
+    await ready();
+    await exact(6);
+    const box = pagesOnScreen();
+
+    box.scrollTop = 4.25 * 792 * 3;
+    view.rerender({ scale: 1 });
+
+    await waitFor(() => expect(pageWrap(6)).toHaveStyle({ height: "792px" }));
+    expect(box.scrollTop).toBeCloseTo(4.25 * 792);
+    expect(view.ref.current?.getPosition()).toEqual(at(5, 0.25));
+  });
+});
+
 describe("PdfViewer link targets", () => {
   it("scrolls to the vertical position of XYZ and FitH destinations", async () => {
     harness.pages = [page("one"), page("two")];
@@ -1675,6 +1854,18 @@ describe("PdfViewer annotations", () => {
 
     view.rerender({ annotationLayer: pdfAnnotationLayer, marks: [] });
     await waitFor(() => expect(pageWrap(1).querySelector(".pdf-mark-layer")).toBeNull());
+  });
+
+  it("draws the marks it already had once the code that draws them has loaded", async () => {
+    harness.pages = [page("alpha beta")];
+    const marks = [{ id: "a", label: "1", rects: [{ page: 1, x: 10, y: 10, width: 50, height: 12 }] }];
+    const view = renderViewer({ marks });
+    await ready();
+    await waitFor(() => expect(pageWrap(1).dataset.pdfGeometry).toBe("exact"));
+    expect(pageWrap(1).querySelector(".pdf-mark")).toBeNull();
+
+    view.rerender({ annotationLayer: pdfAnnotationLayer, marks });
+    expect(pageWrap(1).querySelector(".pdf-mark")).not.toBeNull();
   });
 
   it("reports a dragged box while region selection is on, and keeps clicks from syncing", async () => {

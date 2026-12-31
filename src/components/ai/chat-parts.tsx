@@ -371,6 +371,8 @@ function AssistantMessage({
     stepLimit: t(($) => $.ai.conversation.stepLimit),
     tokenLimit: t(($) => $.ai.conversation.tokenLimit),
     outputLimit: t(($) => $.ai.conversation.outputLimit),
+    errorsLeft: t(($) => $.ai.conversation.errorsLeft),
+    repeated: t(($) => $.ai.conversation.repeated),
   };
   const stopped = turn?.status === "stopped";
   const answerText = localizeMarkers(stopped ? withoutStoppedMarker(msg.content) : msg.content, markerLabels);

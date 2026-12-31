@@ -617,6 +617,7 @@
     "resultLabel": "Edição proposta",
     "noChange": "Nenhuma alteração. A IA devolveu o mesmo texto.",
     "generateFailed": "Não foi possível gerar a edição. {{message}}",
+    "cutOff": "O modelo ficou sem espaço antes de terminar. Selecione menos texto e tente novamente.",
     "dismiss": "Dispensar",
     "withdrawn": "Outra pessoa editou este texto, então a sugestão não pode mais ser aplicada.",
     "setUpProvider": "Configurar um provedor de IA",
@@ -1246,7 +1247,7 @@
         "duplicateLabel": "Rótulo duplicado “{{label}}” (definido antes neste mesmo arquivo)",
         "unclosedEnvironment": "Ambiente {{environment}} não fechado",
         "endWithoutBegin": "{{end}} não tem um {{begin}} correspondente",
-        "mismatchedEnvironment": "Ambiente incompatível: era esperado {{expected}}, veio {{found}}",
+        "mismatchedEnvironment": "Falta {{expected}} antes de {{found}}",
         "unclosedOpeningBrace": "A chave de abertura não está fechada",
         "unclosedMathDelimiter": "Delimitador matemático {{delimiter}} não fechado. Era esperado {{expected}}"
       },

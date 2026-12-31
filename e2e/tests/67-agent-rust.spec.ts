@@ -1,16 +1,29 @@
 import { test, expect } from "../fixtures";
 import {
+  AGENT_STATUS,
+  clickCompile,
+  clickStatusButton,
   createBlankProject,
   fillTextarea,
   openProject,
   openRailTab,
   readProjectText,
+  replaceEditorSource,
+  setComposerToggle,
+  showCompileLogs,
+  showView,
   waitLong,
   type Page,
 } from "../helpers";
 import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
 
 const PROJECT = "Agent Rust";
+const BROKEN_LIST = String.raw`\documentclass{article}
+\begin{document}
+\begin{itemize}
+  \item A list without an end.
+\end{document}
+`;
 const TA = '[data-testid="ai-composer-input"]';
 
 let server: MockAiServer;
@@ -126,6 +139,66 @@ test("a write tool run by the agent lands on disk", async ({ tauriPage }) => {
 
   const written = await readProjectText(tauriPage, "agent-wrote.tex");
   expect(written).toContain("AGENTWROTETHIS");
+});
+
+test("a local model that repeats the same step is stopped", async ({ tauriPage }) => {
+  test.setTimeout(90_000);
+  await openAgentProject(tauriPage);
+  await openChat(tauriPage);
+
+  server.resetRequests();
+  server.setToolCalls([{ name: "read_file", args: { path: "main.tex" } }]);
+  await ask(tauriPage, "Read main.tex.");
+
+  await waitForReply(tauriPage, "The model kept repeating the same step", 60_000);
+  expect(server.requestCount()).toBeLessThanOrEqual(5);
+  server.setToolCall(null);
+});
+
+test("compile errors sent in Plan mode get a plan, and the fix after approval", async ({ tauriPage }) => {
+  test.setTimeout(240_000);
+  await openAgentProject(tauriPage);
+  await showView(tauriPage, "split");
+  await replaceEditorSource(tauriPage, BROKEN_LIST);
+  await clickCompile(tauriPage);
+  const compileStatus = tauriPage.getByTestId("compile-status");
+  await expect(compileStatus).toHaveAttribute("data-severity", "error", { timeout: 90_000 });
+  await showView(tauriPage, "pdf");
+  await showCompileLogs(tauriPage);
+  await tauriPage.getByText("Ask AI", { exact: true }).click();
+  await showView(tauriPage, "split");
+  await setComposerToggle(tauriPage, "ai-plan-mode", true);
+
+  server.setToolCalls(
+    [{ name: "update_todos", args: { todos: [{ id: "list", content: "Close the list", status: "pending" }] } }],
+    "PLANFORLIST61",
+  );
+  await tauriPage.press(TA, "Enter");
+  await waitForReply(tauriPage, "PLANFORLIST61");
+  await expect(tauriPage.locator(AGENT_STATUS)).toHaveAttribute("data-plan-status", "awaiting", { timeout: 10_000 });
+  expect(await readProjectText(tauriPage, "main.tex")).not.toContain("\\end{itemize}");
+
+  server.setToolCalls(
+    [
+      {
+        name: "replace_in_file",
+        args: { path: "main.tex", find: "without an end.", replace: "without an end.\n\\end{itemize}" },
+      },
+      { name: "compile", args: {} },
+    ],
+    "LISTCLOSED62",
+  );
+  await clickStatusButton(tauriPage, "Approve plan");
+  const approve = tauriPage.getByTestId("approval-approve");
+  await expect(approve).toBeVisible({ timeout: 30_000 });
+  await approve.click();
+
+  await waitForReply(tauriPage, "LISTCLOSED62", 120_000);
+  expect(await readProjectText(tauriPage, "main.tex")).toContain("\\end{itemize}");
+  await expect(compileStatus).toHaveAttribute("data-severity", "ok", { timeout: 30_000 });
+
+  server.setToolCall(null);
+  await setComposerToggle(tauriPage, "ai-plan-mode", false);
 });
 
 test("stopping a run cancels it in the backend", async ({ tauriPage }) => {

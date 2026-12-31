@@ -610,6 +610,7 @@
     "resultLabel": "Vorgeschlagene Änderung",
     "noChange": "Keine Änderung. Die KI hat denselben Text zurückgegeben.",
     "generateFailed": "Die Änderung konnte nicht erzeugt werden. {{message}}",
+    "cutOff": "Dem Modell ging der Platz aus, bevor es fertig war. Markieren Sie weniger Text und versuchen Sie es erneut.",
     "dismiss": "Schließen",
     "withdrawn": "Jemand anderes hat diesen Text bearbeitet, daher kann der Vorschlag nicht übernommen werden.",
     "setUpProvider": "Einen KI-Anbieter einrichten",
@@ -1229,7 +1230,7 @@
         "duplicateLabel": "Doppeltes Label „{{label}}“ (weiter oben in dieser Datei schon definiert)",
         "unclosedEnvironment": "Nicht geschlossene Umgebung {{environment}}",
         "endWithoutBegin": "{{end}} hat kein passendes {{begin}}",
-        "mismatchedEnvironment": "Unpassende Umgebung: erwartet {{expected}}, gefunden {{found}}",
+        "mismatchedEnvironment": "{{expected}} fehlt vor {{found}}",
         "unclosedOpeningBrace": "Die öffnende geschweifte Klammer ist nicht geschlossen",
         "unclosedMathDelimiter": "Nicht geschlossenes Formeltrennzeichen {{delimiter}}. Erwartet wurde {{expected}}"
       },

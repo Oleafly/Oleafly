@@ -610,6 +610,7 @@
     "resultLabel": "Voorgestelde bewerking",
     "noChange": "Geen wijziging. De AI gaf dezelfde tekst terug.",
     "generateFailed": "Kon de bewerking niet genereren. {{message}}",
+    "cutOff": "Het model kreeg niet genoeg ruimte om het af te maken. Selecteer minder tekst en probeer het opnieuw.",
     "dismiss": "Sluiten",
     "withdrawn": "Iemand anders heeft deze tekst bewerkt, dus deze suggestie kan niet meer worden toegepast.",
     "setUpProvider": "Een AI-provider instellen",
@@ -1229,7 +1230,7 @@
         "duplicateLabel": "Dubbel label “{{label}}” (eerder in dit bestand al gedefinieerd)",
         "unclosedEnvironment": "Niet-afgesloten omgeving {{environment}}",
         "endWithoutBegin": "{{end}} heeft geen bijbehorende {{begin}}",
-        "mismatchedEnvironment": "Niet-passende omgeving: {{expected}} verwacht, {{found}} gevonden",
+        "mismatchedEnvironment": "{{expected}} ontbreekt vóór {{found}}",
         "unclosedOpeningBrace": "Deze openende accolade is niet afgesloten",
         "unclosedMathDelimiter": "Niet-afgesloten wiskundig scheidingsteken {{delimiter}}. {{expected}} verwacht"
       },

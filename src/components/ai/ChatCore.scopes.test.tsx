@@ -305,6 +305,8 @@ vi.mock("@oleafly/registry", () => ({
           trees.hosts.push(opts?.host);
           return {
             read_file: { execute: async () => ({ content: "" }) },
+            replace_in_file: { execute: async () => ({ success: true }) },
+            compile: { execute: async () => ({ success: true }) },
             update_todos: { execute: async () => ({ ok: true }) },
           };
         },
@@ -455,6 +457,7 @@ let ChatCore: typeof import("./ChatCore").ChatCore;
 let resetProviderConfigCache: typeof import("./provider-config").resetProviderConfigCache;
 let LATEX_ENGINE: typeof import("@/lib/document-engine").LATEX_ENGINE;
 let useFilesStore: typeof import("@/store/files").useFilesStore;
+let useCompileStore: typeof import("@/store/compile").useCompileStore;
 let useChatsStore: typeof import("@/store/chats").useChatsStore;
 let useComposerDrafts: typeof import("@/store/composer-drafts").useComposerDrafts;
 let useSettingsStore: typeof import("@/store/settings").useSettingsStore;
@@ -552,6 +555,7 @@ beforeAll(async () => {
   ({ resetProviderConfigCache } = await import("./provider-config"));
   ({ LATEX_ENGINE } = await import("@/lib/document-engine"));
   ({ useFilesStore } = await import("@/store/files"));
+  ({ useCompileStore } = await import("@/store/compile"));
   ({ useChatsStore } = await import("@/store/chats"));
   ({ useComposerDrafts } = await import("@/store/composer-drafts"));
   ({ useSettingsStore } = await import("@/store/settings"));
@@ -1269,6 +1273,60 @@ describe("agent tabs of one project", () => {
     expect(trees.hosts.at(-1)).toBeUndefined();
     expect(trees.create).toHaveBeenCalledTimes(1);
     await finish(1, "Built.");
+  }, 20_000);
+
+  it("goes on with the errors of its own copy, not with those the project shows", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const tab = useAgentTabs.getState().openTab(projectId, { tree: { mode: "worktree", treeId: null } });
+    const virtualProjectId = `${projectId}~0123456789ab`;
+    trees.create.mockReset().mockResolvedValue({
+      id: "0123456789ab",
+      projectId,
+      conversationKey: `tab:${tab.id}`,
+      mode: "worktree",
+      root: "/trees/0123456789ab/tree",
+      branch: "oleafly/abstract-1a2b3c",
+      baseRef: "abc",
+      createdAt: 1,
+      virtualProjectId,
+    });
+    trees.changes.mockReset().mockResolvedValue({ files: [] });
+    mocks.getConfig.mockResolvedValue({
+      ai_provider: "lemonade",
+      ai_model: "Qwen3.5-4B-GGUF",
+      ai_api_key: "",
+      ai_keys: {},
+      ai_provider_models: {
+        lemonade: [{ id: "Qwen3.5-4B-GGUF", name: "Qwen3.5-4B-GGUF", enabled: true, source: "fetched" }],
+      },
+      ai_custom_providers: [{ id: "lemonade", name: "Lemonade", baseURL: "http://localhost:13305/v1", keyOptional: true }],
+      ai_system_prompt: "",
+      ai_personas: [],
+    });
+    const compileError = (line: number, message: string) => ({ line, file: "main.tex", message, kind: "error", explanation: null });
+    useCompileStore.setState({ errors: [compileError(1, "Missing } inserted.")] });
+    mocks.readFileContent.mockResolvedValue("\\frac{1}{2\n\\alpah");
+    await renderTabs(projectId, [tab.id]);
+
+    sendIn(tabBoxes()[0], "Fix the compile errors");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1), { timeout: 10_000 });
+    expect(lastUserContentOf(0)).toContain("- main.tex:1: Missing } inserted. in this line: \\frac{1}{2");
+    await act(async () => {
+      const { handlers } = mocks.runs[0].options;
+      await handlers.onToolCall({ id: "call-1", name: "compile", args: {} });
+      handlers.onToolResult({ id: "call-1", output: { success: false, errors: [compileError(2, "Undefined control sequence.")] } });
+    });
+    await finish(0, "One error is left.");
+    await waitFor(() => expect(activeChatRun(`workspace:${tab.id}`)).toBeNull());
+
+    mocks.readFileContent.mockClear();
+    sendIn(tabBoxes()[0], "fix the rest");
+    await waitFor(() => expect(mocks.runs).toHaveLength(2), { timeout: 10_000 });
+    expect(Object.keys(mocks.runs[1].options.tools)).toEqual(["replace_in_file", "compile"]);
+    expect(lastUserContentOf(1)).toContain("- main.tex:2: Undefined control sequence. in this line: \\alpah");
+    expect(lastUserContentOf(1)).not.toContain("Missing } inserted.");
+    expect(mocks.readFileContent.mock.calls).toEqual([[virtualProjectId, "main.tex"]]);
+    await finish(1, "Fixed.");
   }, 20_000);
 
   it("keeps the tree a message is about to work in when the Workspace menu changes, and lets go of it when the send fails", async () => {

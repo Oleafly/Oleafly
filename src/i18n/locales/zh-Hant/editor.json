@@ -603,6 +603,7 @@
     "resultLabel": "建議的編輯",
     "noChange": "沒有變更。AI 傳回了相同的文字。",
     "generateFailed": "無法產生這項修改。{{message}}",
+    "cutOff": "模型在完成前就用盡了輸出空間。請少選一些文字後再試一次。",
     "dismiss": "關閉",
     "withdrawn": "其他人編輯了這段文字，因此這項建議無法套用。",
     "setUpProvider": "設定 AI 供應商",
@@ -1212,7 +1213,7 @@
         "duplicateLabel": "標籤「{{label}}」重複（本檔案稍早已定義）",
         "unclosedEnvironment": "環境 {{environment}} 未閉合",
         "endWithoutBegin": "{{end}} 沒有對應的 {{begin}}",
-        "mismatchedEnvironment": "環境不符：應為 {{expected}}，實際為 {{found}}",
+        "mismatchedEnvironment": "{{found}} 前缺少 {{expected}}",
         "unclosedOpeningBrace": "左大括號未閉合",
         "unclosedMathDelimiter": "數學定界符 {{delimiter}} 未閉合。應為 {{expected}}"
       },

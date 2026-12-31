@@ -617,6 +617,7 @@
     "resultLabel": "Modifica proposta",
     "noChange": "Nessuna modifica. L'IA ha restituito lo stesso testo.",
     "generateFailed": "Non è stato possibile generare la modifica. {{message}}",
+    "cutOff": "Il modello ha esaurito lo spazio prima di finire. Seleziona meno testo e riprova.",
     "dismiss": "Ignora",
     "withdrawn": "Qualcun altro ha modificato questo testo, quindi il suggerimento non si può più applicare.",
     "setUpProvider": "Configura un provider AI",
@@ -1246,7 +1247,7 @@
         "duplicateLabel": "Etichetta duplicata “{{label}}” (definita prima in questo file)",
         "unclosedEnvironment": "Ambiente {{environment}} non chiuso",
         "endWithoutBegin": "{{end}} non ha un {{begin}} corrispondente",
-        "mismatchedEnvironment": "Ambiente non corrispondente: atteso {{expected}}, trovato {{found}}",
+        "mismatchedEnvironment": "Manca {{expected}} prima di {{found}}",
         "unclosedOpeningBrace": "La graffa di apertura non è chiusa",
         "unclosedMathDelimiter": "Delimitatore matematico {{delimiter}} non chiuso. Atteso {{expected}}"
       },

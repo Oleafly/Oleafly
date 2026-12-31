@@ -11,7 +11,7 @@ export interface AgentTodo {
   status: AgentTodoStatus;
 }
 
-export type AgentTurnOutcome = "completed" | "paused";
+export type AgentTurnOutcome = "completed" | "paused" | "carried_out";
 
 export function agentTodoProgress(todos: readonly AgentTodo[]): {
   current: number;
@@ -32,10 +32,10 @@ export function settleAgentTodos(
   todos: readonly AgentTodo[],
   outcome: AgentTurnOutcome,
 ): AgentTodo[] {
-  const settled: AgentTodoStatus = outcome === "completed" ? "completed" : "pending";
-  return todos.map((todo) =>
-    todo.status === "in_progress" ? { ...todo, status: settled } : todo,
-  );
+  const status: AgentTodoStatus = outcome === "paused" ? "pending" : "completed";
+  const settles = (todo: AgentTodo) =>
+    todo.status === "in_progress" || (outcome === "carried_out" && todo.status === "pending");
+  return todos.map((todo) => (settles(todo) ? { ...todo, status } : todo));
 }
 
 const STORAGE_PREFIX = "oleafly.agent-todos.";

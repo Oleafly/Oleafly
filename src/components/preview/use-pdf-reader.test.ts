@@ -54,6 +54,63 @@ describe("pdfDarkModeShown", () => {
   });
 });
 
+describe("fitting the page", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function reading() {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback));
+    vi.stubGlobal("cancelAnimationFrame", (frame: number) => {
+      frames[frame - 1] = () => {};
+    });
+    const asked: (() => void)[] = [];
+    const viewer = {
+      fit: null as number | null,
+      getFitScale(_mode: string, whenKnown: () => void) {
+        if (viewer.fit === null) asked.push(whenKnown);
+        return viewer.fit;
+      },
+    };
+    const { result } = renderHook(() => usePdfReader({ positionKey: null, hasDocument: true }));
+    act(() => {
+      result.current.pdfRef.current = viewer as unknown as PdfViewerHandle;
+      result.current.attachScrollBox(document.createElement("section"));
+    });
+    const sizeArrives = (fit: number) => {
+      viewer.fit = fit;
+      act(() => {
+        for (const whenKnown of asked.splice(0)) whenKnown();
+        for (const run of frames.splice(0)) run(0);
+      });
+    };
+    return { result, sizeArrives };
+  }
+
+  it("fits as soon as the size of the page is known when it was asked before that", () => {
+    const { result, sizeArrives } = reading();
+    act(() => {
+      result.current.fitPreview("width");
+    });
+    expect(result.current.scale).toBe(1);
+
+    sizeArrives(1.4);
+    expect(result.current.scale).toBe(1.4);
+    expect(result.current.fitMode).toBe("width");
+  });
+
+  it("leaves a zoom alone that the reader chose while the size was still unknown", () => {
+    const { result, sizeArrives } = reading();
+    act(() => {
+      result.current.fitPreview("width");
+    });
+    act(() => result.current.userZoom(() => result.current.setScale(2)));
+
+    sizeArrives(1.4);
+    expect(result.current.scale).toBe(2);
+    expect(result.current.fitMode).toBeNull();
+  });
+});
+
 describe("choosing a page layout", () => {
   function reading(page: number, top: PdfViewPosition) {
     const calls: string[] = [];

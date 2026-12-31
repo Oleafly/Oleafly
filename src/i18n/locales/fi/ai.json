@@ -981,6 +981,8 @@
     "stepLimit": "Vaiheraja saavutettiin. Jatka lähettämällä uusi viesti.",
     "tokenLimit": "Tämän vuoron tokenraja saavutettiin. Jatka lähettämällä uusi viesti.",
     "outputLimit": "Vastaus saavutti mallin tulosteen enimmäispituuden. Jatka lähettämällä uusi viesti.",
+    "errorsLeft": "Joitakin käännösvirheitä on vielä jäljellä. Korjaa ne lähettämällä uusi viesti.",
+    "repeated": "Malli toisti samaa vaihetta yhä uudelleen, joten Oleafly pysäytti sen. Lähetä uusi viesti tai valitse suurempi malli.",
     "tooLargeToSave": "Tämä keskustelu on liian pitkä tallennettavaksi. Uudet viestit säilyvät, kunnes suljet Oleaflyn. Vie keskustelu, jos haluat säilyttää kopion.",
     "exportChat": "Vie keskustelu",
     "exported": "Keskustelu vietiin.",

@@ -6,30 +6,39 @@ export const TOKEN_LIMIT_MARKER =
 export const OUTPUT_LIMIT_MARKER =
   "_The reply reached the model's output limit. Send another message to continue._";
 
+export const ERRORS_LEFT_MARKER =
+  "_Some compile errors are left. Send another message to fix them next._";
+export const REPEATED_MARKER =
+  "_The model kept repeating the same step, so Oleafly stopped it. Send another message, or pick a larger model._";
+
+const MARKERS = {
+  stopped: STOPPED_MARKER,
+  stepLimit: STEP_LIMIT_MARKER,
+  tokenLimit: TOKEN_LIMIT_MARKER,
+  outputLimit: OUTPUT_LIMIT_MARKER,
+  errorsLeft: ERRORS_LEFT_MARKER,
+  repeated: REPEATED_MARKER,
+};
+
+export type MarkerLabels = Readonly<Record<keyof typeof MARKERS, string>>;
+
+const MARKER_LABELS = Object.entries(MARKERS) as [keyof typeof MARKERS, string][];
+
+export function isMarker(text: string): boolean {
+  return MARKER_LABELS.some(([, marker]) => marker === text);
+}
+
 export function appendMarker(content: string, marker: string): string {
   return (content ? `${content}\n\n` : "") + marker;
 }
 
-export interface MarkerLabels {
-  stopped: string;
-  stepLimit: string;
-  tokenLimit: string;
-  outputLimit: string;
-}
-
 export function localizeMarkers(content: string, labels: MarkerLabels): string {
-  const replacements: [string, string][] = [
-    [STOPPED_MARKER, labels.stopped],
-    [STEP_LIMIT_MARKER, labels.stepLimit],
-    [TOKEN_LIMIT_MARKER, labels.tokenLimit],
-    [OUTPUT_LIMIT_MARKER, labels.outputLimit],
-  ];
-  if (!replacements.some(([marker]) => content.includes(marker))) return content;
+  if (!MARKER_LABELS.some(([, marker]) => content.includes(marker))) return content;
   return content
     .split("\n\n")
     .map((paragraph) => {
-      const found = replacements.find(([marker]) => paragraph.trim() === marker);
-      return found ? `_${found[1]}_` : paragraph;
+      const found = MARKER_LABELS.find(([, marker]) => paragraph.trim() === marker);
+      return found ? `_${labels[found[0]]}_` : paragraph;
     })
     .join("\n\n");
 }

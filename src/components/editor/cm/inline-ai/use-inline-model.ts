@@ -12,6 +12,7 @@ import type { ProviderOverride } from "@/lib/agent-backend";
 import { effortMetadata } from "@/lib/ai-model-state";
 import { effectiveProviderKeys } from "@/lib/ai-providers";
 import { aiFeaturesReady, type CliAgentRoute, cliAgentRoute } from "@/lib/ai-route";
+import { runsOnLocalModel } from "@/lib/local-model";
 import { listOllamaModelDetails, switchableThinkingModels } from "@/lib/ollama";
 import type { AppConfig } from "@/lib/tauri";
 import { type InlineEffort, type InlineModel, useInlineEditStore } from "@/store/inlineEdit";
@@ -22,6 +23,7 @@ export interface InlineModelChoice {
   readonly picker: ModelPickerModel;
   readonly effortControl: ToolbarControl | null;
   readonly model: ProviderOverride | undefined;
+  readonly local: boolean;
   readonly effort: EffortLevel | undefined;
   readonly ready: boolean;
   readonly loaded: boolean;
@@ -139,6 +141,10 @@ export function useInlineModel(busy: boolean, onOpenSettings: () => void): Inlin
       picker,
       effortControl: control,
       model: chosen && !agent ? { provider_id: chosen.providerId, model_id: chosen.modelId } : undefined,
+      local:
+        chosen !== null &&
+        !agent &&
+        runsOnLocalModel(chosen.providerId, chosen.modelId, config?.ai_custom_providers ?? []),
       effort: levels.length > 0 ? effort : undefined,
       ready: config ? aiFeaturesReady(config) : true,
       loaded: config !== null,

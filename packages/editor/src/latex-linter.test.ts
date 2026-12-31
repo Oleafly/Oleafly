@@ -373,7 +373,7 @@ describe("lintLatexText: verbatim and environment recovery", () => {
     expect(findings(String.raw`\begin{a}\begin{b}\begin{c}\end{a}`)).toEqual([
       [String.raw`\begin{b}`, String.raw`Unclosed environment \begin{b}`],
       [String.raw`\begin{c}`, String.raw`Unclosed environment \begin{c}`],
-      [String.raw`\end{a}`, String.raw`Mismatched environment: expected \end{c}, got \end{a}`],
+      [String.raw`\end{a}`, String.raw`\end{c} is missing before \end{a}`],
     ]);
   });
 

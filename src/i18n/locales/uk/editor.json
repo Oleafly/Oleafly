@@ -624,6 +624,7 @@
     "resultLabel": "Запропонована правка",
     "noChange": "Змін немає. ШІ повернув той самий текст.",
     "generateFailed": "Не вдалося створити правку. {{message}}",
+    "cutOff": "Модель вичерпала місце, не завершивши роботу. Виділіть менше тексту й спробуйте ще раз.",
     "dismiss": "Відхилити",
     "withdrawn": "Хтось інший змінив цей текст, тому пропозицію вже не можна застосувати.",
     "setUpProvider": "Налаштувати постачальника ШІ",
@@ -1263,7 +1264,7 @@
         "duplicateLabel": "Дубльована мітка «{{label}}» (вперше визначена раніше в цьому файлі)",
         "unclosedEnvironment": "Незакрите середовище {{environment}}",
         "endWithoutBegin": "{{end}} не має відповідного {{begin}}",
-        "mismatchedEnvironment": "Невідповідне середовище: очікувалося {{expected}}, отримано {{found}}",
+        "mismatchedEnvironment": "Перед {{found}} бракує {{expected}}",
         "unclosedOpeningBrace": "Відкривна фігурна дужка не закрита",
         "unclosedMathDelimiter": "Незакритий математичний роздільник {{delimiter}}. Очікувався {{expected}}"
       },

@@ -61,7 +61,7 @@ export function PdfFileView({ projectId, path }: Readonly<{ projectId: string; p
     };
   }, [read]);
 
-  const reader = usePdfReader({ positionKey: `${projectId}:${path}`, hasDocument: pdf !== null, surfaceKey: pdf !== null });
+  const reader = usePdfReader({ positionKey: `${projectId}:${path}`, hasDocument: pdf !== null });
   const { fitPreview, numPages, userAdjustedZoomRef } = reader;
 
   useEffect(() => {
@@ -162,7 +162,7 @@ export function PdfFileView({ projectId, path }: Readonly<{ projectId: string; p
           />
         )}
         <section
-          ref={reader.scrollBoxRef}
+          ref={reader.attachScrollBox}
           data-pdf-scroll-root
           data-select-all-scope
           aria-label={t(($) => $.preview.viewer.scrollArea)}
