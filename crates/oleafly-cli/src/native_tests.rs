@@ -6,7 +6,8 @@ use super::{
     pandoc_engine_path, parse_errors, read_stream, relative_to, run_command, seed_staging,
     tlmgr_hint, tlmgr_program, with_bundle_fetch_notes, with_engine_output_on_failure,
     BuildCommand, BuildError, BuildOptions, BuildTools, CompilerLog, Discovery, InPlaceOutputs,
-    Launch, NativeCompiler, BUNDLE_FALLBACK_NOTE, LOG_TRUNCATION_MARKER, MAX_LOG_BYTES,
+    Launch, NativeCompiler, TexRunNotes, BUNDLE_FALLBACK_NOTE, LOG_TRUNCATION_MARKER,
+    MAX_LOG_BYTES,
 };
 use crate::app_paths::InstalledApp;
 use crate::contract::ErrorKind as CliErrorKind;
@@ -524,10 +525,13 @@ fn only_a_failed_latexmk_build_blames_a_bibliography_path_bibtex_cannot_follow()
         let (mut log, mut errors) = (String::new(), Vec::new());
         apply_tex_output_notes(
             &build,
-            out.path(),
-            &BuildBefore::default(),
-            succeeded,
-            true,
+            TexRunNotes {
+                out_dir: out.path(),
+                before: &BuildBefore::default(),
+                succeeded,
+                tex_ran: true,
+                engine_output: "",
+            },
             &mut log,
             &mut errors,
         );
@@ -541,10 +545,13 @@ fn only_a_failed_latexmk_build_blames_a_bibliography_path_bibtex_cannot_follow()
         let (mut log, mut errors) = (String::new(), Vec::new());
         apply_tex_output_notes(
             &build,
-            out.path(),
-            &BuildBefore::default(),
-            succeeded,
-            false,
+            TexRunNotes {
+                out_dir: out.path(),
+                before: &BuildBefore::default(),
+                succeeded,
+                tex_ran: false,
+                engine_output: "",
+            },
             &mut log,
             &mut errors,
         );
@@ -576,10 +583,13 @@ fn a_bibtex_error_points_at_the_bib_line_and_only_fails_a_latexmk_build() {
         let (mut log, mut errors) = (read.clone(), Vec::new());
         let rows = apply_tex_output_notes(
             &build,
-            out.path(),
-            &BuildBefore::default(),
-            true,
-            true,
+            TexRunNotes {
+                out_dir: out.path(),
+                before: &BuildBefore::default(),
+                succeeded: true,
+                tex_ran: true,
+                engine_output: "",
+            },
             &mut log,
             &mut errors,
         );
@@ -608,10 +618,13 @@ fn a_bibtex_error_points_at_the_bib_line_and_only_fails_a_latexmk_build() {
         let (mut log, mut errors) = (read, Vec::new());
         let rows = apply_tex_output_notes(
             &build,
-            out.path(),
-            &BuildBefore::default(),
-            true,
-            false,
+            TexRunNotes {
+                out_dir: out.path(),
+                before: &BuildBefore::default(),
+                succeeded: true,
+                tex_ran: false,
+                engine_output: "",
+            },
             &mut log,
             &mut errors,
         );
@@ -620,6 +633,47 @@ fn a_bibtex_error_points_at_the_bib_line_and_only_fails_a_latexmk_build() {
             "a .blg from an earlier build was read for a run where TeX never started"
         );
     }
+
+    let project = TempDir::new().unwrap();
+    let workspace = tex_project(project.path(), "main.tex", Engine::Tectonic, None);
+    let build = workspace.prepare_build().unwrap();
+    let out = TempDir::new().unwrap();
+    std::fs::create_dir_all(out.path().join("parts")).unwrap();
+    std::fs::write(
+        out.path().join(format!("{ENTRY_STEM}.blg")),
+        "This is BibTeX, Version 0.99d\nIllegal, another \\bibdata command---line 4 of file parts/two.aux\n",
+    )
+    .unwrap();
+    std::fs::write(
+        out.path().join("parts/two.blg"),
+        "This is BibTeX, Version 0.99d\nWarning--I didn't find a database entry for \"lost\"\n",
+    )
+    .unwrap();
+    let (mut log, mut errors) = (
+        format!("Package: chapterbib 2010/09/18 x\n(main.tex ({ENTRY_STEM}.bbl))\n"),
+        Vec::new(),
+    );
+    let engine_output = format!(
+        "note: Running BibTeX on {ENTRY_STEM}.aux ...\nnote: Running BibTeX on parts/two.aux ...\n"
+    );
+    let rows = apply_tex_output_notes(
+        &build,
+        TexRunNotes {
+            out_dir: out.path(),
+            before: &BuildBefore::default(),
+            succeeded: true,
+            tex_ran: true,
+            engine_output: &engine_output,
+        },
+        &mut log,
+        &mut errors,
+    );
+    assert_eq!(
+        rows.iter()
+            .map(|row| row.message.as_str())
+            .collect::<Vec<_>>(),
+        ["No bib entry found for 'lost'"]
+    );
 }
 
 #[test]

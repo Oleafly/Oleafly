@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Component, Path};
 
 use crate::engine_spec::{discover_bibliographies, validate_latex_main_document, ENTRY_STEM};
 use crate::source_places::{BuildBefore, BuildFolders};
@@ -35,6 +35,14 @@ const JAVA_MISSING_LINES: [&str; 4] = [
 ];
 const BLG_OPEN_FAILED: &str = "I couldn't open database file ";
 const PARENT_FOLDER: &str = "../";
+const BIBTEX_RUN: &str = "Running BibTeX on ";
+const NO_DATABASE: &str = "I found no \\bibdata command";
+const ONE_LIST_PER_CHAPTER: &str = "Package: chapterbib ";
+const SEVERAL_LISTS: [&str; 3] = [
+    ONE_LIST_PER_CHAPTER,
+    "Package: bibunits ",
+    "Package: multibib ",
+];
 
 const UNICODE_ENGINE_LOG_LINES: [(&str, TexFlavor); 5] = [
     ("fontspec package requires either XeTeX", TexFlavor::Xelatex),
@@ -408,20 +416,77 @@ pub struct BibtexRun<'a> {
     pub before: &'a BuildBefore,
     pub stem: &'a str,
     pub fails_build: bool,
+    pub engine_output: &'a str,
+}
+
+fn is_relative_aux_stem(name: &str) -> bool {
+    if name.is_empty() {
+        return false;
+    }
+    let normalized = name.replace('\\', "/");
+    let mut has_normal = false;
+    for component in Path::new(&normalized).components() {
+        match component {
+            Component::Normal(_) => has_normal = true,
+            Component::CurDir => {}
+            Component::Prefix(_) | Component::RootDir | Component::ParentDir => return false,
+        }
+    }
+    has_normal
 }
 
 // Biber writes its log under the same `.blg` name, without this banner.
-fn bibtex_log(run: BibtexRun<'_>, log: &str) -> Option<String> {
-    if !log.contains(&format!("{}.bbl", run.stem)) {
+fn bibtex_log_of(run: BibtexRun<'_>, name: &str) -> Option<String> {
+    if !is_relative_aux_stem(name) {
         return None;
     }
-    let written = run.folders.out_dir.join(format!("{}.blg", run.stem));
-    if run.before.left_untouched(&written) {
+    let out_root = run.folders.out_dir.canonicalize().ok()?;
+    let written = run.folders.out_dir.join(format!("{name}.blg"));
+    let canonical = written.canonicalize().ok()?;
+    if !canonical.starts_with(&out_root) {
         return None;
     }
-    let blg = source_head(&written)?;
+    if run.before.left_untouched(&canonical) {
+        return None;
+    }
+    let blg = source_head(&canonical)?;
     let banner = blg.lines().next()?;
     (banner.starts_with("This is ") && banner.contains("BibTeX")).then_some(blg)
+}
+
+// Tectonic runs BibTeX on every .aux file; with one reference list per chapter
+// or unit, the main log either has no \bibdata or complains about later lists.
+fn bibtex_logs(run: BibtexRun<'_>, log: &str) -> Vec<String> {
+    let loaded = |package: &str| log.lines().any(|line| line.starts_with(package));
+    let several = !run.fails_build && SEVERAL_LISTS.into_iter().any(loaded);
+    let main = log
+        .contains(&format!("{}.bbl", run.stem))
+        .then(|| bibtex_log_of(run, run.stem))
+        .flatten();
+    if !several {
+        return main.into_iter().collect();
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    for line in run.engine_output.lines().chain(log.lines()) {
+        let Some((_, file)) = line.split_once(BIBTEX_RUN) else {
+            continue;
+        };
+        let Some((name, _)) = file.split_once(".aux") else {
+            continue;
+        };
+        if name != run.stem && !parts.contains(&name) {
+            parts.push(name);
+        }
+    }
+    main.filter(|_| !loaded(ONE_LIST_PER_CHAPTER))
+        .into_iter()
+        .chain(
+            parts
+                .into_iter()
+                .filter_map(|name| bibtex_log_of(run, name)),
+        )
+        .filter(|blg| !blg.contains(NO_DATABASE))
+        .collect()
 }
 
 fn project_file(run: BibtexRun<'_>, printed: &str) -> Option<String> {
@@ -461,10 +526,11 @@ fn entry_skipped_card(message: &str, file: &str, line: u32, fails_build: bool) -
 
 pub fn bibtex_findings(run: BibtexRun<'_>, log: &str) -> BibtexFindings {
     let mut findings = BibtexFindings::default();
-    let Some(blg) = bibtex_log(run, log) else {
-        return findings;
-    };
-    for found in crate::bibtex_log::parse_bibtex_log(&blg) {
+    let logs = bibtex_logs(run, log);
+    let messages = logs
+        .iter()
+        .flat_map(|blg| crate::bibtex_log::parse_bibtex_log(blg));
+    for found in messages {
         let reported = found
             .missing_entry
             .as_deref()
@@ -1026,6 +1092,7 @@ mod tests {
                 before: &BuildBefore::default(),
                 stem: "job",
                 fails_build,
+                engine_output: "",
             },
             READS_BBL,
         )
@@ -1118,6 +1185,7 @@ mod tests {
                 before: &BuildBefore::default(),
                 stem: "job",
                 fails_build: true,
+                engine_output: "",
             },
             "(./main.tex)\n",
         );
@@ -1135,6 +1203,7 @@ mod tests {
                     before: &before,
                     stem: "job",
                     fails_build: true,
+                    engine_output: "",
                 },
                 READS_BBL,
             )
@@ -1184,6 +1253,108 @@ mod tests {
         );
     }
 
+    const RUN_ON_PARTS: &str = "note: Running BibTeX on job.aux ...\nnote: Running BibTeX on one.aux ...\nnote: Running BibTeX on parts/two.aux ...\n";
+
+    fn run_with_parts(project: &Path, package: &str, fails_build: bool) -> Vec<String> {
+        // On a successful Tectonic compile the `.log` file does not include
+        // Tectonic's stdout/stderr ("Running BibTeX on ..."), so pass them separately.
+        let log = format!("Package: {package} 2010/09/18 x\n{READS_BBL}");
+        let findings = bibtex_findings(
+            BibtexRun {
+                folders: BuildFolders {
+                    project_dir: project,
+                    compile_dir: project,
+                    out_dir: &project.join("build"),
+                },
+                before: &BuildBefore::default(),
+                stem: "job",
+                fails_build,
+                engine_output: RUN_ON_PARTS,
+            },
+            &log,
+        );
+        findings
+            .diagnostics
+            .into_iter()
+            .map(|row| row.message)
+            .collect()
+    }
+
+    #[test]
+    fn a_list_per_chapter_reports_the_logs_of_the_chapters() {
+        let main = concat!(
+            "This is BibTeX, Version 0.99d\n",
+            "Illegal, another \\bibdata command---line 4 of file parts/two.aux\n",
+        );
+        let two = concat!(
+            "This is BibTeX, Version 0.99d\n",
+            "Warning--I didn't find a database entry for \"lost\"\n",
+        );
+        let project = project(&[
+            ("build/job.blg", main),
+            ("build/one.blg", "This is BibTeX, Version 0.99d\n"),
+            ("build/parts/two.blg", two),
+        ]);
+        assert_eq!(
+            run_with_parts(project.path(), "chapterbib", false),
+            ["No bib entry found for 'lost'"]
+        );
+        let twice = ["Illegal, another \\bibdata command"];
+        assert_eq!(run_with_parts(project.path(), "chapterbib", true), twice);
+        assert_eq!(run_with_parts(project.path(), "natbib", false), twice);
+    }
+
+    #[test]
+    fn a_run_without_a_list_of_its_own_says_nothing() {
+        let none = concat!(
+            "This is BibTeX, Version 0.99d\n",
+            "I found no \\citation commands---while reading file job.aux\n",
+            "I found no \\bibdata command---while reading file job.aux\n",
+        );
+        let unit = concat!(
+            "This is BibTeX, Version 0.99d\n",
+            "Warning--I didn't find a database entry for \"lost\"\n",
+        );
+        let project = project(&[("build/job.blg", none), ("build/one.blg", unit)]);
+        for package in ["bibunits", "multibib"] {
+            assert_eq!(
+                run_with_parts(project.path(), package, false),
+                ["No bib entry found for 'lost'"]
+            );
+        }
+    }
+
+    #[test]
+    fn part_names_outside_the_build_folder_are_ignored() {
+        let outside = concat!(
+            "This is BibTeX, Version 0.99d\n",
+            "Warning--I didn't find a database entry for \"leaked\"\n",
+        );
+        let project = project(&[("outside.blg", outside), ("build/job.blg", "")]);
+        let absolute = project.path().join("outside");
+        let engine_output = format!(
+            "note: Running BibTeX on ../outside.aux ...\nnote: Running BibTeX on {}.aux ...\n",
+            absolute.display()
+        );
+        let log = format!("Package: multibib 2010/09/18 x\n{READS_BBL}");
+        let findings = bibtex_findings(
+            BibtexRun {
+                folders: BuildFolders {
+                    project_dir: project.path(),
+                    compile_dir: project.path(),
+                    out_dir: &project.path().join("build"),
+                },
+                before: &BuildBefore::default(),
+                stem: "job",
+                fails_build: false,
+                engine_output: &engine_output,
+            },
+            &log,
+        );
+        assert!(findings.diagnostics.is_empty());
+        assert!(findings.errors.is_empty());
+    }
+
     #[test]
     fn a_path_printed_from_the_build_folder_becomes_the_project_path() {
         let blg = concat!(
@@ -1202,6 +1373,7 @@ mod tests {
                 before: &BuildBefore::default(),
                 stem: "job",
                 fails_build: true,
+                engine_output: "",
             },
             READS_BBL,
         );
@@ -1235,6 +1407,7 @@ mod tests {
                 before: &BuildBefore::default(),
                 stem: "job",
                 fails_build: false,
+                engine_output: "",
             },
             "(./build/job.bbl)\nLaTeX Warning: Citation `cited' on page 1 undefined on input line 5.\n",
         );

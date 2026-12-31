@@ -2458,8 +2458,13 @@ async fn finish_compile(
         build_before,
         woven: woven.as_ref().map(|woven| woven.places.clone()),
     };
-    let mut log =
-        combined_compile_log(&spec, stdout_buf, exit_code, &biber_notes, &pythontex_notes);
+    let mut log = combined_compile_log(
+        &spec,
+        &stdout_buf,
+        exit_code,
+        &biber_notes,
+        &pythontex_notes,
+    );
     let (code_log, code_notes) = woven
         .map(|woven| (woven.log, woven.notes))
         .unwrap_or_default();
@@ -2507,6 +2512,7 @@ async fn finish_compile(
             &spec,
             &findings.build_before,
             failed,
+            &stdout_buf,
             &mut log,
             &mut errors,
         );
@@ -2582,6 +2588,7 @@ fn append_tex_output_notes(
     spec: &EngineCompileSpec,
     before: &oleafly_core::source_places::BuildBefore,
     failed: bool,
+    engine_output: &str,
     log: &mut String,
     errors: &mut Vec<CompileError>,
 ) -> Vec<oleafly_core::LogDiagnostic> {
@@ -2606,6 +2613,7 @@ fn append_tex_output_notes(
                 before,
                 stem: crate::paths::ENTRY_STEM,
                 fails_build: engine == DocumentEngineId::Latexmk,
+                engine_output,
             },
             log,
         )
@@ -3020,7 +3028,7 @@ fn settle_latexmk_run(
 
 fn combined_compile_log(
     spec: &EngineCompileSpec,
-    stdout: String,
+    stdout: &str,
     exit_code: Option<i32>,
     biber_notes: &str,
     pythontex_notes: &str,
@@ -3034,13 +3042,13 @@ fn combined_compile_log(
         Some(file_log) => {
             let mut log = append_engine_output_on_failure(
                 reserve_log_budget(file_log, LOG_NOTES_RESERVE_BYTES),
-                &stdout,
+                stdout,
                 exit_code,
             );
-            append_bundle_fetch_notes(&mut log, &stdout, exit_code);
+            append_bundle_fetch_notes(&mut log, stdout, exit_code);
             log
         }
-        None => reserve_log_budget(stdout, LOG_NOTES_RESERVE_BYTES),
+        None => reserve_log_budget(stdout.to_owned(), LOG_NOTES_RESERVE_BYTES),
     };
     append_bounded(&mut log, biber_notes.as_bytes());
     append_bounded(&mut log, pythontex_notes.as_bytes());
@@ -4953,6 +4961,37 @@ pub(crate) fn search_compile_directory_first(
                     format!("search-path={}", compile_dir.to_string_lossy()),
                 ],
             );
+            spec.args
+                .retain(|argument| !argument.starts_with("--hide="));
+            let mut search_paths: Vec<PathBuf> = spec
+                .args
+                .windows(2)
+                .filter_map(|pair| {
+                    (pair[0] == "-Z")
+                        .then(|| pair[1].strip_prefix("search-path=").map(PathBuf::from))
+                        .flatten()
+                })
+                .collect();
+            if let Some(entry_dir) = spec
+                .args
+                .last()
+                .and_then(|entry| Path::new(entry).parent())
+                .filter(|dir| !dir.as_os_str().is_empty())
+            {
+                search_paths.push(entry_dir.to_path_buf());
+            }
+            if !spec.artifacts.output_dir.as_os_str().is_empty() {
+                search_paths.push(spec.artifacts.output_dir.clone());
+            }
+            let roots: Vec<&Path> = search_paths.iter().map(PathBuf::as_path).collect();
+            let hidden: Vec<String> = oleafly_core::tectonic_folders::hide_arguments(&roots)
+                .into_iter()
+                .map(|argument| argument.to_string_lossy().into_owned())
+                .collect();
+            if !hidden.is_empty() && !spec.args.is_empty() {
+                let before_entry = spec.args.len() - 1;
+                spec.args.splice(before_entry..before_entry, hidden);
+            }
         }
     }
     spec
@@ -5727,7 +5766,7 @@ mod tests {
         let fetch = "warning: failure fetching \"biblatex.sty\" from network (1/3)\ncaused by: unexpected HTTP response code 403 Forbidden for URL https://x/y.tar\nwarning: open of input biblatex.sty failed\ncaused by: failed to download \"biblatex.sty\"; please check your network connection.\n";
         let stdout = format!("{fetch}{}", "tex output line\n".repeat(2000));
         assert!(stdout.len() > ENGINE_OUTPUT_TAIL_BYTES + fetch.len());
-        let log = combined_compile_log(&spec, stdout, Some(0), "", "");
+        let log = combined_compile_log(&spec, &stdout, Some(0), "", "");
         assert!(log.contains("please check your network connection"));
         assert!(log.contains("response code 403"));
         assert!(!log.contains("tex output line"));
@@ -5757,7 +5796,7 @@ mod tests {
             "{}note: Running TeX ...\n",
             oleafly_core::engine_spec::BUNDLE_FALLBACK_NOTE
         );
-        let log = combined_compile_log(&spec, stdout, Some(0), "", "");
+        let log = combined_compile_log(&spec, &stdout, Some(0), "", "");
         assert!(log.contains(oleafly_core::engine_spec::BUNDLE_FALLBACK_NOTE));
         assert!(!log.contains("note: Running TeX"));
     }
@@ -5806,7 +5845,7 @@ mod tests {
             working_dir: root.path().to_owned(),
             environment: EngineEnvironment::default(),
         };
-        let log = combined_compile_log(&spec, "note: fine\n".into(), Some(0), "", "");
+        let log = combined_compile_log(&spec, "note: fine\n", Some(0), "", "");
         assert_eq!(log, "This is the file log\n");
     }
 
@@ -6349,6 +6388,45 @@ mod tests {
     }
 
     #[test]
+    fn a_folder_with_the_name_of_a_file_is_hidden_wherever_tectonic_searches() {
+        let project = tempfile::tempdir().unwrap();
+        let paper = project.path().join("paper");
+        for file in [
+            "paper/main.tex",
+            "paper/refs.bib",
+            "paper/refs/a.pdf",
+            "LaTeX/b.txt",
+            ".oleafly/build/chapters/ch1.aux",
+        ] {
+            let file = project.path().join(file);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, "x").unwrap();
+        }
+        let build = project.path().join(".oleafly").join("build");
+        let spec = engine_for("xetex", "paper/main.tex")
+            .unwrap()
+            .compile_spec(
+                &build,
+                project.path(),
+                CompileTarget::Main {
+                    main_document: "paper/main.tex",
+                },
+                CompileOptions::default(),
+            )
+            .unwrap();
+        let args = search_compile_directory_first(spec, project.path(), &paper).args;
+        for folder in [
+            project.path().join("latex"),
+            paper.join("refs"),
+            build.join("chapters"),
+        ] {
+            let hidden = format!("--hide={}", folder.display());
+            let count = args.iter().filter(|argument| **argument == hidden).count();
+            assert_eq!(count, usize::from(cfg!(windows)), "{hidden} in {args:?}");
+        }
+    }
+
+    #[test]
     fn tex_defaults_are_searched_last_and_only_when_online() {
         let engine = engine_for("xetex", "main.tex").unwrap();
         let search_paths = |offline: bool| -> Vec<String> {
@@ -6454,7 +6532,7 @@ mod tests {
             spec.input,
             EngineInput::Generated {
                 path: PathBuf::from("/build/_oleafly_entry.tex"),
-                content: "\\ifdefined\\pdfglyphtounicode\\else\\def\\pdfglyphtounicode#1#2{}\\fi\n\\ifdefined\\pdfgentounicode\\else\\newcount\\pdfgentounicode\\fi\n\\ifdefined\\pdfminorversion\\else\\newcount\\pdfminorversion\\fi\n\\ifdefined\\pdfmajorversion\\else\\newcount\\pdfmajorversion\\fi\n\\ifdefined\\pdfcompresslevel\\else\\newcount\\pdfcompresslevel\\fi\n\\ifdefined\\pdfobjcompresslevel\\else\\newcount\\pdfobjcompresslevel\\fi\n\\ifdefined\\pdfsuppressptexinfo\\else\\newcount\\pdfsuppressptexinfo\\fi\n\\ifdefined\\pdfsuppresswarningpagegroup\\else\\newcount\\pdfsuppresswarningpagegroup\\fi\n\\ifdefined\\pdfinclusioncopyfonts\\else\\newcount\\pdfinclusioncopyfonts\\fi\n\\ifdefined\\pdfinclusionerrorlevel\\else\\newcount\\pdfinclusionerrorlevel\\fi\n\\ifdefined\\pdfimageresolution\\else\\newcount\\pdfimageresolution\\fi\n\\ifdefined\\pdfpkresolution\\else\\newcount\\pdfpkresolution\\fi\n\\ifdefined\\pdfdecimaldigits\\else\\newcount\\pdfdecimaldigits\\fi\n\\ifdefined\\pdfmapfile\\else\\def\\pdfmapfile#1{}\\fi\n\\ifdefined\\pdfmapline\\else\\def\\pdfmapline#1{}\\fi\n\\ifdefined\\pdftrailerid\\else\\def\\pdftrailerid#1{}\\fi\n\\ifdefined\\pdfinfo\\else\\def\\pdfinfo#1{}\\fi\n\\ifdefined\\DocumentMetadata\\else\\def\\DocumentMetadata#1{\\typeout{Tagging is off: tagged PDF needs LaTeX 2025-11-01 or newer.}}\\fi\n\\ifdefined\\pdfoutput\\AddToHook{package/iftex/before}{\\global\\pdfoutput=0 }\\fi\n\\input{\\detokenize{main.tex}}\n".into(),
+                content: ["\\ifdefined\\pdfglyphtounicode\\else\\def\\pdfglyphtounicode#1#2{}\\fi\n\\ifdefined\\pdfgentounicode\\else\\newcount\\pdfgentounicode\\fi\n\\ifdefined\\pdfminorversion\\else\\newcount\\pdfminorversion\\fi\n\\ifdefined\\pdfmajorversion\\else\\newcount\\pdfmajorversion\\fi\n\\ifdefined\\pdfcompresslevel\\else\\newcount\\pdfcompresslevel\\fi\n\\ifdefined\\pdfobjcompresslevel\\else\\newcount\\pdfobjcompresslevel\\fi\n\\ifdefined\\pdfsuppressptexinfo\\else\\newcount\\pdfsuppressptexinfo\\fi\n\\ifdefined\\pdfsuppresswarningpagegroup\\else\\newcount\\pdfsuppresswarningpagegroup\\fi\n\\ifdefined\\pdfinclusioncopyfonts\\else\\newcount\\pdfinclusioncopyfonts\\fi\n\\ifdefined\\pdfinclusionerrorlevel\\else\\newcount\\pdfinclusionerrorlevel\\fi\n\\ifdefined\\pdfimageresolution\\else\\newcount\\pdfimageresolution\\fi\n\\ifdefined\\pdfpkresolution\\else\\newcount\\pdfpkresolution\\fi\n\\ifdefined\\pdfdecimaldigits\\else\\newcount\\pdfdecimaldigits\\fi\n\\ifdefined\\pdfmapfile\\else\\def\\pdfmapfile#1{}\\fi\n\\ifdefined\\pdfmapline\\else\\def\\pdfmapline#1{}\\fi\n\\ifdefined\\pdftrailerid\\else\\def\\pdftrailerid#1{}\\fi\n\\ifdefined\\pdfinfo\\else\\def\\pdfinfo#1{}\\fi\n\\ifdefined\\DocumentMetadata\\else\\def\\DocumentMetadata#1{\\typeout{Tagging is off: tagged PDF needs LaTeX 2025-11-01 or newer.}}\\fi\n\\ifdefined\\pdfoutput\\AddToHook{package/iftex/before}{\\global\\pdfoutput=0 }\\fi\n", oleafly_core::engine_spec::LETTERS_SHIM, oleafly_core::engine_spec::BIBLIOGRAPHY_SHIM, "\\input{\\detokenize{main.tex}}\n"].concat(),
             }
         );
         let online = engine
@@ -6472,7 +6550,7 @@ mod tests {
         };
         assert!(content.starts_with("\\ifdefined\\pdfglyphtounicode"));
         assert!(content.contains(oleafly_core::engine_spec::T1_ENCODING_SHIM));
-        assert!(content.contains("\\AddToHook{package/fontenc/after}"));
+        assert!(content.contains("\\AddToHook{file/fontenc.sty/after}"));
         assert!(content.ends_with("\\input{\\detokenize{main.tex}}\n"));
         assert_eq!(
             spec.artifacts.pdf,
@@ -10967,7 +11045,7 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let (spec, log, code) =
             real_latexmk_compile(&project, &out, LatexmkFlavor::Pdflatex, &[]).await;
         assert_ne!(code, Some(0), "{log}");
-        let combined = combined_compile_log(&spec, log, code, "", "");
+        let combined = combined_compile_log(&spec, &log, code, "", "");
         assert!(!combined.contains("I couldn't open database file"));
         let error = bibtex_folder_brace_error(&spec, code).unwrap();
         assert_eq!(error.code.as_deref(), Some("tex.bibtex_folder_brace"));

@@ -71,3 +71,5 @@ test/fixtures/typst-forms/bad/bom.toml -text
 # checkout (core.autocrlf=true on Windows) then shows them as modified after
 # each build, with no content change.
 vendor/tauri-plugin-playwright/permissions/** text eol=lf
+
+crates/oleafly-core/resources/tex/*.tex text eol=lf

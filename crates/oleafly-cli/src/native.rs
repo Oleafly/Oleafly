@@ -807,7 +807,7 @@ impl NativeCompiler {
                     with_engine_output_on_failure(file_log.clone(), &output, status.success());
                 with_bundle_fetch_notes(log, &output, status.success())
             }
-            None => output,
+            None => output.clone(),
         };
         let tex_ran = file_log.is_some();
         if build.engine() == Engine::Latexmk && !status.success() && tex_ran {
@@ -829,10 +829,13 @@ impl NativeCompiler {
                 .map_or(build_dir.as_path(), OutputStaging::path);
             bibtex = apply_tex_output_notes(
                 build,
-                out_dir,
-                &build_before,
-                status.success(),
-                tex_ran,
+                TexRunNotes {
+                    out_dir,
+                    before: &build_before,
+                    succeeded: status.success(),
+                    tex_ran,
+                    engine_output: &output,
+                },
                 &mut log,
                 &mut errors,
             );
@@ -2307,12 +2310,17 @@ fn biber_unpack_dir(data_root: &Path, biber: &Path) -> Option<PathBuf> {
         .flatten()
 }
 
-fn apply_tex_output_notes(
-    build: &PreparedBuild,
-    out_dir: &Path,
-    before: &BuildBefore,
+struct TexRunNotes<'a> {
+    out_dir: &'a Path,
+    before: &'a BuildBefore,
     succeeded: bool,
     tex_ran: bool,
+    engine_output: &'a str,
+}
+
+fn apply_tex_output_notes(
+    build: &PreparedBuild,
+    run: TexRunNotes<'_>,
     log: &mut String,
     errors: &mut Vec<BuildError>,
 ) -> Vec<LogDiagnostic> {
@@ -2322,17 +2330,18 @@ fn apply_tex_output_notes(
     let source = source_head(build.source_path()).unwrap_or_default();
     errors.extend(jobname_bibliography_warning(&source).map(BuildError::from));
     let bundled = build.engine() == Engine::Tectonic;
-    let bibtex = if tex_ran {
+    let bibtex = if run.tex_ran {
         bibtex_findings(
             BibtexRun {
                 folders: BuildFolders {
                     project_dir: build.project_root(),
                     compile_dir: working_folder(build),
-                    out_dir,
+                    out_dir: run.out_dir,
                 },
-                before,
+                before: run.before,
                 stem: ENTRY_STEM,
                 fails_build: !bundled,
+                engine_output: run.engine_output,
             },
             log,
         )
@@ -2341,11 +2350,11 @@ fn apply_tex_output_notes(
     };
     errors.extend(bibtex.errors.into_iter().map(BuildError::from));
     errors.extend(
-        unbuilt_index_warnings(log, out_dir, ENTRY_STEM, bundled)
+        unbuilt_index_warnings(log, run.out_dir, ENTRY_STEM, bundled)
             .into_iter()
             .map(BuildError::from),
     );
-    if succeeded {
+    if run.succeeded {
         return bibtex.diagnostics;
     }
     let mut causes: Vec<BuildError> = Vec::new();
@@ -2353,8 +2362,8 @@ fn apply_tex_output_notes(
         causes.extend(latexmk_biber_mismatch_error(log).map(BuildError::from));
         causes.extend(bib2gls_java_error(log).map(BuildError::from));
     }
-    if !bundled && tex_ran {
-        causes.extend(bibliography_above_main_error(out_dir, ENTRY_STEM).map(BuildError::from));
+    if !bundled && run.tex_ran {
+        causes.extend(bibliography_above_main_error(run.out_dir, ENTRY_STEM).map(BuildError::from));
     }
     let pinned = (!bundled)
         .then(|| build.tex_flavor().and_then(TexFlavor::parse))
