@@ -113,5 +113,5 @@
       "@oleafly/conversion-registry/matrix": ["./packages/conversion-registry/src/matrix.ts"]
     }
   },
-  "include": ["src", "packages", "vite.config.ts"]
+  "include": ["src", "packages", "test", "vite.config.ts"]
 }
