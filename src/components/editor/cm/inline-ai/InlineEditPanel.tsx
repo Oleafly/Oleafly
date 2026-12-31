@@ -192,7 +192,7 @@ export function InlineEditPanel() {
     abortRef.current?.abort();
     abortRef.current = controller;
     try {
-      await runInlineCompletion({
+      const revised = await runInlineCompletion({
         engine: currentEngine(),
         instruction,
         preferences: config?.ai_system_prompt,
@@ -200,11 +200,14 @@ export function InlineEditPanel() {
         previous,
         context: surroundings(s.from, s.to),
         model: choice.model,
+        local: choice.local,
         effort: choice.effort,
         signal: controller.signal,
         onToken: (full) => useInlineEditStore.getState().appendProposed(full),
       });
-      if (!controller.signal.aborted) useInlineEditStore.getState().finishReviewing();
+      if (controller.signal.aborted) return;
+      useInlineEditStore.getState().appendProposed(revised);
+      useInlineEditStore.getState().finishReviewing();
     } catch (error) {
       if (!controller.signal.aborted) {
         void logError("ai", error);

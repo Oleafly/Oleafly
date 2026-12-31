@@ -624,6 +624,7 @@
     "resultLabel": "Предложенная правка",
     "noChange": "Изменений нет. ИИ вернул тот же текст.",
     "generateFailed": "Не удалось создать правку. {{message}}",
+    "cutOff": "Модель исчерпала лимит вывода до завершения. Выделите меньше текста и попробуйте снова.",
     "dismiss": "Закрыть",
     "withdrawn": "Кто-то другой изменил этот текст, поэтому предложение больше нельзя применить.",
     "setUpProvider": "Настроить поставщика ИИ",
@@ -1255,7 +1256,7 @@
         "duplicateLabel": "Повторяющаяся метка «{{label}}» (впервые определена выше в этом файле)",
         "unclosedEnvironment": "Незакрытое окружение {{environment}}",
         "endWithoutBegin": "У {{end}} нет парного {{begin}}",
-        "mismatchedEnvironment": "Несовпадающее окружение: ожидалось {{expected}}, найдено {{found}}",
+        "mismatchedEnvironment": "Перед {{found}} не хватает {{expected}}",
         "unclosedOpeningBrace": "Открывающая фигурная скобка не закрыта",
         "unclosedMathDelimiter": "Незакрытый математический разделитель {{delimiter}}. Ожидался {{expected}}"
       },

@@ -101,6 +101,7 @@ export interface ChatMessage {
   context?: ComposerContextItem[];
   notices?: string[];
   planNote?: ChatPlanNote;
+  compileFix?: true;
   reasoning?: string;
   reasoningMs?: number;
   failed?: boolean;

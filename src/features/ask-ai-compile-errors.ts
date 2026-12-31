@@ -6,27 +6,29 @@ import {
 } from "@/features/assistant-handoff";
 import { COMPILE_ERRORS_CONTEXT } from "@/lib/assistant-profile";
 import { countUse, trackEvent } from "@/lib/app-usage";
-import { formatCompileErrorDetails } from "@/lib/compile-error-excerpt";
-import { type ComposerContextItem, registerComposerContextKind } from "@/lib/composer-context";
+import { compileErrorExcerpt, formatCompileErrorDetails } from "@/lib/compile-error-excerpt";
+import { type ComposerContextItem, fencedBlock, registerComposerContextKind } from "@/lib/composer-context";
 import { sourceHash } from "@/lib/project-intelligence/source";
 import { type CompileError, readFileContent } from "@/lib/tauri";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 
-const BEFORE = 2;
-const AFTER = 5;
+const REQUEST = "Fix these compile errors with the smallest change, then compile to confirm.";
+const NOTHING_PARSED =
+  "The app has no parsed error to show. Read the log with get_log and the source with read_file.";
+const MAX_SOURCE_CHARS = 6_000;
 const MAX_LINE_CHARS = 400;
+const MAX_QUOTE_CHARS = 200;
+const LINES_AROUND = [12, 8, 5, 3, 1];
+const REFERENCED_LINE = /\bon input line (\d+)\b/i;
 
-export const COMPILE_FIX_REQUEST = "Fix these compile errors with the smallest change, then compile once to confirm.";
+interface ErrorFile {
+  readonly path: string;
+  readonly lines: readonly string[];
+  readonly marks: readonly number[];
+}
 
 const snapshots = new Map<string, readonly CompileError[]>();
-
-function locationPrefix(error: CompileError): string {
-  const lineSuffix = error.line == null ? "" : `:${error.line}`;
-  const columnSuffix = error.line != null && error.column != null ? `:${error.column}` : "";
-  if (error.file) return `${error.file}${lineSuffix}${columnSuffix}: `;
-  return error.line == null ? "" : `line ${error.line}: `;
-}
 
 function projectPath(file: string | null | undefined): string | null {
   if (!file) return null;
@@ -39,63 +41,14 @@ function projectPath(file: string | null | undefined): string | null {
   return path;
 }
 
-function clipped(text: string): string {
-  return text.length > MAX_LINE_CHARS ? `${text.slice(0, MAX_LINE_CHARS)}…` : text;
+function locationPrefix({ file, line, column }: CompileError): string {
+  if (!file?.trim()) return line == null ? "" : `line ${line}: `;
+  const position = line == null ? [] : [line, column].filter((part) => part != null);
+  return `${[projectPath(file) ?? file, ...position].join(":")}: `;
 }
 
-function caretLine(error: CompileError, text: string): string | null {
-  if (error.column == null || error.column < 1) return null;
-  const start = error.column - 1;
-  if (start > Math.min(text.length, MAX_LINE_CHARS)) return null;
-  const end = error.end_column != null && error.end_column - 1 > start ? error.end_column - 1 : start + 1;
-  const pad = Array.from(text.slice(0, start), (character) => (character === "\t" ? "\t" : " ")).join("");
-  return `${pad}${"^".repeat(Math.max(1, Math.min(end, text.length + 1) - start))}`;
-}
-
-const REFERENCED_LINE = /\bon input line (\d+)\b/i;
-
-function lineWindow(
-  lines: readonly string[],
-  first: number,
-  last: number,
-  width: number,
-  mark: number,
-  error: CompileError | null,
-): string[] {
-  const rows: string[] = [];
-  for (let number = first; number <= last; number += 1) {
-    const text = (lines[number - 1] ?? "").replace(/\r$/, "");
-    const gutter = `${number === mark ? ">" : " "} ${String(number).padStart(width)} | `;
-    rows.push(`${gutter}${clipped(text)}`);
-    const caret = error && number === mark ? caretLine(error, text) : null;
-    if (caret) rows.push(`${" ".repeat(gutter.length - 2)}| ${caret}`);
-  }
-  return rows;
-}
-
-function referencedLine(error: CompileError, totalLines: number, first: number, last: number): number | null {
-  const match = REFERENCED_LINE.exec(error.message);
-  if (!match) return null;
-  const number = Number(match[1]);
-  if (!Number.isInteger(number) || number < 1 || number > totalLines) return null;
-  if (number >= first && number <= last) return null;
-  return number;
-}
-
-export function sourceLines(content: string, error: CompileError): string | null {
-  const line = error.line;
-  const lines = content.split("\n");
-  if (line == null || line < 1 || line > lines.length) return null;
-  const first = Math.max(1, line - BEFORE);
-  const last = Math.min(lines.length, line + AFTER);
-  const ref = referencedLine(error, lines.length, first, last);
-  const refFirst = ref === null ? 0 : Math.max(1, ref - 1);
-  const refLast = ref === null ? 0 : Math.min(lines.length, ref + 1);
-  const width = String(Math.max(last, refLast)).length;
-  const mainRows = lineWindow(lines, first, last, width, line, error);
-  if (ref === null) return mainRows.join("\n");
-  const refRows = lineWindow(lines, refFirst, refLast, width, ref, null);
-  return ref < first ? [...refRows, "...", ...mainRows].join("\n") : [...mainRows, "...", ...refRows].join("\n");
+function clipped(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max).replace(/[\uD800-\uDBFF]$/, "")}…` : text;
 }
 
 function indented(text: string): string[] {
@@ -105,72 +58,116 @@ function indented(text: string): string[] {
     .map((line) => `    ${line}`);
 }
 
-export function compileErrorBlock(error: CompileError, content: string | null): string {
-  const head = `- ${locationPrefix(error)}${error.message}`;
-  const source = content === null ? null : sourceLines(content, error);
-  const hints = (error.hints ?? []).map((hint) => `hint: ${hint}`);
-  const detail = source === null ? formatCompileErrorDetails(error, "hint") : [...hints, source].join("\n");
-  return [head, ...indented(detail)].join("\n");
+function textBefore(lines: readonly string[], line: number): string {
+  let index = line - 2;
+  while (index >= 0 && lines[index].trim() === "") index -= 1;
+  return index < 0 ? "" : clipped(lines[index].trim(), MAX_QUOTE_CHARS);
 }
 
-function errorFilePath(file: string | null | undefined, fallback: string | null): string | null {
-  return file?.trim() ? projectPath(file) : fallback;
+function quotedLine(lines: readonly string[], line: number): string {
+  const text = lines[line - 1].trim();
+  const quote = clipped(text, MAX_QUOTE_CHARS);
+  const before = textBefore(lines, line);
+  const repeated = before !== "" && lines.filter((other) => other.trim() === text).length > 1;
+  return repeated ? `${quote} (the one after this line: ${before})` : quote;
 }
 
-export function compileErrorsText(
-  errors: readonly CompileError[],
-  sources: ReadonlyMap<string, string>,
-  fallbackFile?: string | null,
-): string {
-  if (errors.length === 0) {
-    return `${COMPILE_FIX_REQUEST}\nThe compile failed without a parsed error. Read the log with get_log.`;
+function errorPlace(error: CompileError, lines: readonly string[], line: number): string {
+  if (lines[line - 1].trim() === "") {
+    const before = textBefore(lines, line);
+    return before && ` right after this line: ${before}`;
   }
-  const fallback = projectPath(fallbackFile);
-  const blocks = errors.map((error) => {
-    const path = errorFilePath(error.file, fallback);
-    return compileErrorBlock(error, path === null ? null : (sources.get(path) ?? null));
-  });
-  return `${COMPILE_FIX_REQUEST}\n${blocks.join("\n")}`;
+  const inLine = ` in this line: ${quotedLine(lines, line)}`;
+  const marked = error.end_column == null ? "" : compileErrorExcerpt(error)?.span.trim();
+  return marked ? ` at "${clipped(marked, MAX_QUOTE_CHARS)}"${inLine}` : inLine;
 }
 
-function defaultCompileFile(): string | null {
-  return projectPath(
-    useCompileStore.getState().lastAttemptIdentity?.mainDocument ?? useFilesStore.getState().mainDoc,
-  );
+function referencedLine(error: CompileError): number | null {
+  const line = REFERENCED_LINE.exec(error.message)?.[1];
+  return line === undefined || Number(line) === error.line ? null : Number(line);
 }
 
-async function sourceOf(projectId: string, path: string): Promise<string | null> {
-  const open = useFilesStore.getState().files[path]?.content;
-  if (open != null) return open;
+function hasLine(lines: readonly string[], line: number | null): line is number {
+  return line !== null && line >= 1 && line <= lines.length;
+}
+
+function errorEntry(error: CompileError, lines: readonly string[] | null): string {
+  const head = `- ${locationPrefix(error)}${error.message}`;
+  if (!lines) return [head, ...indented(formatCompileErrorDetails(error, "hint"))].join("\n");
+  const referenced = referencedLine(error);
+  return [
+    `${head}${hasLine(lines, error.line) ? errorPlace(error, lines, error.line) : ""}`,
+    ...(error.hints ?? []).flatMap((hint) => indented(`hint: ${hint}`)),
+    ...(hasLine(lines, referenced) ? [`    line ${referenced} is: ${quotedLine(lines, referenced)}`] : []),
+  ].join("\n");
+}
+
+function shownLines({ lines, marks }: ErrorFile, around: number, markedChars: number): string {
+  const rows: string[] = [];
+  let next = 1;
+  const skipTo = (line: number) => {
+    if (line > next) rows.push(`[lines ${next} to ${line - 1} are not shown]`);
+    next = line + 1;
+  };
+  for (const [index, text] of lines.entries()) {
+    const distance = Math.min(...marks.map((mark) => Math.abs(mark - index - 1)));
+    if (distance > around) continue;
+    skipTo(index + 1);
+    rows.push(clipped(text, distance === 0 ? markedChars : MAX_LINE_CHARS));
+  }
+  skipTo(lines.length + 1);
+  return rows.join("\n");
+}
+
+function sourceText(files: readonly ErrorFile[]): string {
+  const whole = files.map(({ path, lines }) => fencedBlock(path, lines.join("\n"))).join("\n\n");
+  if (whole.length <= MAX_SOURCE_CHARS) return whole;
+  const markedChars = Math.max(MAX_LINE_CHARS, MAX_SOURCE_CHARS / files.flatMap(({ marks }) => marks).length);
+  const windows = (around: number) =>
+    files
+      .map((file) =>
+        file.marks.length > 0
+          ? fencedBlock(file.path, shownLines(file, around, markedChars))
+          : `The source of ${file.path} is not shown. Read it with read_file.`,
+      )
+      .join("\n\n");
+  return windows(LINES_AROUND.find((around) => windows(around).length <= MAX_SOURCE_CHARS) ?? 0);
+}
+
+async function linesOf(projectId: string, path: string): Promise<string[] | null> {
+  const editor = useFilesStore.getState();
+  const open = editor.projectId === projectId ? editor.files[path]?.content : undefined;
   try {
-    return await readFileContent(projectId, path);
+    return (open ?? (await readFileContent(projectId, path))).split(/\r?\n/);
   } catch {
     return null;
   }
 }
 
-async function sourcesFor(
-  projectId: string,
-  errors: readonly CompileError[],
-  fallbackFile: string | null,
-): Promise<Map<string, string>> {
-  const paths = new Set<string>();
-  for (const error of errors) {
-    const path = errorFilePath(error.file, fallbackFile);
-    if (path !== null && error.line != null) paths.add(path);
-  }
-  const found = await Promise.all([...paths].map(async (path) => [path, await sourceOf(projectId, path)] as const));
-  const sources = new Map<string, string>();
-  for (const [path, content] of found) if (content !== null) sources.set(path, content);
-  return sources;
-}
-
-export async function compileErrorsWithSources(
-  projectId: string,
-  errors: readonly CompileError[],
-): Promise<string> {
-  const fallback = defaultCompileFile();
-  return compileErrorsText(errors, await sourcesFor(projectId, errors, fallback), fallback);
+async function compileErrorsText(projectId: string, errors: readonly CompileError[]): Promise<string> {
+  if (errors.length === 0) return `${REQUEST}\n${NOTHING_PARSED}`;
+  const mainDocument = projectPath(
+    useCompileStore.getState().lastAttemptIdentity?.mainDocument ?? useFilesStore.getState().mainDoc,
+  );
+  const paths = errors.map(({ file }) => (file?.trim() ? projectPath(file) : mainDocument));
+  const sources = new Map(
+    await Promise.all(
+      [...new Set(paths)].map(async (path) => [path, path && (await linesOf(projectId, path))] as const),
+    ),
+  );
+  const files = [...sources].flatMap(([path, lines]) => {
+    if (!path || !lines) return [];
+    const marks = errors
+      .filter((_, index) => paths[index] === path)
+      .flatMap((error) => [error.line, referencedLine(error)])
+      .filter((line) => hasLine(lines, line));
+    return [{ path, lines, marks }];
+  });
+  return [
+    REQUEST,
+    ...errors.map((error, index) => errorEntry(error, sources.get(paths[index]) || null)),
+    ...(files.length > 0 ? ["", sourceText(files)] : []),
+  ].join("\n");
 }
 
 async function expandCompileErrors(projectId: string, refIds: readonly string[]) {
@@ -183,7 +180,7 @@ async function expandCompileErrors(projectId: string, refIds: readonly string[])
       refId,
       path: null,
       heading: "Compile errors",
-      text: await compileErrorsWithSources(projectId, errors),
+      text: await compileErrorsText(projectId, errors),
     })),
   );
 }

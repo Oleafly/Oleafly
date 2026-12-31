@@ -151,6 +151,23 @@ describe("turn settlement", () => {
     ]);
   });
 
+  it("ticks off the whole plan when the turn carried it out", () => {
+    const store = useAgentTodoStore.getState();
+    store.bindProject("project-1");
+    store.beginTurn("chat-a");
+    store.setTodos([
+      { id: "a", content: "Close the brace", status: "in_progress" },
+      { id: "b", content: "Close the list", status: "pending" },
+      { id: "c", content: "Rename the table", status: "cancelled" },
+    ]);
+    store.finishTurn("chat-a", "carried_out");
+    expect(readStoredTodos("chat-a").map((todo) => todo.status)).toEqual([
+      "completed",
+      "completed",
+      "cancelled",
+    ]);
+  });
+
   it("ignores a finish for a chat that does not own the turn", () => {
     const store = useAgentTodoStore.getState();
     store.bindProject("project-1");

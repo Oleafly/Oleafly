@@ -68,6 +68,7 @@ const docked = query.get("pane") === "1";
 const parity = query.get("parity") === "1";
 const kept = query.get("keep") === "1";
 const start = query.get("start") ?? "pdf";
+const pageCount = Number(query.get("pages") ?? "2");
 
 const ROWS: { before: string | null; after: string | null; page: number }[] = [
   {
@@ -246,7 +247,7 @@ async function makePdf(side: Side, marker: string): Promise<Uint8Array> {
   const document = await PDFDocument.create({ updateMetadata: false });
   const font = await document.embedFont(StandardFonts.TimesRoman);
   const lines = placed(side);
-  for (const number of [1, 2]) {
+  for (let number = 1; number <= pageCount; number += 1) {
     const page = document.addPage([612, 792]);
     page.drawText(`Angiogenesis, page ${number}${marker}`, { x: 72, y: 720, size: 20, font });
     for (const line of lines.filter((entry) => entry.page === number)) {

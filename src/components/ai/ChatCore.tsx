@@ -57,6 +57,7 @@ import {
   agentThreadRead,
   agentThreadRollback,
   type AgentMessage,
+  type AgentRunOutcome,
   type AgentToolCallContext,
 } from "@/lib/agent-backend";
 import {
@@ -196,7 +197,9 @@ import {
 import type { AttachmentModelContext, MentionAttachment } from "@/lib/chat-attachments";
 import {
   appendMarker,
+  ERRORS_LEFT_MARKER,
   OUTPUT_LIMIT_MARKER,
+  REPEATED_MARKER,
   STEP_LIMIT_MARKER,
   STOPPED_MARKER,
   TOKEN_LIMIT_MARKER,
@@ -317,20 +320,11 @@ import { acpUsable } from "@/lib/acp";
 import { isToolEnabled, useAiToolSettingsStore } from "@/store/ai-tool-settings";
 import { activeFileExcerpt, buildWorkspaceContext } from "@/lib/ai-context";
 import { formatRagContext, retrieveProjectChunks, withoutRepeatedChunks } from "@/lib/ai-rag";
-import {
-  assistantProfile,
-  COMPILE_ERRORS_CONTEXT,
-  compileFixSystemPrompt,
-  isFocusedCompileFixRequest,
-  leftOutToolGroups,
-  leftOutToolsLine,
-  profileTools,
-  type ToolIntent,
-} from "@/lib/assistant-profile";
+import type { PlanTurn, ToolIntent } from "@/lib/assistant-profile";
 import { useCompileStore } from "@/store/compile";
 import { projectOnOverleaf } from "@/lib/collab-live-bridge";
 import { runsOnLocalModel } from "@/lib/local-model";
-import { packChatHistory } from "@/lib/ai-context-pack";
+import { packChatHistoryInfo } from "@/lib/ai-context-pack";
 import {
   createLoadSkillTools,
   createSkill,
@@ -564,13 +558,15 @@ export const PLAN_MODE_PLANNING_PROMPT =
 export const PLAN_MODE_REVISION_LINE =
   "The user asked for changes to the current plan. Apply the feedback by calling update_todos with the revised numbered plan as pending items, reply with a short summary of what changed, then stop and wait for approval again.";
 
-export type PlanTurn = "planning" | "revision" | "execution";
+function numberedPlan(todos: readonly AgentTodo[]): string {
+  return todos
+    .filter((todo) => todo.status !== "cancelled")
+    .map((todo, index) => `${index + 1}. ${todo.content}`)
+    .join("\n");
+}
 
 function planModeExecutionPrompt(todos: readonly AgentTodo[]): string {
-  const items = todos
-    .filter((todo) => todo.status !== "cancelled")
-    .map((todo, index) => `${index + 1}. ${todo.content}`);
-  return `Plan mode: the user approved this plan:\n${items.join("\n")}\nCarry out the approved items in order. Keep the checklist current with update_todos: mark each item in_progress when you start it and completed when it is done. Stay within the approved plan and tell the user if something needs to change.`;
+  return `Plan mode: the user approved this plan:\n${numberedPlan(todos)}\nCarry out the approved items in order. Keep the checklist current with update_todos: mark each item in_progress when you start it and completed when it is done. Stay within the approved plan and tell the user if something needs to change.`;
 }
 
 function planTurnPrompt(turn: PlanTurn, todos: readonly AgentTodo[]): string {
@@ -597,6 +593,27 @@ const CODE_EDIT_TOOLS = new Set([
   "insert_figure",
   "set_main_doc",
 ]);
+
+const COMPILE_FIX_HISTORY = { maxTurns: 2, maxChars: 1_000 };
+
+function textHistory(messages: ChatMessage[], limits?: typeof COMPILE_FIX_HISTORY) {
+  const packed = packChatHistoryInfo(messages, limits);
+  return {
+    droppedTurns: packed.droppedTurns,
+    messages: packed.messages.map(({ role, content }): ModelMessage => ({
+      role: role === "assistant" ? "assistant" : "user",
+      content,
+    })),
+  };
+}
+
+function endMarker({ error, stop_reason, stopped_at_cap }: AgentRunOutcome): string | null {
+  if (stopped_at_cap) return stop_reason === "token_budget" ? TOKEN_LIMIT_MARKER : STEP_LIMIT_MARKER;
+  if (error) return null;
+  if (stop_reason === "errors_left") return ERRORS_LEFT_MARKER;
+  if (stop_reason === "repeated") return REPEATED_MARKER;
+  return isOutputLimitStop(stop_reason) ? OUTPUT_LIMIT_MARKER : null;
+}
 
 const BUILT_IN_TURN_LABEL = "Oleafly assistant";
 
@@ -816,6 +833,15 @@ export async function mentionAttachments(
     }
   }
   return attachments;
+}
+
+function withoutRunningCalls(message: ChatMessage): ChatMessage {
+  if (!message.toolCalls?.some((call) => call.status === "running")) return message;
+  const endedAt = Date.now();
+  const toolCalls = message.toolCalls.map((call): ToolEntry =>
+    call.status === "running" ? { ...call, status: "done", interrupted: true, endedAt } : call,
+  );
+  return { ...message, toolCalls };
 }
 
 const EMPTY_FOLLOW_UPS: QueuedFollowUp[] = [];
@@ -2924,52 +2950,60 @@ ${requestCustomPrompt.trim()}
 USER_CUSTOM_INSTRUCTIONS`
       : "";
 
+    const {
+      assistantProfile,
+      COMPILE_ERRORS_CONTEXT,
+      compileFixSystemPrompt,
+      FIX_REPLY_CHARS,
+      lastCompileErrors,
+      leftOutToolGroups,
+      leftOutToolsLine,
+      newTurnEnding,
+      profileTools,
+      stopBeforeStep,
+    } = await import("@/lib/assistant-profile");
     const localModel = runsOnLocalModel(provider, model, customProviders);
     const contextKinds = modelContext.map((entry) => entry.item.kind);
     const defaultWorkspaceScope = !runScope.systemPrompt && !runScope.contextBlock;
-    const liveCompileErrors = defaultWorkspaceScope
-      ? useCompileStore
-          .getState()
-          .errors.filter((error) => error.kind === "error")
-          .slice(0, 8)
-      : [];
-    const lastUserMessage = [...priorMessages].reverse().find((message) => message.role === "user");
-    const priorWasCompileFix =
-      lastUserMessage?.context?.some((item) => item.kind === COMPILE_ERRORS_CONTEXT) === true ||
-      (typeof lastUserMessage?.content === "string" &&
-        isFocusedCompileFixRequest(lastUserMessage.content, {
-          hasLiveCompileErrors: liveCompileErrors.length > 0,
-          priorWasCompileFix: false,
-        }));
+    const ownCopyErrors = runWorkProjectId === runProjectId ? null : lastCompileErrors(priorMessages);
+    const liveCompileErrors = (ownCopyErrors ?? useCompileStore.getState().errors)
+      .filter((error) => error.kind === "error")
+      .slice(0, 8);
     const rawDelegationPrompt = agentDelegationPrompt(runText, delegationTargetsRef.current);
-    const canCompileFix =
-      isToolEnabled(enabledToolsForRun, "replace_in_file") &&
-      isToolEnabled(enabledToolsForRun, "compile");
-    const runProfile = assistantProfile(
-      localModel,
-      contextKinds,
-      defaultWorkspaceScope
+    const runProfile = assistantProfile(localModel, contextKinds, {
+      chatOnly,
+      canCompileFix: (planGated ? ["update_todos"] : ["replace_in_file", "compile"]).every((name) =>
+        isToolEnabled(enabledToolsForRun, name),
+      ),
+      ...(defaultWorkspaceScope
         ? {
             text: runText,
             hasLiveCompileErrors: liveCompileErrors.length > 0,
-            planGated,
-            chatOnly,
-            canCompileFix,
+            followsPlan: planTurn === "revision" || planTurn === "execution",
             skillRequested: skillCommand !== null,
             delegationMentioned: rawDelegationPrompt !== "",
             hasAttachments: outgoing.length > 0 || mentioned.length > 0,
-            priorWasCompileFix,
+            priorWasCompileFix:
+              [...priorMessages].reverse().find((message) => message.role === "assistant")?.compileFix === true,
           }
-        : { chatOnly },
-    );
+        : {}),
+    });
+    const compileFix = runProfile === "compile-fix";
+    const errorsAttached = contextKinds.includes(COMPILE_ERRORS_CONTEXT);
+    if (compileFix) updateRunLast((m) => ({ ...m, compileFix: true }));
+    if (compileFix && !errorsAttached) {
+      const { compileErrorsItem } = await import("@/features/ask-ai-compile-errors");
+      modelContext = await expandComposerContext(runWorkProjectId ?? "", [compileErrorsItem(liveCompileErrors)]);
+    }
+    let modelText = withComposerContext(runText, modelContext);
     let workspaceCtx = "";
-    if (runProfile !== "compile-fix" && runScope.contextBlock) {
+    if (!compileFix && runScope.contextBlock) {
       try {
         workspaceCtx = await runScope.contextBlock(runText);
       } catch {
         workspaceCtx = "(context unavailable)";
       }
-    } else if (runProfile !== "compile-fix") {
+    } else if (!compileFix) {
       try {
         workspaceCtx = await buildWorkspaceContext(runProfile === "local" ? { compact: true } : undefined);
       } catch {
@@ -3053,20 +3087,26 @@ USER_CUSTOM_INSTRUCTIONS`
     let tools: ToolSet = enabledTools;
     if (chatOnly) tools = {};
     else if (planGated) tools = planModeTools(enabledTools);
-    const delegationPrompt = runProfile === "compile-fix" ? "" : rawDelegationPrompt;
+    const delegationPrompt = compileFix ? "" : rawDelegationPrompt;
     const toolIntent: ToolIntent = {
-      text: [...priorMessages.filter((message) => message.role === "user").slice(-6).map((message) => message.content), runText].join("\n"),
+      text: compileFix
+        ? modelText
+        : [...priorMessages.filter((message) => message.role === "user").slice(-6).map((message) => message.content), runText].join("\n"),
       usedTools: priorMessages.flatMap((message) => message.toolCalls?.map((call) => call.name) ?? []),
       overleafLinked: projectOnOverleaf(runProjectId) || projectOnOverleaf(runWorkProjectId ?? null),
       delegationMentioned: delegationPrompt !== "",
       skillRequested: skillCommand !== null,
       vision: runVision,
+      local: localModel,
+      planGated,
+      listedErrors: runText.trim() ? liveCompileErrors : [],
     };
     const leftOutTools = runProfile === "local" ? leftOutToolGroups(Object.keys(tools), toolIntent) : [];
-    tools = profileTools(tools, runProfile, toolIntent);
+    const ending = newTurnEnding();
+    tools = profileTools(tools, runProfile, toolIntent, ending);
     const runSkillCatalog =
       !chatOnly &&
-      runProfile !== "compile-fix" &&
+      !compileFix &&
       Object.hasOwn(tools, "load_skill") &&
       isToolEnabled(enabledToolsForRun, "load_skill")
         ? skillCatalogPrompt(runSkills, { compact: runProfile === "local" })
@@ -3175,13 +3215,18 @@ ${workflowSteps}
 
 ${fixErrorsBlock}
 ${researchRulesBlock}${figureBlock}${sandboxedCustom}`;
+    const planTodos = runChatId ? useAgentTodoStore.getState().todosForChat(runChatId) : [];
     let systemPrompt: string;
-    if (runProfile === "compile-fix") {
+    if (compileFix) {
+      const followsPlan = planTurn === "execution" || (planTurn === "revision" && !errorsAttached);
       const fixPrompt = compileFixSystemPrompt({
         projectName,
         mainDocument,
         engineLabel: documentEngine.label,
         sourceVocabulary,
+        canRead: Object.hasOwn(tools, "read_file"),
+        planTurn,
+        plan: followsPlan ? numberedPlan(planTodos) : undefined,
       });
       systemPrompt = `${fixPrompt}${sandboxedCustom}`;
     } else if (runScope.systemPrompt) {
@@ -3197,30 +3242,15 @@ ${researchRulesBlock}${figureBlock}${sandboxedCustom}`;
 
     const skillCatalogBlock = runSkillCatalog ? `\n\n${runSkillCatalog}` : "";
     const requestedSkillSuffix = requestedSkillBlock ? `\n\n${requestedSkillBlock}` : "";
-    const planTurnBlock = planTurn
-      ? `\n\n${planTurnPrompt(
-          planTurn,
-          runChatId ? useAgentTodoStore.getState().todosForChat(runChatId) : [],
-        )}`
-      : "";
+    const planTurnBlock = planTurn && !compileFix ? `\n\n${planTurnPrompt(planTurn, planTodos)}` : "";
     const trailingWorkspaceContext =
       runProfile === "full" && !runScope.systemPrompt && workspaceCtx ? `\n\n${workspaceCtx}` : "";
     const effectiveSystem = `${systemPrompt}${delegationPrompt}${skillCatalogBlock}${requestedSkillSuffix}\n\n${approvalPostureLine(runApprovalMode)}${planTurnBlock}${trailingWorkspaceContext}`;
 
-    let modelText = withComposerContext(runText, modelContext);
-    if (
-      runProfile === "compile-fix" &&
-      !contextKinds.includes(COMPILE_ERRORS_CONTEXT) &&
-      liveCompileErrors.length > 0 &&
-      runWorkProjectId &&
-      !/>\s*\d+\s*\|/.test(modelText)
-    ) {
-      const { compileErrorsWithSources } = await import("@/features/ask-ai-compile-errors");
-      const formattedErrors = await compileErrorsWithSources(runWorkProjectId, liveCompileErrors);
-      modelText = `${modelText}\n\nCompile errors:\n\`\`\`\n${formattedErrors}\n\`\`\``;
-    } else if (runProfile === "local" && !runScope.systemPrompt && workspaceCtx) {
+    if (runProfile === "local" && !runScope.systemPrompt && workspaceCtx) {
       modelText = modelText.trim() ? `${modelText}\n\n${workspaceCtx}` : workspaceCtx;
     }
+    const historyLimits = compileFix && localModel ? COMPILE_FIX_HISTORY : undefined;
     let apiMessages: ModelMessage[];
     let runDroppedTurns = 0;
     try {
@@ -3230,11 +3260,9 @@ ${researchRulesBlock}${figureBlock}${sandboxedCustom}`;
         textBudget: chatAttachments.attachmentTextBudget(runMetadata?.contextWindow),
         pageImages: runVision && !runNativePdf,
       };
-      const history = await chatAttachments.historyModelMessages(
-        priorMessages,
-        runProjectId,
-        attachmentContext,
-      );
+      const history = historyLimits
+        ? textHistory(priorMessages, historyLimits)
+        : await chatAttachments.historyModelMessages(priorMessages, runProjectId, attachmentContext);
       runDroppedTurns = history.droppedTurns;
       apiMessages = [
         ...history.messages,
@@ -3243,10 +3271,7 @@ ${researchRulesBlock}${figureBlock}${sandboxedCustom}`;
     } catch (error) {
       void logError("prepare chat messages", error);
       apiMessages = [
-        ...packChatHistory(priorMessages).map((m): ModelMessage => ({
-          role: m.role === "assistant" ? "assistant" : "user",
-          content: m.content,
-        })),
+        ...textHistory(priorMessages, historyLimits).messages,
         { role: "user", content: modelText },
       ];
     }
@@ -3527,6 +3552,8 @@ ${researchRulesBlock}${figureBlock}${sandboxedCustom}`;
           if (current.currentProjectId() !== runProjectId) return PROJECT_CHANGED_TOOL_ERROR;
           return current.guardToolCall?.(call) ?? null;
         },
+        endRun: localModel ? (calls) => stopBeforeStep(ending, calls) : undefined,
+        replyLimit: localModel && compileFix ? FIX_REPLY_CHARS : undefined,
         providerOverride: { provider_id: provider, model_id: model },
         effort: runEffort,
         web: runWeb,
@@ -3719,12 +3746,8 @@ ${researchRulesBlock}${figureBlock}${sandboxedCustom}`;
           failed: true,
         }));
       }
-      if (outcome.stopped_at_cap) {
-        const marker = outcome.stop_reason === "token_budget" ? TOKEN_LIMIT_MARKER : STEP_LIMIT_MARKER;
-        updateRunLast((m) => ({ ...m, content: appendMarker(m.content ?? "", marker) }));
-      } else if (!outcome.error && isOutputLimitStop(outcome.stop_reason)) {
-        updateRunLast((m) => ({ ...m, content: appendMarker(m.content ?? "", OUTPUT_LIMIT_MARKER) }));
-      }
+      const marker = endMarker(outcome);
+      if (marker) updateRunLast((m) => ({ ...withoutRunningCalls(m), content: appendMarker(m.content ?? "", marker) }));
     } catch (e) {
       const aborted =
         ac.signal.aborted ||
@@ -3740,18 +3763,7 @@ ${researchRulesBlock}${figureBlock}${sandboxedCustom}`;
         }
       } else if (aborted) {
         if (runChatId) useAgentTurnsStore.getState().interruptTurn(runChatId);
-        const stoppedAt = Date.now();
-        updateRunLast((m) => ({
-          ...m,
-          content: appendMarker(m.content ?? "", STOPPED_MARKER),
-          ...(m.toolCalls?.some((tool) => tool.status === "running")
-            ? {
-                toolCalls: m.toolCalls.map((tool) =>
-                  tool.status === "running" ? { ...tool, status: "done" as const, interrupted: true, endedAt: stoppedAt } : tool,
-                ),
-              }
-            : {}),
-        }));
+        updateRunLast((m) => ({ ...withoutRunningCalls(m), content: appendMarker(m.content ?? "", STOPPED_MARKER) }));
       } else {
         const errMsg = formatError(e, activeProviderName);
         updateRunLast((m) => ({
@@ -3797,15 +3809,9 @@ ${researchRulesBlock}${figureBlock}${sandboxedCustom}`;
         }
       }
       if (runChatId) {
-        useAgentTodoStore
-          .getState()
-          .finishTurn(
-            runChatId,
-            runEndedCleanly && planTurn !== "planning" && planTurn !== "revision"
-              ? "completed"
-              : "paused",
-            scopeKey,
-          );
+        const carriedOut = planTurn === "execution" && ending.compiled;
+        const ended = runEndedCleanly && !planGated ? "completed" : "paused";
+        useAgentTodoStore.getState().finishTurn(runChatId, carriedOut ? "carried_out" : ended, scopeKey);
       }
       if (runChatId && planTurn) {
         const approval = usePlanApprovalStore.getState();

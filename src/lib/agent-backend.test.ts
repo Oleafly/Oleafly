@@ -392,6 +392,16 @@ describe("streaming", () => {
     expect(await streamText({ user: "hi" })).toBe("answer");
   });
 
+  it("tells the caller why the reply ended", async () => {
+    playStream([
+      { kind: "textDelta", text: "half" },
+      { kind: "done", stopReason: "length" },
+    ]);
+    const onStop = vi.fn();
+    await expect(streamText({ user: "hi", onStop })).resolves.toBe("half");
+    expect(onStop).toHaveBeenCalledExactlyOnceWith("length");
+  });
+
   it("surfaces a stream error with its retryable flag", async () => {
     playStream([
       { kind: "textDelta", text: "partial" },

@@ -603,6 +603,7 @@
     "resultLabel": "Chỉnh sửa đề xuất",
     "noChange": "Không có thay đổi. AI trả về đúng văn bản cũ.",
     "generateFailed": "Không thể tạo bản sửa. {{message}}",
+    "cutOff": "Mô hình hết chỗ trước khi hoàn tất. Hãy chọn ít văn bản hơn rồi thử lại.",
     "dismiss": "Bỏ qua",
     "withdrawn": "Người khác đã sửa văn bản này, nên không áp dụng được gợi ý.",
     "setUpProvider": "Thiết lập nhà cung cấp AI",
@@ -1204,7 +1205,7 @@
         "duplicateLabel": "Nhãn trùng “{{label}}” (đã định nghĩa trước đó trong tệp này)",
         "unclosedEnvironment": "Môi trường chưa đóng {{environment}}",
         "endWithoutBegin": "{{end}} không có {{begin}} tương ứng",
-        "mismatchedEnvironment": "Môi trường không khớp: mong đợi {{expected}}, nhận {{found}}",
+        "mismatchedEnvironment": "Thiếu {{expected}} trước {{found}}",
         "unclosedOpeningBrace": "Ngoặc nhọn mở chưa được đóng",
         "unclosedMathDelimiter": "Dấu phân cách toán chưa đóng {{delimiter}}. Mong đợi {{expected}}"
       },

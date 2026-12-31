@@ -95,13 +95,13 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
   const [body, setBody] = useState<HTMLDivElement | null>(null);
   const [scroller, setScroller] = useState<HTMLElement | null>(null);
   const [reviewLoad, setReviewLoad] = useState<PdfLoadState | null>(null);
-  const { scrollBoxRef, pdfLoadState, outlineOpen, pdfRef, searchOpen, setSearchInput } = reader;
+  const { attachScrollBox, pdfLoadState, outlineOpen, pdfRef, searchOpen, setSearchInput } = reader;
   const attachScroller = useCallback(
     (element: HTMLElement | null) => {
-      scrollBoxRef.current = element;
+      attachScrollBox(element);
       setScroller(element);
     },
-    [scrollBoxRef],
+    [attachScrollBox],
   );
   const outlineShown = outlineOpen && !isImage;
   const outlineMounted = useShownOnce(outlineShown);

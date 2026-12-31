@@ -981,6 +981,8 @@
     "stepLimit": "Grensen for antall trinn er nådd. Send en ny melding for å fortsette.",
     "tokenLimit": "Grensen for tokener i denne runden er nådd. Send en ny melding for å fortsette.",
     "outputLimit": "Svaret nådde grensen for utdata til modellen. Send en ny melding for å fortsette.",
+    "errorsLeft": "Det er fortsatt noen kompileringsfeil igjen. Send en ny melding for å rette dem.",
+    "repeated": "Modellen gjentok det samme trinnet om og om igjen, så Oleafly stoppet den. Send en ny melding, eller velg en større modell.",
     "tooLargeToSave": "Denne samtalen er for lang til å lagres. Nye meldinger beholdes til du lukker Oleafly. Eksporter samtalen for å beholde en kopi.",
     "exportChat": "Eksporter samtalen",
     "exported": "Samtalen er eksportert.",

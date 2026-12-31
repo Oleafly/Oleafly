@@ -389,6 +389,18 @@ describe("InlineEditPanel", () => {
       expect(refineBox()).toHaveValue("");
     });
 
+    it("accepts the reply without the code fence the model put around it", async () => {
+      openSession();
+      await renderPanel();
+      inline.runInlineCompletion.mockImplementationOnce(async ({ onToken }) => {
+        onToken?.("```latex\nHI\n```");
+        return "HI";
+      });
+      ask("Shorten");
+      fireEvent.click(await screen.findByTestId("inline-ai-accept"));
+      expect(editorText()).toBe("HI world");
+    });
+
     it("sends the typed instruction with Enter but never an empty one", async () => {
       openSession();
       await renderPanel();
@@ -584,6 +596,21 @@ describe("InlineEditPanel", () => {
       );
       await reviewOf("Shorten", "HI");
       expect(lastRun()).toMatchObject({ model: { provider_id: "ollama", model_id: "qwen3" }, effort: "none" });
+    });
+
+    it.each([
+      ["on this computer", "http://localhost:13305/v1", true],
+      ["on the internet", "https://gw.example/v1", false],
+    ])("tells the request that the model runs %s", async (_name, baseURL, local) => {
+      tauri.getConfig.mockResolvedValue({
+        ai_provider: "lemonade",
+        ai_model: "Qwen3-4B",
+        ai_custom_providers: [{ id: "lemonade", name: "Lemonade", baseURL, keyOptional: true }],
+      });
+      openSession();
+      await renderPanel();
+      await reviewOf("Shorten", "HI");
+      expect(lastRun()).toMatchObject({ model: { provider_id: "lemonade", model_id: "Qwen3-4B" }, local });
     });
 
     it("offers no effort for a model that has none", async () => {

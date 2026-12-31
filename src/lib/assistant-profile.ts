@@ -1,14 +1,17 @@
 import type { ToolSet } from "@/lib/chat-types";
 import { distillCompileLog } from "@/lib/compile-log-distill";
+import type { CompileError } from "@/lib/tauri";
 
 export const COMPILE_ERRORS_CONTEXT = "compileErrors";
 
 export type AssistantProfile = "full" | "local" | "compile-fix";
 
+export type PlanTurn = "planning" | "revision" | "execution";
+
 export interface ProfileOptions {
   readonly text?: string;
   readonly hasLiveCompileErrors?: boolean;
-  readonly planGated?: boolean;
+  readonly followsPlan?: boolean;
   readonly chatOnly?: boolean;
   readonly canCompileFix?: boolean;
   readonly skillRequested?: boolean;
@@ -46,8 +49,6 @@ const EXPLICIT_COMPILE_FIX_PATTERNS: readonly RegExp[] = [
 
 const COMPILE_FOLLOWUP_PATTERN =
   /^(?:(?:yes|ok|okay|sure)(?:[,\s]+|$))?(?:please\s+)?(?:(?:fix|solve|resolve|repair|correct|handle|do)\s+(?:the\s+)?(?:rest|remaining(?:\s+errors?)?|other(?:\s+errors?)?|others|next(?:\s+errors?)?|it|them|that|those)(?:\s+(?:too|as well|next|please|now))?|go ahead|continue|try again|keep going|yes|ok|okay|sure)(?:[,\s]+please)?[.!]?$/i;
-
-export const COMPILE_FIX_TOOLS: readonly string[] = ["read_file", "replace_in_file", "write_file", "compile", "get_log"];
 
 export type ToolGroupId =
   | "delegation"
@@ -105,46 +106,36 @@ const TOOL_GROUPS: readonly ToolGroup[] = [
   },
 ];
 
-export function isFocusedCompileFixRequest(
-  text: string,
-  state: { readonly hasLiveCompileErrors: boolean; readonly priorWasCompileFix: boolean },
-): boolean {
-  const trimmed = text.trim();
-  if (!trimmed || trimmed.length > 12_000) return false;
-  if (BROAD_AUTHORING_PATTERNS.some((pattern) => pattern.test(trimmed))) return false;
-  if (READ_ONLY_OR_QUESTION_PATTERNS.some((pattern) => pattern.test(trimmed))) return false;
-  const asksQuestionOnly = /[?？]\s*$/.test(trimmed) && !EXPLICIT_FIX_VERB.test(trimmed);
+function asksForCompileFix(options: ProfileOptions): boolean {
+  const text = (options.text ?? "").trim();
+  if (!text || text.length > 12_000) return false;
+  if (BROAD_AUTHORING_PATTERNS.some((pattern) => pattern.test(text))) return false;
+  if (READ_ONLY_OR_QUESTION_PATTERNS.some((pattern) => pattern.test(text))) return false;
+  const asksQuestionOnly = /[?？]\s*$/.test(text) && !EXPLICIT_FIX_VERB.test(text);
   if (asksQuestionOnly) return false;
-  if (PASTED_ERROR_PATTERNS.some((pattern) => pattern.test(trimmed))) return true;
-  if (!state.hasLiveCompileErrors) return false;
-  if (EXPLICIT_COMPILE_FIX_PATTERNS.some((pattern) => pattern.test(trimmed))) return true;
-  return state.priorWasCompileFix && trimmed.length <= 120 && COMPILE_FOLLOWUP_PATTERN.test(trimmed);
+  if (PASTED_ERROR_PATTERNS.some((pattern) => pattern.test(text))) return true;
+  if (!options.hasLiveCompileErrors) return false;
+  if (EXPLICIT_COMPILE_FIX_PATTERNS.some((pattern) => pattern.test(text))) return true;
+  if (!options.priorWasCompileFix) return false;
+  return options.followsPlan === true || (text.length <= 120 && COMPILE_FOLLOWUP_PATTERN.test(text));
 }
 
 export function assistantProfile(
   local: boolean,
   contextKinds: readonly string[],
-  options?: ProfileOptions,
+  options: ProfileOptions = {},
 ): AssistantProfile {
-  if (options?.chatOnly) return local ? "local" : "full";
+  const usual = local ? "local" : "full";
+  if (options.chatOnly || options.canCompileFix === false) return usual;
   if (contextKinds.includes(COMPILE_ERRORS_CONTEXT)) return "compile-fix";
-  if (
+  const typedFix =
     local &&
-    options &&
-    !options.planGated &&
-    options.canCompileFix !== false &&
     !options.skillRequested &&
     !options.delegationMentioned &&
     contextKinds.length === 0 &&
     !options.hasAttachments &&
-    isFocusedCompileFixRequest(options.text ?? "", {
-      hasLiveCompileErrors: options.hasLiveCompileErrors === true,
-      priorWasCompileFix: options.priorWasCompileFix === true,
-    })
-  ) {
-    return "compile-fix";
-  }
-  return local ? "local" : "full";
+    asksForCompileFix(options);
+  return typedFix ? "compile-fix" : usual;
 }
 
 const NEVER_LOCAL: readonly string[] = ["toggle_theme"];
@@ -156,6 +147,48 @@ export interface ToolIntent {
   readonly delegationMentioned: boolean;
   readonly skillRequested: boolean;
   readonly vision?: boolean;
+  readonly local?: boolean;
+  readonly planGated?: boolean;
+  readonly listedErrors?: readonly CompileError[];
+}
+
+export type TurnStop = "done" | "errors_left" | "repeated";
+
+export interface TurnEnding {
+  closed: string | null;
+  answering: boolean;
+  compiled: boolean;
+  stop: TurnStop | null;
+  repeats: number;
+  readonly known: Set<string>;
+}
+
+export function newTurnEnding(): TurnEnding {
+  return { closed: null, answering: false, compiled: false, stop: null, repeats: 0, known: new Set() };
+}
+
+export interface FinishedCall {
+  readonly name: string;
+  readonly args: unknown;
+  readonly output: unknown;
+}
+
+function isNews({ known }: TurnEnding, { name, args, output }: FinishedCall): boolean {
+  if (name === "run_command" || !(name in LOCAL_TOOL_DESCRIPTIONS)) return true;
+  const key = JSON.stringify([name, fields(output).error ?? [args, output]]);
+  const news = !known.has(key);
+  known.add(key);
+  return news;
+}
+
+export function stopBeforeStep(ending: TurnEnding, calls: readonly FinishedCall[]): TurnStop | null {
+  const news = calls.filter((call) => isNews(ending, call));
+  ending.repeats = calls.length > 0 && news.length === 0 ? ending.repeats + 1 : 0;
+  if (ending.repeats === REPEATED_STEPS) ending.stop ??= "repeated";
+  if (ending.stop || !ending.closed) return ending.stop;
+  if (ending.answering) return "done";
+  ending.answering = true;
+  return null;
 }
 
 function groupAsked(group: ToolGroup, intent: ToolIntent): boolean {
@@ -179,21 +212,34 @@ export function leftOutToolGroups(toolNames: readonly string[], intent: ToolInte
 const REPORT =
   "Make no more tool calls. Reply to the user now: say what you changed, list the errors or the reason the compile reported, and offer to fix them next.";
 
-export const COMPILED_ONCE = {
-  success: false,
-  error: `Not run: this fix has already compiled once. ${REPORT}`,
-};
-
 const COMPILED =
   "The document compiled. Make no more tool calls. Reply to the user in one or two sentences with what you changed.";
 
-const COMPILE_ONCE_DESCRIPTION =
-  "Compile the document once, after your edits, to confirm the fix. Returns `success`, the first errors that remain with `more_errors` counting the rest, `reason` when the build could not run, and `next_step`, which says how to finish.";
+const ERRORS_REMAIN =
+  "Errors remain. If the user asked to fix only some of the errors, stop and say what is left. Otherwise fix them now in one reply: one replace_in_file call for each error, then one compile call.";
 
-const LOCAL_COMPILE_DESCRIPTION =
-  "Compile the document to PDF and return `success`, remaining `errors`, and `reason` if it could not run. Fix reported errors with targeted edits, then compile to confirm.";
+const LAST_COMPILE = `That was the last compile for this fix. ${REPORT}`;
+
+const NOT_CHECKED = `The compile could not check the fix. ${REPORT}`;
+
+const COPY_EXACTLY = "Copy the text to find exactly from the source in the user's message. One line is enough.";
+
+const SAME_TEXT = "The text in replace is the same as in find. Put the corrected text in replace.";
+
+const EDITS_SAVED = "Your earlier edits are already in the file. Call compile now to see what is left.";
+
+const PLAN_SAVED =
+  "The plan is saved. Make no more tool calls. Reply to the user now: say in one or two sentences what the plan does, and ask them to approve it.";
+
+const PLAN_DESCRIPTION =
+  "Save the plan for the user to approve: one pending item for each change to make. Call it once, when the plan is ready.";
+
+const FIX_COMPILE_DESCRIPTION =
+  "Compile the document after your edits, to check the fix. Returns `success`, the first errors that remain with `more_errors` counting the rest, `reason` when the build could not run, and `next_step`, which says how to go on.";
 
 const LOCAL_TOOL_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  compile:
+    "Compile the document to PDF and return `success`, remaining `errors`, and `reason` if it could not run. Fix reported errors with targeted edits, then compile to confirm.",
   read_file: "Read a project file (supports 1-based offset/limit, or page for PDFs).",
   write_file: "Overwrite a project file with full content. Prefer replace_in_file for small edits.",
   replace_in_file: "Replace an exact string in a project file. Set replace_all=true for all matches.",
@@ -217,6 +263,9 @@ const LOCAL_TOOL_DESCRIPTIONS: Readonly<Record<string, string>> = {
   read_skill_file: "Read a supporting file listed by load_skill.",
 };
 
+const FIX_COMPILES = 4;
+export const FIX_REPLY_CHARS = 10_000;
+const REPEATED_STEPS = 3;
 const REPORTED_ERRORS = 8;
 const LOCAL_DIAGNOSTICS = 5;
 const LOCAL_COMPILE_LOG_CHARS = 1_500;
@@ -224,9 +273,13 @@ const DISTILLED_LOG_CHARS = 2_400;
 const BOX_WARNING = /^(?:Overfull|Underfull)\s+\\[vh]box\b/;
 const WARNING_INTENT = /\b(?:overfull|underfull|hbox|vbox|warnings?|badbox|bad box|margin|overflow|hyphenat\w*)\b/i;
 
-function slimError(error: unknown, includeHints = false): unknown {
+function fields(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object" ? (value as Record<string, unknown>) : {};
+}
+
+function slimError(error: unknown): unknown {
   if (error === null || typeof error !== "object") return error;
-  const { file, line, column, end_column, message, source_line, hints } = error as Record<string, unknown>;
+  const { file, line, column, end_column, message, source_line, hints, kind } = fields(error);
   return {
     file,
     line,
@@ -234,24 +287,31 @@ function slimError(error: unknown, includeHints = false): unknown {
     end_column,
     message,
     source_line,
-    ...(includeHints && Array.isArray(hints) && hints.length > 0 ? { hints } : {}),
+    ...(kind === "warning" ? { kind } : {}),
+    ...(Array.isArray(hints) && hints.length > 0 ? { hints } : {}),
   };
 }
 
-function oneCompileResult(result: unknown): unknown {
-  if (result === null || typeof result !== "object") return result;
-  const kept = Object.fromEntries(
-    Object.entries(result).filter(([key]) => key !== "log_tail" && key !== "diagnostics" && key !== "errors"),
-  );
-  const errors = (result as { errors?: unknown }).errors;
-  const listed = Array.isArray(errors)
-    ? {
-        errors: errors.slice(0, REPORTED_ERRORS).map((error) => slimError(error)),
-        ...(errors.length > REPORTED_ERRORS ? { more_errors: errors.length - REPORTED_ERRORS } : {}),
-      }
-    : {};
-  const compiled = (result as { success?: unknown }).success === true;
-  return { ...kept, ...listed, next_step: compiled ? COMPILED : `That was the one compile for this fix. ${REPORT}` };
+function reportedErrors(output = ""): CompileError[] | null {
+  try {
+    const { errors } = fields(JSON.parse(output));
+    return Array.isArray(errors) ? errors.map((error) => ({ kind: "error", ...error })) : null;
+  } catch {
+    return null;
+  }
+}
+
+interface ChatWithTools {
+  readonly toolCalls?: readonly { readonly name: string; readonly output?: string }[];
+}
+
+export function lastCompileErrors(messages: readonly ChatWithTools[]): CompileError[] | null {
+  const calls = messages.flatMap(({ toolCalls }) => toolCalls ?? []).filter(({ name }) => name === "compile");
+  for (const { output } of calls.reverse()) {
+    const errors = reportedErrors(output);
+    if (errors) return errors;
+  }
+  return null;
 }
 
 function localCompileResult(result: unknown, keepBoxWarnings: boolean): unknown {
@@ -263,7 +323,7 @@ function localCompileResult(result: unknown, keepBoxWarnings: boolean): unknown 
   const rawErrors = record.errors;
   const errors = Array.isArray(rawErrors)
     ? {
-        errors: rawErrors.slice(0, REPORTED_ERRORS).map((error) => slimError(error, true)),
+        errors: rawErrors.slice(0, REPORTED_ERRORS).map(slimError),
         ...(rawErrors.length > REPORTED_ERRORS ? { more_errors: rawErrors.length - REPORTED_ERRORS } : {}),
       }
     : {};
@@ -303,68 +363,134 @@ function distilledLogResult(result: unknown, keepBoxWarnings: boolean): unknown 
   return { ...record, log: distillCompileLog(record.log, DISTILLED_LOG_CHARS, { keepBoxWarnings }) };
 }
 
-function withLocalDescription(name: string, tool: ToolSet[string]): ToolSet[string] {
-  const description = LOCAL_TOOL_DESCRIPTIONS[name];
-  return description && tool.description ? { ...tool, description } : tool;
+function errorKeys(errors: unknown): string[] {
+  return (Array.isArray(errors) ? errors : []).map((error) => {
+    const { file, message, source_line } = fields(error);
+    return JSON.stringify([file, message, source_line]);
+  });
 }
 
-function compileOnce(tools: ToolSet): ToolSet {
-  let compiled = false;
+function withoutWarnings(errors: unknown): unknown {
+  return Array.isArray(errors) ? errors.filter((error) => fields(error).kind !== "warning") : errors;
+}
+
+function editHint(input: unknown, saved: number): string {
+  if (saved > 0) return EDITS_SAVED;
+  const { find, replace } = fields(input);
+  return find !== undefined && find === replace ? SAME_TEXT : COPY_EXACTLY;
+}
+
+function fixResults(ending: TurnEnding, listedErrors: readonly CompileError[] = []) {
+  const listed = new Set(errorKeys(listedErrors));
+  const rounds: string[][] = [];
+  let raw: unknown;
+  let compiles = 0;
+  let saved = 0;
+  let editFailed = false;
+
+  function edit(result: unknown, input: unknown): unknown {
+    const { success, error } = fields(result);
+    if (success === true) saved += 1;
+    editFailed ||= Boolean(error);
+    return error ? { ...fields(result), next_step: editHint(input, saved) } : result;
+  }
+
+  async function compile(run: () => unknown): Promise<unknown> {
+    if (saved > 0 || compiles === 0) {
+      raw = await run();
+      compiles += 1;
+    }
+    const errors = withoutWarnings(fields(raw).errors);
+    const result = fields(localCompileResult({ ...fields(raw), errors, diagnostics: undefined }, false));
+    const left = errorKeys(errors);
+    const unsaved = editFailed && saved === 0;
+    const stuck =
+      !unsaved && rounds.some((before) => left.length >= before.length && before.every((key) => left.includes(key)));
+    const eachEditFixed = saved > 0 && !editFailed && saved <= listed.size - left.length;
+    const leftAlone = eachEditFixed && left.length > 0 && left.every((key) => listed.has(key));
+    rounds.push(left);
+    saved = 0;
+    editFailed = false;
+    if (result.success === true) {
+      ending.compiled = true;
+      ending.closed = COMPILED;
+    } else if (result.reason || result.error) {
+      ending.closed = NOT_CHECKED;
+    } else if (stuck || leftAlone || compiles === FIX_COMPILES || rounds.length - compiles === REPEATED_STEPS) {
+      ending.closed = LAST_COMPILE;
+      ending.stop = "errors_left";
+    }
+    return { ...result, next_step: ending.closed ?? ERRORS_REMAIN };
+  }
+
+  return { edit, compile };
+}
+
+function pendingPlan(input: unknown): unknown {
+  const { todos } = fields(input);
+  if (!Array.isArray(todos)) return input;
+  const pending = todos.map((todo) =>
+    fields(todo).status === "cancelled" ? todo : { ...fields(todo), status: "pending" },
+  );
+  return { ...fields(input), todos: pending };
+}
+
+function savedPlanResults(ending: TurnEnding): (result: unknown) => unknown {
+  return (result) => {
+    if (!fields(result).count) return result;
+    ending.closed = PLAN_SAVED;
+    return { ...fields(result), next_step: PLAN_SAVED };
+  };
+}
+
+function turnTools(tools: ToolSet, compileFix: boolean, intent: ToolIntent, ending: TurnEnding): ToolSet {
+  const keepBoxWarnings = !compileFix && WARNING_INTENT.test(intent.text);
+  const fix = fixResults(ending, intent.listedErrors);
+  const descriptions: Readonly<Record<string, string>> = {
+    ...LOCAL_TOOL_DESCRIPTIONS,
+    ...(compileFix ? { compile: FIX_COMPILE_DESCRIPTION } : {}),
+    ...(intent.planGated ? { update_todos: PLAN_DESCRIPTION } : {}),
+  };
+  const results: Readonly<Record<string, (result: unknown, input: unknown) => unknown>> = {
+    compile: (result) => localCompileResult(result, keepBoxWarnings),
+    get_log: (result) => distilledLogResult(result, keepBoxWarnings),
+    ...(compileFix ? { replace_in_file: fix.edit, write_file: fix.edit } : {}),
+    ...(intent.planGated ? { update_todos: savedPlanResults(ending) } : {}),
+  };
   return Object.fromEntries(
-    Object.entries(tools).map(([name, raw]) => {
-      const tool = withLocalDescription(name, raw);
+    Object.entries(tools).map(([name, tool]) => {
+      const description = tool.description && (descriptions[name] ?? tool.description);
       const execute = tool.execute;
-      if (!execute) return [name, tool];
-      if (name === "compile") {
-        const once = async (input: unknown) => {
-          if (compiled) return COMPILED_ONCE;
-          compiled = true;
-          return oneCompileResult(await execute(input));
-        };
-        return [name, { ...tool, description: COMPILE_ONCE_DESCRIPTION, execute: once }];
-      }
-      if (name === "get_log") {
-        const guarded = async (input: unknown) =>
-          compiled ? COMPILED_ONCE : distilledLogResult(await execute(input), false);
-        return [name, { ...tool, execute: guarded }];
-      }
-      const guarded = async (input: unknown) => (compiled ? COMPILED_ONCE : execute(input));
-      return [name, { ...tool, execute: guarded }];
+      if (!execute) return [name, { ...tool, description }];
+      const run = async (...[input, ...rest]: Parameters<typeof execute>) => {
+        if (ending.closed) return { success: false, error: `Not run: ${ending.closed}` };
+        const savesPlan = intent.planGated && name === "update_todos";
+        const work = () => execute(savesPlan ? pendingPlan(input) : input, ...rest);
+        if (compileFix && name === "compile") return fix.compile(work);
+        const result = await work();
+        return results[name]?.(result, input) ?? result;
+      };
+      return [name, { ...tool, description, execute: run }];
     }),
   );
 }
 
-function wrapLocalTools(tools: ToolSet, keepBoxWarnings: boolean): ToolSet {
-  return Object.fromEntries(
-    Object.entries(tools).map(([name, raw]) => {
-      const tool = withLocalDescription(name, raw);
-      const execute = tool.execute;
-      if (!execute) return [name, tool];
-      if (name === "compile") {
-        return [
-          name,
-          {
-            ...tool,
-            description: LOCAL_COMPILE_DESCRIPTION,
-            execute: async (input: unknown) => localCompileResult(await execute(input), keepBoxWarnings),
-          },
-        ];
-      }
-      if (name === "get_log") {
-        return [
-          name,
-          { ...tool, execute: async (input: unknown) => distilledLogResult(await execute(input), keepBoxWarnings) },
-        ];
-      }
-      return [name, tool];
-    }),
-  );
+function compileFixTools(intent: ToolIntent): readonly string[] {
+  const edits = ["replace_in_file", "compile", ...(intent.local ? [] : ["write_file"])];
+  const reads = ["read_file", "get_log"].filter((name) => !intent.local || intent.text.includes(name));
+  return [...(intent.planGated ? ["update_todos"] : edits), ...reads];
 }
 
-export function profileTools(tools: ToolSet, profile: AssistantProfile, intent: ToolIntent): ToolSet {
+export function profileTools(
+  tools: ToolSet,
+  profile: AssistantProfile,
+  intent: ToolIntent,
+  ending: TurnEnding = newTurnEnding(),
+): ToolSet {
   if (profile === "full") return tools;
   if (profile === "compile-fix") {
-    return compileOnce(Object.fromEntries(Object.entries(tools).filter(([name]) => COMPILE_FIX_TOOLS.includes(name))));
+    const kept = compileFixTools(intent);
+    return turnTools(Object.fromEntries(Object.entries(tools).filter(([name]) => kept.includes(name))), true, intent, ending);
   }
   const left = new Set(leftOutToolGroups(Object.keys(tools), intent));
   const dropped = new Set([
@@ -372,7 +498,7 @@ export function profileTools(tools: ToolSet, profile: AssistantProfile, intent: 
     ...(intent.vision === false ? ["verify_pdf_pages"] : []),
     ...TOOL_GROUPS.filter((group) => left.has(group.id)).flatMap((group) => group.tools),
   ]);
-  return wrapLocalTools(withoutNames(tools, dropped), WARNING_INTENT.test(intent.text));
+  return turnTools(withoutNames(tools, dropped), false, intent, ending);
 }
 
 export function leftOutToolsLine(groups: readonly ToolGroupId[]): string {
@@ -386,14 +512,31 @@ export interface CompileFixPromptInput {
   readonly mainDocument: string;
   readonly engineLabel: string;
   readonly sourceVocabulary: string;
+  readonly canRead?: boolean;
+  readonly planTurn?: PlanTurn | null;
+  readonly plan?: string;
 }
+
+const FIX_RULES = `1. Fix each error with the smallest change that makes the document compile. Do not reword, restructure or reformat anything else.
+2. Make every fix in one reply: one replace_in_file call for each error, then one compile call. Copy the text to find exactly from the source shown, with one backslash wherever the file has one. Never rewrite a whole file.
+3. If the compile still reports errors, fix those the same way and compile again.
+4. Then stop, and say in one or two sentences what you changed. If errors remain, list them and offer to fix them next.`;
+
+const PLAN_RULES = `Plan mode is on, so this turn only plans the fix. Nothing is edited or compiled until the user approves the plan.
+1. Work out the smallest change that fixes each error. Do not reword, restructure or reformat anything else.
+2. Reply with one update_todos call: one pending item for each error, saying which line to change and how. The user can only approve a plan that is sent with update_todos.
+3. After that call, say in one or two sentences what the plan does, ask the user to approve it, and stop.`;
 
 export function compileFixSystemPrompt(input: CompileFixPromptInput): string {
   const project = input.projectName ? `the project "${input.projectName}"` : "this project";
-  return `You are Oleafly AI. The user wants the compile errors in ${project} fixed. Main document: ${input.mainDocument}. The document engine is ${input.engineLabel}. Use only valid ${input.sourceVocabulary} source rules.
-The user's message lists each error with the source lines around it. Lines start with their line number, and ">" marks the line the error points at.
-1. Fix each error with the smallest change that makes the document compile. Do not reword, restructure or reformat anything else.
-2. Use replace_in_file with text copied exactly from those source lines, without the line numbers, and with one backslash wherever the file has one. Use read_file only when the lines shown are not enough. Never rewrite a whole file.
-3. When the edits are in, call compile once.
-4. Then stop. If it compiled, say in one or two sentences what you changed. If errors remain, list them, say what you tried, and offer to fix them next. Do not compile again.`;
+  const reading = input.canRead ? " Use read_file only when that is not enough." : "";
+  const execution = input.planTurn === "execution";
+  const rules = input.planTurn && !execution ? PLAN_RULES : FIX_RULES;
+  const planned = execution
+    ? `The user approved this plan:\n${input.plan}\nMake these changes and nothing else. If the compile then finds new errors, fix those too.`
+    : `The user's message asks for changes to this plan:\n${input.plan}\nSend the whole revised plan with update_todos.`;
+  const prompt = `You are Oleafly AI. The user wants the compile errors in ${project} fixed. Main document: ${input.mainDocument}. The document engine is ${input.engineLabel}. Use only valid ${input.sourceVocabulary} source rules.
+The user's message lists the errors and shows the source around them.${reading}
+${rules}`;
+  return input.plan ? `${prompt}\n\n${planned}` : prompt;
 }

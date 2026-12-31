@@ -981,6 +981,8 @@
     "stepLimit": "Grænsen for antal trin er nået. Send en ny besked for at fortsætte.",
     "tokenLimit": "Grænsen for tokens i denne tur er nået. Send en ny besked for at fortsætte.",
     "outputLimit": "Svaret nåede modellens grænse for output. Send en ny besked for at fortsætte.",
+    "errorsLeft": "Der er stadig nogle kompileringsfejl. Send en ny besked for at få dem rettet.",
+    "repeated": "Modellen blev ved med at gentage det samme trin, så Oleafly stoppede den. Send en ny besked, eller vælg en større model.",
     "tooLargeToSave": "Denne chat er for lang til at blive gemt. Nye beskeder bevares, indtil du lukker Oleafly. Eksporter chatten for at beholde en kopi.",
     "exportChat": "Eksporter chatten",
     "exported": "Chatten er eksporteret.",

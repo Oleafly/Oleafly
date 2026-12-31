@@ -203,17 +203,25 @@ function collapsedBackslashes(text: string): string {
   return text.replaceAll("\\\\", "\\");
 }
 
+function withLineEndingsOf(original: string, text: string): string {
+  return original.includes("\r\n") ? text.replace(/\r?\n/gu, "\r\n") : text;
+}
+
 function matchedEdit(
   original: string,
-  find: string,
-  replace: string,
+  asked: string,
+  given: string,
   replaceAll: boolean,
 ): { find: string; replace: string; count: number } | null {
-  const count = occurrenceCount(original, find, replaceAll);
-  if (count > 0) return { find, replace, count };
-  const collapsed = collapsedBackslashes(find);
-  if (collapsed === find || occurrenceCount(original, collapsed, true) !== 1) return null;
-  return { find: collapsed, replace: collapsedBackslashes(replace), count: 1 };
+  const replace = withLineEndingsOf(original, given);
+  for (const find of [asked, withLineEndingsOf(original, asked)]) {
+    const count = occurrenceCount(original, find, replaceAll);
+    if (count > 0) return { find, replace, count };
+  }
+  const collapsed = collapsedBackslashes(asked);
+  const find = withLineEndingsOf(original, collapsed);
+  if (collapsed === asked || occurrenceCount(original, find, true) !== 1) return null;
+  return { find, replace: collapsedBackslashes(replace), count: 1 };
 }
 
 export const declined = (tool: string, message = "The user declined this change.") => ({
@@ -627,6 +635,7 @@ export function createOleaflyTools(
           const updated = replace_all
             ? original.replaceAll(find, () => replace)
             : original.slice(0, idx) + replace + original.slice(idx + find.length);
+          if (updated === original) return { error: "replace is the same as find, so nothing changed", path };
           const sizeError = mutationSizeError(updated);
           if (sizeError) return { error: sizeError };
           if (confirm && !(await confirm({

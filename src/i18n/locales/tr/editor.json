@@ -610,6 +610,7 @@
     "resultLabel": "Önerilen düzenleme",
     "noChange": "Değişiklik yok. Yapay zekâ aynı metni döndürdü.",
     "generateFailed": "Düzenleme üretilemedi. {{message}}",
+    "cutOff": "Modelin yazacak yeri, işini bitirmeden doldu. Daha az metin seçip yeniden deneyin.",
     "dismiss": "Kapat",
     "withdrawn": "Bu metni başka biri düzenledi, bu yüzden öneri artık uygulanamaz.",
     "setUpProvider": "Bir yapay zeka sağlayıcısı kur",
@@ -1221,7 +1222,7 @@
         "duplicateLabel": "Yinelenen etiket “{{label}}” (bu dosyada daha önce tanımlanmış)",
         "unclosedEnvironment": "Kapatılmamış {{environment}} ortamı",
         "endWithoutBegin": "{{end}} için eşleşen {{begin}} yok",
-        "mismatchedEnvironment": "Eşleşmeyen ortam: {{expected}} bekleniyordu, {{found}} bulundu",
+        "mismatchedEnvironment": "{{found}} öncesinde {{expected}} eksik",
         "unclosedOpeningBrace": "Açılış küme parantezi kapatılmamış",
         "unclosedMathDelimiter": "Kapatılmamış matematik sınırlayıcısı {{delimiter}}. {{expected}} bekleniyordu"
       },

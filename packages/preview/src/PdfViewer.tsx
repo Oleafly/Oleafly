@@ -695,9 +695,7 @@ export function pagesInViewport(
   return pages;
 }
 
-const POSITION_INTENT_MS = 1_500;
-
-interface PdfZoomAnchor {
+interface PdfPlace {
   wrap: HTMLElement;
   fraction: number;
   centerX: number | null;
@@ -705,10 +703,10 @@ interface PdfZoomAnchor {
   scrollLeft: number;
 }
 
-export function capturePdfZoomAnchor(
+function capturePdfPlace(
   scrollParent: HTMLElement,
   wraps: readonly HTMLElement[],
-): PdfZoomAnchor | null {
+): PdfPlace | null {
   const root = scrollParent.getBoundingClientRect();
   const [first] = pagesInViewport(wraps, root.top, root.bottom);
   const wrap = first ? wraps[first - 1] : undefined;
@@ -729,35 +727,34 @@ export function capturePdfZoomAnchor(
   };
 }
 
-export function restorePdfZoomAnchor(
-  scrollParent: HTMLElement,
-  anchor: PdfZoomAnchor,
-): boolean {
-  if (
-    !anchor.wrap.isConnected ||
-    Math.abs(scrollParent.scrollTop - anchor.scrollTop) > 1 ||
-    Math.abs(scrollParent.scrollLeft - anchor.scrollLeft) > 1
-  ) {
-    return false;
-  }
+function stayedAtPdfPlace(scrollParent: HTMLElement, place: PdfPlace): boolean {
+  const unmoved = (now: number, was: number, end: number) =>
+    Math.abs(now - was) <= 1 || (now < was && now >= end - 1);
+  return (
+    place.wrap.isConnected &&
+    unmoved(scrollParent.scrollTop, place.scrollTop, scrollParent.scrollHeight - scrollParent.clientHeight) &&
+    unmoved(scrollParent.scrollLeft, place.scrollLeft, scrollParent.scrollWidth - scrollParent.clientWidth)
+  );
+}
+
+function restorePdfPlace(scrollParent: HTMLElement, place: PdfPlace): void {
   const root = scrollParent.getBoundingClientRect();
-  const rect = anchor.wrap.getBoundingClientRect();
-  const delta = rect.top - (root.top - anchor.fraction * rect.height);
+  const rect = place.wrap.getBoundingClientRect();
+  const delta = rect.top - (root.top - place.fraction * rect.height);
   if (Number.isFinite(delta) && Math.abs(delta) >= 0.5) {
     scrollParent.scrollTop += delta;
   }
-  if (anchor.centerX !== null) {
+  if (place.centerX !== null) {
     const left = Math.max(
       0,
-      anchor.centerX * scrollParent.scrollWidth - scrollParent.clientWidth / 2,
+      place.centerX * scrollParent.scrollWidth - scrollParent.clientWidth / 2,
     );
     if (Number.isFinite(left) && Math.abs(left - scrollParent.scrollLeft) >= 0.5) {
       scrollParent.scrollLeft = left;
     }
   }
-  anchor.scrollTop = scrollParent.scrollTop;
-  anchor.scrollLeft = scrollParent.scrollLeft;
-  return true;
+  place.scrollTop = scrollParent.scrollTop;
+  place.scrollLeft = scrollParent.scrollLeft;
 }
 
 function createSearchHighlightMarker(
@@ -1205,7 +1202,7 @@ export interface PdfViewerHandle {
   gotoPage: (n: number) => void;
   getPosition: () => PdfViewPosition | null;
   gotoPosition: (position: PdfViewPosition) => void;
-  getFitScale: (mode: "width" | "height") => number | null;
+  getFitScale: (mode: "width" | "height", whenKnown?: () => void) => number | null;
   findNext: () => void;
   findPrevious: () => void;
   activateOutlineItem: (id: string) => void;
@@ -1304,7 +1301,9 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
 
   const docRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
   const wrapsRef = useRef<Map<number, HTMLElement>>(new Map());
-  const positionIntentRef = useRef<{ wrap: HTMLElement; fraction: number; at: number } | null>(null);
+  const placeRef = useRef<PdfPlace | null>(null);
+  const fitScaleRef = useRef<number | null>(null);
+  const fitAskedRef = useRef<(() => void) | null>(null);
   const renderedRef = useRef<Map<number, RenderState>>(new Map());
   const visibleRef = useRef<Set<number>>(new Set());
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -1324,6 +1323,19 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   const fastScrollUntilRef = useRef(0);
   const fastScrollTimerRef = useRef<number | null>(null);
   const schedulerRef = useRef<PdfRenderScheduler | null>(null);
+  const heldPlace = useCallback((): PdfPlace | null => {
+    const scroller = containerRef.current?.parentElement;
+    const place = placeRef.current;
+    if (!scroller || !place || !stayedAtPdfPlace(scroller, place)) placeRef.current = null;
+    return placeRef.current;
+  }, []);
+  const keepPlace = useCallback((): boolean => {
+    const scroller = containerRef.current?.parentElement;
+    const place = heldPlace();
+    if (!scroller || !place) return false;
+    restorePdfPlace(scroller, place);
+    return true;
+  }, [heldPlace]);
   const paintMarksOnPage = useCallback((pageNumber: number) => {
     const wrap = wrapsRef.current.get(pageNumber);
     const layer = annotationLayerRef.current;
@@ -1529,15 +1541,18 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         }
       }
 
-      if (scrollParent && anchor && anchorTopBefore !== undefined) {
+      if (!keepPlace() && scrollParent && anchor && anchorTopBefore !== undefined) {
         const anchorTopAfter = anchor.getBoundingClientRect().top;
         const delta = anchorTopAfter - anchorTopBefore;
         if (Number.isFinite(delta) && Math.abs(delta) >= 0.5) {
           scrollParent.scrollTop += delta;
         }
       }
+      const whenKnown = fitAskedRef.current;
+      fitAskedRef.current = null;
+      whenKnown?.();
     },
-    [paintMarksOnPage],
+    [keepPlace, paintMarksOnPage],
   );
 
   const queuedViewportsRef = useRef(new Map<number, PdfPageViewport>());
@@ -1920,7 +1935,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     [],
   );
 
-  const renderPage = useCallback(async (pageNo: number, renderScale: number) => {
+  const renderPage = useCallback(async (pageNo: number) => {
     const requestedDoc = docRef.current;
     const requestedSeq = loadSeqRef.current;
     if (!requestedDoc) return;
@@ -1960,7 +1975,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       return;
     }
     const existing = renderedRef.current.get(pageNo);
-    if (rendersAtScale(existing, renderScale, dpr)) return;
+    if (rendersAtScale(existing, scaleRef.current, dpr)) return;
     const retainPreviousRaster = (): RenderState | null => {
       if (!existing) {
         reserveRenderSlot(pageNo);
@@ -1982,7 +1997,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     const state: RenderState = {
       pageNumber: pageNo,
       previous,
-      renderScale,
+      renderScale: scaleRef.current,
       devicePixelRatio: dpr,
       layoutWidth: 0,
       layoutHeight: 0,
@@ -2041,6 +2056,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         return;
       }
 
+      const renderScale = scaleRef.current;
+      state.renderScale = renderScale;
       const viewport = page.getViewport({
         scale: renderScale,
         rotation: normalizeRotation(
@@ -2390,7 +2407,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
 
   const ensurePageRendered = useCallback(
     (pageNo: number) => {
-      void renderPage(pageNo, scaleRef.current);
+      void renderPage(pageNo);
     },
     [renderPage]
   );
@@ -2439,7 +2456,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     for (const pageNumber of desired) {
       if (zoomSettlingRef.current && renderedRef.current.has(pageNumber)) continue;
       if (scrollingFast && !renderedRef.current.has(pageNumber)) continue;
-      void renderPage(pageNumber, scaleRef.current);
+      void renderPage(pageNumber);
     }
     scheduleDetailUpdate();
   }, [renderPage, scheduleDetailUpdate, unrenderPage]);
@@ -2500,9 +2517,10 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       const wrap = wrapsRef.current.get(pageNumber);
       if (!wrap) return;
 
+      placeRef.current = null;
       currentPageRef.current = pageNumber;
       onPageChangeRef.current?.(pageNumber, doc.numPages);
-      void renderPage(pageNumber, scaleRef.current);
+      void renderPage(pageNumber);
       // Scroll this pane only. `scrollIntoView` walks every scrollable ancestor,
       // which drags the whole app window when the preview sits inside one.
       const pageScroller = containerRef.current?.parentElement;
@@ -2800,9 +2818,9 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       },
       getPosition: () => {
         const scroller = containerRef.current?.parentElement;
-        const anchor = scroller ? capturePdfZoomAnchor(scroller, wrapListRef.current) : null;
-        const page = Number(anchor?.wrap.dataset.page);
-        return anchor && page > 0 ? { page, fraction: Math.min(1, Math.max(0, anchor.fraction)) } : null;
+        const place = heldPlace() ?? (scroller ? capturePdfPlace(scroller, wrapListRef.current) : null);
+        const page = Number(place?.wrap.dataset.page);
+        return place && page > 0 ? { page, fraction: Math.min(1, Math.max(0, place.fraction)) } : null;
       },
       gotoPosition: ({ page, fraction }) => {
         const doc = docRef.current;
@@ -2814,11 +2832,18 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         if (!wrap || !scroller) return;
         const share = fraction > 0 ? Math.min(1, fraction) : 0;
         if (share > 0) scroller.scrollTop = Math.max(0, wrap.offsetTop + share * wrap.offsetHeight);
-        positionIntentRef.current = { wrap, fraction: share, at: performance.now() };
+        placeRef.current = {
+          wrap,
+          fraction: share,
+          centerX: null,
+          scrollTop: scroller.scrollTop,
+          scrollLeft: scroller.scrollLeft,
+        };
       },
-      getFitScale: (mode) => {
+      getFitScale: (mode, whenKnown) => {
         const viewport = containerRef.current?.parentElement;
         const doc = docRef.current;
+        fitAskedRef.current = whenKnown ?? null;
         if (!viewport || !doc) return null;
         const fit = calculatePdfFitScale({
           mode,
@@ -2829,7 +2854,11 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
           viewportWidth: viewport.clientWidth,
           viewportHeight: viewport.clientHeight,
         });
-        if (fit !== null) return fit;
+        if (fit !== null) {
+          fitAskedRef.current = null;
+          fitScaleRef.current = fit;
+          return fit;
+        }
 
         for (const shown of spreadPages(layout, currentPageRef.current, doc.numPages)) {
           void ensurePageGeometry(shown).catch(() => {});
@@ -2846,6 +2875,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       activateOutlineItem,
       ensurePageGeometry,
       goToSearchIndex,
+      heldPlace,
       layout,
       scrollPageIntoView,
     ]
@@ -3412,7 +3442,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         placeholderResizeFrameRef.current = null;
       }
       clearPdfView(viewScaleRef);
-      positionIntentRef.current = null;
+      placeRef.current = null;
       docRef.current = null;
       pdfViewerRuntimeRef.current = null;
       try {
@@ -3480,6 +3510,10 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   }, [runSearch, searchQuery]);
 
   useEffect(() => {
+    if (fitScaleRef.current !== scale) placeRef.current = null;
+  }, [scale]);
+
+  useEffect(() => {
     const doc = docRef.current;
     if (!doc) {
       zoomSettlingRef.current = false;
@@ -3489,17 +3523,10 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     scaleRef.current = scale;
     zoomSettlingRef.current = true;
     layerQueueRef.current?.setPaused(true);
-    const zoomScroller = containerRef.current?.parentElement ?? null;
-    const intent = positionIntentRef.current;
-    positionIntentRef.current = null;
-    let zoomAnchor: PdfZoomAnchor | null =
-      zoomScroller && intent && performance.now() - intent.at < POSITION_INTENT_MS
-        ? { ...intent, centerX: null, scrollTop: zoomScroller.scrollTop, scrollLeft: zoomScroller.scrollLeft }
-        : zoomScroller && capturePdfZoomAnchor(zoomScroller, wrapListRef.current);
-    const keepZoomAnchor = () => {
-      if (!zoomScroller || !zoomAnchor) return;
-      if (!restorePdfZoomAnchor(zoomScroller, zoomAnchor)) zoomAnchor = null;
-    };
+    const zoomScroller = containerRef.current?.parentElement;
+    if (zoomScroller && !heldPlace()) {
+      placeRef.current = capturePdfPlace(zoomScroller, wrapListRef.current);
+    }
 
     for (const [pageNo, state] of renderedRef.current) {
       const wrap = wrapsRef.current.get(pageNo);
@@ -3517,7 +3544,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       scaleSearchHighlights(state, scale);
       zoomPdfTextLayers(state, viewport, geometry);
     }
-    keepZoomAnchor();
+    keepPlace();
 
     // Resize lightweight off-screen placeholders in small animation-frame
     // batches. Unlike one synchronous O(page) loop, a 400-page document cannot
@@ -3545,7 +3572,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
           );
         },
       );
-      keepZoomAnchor();
+      keepPlace();
       if (finished) {
         placeholderResizeFrameRef.current = null;
       } else {
@@ -3583,6 +3610,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     };
   }, [
     scale,
+    heldPlace,
+    keepPlace,
     renderPage,
     unrenderPage,
     ensurePageRendered,
@@ -3702,11 +3731,11 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
 
   const markedPagesRef = useRef<ReadonlySet<number>>(new Set());
   useEffect(() => {
-    marksRef.current = marks ?? [];
-    const pages = new Set(marksRef.current.flatMap((mark) => mark.rects.map((rect) => rect.page)));
+    if (!annotationLayer) return;
+    const pages = new Set((marks ?? []).flatMap((mark) => mark.rects.map((rect) => rect.page)));
     for (const pageNumber of new Set([...markedPagesRef.current, ...pages])) paintMarksOnPage(pageNumber);
     markedPagesRef.current = pages;
-  }, [marks, paintMarksOnPage]);
+  }, [marks, annotationLayer, paintMarksOnPage]);
 
   const selectTextEnabled = Boolean(onSelectText);
   useEffect(() => {

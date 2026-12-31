@@ -624,6 +624,7 @@
     "resultLabel": "Navržená úprava",
     "noChange": "Žádná změna. AI vrátila stejný text.",
     "generateFailed": "Úpravu se nepodařilo vytvořit. {{message}}",
+    "cutOff": "Modelu došel prostor dřív, než skončil. Vyberte kratší text a zkuste to znovu.",
     "dismiss": "Zavřít",
     "withdrawn": "Tento text mezitím upravil někdo jiný, takže návrh už nejde použít.",
     "setUpProvider": "Nastavit poskytovatele AI",
@@ -1255,7 +1256,7 @@
         "duplicateLabel": "Duplicitní návěští „{{label}}“ (poprvé definováno dříve v tomto souboru)",
         "unclosedEnvironment": "Neuzavřené prostředí {{environment}}",
         "endWithoutBegin": "{{end}} nemá odpovídající {{begin}}",
-        "mismatchedEnvironment": "Neshodné prostředí: očekáváno {{expected}}, nalezeno {{found}}",
+        "mismatchedEnvironment": "Před {{found}} chybí {{expected}}",
         "unclosedOpeningBrace": "Otevírací složená závorka není uzavřená",
         "unclosedMathDelimiter": "Neuzavřený matematický oddělovač {{delimiter}}. Očekáváno {{expected}}"
       },

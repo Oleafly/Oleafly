@@ -1,5 +1,7 @@
 import { test, expect } from "../fixtures";
 import {
+  AGENT_STATUS,
+  clickStatusButton,
   fillTextarea,
   openOleaflyMcpSettings,
   openProject,
@@ -36,7 +38,6 @@ test("AI settings shows the agent tool catalog and PDF capture toggle", async ({
 let planServer: MockAiServer | undefined;
 
 const COMPOSER = '[data-testid="ai-composer-input"]';
-const STATUS = '[data-testid="agent-status-pill"]';
 const PLAN_MARK = '[data-testid="ai-composer-controls"] [data-testid="ai-plan-mode"][aria-pressed="true"]';
 
 test.afterAll(async () => {
@@ -64,22 +65,9 @@ async function sendAndSettle(page: Page, text: string, marker: string) {
   );
 }
 
-async function clickStatusButton(page: Page, label: string) {
-  await page.waitForFunction(
-    `(() => {
-      const button = Array.from(document.querySelectorAll(${JSON.stringify(`${STATUS} button`)}))
-        .find((candidate) => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled);
-      if (!button) return false;
-      button.click();
-      return true;
-    })()`,
-    10_000,
-  );
-}
-
 async function statusButtons(page: Page): Promise<string[]> {
   return page.evaluate<string[]>(
-    `Array.from(document.querySelectorAll(${JSON.stringify(`${STATUS} button`)})).map((button) => button.textContent.trim())`,
+    `Array.from(document.querySelectorAll(${JSON.stringify(`${AGENT_STATUS} button`)})).map((button) => button.textContent.trim())`,
   );
 }
 
@@ -96,7 +84,7 @@ test("the run status line counts the steps from the todos store", async ({ tauri
     { id: "3", content: "E2E plan step C", status: "pending" },
   ])`);
 
-  const status = tauriPage.locator(STATUS);
+  const status = tauriPage.locator(AGENT_STATUS);
   await expect(status).toBeVisible({ timeout: 5_000 });
   await expect(status).toContainText("1/3 done");
   await expect(status).not.toContainText("E2E plan step A");
@@ -243,7 +231,7 @@ test("plan mode proposes a plan, waits for approval, then works through it", asy
   planServer.setToolCall({ name: "update_todos", args: { todos: steps }, then: "PLANREADY51" });
   await sendAndSettle(tauriPage, "Retitle the document and shorten the abstract.", "PLANREADY51");
 
-  const status = tauriPage.locator(STATUS);
+  const status = tauriPage.locator(AGENT_STATUS);
   await expect(status).toHaveAttribute("data-plan-status", "awaiting", { timeout: 10_000 });
   await expect(status).toContainText("Awaiting approval");
   await expect(status).toContainText("0/2 done");

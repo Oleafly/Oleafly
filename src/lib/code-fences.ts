@@ -185,6 +185,12 @@ export function fencedLines(source: string): FencedLine[] {
   }
 }
 
+export function fenceFor(text: string): string {
+  let longest = 0;
+  for (const run of text.matchAll(/`+/gu)) longest = Math.max(longest, run[0].length);
+  return "`".repeat(Math.max(3, longest + 1));
+}
+
 export function backtickRunEnd(text: ArrayLike<string>, start: number, max = text.length): number {
   let end = start;
   while (end < max && text[end] === "`") end++;

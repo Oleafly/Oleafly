@@ -437,6 +437,7 @@ export async function streamText(args: {
   effort?: EffortLevel;
   signal?: AbortSignal;
   onToken?: (full: string) => void;
+  onStop?: (reason: string | null) => void;
   model?: ProviderOverride;
 }): Promise<string> {
   const { route, picked } = await cliAgentFallback();
@@ -452,6 +453,7 @@ export async function streamText(args: {
         ...(args.effort ? { effort: args.effort } : {}),
       },
       (event) => {
+        if (event.kind === "done") args.onStop?.(event.stopReason);
         if (event.kind !== "textDelta") return;
         full += event.text;
         args.onToken?.(full);

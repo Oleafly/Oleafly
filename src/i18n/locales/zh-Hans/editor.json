@@ -603,6 +603,7 @@
     "resultLabel": "建议的编辑",
     "noChange": "没有更改。AI 返回了相同的文本。",
     "generateFailed": "无法生成修改。{{message}}",
+    "cutOff": "模型在完成前就没有了输出空间。请少选一些文本后重试。",
     "dismiss": "忽略",
     "withdrawn": "其他人编辑了这段文字，此建议已无法应用。",
     "setUpProvider": "设置 AI 提供商。",
@@ -1204,7 +1205,7 @@
         "duplicateLabel": "重复的标签“{{label}}”（首次定义位于此文件前文）",
         "unclosedEnvironment": "未闭合的环境 {{environment}}",
         "endWithoutBegin": "{{end}} 没有匹配的 {{begin}}",
-        "mismatchedEnvironment": "环境不匹配：应为 {{expected}}，实际为 {{found}}",
+        "mismatchedEnvironment": "{{found}} 前缺少 {{expected}}",
         "unclosedOpeningBrace": "起始花括号未闭合。",
         "unclosedMathDelimiter": "数学定界符 {{delimiter}} 未闭合，应为 {{expected}}。"
       },

@@ -3,11 +3,13 @@ import type { ToolSet } from "@/lib/chat-types";
 import {
   assistantProfile,
   COMPILE_ERRORS_CONTEXT,
-  COMPILED_ONCE,
   compileFixSystemPrompt,
+  lastCompileErrors,
   leftOutToolGroups,
   leftOutToolsLine,
+  newTurnEnding,
   profileTools,
+  stopBeforeStep,
   type ToolIntent,
 } from "./assistant-profile";
 
@@ -190,98 +192,330 @@ describe("assistantProfile", () => {
       }),
     ).toBe("local");
     expect(
-      assistantProfile(true, [], {
-        text: "Fix the compile errors",
-        hasLiveCompileErrors: true,
-        planGated: true,
-      }),
-    ).toBe("local");
-    expect(
       assistantProfile(false, [], {
         text: "! Missing } inserted.\nl.29 \\frac{1}{2",
         hasLiveCompileErrors: true,
       }),
     ).toBe("full");
   });
+
+  it("treats the answer to a compile fix plan as the same fix", () => {
+    const answered = { hasLiveCompileErrors: true, priorWasCompileFix: true, followsPlan: true };
+    expect(assistantProfile(true, [], { ...answered, text: "Carry out the approved plan." })).toBe("compile-fix");
+    expect(assistantProfile(true, [], { ...answered, text: "Close the list after the last item instead" })).toBe("compile-fix");
+    expect(assistantProfile(true, [], { ...answered, text: "Also add a paragraph about humidity" })).toBe("local");
+    expect(assistantProfile(true, [], { ...answered, text: "Why line 26?" })).toBe("local");
+    expect(assistantProfile(true, [], { ...answered, text: "Carry out the approved plan.", priorWasCompileFix: false })).toBe("local");
+    expect(assistantProfile(true, [], { ...answered, text: "Carry out the approved plan.", hasLiveCompileErrors: false })).toBe("local");
+    expect(assistantProfile(true, [], { ...answered, text: "Close the list after the last item instead", followsPlan: false })).toBe("local");
+    expect(assistantProfile(false, [], { ...answered, text: "Carry out the approved plan." })).toBe("full");
+  });
+
+  it("hands compile errors to the normal assistant when the tools for a fix are turned off", () => {
+    expect(assistantProfile(true, [COMPILE_ERRORS_CONTEXT], { canCompileFix: false })).toBe("local");
+    expect(assistantProfile(false, [COMPILE_ERRORS_CONTEXT], { canCompileFix: false })).toBe("full");
+  });
 });
+
+const NOT_FOUND = { error: "find string not found in file" };
+const SAVED = { success: true };
 
 describe("profileTools", () => {
   it("keeps every tool for the full profile", () => {
     expect(profileTools(TOOLS, "full", intent())).toBe(TOOLS);
   });
 
-  it("keeps only reading, editing, compiling and the log for a compile fix", () => {
-    expect(names(profileTools(TOOLS, "compile-fix", intent({ text: "draw a figure and cite papers" })))).toEqual([
+  it("offers a compile fix only the tools it needs", () => {
+    const text = "draw a figure and cite papers";
+    const offered = (overrides: Partial<ToolIntent>) => names(profileTools(TOOLS, "compile-fix", intent({ text, ...overrides })));
+    expect(offered({})).toEqual(["compile", "get_log", "read_file", "replace_in_file", "write_file"]);
+    expect(offered({ local: true })).toEqual(["compile", "replace_in_file"]);
+    expect(offered({ local: true, text: "Read the log with get_log and the source with read_file." })).toEqual([
       "compile",
       "get_log",
       "read_file",
       "replace_in_file",
-      "write_file",
     ]);
   });
 
-  it("runs one compile in a compile fix and turns away every edit or compile after it", async () => {
-    const compile = vi.fn(() => Promise.resolve({ success: false }));
-    const replace = vi.fn(() => Promise.resolve({ success: true }));
-    const source: ToolSet = { ...TOOLS, compile: { execute: compile }, replace_in_file: { execute: replace } };
-    const tools = profileTools(source, "compile-fix", intent());
-
-    await expect(tools.replace_in_file.execute?.({ path: "main.tex" })).resolves.toEqual({ success: true });
-    await expect(tools.compile.execute?.({})).resolves.toMatchObject({ success: false });
-    await expect(tools.replace_in_file.execute?.({ path: "main.tex" })).resolves.toBe(COMPILED_ONCE);
-    await expect(tools.compile.execute?.({})).resolves.toBe(COMPILED_ONCE);
-    expect(compile).toHaveBeenCalledTimes(1);
-    expect(replace).toHaveBeenCalledTimes(1);
-
-    const nextTurn = profileTools(source, "compile-fix", intent());
-    await expect(nextTurn.compile.execute?.({})).resolves.toMatchObject({ success: false });
-    expect(compile).toHaveBeenCalledTimes(2);
+  it("offers a compile fix in Plan mode the plan tool instead of the tools that change files", () => {
+    const offered = (overrides: Partial<ToolIntent>) => names(profileTools(TOOLS, "compile-fix", intent({ planGated: true, ...overrides })));
+    expect(offered({ local: true })).toEqual(["update_todos"]);
+    expect(offered({})).toEqual(["get_log", "read_file", "update_todos"]);
   });
 
-  it("gives a compile fix a one-shot compile that reports only the first errors", async () => {
+  it("ends a compile fix when the document compiled", async () => {
+    const replace = vi.fn(() => Promise.resolve({ success: true }));
+    const ending = newTurnEnding();
+    const tools = profileTools(
+      { ...TOOLS, compile: { execute: () => Promise.resolve({ success: true, errors: [] }) }, replace_in_file: { execute: replace } },
+      "compile-fix",
+      intent(),
+      ending,
+    );
+    await expect(tools.replace_in_file.execute?.({ path: "main.tex" })).resolves.toEqual({ success: true });
+    await expect(tools.compile.execute?.({})).resolves.toEqual({
+      success: true,
+      errors: [],
+      next_step: expect.stringContaining("The document compiled. Make no more tool calls."),
+    });
+    expect(ending).toMatchObject({ compiled: true, stop: null });
+
+    await expect(tools.replace_in_file.execute?.({ path: "main.tex" })).resolves.toEqual({
+      success: false,
+      error: expect.stringContaining("Not run: The document compiled."),
+    });
+    expect(replace).toHaveBeenCalledTimes(1);
+  });
+
+  const texError = (line: number, message: string, source_line: string) => ({ file: "main.tex", line, message, source_line });
+  const LIST = texError(26, "Unclosed environment", String.raw`\begin{itemize}`);
+  const BRACE = texError(68, "Opening brace is not closed", String.raw`It is \emph{possible.`);
+  const MATH = texError(37, "Missing $ inserted.", "where a_t is the gain");
+
+  const listed = (...errors: ReturnType<typeof texError>[]) => errors.map((error) => ({ ...error, kind: "error", explanation: null }));
+
+  function fixTurn(compiles: (readonly object[])[], listedErrors = listed()) {
+    const results = [...compiles];
+    const edited: object[] = [];
+    const compile = vi.fn(() => Promise.resolve({ success: false, errors: results.shift() ?? [] }));
+    const ending = newTurnEnding();
+    const source = { ...TOOLS, compile: { execute: compile }, replace_in_file: { execute: () => Promise.resolve(edited.shift()) } };
+    const tools = profileTools(source, "compile-fix", intent({ listedErrors }), ending);
+    const edit = (result: object, input: object = { path: "main.tex", find: "a", replace: "b" }) => {
+      edited.push(result);
+      return tools.replace_in_file.execute?.(input);
+    };
+    const round = async (...edits: object[]) => {
+      for (const result of edits) await edit(result);
+      return tools.compile.execute?.({});
+    };
+    return { compile, edit, ending, round };
+  }
+
+  const ERRORS_REMAIN =
+    "Errors remain. If the user asked to fix only some of the errors, stop and say what is left. Otherwise fix them now in one reply: one replace_in_file call for each error, then one compile call.";
+  const GOING_ON = { closed: null, stop: null };
+  const GAVE_UP = { closed: expect.stringContaining("That was the last compile"), compiled: false, stop: "errors_left" };
+
+  it("goes on with a compile fix while each round fixes something, up to the last compile", async () => {
+    const { compile, ending, round } = fixTurn([[LIST, BRACE], [BRACE, BRACE], [BRACE], [MATH]]);
+    for (const errors of [[LIST, BRACE], [BRACE, BRACE], [BRACE]]) {
+      await expect(round(SAVED)).resolves.toMatchObject({ errors, next_step: ERRORS_REMAIN });
+      expect(ending).toMatchObject(GOING_ON);
+    }
+
+    await expect(round(SAVED)).resolves.toMatchObject({
+      next_step: expect.stringContaining("That was the last compile for this fix. Make no more tool calls."),
+    });
+    expect(ending).toMatchObject(GAVE_UP);
+    await expect(round()).resolves.toMatchObject({ success: false, error: expect.stringContaining("Not run:") });
+    expect(compile).toHaveBeenCalledTimes(4);
+  });
+
+  it.each([
+    ["leaves every error", [[LIST, BRACE, MATH], [LIST, BRACE], [{ ...LIST, line: 27 }, { ...BRACE, line: 69 }]]],
+    ["only adds errors", [[BRACE], [MATH, BRACE]]],
+    ["brings back the errors of an earlier round", [[LIST], [BRACE, MATH], [LIST]]],
+    ["still has no error to show", [[], []]],
+  ])("ends a compile fix when a round %s", async (_name, rounds) => {
+    const { compile, ending, round } = fixTurn(rounds);
+    for (const _round of rounds.slice(1)) {
+      await round(SAVED);
+      expect(ending).toMatchObject(GOING_ON);
+    }
+    await round(SAVED);
+    expect(ending).toMatchObject(GAVE_UP);
+    expect(compile).toHaveBeenCalledTimes(rounds.length);
+  });
+
+  it("does not judge a compile fix by a round that saved none of its edits", async () => {
+    const { ending, round } = fixTurn([[BRACE], [BRACE]]);
+    for (const edits of [[NOT_FOUND], [NOT_FOUND], [SAVED, NOT_FOUND]]) {
+      expect(ending).toMatchObject(GOING_ON);
+      await round(...edits);
+    }
+    expect(ending).toMatchObject(GAVE_UP);
+  });
+
+  it("compiles again only after an edit was saved, and gives the same answer until then", async () => {
+    const { compile, ending, round } = fixTurn([[LIST], [BRACE], [MATH], [LIST, MATH]]);
+    const same = await round(SAVED);
+    await expect(round(NOT_FOUND)).resolves.toEqual(same);
+    await expect(round(SAVED)).resolves.toMatchObject({ errors: [BRACE] });
+    await round(NOT_FOUND);
+    await round(SAVED);
+    expect(ending).toMatchObject(GOING_ON);
+    expect(compile).toHaveBeenCalledTimes(3);
+
+    await expect(round(SAVED)).resolves.toMatchObject({ errors: [LIST, MATH] });
+    expect(ending).toMatchObject(GAVE_UP);
+  });
+
+  it.each([
+    ["three rounds saved nothing", [[NOT_FOUND], [NOT_FOUND], [NOT_FOUND]]],
+    ["the model compiles again and tries no edit", [[]]],
+    ["the user declined the edits", [[{ declined: true }]]],
+  ])("ends a compile fix without another compile when %s", async (_name, rounds) => {
+    const { compile, ending, round } = fixTurn([[LIST]]);
+    await round(SAVED);
+    for (const edits of rounds) {
+      expect(ending).toMatchObject(GOING_ON);
+      await round(...edits);
+    }
+    expect(ending).toMatchObject(GAVE_UP);
+    expect(compile).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes an error from the user's message that the model left alone as one to leave", async () => {
+    const { ending, round } = fixTurn([[LIST, BRACE], [{ ...BRACE, line: 69 }]], listed(LIST, BRACE));
+    await round(NOT_FOUND);
+    expect(ending).toMatchObject(GOING_ON);
+    await round(SAVED);
+    expect(ending).toMatchObject(GAVE_UP);
+  });
+
+  it.each([
+    ["the edit for an error failed", [BRACE], listed(LIST, BRACE), [SAVED, NOT_FOUND]],
+    ["an edit went to something else", [BRACE], listed(LIST, BRACE), [SAVED, SAVED]],
+    ["the model has not edited anything yet", [BRACE], listed(LIST, BRACE), []],
+    ["the fix brought up an error the user has not seen", [MATH], listed(LIST, BRACE), [SAVED]],
+    ["no error is fixed yet", [LIST, BRACE], listed(LIST, BRACE), [SAVED]],
+    ["the compile failed with no error to show", [], listed(LIST), [SAVED]],
+    ["the user asked for nothing in particular", [BRACE], listed(), [SAVED]],
+  ])("goes on with a compile fix when %s", async (_name, left, listedErrors, edits) => {
+    const { ending, round } = fixTurn([left], listedErrors);
+    await expect(round(...edits)).resolves.toMatchObject({ next_step: ERRORS_REMAIN });
+    expect(ending).toMatchObject(GOING_ON);
+  });
+
+  it("does not ask a compile fix to work on warnings", async () => {
+    const moved = { ...texError(48, "LaTeX Warning: `h' float specifier changed to `ht'.", ""), kind: "warning" };
+    const { ending, round } = fixTurn([[moved, BRACE], [moved, BRACE]]);
+    await expect(round(SAVED)).resolves.toMatchObject({ errors: [BRACE] });
+
+    await round(SAVED);
+    expect(ending).toMatchObject(GAVE_UP);
+  });
+
+  it.each([
+    [{ success: false, errors: [], reason: "The compiler is still being downloaded." }],
+    [{ error: "Error: the project is closed" }],
+  ])("asks for a report, not another edit, when the compile could not check the fix", async (result) => {
+    const ending = newTurnEnding();
+    const tools = profileTools({ ...TOOLS, compile: { execute: () => Promise.resolve(result) } }, "compile-fix", intent(), ending);
+    await expect(tools.compile.execute?.({})).resolves.toEqual({
+      ...result,
+      next_step: expect.stringContaining("The compile could not check the fix. Make no more tool calls."),
+    });
+    expect(ending).toMatchObject({ closed: expect.any(String), compiled: false, stop: null });
+  });
+
+  it("reports the first errors with their hints and leaves warnings out of a compile fix", async () => {
     const errors = Array.from({ length: 10 }, (_, index) => ({
-      file: "main.tex",
+      file: "main.typ",
       line: 1,
       column: index + 1,
       end_column: index + 2,
       message: `Error ${index + 1}`,
       kind: "error",
       explanation: "A long explanation.",
-      source_line: "\\documentclasst[11pt]{article}",
-      log_excerpt: `! Error ${index + 1}`,
+      source_line: "#let x = foo",
+      hints: ["did you mean `bar`?"],
     }));
-    const compile = vi.fn(() =>
-      Promise.resolve({
-        success: false,
-        errors,
-        has_pdf: false,
-        log_tail: "x".repeat(4000),
-        diagnostics: [{ message: "Overfull hbox", severity: "warning" }],
-        document: "main.tex",
-      }),
+    const tools = profileTools(
+      {
+        ...TOOLS,
+        compile: {
+          description: "Compile until success is true.",
+          execute: () =>
+            Promise.resolve({
+              success: false,
+              errors,
+              has_pdf: false,
+              log_tail: "x".repeat(4000),
+              diagnostics: [{ message: "Citation 'a' undefined", severity: "warning" }],
+              document: "main.typ",
+            }),
+        },
+      },
+      "compile-fix",
+      intent(),
     );
-    const tools = profileTools({ ...TOOLS, compile: { description: "Compile until success is true.", execute: compile } }, "compile-fix", intent());
 
     expect(tools.compile.description).not.toMatch(/until success/);
     expect(await tools.compile.execute?.({})).toEqual({
       success: false,
       has_pdf: false,
-      document: "main.tex",
+      document: "main.typ",
       errors: errors
         .slice(0, 8)
-        .map(({ file, line, column, end_column, message, source_line }) => ({ file, line, column, end_column, message, source_line })),
+        .map(({ file, line, column, end_column, message, source_line, hints }) => ({ file, line, column, end_column, message, source_line, hints })),
       more_errors: 2,
-      next_step: expect.stringContaining("Make no more tool calls. Reply to the user now"),
+      next_step: expect.stringContaining("Errors remain."),
     });
   });
 
-  it("tells a compile fix to finish in a sentence or two when the document compiled", async () => {
-    const tools = profileTools({ ...TOOLS, compile: { execute: () => Promise.resolve({ success: true, errors: [] }) } }, "compile-fix", intent());
-    expect(await tools.compile.execute?.({})).toEqual({
-      success: true,
-      errors: [],
-      next_step: expect.stringContaining("The document compiled."),
+  it("says what to do after an edit that failed", async () => {
+    const { edit, round } = fixTurn([[BRACE]]);
+    const failed = (hint: string) => ({ ...NOT_FOUND, next_step: expect.stringContaining(hint) });
+    const unchanged = { path: "main.tex", find: BRACE.source_line, replace: BRACE.source_line };
+    await expect(edit(NOT_FOUND)).resolves.toEqual(failed("Copy the text to find exactly"));
+    await expect(edit(NOT_FOUND, unchanged)).resolves.toEqual(failed("Put the corrected text in replace"));
+    await expect(edit(SAVED)).resolves.toEqual(SAVED);
+    await expect(edit(NOT_FOUND, unchanged)).resolves.toEqual(failed("Your earlier edits are already in the file. Call compile now"));
+
+    await round();
+    await expect(edit(NOT_FOUND)).resolves.toEqual(failed("Copy the text to find exactly"));
+    await expect(edit({ declined: true })).resolves.toEqual({ declined: true });
+  });
+
+  it.each(["local", "compile-fix"] as const)("saves a %s plan once, with nothing marked as done", async (profile) => {
+    const save = vi.fn((input: unknown) => {
+      const { todos } = input as { todos: unknown[] };
+      return Promise.resolve({ success: true, count: todos.length, todos });
     });
+    const read = vi.fn(() => Promise.resolve({}));
+    const ending = newTurnEnding();
+    const tools = profileTools(
+      { ...TOOLS, update_todos: { description: "Replace the checklist.", execute: save }, read_file: { execute: read } },
+      profile,
+      intent({ local: true, planGated: true, text: "read_file" }),
+      ending,
+    );
+    expect(tools.update_todos.description).toMatch(/^Save the plan for the user to approve/);
+
+    await expect(tools.update_todos.execute?.({ todos: [] })).resolves.toEqual({ success: true, count: 0, todos: [] });
+    expect(ending.closed).toBeNull();
+
+    const saved = [
+      { id: "1", content: "Close the list on line 29", status: "pending" },
+      { id: "2", content: "Reword the abstract", status: "cancelled" },
+    ];
+    await expect(
+      tools.update_todos.execute?.({ todos: [{ ...saved[0], status: "completed" }, saved[1]] }),
+    ).resolves.toEqual({ success: true, count: 2, todos: saved, next_step: expect.stringContaining("The plan is saved. Make no more tool calls.") });
+    expect(ending.stop).toBeNull();
+
+    await expect(tools.read_file.execute?.({ path: "main.tex" })).resolves.toMatchObject({ error: expect.stringContaining("Not run: The plan is saved.") });
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("lets a turn that does the work update its checklist as often as it needs", async () => {
+    const save = vi.fn((input: unknown) => Promise.resolve({ success: true, count: 1, todos: (input as { todos: unknown }).todos }));
+    const tools = profileTools({ ...TOOLS, update_todos: { execute: save } }, "local", intent());
+    const done = { todos: [{ id: "1", content: "Rewrite the abstract", status: "completed" }] };
+    await tools.update_todos.execute?.({ todos: [{ ...done.todos[0], status: "in_progress" }] });
+    await expect(tools.update_todos.execute?.(done)).resolves.toEqual({ success: true, count: 1, todos: done.todos });
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it("passes everything the caller sends on to the tool", async () => {
+    const run = vi.fn((..._args: unknown[]) => Promise.resolve({ exec: true }));
+    const tools = profileTools({ ...TOOLS, run_command: { execute: run } }, "local", intent());
+    const execute = tools.run_command.execute as (...args: unknown[]) => Promise<unknown>;
+    await execute({ command: "ls" }, { toolCallId: "call-1" });
+    expect(run).toHaveBeenCalledWith({ command: "ls" }, { toolCallId: "call-1" });
   });
 
   it("leaves compiling unlimited outside a compile fix", async () => {
@@ -385,6 +619,7 @@ describe("profileTools", () => {
             source_line: "\\badcmd",
             hints: ["Check spelling"],
           },
+          { file: "main.tex", line: 40, message: "Float moved", kind: "warning" },
         ],
         diagnostics: [
           { severity: "warning", message: "Overfull \\hbox (12pt too wide)" },
@@ -416,6 +651,7 @@ describe("profileTools", () => {
         source_line: "\\badcmd",
         hints: ["Check spelling"],
       },
+      expect.objectContaining({ message: "Float moved", kind: "warning" }),
     ]);
     expect(compileOut.diagnostics).toEqual([{ severity: "warning", message: "Citation 'a' undefined" }]);
 
@@ -533,29 +769,139 @@ describe("leftOutToolGroups", () => {
   });
 });
 
+describe("stopBeforeStep", () => {
+  it("lets a turn go on until its work is over, then allows one closing reply", () => {
+    const ending = newTurnEnding();
+    expect(stopBeforeStep(ending, [])).toBeNull();
+    expect(stopBeforeStep(ending, [])).toBeNull();
+    ending.closed = "The document compiled.";
+    expect(stopBeforeStep(ending, [])).toBeNull();
+    expect(stopBeforeStep(ending, [])).toBe("done");
+  });
+
+  it("ends a turn at once when a closing reply would not help", () => {
+    const ending = newTurnEnding();
+    ending.closed = "That was the last compile for this fix.";
+    ending.stop = "errors_left";
+    expect(stopBeforeStep(ending, [])).toBe("errors_left");
+  });
+
+  const read = (path: string) => ({ name: "read_file", args: { path }, output: { content: `The text of ${path}` } });
+  const failedEdit = (find: string) => ({ name: "replace_in_file", args: { find }, output: { ...NOT_FOUND, path: find } });
+  const compile = { name: "compile", args: {}, output: { success: false, errors: ["Missing $ inserted."] } };
+
+  function stops(...steps: Parameters<typeof stopBeforeStep>[1][]) {
+    const ending = newTurnEnding();
+    return steps.map((calls) => stopBeforeStep(ending, calls));
+  }
+
+  it("ends a turn after three steps in a row that only bring answers it already has", () => {
+    const [a, b, c] = ["a.tex", "b.tex", "c.tex"].map(read);
+    expect(stops([], [a, b, compile], [a], [compile], [a, c], [a], [compile, b], [c])).toEqual([
+      ...Array(7).fill(null),
+      "repeated",
+    ]);
+  });
+
+  it("takes the same failure for a repeat whatever the model sent, and a step for one however many calls it has", () => {
+    const [first, ...rest] = ["a", "b", "c", "d", "e", "f", "g"].map(failedEdit);
+    expect(stops([first, ...rest.slice(3)], ...rest.slice(0, 3).map((edit) => [edit]))).toEqual([null, null, null, "repeated"]);
+  });
+
+  it.each([
+    ["a command", { name: "run_command", args: { command: "tail build.log" }, output: { stdout: "" } }],
+    ["an agent", { name: "wait_agent", args: {}, output: { error: "No agent has finished yet." } }],
+  ])("does not take waiting for %s for a repeat", (_name, wait) => {
+    expect(stops(...Array(6).fill([wait]), ...Array(6).fill([wait, compile]))).toEqual(Array(12).fill(null));
+  });
+});
+
+describe("lastCompileErrors", () => {
+  const error = { file: "main.tex", line: 28, column: null, message: "Missing } inserted" };
+  const compile = (result: unknown) => ({ name: "compile", output: JSON.stringify(result, null, 2) });
+
+  it("reads the errors the newest compile in the chat reported", () => {
+    const messages = [
+      { toolCalls: [compile({ success: false, errors: [{ ...error, line: 3 }] })] },
+      { toolCalls: [compile({ success: false, errors: [error] }), { name: "read_file", output: "text" }] },
+      {},
+    ];
+    expect(lastCompileErrors(messages)).toEqual([{ ...error, kind: "error" }]);
+  });
+
+  it("keeps a warning a warning", () => {
+    const warning = { ...error, kind: "warning" };
+    expect(lastCompileErrors([{ toolCalls: [compile({ success: false, errors: [warning] })] }])).toEqual([warning]);
+  });
+
+  it("skips a compile that was refused or has no result yet", () => {
+    const messages = [
+      {
+        toolCalls: [
+          compile({ success: false, errors: [error] }),
+          { name: "compile", output: "Error: Not run: that was the last compile for this fix." },
+          { name: "compile", output: '{ "success": false, "errors": [ {' },
+          { name: "compile" },
+        ],
+      },
+    ];
+    expect(lastCompileErrors(messages)).toEqual([{ ...error, kind: "error" }]);
+  });
+
+  it("tells a clean compile apart from a chat that never compiled", () => {
+    expect(lastCompileErrors([{ toolCalls: [compile({ success: true, errors: [] })] }])).toEqual([]);
+    expect(lastCompileErrors([{ toolCalls: [{ name: "read_file", output: '{"errors":[]}' }] }, {}])).toBeNull();
+    expect(lastCompileErrors([])).toBeNull();
+  });
+});
+
 describe("compileFixSystemPrompt", () => {
-  const prompt = compileFixSystemPrompt({
+  const input = {
     projectName: "Thesis",
     mainDocument: "main.typ",
     engineLabel: "Typst",
     sourceVocabulary: "Typst",
-  });
+  };
+  const prompt = compileFixSystemPrompt(input);
 
   it("names the project and its engine", () => {
     expect(prompt).toContain('the project "Thesis"');
     expect(prompt).toContain("Main document: main.typ. The document engine is Typst.");
   });
 
-  it("asks for one confirming compile and no open-ended loop", () => {
-    expect(prompt).toContain("call compile once");
-    expect(prompt).toContain("Do not compile again.");
+  it("asks for every fix in one reply, and for no open-ended loop", () => {
+    expect(prompt).toContain("one replace_in_file call for each error, then one compile call");
+    expect(prompt).toContain("If the compile still reports errors, fix those the same way and compile again.");
     expect(prompt).not.toMatch(/until it succeeds|verify_pdf_pages|get_pdf_text/);
   });
 
   it("steers toward exact small edits instead of whole-file rewrites", () => {
-    expect(prompt).toContain("replace_in_file");
     expect(prompt).toContain("one backslash wherever the file has one");
     expect(prompt).toContain("Never rewrite a whole file.");
+  });
+
+  it("mentions reading only when the turn has a tool for it", () => {
+    expect(prompt).not.toContain("read_file");
+    expect(compileFixSystemPrompt({ ...input, canRead: true })).toContain("Use read_file only when that is not enough.");
+  });
+
+  it("asks for a plan in Plan mode and names no tool that is not offered", () => {
+    const planning = compileFixSystemPrompt({ ...input, planTurn: "planning" });
+    expect(planning).toContain("Plan mode is on, so this turn only plans the fix.");
+    expect(planning).toContain("Reply with one update_todos call: one pending item for each error");
+    expect(planning).not.toMatch(/replace_in_file|compile call/);
+  });
+
+  it("holds the fix to the plan the user approved, and a new plan to what the user asked for", () => {
+    const plan = "1. Close the list on line 29\n2. Close the brace on line 68";
+    const execution = compileFixSystemPrompt({ ...input, planTurn: "execution", plan });
+    expect(execution).toContain("one replace_in_file call for each error");
+    expect(execution).toContain(`The user approved this plan:\n${plan}\nMake these changes and nothing else. If the compile then finds new errors, fix those too.`);
+
+    const revision = compileFixSystemPrompt({ ...input, planTurn: "revision", plan });
+    expect(revision).toContain("Plan mode is on, so this turn only plans the fix.");
+    expect(revision).toContain(`The user's message asks for changes to this plan:\n${plan}\nSend the whole revised plan with update_todos.`);
+    expect(compileFixSystemPrompt({ ...input, planTurn: "revision" })).not.toContain("asks for changes");
   });
 
   it("falls back to this project without a name", () => {

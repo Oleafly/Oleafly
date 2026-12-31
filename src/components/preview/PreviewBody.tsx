@@ -159,7 +159,6 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   const reader = usePdfReader({
     positionKey: projectId,
     hasDocument: viewerDocument !== null || liveShown,
-    surfaceKey: liveShown ? "live" : tab === "pdf" ? (viewerDocument?.bytes ?? null) : null,
     active,
     keyboard: tab !== "logs",
     pageHidden,

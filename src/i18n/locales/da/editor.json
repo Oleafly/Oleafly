@@ -610,6 +610,7 @@
     "resultLabel": "Foreslået ændring",
     "noChange": "Ingen ændring. AI'en returnerede den samme tekst.",
     "generateFailed": "Kunne ikke generere ændringen. {{message}}",
+    "cutOff": "Modellen løb tør for plads, inden den blev færdig. Markér mindre tekst, og prøv igen.",
     "dismiss": "Luk",
     "withdrawn": "En anden har redigeret teksten, så forslaget kan ikke længere bruges.",
     "setUpProvider": "Sæt en AI-udbyder op",
@@ -1221,7 +1222,7 @@
         "duplicateLabel": "Dubleret etiket »{{label}}« (defineret tidligere i denne fil)",
         "unclosedEnvironment": "Uafsluttet miljø {{environment}}",
         "endWithoutBegin": "{{end}} har ingen tilsvarende {{begin}}",
-        "mismatchedEnvironment": "Miljøet passer ikke: forventede {{expected}}, fik {{found}}",
+        "mismatchedEnvironment": "{{expected}} mangler før {{found}}",
         "unclosedOpeningBrace": "Den åbnende tuborgklamme er ikke lukket",
         "unclosedMathDelimiter": "Uafsluttet matematisk skilletegn {{delimiter}}. Forventede {{expected}}"
       },

@@ -31,7 +31,7 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
     onLoadStateChange?: (state: Record<string, unknown>) => void;
   }
   const PdfViewer = react.forwardRef<unknown, StubProps>((props, ref) => {
-    react.useImperativeHandle(ref, () => ({ getFitScale: viewer.getFitScale, gotoPage: () => {}, getScrollPosition: () => null }), []);
+    react.useImperativeHandle(ref, () => ({ getFitScale: (mode: "width" | "height") => viewer.getFitScale(mode), gotoPage: () => {}, getScrollPosition: () => null }), []);
     react.useEffect(() => {
       viewer.mounts += 1;
     }, []);

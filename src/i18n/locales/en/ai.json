@@ -981,6 +981,8 @@
     "stepLimit": "Reached the step limit. Send another message to continue.",
     "tokenLimit": "Reached the token limit for this turn. Send another message to continue.",
     "outputLimit": "The reply reached the model's output limit. Send another message to continue.",
+    "errorsLeft": "Some compile errors are left. Send another message to fix them next.",
+    "repeated": "The model kept repeating the same step, so Oleafly stopped it. Send another message, or pick a larger model.",
     "tooLargeToSave": "This chat is too long to save. New messages are kept until you close Oleafly. Export the chat to keep a copy.",
     "exportChat": "Export chat",
     "exported": "Chat exported.",

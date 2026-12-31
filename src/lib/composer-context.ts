@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { fenceFor } from "@/lib/code-fences";
 import { logError } from "@/lib/log";
 
 export interface ComposerContextItem {
@@ -113,19 +114,14 @@ export function markComposerContextSent(projectId: string, items: readonly Compo
   }
 }
 
-function longestBacktickRun(text: string): number {
-  let longest = 0;
-  for (const run of text.match(/`+/g) ?? []) longest = Math.max(longest, run.length);
-  return longest;
+export function fencedBlock(heading: string, text: string): string {
+  const fence = fenceFor(text);
+  return `${heading}:\n${fence}\n${text}\n${fence}`;
 }
 
 export function composerContextBlock(expanded: readonly ExpandedComposerContextItem[]): string {
   return expanded
-    .map((entry) => {
-      const heading = entry.heading ?? (entry.path ? `${entry.item.label} (${entry.path})` : entry.item.label);
-      const fence = "`".repeat(Math.max(3, longestBacktickRun(entry.text) + 1));
-      return `${heading}:\n${fence}\n${entry.text}\n${fence}`;
-    })
+    .map(({ heading, item, path, text }) => fencedBlock(heading ?? (path ? `${item.label} (${path})` : item.label), text))
     .join("\n\n");
 }
 

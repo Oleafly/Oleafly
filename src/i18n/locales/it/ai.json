@@ -992,6 +992,8 @@
     "stepLimit": "Raggiunto il limite di passi. Invia un altro messaggio per continuare.",
     "tokenLimit": "Raggiunto il limite di token per questo turno. Invia un altro messaggio per continuare.",
     "outputLimit": "La risposta ha raggiunto il limite di output del modello. Invia un altro messaggio per continuare.",
+    "errorsLeft": "Restano alcuni errori di compilazione. Invia un altro messaggio per correggerli.",
+    "repeated": "Il modello continuava a ripetere lo stesso passo, quindi Oleafly l'ha fermato. Invia un altro messaggio o scegli un modello più grande.",
     "tooLargeToSave": "Questa chat è troppo lunga per essere salvata. I nuovi messaggi restano finché non chiudi Oleafly. Esporta la chat per conservarne una copia.",
     "exportChat": "Esporta la chat",
     "exported": "Chat esportata.",
