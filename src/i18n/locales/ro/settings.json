@@ -1720,10 +1720,11 @@
       "tooltip": "Pachetele suplimentare de șabloane se descarcă la cerere, ca Oleafly să rămână mic. Descarcă un pachet de aici ca să îi folosești șabloanele offline sau elimină-le mai târziu ca să eliberezi spațiu."
     },
     "dictionaries": {
-      "empty": "Încă nu este descărcată nicio limbă suplimentară",
+      "empty": "Nu s-au găsit dicționare",
       "heading": "Dicționare ortografice",
-      "note": "Alege o limbă în secțiunea General ca să o descarci. Cele cinci pachete incluse sunt mereu disponibile și nu apar aici.",
-      "tooltip": "Cinci pachete de limbă vin cu Oleafly. Orice altă limbă se descarcă la cerere, când o alegi ca dicționar ortografic, și se păstrează aici ca să funcționeze offline după aceea. Eliminarea uneia eliberează spațiul și revine la setarea aplicației."
+      "search": "Caută după limbă sau cod",
+      "note": "Descarcă limbi pentru utilizare offline. Selectează un dicționar pentru a-l seta ca implicit.",
+      "tooltip": "În sursa LaTeX, verificarea ortografică respectă Babel, Polyglossia, \\selectlanguage și \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Fontul nu a putut fi descărcat.",

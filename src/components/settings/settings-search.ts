@@ -43,7 +43,7 @@ export const SETTINGS_SEARCH_SOURCES: Readonly<Record<SettingsSearchSection, rea
     keywords("general"),
   ],
   appearance: [["settings", "appearance"], ["notes", "appearance", "notes"], keywords("appearance")],
-  dictionary: [["settings", "proofreading"], keywords("dictionary")],
+  dictionary: [["settings", "downloads", "dictionaries"], ["settings", "proofreading"], keywords("dictionary")],
   snippets: [["settings", "snippets"], ["automation", "settings"], ["shell", "actions"], keywords("snippets")],
   data: [["shell", "settings", "data"], ["settings", "checkpoints"], keywords("data")],
   ai: [

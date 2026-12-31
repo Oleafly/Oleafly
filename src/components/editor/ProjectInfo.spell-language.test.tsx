@@ -143,6 +143,14 @@ beforeEach(async () => {
 });
 
 describe("per-project spell-check language", () => {
+  it("opens dictionary downloads next to the project language without changing the project", async () => {
+    render(<ProjectInfoContent snapshot={SNAPSHOT} surface="source" />);
+    await userEvent.click(await screen.findByRole("button", { name: "Spelling dictionaries" }));
+    expect(useSettingsStore.getState().settingsInitialSection).toBe("dictionary");
+    expect(mocks.setProjectDictionaryLocaleCmd).not.toHaveBeenCalled();
+    useSettingsStore.getState().setSettingsOpen(false);
+  });
+
   it("defaults to the app setting and offers only usable packs", async () => {
     const user = userEvent.setup();
     render(<ProjectInfoContent snapshot={SNAPSHOT} surface="source" />);

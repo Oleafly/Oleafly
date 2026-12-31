@@ -182,6 +182,18 @@ afterEach(() => {
 });
 
 describe("StatusLine items", () => {
+  it("links to dictionaries and calls out a missing language for the current file", async () => {
+    const source = { ...useProofreadingStore.getState().source, activeDictionaryLocale: "en_GB" };
+    useProofreadingStore.setState({ source });
+    render(<StatusLine />);
+    expect(item("Spell-check language · en_GB")).toHaveTextContent("en_GB");
+    act(() => useProofreadingStore.setState({
+      source: { ...source, phase: "partial", missingDictionaryLocales: ["ca_ES"] },
+    }));
+    await userEvent.click(item("ca_ES (not downloaded)"));
+    expect(useSettingsStore.getState().openSettingsAt).toHaveBeenCalledWith("dictionary");
+  });
+
   it("shows where the caret is, the problems, the words and the file's facts in three columns", async () => {
     render(<StatusLine />);
     await wordsShown("3,420 words");

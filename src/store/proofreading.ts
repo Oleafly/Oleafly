@@ -25,6 +25,7 @@ export interface ProofreadingSurfaceState {
   diagnostics: ProofreadingDiagnostic[];
   truncated: boolean;
   activeDictionaryLocale: string | null;
+  missingDictionaryLocales?: string[];
   retryable: boolean;
 }
 
@@ -39,6 +40,7 @@ interface ProofreadingState {
     message: string,
     phase?: "error" | "unavailable",
     retryable?: boolean,
+    missingLocale?: string,
   ) => void;
   clear: (surface: ProofreadingSurface, path?: string) => void;
 }
@@ -73,6 +75,7 @@ export const useProofreadingStore = create<ProofreadingState>((set) => ({
             ? previous.diagnosticCount
             : 0,
           diagnostics: sameDocument ? previous.diagnostics : [],
+          missingDictionaryLocales: sameDocument ? previous.missingDictionaryLocales : undefined,
           truncated: false,
           activeDictionaryLocale: sameDocument
             ? previous.activeDictionaryLocale
@@ -103,6 +106,7 @@ export const useProofreadingStore = create<ProofreadingState>((set) => ({
           truncated: result.truncated ?? false,
           activeDictionaryLocale:
             result.activeDictionaryLocale ?? null,
+          missingDictionaryLocales: result.missingDictionaryLocales,
           retryable: true,
         },
       } as unknown as Pick<
@@ -110,7 +114,7 @@ export const useProofreadingStore = create<ProofreadingState>((set) => ({
         ProofreadingSurface
       >;
     }),
-  fail: (identity, message, phase = "unavailable", retryable = true) =>
+  fail: (identity, message, phase = "unavailable", retryable = true, missingLocale) =>
     set((state) => {
       const current = state[identity.surface];
       if (
@@ -128,6 +132,7 @@ export const useProofreadingStore = create<ProofreadingState>((set) => ({
           diagnostics: [],
           truncated: false,
           activeDictionaryLocale: null,
+          missingDictionaryLocales: missingLocale ? [missingLocale] : undefined,
           retryable,
         },
       } as unknown as Pick<

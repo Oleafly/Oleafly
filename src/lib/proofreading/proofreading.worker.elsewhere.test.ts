@@ -37,6 +37,13 @@ beforeAll(async () => {
 });
 
 describe("grammar checked by a server", () => {
+  it("omits a foreign language from the base grammar check without moving the next word", async () => {
+    const source = "Heute \\foreignlanguage{spanish}{Buenos días} morgen.";
+    const result = await analyze(source, "grammar");
+    expect(result.prose?.text).not.toContain("Buenos");
+    expect(result.prose?.text.indexOf("morgen")).toBe(source.indexOf("morgen"));
+  });
+
   const text = String.raw`Das \emph{Huas} ist gut $x$.`;
 
   it("hands the prose over with the spelling findings and no Harper findings", async () => {

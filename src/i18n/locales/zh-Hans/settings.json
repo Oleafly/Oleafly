@@ -1698,10 +1698,11 @@
       "tooltip": "额外的模板包按需下载，让 Oleafly 保持小巧。在此下载模板包即可离线使用其中的模板，之后也可将其删除以释放空间。"
     },
     "dictionaries": {
-      "empty": "尚未下载其他语言",
+      "empty": "没有匹配的词典",
       "heading": "拼写词典",
-      "note": "在“常规”部分选择语言即可下载。内置的五种语言包始终可用，不在此列出。",
-      "tooltip": "Oleafly 内置五种语言包。选择其他语言作为拼写词典时会按需下载，并保存在此处，之后即可离线使用。移除后可释放空间，并回退到应用设置。"
+      "search": "按语言或代码搜索",
+      "note": "下载语言以供离线使用。选择词典即可将其设为默认词典。",
+      "tooltip": "在 LaTeX 源码中，拼写检查遵循 Babel、Polyglossia、\\selectlanguage 和 \\foreignlanguage 的设置。"
     },
     "errors": {
       "fontDownloadFailed": "无法下载字体。",

@@ -171,17 +171,18 @@ export function matchesDictionaryQuery(
   uiLocale: string,
   query: string,
 ): boolean {
-  const needle = query.trim().toLocaleLowerCase(uiLocale);
+  const fold = (value: string) => value.toLocaleLowerCase(uiLocale)
+    .normalize("NFD").replace(/\p{M}/gu, "").replaceAll("-", "_");
+  const needle = fold(query.trim());
   if (!needle) return true;
   const haystack = [
     entry.id,
     entry.language,
     entry.region ?? "",
     dictionaryLabel(entry, uiLocale),
-  ]
-    .join(" ")
-    .toLocaleLowerCase(uiLocale);
-  return haystack.includes(needle);
+    dictionaryLabel(entry, entry.id.replace("_", "-")),
+  ].join(" ");
+  return fold(haystack).includes(needle);
 }
 
 let catalogPromise: Promise<DictionaryInfo[]> | null = null;

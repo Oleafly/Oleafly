@@ -1698,10 +1698,11 @@
       "tooltip": "額外的範本包會在需要時才下載，讓 Oleafly 保持輕巧。在這裡下載範本包就能離線使用其中的範本，之後也可以移除以釋出空間。"
     },
     "dictionaries": {
-      "empty": "目前還沒有下載其他語言",
+      "empty": "沒有符合的字典",
       "heading": "拼字字典",
-      "note": "在「一般」區段選擇語言即可下載。內建的五個語言包一律可用，不會列在這裡。",
-      "tooltip": "Oleafly 內建五個語言包。其他語言會在你選為拼字字典時才下載，並保留在這裡，之後就能離線使用。移除其中一個會釋出空間，並回到應用程式的設定。"
+      "search": "依語言或代碼搜尋",
+      "note": "下載語言以供離線使用。選取字典即可將其設為預設字典。",
+      "tooltip": "在 LaTeX 原始碼中，拼字檢查會依照 Babel、Polyglossia、\\selectlanguage 和 \\foreignlanguage 的設定。"
     },
     "errors": {
       "fontDownloadFailed": "無法下載字型。",

@@ -96,7 +96,7 @@ export interface SpellHost {
   cancelProofreading?(surface: "source", path?: string): void;
   getSpellchecker?(): Promise<{ spell(word: string): boolean }>;
   getDictionaryLocale?(): string;
-  suggest?(word: string): Promise<GrammarSuggestion[]>;
+  suggest?(word: string, locale?: string): Promise<GrammarSuggestion[]>;
   isSessionIgnored(word: string): boolean;
   isWordIgnored(projectId: string | null, word: string): boolean;
   ignoreWordForProject(projectId: string, word: string): void;
@@ -570,6 +570,7 @@ function proofreadingDiagnostic(
     path?: string;
     suppressionKey?: string;
     suggestionsDeferred?: boolean;
+    dictionaryLocale?: string;
   } = {},
 ): Diagnostic {
   const suggestionList = suggestionEntries(h, suggestions);
@@ -577,7 +578,9 @@ function proofreadingDiagnostic(
   const suggest = h.suggest;
   const loadSuggestions =
     spelling && meta.suggestionsDeferred && suggest && suggestionList.length === 0
-      ? () => suggest(word).then((loaded) => suggestionEntries(h, loaded))
+      ? async () => suggestionEntries(h, await (meta.dictionaryLocale
+          ? suggest(word, meta.dictionaryLocale)
+          : suggest(word)))
       : undefined;
   const actions = actionHost;
   const suppressionKey = meta.suppressionKey ?? "";
@@ -672,6 +675,7 @@ function presentedProofreadingDiagnostics(
           path,
           suppressionKey: key,
           suggestionsDeferred: exact && diagnostic.suggestionsDeferred === true,
+          dictionaryLocale: diagnostic.dictionaryLocale,
         },
       ),
     );

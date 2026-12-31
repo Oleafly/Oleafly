@@ -1720,10 +1720,11 @@
       "tooltip": "Les packs de modèles supplémentaires sont téléchargés à la demande pour qu'Oleafly reste léger. Téléchargez un pack ici pour utiliser ses modèles hors ligne, ou retirez-le plus tard pour libérer de la place."
     },
     "dictionaries": {
-      "empty": "Aucune langue supplémentaire n'a encore été téléchargée",
+      "empty": "Aucun dictionnaire correspondant",
       "heading": "Dictionnaires orthographiques",
-      "note": "Choisissez une langue dans la section Général pour la télécharger. Les cinq paquets inclus sont toujours disponibles et ne figurent pas ici.",
-      "tooltip": "Cinq paquets linguistiques sont fournis avec Oleafly. Toute autre langue est téléchargée à la demande quand vous la choisissez comme dictionnaire orthographique, et conservée ici pour fonctionner ensuite hors ligne. En retirer un libère l'espace et fait revenir au réglage de l'application."
+      "search": "Rechercher par langue ou par code",
+      "note": "Téléchargez des langues pour les utiliser hors ligne. Sélectionnez un dictionnaire pour le définir par défaut.",
+      "tooltip": "Dans le code LaTeX, la correction suit Babel, Polyglossia, \\selectlanguage et \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Impossible de télécharger la police.",

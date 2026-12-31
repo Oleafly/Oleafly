@@ -1731,10 +1731,11 @@
       "tooltip": "Další balíčky šablon se stahují na vyžádání, aby Oleafly zůstal malý. Stáhněte si balíček tady, abyste jeho šablony mohli používat offline, nebo jej později odeberte a uvolněte místo."
     },
     "dictionaries": {
-      "empty": "Zatím nejsou stažené žádné další jazyky",
+      "empty": "Žádné odpovídající slovníky",
       "heading": "Slovníky pravopisu",
-      "note": "Jazyk vyberte v sekci Obecné a stáhne se. Pět dodávaných balíčků je vždy k dispozici a tady se neuvádí.",
-      "tooltip": "S Oleafly se dodává pět jazykových balíčků. Jakýkoli jiný jazyk se stáhne na vyžádání, když si jej zvolíte jako slovník pravopisu, a zůstane tu uložený, aby pak fungoval i offline. Odebráním se uvolní místo a vrátí se nastavení aplikace."
+      "search": "Hledat podle jazyka nebo kódu",
+      "note": "Stáhněte si jazyky pro práci offline. Výběrem slovníku ho nastavíte jako výchozí.",
+      "tooltip": "Ve zdrojovém kódu LaTeXu se kontrola pravopisu řídí balíčky Babel a Polyglossia a příkazy \\selectlanguage a \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Písmo se nepodařilo stáhnout.",

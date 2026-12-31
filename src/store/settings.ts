@@ -541,7 +541,7 @@ function readGrammarDialect(raw: string): GrammarDialect {
 }
 const saveLs = writeString;
 
-function notifyProofreadingSettingsChanged(
+export function notifyProofreadingSettingsChanged(
   setting: string,
   settings: { spellcheck: boolean; harper: boolean },
 ) {

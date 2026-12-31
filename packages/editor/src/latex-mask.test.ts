@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   intersectsMaskedRegion,
+  latexSpellingProse,
   maskLatex,
   maskLatexForProse,
   maskLatexForProseRegions,
@@ -11,6 +12,42 @@ import {
 function words(tex: string): Set<string> {
   return new Set(spellcheckRanges(tex).map((r) => r.word));
 }
+
+describe("LaTeX spelling languages", () => {
+  function passages(text: string) {
+    const { words, changes } = latexSpellingProse(text);
+    return words.map(({ from, word }) => [word, changes.filter((change) => change.from <= from).at(-1)?.language ?? null]);
+  }
+
+  it("restores nested groups, inline languages and environments", () => {
+    expect(passages(
+      "\\selectlanguage{catalan} Bon {\\selectlanguage{english} good " +
+      "\\foreignlanguage{spanish}{muy \\emph{bien}} day} dia " +
+      "\\begin{otherlanguage*}{french}bonjour\\end{otherlanguage*} demà",
+    )).toEqual([
+      ["Bon", "catalan"], ["good", "english"], ["muy", "spanish"], ["bien", "spanish"],
+      ["day", "english"], ["dia", "catalan"], ["bonjour", "french"], ["demà", "catalan"],
+    ]);
+  });
+
+  it("ignores switches and closing braces in masked regions and restores the default", () => {
+    expect(passages(
+      "% \\selectlanguage{french}\n\\newcommand{\\demo}{\\selectlanguage{italian}}" +
+      "\\verb|\\selectlanguage{spanish}| Hello \\foreignlanguage{catalan}\n" +
+      "{avui $\\selectlanguage{english}$ % }\n demà} today",
+    )).toEqual([["Hello", null], ["avui", "catalan"], ["demà", "catalan"], ["today", null]]);
+  });
+
+  it("keeps braced prose after a language environment header and accepts commented line breaks", () => {
+    expect(passages(
+      "\\begin{document}{\\selectlanguage\n{english} Hello}" +
+      "\\begin{otherlanguage}{spanish}{Hola}\\end{otherlanguage}" +
+      "{\\foreignlanguage{catalan}%\n{Bon dia}} Bye\\end{document}",
+    )).toEqual([
+      ["Hello", "english"], ["Hola", "spanish"], ["Bon", "catalan"], ["dia", "catalan"], ["Bye", null],
+    ]);
+  });
+});
 
 describe("maskLatex", () => {
   it("preserves length so offsets map 1:1 onto the document", () => {

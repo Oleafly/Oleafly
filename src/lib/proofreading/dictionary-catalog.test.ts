@@ -107,6 +107,10 @@ describe("dictionary labels", () => {
     const spanish = entry("es_MX", "Spanish", "Mexico");
     expect(matchesDictionaryQuery(spanish, "en", "mex")).toBe(true);
     expect(matchesDictionaryQuery(spanish, "en", "es_MX")).toBe(true);
+    expect(matchesDictionaryQuery(spanish, "en", "es-mx")).toBe(true);
+    expect(matchesDictionaryQuery(spanish, "en", "español")).toBe(true);
+    expect(matchesDictionaryQuery(spanish, "en", "espanol")).toBe(true);
+    expect(matchesDictionaryQuery(entry("ca_ES", "Catalan", "Spain"), "de", "català")).toBe(true);
     expect(matchesDictionaryQuery(spanish, "en", "")).toBe(true);
     expect(matchesDictionaryQuery(spanish, "en", "german")).toBe(false);
   });

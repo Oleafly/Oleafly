@@ -1709,10 +1709,11 @@
       "tooltip": "Ekstra skabelonpakker hentes først, når der er brug for dem, så Oleafly holdes lille. Hent en pakke her for at bruge dens skabeloner offline, eller fjern den senere for at frigøre plads."
     },
     "dictionaries": {
-      "empty": "Der er endnu ikke hentet nogen ekstra sprog",
+      "empty": "Ingen matchende ordbøger",
       "heading": "Staveordbøger",
-      "note": "Vælg et sprog under Generelt for at hente det. De fem medfølgende pakker er altid tilgængelige og står ikke her.",
-      "tooltip": "Fem sprogpakker følger med Oleafly. Alle andre sprog hentes, når du vælger dem som din staveordbog, og gemmes her, så de virker offline bagefter. Fjerner du et, frigøres pladsen, og appens indstilling bruges i stedet."
+      "search": "Søg efter sprog eller kode",
+      "note": "Download sprog til offlinebrug. Vælg en ordbog for at gøre den til standard.",
+      "tooltip": "I LaTeX-kildekoden følger stavekontrollen Babel, Polyglossia, \\selectlanguage og \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Kunne ikke hente skrifttypen.",

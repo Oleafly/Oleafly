@@ -1709,10 +1709,11 @@
       "tooltip": "Zusätzliche Vorlagenpakete werden bei Bedarf geladen, damit Oleafly klein bleibt. Laden Sie hier ein Paket, um seine Vorlagen offline zu nutzen, oder entfernen Sie es später, um Platz zu schaffen."
     },
     "dictionaries": {
-      "empty": "Es sind noch keine zusätzlichen Sprachen geladen",
+      "empty": "Keine passenden Wörterbücher",
       "heading": "Rechtschreibwörterbücher",
-      "note": "Wählen Sie im Bereich Allgemein eine Sprache, um sie zu laden. Die fünf enthaltenen Pakete sind immer verfügbar und stehen hier nicht.",
-      "tooltip": "Fünf Sprachpakete liegen Oleafly bei. Jede andere Sprache wird bei Bedarf geladen, sobald Sie sie als Rechtschreibwörterbuch wählen, und bleibt hier, damit sie danach offline funktioniert. Wer eines entfernt, gewinnt den Platz zurück und fällt auf die Einstellung der App zurück."
+      "search": "Nach Sprache oder Kürzel suchen",
+      "note": "Laden Sie Sprachen zur Offline-Nutzung herunter. Wählen Sie ein Wörterbuch als Standard aus.",
+      "tooltip": "Im LaTeX-Quelltext folgt die Rechtschreibprüfung Babel, Polyglossia, \\selectlanguage und \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Die Schrift konnte nicht heruntergeladen werden.",

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Find and download spelling dictionaries from the editor status bar or Settings > Dictionary without changing your default. LaTeX source follows Babel and Polyglossia language declarations and switches dictionaries for `\selectlanguage`, `\foreignlanguage` and `otherlanguage` passages.
 - Send every open PDF annotation in a section to the assistant at once. Each section in the Annotations list has a send button that shows how many will go, subsections included, and a box that ticks or unticks them all. (#620)
 - In shared projects, your co-authors now get the assistant's changes as suggestions, and can accept or reject each one. Until now they went in as plain edits. It works for the built-in assistant, inline AI edits, edits applied from the PDF review and CLI agents, on an Oleafly Server and in live editing with your online LaTeX service. If you want the assistant to edit directly, open Suggesting options in the editor toolbar and turn off Suggest the assistant's changes. (#620)
 - A LaTeX compile with errors now shows the PDF it still made, including the first time you compile a project. A Partial PDF label on the preview opens the log, and the errors stay in the Logs tab. Your last good PDF is still the one that Oleafly shares, keeps in versions and copies with Sync PDF on compiles. (#689)
