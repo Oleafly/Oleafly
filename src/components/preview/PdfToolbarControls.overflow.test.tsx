@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, type RefObject } from "react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -133,13 +133,13 @@ describe("PDF page number input", () => {
     expect(onKeyDown).not.toHaveBeenCalled();
   });
 
-  it("also commits once when Tab leaves the input", async () => {
-    const jumpToPage = vi.fn();
-    render(<PdfToolbarControls {...props({ jumpToPage })} />);
+  it("also commits once when Tab leaves the input, after the focus has moved on", async () => {
+    const focused: (Element | null)[] = [];
+    render(<PdfToolbarControls {...props({ jumpToPage: () => focused.push(document.activeElement) })} />);
     const user = userEvent.setup();
     await user.click(screen.getByRole("textbox", { name: copy.pages.number }));
     await user.tab();
-    expect(jumpToPage).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(focused).toEqual([screen.getByRole("button", { name: copy.pages.next })]));
   });
 });
 

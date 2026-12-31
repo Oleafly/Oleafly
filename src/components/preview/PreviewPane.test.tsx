@@ -29,7 +29,7 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
   const PdfViewer = react.forwardRef<unknown, StubProps>((props, ref) => {
     react.useImperativeHandle(
       ref,
-      () => ({ getFitScale: pdfStub.getFitScale }),
+      () => ({ getFitScale: (mode: "width" | "height") => pdfStub.getFitScale(mode) }),
       [],
     );
     react.useEffect(() => {

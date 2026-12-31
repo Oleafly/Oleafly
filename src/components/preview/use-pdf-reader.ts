@@ -85,7 +85,6 @@ export function useHtmlDarkMode() {
 export interface PdfReaderOptions {
   readonly positionKey: string | null;
   readonly hasDocument: boolean;
-  readonly surfaceKey?: unknown;
   readonly active?: boolean;
   readonly keyboard?: boolean;
   readonly pageHidden?: boolean;
@@ -97,7 +96,6 @@ export interface PdfReaderOptions {
 export function usePdfReader({
   positionKey,
   hasDocument,
-  surfaceKey,
   active = true,
   keyboard = true,
   pageHidden = false,
@@ -133,6 +131,11 @@ export function usePdfReader({
   const rootRef = useRef<HTMLDivElement>(null);
   const pdfRef = useRef<PdfViewerHandle>(null);
   const scrollBoxRef = useRef<HTMLElement>(null);
+  const [scrollBox, setScrollBox] = useState<HTMLElement | null>(null);
+  const attachScrollBox = useCallback((element: HTMLElement | null) => {
+    scrollBoxRef.current = element;
+    setScrollBox(element);
+  }, []);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const readyRotationRef = useRef(rotation);
   const userAdjustedZoomRef = useRef(false);
@@ -151,15 +154,23 @@ export function usePdfReader({
     setScale(Math.min(MAX_PREVIEW_SCALE, Math.max(MIN_PREVIEW_SCALE, next)));
   }, []);
 
-  const fitPreview = useCallback(
+  const refit = useRef<(() => void) | null>(null);
+  const fitTo = useCallback(
     (mode: PdfFitMode) => {
-      const next = pdfRef.current?.getFitScale(mode);
-      if (next === null || next === undefined) return false;
-      setFitMode(mode);
+      const next = pdfRef.current?.getFitScale(mode, () => refit.current?.());
+      if (typeof next !== "number") return false;
       setClampedScale(next);
       return true;
     },
     [setClampedScale],
+  );
+  const fitPreview = useCallback(
+    (mode: PdfFitMode) => {
+      if (!pdfRef.current) return false;
+      setFitMode(mode);
+      return fitTo(mode);
+    },
+    [fitTo],
   );
 
   const userZoom = useCallback((mutate: () => void) => {
@@ -282,30 +293,26 @@ export function usePdfReader({
   }, [layout, fitPreview, userZoom]);
 
   useEffect(() => {
-    void surfaceKey;
-    const element = scrollBoxRef.current;
-    if (!element) return;
-    return attachPreviewZoom(element, () => scaleRef.current, (updater) => userZoom(() => setScale(updater)));
-  }, [surfaceKey, userZoom]);
+    if (!scrollBox) return;
+    return attachPreviewZoom(scrollBox, () => scaleRef.current, (updater) => userZoom(() => setScale(updater)));
+  }, [scrollBox, userZoom]);
 
   useEffect(() => {
-    const element = scrollBoxRef.current;
-    if (!element || !fitMode || !hasDocument || !active) return;
+    if (!scrollBox || !fitMode || !hasDocument || !active) return;
     let frame = 0;
-    const observer = new ResizeObserver(() => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const next = pdfRef.current?.getFitScale(fitMode);
-        if (next !== null && next !== undefined) setClampedScale(next);
-      });
-    });
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      if (frame) cancelAnimationFrame(frame);
+    const fit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => fitTo(fitMode));
     };
-  }, [active, fitMode, hasDocument, setClampedScale]);
+    refit.current = fit;
+    const observer = new ResizeObserver(fit);
+    observer.observe(scrollBox);
+    return () => {
+      refit.current = null;
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [active, fitMode, fitTo, hasDocument, scrollBox]);
 
   usePdfKeyboardShortcuts({
     rootRef,
@@ -325,6 +332,7 @@ export function usePdfReader({
     rootRef,
     pdfRef,
     scrollBoxRef,
+    attachScrollBox,
     searchInputRef,
     userAdjustedZoomRef,
     scale,

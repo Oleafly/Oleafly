@@ -465,26 +465,109 @@ test("a first log load that is still on its way shows a spinner in both windows,
   for (const side of harness.sides) await expect(side.frame.getByTestId("compile-log-scroll"), side.name).toBeVisible();
 });
 
-test("opening the PDF goes back to the remembered spot without first recording the top of page 1, in both windows", async ({ page }) => {
-  await page.addInitScript((key) => {
-    const writes: string[] = [];
-    Object.assign(window, { positionWrites: writes });
-    const original = Storage.prototype.setItem;
-    Storage.prototype.setItem = function setItem(this: Storage, name: string, value: string) {
-      if (name === key) writes.push(value);
-      original.call(this, name, value);
-    };
-    if (window === window.top) localStorage.setItem(key, JSON.stringify({ page: 2, fraction: 0.2 }));
-  }, POSITION);
-  const harness = await open(page, { parity: true });
-  for (const side of harness.sides) await expectSpot(side.handle(), { page: 2, fraction: 0.2 }, side.name);
+const REMEMBERED: Spot = { page: 2, fraction: 0.2 };
+
+function rememberSpot(page: Page) {
+  return page.addInitScript(
+    ([key, spot]) => {
+      const writes: string[] = [];
+      Object.assign(window, { positionWrites: writes });
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function setItem(this: Storage, name: string, value: string) {
+        if (name === key) writes.push(value);
+        original.call(this, name, value);
+      };
+      if (window === window.top) localStorage.setItem(key, JSON.stringify(spot));
+    },
+    [POSITION, REMEMBERED] as const,
+  );
+}
+
+async function expectRemembered(page: Page, harness: Harness) {
+  for (const side of harness.sides) await expectSpot(side.handle(), REMEMBERED, side.name);
   await page.waitForTimeout(600);
   for (const side of harness.sides) {
     const writes = await side.handle().evaluate(() => (window as unknown as { positionWrites: string[] }).positionWrites);
     expect(writes.map((value) => JSON.parse(value).page), side.name).not.toContain(1);
   }
-  const reads = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), POSITION);
-  expect(reads.page).toBe(2);
+  const kept = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), POSITION);
+  expect(kept.page).toBe(REMEMBERED.page);
+}
+
+const fitted = (side: Side) => expect.poll(() => zoomOf(side), side.name).not.toBe("Zoom 100 percent");
+
+test("opening the PDF goes back to the remembered spot without first recording the top of page 1, in both windows", async ({ page }) => {
+  await rememberSpot(page);
+  await expectRemembered(page, await open(page, { parity: true }));
+});
+
+test("a PDF whose page sizes arrive late still fits both windows and ends at the remembered spot", async ({ page }) => {
+  await rememberSpot(page);
+  await page.addInitScript(() => {
+    const send = Worker.prototype.postMessage;
+    const held: (() => void)[] = [];
+    Worker.prototype.postMessage = function postMessage(this: Worker, message: { action?: string; data?: { pageIndex?: number } }, ...rest: unknown[]) {
+      const go = () => Reflect.apply(send, this, [message, ...rest]);
+      if (message?.action === "GetPage" && message.data?.pageIndex) held.push(go);
+      else go();
+    };
+    Object.assign(window, {
+      sendHeld: () => {
+        Worker.prototype.postMessage = send;
+        for (const go of held) go();
+        return held.length;
+      },
+    });
+  });
+  const harness = await open(page, { parity: true });
+  await page.waitForTimeout(600);
+  for (const side of harness.sides) expect(await zoomOf(side), side.name).toBe("Zoom 100 percent");
+  for (const side of harness.sides) {
+    expect(await side.handle().evaluate(() => (window as unknown as { sendHeld: () => number }).sendHeld()), side.name).toBeGreaterThan(0);
+  }
+  for (const side of harness.sides) await fitted(side);
+  await expectRemembered(page, harness);
+});
+
+test("the PDF keeps fitting the window after a look at the logs, in both windows", async ({ page }) => {
+  const harness = await open(page, { parity: true });
+  for (const side of harness.sides) {
+    await fitted(side);
+    const wide = await zoomOf(side);
+    await side.root.getByTestId("preview-mode-logs").click();
+    await expect(side.frame.getByTestId("compile-log-scroll"), side.name).toBeVisible();
+    await side.root.getByTestId("preview-mode-pdf").click();
+    await expect.poll(() => zoomOf(side), side.name).toBe(wide);
+    await page.locator(`iframe[data-frame=${side.handle().name()}]`).evaluate((element) => {
+      element.style.width = "700px";
+    });
+    await expect.poll(() => zoomOf(side), side.name).not.toBe(wide);
+  }
+});
+
+const webkitTest = test.extend({
+  page: async ({ playwright }, use) => {
+    const browser = await playwright.webkit.launch();
+    await use(await browser.newPage());
+    await browser.close();
+  },
+});
+
+webkitTest("fit to width from a high zoom keeps the reader's page in WebKit, which has no scroll anchoring", async ({ page }) => {
+  const { sides: [side] } = await open(page, { width: 700, extra: "&pages=6" });
+  await fitted(side);
+  const width = await zoomOf(side);
+  const zoomIn = side.root.getByRole("button", { name: "Zoom in" }).first();
+  for (let step = 0; step < 6; step += 1) await zoomIn.click();
+  await page.waitForTimeout(500);
+  const place = { page: 4, fraction: 0.3 };
+  await scrollTo(side.handle(), place);
+  await expectSpot(side.handle(), place, "zoomed in");
+  await side.root.locator("[aria-label^='Zoom '][aria-label$=' percent']").first().click();
+  await side.frame.getByRole("menuitem", { name: "Fit to width" }).click();
+  await expect.poll(() => zoomOf(side)).toBe(width);
+  await page.waitForTimeout(500);
+  await expectSpot(side.handle(), place, "fitted to the width");
 });
 
 test("the pane leaving the page first at detach keeps the spot it showed, and the window opens there", async ({ page }, info) => {

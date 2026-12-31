@@ -73,7 +73,11 @@ export function PageStepper({
               event.stopPropagation();
               event.currentTarget.blur();
             }}
-            onBlur={onCommit}
+            onBlur={(event) => {
+              // Browsers scroll whatever takes the focus into view, so the jump goes last.
+              if (event.relatedTarget) setTimeout(onCommit);
+              else onCommit();
+            }}
             onFocus={(event) => event.target.select()}
             aria-label={labels.number}
             className={cn(

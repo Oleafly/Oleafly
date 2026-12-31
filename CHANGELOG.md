@@ -54,6 +54,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a Mac, a window that opens blank and gets stuck there now recovers within a minute. Oleafly already did this for a page that had finished loading, but not for one that froze while loading. The log in Settings > Logs now also says when a window stops answering.
 - upLaTeX and pLaTeX documents compile with MiKTeX. MiKTeX doesn't have the SyncTeX option for them that TeX Live has, and Oleafly passed it anyway.
 - A build recipe that fails no longer shows the PDF of an earlier run as if it were new.
+- The PDF opens at the place you left and at the size that fits the window, also on a slow computer. It could stay at 100% and end up a page too high, and Oleafly then saved that as your place. Live pages could open up to a screen too high, and now they don't.
+- The PDF still fits the window when you resize it after a look at the Logs. It used to keep its old size.
+- On macOS and Linux, Fit to width from a high zoom keeps the page you were reading. The PDF could jump several pages ahead.
+- On a Mac, typing a page number above the PDF and pressing Tab goes to that page. The PDF used to jump back to where it was.
+- Your annotations and the changes under review are marked on the PDF also when the computer is busy. The marks could stay missing, for example after docking the PDF back in the middle of a review.
 
 ## [0.6.0] - 2026-12-28
 
