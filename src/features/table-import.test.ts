@@ -137,7 +137,7 @@ describe("readTableRows", () => {
     mocks.readPickedFileBase64.mockResolvedValue(
       csvBase64(`${"a".repeat(1)}\n`.repeat(MAX_TABLE_ROWS + 1)),
     );
-    await expect(readTableRows("/tmp/long.csv")).rejects.toThrow(/more than 10,000 rows/);
+    await expect(readTableRows("/tmp/long.csv")).rejects.toThrow(`more than ${(10_000).toLocaleString()} rows`);
 
     mocks.readPickedFileBase64.mockResolvedValue(
       csvBase64(Array.from({ length: MAX_TABLE_COLUMNS + 1 }, (_, index) => String(index)).join(",")),

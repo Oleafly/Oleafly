@@ -1709,10 +1709,11 @@
       "tooltip": "Extra sjabloonpakketten worden op verzoek gedownload zodat Oleafly klein blijft. Download hier een pakket om de sjablonen offline te gebruiken, of haal ze later weg om ruimte vrij te maken."
     },
     "dictionaries": {
-      "empty": "Er zijn nog geen extra talen gedownload",
+      "empty": "Geen overeenkomende woordenboeken",
       "heading": "Spellingwoordenboeken",
-      "note": "Kies een taal in de sectie Algemeen om die te downloaden. De vijf meegeleverde pakketten zijn altijd beschikbaar en staan hier niet bij.",
-      "tooltip": "Er komen vijf taalpakketten met Oleafly mee. Elke andere taal wordt op verzoek gedownload zodra je die als spellingwoordenboek kiest, en blijft daarna hier staan zodat hij offline werkt. Er een weghalen maakt de ruimte vrij en valt terug op de app-instelling."
+      "search": "Zoek op taal of code",
+      "note": "Download talen voor offline gebruik. Selecteer een woordenboek om het als standaard in te stellen.",
+      "tooltip": "In LaTeX-broncode volgt de spellingcontrole Babel, Polyglossia, \\selectlanguage en \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Kon het lettertype niet downloaden.",

@@ -149,4 +149,41 @@ describe("worker dictionary delivery", () => {
     expect(mocks.created).toEqual(["pt_BR", "en_US", "pt_BR"]);
     expect(mocks.disposed).toEqual(["pt_BR", "es_ES"]);
   });
+
+  it("checks three languages with two slots and retries a missing pack on the next pass", async () => {
+    let installed = false;
+    mocks.postMessage.mockImplementation((message) => {
+      if (message.type !== "dictionary-needed") return;
+      if (message.locale === "ca_ES" && !installed) {
+        window.dispatchEvent(new MessageEvent("message", {
+          data: { protocolVersion: PROOFREADING_PROTOCOL_VERSION, type: "dictionary-unavailable", locale: message.locale },
+        }));
+      } else {
+        deliver(message.locale);
+      }
+    });
+    const text = "typo \\foreignlanguage{catalan}{errada} \\foreignlanguage{italian}{errore} misspelt";
+    const check = async (id: number) => {
+      const data = { ...request(id, "en_US", text), format: "latex" };
+      window.dispatchEvent(new MessageEvent("message", { data }));
+      const reply = () => mocks.postMessage.mock.calls.find(
+        ([message]) => message.requestId === id && message.type === "result",
+      )?.[0];
+      await vi.waitFor(() => expect(reply()).toBeDefined());
+      return reply();
+    };
+    expect(await check(7)).toMatchObject({
+      status: "partial",
+      missingDictionaryLocales: ["ca_ES"],
+      diagnostics: [{ word: "typo" }, { word: "errore", dictionaryLocale: "it_IT" }, { word: "misspelt" }],
+    });
+    installed = true;
+    expect(await check(8)).toMatchObject({
+      status: "ready",
+      diagnostics: [
+        { word: "typo" }, { word: "errada", dictionaryLocale: "ca_ES" },
+        { word: "errore", dictionaryLocale: "it_IT" }, { word: "misspelt" },
+      ],
+    });
+  });
 });

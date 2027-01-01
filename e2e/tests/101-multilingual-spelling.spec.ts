@@ -11,6 +11,7 @@ interface SpellSnapshot {
   phase: string;
   message: string | null;
   locale: string | null;
+  missing: string[];
   words: string[];
   sources: string[];
 }
@@ -62,6 +63,7 @@ async function spellSnapshot(page: TauriPage): Promise<SpellSnapshot> {
         phase: state.phase,
         message: state.message ?? null,
         locale: state.activeDictionaryLocale ?? null,
+        missing: state.missingDictionaryLocales ?? [],
         words: state.diagnostics
           .filter((d) => d.source === "hunspell")
           .map((d) => d.word),
@@ -245,6 +247,32 @@ test("German spell checking keeps umlauts and ß inside words and skips English 
   await expectDesktopShellAnchored(tauriPage);
 });
 
+test("one LaTeX source switches bundled dictionaries and restores the surrounding language", async ({
+  tauriPage,
+}) => {
+  await createBlankProject(tauriPage, "E2E Spelling Languages " + RUN);
+  await setProofreading(tauriPage, { harper: false, locale: "en_US" });
+  await replaceEditorSource(tauriPage, String.raw`\documentclass{article}
+\usepackage[english,french,main=ngerman]{babel}
+\begin{document}
+Die Bürgr warten vor dem Rathaus.
+\foreignlanguage{french}{Bonjour tout le monde. Bonjouuur.}
+Die Straße ist schön.
+\selectlanguage{english}
+Have a nice day and gooodbye.
+\end{document}
+`);
+  const result = await waitForSpelling(
+    tauriPage,
+    (snapshot) =>
+      snapshot.phase === "ready" &&
+      snapshot.locale === "de_DE" &&
+      snapshot.words.includes("gooodbye"),
+    "Multilingual spell checking did not settle",
+  );
+  expect(result.words).toEqual(["Bürgr", "Bonjouuur", "gooodbye"]);
+});
+
 test("a downloaded Czech dictionary checks a thesis without splitting words or timing out", async ({
   tauriPage,
 }, testInfo) => {
@@ -259,8 +287,9 @@ test("a downloaded Czech dictionary checks a thesis without splitting words or t
   await replaceEditorSource(tauriPage, CZECH_SOURCE);
   await waitForSpelling(
     tauriPage,
-    (snapshot) => snapshot.phase === "ready" && snapshot.locale === "en_US",
-    "the first analysis did not settle on the app language",
+    (snapshot) => snapshot.missing.includes("cs_CZ") ||
+      (snapshot.phase === "ready" && snapshot.locale === "cs_CZ"),
+    "Babel did not request the Czech dictionary",
   );
 
   await openSettings(tauriPage, "general");

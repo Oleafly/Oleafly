@@ -1173,7 +1173,7 @@ describe("proofreading actions by kind", () => {
 describe("deferred Hunspell suggestions", () => {
   afterEach(() => setProofreadingActionHost(null));
 
-  it("asks the host for suggestions when a finding arrives without them", async () => {
+  it.each([undefined, "cs_CZ"])("asks for deferred suggestions with locale %s", async (dictionaryLocale) => {
     stubActionHost();
     const text = "Crease pattern na listu papiru.";
     const at = text.indexOf("papiru");
@@ -1190,6 +1190,7 @@ describe("deferred Hunspell suggestions", () => {
           word: "papiru",
           suggestions: [],
           suggestionsDeferred: true,
+          dictionaryLocale,
           rule: null,
         },
       ],
@@ -1203,7 +1204,8 @@ describe("deferred Hunspell suggestions", () => {
         "Did you mean papíru?",
       ),
     );
-    expect(suggest).toHaveBeenCalledWith("papiru");
+    if (dictionaryLocale) expect(suggest).toHaveBeenCalledWith("papiru", dictionaryLocale);
+    else expect(suggest).toHaveBeenCalledWith("papiru");
     dom
       .querySelector(".cm-proofread-suggestion")
       ?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));

@@ -12,7 +12,7 @@ const LIST = join(ROOT, "scripts/tex-starter/files.txt");
 const BUNDLE_SOURCE = join(ROOT, "crates/oleafly-core/src/engine_spec.rs");
 const UPSTREAM_URL = /pub const TEX_BUNDLE_UPSTREAM_URL: &str =\s*"([^"]+)";/u;
 export const PACK = join(ROOT, "src-tauri/resources/tex-starter/tex-starter.tar.zst");
-const TAR_SHA256 = "afa0bd8b6d86985c87277daaebb75b2593c0e72d9bac024b538787ad8e738b4a";
+const TAR_SHA256 = "2c93e2c42c0bcefe66ba2abcaa0bcee53eb4b816f57f6d5faddfb416598d40f2";
 const DIGEST_NAME = "SHA256SUM";
 const TAR_BLOCK = 512;
 const MAX_GAP = 64 * 1024;

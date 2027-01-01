@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Cloud } from "lucide-react";
+import { BookA, Cloud } from "lucide-react";
 import type { DictionaryInfo } from "@oleafly/backend-port";
 import type { ProofreadingSurface } from "@oleafly/editor";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
   type ProjectInfoSnapshot,
 } from "@/components/editor/project-info-data";
 import { currentLocale } from "@/i18n";
+import { documentDictionaryLocale } from "@/lib/proofreading/effective-locale";
 import { EMPTY_DOCUMENT_STATS } from "@/lib/document-stats";
 import { formatNumber } from "@/lib/intl";
 import { logError } from "@/lib/log";
@@ -119,7 +120,8 @@ function useDictionaryCatalog(): DictionaryInfo[] {
 function useEffectiveDictionaryLocale(): string {
   const project = useFilesStore((state) => state.projectDictionaryLocale);
   const global = useSettingsStore((state) => state.dictionaryLocale);
-  return effectiveDictionaryLocale({ project, global });
+  const preferred = effectiveDictionaryLocale({ project, global });
+  return documentDictionaryLocale(preferred) ?? preferred;
 }
 
 function ProofreadingNote({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -356,7 +358,7 @@ function LanguageSetupNotice() {
 }
 
 function ProjectSpellLanguage() {
-  const { t } = useTranslation(["common", "editor"]);
+  const { t } = useTranslation(["common", "editor", "settings"]);
   const projectId = useFilesStore((state) => state.projectId);
   const projectLocale = useFilesStore((state) => state.projectDictionaryLocale);
   const sharedInFolder = useFilesStore((state) => state.manifestHome === "folder");
@@ -448,6 +450,16 @@ function ProjectSpellLanguage() {
       <p className="pt-1 text-[0.625rem] leading-relaxed text-muted-foreground/70">
         {hint}
       </p>
+      <Button
+        type="button"
+        size="sm"
+        variant="secondary"
+        className="mt-2 h-7 w-full text-xs"
+        onClick={() => useSettingsStore.getState().openSettingsAt("dictionary")}
+      >
+        <BookA aria-hidden className="size-3.5" />
+        {t(($) => $.settings.downloads.dictionaries.heading)}
+      </Button>
     </>
   );
 }

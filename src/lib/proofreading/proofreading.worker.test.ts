@@ -229,6 +229,16 @@ describe("proofreading worker outcomes", () => {
     );
   });
 
+  it("reports the missing primary pack when grammar succeeds", async () => {
+    const combined = request(310, "combined");
+    combined.preferences.dictionaryLocale = "en_NZ";
+    expect(await analyze(combined)).toMatchObject({
+      type: "result",
+      status: "partial",
+      missingDictionaryLocales: ["en_NZ"],
+    });
+  });
+
   it("does not run the English grammar engine on a document checked in another language", async () => {
     mocks.dictionaryAvailable = true;
     mocks.spell.mockImplementation((word) => word !== "bety");

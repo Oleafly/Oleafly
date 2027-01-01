@@ -25,31 +25,13 @@ import { useSettingsStore } from "@/store/settings";
 import { Spinner } from "@/components/ui/spinner";
 import { CheckBadge } from "@/components/ui/check-badge";
 
-export function DictionaryLocalePicker() {
+export function useDictionaryDownload() {
   const { t } = useTranslation(["common", "settings", "shell"]);
-  const dictionaryLocale = useSettingsStore((state) => state.dictionaryLocale);
-  const setDictionaryLocale = useSettingsStore(
-    (state) => state.setDictionaryLocale,
-  );
   const offline = useSettingsStore((state) => state.offline);
-  const [entries, setEntries] = useState<DictionaryInfo[]>([]);
   const [busy, setBusy] = useState<DictionaryInfo | null>(null);
-
-  useEffect(() => {
-    loadDictionaryCatalog()
-      .then(setEntries)
-      .catch((error) => void logError("list spelling dictionaries", error));
-  }, []);
-
   const uiLocale = currentLocale();
-  const groups = groupDictionariesByLanguage(entries, uiLocale);
-  const selected = entries.find((entry) => entry.id === dictionaryLocale);
-  const selectedLabel = selected
-    ? dictionaryLabel(selected, uiLocale)
-    : dictionaryLocale;
-
   const download = useCallback(
-    async (entry: DictionaryInfo) => {
+    async (entry: DictionaryInfo, onInstalled: (entries: DictionaryInfo[]) => void) => {
       const name = dictionaryLabel(entry, uiLocale);
       if (offline) {
         toast.error(
@@ -60,8 +42,7 @@ export function DictionaryLocalePicker() {
       setBusy(entry);
       try {
         await installDictionaryPack(entry.id);
-        setEntries(await loadDictionaryCatalog());
-        setDictionaryLocale(entry.id);
+        onInstalled(await loadDictionaryCatalog());
         toast.success(
           t(($) => $.shell.settings.general.dictionary.downloaded, { name }),
         );
@@ -77,15 +58,40 @@ export function DictionaryLocalePicker() {
         setBusy(null);
       }
     },
-    [offline, setDictionaryLocale, t, uiLocale],
+    [offline, t, uiLocale],
   );
+  return { busy, download };
+}
+
+export function DictionaryLocalePicker() {
+  const { t } = useTranslation(["common", "settings", "shell"]);
+  const dictionaryLocale = useSettingsStore((state) => state.dictionaryLocale);
+  const setDictionaryLocale = useSettingsStore((state) => state.setDictionaryLocale);
+  const [entries, setEntries] = useState<DictionaryInfo[]>([]);
+  const { busy, download } = useDictionaryDownload();
+
+  useEffect(() => {
+    loadDictionaryCatalog()
+      .then(setEntries)
+      .catch((error) => void logError("list spelling dictionaries", error));
+  }, []);
+
+  const uiLocale = currentLocale();
+  const groups = groupDictionariesByLanguage(entries, uiLocale);
+  const selected = entries.find((entry) => entry.id === dictionaryLocale);
+  const selectedLabel = selected
+    ? dictionaryLabel(selected, uiLocale)
+    : dictionaryLocale;
 
   const choose = useCallback(
     (id: string) => {
       const entry = entries.find((candidate) => candidate.id === id);
       if (!entry) return;
       if (entry.state === "available") {
-        void download(entry);
+        void download(entry, (next) => {
+          setEntries(next);
+          setDictionaryLocale(entry.id);
+        });
         return;
       }
       setDictionaryLocale(id);

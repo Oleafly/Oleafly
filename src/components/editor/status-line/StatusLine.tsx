@@ -2,6 +2,8 @@ import { type ComponentProps, Fragment, memo, type MouseEvent, type ReactNode, u
 import { Trans, useTranslation } from "react-i18next";
 import {
   BookCheck,
+  BookA,
+  CircleArrowDown,
   CircleCheck,
   CircleX,
   Cpu,
@@ -98,6 +100,7 @@ const LINE_METRICS: ToolbarMetrics = {
 const SHOWN_PHASES: ReadonlySet<ProofreadingSurfaceState["phase"]> = new Set(["ready", "partial", "loading"]);
 
 const KEPT = {
+  dictionaries: 3,
   encoding: 1,
   spaces: 2,
   engine: 3,
@@ -112,6 +115,7 @@ const COLUMN_OF: Readonly<Record<keyof typeof KEPT, Column>> = {
   position: "start",
   problems: "start",
   words: "middle",
+  dictionaries: "middle",
   spelling: "middle",
   proofreading: "middle",
   engine: "end",
@@ -152,6 +156,10 @@ function showGoToLine() {
 
 function openSpellingSettings() {
   useSettingsStore.getState().openSettingsAt("general");
+}
+
+function openDictionaries() {
+  useSettingsStore.getState().openSettingsAt("dictionary");
 }
 
 async function revealVisualFinding(kind: FindingKind, spellcheck: boolean) {
@@ -272,11 +280,16 @@ function useFindings(path: string, surface: ProofreadingSurface) {
   const spellcheck = useSettingsStore((store) => store.spellcheck);
   const grammar = useSettingsStore((store) => store.harper);
   return useMemo(() => {
-    const current =
-      SHOWN_PHASES.has(state.phase) && state.identity?.path === path && state.identity.projectId === projectId;
-    if (!current) return { spelling: 0, style: 0 };
-    const counts = countProofreadingFindings(state.diagnostics);
-    return { spelling: spellcheck ? counts.spelling : 0, style: grammar ? counts.style : 0 };
+    const current = state.identity?.path === path && state.identity.projectId === projectId;
+    const counts = current && SHOWN_PHASES.has(state.phase)
+      ? countProofreadingFindings(state.diagnostics)
+      : { spelling: 0, style: 0 };
+    return {
+      spelling: spellcheck ? counts.spelling : 0,
+      style: grammar ? counts.style : 0,
+      locale: current && spellcheck ? state.activeDictionaryLocale : null,
+      missing: current && spellcheck ? state.missingDictionaryLocales : undefined,
+    };
   }, [grammar, path, projectId, spellcheck, state]);
 }
 
@@ -478,6 +491,24 @@ export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
       width: itemWidth(text),
       render: () => <StatusWords count={words} onButton={setWordsButton} />,
       renderMenu: menuItem("words", WholeWord, text, () => toggleProjectInfo(null)),
+    });
+  }
+
+  const dictionary = findings.missing?.[0] ?? findings.locale;
+  if (prose && dictionary) {
+    const Icon = findings.missing?.length ? CircleArrowDown : BookA;
+    const label = findings.missing?.length
+      ? t(($) => $.editor.projectInfo.spellLanguageNotDownloaded, { name: formatList(findings.missing) })
+      : `${t(($) => $.editor.projectInfo.spellLanguage)} · ${dictionary}`;
+    add("dictionaries", {
+      width: itemWidth(dictionary) + ICON_WITH_GAP,
+      render: () => (
+        <StatusItem label={label} name={label} onClick={openDictionaries}>
+          <Icon aria-hidden className={findings.missing?.length ? "text-amber-500" : undefined} />
+          {dictionary}
+        </StatusItem>
+      ),
+      renderMenu: menuItem("dictionaries", Icon, label, openDictionaries),
     });
   }
 

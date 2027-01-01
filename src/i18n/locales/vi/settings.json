@@ -1698,10 +1698,11 @@
       "tooltip": "Các gói mẫu bổ sung được tải khi cần để Oleafly nhỏ gọn. Hãy tải một gói ở đây để dùng mẫu ngoại tuyến, hoặc gỡ sau để giải phóng dung lượng."
     },
     "dictionaries": {
-      "empty": "Chưa tải thêm ngôn ngữ nào",
+      "empty": "Không có từ điển phù hợp",
       "heading": "Từ điển chính tả",
-      "note": "Hãy chọn một ngôn ngữ trong phần Chung để tải xuống. Năm gói có sẵn luôn dùng được và không được liệt kê ở đây.",
-      "tooltip": "Năm gói ngôn ngữ đi kèm Oleafly. Mọi ngôn ngữ khác được tải khi cần lúc bạn chọn làm từ điển chính tả và được giữ ở đây để dùng ngoại tuyến sau đó. Gỡ một gói sẽ giải phóng dung lượng và quay về thiết lập của ứng dụng."
+      "search": "Tìm theo ngôn ngữ hoặc mã",
+      "note": "Tải ngôn ngữ để dùng ngoại tuyến. Chọn một từ điển để đặt làm mặc định.",
+      "tooltip": "Trong mã nguồn LaTeX, trình kiểm tra chính tả tuân theo Babel, Polyglossia, \\selectlanguage và \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Không thể tải phông chữ.",

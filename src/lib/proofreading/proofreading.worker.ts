@@ -17,6 +17,7 @@ import {
   type ProofreadingDiagnostic,
   type ProofreadingCancelRequest,
   type ProofreadingDictionaryDelivery,
+  type ProofreadingDictionaryRequest,
   type ProofreadingError,
   type ProofreadingIdentity,
   type ProofreadingRequest,
@@ -40,7 +41,8 @@ import {
   isRepeatedWord,
   maskLatexForProseRegions,
   maskTypstForProseRegions,
-  spellcheckRanges,
+  latexSpellingProse,
+  type LatexLanguageChange,
   type MaskSpan,
   markdownSpellcheckRanges,
   markdownToProse,
@@ -51,8 +53,10 @@ import {
   isSessionIgnoredWord,
 } from "./ignored";
 import { harperDialectFor } from "./dialects";
+import { latexDictionaryLocale } from "./latex-language";
 import {
   DictionaryLoadError,
+  isBundledDictionaryLocale,
   loadHunspellDictionary,
   normalizeDictionaryLocaleId,
   type DictionaryPayload,
@@ -69,7 +73,7 @@ interface WorkerScope {
     listener: (event: MessageEvent<unknown>) => void,
   ): void;
   postMessage(
-    message: ProofreadingWorkerResponse | ProofreadingSuggestResult,
+    message: ProofreadingWorkerResponse | ProofreadingSuggestResult | ProofreadingDictionaryRequest,
   ): void;
   close(): void;
   location: Location;
@@ -182,6 +186,7 @@ function resultResponse(
   options: {
     message?: string;
     activeDictionaryLocale?: string;
+    missingDictionaryLocales?: string[];
     truncated?: boolean;
   } = {},
 ): ProofreadingResult {
@@ -343,7 +348,7 @@ function grammarInput(request: ProofreadingRequest): GrammarInput {
         ? maskLatexForProseRegions(request.text)
         : maskTypstForProseRegions(request.text);
     return {
-      prose,
+      prose: request.format === "latex" ? primaryLanguageProse(request, prose) : prose,
       map: null,
       language: "plaintext",
       masked,
@@ -368,6 +373,28 @@ const proseWordsByRequest = new WeakMap<
   SpellingWord[]
 >();
 
+const languageChanges = new WeakMap<ProofreadingRequest, LatexLanguageChange[]>();
+
+function changesFor(request: ProofreadingRequest): LatexLanguageChange[] {
+  if (request.format !== "latex") return [];
+  proseWords(request);
+  return languageChanges.get(request) ?? [];
+}
+
+// Grammar engines receive only the base language, with source offsets intact.
+function primaryLanguageProse(request: ProofreadingRequest, prose: string): string {
+  const changes = changesFor(request);
+  if (!changes.length) return prose;
+  const primary = activeDictionaryLocaleFor(request);
+  const out = prose.split("");
+  for (const [index, { from, language }] of changes.entries()) {
+    if (language === null || latexDictionaryLocale(language, primary) === primary) continue;
+    const to = changes[index + 1]?.from ?? out.length;
+    for (let i = from; i < to; i++) if (out[i] !== "\n") out[i] = " ";
+  }
+  return out.join("");
+}
+
 function proseWords(request: ProofreadingRequest): SpellingWord[] {
   const known = proseWordsByRequest.get(request);
   if (known) return known;
@@ -378,7 +405,9 @@ function proseWords(request: ProofreadingRequest): SpellingWord[] {
 
 function findProseWords(request: ProofreadingRequest): SpellingWord[] {
   if (request.format === "latex") {
-    return spellcheckRanges(request.text);
+    const { words, changes } = latexSpellingProse(request.text);
+    languageChanges.set(request, changes);
+    return words;
   }
   if (request.format === "markdown") {
     return markdownSpellcheckRanges(request.text);
@@ -995,28 +1024,90 @@ function spellingDiagnostic(
   };
 }
 
-async function spellingDiagnostics(
+// The queue processes one document at a time. Ask for each extra pack only
+// when needed so even a multilingual book fits the two-checker cache.
+let waitingForPack: { locale: string; finish: () => void } | null = null;
+
+function requestLocalPack(requestId: number, locale: string): Promise<void> {
+  return new Promise((finish) => {
+    waitingForPack = { locale, finish };
+    workerScope.postMessage({
+      protocolVersion: PROOFREADING_PROTOCOL_VERSION,
+      type: "dictionary-needed",
+      requestId,
+      locale,
+    });
+  });
+}
+
+function wordsByDictionary(request: ProofreadingRequest): Map<string, SpellingWord[]> {
+  const primary = activeDictionaryLocaleFor(request);
+  const words = proseWords(request);
+  const changes = changesFor(request);
+  if (!changes.length) return new Map([[primary, words]]);
+  const groups = new Map<string, SpellingWord[]>([[primary, []]]);
+  let index = 0;
+  let locale: string | null = primary;
+  for (const word of words) {
+    while (index < changes.length && changes[index].from <= word.from) {
+      const { language } = changes[index++];
+      locale = language === null ? primary : latexDictionaryLocale(language, primary);
+    }
+    if (!locale) continue;
+    const group = groups.get(locale);
+    if (group) group.push(word);
+    else groups.set(locale, [word]);
+  }
+  if (!groups.get(primary)?.length && groups.size > 1) groups.delete(primary);
+  return groups;
+}
+
+async function spellingDiagnostics(request: ProofreadingRequest, keys: AnalyzeKeys) {
+  const groups = wordsByDictionary(request);
+  const primary = activeDictionaryLocaleFor(request);
+  const missing: string[] = [];
+  const diagnostics: ProofreadingDiagnostic[] = [];
+  let deadline: number | undefined;
+  for (const [locale, words] of groups) {
+    if (locale !== primary && !isBundledDictionaryLocale(locale) &&
+      !deliveredDictionaries.has(locale) && !spellcheckers.has(locale)) {
+      await requestLocalPack(request.requestId, locale);
+      throwIfSuperseded(request, keys.key);
+    }
+    const loaded = spellcheckerFor(locale);
+    let spellchecker: Hunspell;
+    try {
+      spellchecker = await loaded;
+    } catch (error) {
+      if (groups.size === 1 && locale === primary) throw error;
+      missing.push(locale);
+      continue;
+    }
+    deadline ??= performance.now() + SUGGESTION_BUDGET_MS;
+    const session = { loaded, spellchecker, correctness: new Map<string, boolean>() };
+    await checkWords(request, keys, session, locale, words, deadline, diagnostics);
+  }
+  if (groups.size > 1) diagnostics.sort((left, right) => left.from - right.from);
+  return { diagnostics, missing };
+}
+
+async function checkWords(
   request: ProofreadingRequest,
   keys: AnalyzeKeys,
-): Promise<ProofreadingDiagnostic[]> {
+  session: SpellingSession,
+  locale: string,
+  words: SpellingWord[],
+  deadline: number,
+  diagnostics: ProofreadingDiagnostic[],
+): Promise<void> {
   const { ignored } = keys;
-  const locale = activeDictionaryLocaleFor(request);
-  const safeLocale = normalizeDictionaryLocaleId(locale);
-  const loaded = spellcheckerFor(safeLocale);
-  const session: SpellingSession = {
-    loaded,
-    spellchecker: await loaded,
-    correctness: new Map<string, boolean>(),
-  };
-  const diagnostics: ProofreadingDiagnostic[] = [];
-  const deadline = performance.now() + SUGGESTION_BUDGET_MS;
   let nextCancellationCheck = performance.now() + CANCELLATION_CHECK_MS;
-  for (const range of proseWords(request)) {
+  for (const range of words) {
     if (performance.now() >= nextCancellationCheck) {
       await yieldToMessages();
       throwIfSuperseded(request, keys.key);
-      if (spellcheckers.get(safeLocale) !== session.loaded) {
-        session.loaded = spellcheckerFor(safeLocale);
+      if (spellcheckers.get(locale) !== session.loaded) {
+        session.loaded = spellcheckerFor(locale);
         session.spellchecker = await session.loaded;
         session.correctness.clear();
       }
@@ -1029,9 +1120,10 @@ async function spellingDiagnostics(
       range.word,
       deadline,
     );
-    diagnostics.push(spellingDiagnostic(range, suggestions));
+    const diagnostic = spellingDiagnostic(range, suggestions);
+    if (locale !== activeDictionaryLocaleFor(request)) diagnostic.dictionaryLocale = locale;
+    diagnostics.push(diagnostic);
   }
-  return diagnostics;
 }
 
 function validSuggestRequest(request: ProofreadingSuggestRequest): boolean {
@@ -1220,10 +1312,14 @@ async function analyzeSpellingMode(
   keys: AnalyzeKeys,
 ): Promise<ProofreadingResult | ProofreadingError> {
   try {
-    const diagnostics = guardProofreadingDiagnostics(
-      await spellingDiagnostics(request, keys),
-      request.text,
-    );
+    const spelling = await spellingDiagnostics(request, keys);
+    const diagnostics = guardProofreadingDiagnostics(spelling.diagnostics, request.text);
+    if (spelling.missing.length) {
+      return resultResponse(request, "partial", diagnostics, {
+        activeDictionaryLocale: activeDictionaryLocaleFor(request),
+        missingDictionaryLocales: spelling.missing,
+      });
+    }
     writeCache(keys.key, request.text, keys.ignoredKey, diagnostics);
     return resultResponse(request, "ready", diagnostics, {
       activeDictionaryLocale: activeDictionaryLocaleFor(request),
@@ -1291,7 +1387,7 @@ async function analyzeCombinedMode(
         ? grammarResult.value.diagnostics
         : []),
       ...(spellingResult.status === "fulfilled"
-        ? spellingResult.value
+        ? spellingResult.value.diagnostics
         : []),
     ].sort(
       (left, right) =>
@@ -1311,9 +1407,18 @@ async function analyzeCombinedMode(
     spellingResult.status === "rejected",
     malformedLintCount,
   );
-  if (reasons.length > 0) {
+  const missing = spellingResult.status === "fulfilled" ? spellingResult.value.missing : [];
+  if (spellingResult.status === "rejected" &&
+    spellingResult.reason instanceof DictionaryLoadError &&
+    spellingResult.reason.reason === "not_installed") {
+    missing.push(activeDictionaryLocaleFor(request));
+  }
+  if (reasons.length > 0 || missing.length) {
     return resultResponse(request, "partial", diagnostics, {
-      message: `Partial proofreading: ${reasons.join(", ")}. Valid findings are still shown.`,
+      ...(missing.length ? { missingDictionaryLocales: missing } : {}),
+      ...(reasons.length ? {
+        message: `Partial proofreading: ${reasons.join(", ")}. Valid findings are still shown.`,
+      } : {}),
       ...(spellingResult.status === "fulfilled"
         ? { activeDictionaryLocale: activeDictionaryLocaleFor(request) }
         : {}),
@@ -1447,9 +1552,10 @@ workerScope.addEventListener("message", (event) => {
     workerScope.close();
     return;
   }
-  if (message.type === "dictionary") {
+  if (message.type === "dictionary" || message.type === "dictionary-unavailable") {
     const delivery = message as ProofreadingDictionaryDelivery;
     if (
+      message.type === "dictionary" &&
       typeof delivery.locale === "string" &&
       delivery.aff instanceof Uint8Array &&
       delivery.dic instanceof Uint8Array
@@ -1458,6 +1564,10 @@ workerScope.addEventListener("message", (event) => {
         aff: delivery.aff,
         dic: delivery.dic,
       });
+    }
+    if (waitingForPack && waitingForPack.locale === message.locale) {
+      waitingForPack.finish();
+      waitingForPack = null;
     }
     return;
   }

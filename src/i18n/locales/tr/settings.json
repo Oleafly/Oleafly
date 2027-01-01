@@ -1709,10 +1709,11 @@
       "tooltip": "Oleafly küçük kalsın diye ek şablon paketleri istendiğinde indirilir. Bir paketin şablonlarını çevrimdışı kullanmak için paketi buradan indirin ya da yer açmak için sonradan kaldırın."
     },
     "dictionaries": {
-      "empty": "Henüz ek dil indirilmedi",
+      "empty": "Eşleşen sözlük yok",
       "heading": "Yazım sözlükleri",
-      "note": "Bir dili indirmek için Genel bölümünden seçin. Birlikte gelen beş paket her zaman kullanılabilir ve burada listelenmez.",
-      "tooltip": "Oleafly ile beş dil paketi gelir. Diğer diller, yazım sözlüğü olarak seçtiğinizde istendiğinde indirilir ve sonrasında çevrimdışı çalışsın diye burada tutulur. Birini kaldırmak yer açar ve uygulama ayarına döner."
+      "search": "Dile veya koda göre ara",
+      "note": "Çevrimdışı kullanım için dilleri indirin. Varsayılan olarak kullanacağınız sözlüğü seçin.",
+      "tooltip": "LaTeX kaynak kodunda yazım denetimi Babel, Polyglossia, \\selectlanguage ve \\foreignlanguage ayarlarını izler."
     },
     "errors": {
       "fontDownloadFailed": "Yazı tipi indirilemedi.",

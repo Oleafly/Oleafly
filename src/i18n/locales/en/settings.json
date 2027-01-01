@@ -1709,10 +1709,11 @@
       "tooltip": "Extra template packs are downloaded on demand so Oleafly stays small. Download a pack here to use its templates offline, or remove them later to free space."
     },
     "dictionaries": {
-      "empty": "No extra languages are downloaded yet",
+      "empty": "No matching dictionaries",
       "heading": "Spelling dictionaries",
-      "note": "Pick a language in the General section to download it. The five included packs are always available and are not listed here.",
-      "tooltip": "Five language packs are included with Oleafly. Any other language is downloaded on demand when you pick it as your spelling dictionary, and is kept here so it works offline afterwards. Removing one frees the space and falls back to the app setting."
+      "search": "Search by language or code",
+      "note": "Download languages for offline use. Select a dictionary to make it the default.",
+      "tooltip": "In LaTeX source, spelling follows Babel, Polyglossia, \\selectlanguage and \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Couldn't download the font.",

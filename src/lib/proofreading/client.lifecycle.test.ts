@@ -107,6 +107,26 @@ beforeEach(() => {
 });
 
 describe("proofreading worker lifecycle", () => {
+  it("answers requests for local language packs, including missing and cancelled ones", async () => {
+    void proofreadDocument({ ...input("mixed.tex", "source", "en_US"), format: "latex" }).catch(() => undefined);
+    const worker = latest();
+    const { requestId } = worker.posted[0] as ProofreadingRequest;
+    const ask = (locale: string) => worker.emit("message", new MessageEvent("message", {
+      data: { protocolVersion: PROOFREADING_PROTOCOL_VERSION, type: "dictionary-needed", requestId, locale },
+    }));
+    ask("es_ES");
+    await tick();
+    expect(kinds(worker)).toContain("dictionary:es_ES");
+    mocks.readDictionary.mockRejectedValueOnce(new Error("not installed"));
+    ask("ca_ES");
+    await tick();
+    expect(worker.posted.at(-1)).toMatchObject({ type: "dictionary-unavailable", locale: "ca_ES" });
+    cancelProofreading("source");
+    ask("it_IT");
+    expect(worker.posted.at(-1)).toMatchObject({ type: "dictionary-unavailable", locale: "it_IT" });
+    expect(mocks.readDictionary).toHaveBeenCalledTimes(2);
+  });
+
   it("lets an idle worker go at once when asked, and starts a fresh one for the next check", () => {
     void proofreadDocument(input("c.tex", "source", "en_US")).catch(() => undefined);
     const worker = latest();
@@ -303,5 +323,6 @@ describe("proofreading worker lifecycle", () => {
     const status = useProofreadingStore.getState().source;
     expect(status.phase).toBe("unavailable");
     expect(status.retryable).toBe(false);
+    expect(status.missingDictionaryLocales).toEqual(["hu_HU"]);
   });
 });

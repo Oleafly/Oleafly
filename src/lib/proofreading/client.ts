@@ -2,6 +2,7 @@ import { i18n } from "@/i18n";
 import {
   PROOFREADING_LIMITS,
   PROOFREADING_PROTOCOL_VERSION,
+  isProofreadingDictionaryRequest,
   isProofreadingSuggestResult,
   isProofreadingWorkerResponse,
   sameProofreadingIdentity,
@@ -606,6 +607,22 @@ class ProofreadingWorkerClient {
   }
 
   private handleMessage(event: MessageEvent<unknown>) {
+    if (isProofreadingDictionaryRequest(event.data)) {
+      // Only read local packs. Opening a document must never start a download.
+      const { locale, requestId } = event.data;
+      const worker = this.worker;
+      if (!worker) return;
+      const unavailable = () => {
+        if (this.worker === worker) worker.postMessage({
+          protocolVersion: PROOFREADING_PROTOCOL_VERSION,
+          type: "dictionary-unavailable",
+          locale,
+        });
+      };
+      if (!this.pending.has(requestId)) unavailable();
+      else void this.deliverDictionary(worker, locale).catch(unavailable);
+      return;
+    }
     if (isProofreadingSuggestResult(event.data)) {
       this.settleSuggestions(event.data.requestId, event.data.suggestions);
       return;
@@ -681,6 +698,9 @@ class ProofreadingWorkerClient {
             ? "unavailable"
             : "error",
           event.data.error.retryable,
+          event.data.error.code === "initialization_failed" && !event.data.error.retryable
+            ? pending.request.preferences.dictionaryLocale
+            : undefined,
         );
       pending.reject(error);
     }

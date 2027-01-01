@@ -104,8 +104,11 @@ const limits = {
   // errors and partial PDFs: about 5 KB of English strings, and the compile
   // state behind the preview's label and buttons. The options themselves load
   // with Settings. The entry measures 5,382,233 bytes with them.
-  largestJavaScript: 5_385_000,
-  entryJavaScript: 5_385_000,
+  // +15 KB for reading Babel and Polyglossia from the preamble, tracking
+  // language switches and showing missing dictionaries in the editor.
+  // The entry measures 5,397,132 bytes on both Linux and Windows.
+  largestJavaScript: 5_400_000,
+  entryJavaScript: 5_400_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
@@ -291,7 +294,9 @@ const limits = {
   // +20 KB, on top of 29,790,000, for the entry growth above, the compiler
   // options in Settings and the texts translated from English. The graph
   // measures 29,797,813 bytes on macOS, and about 2 KB more on Windows.
-  totalJavaScript: 29_810_000,
+  // +15 KB for the entry growth above, the multilingual spelling worker,
+  // dictionary search and translations. The graph measures 29,820,216 bytes.
+  totalJavaScript: 29_825_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.

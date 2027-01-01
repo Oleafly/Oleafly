@@ -212,7 +212,7 @@ setSpellHost({
     }),
   presentDiagnostics: proofreadingPresentationDiagnostics,
   getDictionaryLocale: currentDictionaryLocale,
-  suggest: (word) => suggestSpelling(word, currentDictionaryLocale()),
+  suggest: (word, locale) => suggestSpelling(word, locale ?? currentDictionaryLocale()),
   cancelProofreading,
   isSessionIgnored: isSessionIgnoredWord,
   isWordIgnored,

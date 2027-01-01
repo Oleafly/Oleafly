@@ -107,6 +107,17 @@ beforeAll(async () => {
 }, 30_000);
 
 describe("spelling with the real dictionaries", () => {
+  it("uses only the specified dictionary for each span and keeps source order", async () => {
+    const text = "Straße \\foreignlanguage{french}{bonjour Straße bonjuor} bonjour " +
+      "\\selectlanguage{french}bonjour";
+    const result = await spell("de_DE", text);
+    expect(flagged(result)).toEqual(["Straße", "bonjuor", "bonjour"]);
+    expect(result.diagnostics[0].from).toBe(text.indexOf("Straße", 1));
+    expect(result.diagnostics[1].dictionaryLocale).toBe("fr_FR");
+    expect(result.diagnostics[1].suggestions.map((item) => item.text)).toContain("bonjour");
+    expect(result.diagnostics[2].from).toBe(text.indexOf("bonjour", text.indexOf("bonjuor")));
+  }, 30_000);
+
   it("accepts German words with umlauts and ß", async () => {
     const result = await spell(
       "de_DE",

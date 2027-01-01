@@ -60,6 +60,7 @@ export interface ProofreadingDiagnostic {
   word: string;
   suggestions: ProofreadingSuggestion[];
   suggestionsDeferred?: boolean;
+  dictionaryLocale?: string;
   rule: string | null;
 }
 
@@ -105,6 +106,7 @@ export interface ProofreadingResult {
   diagnostics: ProofreadingDiagnostic[];
   message?: string;
   activeDictionaryLocale?: string;
+  missingDictionaryLocales?: string[];
   truncated?: boolean;
   prose?: ProofreadingProse;
 }
@@ -130,6 +132,13 @@ export interface ProofreadingDictionaryDelivery {
   locale: string;
   aff: Uint8Array;
   dic: Uint8Array;
+}
+
+export interface ProofreadingDictionaryRequest {
+  protocolVersion: typeof PROOFREADING_PROTOCOL_VERSION;
+  type: "dictionary-needed";
+  requestId: number;
+  locale: string;
 }
 
 export interface ProofreadingSuggestRequest {
@@ -159,6 +168,11 @@ export interface ProofreadingCancelRequest {
 export type ProofreadingWorkerRequest =
   | ProofreadingRequest
   | ProofreadingDictionaryDelivery
+  | {
+      protocolVersion: typeof PROOFREADING_PROTOCOL_VERSION;
+      type: "dictionary-unavailable";
+      locale: string;
+    }
   | ProofreadingSuggestRequest
   | ProofreadingCancelRequest
   | {
@@ -218,6 +232,19 @@ function validResponseIdentity(value: unknown): boolean {
 }
 
 const DICTIONARY_LOCALE_SHAPE = /^[A-Za-z]{2,3}(?:_[A-Za-z]{2,4})?$/u;
+
+function validLocale(value: unknown): value is string {
+  return typeof value === "string" && DICTIONARY_LOCALE_SHAPE.test(value);
+}
+
+export function isProofreadingDictionaryRequest(value: unknown): value is ProofreadingDictionaryRequest {
+  if (!value || typeof value !== "object") return false;
+  const request = value as Record<string, unknown>;
+  return request.type === "dictionary-needed" &&
+    request.protocolVersion === PROOFREADING_PROTOCOL_VERSION &&
+    typeof request.requestId === "number" && Number.isSafeInteger(request.requestId) &&
+    request.requestId > 0 && validLocale(request.locale);
+}
 
 function validSuggestion(value: unknown): boolean {
   if (!value || typeof value !== "object") return false;
@@ -302,9 +329,10 @@ export function isProofreadingWorkerResponse(
       diagnostics.length !== 0) ||
     (message !== undefined &&
       (typeof message !== "string" || message.length > 2_048)) ||
-    (activeDictionaryLocale !== undefined &&
-      (typeof activeDictionaryLocale !== "string" ||
-        !DICTIONARY_LOCALE_SHAPE.test(activeDictionaryLocale))) ||
+    (activeDictionaryLocale !== undefined && !validLocale(activeDictionaryLocale)) ||
+    (candidate.missingDictionaryLocales !== undefined &&
+      (!Array.isArray(candidate.missingDictionaryLocales) ||
+        !candidate.missingDictionaryLocales.every(validLocale))) ||
     (truncated !== undefined && typeof truncated !== "boolean")
   ) {
     return false;
@@ -340,6 +368,7 @@ export function isProofreadingWorkerResponse(
       word.length > PROOFREADING_LIMITS.grammarCharacters ||
       !Array.isArray(suggestions) ||
       suggestions.length > 8 ||
+      (diagnostic.dictionaryLocale !== undefined && !validLocale(diagnostic.dictionaryLocale)) ||
       (diagnostic.suggestionsDeferred !== undefined &&
         typeof diagnostic.suggestionsDeferred !== "boolean")
     ) {

@@ -1720,10 +1720,11 @@
       "tooltip": "Os pacotes extras de modelos são baixados sob demanda para o Oleafly continuar leve. Baixe um pacote aqui para usar os modelos dele offline, ou remova depois para liberar espaço."
     },
     "dictionaries": {
-      "empty": "Nenhum idioma extra foi baixado ainda",
+      "empty": "Nenhum dicionário encontrado",
       "heading": "Dicionários ortográficos",
-      "note": "Escolha um idioma na seção Geral para baixá-lo. Os cinco pacotes incluídos estão sempre disponíveis e não aparecem aqui.",
-      "tooltip": "Cinco pacotes de idioma vêm com o Oleafly. Qualquer outro idioma é baixado sob demanda quando você o escolhe como dicionário ortográfico e fica guardado aqui, para funcionar offline depois. Remover um libera o espaço e volta para a configuração do aplicativo."
+      "search": "Buscar por idioma ou código",
+      "note": "Baixe idiomas para usar offline. Selecione um dicionário para defini-lo como padrão.",
+      "tooltip": "No código LaTeX, a verificação ortográfica segue Babel, Polyglossia, \\selectlanguage e \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Não foi possível baixar a fonte.",

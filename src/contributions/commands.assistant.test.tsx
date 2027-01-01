@@ -50,7 +50,8 @@ describe("assistant and shortcut commands", () => {
     const [blank] = tabs.tabs("thesis-1");
     tabs.updateTab("thesis-1", blank.id, { conversation: { kind: "builtin", chatId: "chat-1" } });
     chat?.run(project);
-    await vi.waitFor(() => expect(useAgentTabs.getState().tabs("thesis-1")).toHaveLength(2));
+    await vi.dynamicImportSettled();
+    expect(useAgentTabs.getState().tabs("thesis-1")).toHaveLength(2);
     const opened = useAgentTabs.getState().activeTabId("thesis-1");
     expect(opened).not.toBe(blank.id);
     expect(mocks.revealAssistant).toHaveBeenCalled();

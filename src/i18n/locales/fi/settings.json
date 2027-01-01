@@ -1709,10 +1709,11 @@
       "tooltip": "Lisämallipohjapaketit ladataan tarvittaessa, jotta Oleafly pysyy pienenä. Lataa paketti täällä, niin sen mallipohjia voi käyttää ilman verkkoa, tai poista ne myöhemmin tilan vapauttamiseksi."
     },
     "dictionaries": {
-      "empty": "Lisäkieliä ei ole vielä ladattu",
+      "empty": "Vastaavia sanakirjoja ei löytynyt",
       "heading": "Oikolukusanakirjat",
-      "note": "Valitse kieli Yleiset-osiossa, niin se ladataan. Viisi mukana tulevaa pakettia ovat aina käytettävissä eikä niitä listata tässä.",
-      "tooltip": "Oleaflyn mukana tulee viisi kielipakettia. Mikä tahansa muu kieli ladataan tarvittaessa, kun valitset sen oikolukusanakirjaksi, ja se säilytetään täällä, jotta se toimii jatkossa ilman verkkoa. Poistaminen vapauttaa tilan ja palaa sovelluksen asetukseen."
+      "search": "Hae kielen tai koodin mukaan",
+      "note": "Lataa kielet offline-käyttöön. Valitse oletussanakirja.",
+      "tooltip": "LaTeX-lähdekoodin oikeinkirjoituksen tarkistus noudattaa Babelin ja Polyglossian asetuksia sekä komentoja \\selectlanguage ja \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Fonttia ei voitu ladata.",

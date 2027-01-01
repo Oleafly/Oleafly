@@ -1709,10 +1709,11 @@
       "tooltip": "Extra mallpaket laddas ner vid behov så att Oleafly förblir litet. Ladda ner ett paket här för att använda dess mallar offline, eller ta bort dem senare för att frigöra utrymme."
     },
     "dictionaries": {
-      "empty": "Inga extra språk är nedladdade än",
+      "empty": "Inga matchande ordlistor",
       "heading": "Stavningsordlistor",
-      "note": "Välj ett språk i avsnittet Allmänt för att ladda ner det. De fem medföljande paketen är alltid tillgängliga och listas inte här.",
-      "tooltip": "Fem språkpaket följer med Oleafly. Alla andra språk laddas ner vid behov när du väljer dem som stavningsordlista, och sparas här så att de fungerar offline efteråt. Att ta bort ett frigör utrymmet och gör att appens inställning används i stället."
+      "search": "Sök efter språk eller kod",
+      "note": "Ladda ner språk för användning offline. Välj en ordlista som standard.",
+      "tooltip": "I LaTeX-källkoden följer stavningskontrollen Babel, Polyglossia, \\selectlanguage och \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Det gick inte att ladda ner typsnittet.",

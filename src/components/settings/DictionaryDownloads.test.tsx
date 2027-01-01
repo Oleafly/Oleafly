@@ -10,6 +10,7 @@ import { useSettingsStore } from "@/store/settings";
 const mocks = vi.hoisted(() => ({
   listDictionaries: vi.fn<() => Promise<DictionaryInfo[]>>(),
   removeDictionary: vi.fn<(id: string) => Promise<void>>(),
+  installDictionary: vi.fn<(id: string) => Promise<void>>(),
   setProjectDictionaryLocaleCmd: vi.fn(),
   resetProjectDictionaryLocaleOnDeviceCmd: vi.fn(),
   forgetProofreadingDictionary: vi.fn((_locale: string) => false),
@@ -21,6 +22,7 @@ vi.mock("@/lib/tauri", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tauri")>()),
   listDictionaries: mocks.listDictionaries,
   removeDictionary: mocks.removeDictionary,
+  installDictionary: mocks.installDictionary,
   setProjectDictionaryLocaleCmd: mocks.setProjectDictionaryLocaleCmd,
   resetProjectDictionaryLocaleOnDeviceCmd: mocks.resetProjectDictionaryLocaleOnDeviceCmd,
 }));
@@ -84,7 +86,7 @@ beforeEach(async () => {
   mocks.resetProjectDictionaryLocaleOnDeviceCmd.mockImplementation(
     async (_projectId: string) => projectMeta(null),
   );
-  useSettingsStore.setState({ dictionaryLocale: ITALIAN });
+  useSettingsStore.setState({ dictionaryLocale: ITALIAN, offline: false });
   useFilesStore.setState({
     projectId: "guide",
     manifestHome: "library",
@@ -123,6 +125,39 @@ async function removeSpanish() {
 }
 
 describe("downloaded dictionaries", () => {
+  it("finds a language by its own name, installs it and keeps the default until selected", async () => {
+    const user = userEvent.setup();
+    mocks.listDictionaries.mockResolvedValue(catalog("available"));
+    await refreshDictionaryCatalog();
+    mocks.installDictionary.mockImplementation(async () => {
+      mocks.listDictionaries.mockResolvedValue(catalog("installed"));
+    });
+    const recorded = recordProofreadingEvents();
+    render(<DictionaryDownloads />);
+    const search = screen.getByRole("searchbox");
+    await user.type(search, "español");
+    expect(screen.queryByText("Italian (Italy)")).toBeNull();
+    await user.click(await screen.findByRole("button", { name: "Download Spanish (Spain)" }));
+    const radio = await screen.findByRole("radio", { name: "Spanish (Spain)" });
+    recorded.stop();
+    expect(mocks.installDictionary).toHaveBeenCalledWith(SPANISH);
+    expect(recorded.events).toEqual(["dictionaryInstalled"]);
+    expect(useSettingsStore.getState().dictionaryLocale).toBe(ITALIAN);
+    await user.click(radio);
+    expect(useSettingsStore.getState().dictionaryLocale).toBe(SPANISH);
+    await user.type(search, "xxx");
+    expect(screen.getByText("No matching dictionaries")).toBeInTheDocument();
+  });
+
+  it("does not fetch an extra language in offline mode", async () => {
+    mocks.listDictionaries.mockResolvedValue(catalog("available"));
+    await refreshDictionaryCatalog();
+    useSettingsStore.setState({ offline: true });
+    render(<DictionaryDownloads />);
+    await userEvent.click(await screen.findByRole("button", { name: "Download Spanish (Spain)" }));
+    expect(mocks.installDictionary).not.toHaveBeenCalled();
+  });
+
   it("names the dictionary when it cannot be removed and keeps the backend detail in the log", async () => {
     const failure = new Error("That spelling dictionary could not be removed.");
     mocks.removeDictionary.mockRejectedValue(failure);

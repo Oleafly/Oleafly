@@ -122,6 +122,7 @@ import {
 import { useTourStore } from "@/store/tours";
 import { ProofreadingDictionarySection } from "@/components/settings/ProofreadingDictionarySection";
 import { DictionaryLocalePicker } from "@/components/settings/DictionaryLocalePicker";
+import { DictionaryDownloads } from "@/components/settings/DictionaryDownloads";
 import { useSettingsTab } from "@/components/settings/use-settings-tab";
 import { AppearanceSection } from "@/components/settings/AppearanceSection";
 import { CheckpointToggles } from "@/components/settings/CheckpointToggles";
@@ -1550,7 +1551,12 @@ export function SettingsModal() {
 }
 
 function DictionarySection() {
-  return <ProofreadingDictionarySection />;
+  return (
+    <div className="space-y-6">
+      <DictionaryDownloads />
+      <ProofreadingDictionarySection />
+    </div>
+  );
 }
 
 

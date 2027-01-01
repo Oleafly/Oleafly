@@ -465,8 +465,34 @@ endings, and keeps the originals in its data folder.
   network needs https. English stays with Harper unless you choose LanguageTool
   for it. The requests go through `src-tauri/src/language_tool.rs`, and offline mode
   allows only a server on this computer.
-- `% !TeX spellcheck = de-DE` near the top of a file, or of the main document,
-  sets the spelling language, as in TeXstudio. It wins over the project's choice.
+- Click the language code in the status bar or open **Settings > Dictionary**
+  to find spelling dictionaries. Search by name, native name or code, such as
+  `català`, `español` or `en-GB`. Downloading a pack here keeps the current
+  default. Select its radio button to change the default. The same catalog
+  is available in **Settings > Downloads > Dictionaries**.
+- In LaTeX, a `% !TeX spellcheck = de-DE` comment in the file or main document
+  sets the initial language. Otherwise Oleafly reads Babel's `main` option or
+  last language, or Polyglossia's `\setmainlanguage` or `\setdefaultlanguage`.
+  Without a recognized declaration it uses the project or app setting.
+- Source mode follows literal `\selectlanguage`, `\foreignlanguage` and
+  `otherlanguage` or `otherlanguage*` environments. In the example below,
+  spelling switches from Catalan to Spanish for two words, returns to Catalan
+  and then switches to English for the rest of the document.
+
+  ```tex
+  \documentclass{article}
+  \usepackage[english,spanish,main=catalan]{babel}
+  \begin{document}
+  Bon dia. \foreignlanguage{spanish}{Buenos días.} Fins demà.
+  \selectlanguage{english}
+  Goodbye.
+  \end{document}
+  ```
+
+  Each passage uses one dictionary. If a pack is missing, click its code in
+  the status bar to find it at the top of the list. Other languages continue
+  to work. Opening the file never downloads a dictionary. Custom macros are
+  not expanded. Visual mode and grammar checks use the initial language.
 - Two checkers share one worker pass. Hunspell owns spelling against the
   selected dictionary pack. Harper owns grammar and style.
 - Five dictionary packs ship with the app: English (United States, United

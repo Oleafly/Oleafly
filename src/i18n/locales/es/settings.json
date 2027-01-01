@@ -1720,10 +1720,11 @@
       "tooltip": "Los packs de plantillas adicionales se descargan cuando hacen falta para que Oleafly siga siendo ligero. Descarga aquí un pack para usar sus plantillas sin conexión, o quítalo luego para liberar espacio."
     },
     "dictionaries": {
-      "empty": "Todavía no has descargado ningún idioma adicional",
+      "empty": "No hay diccionarios que coincidan",
       "heading": "Diccionarios ortográficos",
-      "note": "Elige un idioma en la sección General para descargarlo. Los cinco packs incluidos están siempre disponibles y no aparecen aquí.",
-      "tooltip": "Oleafly incluye cinco packs de idioma. Cualquier otro se descarga cuando lo eliges como diccionario ortográfico y se guarda aquí para que funcione sin conexión. Si quitas uno, liberas el espacio y se vuelve al ajuste de la aplicación."
+      "search": "Buscar por idioma o código",
+      "note": "Descarga idiomas para usarlos sin conexión. Selecciona un diccionario para establecerlo como predeterminado.",
+      "tooltip": "En el código LaTeX, la corrección sigue a Babel, Polyglossia, \\selectlanguage y \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "No se pudo descargar la tipografía.",

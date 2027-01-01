@@ -1731,10 +1731,11 @@
       "tooltip": "Dodatkowe pakiety szablonów pobierane są na żądanie, aby Oleafly pozostał mały. Pobierz tutaj pakiet, aby korzystać z jego szablonów bez internetu, albo usuń go później, by zwolnić miejsce."
     },
     "dictionaries": {
-      "empty": "Nie pobrano jeszcze żadnych dodatkowych języków",
+      "empty": "Brak pasujących słowników",
       "heading": "Słowniki pisowni",
-      "note": "Wybierz język w sekcji Ogólne, aby go pobrać. Pięć dołączonych pakietów jest zawsze dostępnych i nie jest tu wymienionych.",
-      "tooltip": "Pięć pakietów językowych jest dołączonych do Oleafly. Każdy inny język pobierany jest na żądanie, gdy wybierzesz go jako słownik pisowni, i zostaje tutaj, aby działać później bez internetu. Usunięcie zwalnia miejsce i przywraca ustawienie aplikacji."
+      "search": "Szukaj według języka lub kodu",
+      "note": "Pobierz języki do użytku offline. Wybierz słownik, aby ustawić go jako domyślny.",
+      "tooltip": "W źródle LaTeX sprawdzanie pisowni uwzględnia pakiety Babel i Polyglossia oraz polecenia \\selectlanguage i \\foreignlanguage."
     },
     "errors": {
       "fontDownloadFailed": "Nie udało się pobrać kroju pisma.",

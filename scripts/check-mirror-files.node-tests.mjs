@@ -230,7 +230,7 @@ test("only files the bucket has are read through the edge, one byte at a time", 
 });
 
 test("arguments", () => {
-  assert.equal(parseArgs(["--root", "/tmp/x"]).root, "/tmp/x");
+  assert.equal(parseArgs(["--root", "/tmp/x"]).root, resolve("/tmp/x"));
   assert.equal(parseArgs(["-h"]).help, true);
   assert.equal(parseArgs(["--list"]).list, true);
   assert.equal(parseArgs([]).list, false);

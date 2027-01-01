@@ -659,6 +659,20 @@ function langRead(p: Preamble): LangRef | "unset" | "unknown" {
   return babel.names.length === 1 ? "unset" : "unknown";
 }
 
+/** The same literal language that Document Settings reads, without editing the preamble. */
+export function latexMainLanguage(text: string): string | null {
+  const read = langRead(scanPreamble(text));
+  if (read === "unset" || read === "unknown") return null;
+  if (read.kind === "option") return read.ref.command.conditional ? null : read.ref.value;
+  if (read.command.conditional) return null;
+  const variant = read.command.options?.items.map(keyValue).find((item) => item?.key === "variant");
+  if (read.value === "english" && variant) {
+    if (/^(uk|british)$/iu.test(variant.value)) return "british";
+    if (/^(us|american)$/iu.test(variant.value)) return "american";
+  }
+  return read.value;
+}
+
 type SpacingRef =
   | { kind: "option"; ref: OptionRef }
   | { kind: "command"; command: Command; value: string };

@@ -208,10 +208,45 @@ interface LatexScan {
   constructs: LatexConstruct[];
 }
 
+export interface LatexLanguageChange {
+  from: number;
+  language: string | null;
+}
+
+// Follow the same tokens as the prose mask. Braces and commands in math,
+// comments, verbatim and opaque arguments never reach this stack.
+class LanguageScopes {
+  readonly changes: LatexLanguageChange[] = [];
+  private readonly stack: (string | null)[] = [];
+  private current: string | null = null;
+  private foreign: { open: number; language: string } | null = null;
+
+  select(from: number, language: string | null) {
+    if (language === this.current) return;
+    this.current = language;
+    this.changes.push({ from, language });
+  }
+
+  inline(open: number, language: string) {
+    this.foreign = { open, language };
+  }
+
+  enter(at: number, language?: string) {
+    this.stack.push(this.current);
+    if (this.foreign?.open === at) this.select(at, this.foreign.language);
+    else if (language) this.select(at, language);
+  }
+
+  leave(at: number) {
+    if (this.stack.length) this.select(at, this.stack.pop() ?? null);
+  }
+}
+
 function collectLatexRegions(
   text: string,
-  options: { preamble: boolean },
+  options: { preamble: boolean; languages?: LanguageScopes },
 ): LatexScan {
+  const { languages } = options;
   const regions: MaskRegion[] = [];
   const constructs: LatexConstruct[] = [];
   const chars = text.split("");
@@ -306,6 +341,15 @@ function collectLatexRegions(
 
   const skipInlineSpace = (k: number): number => {
     while (k < n && (chars[k] === " " || chars[k] === "\t")) k++;
+    return k;
+  };
+
+  const skipLanguageSpace = (k: number): number => {
+    while (k < n) {
+      if (/\s/u.test(chars[k])) k++;
+      else if (chars[k] === "%") k = endOfLine(k);
+      else break;
+    }
     return k;
   };
 
@@ -473,6 +517,15 @@ function collectLatexRegions(
     if (env === "document" && documentClassAt >= 0 && preambleEnd < 0) {
       preambleEnd = start;
     }
+    if (env === "otherlanguage" || env === "document") {
+      // The next group is prose, even when it immediately follows the header.
+      const end = env === "otherlanguage" ? endOfOpaquePrefix(skipLanguageSpace(groupEnd), env) : null;
+      const arg = end?.spans.find((span) => chars[span.from] === "{");
+      languages?.enter(start, arg ? text.slice(arg.from + 1, arg.to - 1).trim() : undefined);
+      push(start, end?.end ?? groupEnd, "block");
+      return end?.end ?? groupEnd;
+    }
+    languages?.enter(start);
     const args = endOfArgs(j);
     push(start, args.end, "block", [{ from: start, to: j }, ...args.spans]);
     return args.end;
@@ -489,8 +542,11 @@ function collectLatexRegions(
       return Math.max(k, j);
     }
     if (name === "begin") return beginRegion(start, j);
+    if (name === "begingroup") languages?.enter(start);
+    if (name === "endgroup") languages?.leave(start);
     if (name === "end") {
-      const args = endOfArgs(j);
+      languages?.leave(start);
+      const args = endOfOpaquePrefix(j, name);
       push(start, args.end, "block", [{ from: start, to: j }, ...args.spans]);
       return args.end;
     }
@@ -510,9 +566,21 @@ function collectLatexRegions(
       return args.end;
     }
     if (FIRST_ARG_OPAQUE_CMDS.has(name) || SETUP_CMD.test(name)) {
-      const prefix = endOfOpaquePrefix(j, name);
+      const switchLanguage = name === "selectlanguage" || name === "foreignlanguage";
+      const prefix = endOfOpaquePrefix(switchLanguage ? skipLanguageSpace(j) : j, name);
+      if (languages && switchLanguage) {
+        const arg = prefix.spans.find((span) => chars[span.from] === "{");
+        if (arg && chars[arg.to - 1] === "}") {
+          const language = text.slice(arg.from + 1, arg.to - 1).trim();
+          if (name === "selectlanguage") languages.select(prefix.end, language);
+          else {
+            const open = skipLanguageSpace(prefix.end);
+            if (chars[open] === "{") languages.inline(open, language);
+          }
+        }
+      }
       push(start, prefix.end, "block", [
-        { from: start, to: j },
+        { from: start, to: switchLanguage ? prefix.end : j },
         ...prefix.spans,
       ]);
       return prefix.end;
@@ -659,6 +727,8 @@ function collectLatexRegions(
     }
     if (c === "\\") return backslashRegion(i, next);
     if (c === "$") return dollarRegion(i, next);
+    if (c === "{") languages?.enter(i);
+    if (c === "}") languages?.leave(i);
     if (LATEX_SPECIAL.has(c)) push(i, i + 1, "block");
     return i + 1;
   };
@@ -974,4 +1044,13 @@ export function maskToProse(text: string): { prose: string; map: number[] } {
 
 export function spellcheckRanges(text: string): SpellingWord[] {
   return decodedWords(decodeLatexProse(text), text);
+}
+
+export function latexSpellingProse(text: string): {
+  words: SpellingWord[];
+  changes: LatexLanguageChange[];
+} {
+  const languages = new LanguageScopes();
+  const scan = collectLatexRegions(text, { preamble: true, languages });
+  return { words: decodedWords(decodeScan(text, scan), text), changes: languages.changes };
 }
