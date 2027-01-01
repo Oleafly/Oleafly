@@ -58,7 +58,7 @@ describe("reference tools", () => {
       { length: 2_001 },
       (_, index) => `@misc{entry${index}, title={Reference ${index}}}`,
     ).join("\n");
-    expect(() => formatCitations(many, "apa")).toThrow("more than 2,000 entries");
+    expect(() => formatCitations(many, "apa")).toThrow(`more than ${(2_000).toLocaleString()} entries`);
   }, 20_000);
 
   it("creates a stable BibTeX entry from structured fields", () => {
