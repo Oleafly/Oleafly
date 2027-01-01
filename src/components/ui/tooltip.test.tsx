@@ -85,6 +85,27 @@ describe("Tooltip", () => {
     }
   });
 
+  it.each([
+    { side: "bottom", at: [500, 740, 40, 20], expected: { top: "714px", left: "470px" } },
+    { side: "top", at: [500, 10, 40, 20], expected: { top: "36px", left: "470px" } },
+    { side: "right", at: [980, 100, 40, 20], expected: { top: "100px", left: "874px" } },
+    { side: "left", at: [20, 100, 40, 20], expected: { top: "100px", left: "66px" } },
+    { side: "bottom", at: [500, 0, 40, 768], expected: { top: "740px", left: "470px" } },
+  ] as const)("keeps off its own control at the edge of the window ($side of $at)", async ({ side, at, expected }) => {
+    render(
+      <Tooltip label={"Rebuild the PDF"} side={side}>
+        <button type="button">{"Compile"}</button>
+      </Tooltip>,
+    );
+    const wrapper = screen.getByRole("button", { name: "Compile" }).parentElement as HTMLElement;
+    vi.spyOn(wrapper, "getBoundingClientRect").mockReturnValue(new DOMRect(...at));
+    fireEvent.mouseEnter(wrapper);
+    const tip = await screen.findByRole("tooltip");
+    vi.spyOn(tip, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 20));
+    fireEvent(window, new Event("resize"));
+    expect({ top: tip.style.top, left: tip.style.left }).toEqual(expected);
+  });
+
   it("opens when the trigger takes keyboard focus", async () => {
     const { trigger } = renderTooltip();
     useKeyboard();

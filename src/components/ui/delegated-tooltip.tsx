@@ -1,13 +1,11 @@
 import { type ReactNode, type RefObject, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { describeWith, TOOLTIP_BUBBLE_CLASS } from "@/components/ui/tooltip";
+import { describeWith, placeTooltip, TOOLTIP_BUBBLE_CLASS } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 export const DELEGATED_TOOLTIP_ATTRIBUTE = "data-tooltip";
 export const DELEGATED_TOOLTIP_SIDE_ATTRIBUTE = "data-tooltip-side";
 const SHOW_DELAY_MS = 300;
-const GAP = 6;
-const MARGIN = 8;
 
 type Tip = Readonly<{ target: HTMLElement; label: string }>;
 
@@ -149,18 +147,10 @@ export function useDelegatedTooltips(
           })
         : null;
     watcher?.observe(target, { attributes: true, attributeFilter: [DELEGATED_TOOLTIP_ATTRIBUTE] });
-    const trigger = target.getBoundingClientRect();
     const bubble = tipRef.current?.getBoundingClientRect();
     if (bubble && target.isConnected) {
-      const right = target.getAttribute(DELEGATED_TOOLTIP_SIDE_ATTRIBUTE) === "right";
-      const top = right
-        ? trigger.top + trigger.height / 2 - bubble.height / 2
-        : trigger.bottom + GAP;
-      const left = right ? trigger.right + GAP : trigger.left + trigger.width / 2 - bubble.width / 2;
-      setPosition({
-        top: Math.max(MARGIN, Math.min(top, window.innerHeight - bubble.height - MARGIN)),
-        left: Math.max(MARGIN, Math.min(left, window.innerWidth - bubble.width - MARGIN)),
-      });
+      const side = target.getAttribute(DELEGATED_TOOLTIP_SIDE_ATTRIBUTE) === "right" ? "right" : "bottom";
+      setPosition(placeTooltip(target.getBoundingClientRect(), bubble, side));
     }
     return () => {
       watcher?.disconnect();

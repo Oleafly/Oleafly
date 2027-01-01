@@ -61,6 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pressing Tab to get into the PDF keeps the page you are reading. The PDF used to jump to the page above. The first Tab now stops at the PDF itself, so you can scroll it with the arrow keys.
 - On macOS and Linux, Focus next part gets past the PDF. It used to stop in front of it, however often you pressed the shortcut.
 - Your annotations and the changes under review are marked on the PDF also when the computer is busy. The marks could stay missing, for example after docking the PDF back in the middle of a review.
+- When the PDF is in its own window, you can click Save under a review comment after the mouse has rested on it. The button's own tooltip used to cover it. Tooltips now go to the other side when there is no room at the edge of the window.
+- The zoom control no longer covers the comment box when you comment on a change in the PDF.
 
 ### Security
 

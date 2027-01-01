@@ -153,7 +153,12 @@ test("every review action works in the detached window, and the main window neve
   await pressInPreview(windows, "c");
   const composer = preview.getByRole("textbox").last();
   await composer.fill("Too strong a claim for an introduction.");
-  await bar(preview).getByRole("button", { name: "Save", exact: true }).click();
+  const [zoom, strip] = await Promise.all([preview.getByTestId("pdf-zoom-bar").boundingBox(), bar(preview).boundingBox()]);
+  expect((zoom?.y ?? 0) + (zoom?.height ?? 900), "the zoom control stays off the comment").toBeLessThanOrEqual(strip?.y ?? 0);
+  const save = bar(preview).getByRole("button", { name: "Save", exact: true });
+  await save.hover();
+  await expect(preview.getByRole("tooltip")).toContainText("Save");
+  await save.click();
   await expect.poll(async () => (await backend(page)).annotations.map((item) => item.origin)).toEqual(["review"]);
   await shot(page, info, "actions-1-commented");
 
