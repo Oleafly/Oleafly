@@ -69,6 +69,7 @@ import {
 } from "./pdfSearch";
 import { safePdfExternalUrl } from "./pdfSecurity";
 import { createPdfScreenReaderLayer } from "./pdfScreenReader";
+import { startTabAtPageInView } from "./pdfTabOrder";
 import {
   knowsPdfFigures,
   paintPdfDetailFigures,
@@ -3728,6 +3729,13 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       layerQueueRef.current?.setPaused(zoomSettlingRef.current);
     };
   }, [emitCurrentPage, data, scheduleDetailUpdate, syncViewportPages]);
+
+  const hasData = Boolean(data);
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!hasData || !container) return;
+    return startTabAtPageInView(container, () => wrapsRef.current.get(currentPageRef.current));
+  }, [hasData]);
 
   const markedPagesRef = useRef<ReadonlySet<number>>(new Set());
   useEffect(() => {

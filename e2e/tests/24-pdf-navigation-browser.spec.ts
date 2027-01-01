@@ -94,4 +94,69 @@ for (const browserType of [chromium, webkit]) {
       await browser.close();
     }
   });
+
+  test(`Tab and Focus next part go into the PDF without losing the place in ${browserType.name()}`, async () => {
+    test.skip(browserType === webkit && !existsSync(webkit.executablePath()), "Playwright WebKit is not installed");
+    const browser = await browserType.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+      const base = process.env.OLEAFLY_BROWSER_TEST_URL ?? "http://localhost:1420";
+      await page.goto(`${base}/e2e/pdf-navigation-harness.html`);
+      await expect(page.getByTestId("pdf-renderer")).toHaveAttribute("data-pdf-state", "ready", { timeout: 30_000 });
+      await expectPaintedPage(page, 1);
+      const input = page.getByRole("textbox", { name: enPreview.pages.number });
+      await input.fill("40");
+      await input.press("Enter");
+      await expectPaintedPage(page, 40);
+      await page.evaluate(() => {
+        const host = document.getElementById("root") as HTMLElement;
+        host.dataset.pane = "preview";
+        for (const [name, place] of [["editor", "beforebegin"], ["chat", "afterend"]] as const) {
+          host.insertAdjacentHTML(place, `<div data-pane="${name}"><input aria-label="${name}"></div>`);
+        }
+        (document.querySelector("[data-pdf-scroll-root]") as HTMLElement).scrollTop += 500;
+      });
+      await Promise.all([39, 40, 41].map((drawn) =>
+        expect(page.locator(`[data-page="${drawn}"] .textLayer`)).toHaveAttribute("tabindex", "0", { timeout: 30_000 }),
+      ));
+      const now = () => page.evaluate(() => {
+        const scroller = document.querySelector("[data-pdf-scroll-root]") as HTMLElement;
+        const active = document.activeElement;
+        const inPage = active?.closest<HTMLElement>("[data-page]")?.dataset.page;
+        const focus = active === scroller ? "scroll box" : inPage ?? active?.getAttribute("aria-label") ?? active?.tagName;
+        return { focus, top: scroller.scrollTop };
+      });
+      const { top } = await now();
+
+      await page.getByRole("button", { name: enPreview.zoom.in, exact: true }).focus();
+      await page.keyboard.press("Tab");
+      await expect.poll(now).toEqual({ focus: "scroll box", top });
+      await page.keyboard.press("Tab");
+      await expect.poll(now).toEqual({ focus: "40", top });
+
+      await page.getByRole("textbox", { name: "chat" }).focus();
+      await page.keyboard.press("Shift+Tab");
+      await expect.poll(now).toEqual({ focus: "40", top });
+
+      await page.getByRole("textbox", { name: "editor" }).focus();
+      const parts = await page.evaluate(async () => {
+        const { cyclePaneFocus } = await import("/src/lib/pane-focus.ts" as string);
+        return [1, 2, 3].map(() => {
+          cyclePaneFocus(false);
+          return document.activeElement?.closest<HTMLElement>("[data-pane]")?.dataset.pane;
+        });
+      });
+      expect(parts).toEqual(["preview", "chat", "editor"]);
+      expect((await now()).top).toBe(top);
+
+      await page.evaluate(() => {
+        document.querySelector('[data-page="40"] .textLayer')?.remove();
+        document.querySelector<HTMLElement>("[data-pdf-scroll-root]")?.focus();
+      });
+      await page.keyboard.press("Tab");
+      await expect.poll(now).toEqual({ focus: "chat", top });
+    } finally {
+      await browser.close();
+    }
+  });
 }

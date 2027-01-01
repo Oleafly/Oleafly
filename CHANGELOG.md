@@ -58,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The PDF still fits the window when you resize it after a look at the Logs. It used to keep its old size.
 - On macOS and Linux, Fit to width from a high zoom keeps the page you were reading. The PDF could jump several pages ahead.
 - On a Mac, typing a page number above the PDF and pressing Tab goes to that page. The PDF used to jump back to where it was.
+- Pressing Tab to get into the PDF keeps the page you are reading. The PDF used to jump to the page above. The first Tab now stops at the PDF itself, so you can scroll it with the arrow keys.
+- On macOS and Linux, Focus next part gets past the PDF. It used to stop in front of it, however often you pressed the shortcut.
 - Your annotations and the changes under review are marked on the PDF also when the computer is busy. The marks could stay missing, for example after docking the PDF back in the middle of a review.
 
 ## [0.6.0] - 2026-12-28
