@@ -250,6 +250,7 @@ ec-lmbx12.tfm
 ec-lmr10.tfm
 ec-lmr12.tfm
 ec-lmr17.tfm
+ec-lmr8.tfm
 ec-lmr9.tfm
 ec-lmss10.tfm
 ectt1000.tfm
@@ -450,6 +451,7 @@ lmmonolt10-bold.otf
 lmodern.sty
 lmr10.pfb
 lmr12.pfb
+lmr17.pfb
 lmr6.pfb
 lmr8.pfb
 lmroman10-bold.otf
