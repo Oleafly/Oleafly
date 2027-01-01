@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, normalizePath, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tailwindPropertiesFallbackPlugin } from "./src/build/tailwind-properties-fallback";
@@ -55,7 +55,7 @@ export const packageStringsOnly = (): Plugin => ({
   },
 });
 
-const SNIPPET_RUNTIME = path.resolve(repo, "packages/editor/src/snippets/runtime.ts");
+const SNIPPET_RUNTIME = normalizePath(path.resolve(repo, "packages/editor/src/snippets/runtime.ts"));
 const NO_SNIPPETS = "\0web-without-snippets";
 
 export const withoutSnippets = (): Plugin => ({
