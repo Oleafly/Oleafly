@@ -62,6 +62,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On macOS and Linux, Focus next part gets past the PDF. It used to stop in front of it, however often you pressed the shortcut.
 - Your annotations and the changes under review are marked on the PDF also when the computer is busy. The marks could stay missing, for example after docking the PDF back in the middle of a review.
 
+### Security
+
+- The collaboration server now cleans published notes with ammonia 4.2.9. Version 4.2.7 had a security advisory (RUSTSEC-2026-0756): publishing a note with styles nested more than about 75 levels deep ended in an error. The server now drops such a style and publishes the note.
+
 ## [0.6.0] - 2026-12-28
 
 ![The Actions menu open over a paper, with your own actions first, then Build and Check. Below it, the output of Pack for the journal lists its four steps, each one finished.](https://cdn.oleafly.com/images/changelog/0.6.0/cover-1024.webp)
