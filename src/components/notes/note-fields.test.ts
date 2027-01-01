@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Calendar, CalendarArrowUp, CalendarCheck, CalendarClock, CalendarDays, CalendarPlus, CalendarX } from "lucide-react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import { destroyKbEditors, kbEditor, kbMarkdown, kbNote, placeCursor, typeInto } from "./tests/kb-editor-fixtures";
 import { fieldDisplay, fieldKey, fieldKind, fieldSource, inlineFields, isoDate, newField, priorityOf, validFieldKey, validFieldValue } from "./note-field-values";
@@ -97,6 +97,11 @@ describe("inline field text", () => {
 });
 
 describe("inline fields in the editor", () => {
+  beforeEach(() => {
+    vi.setSystemTime(NOW);
+    return () => { vi.useRealTimers(); };
+  });
+
   it("parses fields in tasks, paragraphs, callouts and tables, but not in links or code", () => {
     const found = fields(
       "- [ ] Send [due:: 2026-11-12]\n\nMet [date:: 2026-11-13]\n\n> [!todo] Later\n> - [ ] Ask [priority:: high]\n\n| a |\n| --- |\n| [x:: 1] |\n\n[due:: soon](https://x.org) `[c:: d]`\n\n```\n[f:: g]\n```",
