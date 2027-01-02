@@ -593,6 +593,88 @@ mod tests {
     }
 
     #[test]
+    fn the_bundled_snapshot_claims_pdf_input_only_where_a_pdf_can_be_sent() {
+        let snapshot = parse_snapshot(BUNDLED_METADATA).unwrap();
+        let mut readers = 0;
+        for (provider_id, models) in &snapshot.providers {
+            for model_id in models.keys() {
+                let resolved = oleafly_agent::Resolved {
+                    provider_id: provider_id.clone(),
+                    model_id: model_id.clone(),
+                    credential: String::new(),
+                    auth: None,
+                    wire: oleafly_agent::provider::wire_for(provider_id, "", None),
+                    caps: model_caps(&snapshot, None, provider_id, model_id),
+                };
+                if resolved.caps.pdf == Some(true) {
+                    readers += 1;
+                    assert!(
+                        oleafly_agent::caps::accepts_documents(&resolved),
+                        "{provider_id} {model_id} claims PDF input, but Oleafly can't send it a PDF"
+                    );
+                }
+            }
+        }
+        assert!(readers > 0);
+    }
+
+    #[test]
+    fn every_bundled_model_that_thinks_is_told_not_to_or_has_room_for_it() {
+        let snapshot = parse_snapshot(BUNDLED_METADATA).unwrap();
+        let request = oleafly_agent::CompletionRequest {
+            effort: Some(oleafly_agent::Effort::Off),
+            max_tokens: Some(64),
+            ..oleafly_agent::CompletionRequest::prompt("Continue the text.", "The results")
+        };
+        let (mut switched_off, mut still_thinking) = (0, 0);
+        for (provider_id, models) in &snapshot.providers {
+            for (model_id, model) in models.iter().filter(|(_, model)| model.reasoning) {
+                let resolved = oleafly_agent::Resolved {
+                    provider_id: provider_id.clone(),
+                    model_id: model_id.clone(),
+                    credential: String::new(),
+                    auth: None,
+                    wire: oleafly_agent::provider::wire_for(provider_id, "", None),
+                    caps: model_caps(&snapshot, None, provider_id, model_id),
+                };
+                let body = oleafly_agent::complete::wire_body(&resolved, &request).unwrap();
+                let sent = |paths: &[&str]| {
+                    let found = paths.iter().find_map(|path| body.pointer(path));
+                    found.cloned().unwrap_or_default()
+                };
+                let level = sent(&[
+                    "/reasoning/effort",
+                    "/reasoning_effort",
+                    "/output_config/effort",
+                    "/generationConfig/thinkingConfig/thinkingLevel",
+                ]);
+                let limit = sent(&[
+                    "/max_output_tokens",
+                    "/max_tokens",
+                    "/max_completion_tokens",
+                    "/generationConfig/maxOutputTokens",
+                ]);
+                let off = level == "none"
+                    || sent(&["/thinking/type"]) == "disabled"
+                    || sent(&["/generationConfig/thinkingConfig/thinkingBudget"]) == 0;
+                if off {
+                    switched_off += 1;
+                    assert_eq!(limit, 64, "{provider_id} {model_id}");
+                    continue;
+                }
+                still_thinking += 1;
+                let room = model.output_limit.unwrap_or(u64::MAX).clamp(64, 2_048);
+                assert_eq!(limit, room, "{provider_id} {model_id}");
+                let least = resolved.caps.reasoning.efforts.iter().flatten().min();
+                if let Some(least) = least.filter(|_| provider_id != "perplexity") {
+                    assert_eq!(level, least.as_str(), "{provider_id} {model_id}");
+                }
+            }
+        }
+        assert!(switched_off > 0 && still_thinking > 0);
+    }
+
+    #[test]
     fn a_metadata_entry_serializes_in_the_snapshot_shape() {
         let snapshot = parse_snapshot(&snapshot_json(
             "2026-01-01T00:00:00.000Z",

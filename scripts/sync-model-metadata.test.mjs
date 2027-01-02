@@ -154,6 +154,17 @@ test("drops unknown modalities and duplicates but keeps upstream order", () => {
   assert.deepEqual(normalizeModalities(undefined), []);
 });
 
+test("keeps PDF input only for the providers the app can send a PDF to", () => {
+  const models = { reader: { modalities: { input: ["text", "image", "pdf"], output: ["text"] } } };
+  const upstream = Object.fromEntries(Object.keys(PROVIDER_IDS).map((id) => [id, { models }]));
+  const { providers } = buildSnapshot(upstream);
+  const readers = Object.keys(providers).filter((id) =>
+    providers[id].reader.inputModalities.includes("pdf"),
+  );
+  assert.deepEqual(readers, ["anthropic", "google", "openai", "openrouter"]);
+  assert.deepEqual(providers.mistral.reader.inputModalities, ["text", "image"]);
+});
+
 test("keeps only the three cost fields the app shows", () => {
   assert.deepEqual(normalizeCost({ input: 1, output: 2, cache_read: 0.5, reasoning: 9 }), {
     input: 1,

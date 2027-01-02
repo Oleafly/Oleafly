@@ -466,7 +466,7 @@
         "deepseek": "DeepSeek V4 のモデル。",
         "google": "Google AI Studio の Gemini のモデル。",
         "groq": "オープンモデルを非常に高速に推論します。",
-        "mistral": "Mistral と Codestral のモデル。",
+        "mistral": "Mistral のモデル。",
         "ollama": "このマシンでモデルを動かします。キーは不要です。Ollama をインストールしてモデルを取得してください。",
         "openai": "GPT のモデル。",
         "openrouter": "1 つのキーで、多くの研究機関のモデルを使えます。",

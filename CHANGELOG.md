@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Your first PDF from a LaTeX or Markdown project is ready in seconds, even without internet. The installer now includes the LaTeX files most papers need, which adds about 15 MB. Oleafly used to download them during the first compile, and that could take minutes on a slow connection. It still downloads less common packages when a document asks for them.
 - With system TeX, a document that has errors compiles again up to three times faster, because Oleafly keeps the helper files when the compile made a PDF.
+- Usage and budget estimates go by what AI providers charge now. Gemini 3.8 Flash and 3.6 Flash cost twice as much since January 1, and GPT-OSS on Groq and Mistral Large went up too. Costs already recorded stay as they are.
+- Gemini 4 Carbon takes the place of Gemini 4 Argon in the model list, and Codestral and Grok Build are gone from it. Google, Mistral and xAI have shut those models down. Perplexity's Sonar models and Mistral Medium are now under Legacy models, because Perplexity and Mistral are phasing them out. They still work.
 
 ### Fixed
 
@@ -63,6 +65,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your annotations and the changes under review are marked on the PDF also when the computer is busy. The marks could stay missing, for example after docking the PDF back in the middle of a review.
 - When the PDF is in its own window, you can click Save under a review comment after the mouse has rested on it. The button's own tooltip used to cover it. Tooltips now go to the other side when there is no room at the edge of the window.
 - The zoom control no longer covers the comment box when you comment on a change in the PDF.
+- Mistral Large answers are complete. A chat lost the first words of each answer, and Image to LaTeX came back empty. You can now also read what the model is thinking.
+- In a chat with Grok or GLM-5.3 Flash, a scanned PDF you attach is sent as pictures of its first three pages. Oleafly used to leave it out.
+- AI completions work with models that always think, such as GPT-6.1 Sol, Gemini 3.8 Flash, GLM-5.3 and Mistral Large. They could spend the whole short answer on thinking, and no suggestion appeared. Oleafly now asks them to think as little as they can and leaves room for the text. You can also set the effort for Mistral models, and None switches thinking off for Grok 4.3 and Gemini 2.5 Flash-Lite.
 
 ### Security
 

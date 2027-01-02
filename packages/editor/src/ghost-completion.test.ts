@@ -794,6 +794,24 @@ describe("requested ghost completion", () => {
     view.destroy();
   });
 
+  it.each([
+    ["at a word", `The results ${"show a clear trend ".repeat(40)}`, `${"show a clear trend ".repeat(16)}show a clear`],
+    ["in a script without spaces", "趋势".repeat(200), "趋势".repeat(53)],
+    ["past a space near its start", `图 1${"趋".repeat(200)}`, `图 1${"趋".repeat(105)}`],
+  ])("stops an answer that runs on %s", async (_name, text, want) => {
+    const requests = requester();
+    const view = mountRequested("The results", requests.request);
+    type(view, " ");
+    vi.advanceTimersByTime(50);
+    const call = requests.calls[0];
+    call.onText(text.slice(0, 100));
+    expect(call.signal.aborted).toBe(false);
+    call.onText(text);
+    expect(call.signal.aborted).toBe(true);
+    expect(pendingGhostCompletion(view)).toBe(want);
+    view.destroy();
+  });
+
   it("drops a leading space after a space and a closing brace the line already has", async () => {
     const requests = requester();
     const view = mountRequested("\\textbf{bold}", requests.request);

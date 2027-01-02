@@ -31,6 +31,8 @@ export const PROVIDER_IDS = {
 
 export const EFFORT_VALUES = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 
+const PDF_PROVIDERS = new Set(["anthropic", "google", "openai", "openrouter"]);
+
 const STATUSES = new Set(["active", "deprecated", "alpha", "beta"]);
 const MODALITIES = new Set(["text", "image", "audio", "video", "pdf"]);
 
@@ -166,12 +168,17 @@ export function buildSnapshot(upstream, { generatedAt = new Date().toISOString()
   for (const upstreamId of Object.keys(PROVIDER_IDS).sort(byId)) {
     const provider = upstream[upstreamId];
     if (!isRecord(provider) || !isRecord(provider.models)) continue;
+    const providerId = PROVIDER_IDS[upstreamId];
     const models = {};
     for (const modelId of Object.keys(provider.models).sort(byId)) {
-      models[modelId] = trimModel(modelId, provider.models[modelId]);
+      const model = trimModel(modelId, provider.models[modelId]);
+      if (!PDF_PROVIDERS.has(providerId)) {
+        model.inputModalities = model.inputModalities.filter((modality) => modality !== "pdf");
+      }
+      models[modelId] = model;
     }
     if (Object.keys(models).length === 0) continue;
-    providers[PROVIDER_IDS[upstreamId]] = models;
+    providers[providerId] = models;
   }
   return { schemaVersion: SCHEMA_VERSION, source: SOURCE_NAME, generatedAt, providers };
 }

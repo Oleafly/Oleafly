@@ -476,7 +476,7 @@
         "deepseek": "Modelos DeepSeek V4.",
         "google": "Modelos Gemini de Google AI Studio.",
         "groq": "Inferencia muy rápida con modelos abiertos.",
-        "mistral": "Modelos Mistral y Codestral.",
+        "mistral": "Modelos Mistral.",
         "ollama": "Ejecuta modelos en tu equipo. No hace falta clave: instala Ollama y descarga un modelo.",
         "openai": "Modelos GPT.",
         "openrouter": "Una sola clave para acceder a modelos de muchos laboratorios.",

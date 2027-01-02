@@ -481,7 +481,7 @@
         "deepseek": "Modely DeepSeek V4.",
         "google": "Modely Gemini z Google AI Studia.",
         "groq": "Velmi rychlá inference otevřených modelů.",
-        "mistral": "Modely Mistral a Codestral.",
+        "mistral": "Modely Mistral.",
         "ollama": "Spouští modely ve vašem počítači. Klíč není potřeba - nainstalujte Ollama a stáhněte model.",
         "openai": "Modely GPT.",
         "openrouter": "Jeden klíč, přístup k modelům z mnoha laboratoří.",

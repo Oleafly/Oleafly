@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
 use crate::complete::CompletionRequest;
-use crate::effort::effective_effort;
+use crate::effort::{effective_effort, Effort};
 use crate::error::{AgentError, Result};
 use crate::message::{
     parse_arguments, parse_image_url, unresolved_attachment, ContentPart, Message, Role,
@@ -15,8 +15,8 @@ pub mod server_tools;
 
 pub(crate) use anthropic::{anthropic_beta_header, anthropic_body};
 use reasoning::{
-    chat_reasoning_fields, default_max_tokens, google_thinking_config, joined_system,
-    message_reasoning, responses_reasoning, STREAMING_MAX_TOKENS_CAP,
+    asked_max_tokens, chat_reasoning_fields, default_max_tokens, google_thinking_config,
+    joined_system, message_reasoning, responses_reasoning, STREAMING_MAX_TOKENS_CAP,
 };
 use server_tools::{native_web, responses_web_tool};
 
@@ -192,10 +192,16 @@ fn attach_reasoning(entry: &mut Value, message: &Message) {
     }
 }
 
-fn set_output_limit(resolved: &Resolved, req: &CompletionRequest, body: &mut Value) {
+fn set_output_limit(
+    resolved: &Resolved,
+    req: &CompletionRequest,
+    effort: Option<Effort>,
+    body: &mut Value,
+) {
+    let asked = asked_max_tokens(resolved, req, effort);
     if resolved.provider_id == "groq" {
         // Groq's default completion ceiling is small (1 024).
-        let ceiling = req.max_tokens.or_else(|| {
+        let ceiling = asked.or_else(|| {
             resolved
                 .caps
                 .output_limit
@@ -204,7 +210,7 @@ fn set_output_limit(resolved: &Resolved, req: &CompletionRequest, body: &mut Val
         if let Some(ceiling) = ceiling {
             body["max_completion_tokens"] = json!(ceiling);
         }
-    } else if let Some(m) = req.max_tokens {
+    } else if let Some(m) = asked {
         body["max_tokens"] = json!(m);
     }
 }
@@ -266,7 +272,7 @@ pub(crate) fn openai_body(resolved: &Resolved, req: &CompletionRequest) -> Resul
     if let Some(t) = req.temperature {
         body["temperature"] = json!(t);
     }
-    set_output_limit(resolved, req, &mut body);
+    set_output_limit(resolved, req, effort, &mut body);
     for (key, value) in chat_reasoning_fields(resolved, req, effort) {
         body[key] = value;
     }
@@ -419,7 +425,7 @@ pub(crate) fn openai_responses_body(resolved: &Resolved, req: &CompletionRequest
     {
         body["temperature"] = json!(temperature);
     }
-    if let Some(max_tokens) = req.max_tokens {
+    if let Some(max_tokens) = asked_max_tokens(resolved, req, effort) {
         body["max_output_tokens"] = json!(max_tokens);
     }
     if let Some(reasoning) = responses_reasoning(resolved, req, effort, native.search) {
@@ -512,7 +518,7 @@ fn google_generation_config(resolved: &Resolved, req: &CompletionRequest) -> Opt
     {
         generation.insert("temperature".into(), json!(t));
     }
-    let ceiling = req.max_tokens.or_else(|| {
+    let ceiling = asked_max_tokens(resolved, req, effort).or_else(|| {
         resolved
             .caps
             .output_limit

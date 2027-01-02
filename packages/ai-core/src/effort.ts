@@ -173,12 +173,24 @@ function googleChoices(id: string, caps: ReasoningCaps): ProviderChoices {
   return { wire, base };
 }
 
+function xaiLevels(id: string): EffortLevel[] {
+  if (id.startsWith("grok-4.3")) return ["none", "low", "medium"];
+  if (id.startsWith("grok-4.5")) return [...LOW_TO_HIGH];
+  return [...LOW_TO_HIGH, "xhigh"];
+}
+
 function xaiChoices(id: string, caps: ReasoningCaps): ProviderChoices {
-  const wire: EffortLevel[] = ["low", "medium", "high", "xhigh"];
+  const wire = xaiLevels(id);
   if (caps.efforts !== null) return { wire, base: [...caps.efforts] };
-  if (id.startsWith("grok-4.5")) return { wire, base: [...LOW_TO_HIGH] };
-  if (startsWithAny(id, ["grok-4.6", "grok-4.7"])) return { wire, base: [...wire] };
-  return { wire, base: [] };
+  const known = startsWithAny(id, ["grok-4.3", "grok-4.5", "grok-4.6", "grok-4.7"]);
+  return { wire, base: known ? [...wire] : [] };
+}
+
+function mistralChoices(id: string, caps: ReasoningCaps): ProviderChoices {
+  const wire: EffortLevel[] = ["none", ...LOW_TO_HIGH, "max"];
+  if (caps.efforts !== null) return { wire, base: [...caps.efforts] };
+  const large = startsWithAny(id, ["mistral-large-4", "mistral-large-latest"]);
+  return { wire, base: large ? [...LOW_TO_HIGH] : [] };
 }
 
 function groqChoices(id: string, caps: ReasoningCaps): ProviderChoices {
@@ -245,6 +257,8 @@ function providerChoices(providerId: string, id: string, caps: ReasoningCaps): P
       return googleChoices(id, caps);
     case "xai":
       return xaiChoices(id, caps);
+    case "mistral":
+      return mistralChoices(id, caps);
     case "groq":
       return groqChoices(id, caps);
     case "openrouter":
@@ -288,9 +302,8 @@ export function clampEffort(
     }
     const distance = Math.abs(rank(choice) - rank(requested));
     const bestDistance = Math.abs(rank(best) - rank(requested));
-    if (distance < bestDistance || (distance === bestDistance && rank(choice) > rank(best))) {
-      best = choice;
-    }
+    const winsTie = requested === "low" ? rank(choice) < rank(best) : rank(choice) > rank(best);
+    if (distance < bestDistance || (distance === bestDistance && winsTie)) best = choice;
   }
   return best;
 }

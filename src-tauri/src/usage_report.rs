@@ -1621,6 +1621,23 @@ mod tests {
     }
 
     #[test]
+    fn gemini_3_8_flash_usage_costs_what_google_charges_since_2027() {
+        let snapshot = crate::ai_model_metadata::bundled_snapshot();
+        let mut observation = event("event", "turn", Some(1_000_000));
+        observation.output_tokens = Some(1_000_000);
+        observation.cache_read_tokens = Some(400_000);
+        observation.cache_write_tokens = Some(0);
+        observation.provider_id = Some("google".into());
+        observation.model_id = Some("gemini-3.8-flash".into());
+        let estimate = estimate_usage_cost(&snapshot, &observation).unwrap();
+        let fresh_cached_and_output = 0.6 * 1.5 + 0.4 * 0.15 + 7.5;
+        assert!(
+            (estimate.estimated_cost_usd - fresh_cached_and_output).abs() < 1e-9,
+            "{estimate:?}"
+        );
+    }
+
+    #[test]
     fn deepseek_usage_in_peak_hours_costs_double_the_listed_rate() {
         let snapshot = crate::ai_model_metadata::bundled_snapshot();
         let mut observation = event("event", "turn", Some(1_000_000));

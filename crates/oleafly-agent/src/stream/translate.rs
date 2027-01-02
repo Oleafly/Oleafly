@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
 
-use crate::complete::{InputTokenSemantics, Usage};
+use crate::complete::{chat_content, InputTokenSemantics, Usage};
 use crate::error::AgentError;
 use crate::event::AgentEvent;
 use crate::provider::Wire;
@@ -308,7 +308,11 @@ impl Translator {
         if let Some(text) = nonempty(delta.get("reasoning")) {
             out.push(AgentEvent::ReasoningDelta { text });
         }
-        if let Some(text) = nonempty(delta.get("content")) {
+        let (thinking, text) = chat_content(delta.get("content"));
+        if !thinking.is_empty() {
+            out.push(AgentEvent::ReasoningDelta { text: thinking });
+        }
+        if !text.is_empty() {
             let shown = match &mut self.text_calls {
                 Some(watch) => watch.push(&text),
                 None => Some(text),

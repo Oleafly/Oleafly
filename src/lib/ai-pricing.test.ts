@@ -1,6 +1,13 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PROVIDERS } from "@/lib/ai-providers";
+import type { ModelMetadata } from "@/lib/tauri";
 import { estimateUsd, formatUsd, lookupPrice, peakRateMultiplier } from "./ai-pricing";
+
+const CATALOG: Record<string, Record<string, ModelMetadata>> = JSON.parse(
+  readFileSync(join(process.cwd(), "src-tauri/resources/model-metadata.json"), "utf8"),
+).providers;
 
 describe("lookupPrice", () => {
   it("knows gpt-4o-mini", () => {
@@ -42,6 +49,21 @@ describe("lookupPrice", () => {
     for (const provider of PROVIDERS) {
       for (const model of provider.models) {
         expect(lookupPrice(model.id).note, `${provider.id} ${model.id}`).not.toBe("estimate");
+      }
+    }
+  });
+
+  it("charges the bundled catalog's price for every built-in model", () => {
+    const priced = PROVIDERS.filter((provider) => CATALOG[provider.id] && provider.id !== "zai");
+    expect(priced.length).toBeGreaterThan(5);
+    for (const provider of priced) {
+      const peak = peakRateMultiplier(provider.id);
+      for (const model of provider.models) {
+        const cost = CATALOG[provider.id][model.id]?.cost;
+        expect(lookupPrice(model.id), `${provider.id} ${model.id}`).toMatchObject({
+          inputPerMTok: (cost?.input ?? Number.NaN) * peak,
+          outputPerMTok: (cost?.output ?? Number.NaN) * peak,
+        });
       }
     }
   });

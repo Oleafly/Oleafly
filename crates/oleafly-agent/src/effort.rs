@@ -166,7 +166,8 @@ pub fn effort_choices(provider_id: &str, model_id: &str, caps: &ModelCaps) -> Ve
         "anthropic" => anthropic_levels(&id, caps),
         "openai" => (all, openai_base(&id, reasoning)),
         "google" => google_levels(&id, caps),
-        "xai" => (vec![Low, Medium, High, Xhigh], xai_base(&id, reasoning)),
+        "xai" => xai_levels(&id, reasoning),
+        "mistral" => mistral_levels(&id, reasoning),
         "groq" => (all, groq_base(&id, reasoning)),
         "openrouter" => (all, reasoning.efforts.clone().unwrap_or_default()),
         "ollama" => (all, ollama_base(&id, reasoning)),
@@ -257,15 +258,33 @@ fn google_levels(id: &str, caps: &ModelCaps) -> (Vec<Effort>, Vec<Effort>) {
     (wire, base)
 }
 
-fn xai_base(id: &str, reasoning: &ReasoningCaps) -> Vec<Effort> {
-    match &reasoning.efforts {
+fn xai_levels(id: &str, reasoning: &ReasoningCaps) -> (Vec<Effort>, Vec<Effort>) {
+    let wire = if id.starts_with("grok-4.3") {
+        vec![Off, Low, Medium]
+    } else if id.starts_with("grok-4.5") {
+        vec![Low, Medium, High]
+    } else {
+        vec![Low, Medium, High, Xhigh]
+    };
+    let base = match &reasoning.efforts {
         Some(efforts) => efforts.clone(),
-        None if id.starts_with("grok-4.5") => vec![Low, Medium, High],
-        None if starts_with_any(id, &["grok-4.6", "grok-4.7"]) => {
-            vec![Low, Medium, High, Xhigh]
+        None if starts_with_any(id, &["grok-4.3", "grok-4.5", "grok-4.6", "grok-4.7"]) => {
+            wire.clone()
         }
         None => Vec::new(),
-    }
+    };
+    (wire, base)
+}
+
+fn mistral_levels(id: &str, reasoning: &ReasoningCaps) -> (Vec<Effort>, Vec<Effort>) {
+    let base = match &reasoning.efforts {
+        Some(efforts) => efforts.clone(),
+        None if starts_with_any(id, &["mistral-large-4", "mistral-large-latest"]) => {
+            vec![Low, Medium, High]
+        }
+        None => Vec::new(),
+    };
+    (vec![Off, Low, Medium, High, Max], base)
 }
 
 fn groq_base(id: &str, reasoning: &ReasoningCaps) -> Vec<Effort> {
@@ -370,8 +389,8 @@ pub fn clamp_effort(requested: Effort, choices: &[Effort]) -> Option<Effort> {
         return Some(requested);
     }
     choices.iter().copied().min_by_key(|choice| {
-        let distance = (choice.rank() - requested.rank()).abs();
-        (distance, -choice.rank())
+        let step = choice.rank() - requested.rank();
+        (step.abs(), if requested == Low { step } else { -step })
     })
 }
 
@@ -441,6 +460,9 @@ mod tests {
         assert_eq!(clamp_effort(Off, &[Low, Medium, High]), Some(Low));
         assert_eq!(clamp_effort(Minimal, &[Off, Low]), Some(Low));
         assert_eq!(clamp_effort(Medium, &[Low, High]), Some(High));
+        assert_eq!(clamp_effort(Low, &[Off, High]), Some(Off));
+        assert_eq!(clamp_effort(Low, &[Minimal, Medium]), Some(Minimal));
+        assert_eq!(clamp_effort(Low, &[Off, Medium, High]), Some(Medium));
         assert_eq!(clamp_effort(High, &[High]), Some(High));
         assert_eq!(clamp_effort(Max, &[]), None);
     }

@@ -10,6 +10,7 @@ import {
   type EffortLevel,
   type ModelReasoningMetadata,
 } from "./effort";
+import { PROVIDERS } from "./providers";
 
 interface EffortCase {
   provider: string;
@@ -24,6 +25,10 @@ const cases: EffortCase[] = JSON.parse(
     "utf8",
   ),
 );
+
+const bundled: Record<string, Record<string, ModelReasoningMetadata>> = JSON.parse(
+  readFileSync(join(process.cwd(), "src-tauri/resources/model-metadata.json"), "utf8"),
+).providers;
 
 describe("effortChoicesFor", () => {
   it.each(cases)("$provider $model", ({ provider, model, metadata, expected }) => {
@@ -40,6 +45,18 @@ describe("effortChoicesFor", () => {
     } as unknown as ModelReasoningMetadata;
     expect(effortChoicesFor("openai", "gpt-6.1-sol", metadata)).toEqual(["low", "high"]);
   });
+
+  it.each(
+    PROVIDERS.filter(({ id }) => id !== "ollama").flatMap(({ id, models }) =>
+      models.map((model) => ({ provider: id, model: model.id })),
+    ),
+  )("knows from the bundled list whether $provider $model thinks, and how little", ({ provider, model }) => {
+    const metadata = bundled[provider][model];
+    const choices = effortChoicesFor(provider, model, metadata);
+    const offers = metadata.reasoning === true && provider !== "perplexity";
+    expect(choices.length > 0).toBe(offers);
+    if (offers) expect(["none", "minimal", "low"]).toContain(choices[0]);
+  });
 });
 
 describe("defaultEffortFor", () => {
@@ -54,11 +71,14 @@ describe("defaultEffortFor", () => {
 });
 
 describe("clampEffort", () => {
-  it("clamps to the nearest supported level, ties upward", () => {
+  it("clamps to the nearest supported level, ties upward unless Low was asked for", () => {
     expect(clampEffort("xhigh", ["low", "medium", "high"])).toBe("high");
     expect(clampEffort("none", ["low", "medium", "high"])).toBe("low");
     expect(clampEffort("minimal", ["none", "low"])).toBe("low");
     expect(clampEffort("medium", ["low", "high"])).toBe("high");
+    expect(clampEffort("low", ["none", "high"])).toBe("none");
+    expect(clampEffort("low", ["minimal", "medium"])).toBe("minimal");
+    expect(clampEffort("low", ["none", "medium", "high"])).toBe("medium");
     expect(clampEffort("high", ["high"])).toBe("high");
     expect(clampEffort("max", [])).toBeNull();
   });

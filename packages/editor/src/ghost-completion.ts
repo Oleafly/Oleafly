@@ -477,6 +477,8 @@ const REQUEST_AFTER_CHARS = 1000;
 const CACHE_SIZE = 64;
 const CACHE_TAIL_CHARS = 200;
 const CLOSING_TAIL = /^[\s)\]}$]*$/u;
+const textEncoder = new TextEncoder();
+const suggestionBytes = new Uint8Array(320);
 
 interface CachedGhost {
   tail: string;
@@ -531,19 +533,35 @@ function requestWindow(state: EditorState, pos: number): { before: string; after
   };
 }
 
-function fittedGhostText(raw: string, before: string, after: string, done: boolean): string {
-  let fitted = firstLine(raw);
+function withoutEcho(raw: string, before: string, done: boolean): string {
+  let text = firstLine(raw);
   const lineBefore = before.slice(before.lastIndexOf("\n") + 1);
   if (lineBefore.trim()) {
-    if (fitted.startsWith(lineBefore)) fitted = fitted.slice(lineBefore.length);
-    else if (!done && lineBefore.startsWith(fitted)) return "";
+    if (text.startsWith(lineBefore)) text = text.slice(lineBefore.length);
+    else if (!done && lineBefore.startsWith(text)) return "";
   }
-  if (/\s$/u.test(before)) fitted = fitted.trimStart();
+  return /\s$/u.test(before) ? text.trimStart() : text;
+}
+
+function shortened(text: string): string {
+  const { read } = textEncoder.encodeInto(text, suggestionBytes);
+  if (read === text.length) return text;
+  const space = text.slice(0, read + 1).search(/\s\S*$/u);
+  return text.slice(0, space > read / 2 ? space : read);
+}
+
+function answerEnded(raw: string, before: string): boolean {
+  const text = withoutEcho(raw, before, false);
+  return /\r?\n/u.test(raw) || shortened(text) !== text;
+}
+
+function fittedGhostText(raw: string, before: string, after: string, done: boolean): string {
+  let fitted = withoutEcho(raw, before, done);
   if (!done) {
     const cut = fitted.search(/\s\S*$/u);
     return cut > 0 ? fitted.slice(0, cut) : "";
   }
-  fitted = fitted.trimEnd();
+  fitted = shortened(fitted).trimEnd();
   const tail = firstLine(after).trim();
   if (tail && fitted.endsWith(tail)) fitted = fitted.slice(0, -tail.length).trimEnd();
   return fitted;
@@ -688,7 +706,7 @@ export function requestedGhostCompletion(
           onText: (text) => {
             if (!live()) return;
             pending.raw = text;
-            if (/\r?\n/u.test(text)) this.finish(pending);
+            if (answerEnded(text, before)) this.finish(pending);
             else if (!pending.ahead) this.show(pending, fittedGhostText(text, before, after, false));
           },
         }).then(

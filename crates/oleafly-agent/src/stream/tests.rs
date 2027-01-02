@@ -157,6 +157,19 @@ fn reasoning_content_is_kept_apart_from_the_answer() {
 }
 
 #[test]
+fn an_answer_in_thinking_and_text_parts_keeps_its_first_words() {
+    let raw = sse(&[
+        r#"{"choices":[{"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"17 times 20 "}]}]}}]}"#,
+        r#"{"choices":[{"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"is 340."}]},{"type":"text","text":"17 * 23"}]}}]}"#,
+        r#"{"choices":[{"delta":{"content":" = 391."},"finish_reason":"stop"}]}"#,
+        "[DONE]",
+    ]);
+    let (events, _) = run(WireKind::OpenAi, &raw);
+    assert_eq!(reasoning_of(&events), "17 times 20 is 340.");
+    assert_eq!(text_of(&events), "17 * 23 = 391.");
+}
+
+#[test]
 fn openai_usage_is_reported_when_the_provider_sends_it() {
     let raw = "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":11,\"completion_tokens\":4,\"prompt_tokens_details\":{\"cached_tokens\":3}}}\n\ndata: [DONE]\n\n";
     let (_, translator) = run(WireKind::OpenAi, raw);

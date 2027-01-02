@@ -1524,6 +1524,42 @@ fn chat_providers_get_their_own_reasoning_field() {
     .unwrap()
     .get("reasoning_effort")
     .is_none());
+    for (model, levels, asked, sent) in [
+        (
+            "mistral-large-latest",
+            vec![Effort::Low, Effort::Medium, Effort::High],
+            Effort::Off,
+            "low",
+        ),
+        (
+            "mistral-small-latest",
+            vec![Effort::Off, Effort::High],
+            Effort::Off,
+            "none",
+        ),
+        (
+            "mistral-small-latest",
+            vec![Effort::Off, Effort::High],
+            Effort::Low,
+            "none",
+        ),
+        (
+            "mistral-small-latest",
+            vec![Effort::Off, Effort::High],
+            Effort::Medium,
+            "high",
+        ),
+    ] {
+        assert_eq!(
+            openai_body(
+                &chat("mistral", model, reasoning_caps(&levels)),
+                &with_effort(asked)
+            )
+            .unwrap()["reasoning_effort"],
+            sent,
+            "{model} {asked:?}"
+        );
+    }
 }
 
 #[test]
@@ -1619,6 +1655,92 @@ fn groq_gets_a_completion_token_ceiling_from_metadata() {
     .unwrap();
     assert_eq!(body["max_completion_tokens"], 64_000);
     assert!(body.get("max_tokens").is_none());
+}
+
+fn short_without_thinking(max_tokens: u32) -> CompletionRequest {
+    CompletionRequest {
+        max_tokens: Some(max_tokens),
+        ..with_effort(Effort::Off)
+    }
+}
+
+fn sent_limit(resolved: &Resolved, request: &CompletionRequest) -> Value {
+    let body = wire_body(resolved, request).unwrap();
+    [
+        "/max_output_tokens",
+        "/max_tokens",
+        "/max_completion_tokens",
+        "/generationConfig/maxOutputTokens",
+    ]
+    .iter()
+    .find_map(|path| body.pointer(path))
+    .cloned()
+    .unwrap_or_default()
+}
+
+#[test]
+fn a_short_answer_gets_room_to_think_where_the_model_cannot_stop() {
+    let always = || reasoning_caps(&[Effort::Low, Effort::Medium, Effort::High]);
+    let stoppable = || reasoning_caps(&[Effort::Off, Effort::Low, Effort::High]);
+    let no_levels = || ModelCaps::from_metadata_json(&json!({"reasoning": true}));
+    for (model, want) in [
+        (responses_model("gpt-6.1-sol", always()), 2_048),
+        (responses_model("gpt-6-luna", stoppable()), 64),
+        (responses_model("gpt-4o", ModelCaps::default()), 64),
+        (anthropic_model("claude-opus-5-5", opus_caps()), 2_048),
+        (
+            anthropic_model("claude-haiku-5-5", haiku_caps_with_toggle()),
+            64,
+        ),
+        (gemini("gemini-3.8-flash", always()), 2_048),
+        (gemini("gemini-2.5-pro", pro_25_caps()), 2_048),
+        (gemini("gemini-2.5-flash", flash_25_caps()), 64),
+        (chat("groq", "openai/gpt-oss-120b", always()), 2_048),
+        (chat("groq", "qwen/qwen3.8-27b", stoppable()), 64),
+        (
+            chat("openrouter", "google/gemini-3.8-flash", always()),
+            2_048,
+        ),
+        (chat("openrouter", "openai/gpt-6-luna", stoppable()), 64),
+        (chat("mistral", "mistral-large-latest", always()), 2_048),
+        (chat("mistral", "mistral-small-latest", stoppable()), 64),
+        (chat("xai", "grok-4.7", always()), 2_048),
+        (chat("xai", "grok-4.3", stoppable()), 64),
+        (chat("zai", "glm-5.3", ModelCaps::default()), 2_048),
+        (chat("zai", "glm-4.6", ModelCaps::default()), 64),
+        (
+            chat("perplexity", "sonar-reasoning-pro", no_levels()),
+            2_048,
+        ),
+        (chat("perplexity", "sonar", ModelCaps::default()), 64),
+        (chat("deepseek", "deepseek-flash", ModelCaps::default()), 64),
+        (chat("ollama", "qwen3:8b", no_levels()), 64),
+        (chat("my-gateway", "mock-model", ModelCaps::default()), 64),
+    ] {
+        assert_eq!(
+            sent_limit(&model, &short_without_thinking(64)),
+            want,
+            "{} {}",
+            model.provider_id,
+            model.model_id
+        );
+    }
+}
+
+#[test]
+fn room_to_think_never_passes_the_model_or_touches_another_request() {
+    let mut model = responses_model("gpt-6.1-sol", reasoning_caps(&[Effort::Low]));
+    assert_eq!(sent_limit(&model, &short_without_thinking(12_000)), 12_000);
+    for effort in [None, Some(Effort::Low), Some(Effort::High)] {
+        let request = CompletionRequest {
+            effort,
+            ..short_without_thinking(64)
+        };
+        assert_eq!(sent_limit(&model, &request), 64, "{effort:?}");
+    }
+    assert_eq!(sent_limit(&model, &with_effort(Effort::Off)), Value::Null);
+    model.caps.output_limit = Some(1_000);
+    assert_eq!(sent_limit(&model, &short_without_thinking(64)), 1_000);
 }
 
 #[test]

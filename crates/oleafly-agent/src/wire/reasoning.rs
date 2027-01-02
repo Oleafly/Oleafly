@@ -9,12 +9,28 @@ use crate::provider::{catalog_entry, Resolved};
 pub(crate) const STREAMING_MAX_TOKENS_CAP: u32 = 64_000;
 pub(crate) const BLOCKING_MAX_TOKENS_CAP: u32 = 16_000;
 pub(crate) const FALLBACK_MAX_TOKENS: u32 = 16_000;
+const THINKING_ROOM: u32 = 2_048;
 
 pub(crate) fn default_max_tokens(caps: &ModelCaps, cap: u32) -> u32 {
     caps.output_limit
         .filter(|limit| *limit > 0)
         .unwrap_or(FALLBACK_MAX_TOKENS)
         .min(cap)
+}
+
+pub(crate) fn asked_max_tokens(
+    resolved: &Resolved,
+    req: &CompletionRequest,
+    effort: Option<Effort>,
+) -> Option<u32> {
+    let asked = req.max_tokens?;
+    let thinks = effort.map_or(resolved.caps.reasoning.flag == Some(true), |effort| {
+        effort != Effort::Off
+    });
+    if req.effort == Some(Effort::Off) && thinks {
+        return Some(asked.max(default_max_tokens(&resolved.caps, THINKING_ROOM)));
+    }
+    Some(asked)
 }
 
 pub(crate) fn anthropic_default_max_tokens(resolved: &Resolved) -> u32 {
@@ -158,7 +174,7 @@ pub(crate) fn chat_reasoning_fields(
     effort: Option<Effort>,
 ) -> Vec<(&'static str, Value)> {
     match resolved.provider_id.as_str() {
-        "xai" | "groq" | "ollama" => effort
+        "xai" | "groq" | "ollama" | "mistral" => effort
             .map(|effort| vec![("reasoning_effort", json!(effort.as_str()))])
             .unwrap_or_default(),
         "openrouter" => {
@@ -283,7 +299,7 @@ pub(crate) fn google_thinking_budget(effort: Effort, budget: Option<BudgetRange>
     let min = budget.and_then(|range| range.min);
     let max = budget.and_then(|range| range.max);
     let raw = match effort {
-        Effort::Off => 0,
+        Effort::Off => return 0,
         Effort::Minimal | Effort::Low => 1_024u32.max(min.unwrap_or(0)),
         Effort::Medium => 8_192,
         Effort::High | Effort::Xhigh | Effort::Max => max.unwrap_or(24_576),
@@ -363,6 +379,12 @@ mod tests {
         assert_eq!(google_thinking_budget(Effort::Off, flash), 0);
         assert_eq!(google_thinking_budget(Effort::Low, flash), 1_024);
         assert_eq!(google_thinking_budget(Effort::Max, flash), 24_576);
+        let flash_lite = Some(BudgetRange {
+            min: Some(512),
+            max: Some(24_576),
+        });
+        assert_eq!(google_thinking_budget(Effort::Off, flash_lite), 0);
+        assert_eq!(google_thinking_budget(Effort::Low, flash_lite), 1_024);
         let pro = Some(BudgetRange {
             min: Some(128),
             max: Some(32_768),

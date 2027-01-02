@@ -466,7 +466,7 @@
         "deepseek": "Mô hình DeepSeek V4.",
         "google": "Mô hình Gemini từ Google AI Studio.",
         "groq": "Suy luận mô hình mở rất nhanh.",
-        "mistral": "Mô hình Mistral và Codestral.",
+        "mistral": "Mô hình Mistral.",
         "ollama": "Chạy mô hình trên máy của bạn. Không cần khoá - hãy cài Ollama và tải một mô hình.",
         "openai": "Mô hình GPT.",
         "openrouter": "Một khoá, truy cập mô hình từ nhiều phòng thí nghiệm.",

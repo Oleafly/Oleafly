@@ -9,7 +9,7 @@ use crate::message::{
 };
 use crate::provider::Resolved;
 use crate::tool::ToolSchema;
-use crate::wire::reasoning::{anthropic_default_max_tokens, anthropic_thinking};
+use crate::wire::reasoning::{anthropic_default_max_tokens, anthropic_thinking, asked_max_tokens};
 use crate::wire::server_tools::{anthropic_server_tools, native_web};
 use crate::wire::{role_str, sorted_tools};
 
@@ -175,8 +175,7 @@ pub(crate) fn anthropic_body(resolved: &Resolved, req: &CompletionRequest) -> Re
     body.insert("messages".into(), Value::Array(messages));
     body.insert(
         "max_tokens".into(),
-        json!(req
-            .max_tokens
+        json!(asked_max_tokens(resolved, req, effort)
             .unwrap_or_else(|| anthropic_default_max_tokens(resolved))),
     );
     if let Some(system) = system_field(req) {
