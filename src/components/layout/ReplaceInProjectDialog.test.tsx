@@ -6,11 +6,22 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import type { Edit } from "@/lib/index/types";
 
 const mocks = vi.hoisted(() => ({
-  apply: vi.fn(async (_view: unknown, edits: readonly unknown[]) => ({
-    editedFiles: new Set(edits.map((edit) => (edit as { file: string }).file)).size,
-    editedCount: edits.length,
-    unwritten: [] as string[],
-  })),
+  apply: vi.fn(
+    async (
+      _view: unknown,
+      edits: readonly unknown[],
+      _plannedFor: unknown,
+    ): Promise<{
+      editedFiles: number;
+      editedCount: number;
+      unwritten: string[];
+      undo?: { readonly edits: readonly Edit[]; readonly texts: Readonly<Record<string, string>> };
+    }> => ({
+      editedFiles: new Set(edits.map((edit) => (edit as { file: string }).file)).size,
+      editedCount: edits.length,
+      unwritten: [] as string[],
+    }),
+  ),
   success: vi.fn(),
   error: vi.fn(),
   open: vi.fn(async () => undefined),
@@ -34,6 +45,7 @@ function open(find: string) {
 }
 
 const editsAsked = () => mocks.apply.mock.calls.at(-1)?.[1] as readonly Edit[];
+const textsAsked = () => mocks.apply.mock.calls.at(-1)?.[2] as Readonly<Record<string, string>>;
 
 describe("ReplaceInProjectDialog", () => {
   beforeEach(() => {
@@ -56,6 +68,7 @@ describe("ReplaceInProjectDialog", () => {
     await userEvent.type(screen.getByLabelText(copy.replace), "color");
     await userEvent.click(screen.getByRole("button", { name: /^Replace 4/u }));
     expect(editsAsked()).toHaveLength(4);
+    expect(textsAsked()).toMatchObject({ "main.tex": "colour and colours\nColour", "intro.tex": "a colour here" });
     expect(mocks.success).toHaveBeenCalledOnce();
     expect(useReplaceInProject.getState().request).toBeNull();
   });
@@ -87,9 +100,42 @@ describe("ReplaceInProjectDialog", () => {
     const action = mocks.success.mock.calls[0][1] as { onClick: () => void };
     action.onClick();
     await waitFor(() => expect(mocks.apply).toHaveBeenCalledTimes(2));
+    expect(textsAsked()).toEqual({ "main.tex": "hue and hues\nhue", "intro.tex": "a hue here" });
     expect(editsAsked().map((edit) => (edit as { newText?: string; insert?: string }).newText ?? (edit as { insert?: string }).insert)).toEqual(
       expect.arrayContaining(["colour", "Colour"]),
     );
+  });
+
+  it("leaves another project alone when Undo is pressed there", async () => {
+    open("colour");
+    await userEvent.type(screen.getByLabelText(copy.replace), "hue");
+    await userEvent.click(screen.getByRole("button", { name: /^Replace 4/u }));
+    useFilesStore.setState({ projectId: "q" });
+    (mocks.success.mock.calls[0][1] as { onClick: () => void }).onClick();
+    await waitFor(() => expect(mocks.error).toHaveBeenCalledWith(copy.failed.replace("{{files}}", "intro.tex, main.tex")));
+    expect(mocks.apply).toHaveBeenCalledOnce();
+  });
+
+  it("says how many matches it really replaced", async () => {
+    mocks.apply.mockResolvedValueOnce({ editedFiles: 1, editedCount: 3, unwritten: [] });
+    open("colour");
+    await userEvent.click(screen.getByRole("button", { name: /^Replace 4/u }));
+    expect(mocks.success.mock.calls[0][0]).toContain("3 matches in 1 file");
+  });
+
+  it("undoes only the edits that applyProjectEdits actually applied", async () => {
+    const appliedUndo = {
+      edits: [{ file: "main.tex", from: 0, to: 3, newText: "colour" }],
+      texts: { "main.tex": "hue and edited\nColour" },
+    };
+    mocks.apply.mockResolvedValueOnce({ editedFiles: 1, editedCount: 1, unwritten: [], undo: appliedUndo });
+    open("colour");
+    await userEvent.type(screen.getByLabelText(copy.replace), "hue");
+    await userEvent.click(screen.getByRole("button", { name: /^Replace 4/u }));
+    (mocks.success.mock.calls[0][1] as { onClick: () => void }).onClick();
+    await waitFor(() => expect(mocks.apply).toHaveBeenCalledTimes(2));
+    expect(editsAsked()).toEqual(appliedUndo.edits);
+    expect(textsAsked()).toEqual(appliedUndo.texts);
   });
 
   it("names the files that could not be written", async () => {

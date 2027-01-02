@@ -17,7 +17,8 @@ import {
   planReplace,
   type ReplaceMatch,
   type ReplaceQuery,
-  undoEditsOf,
+  type ReplaceUndo,
+  undoOf,
 } from "@/lib/project-replace";
 import { notifyError, toast } from "@/lib/toast";
 import { useFilesStore } from "@/store/files";
@@ -67,10 +68,10 @@ function ReplaceForm({ find, onClose }: Readonly<{ find: string; onClose: () => 
   }, []);
   const settled = useDeferredValue(query);
   const problem = patternProblem(settled);
-  const plan = useMemo(
-    () => (problem || !settled.find ? { matches: NOTHING, limited: false } : planReplace(currentTexts(indexed), settled)),
-    [indexed, problem, settled],
-  );
+  const plan = useMemo(() => {
+    const texts = currentTexts(indexed);
+    return { texts, ...(problem || !settled.find ? { matches: NOTHING, limited: false } : planReplace(texts, settled)) };
+  }, [indexed, problem, settled]);
   const groups = useMemo(() => {
     const byFile = new Map<string, ReplaceMatch[]>();
     for (const match of plan.matches) byFile.set(match.file, [...(byFile.get(match.file) ?? []), match]);
@@ -88,23 +89,27 @@ function ReplaceForm({ find, onClose }: Readonly<{ find: string; onClose: () => 
       return next;
     });
 
-  const undo = async (matches: readonly ReplaceMatch[]) => {
-    const result = await applyProjectEdits(getEditorView(), undoEditsOf(matches));
-    if (result.unwritten.length > 0) toast.error(t(($) => $.shell.replaceInProject.failed, { files: result.unwritten.join(", ") }));
+  const reportUnwritten = (files: readonly string[]) => {
+    if (files.length > 0) toast.error(t(($) => $.shell.replaceInProject.failed, { files: files.join(", ") }));
+  };
+  const undo = async ({ edits, texts }: ReplaceUndo, projectId: string | null) => {
+    const sameProject = useFilesStore.getState().projectId === projectId;
+    reportUnwritten(sameProject ? (await applyProjectEdits(getEditorView(), edits, texts)).unwritten : Object.keys(texts));
   };
   const replaceAll = async () => {
     if (busy || chosen.length === 0) return;
     setBusy(true);
     try {
-      const result = await applyProjectEdits(getEditorView(), editsOf(chosen));
-      const done = chosen.filter((match) => !result.unwritten.includes(match.file));
-      if (result.unwritten.length > 0) toast.error(t(($) => $.shell.replaceInProject.failed, { files: result.unwritten.join(", ") }));
-      if (done.length > 0) {
+      const { projectId } = useFilesStore.getState();
+      const result = await applyProjectEdits(getEditorView(), editsOf(chosen), plan.texts);
+      reportUnwritten(result.unwritten);
+      if (result.editedCount > 0) {
+        const before = result.undo ?? undoOf(chosen.filter((match) => !result.unwritten.includes(match.file)), plan.texts);
         toast.success(
-          t(($) => $.shell.replaceInProject.done, { count: done.length, files: fileCount(result.editedFiles) }),
+          t(($) => $.shell.replaceInProject.done, { count: result.editedCount, files: fileCount(result.editedFiles) }),
           {
             label: t(($) => $.shell.replaceInProject.undo),
-            onClick: () => void undo(done).catch((error: unknown) => notifyError("undo the replacement", error)),
+            onClick: () => void undo(before, projectId).catch((error: unknown) => notifyError("undo the replacement", error)),
           },
           true,
         );

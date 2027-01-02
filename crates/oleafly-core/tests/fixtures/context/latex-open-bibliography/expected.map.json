@@ -1,0 +1,59 @@
+{
+  "files": [
+    "chapter.tex",
+    "main.tex"
+  ],
+  "sections": [
+    {
+      "title": "Chapter",
+      "level": 2,
+      "file": "chapter.tex",
+      "line": 1
+    },
+    {
+      "title": "Usage",
+      "level": 2,
+      "file": "main.tex",
+      "line": 3
+    },
+    {
+      "title": "Options",
+      "level": 2,
+      "file": "main.tex",
+      "line": 7
+    },
+    {
+      "title": "Limits",
+      "level": 2,
+      "file": "main.tex",
+      "line": 12
+    },
+    {
+      "title": "Still being typed",
+      "level": 2,
+      "file": "main.tex",
+      "line": 15
+    }
+  ],
+  "labels": [
+    "limits",
+    "typed"
+  ],
+  "bibKeys": [
+    "first",
+    "second",
+    "old"
+  ],
+  "macros": [],
+  "theorems": [],
+  "glossary": [],
+  "inputGraph": [
+    {
+      "from": "main.tex",
+      "to": "chapter.tex"
+    }
+  ],
+  "unresolvedRefs": [],
+  "unresolvedCites": [],
+  "ambiguousTypstAtUses": []
+}

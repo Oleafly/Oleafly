@@ -217,6 +217,7 @@ describe("ShapeNode label editing", () => {
     const editor = screen.getByRole("textbox");
     fireEvent.change(editor, { target: { value: "Renamed" } });
     fireEvent.keyDown(editor, { key: "Enter", shiftKey: true });
+    fireEvent.keyDown(editor, { key: "Enter", keyCode: 229 });
     expect(api.commitLabel).not.toHaveBeenCalled();
     fireEvent.keyDown(editor, { key: "Enter" });
     expect(api.commitLabel).toHaveBeenCalledWith("n1", "Renamed");
@@ -229,6 +230,8 @@ describe("ShapeNode label editing", () => {
     fireEvent.change(editor, { target: { value: "Blurred" } });
     fireEvent.blur(editor);
     expect(api.commitLabel).toHaveBeenCalledWith("n1", "Blurred");
+    fireEvent.keyDown(editor, { key: "Escape", keyCode: 229 });
+    expect(api.cancelEdit).not.toHaveBeenCalled();
     fireEvent.keyDown(editor, { key: "Escape" });
     expect(api.cancelEdit).toHaveBeenCalledTimes(1);
   });

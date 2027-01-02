@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Input } from "@/components/ui/input";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
 import { cn } from "@/lib/utils";
@@ -55,7 +54,6 @@ export function RenameField({
       onFocus={(event) => event.currentTarget.select()}
       onBlur={(event) => leave(event.relatedTarget)}
       onKeyDown={(event) => {
-        if (isImeEnter(event)) return;
         if (event.key === "Enter") {
           event.preventDefault();
           finish(value, "key");

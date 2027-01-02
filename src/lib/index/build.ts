@@ -14,13 +14,14 @@ const isDefKind = (k: string): k is DefKind => DEF_KINDS.has(k);
 const USE_TO_DEF: Record<Exclude<UseKind, "inputedge" | "envuse" | "atuse">, DefKind> = {
   ref: "label",
   cite: "bibentry",
+  bibcopy: "bibentry",
   macrouse: "macro",
   glossaryuse: "glossary",
 };
 
 const DEF_TO_USES: Record<DefKind, UseKind[]> = {
   label: ["ref", "atuse"],
-  bibentry: ["cite", "atuse"],
+  bibentry: ["cite", "atuse", "bibcopy"],
   macro: ["macrouse"],
   glossary: ["glossaryuse"],
   theorem: ["envuse"],

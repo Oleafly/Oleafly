@@ -55,7 +55,9 @@ describe("function key text guard", () => {
     expect(typed("beforeinput", RIGHT_ARROW, "insertCompositionText")).toBe(true);
   });
 
-  it("refuses the Carbon codes the arrow keys also carry", () => {
+  it("refuses the Carbon codes the arrow, Home and End keys also carry", () => {
+    expect(typed("beforeinput", "\u0001")).toBe(true);
+    expect(typed("beforeinput", "\u0004")).toBe(true);
     expect(typed("beforeinput", "\u001D")).toBe(true);
     expect(typed("beforeinput", "\u001C\u001C")).toBe(true);
     expect(typed("textInput", "\u001E")).toBe(true);
@@ -145,6 +147,7 @@ describe("CodeMirror function key input", () => {
   it("drops a typed function key character and leaves other input to CodeMirror", () => {
     const { view, handle } = editor("\\section{}");
     expect(handle(10, 10, END)).toBe(true);
+    expect(handle(0, 0, "\u0004")).toBe(true);
     expect(view.state.doc.toString()).toBe("\\section{}");
     expect(handle(9, 9, "a")).toBe(false);
     view.destroy();

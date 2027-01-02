@@ -1,0 +1,26 @@
+\documentclass{article}
+\begin{filecontents}[overwrite]{refs.bib}
+@article{sample2024,
+  title = {{Deep} Learning},
+  url = {https://oleafly.edu/a%20b},
+  year = {2024}
+}
+@string{venue = {Journal}}
+@book{sample2023, title = {A Book}, year = {2023}}
+\end{filecontents}
+\begin{filecontents*}{shared.bib}
+@misc{copied, title = {Also on disk}}
+@misc{onlyhere, title = {Only in the document}}
+\end{filecontents*}
+\begin{document}
+\section{Reading}
+See \cite{sample2024,sample2023}, \cite{copied,onlyhere} and \cite{chapterkey}.
+\begin{verbatim}
+\begin{filecontents}{shown.bib}
+@misc{shown, title = {Only shown}}
+\end{filecontents}
+\end{verbatim}
+Neither \cite{shown} nor \cite{missing} is anywhere.
+\include{chapters/one}
+\bibliography{refs,shared,local,gone}
+\end{document}

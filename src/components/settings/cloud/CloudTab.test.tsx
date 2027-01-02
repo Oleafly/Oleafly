@@ -53,6 +53,7 @@ vi.mock("@/lib/cloud-settings", () => ({
 }));
 
 import { loadNamespace } from "@/i18n";
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { useCloudStore } from "@/store/cloud";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
@@ -543,7 +544,12 @@ describe("CloudTab", () => {
     const field = screen.getByRole("textbox", { name: "Name for this computer" });
     expect(field).toHaveValue("Desk");
     await userEvent.clear(field);
-    await userEvent.type(field, "Laptop{Escape}");
+    await userEvent.type(field, "Laptop");
+    confirmWord(field);
+    cancelWord(field);
+    expect(field).toBeInTheDocument();
+    expect(mocks.cloud.cloudSetDeviceName).not.toHaveBeenCalled();
+    await userEvent.type(field, "{Escape}");
     expect(screen.queryByRole("textbox", { name: "Name for this computer" })).toBeNull();
     expect(mocks.cloud.cloudSetDeviceName).not.toHaveBeenCalled();
     await userEvent.click(screen.getByTestId("cloud-computer-rename"));

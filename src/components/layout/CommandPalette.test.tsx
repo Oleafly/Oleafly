@@ -11,6 +11,7 @@ import { useSettingsStore } from "@/store/settings";
 import { useShortcutStore } from "@/store/shortcuts";
 import { useTourStore } from "@/store/tours";
 import { useCommandPaletteStore } from "@/store/command-palette";
+import { cancelWord } from "@/lib/test-utils";
 import { ThemeProvider } from "@/lib/theme";
 import { CommandPalette } from "./CommandPalette";
 
@@ -247,7 +248,8 @@ describe("CommandPalette pages, favorites and actions", () => {
     expect(screen.queryByRole("button", { name: copy.back })).toBeNull();
     await user.type(screen.getByPlaceholderText(copy.placeholder), "editor theme");
     await user.keyboard("{Enter}");
-    await screen.findByRole("button", { name: copy.back });
+    cancelWord(await screen.findByPlaceholderText(copy.searchChoices));
+    expect(screen.getByRole("button", { name: copy.back })).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("button", { name: copy.back })).toBeNull());
     expect(useSettingsStore.getState().paletteOpen).toBe(true);

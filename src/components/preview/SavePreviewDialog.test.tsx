@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
+import { confirmWord } from "@/lib/test-utils";
 import { SavePreviewDialog } from "./SavePreviewDialog";
 
 const copy = enPreview.save;
@@ -31,6 +32,8 @@ describe("SavePreviewDialog", () => {
     expect(screen.getByText(copy.description)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(copy.nameLabel), { target: { value: "final.pdf" } });
     expect(props.setSaveName).toHaveBeenCalledWith("final.pdf");
+    confirmWord(screen.getByLabelText(copy.nameLabel));
+    expect(props.submitSavePdf).not.toHaveBeenCalled();
     fireEvent.keyDown(screen.getByLabelText(copy.nameLabel), { key: "Enter" });
     fireEvent.keyDown(screen.getByLabelText(copy.nameLabel), { key: "a" });
     fireEvent.click(screen.getByRole("button", { name: enCommon.actions.save }));

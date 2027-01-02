@@ -1,7 +1,6 @@
 import { Plus, X } from "lucide-react";
 import { type KeyboardEvent, type ReactElement, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -68,7 +67,7 @@ export function BranchNameForm({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Enter" && !isImeEnter(event)) onSubmit();
+          if (event.key === "Enter") onSubmit();
           if (event.key === "Escape") onCancel();
         }}
         placeholder={name}
@@ -182,7 +181,7 @@ export function BranchSwitcher({
       (event.key === "ArrowDown" ? items[0] : items.at(-1))?.focus();
       return;
     }
-    if (event.key !== "Enter" || isImeEnter(event)) return;
+    if (event.key !== "Enter") return;
     event.preventDefault();
     const first = shown.find(switchable);
     if (first && choose(first)) setOpen(false);

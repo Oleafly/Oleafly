@@ -460,7 +460,7 @@ describe("typing [[", () => {
     expect(press(editor, "ArrowDown", { ctrlKey: true })).toBe(false);
     expect(press(editor, "ArrowDown", { altKey: true })).toBe(false);
     expect(press(editor, "a")).toBe(false);
-    expect(press(editor, "Enter", { isComposing: true })).toBe(false);
+    expect(press(editor, "Enter", { keyCode: 229 })).toBe(false);
     highlightNoteLink(editor.view, 3);
     expect(noteLinkSuggestion(editor.state)?.index).toBe(3);
   });

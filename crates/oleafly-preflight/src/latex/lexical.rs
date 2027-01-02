@@ -1,3 +1,7 @@
+use oleafly_core::context::filecontents::{
+    closed_bibliography_end_span, embedded_bibliography_at_start,
+};
+
 use crate::text::{
     index_of_units, is_js_space_unit, is_letter_unit, is_mark_unit, units_eq_str, BACKSLASH,
     CARRIAGE_RETURN, CLOSE_BRACE, NEWLINE, OPEN_BRACE, PERCENT, SPACE, TAB,
@@ -17,6 +21,8 @@ const OPAQUE_ENVIRONMENTS: &[&str] = &[
     "minted",
     "comment",
 ];
+
+const URL_COMMANDS: &[&str] = &["url", "nolinkurl", "path", "href"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IgnoredKind {
@@ -243,6 +249,21 @@ pub fn latex_inline_verbatim_span(text: &[u16], start: usize) -> Option<InlineVe
     listings_verbatim_span(text, start, cursor, command)
 }
 
+pub fn latex_url_argument_end(text: &[u16], start: usize, command_end: usize) -> Option<usize> {
+    let command = &text[start + 1..command_end];
+    if !URL_COMMANDS.iter().any(|name| units_eq_str(command, name)) {
+        return None;
+    }
+    let line = &text[..line_end(text, command_end)];
+    let star = usize::from(line.get(command_end) == Some(&STAR));
+    let mut cursor = skip_inline_whitespace(line, command_end + star);
+    if line.get(cursor) == Some(&OPEN_BRACKET) {
+        let close = index_of_units(line, &[CLOSE_BRACKET], cursor)?;
+        cursor = skip_inline_whitespace(line, close + 1);
+    }
+    latex_balanced_group_end(line, cursor, OPEN_BRACE, CLOSE_BRACE)
+}
+
 fn simple_braced_value(text: &[u16], start: usize) -> Option<(String, usize)> {
     let opening = skip_inline_whitespace(text, start);
     let end = latex_balanced_group_end(text, opening, OPEN_BRACE, CLOSE_BRACE)?;
@@ -272,6 +293,27 @@ fn opaque_environment_range(
             complete,
         },
         to,
+    ))
+}
+
+fn filecontents_bibliography_body_range(
+    text: &[u16],
+    cursor: usize,
+) -> Option<(IgnoredRange, usize)> {
+    let end_of_line = line_end(text, cursor);
+    let line = String::from_utf16_lossy(&text[cursor..end_of_line]);
+    let (_, header_end_bytes) = embedded_bibliography_at_start(&line)?;
+    let header_end = cursor + line[..header_end_bytes].encode_utf16().count();
+    let rest = String::from_utf16_lossy(&text[header_end..]);
+    let (rel_start, rel_end) = closed_bibliography_end_span(&rest)?;
+    Some((
+        IgnoredRange {
+            from: header_end,
+            to: header_end + rest[..rel_start].encode_utf16().count(),
+            kind: IgnoredKind::VerbatimEnvironment,
+            complete: true,
+        },
+        header_end + rest[..rel_end].encode_utf16().count(),
     ))
 }
 
@@ -307,8 +349,14 @@ fn lex_ignored_step(text: &[u16], cursor: usize) -> (Option<IgnoredRange>, usize
     while is_command_unit(text.get(command_end).copied()) {
         command_end += 1;
     }
+    if let Some(end) = latex_url_argument_end(text, cursor, command_end) {
+        return (None, end);
+    }
     if units_eq_str(&text[cursor + 1..command_end], "begin") {
         if let Some((range, to)) = opaque_environment_range(text, cursor, command_end) {
+            return (Some(range), to);
+        }
+        if let Some((range, to)) = filecontents_bibliography_body_range(text, cursor) {
             return (Some(range), to);
         }
     }
@@ -383,6 +431,19 @@ mod tests {
     fn escaped_percent_is_not_a_comment() {
         let ranges = latex_ignored_ranges(&to_units("50\\% off"));
         assert!(ranges.is_empty());
+    }
+
+    #[test]
+    fn a_percent_in_a_web_address_is_not_a_comment() {
+        let comments = |source: &str| {
+            let text = to_units(source);
+            let ranges = latex_ignored_ranges(&text);
+            let found = ranges.iter().map(|range| &text[range.from..range.to]);
+            found.map(String::from_utf16_lossy).collect::<Vec<_>>()
+        };
+        assert!(comments("\\url{a%20b} \\nolinkurl{a%20b} \\path {a%{2}0b}").is_empty());
+        assert_eq!(comments("\\href[pdf]{a%20b}{text % c}"), ["% c}"]);
+        assert_eq!(comments("\\url{a%\n20b} \\urlstyle{a%20b}"), ["%", "%20b}"]);
     }
 
     #[test]

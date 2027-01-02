@@ -1,6 +1,5 @@
 import { syntaxTree } from "@codemirror/language";
 import type { Extension, Text } from "@codemirror/state";
-import type { Tree } from "@lezer/common";
 import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { highlightTree } from "@lezer/highlight";
 import { EDITOR_LINE_HEIGHT_CSS, editorHighlightStyle } from "./theme";
@@ -12,19 +11,18 @@ import {
   type StickySource,
   typstStickySource,
 } from "./sticky-structure";
+import { StructureReader } from "./structure-reader";
 import { directElement } from "./text-direction";
 
+export const MINIMAP_ROOM = "--cm-minimap-room";
 const MAX_STICKY_ROWS = 6;
-
-const INLINE_RESCAN_LINES = 5_000;
-const RESCAN_DELAY_MS = 250;
 
 const stickyTheme = EditorView.theme({
   ".cm-stickyScroll": {
     position: "absolute",
     top: "0",
     left: "0",
-    right: "0",
+    right: `var(${MINIMAP_ROOM}, 0px)`,
     zIndex: "10",
     overflow: "hidden",
     fontFamily: "var(--cm-font-family, var(--font-mono))",
@@ -109,15 +107,12 @@ function sameColumns(a: Columns | null, b: Columns | null): boolean {
 
 class StickyScrollPlugin {
   private readonly container: HTMLDivElement;
-  private scopes: StickyScope[] = [];
-  private scannedDoc: Text | null = null;
-  private scannedTree: Tree | null = null;
+  private readonly reader: StructureReader<StickyScope[]>;
   private rows: RenderedRow[] = [];
   private measuredRowHeight = 0;
   private columns: Columns | null = null;
   private columnsDirty = true;
   private horizontalOffset = -1;
-  private rescanTimer: ReturnType<typeof setTimeout> | null = null;
   private frame = 0;
   private readonly onScroll: () => void;
 
@@ -133,20 +128,15 @@ class StickyScrollPlugin {
     this.onScroll = () => this.schedulePaint();
     view.scrollDOM.addEventListener("scroll", this.onScroll, { passive: true });
 
-    this.rescan();
+    this.reader = new StructureReader(view, source, () => this.schedulePaint());
     this.schedulePaint();
   }
 
   update(update: ViewUpdate) {
-    const treeChanged =
-      this.source.followsTree === true && syntaxTree(update.state) !== syntaxTree(update.startState);
-    if (update.docChanged || treeChanged) {
-      if (update.state.doc.lines <= INLINE_RESCAN_LINES) this.rescan();
-      else this.scheduleRescan();
-    }
+    const structureChanged = this.reader.update(update);
     if (update.docChanged || update.geometryChanged) this.columnsDirty = true;
     if (update.geometryChanged) this.measuredRowHeight = 0;
-    if (update.docChanged || treeChanged || update.viewportChanged || update.geometryChanged) {
+    if (structureChanged || update.viewportChanged || update.geometryChanged) {
       this.schedulePaint();
     }
   }
@@ -170,31 +160,9 @@ class StickyScrollPlugin {
 
   destroy() {
     this.view.scrollDOM.removeEventListener("scroll", this.onScroll);
-    if (this.rescanTimer !== null) clearTimeout(this.rescanTimer);
+    this.reader.destroy();
     if (this.frame !== 0) cancelAnimationFrame(this.frame);
     this.container.remove();
-  }
-
-  private scheduleRescan() {
-    if (this.rescanTimer !== null) clearTimeout(this.rescanTimer);
-    this.rescanTimer = setTimeout(() => {
-      this.rescanTimer = null;
-      this.rescan();
-      this.schedulePaint();
-    }, RESCAN_DELAY_MS);
-  }
-
-  private rescan() {
-    if (this.rescanTimer !== null) {
-      clearTimeout(this.rescanTimer);
-      this.rescanTimer = null;
-    }
-    const { state } = this.view;
-    const tree = this.source.followsTree ? syntaxTree(state) : null;
-    if (this.scannedDoc === state.doc && this.scannedTree === tree) return;
-    this.scannedDoc = state.doc;
-    this.scannedTree = tree;
-    this.scopes = this.source.scopes(state);
   }
 
   private rowHeight(): number {
@@ -212,7 +180,7 @@ class StickyScrollPlugin {
     let scopes: StickyScope[] = [];
     for (let rows = 0; rows <= MAX_STICKY_ROWS; rows += 1) {
       const block = view.lineBlockAtHeight(top + rows * rowHeight);
-      scopes = scopesAtLine(this.scopes, view.state.doc.lineAt(block.from).number, MAX_STICKY_ROWS);
+      scopes = scopesAtLine(this.reader.structure, view.state.doc.lineAt(block.from).number, MAX_STICKY_ROWS);
       if (scopes.length <= rows) break;
     }
     return scopes;
@@ -253,14 +221,15 @@ class StickyScrollPlugin {
     const numberBox = number.getBoundingClientRect();
     if (numberBox.width === 0) return null;
     const left = view.dom.getBoundingClientRect().left;
-    const padding = (element: HTMLElement, side: "paddingLeft" | "paddingRight") =>
-      Number.parseFloat(getComputedStyle(element)[side]) || 0;
+    const pixels = (element: HTMLElement, property: "paddingLeft" | "paddingRight" | "textIndent") =>
+      Number.parseFloat(getComputedStyle(element)[property]) || 0;
     return {
-      digitsEnd: Math.round((numberBox.right - left) / view.scaleX - padding(number, "paddingRight")),
+      digitsEnd: Math.round((numberBox.right - left) / view.scaleX - pixels(number, "paddingRight")),
       textStart: Math.round(
         (gutters.getBoundingClientRect().right - left) / view.scaleX +
-          padding(view.contentDOM, "paddingLeft") +
-          padding(line, line.dir === "rtl" ? "paddingRight" : "paddingLeft"),
+          pixels(view.contentDOM, "paddingLeft") +
+          pixels(line, line.dir === "rtl" ? "paddingRight" : "paddingLeft") +
+          Math.min(0, pixels(line, "textIndent")),
       ),
     };
   }

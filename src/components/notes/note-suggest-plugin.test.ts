@@ -167,7 +167,6 @@ describe("suggestion menus in the note editor", () => {
     expect(editor.press("ArrowDown", { ctrlKey: true })).toBe(false);
     expect(editor.press("Enter", { metaKey: true })).toBe(false);
     expect(editor.press("Enter", { altKey: true })).toBe(false);
-    expect(editor.press("Enter", { isComposing: true })).toBe(false);
     expect(editor.press("Enter", { keyCode: 229 })).toBe(false);
     expect(editor.press("a")).toBe(false);
     expect(editor.chosen).toEqual([]);

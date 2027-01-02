@@ -1,8 +1,10 @@
 import { linter, type Diagnostic } from "@codemirror/lint";
-import { maskCodeChunks } from "@oleafly/latex";
+import { embeddedBibliographyAtStart, maskCodeChunks } from "@oleafly/latex";
+import { unmatchedEntryBraces } from "./bibtex-entries";
 import {
   latexBalancedGroupEnd,
   latexInlineVerbatimSpan,
+  latexUrlArgument,
 } from "./latex-lexical";
 import {
   novalidateDirectiveAt,
@@ -60,6 +62,8 @@ const VERBATIM_ENVIRONMENTS = new Set([
   "minted",
   "comment",
 ]);
+
+const FILE_CONTENTS = new Set(["filecontents", "filecontents*"]);
 
 const commandCharacter = (char: string | undefined): boolean =>
   Boolean(char && /[\p{L}\p{M}@]/u.test(char));
@@ -807,6 +811,35 @@ function labelStep(
   return argumentEnd + 1;
 }
 
+function writesBibliography(text: string, begin: number, environment: string): boolean {
+  if (!FILE_CONTENTS.has(environment)) return false;
+  const newline = text.indexOf("\n", begin);
+  return embeddedBibliographyAtStart(text.slice(begin, newline < 0 ? text.length : newline)) !== null;
+}
+
+function findEndEnvironment(text: string, from: number, environment: string): { from: number; to: number } | null {
+  const braced = `{${environment}}`;
+  const allowSpace = FILE_CONTENTS.has(environment);
+  let cursor = from;
+  for (;;) {
+    const at = text.indexOf(String.raw`\end`, cursor);
+    if (at < 0) return null;
+    let after = at + 4;
+    if (allowSpace) {
+      while (after < text.length && /\s/u.test(text[after])) after += 1;
+    }
+    if (text.startsWith(braced, after)) return { from: at, to: after + braced.length };
+    cursor = at + 4;
+  }
+}
+
+function checkEntryBraces(scan: LatexLintScan, from: number, to: number): void {
+  for (const { at, opening } of unmatchedEntryBraces(scan.text.slice(from, to))) {
+    const key = opening ? "latex.lint.unclosedOpeningBrace" : "latex.lint.unmatchedClosingBrace";
+    scan.diagnostics.push(diagnostic(from + at, from + at + 1, "error", editorMessage(key)));
+  }
+}
+
 function beginEnvironmentStep(
   scan: LatexLintScan,
   cursor: number,
@@ -814,10 +847,10 @@ function beginEnvironmentStep(
   argument: string,
 ): number {
   const text = scan.text;
-  if (VERBATIM_ENVIRONMENTS.has(argument)) {
-    const closing = `\\end{${argument}}`;
-    const close = text.indexOf(closing, argumentEnd + 1);
-    if (close < 0) {
+  const bibliography = writesBibliography(text, cursor, argument);
+  if (bibliography || VERBATIM_ENVIRONMENTS.has(argument)) {
+    const close = findEndEnvironment(text, argumentEnd + 1, argument);
+    if (!close) {
       scan.diagnostics.push(
         diagnostic(
           cursor,
@@ -830,7 +863,8 @@ function beginEnvironmentStep(
       );
       return text.length;
     }
-    return close + closing.length;
+    if (bibliography) checkEntryBraces(scan, argumentEnd + 1, close.from);
+    return close.to;
   }
   scan.environments.push({
     name: argument,
@@ -1001,6 +1035,8 @@ function backslashStep(scan: LatexLintScan, cursor: number): number | null {
   ) {
     return inlineVerbatimStep(scan, cursor, commandEnd, command);
   }
+  const url = latexUrlArgument(text, cursor);
+  if (url) return url.to + 1;
 
   validateCommandArguments(scan, cursor, commandEnd, command);
   if (TEXT_MODE_COMMANDS.has(command) && scan.math.length > 0) {

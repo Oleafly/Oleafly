@@ -12,7 +12,6 @@ import {
 } from "@/lib/dictation";
 import { logError } from "@/lib/log";
 import { useDictationStore } from "@/store/dictation";
-import { isImeEnter } from "./ime";
 
 export type DictationPhase = "idle" | "starting" | "recording" | "transcribing";
 
@@ -216,7 +215,7 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
         cancel();
         return true;
       }
-      if (event.key !== "Enter" || event.shiftKey || isImeEnter(event)) return false;
+      if (event.key !== "Enter" || event.shiftKey) return false;
       event.preventDefault();
       if (current === "recording") void finish(useDictationStore.getState().enter === "send");
       return true;

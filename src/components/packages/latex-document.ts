@@ -1,6 +1,7 @@
 import { isolateHistory } from "@codemirror/commands";
 import { getEditorView } from "@/components/editor/cm/controller";
 import { readDocumentSources } from "@/lib/document-sources";
+import { editOpenFile } from "@/lib/edit-project-file";
 import { loadedPackageNames, tikzLibraryEdit, usepackageEdit } from "@/lib/latex-package-index";
 import { readFileContent } from "@/lib/tauri";
 import { resolveEffectiveMainDoc } from "@/lib/tex-root";
@@ -50,7 +51,7 @@ async function applyPreambleEdit(mainDoc: string, preambleEdit: PreambleEdit): P
   }
   const next = text.slice(0, edit.from) + edit.insert + text.slice(edit.to);
   const files = useFilesStore.getState();
-  if (files.files[mainDoc] !== undefined && files.setContent(mainDoc, next)) {
+  if (files.files[mainDoc] !== undefined && editOpenFile(mainDoc, next, { changes: [edit] })) {
     await useFilesStore.getState().saveFile(mainDoc);
   } else {
     await useFilesStore.getState().writeProjectFile(projectId, mainDoc, next, ...sharedBaseOption(projectId, text));

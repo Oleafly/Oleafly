@@ -14,7 +14,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { useAcpModelRefresh } from "@/components/ai/acp/acp-picker-data";
 import type { ContractAction, ModelPickerModel, PickerEntry, PickerSource } from "@/components/ai/assistant-contracts";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { announce } from "@/components/ui/announcer";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/empty";
@@ -637,7 +636,7 @@ export default function ModelPickerPopup({ model, onClose }: Readonly<{ model: M
     return true;
   };
   const onPopupKey = (event: globalThis.KeyboardEvent) => {
-    if (event.defaultPrevented || event.repeat || isImeEnter(event)) return;
+    if (event.defaultPrevented || event.repeat || event.isComposing) return;
     if (!(event.target instanceof Node) || !rootRef.current?.contains(event.target)) return;
     let handled = false;
     if (event.key === "Escape") {

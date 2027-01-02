@@ -421,8 +421,8 @@ project and folder menus in the library do this.
 
 A name that is edited in place, such as a folder, a workspace, a tab group or a
 conversation, is a `RenameField` from `ui/rename-field.tsx`. Enter or a click
-elsewhere hands the text to `onDone`, and Escape hands it `null`. Enter that
-only accepts a word from an input method doesn't count. Set `buttonsCancel` when a click on a button beside the field means stop.
+elsewhere hands the text to `onDone`, and Escape hands it `null`. Set
+`buttonsCancel` when a click on a button beside the field means stop.
 
 A copy that takes a while and can be stopped is a `ProgressDialog` from
 `ui/progress-dialog.tsx`, such as Copy into library and Export workspace as zip. It
@@ -715,6 +715,21 @@ page shows through it, hovered or not. It hides itself with fewer than two
 marks, and the host sets `hidden` when the pane is too narrow (code editor) or
 the margin is too small (Notes).
 
+The current block line and the changed-line marks share one gutter beside the
+line numbers, `gutterRail()` in `packages/editor/src/gutter-rail.ts`. It takes no
+room while both are off. The block line has the cursor's color, and the parent
+line is the same color at 35%. The marks differ in shape as well as in color: a
+plus, a tilde and a bar. The label you get by pointing at the line is the one the
+fold arrows use, `showGutterLabel` in `gutter-label.ts`.
+
+These aids take their colors from the editor theme. `--cm-theme-added`,
+`--cm-theme-modified` and `--cm-theme-deleted` color the marks, and
+`--cm-theme-bracket-1` to `--cm-theme-bracket-3` color the brackets. A
+`[data-editor-theme]` block sets them when the theme's syntax colors, which are
+the fallback, are too alike to tell apart. The minimap paints with the syntax
+colors. An editor that doesn't wrap its lines gets `opaqueGutter`, or text that
+scrolls sideways shows through the line numbers.
+
 Anything you can drag to a new place shows the same two marks while you drag
 it, both `DragMark` from `@oleafly/workspace/DragMark`. `kind="origin"` is a
 dashed 2px border on the place it came from, and `kind="landing"` is a solid
@@ -954,10 +969,9 @@ this way.
 
 A floating "find in this view" panel is a `FindBar` from `ui/find-bar.tsx`.
 It brings the field, a match count that screen readers announce, the
-previous, next and close buttons, Enter and Shift+Enter, Escape, and the IME
-guard. The host passes its search adapter as `onStep`, plus optional
-`toggles` (match case and so on) and an optional `replace` row. The terminal
-and the PDF preview use it.
+previous, next and close buttons, and Enter, Shift+Enter and Escape. The host
+passes its search adapter as `onStep`, plus optional `toggles` (match case and
+so on) and an optional `replace` row. The terminal and the PDF preview use it.
 
 Code, config, commands and any other text a reader may want to copy go in a
 `CodeBlock` from `ui/code-block.tsx`. It brings the copy button, which sits in
@@ -1979,6 +1993,15 @@ the banners and the Notes tag badges use it, so reach for it before measuring
 overflow by hand. `useMediaQuery` in `lib/media-query.ts` follows a CSS media
 query, and `useReducedMotion` in `lib/reduced-motion.ts` follows the system's
 reduced motion setting.
+
+Key handlers go by `event.key` and need no check of their own for an input
+method. When it uses a key itself, such as the Enter that confirms a Chinese
+word or the Escape that drops it, that key reads as `Process` on every system,
+so whatever acts on Enter or Escape ignores it. `inputMethodKeys.ts` in
+`packages/preview/src` does this for every window. A shortcut such as
+Ctrl+Enter keeps its name while a word is open, so a handler that has to wait
+for the word checks `isComposing`. In tests, `confirmWord(field)` and
+`cancelWord(field)` from `lib/test-utils.ts` send that Enter and that Escape.
 
 A menu that floats over selected text gets its position from
 `placeAboveSelection(anchor, bounds, box)` in `ui/selection-placement.ts`. The

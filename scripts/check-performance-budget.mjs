@@ -104,8 +104,13 @@ const limits = {
   // errors and partial PDFs: about 5 KB of English strings, and the compile
   // state behind the preview's label and buttons. The options themselves load
   // with Settings. The entry measures 5,382,233 bytes with them.
-  largestJavaScript: 5_385_000,
-  entryJavaScript: 5_385_000,
+  // +27 KB, on top of 5,385,000, for folding and coloring BibTeX in LaTeX
+  // files, bibliographies kept in the document, the opened texts that
+  // changed-line marks compare with, and one way to write to an open file. The
+  // editor's five visual aids load when one of them is on. The script was
+  // 5,382,233 bytes before this and is 5,411,194 after.
+  largestJavaScript: 5_412_000,
+  entryJavaScript: 5_412_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
@@ -291,7 +296,10 @@ const limits = {
   // +20 KB, on top of 29,790,000, for the entry growth above, the compiler
   // options in Settings and the texts translated from English. The graph
   // measures 29,797,813 bytes on macOS, and about 2 KB more on Windows.
-  totalJavaScript: 29_810_000,
+  // +65 KB, on top of 29,810,000, for the entry growth above and the editor's
+  // five visual aids, which are 30 KB. The graph measures 29,861,194 bytes on
+  // macOS, and 29,879,107 after the PR #727 audit and IME fixes.
+  totalJavaScript: 29_895_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
@@ -318,7 +326,9 @@ const limits = {
   // live pages to 404,367.
   // Workspaces and folders add 8 KB, most of it the geometry of the folder
   // tile, for 412,243.
-  largestCss: 413_000,
+  // The colors for matching brackets and changed lines, in every editor theme,
+  // take it to 414,739.
+  largestCss: 416_000,
   artifactRuntime: 2_790_000,
   harperWasm: 19_000_000,
   // The real worker and the independently loaded recovery module are each

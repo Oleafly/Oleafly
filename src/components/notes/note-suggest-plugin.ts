@@ -1,7 +1,6 @@
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { type EditorState, Plugin, type PluginKey } from "@tiptap/pm/state";
 import { type Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { redecorateTextblocks } from "./touched-textblocks";
 
 export interface SuggestRange {
@@ -60,7 +59,7 @@ export function sendSuggestMeta<R extends SuggestRange>(view: EditorView, key: P
 }
 
 export function suggestionKey(event: KeyboardEvent, keys: SuggestKeys | null): boolean {
-  if (!keys || isImeEnter(event)) return false;
+  if (!keys) return false;
   if (event.key === "Escape") {
     event.stopPropagation();
     keys.close();

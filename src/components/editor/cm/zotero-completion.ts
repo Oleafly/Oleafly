@@ -13,6 +13,7 @@ import {
   mathContextAt,
   typstContextAt,
 } from "@oleafly/editor";
+import { type UndoStep, undoStep } from "@oleafly/editor/undo-step";
 import type { ZoteroHit, ZoteroLibraryStatus } from "@oleafly/backend-port";
 import { i18n } from "@/i18n";
 import { describeError } from "@/lib/app-error";
@@ -144,9 +145,9 @@ function insertion(view: EditorView, format: CiteFormat, site: CiteSite, key: st
   return citationText(view.state.doc.toString(), format, site, key);
 }
 
-function addToBibliography(hit: ZoteroHit, key: string): void {
+function addToBibliography(hit: ZoteroHit, key: string, step: UndoStep): void {
   const choose = (choices: readonly string[]) => useZoteroDialogStore.getState().chooseBibliography(choices);
-  void ensureZoteroEntries([{ hit, key }], { chooseBibliography: choose })
+  void ensureZoteroEntries([{ hit, key }], { chooseBibliography: choose, step })
     .then((result) => {
       if (result.error) toast.error(i18n.t(($) => $.references.zotero.completion.addFailed, { key, detail: result.error }));
     })
@@ -254,8 +255,9 @@ function build(
       info: infoPanel([hitTitle(hit), [hit.authors.join(", "), hit.year].filter(Boolean).join(" · "), `${libraryLabel(hit, status)} · ${keySourceText(hit)}`]),
       apply: guarded(guard, (view, from, to) => {
         const key = citationKeyForHit(hit);
-        view.dispatch(insertCompletionText(view.state, insertion(view, format, site, key), from, to));
-        addToBibliography(hit, key);
+        const step = undoStep();
+        step(view, insertCompletionText(view.state, insertion(view, format, site, key), from, to));
+        addToBibliography(hit, key, step);
       }),
     };
   });

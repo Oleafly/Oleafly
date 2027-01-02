@@ -8,6 +8,7 @@ import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { useToastStore } from "@/store/toast";
 import { resetDisplayHomes, setDisplayHomes } from "@/lib/display-path";
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 
 const mocks = vi.hoisted(() => ({
   checkpointDelete: vi.fn(),
@@ -369,7 +370,12 @@ describe("CheckpointsPanel labels", () => {
     const input = screen.getByRole("textbox", { name: "Checkpoint label" });
     expect(input).toHaveAttribute("maxlength", "80");
 
-    await user.type(input, "  Stable draft  {Enter}");
+    await user.type(input, "  Stable draft  ");
+    confirmWord(input);
+    cancelWord(input);
+    expect(mocks.checkpointSetLabel).not.toHaveBeenCalled();
+    expect(input).toBeInTheDocument();
+    await user.type(input, "{Enter}");
 
     await waitFor(() =>
       expect(mocks.checkpointSetLabel).toHaveBeenCalledWith(

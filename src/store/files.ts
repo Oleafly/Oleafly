@@ -123,12 +123,21 @@ interface DiskSnapshot {
   length: number;
 }
 
+function usesCrlf(raw: string): boolean {
+  return raw.includes("\r\n") && !/(?<!\r)\n/u.test(raw);
+}
+
 function diskSnapshotOf(raw: string): DiskSnapshot {
-  return {
-    hash: diskHash(raw),
-    crlf: raw.includes("\r\n") && !/(?<!\r)\n/u.test(raw),
-    length: raw.length,
-  };
+  return { hash: diskHash(raw), crlf: usesCrlf(raw), length: raw.length };
+}
+
+async function usesCrlfOnDisk(projectId: string, path: string): Promise<boolean> {
+  try {
+    return usesCrlf(await readFileContent(projectId, path, true));
+  } catch (error) {
+    void logError("read line endings", error);
+    return false;
+  }
 }
 
 function crlfBytes(content: string): string {
@@ -461,6 +470,7 @@ interface FilesStore {
   projectsLoaded: boolean;
   loading: boolean;
   docVersion: number;
+  reloadVersion: number;
   saveBlocked: SaveBlockedState | null;
   changedOnDisk: string[];
 
@@ -1675,6 +1685,9 @@ function reconciledProjectState(
   }
   const retained = (path: string) => reconciliation.filePaths.has(path) || files[path]?.dirty;
   const openTabs = state.openTabs.filter(retained);
+  const activePath =
+    state.activePath && retained(state.activePath) ? state.activePath : (openTabs.at(-1) ?? null);
+  const reloaded = activePath !== null && files[activePath]?.content !== state.files[activePath]?.content;
   return {
     ...metadata,
     tree,
@@ -1682,9 +1695,9 @@ function reconciledProjectState(
     openTabs,
     tabOrder: Object.fromEntries(Object.entries(state.tabOrder).filter(([path]) => retained(path))),
     assistantTabs: keepAssistantTabs(state.assistantTabs, openTabs),
-    activePath:
-      state.activePath && retained(state.activePath) ? state.activePath : (openTabs.at(-1) ?? null),
+    activePath,
     docVersion: state.docVersion + 1,
+    reloadVersion: state.reloadVersion + Number(reloaded),
   };
 }
 
@@ -1835,6 +1848,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
   projectsLoaded: false,
   loading: false,
   docVersion: 0,
+  reloadVersion: 0,
   saveBlocked: null,
   changedOnDisk: [],
 
@@ -2225,6 +2239,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
       return {
         files: { ...s.files, [path]: { content, dirty: false } },
         docVersion: s.activePath === path ? s.docVersion + 1 : s.docVersion,
+        reloadVersion: s.activePath === path ? s.reloadVersion + 1 : s.reloadVersion,
       };
     });
     settleSaveFailure(projectId, path, get().files);
@@ -2525,12 +2540,15 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
     const baselineRevision = fileReloadRevision;
     const adoptable = (file: FileState | undefined) =>
       file !== undefined && !editedSinceLoad(file) && fileReloadRevision === baselineRevision;
+    const crlf =
+      options?.crlf ??
+      diskSnapshots.get(writeKey(projectId, path))?.crlf ??
+      (await usesCrlfOnDisk(projectId, path));
     const expectedGeneration =
       options?.closedProject && get().projectId !== projectId
         ? await refreshMutationGeneration(projectId)
         : await get().prepareExternalMutation(projectId);
     const canonicalContent = normalizeTextContent(content);
-    const crlf = options?.crlf ?? diskSnapshots.get(writeKey(projectId, path))?.crlf ?? false;
     const bytes = crlf ? crlfBytes(canonicalContent) : canonicalContent;
     const base = options?.base === undefined ? undefined : normalizeTextContent(options.base);
     const shared = await writeSharedText(projectId, path, canonicalContent, base);

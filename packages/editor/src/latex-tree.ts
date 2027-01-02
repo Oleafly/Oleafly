@@ -8,12 +8,14 @@ import type { EditorState, Line } from "@codemirror/state";
 import {
   NodeProp,
   type NodeType,
+  parseMixed,
   type SyntaxNode,
   type SyntaxNodeRef,
 } from "@lezer/common";
 import { styleTags, type Tag, tags as t } from "@lezer/highlight";
-import { latexColorToCss } from "@oleafly/latex";
+import { embeddedBibliographyName, latexColorToCss } from "@oleafly/latex";
 import { latexLanguage as packagedLatexLanguage } from "codemirror-lang-latex";
+import { bibtexStreamLanguage } from "./bibtex";
 import { latexIgnoredRangesField } from "./latex-lexical";
 import { syntaxTags } from "./syntax-colors";
 import { textDirection } from "./text-direction";
@@ -192,9 +194,15 @@ const foldProp = foldNodeProp.add({
   $Section: sectionFoldRange,
 });
 
+const nestEmbeddedBibtex = parseMixed(({ name, from, to, node }, input) => {
+  const header = name === "Content" && from < to ? node.prevSibling : null;
+  if (!header || embeddedBibliographyName(input.read(header.from, header.to)) === null) return null;
+  return { parser: bibtexStreamLanguage.parser, overlay: [{ from, to }] };
+});
+
 export const latexTreeParser = grammar
   .configure({ props: [groupProp] })
-  .configure({ props: [foldProp, highlightProp] });
+  .configure({ props: [foldProp, highlightProp], wrap: nestEmbeddedBibtex });
 
 export const latexTreeLanguage = LRLanguage.define({
   name: "latex",

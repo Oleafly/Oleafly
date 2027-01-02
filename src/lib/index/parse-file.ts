@@ -328,19 +328,21 @@ function collectInputEdges(sink: SymSink, dir: string): void {
   }
 }
 
+function symbolSink(path: string, text: string): SymSink {
+  return { path, text, defs: [], uses: [], lineAt: lineIndex(text) };
+}
+
+export function parseBibliography(path: string, rawText: string): FileSymbols {
+  const sink = symbolSink(path, maskComments(rawText));
+  collectBibEntries(sink);
+  return { file: path, defs: sink.defs, uses: sink.uses };
+}
+
 export function parseFile(path: string, rawText: string, latexCode?: string): FileSymbols {
   if (path.toLowerCase().endsWith(".typ")) return parseTypstFile(path, rawText);
   if (/\.(?:md|markdown|qmd|rmd)$/i.test(path)) return parseMarkdownFile(path, rawText);
-  const bibliography = path.endsWith(".bib");
-  const text = bibliography ? maskComments(rawText) : (latexCode ?? maskClosedLatexRegions(rawText));
-  const defs: Sym[] = [];
-  const uses: Sym[] = [];
-  const sink: SymSink = { path, text, defs, uses, lineAt: lineIndex(text) };
-
-  if (bibliography) {
-    collectBibEntries(sink);
-    return { file: path, defs, uses };
-  }
+  if (path.endsWith(".bib")) return parseBibliography(path, rawText);
+  const sink = symbolSink(path, latexCode ?? maskClosedLatexRegions(rawText));
 
   collectSections(sink);
   collectLabels(sink);
@@ -350,5 +352,5 @@ export function parseFile(path: string, rawText: string, latexCode?: string): Fi
   collectBraceUses(sink);
   collectInputEdges(sink, dirname(path));
 
-  return { file: path, defs, uses };
+  return { file: path, defs: sink.defs, uses: sink.uses };
 }

@@ -829,6 +829,14 @@
     "suggestInSource": "Các thay đổi của bạn ở đây sẽ là đề xuất, và chế độ trực quan không thể hiển thị chúng. Hãy chuyển sang xem mã nguồn để đề xuất chỉnh sửa."
   },
   "package": {
+    "fold": {
+      "foldLine": "Thu gọn dòng",
+      "unfoldLine": "Mở rộng dòng"
+    },
+    "rail": {
+      "block": "{{name}} · dòng {{range}}",
+      "unclosed": "{{name}} · dòng {{line}} · chưa đóng"
+    },
     "search": {
       "panel": "Tìm và thay thế",
       "toggleReplace": "Bật tắt thay thế",

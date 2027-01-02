@@ -7,11 +7,12 @@ import { TYPST_LABEL_PATTERN } from "@oleafly/editor/typst-syntax";
 import { foldLatinDiacritics } from "@oleafly/latex";
 import { getEditorView, insertTemplate } from "@/components/editor/cm/controller";
 import { latexGraphicsPath, suggestedFigureLabel } from "@/components/editor/figure-import";
-import { ensureTypstBibliography } from "@/features/citation";
 import { citationText } from "@/features/cite-insert";
 import { i18n } from "@/i18n";
+import { ensureTypstBibliography } from "@/lib/citation/declarations";
 import { hasTypstBibliography } from "@/lib/citation/typst-bibliography";
 import { citeSiteAtCaret, joinsCitation } from "@/lib/zotero/cite-syntax";
+import { editOpenFile } from "@/lib/edit-project-file";
 import { logError } from "@/lib/log";
 import { readFileContent } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
@@ -185,7 +186,7 @@ async function declareBibliographyElsewhere(target: string, bibliography: string
     const current = loaded ?? (await readFileContent(projectId, target));
     const next = ensureTypstBibliography(current, latexGraphicsPath(bibliography, target));
     if (next === current || useFilesStore.getState().projectId !== projectId) return;
-    if (loaded !== undefined && useFilesStore.getState().setContent(target, next)) {
+    if (loaded !== undefined && editOpenFile(target, next)) {
       await useFilesStore.getState().saveFile(target);
     } else {
       await useFilesStore.getState().writeProjectFile(projectId, target, next, ...sharedBaseOption(projectId, current));

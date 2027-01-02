@@ -6,6 +6,8 @@ import { EditorView } from "@codemirror/view";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { languageForPath } from "./languages";
 import { latexTreeSupport } from "./latex-tree";
+import { minimap } from "./minimap";
+import { setEditorEndRoom } from "./scroll-surface";
 import { stubRangeGeometry } from "./test-geometry";
 import { deletedLineDirection } from "./text-direction";
 import { editorTheme } from "./theme";
@@ -70,6 +72,21 @@ describe("textDirection", () => {
   it("keeps a row of numbers beside the rows above it", () => {
     const editor = open("main.tex", ["نام & سن", "۲۳ & 45", "Name & Age", "23 & 45"].map((row) => String.raw`${row} \\`).join("\n"));
     expect(directions(editor)).toEqual(["rtl", "rtl", "ltr", "ltr"]);
+  });
+
+  it("directs entries in filecontents the way it does in a .bib file", () => {
+    const entry = ["@book{key,", "  title = {کتاب LaTeX فارسی},", "  note = \"یادداشت\",", "}"];
+    const shown = (editor: EditorView) =>
+      [...editor.contentDOM.querySelectorAll<HTMLElement>(".cm-line")].map((line) => [line.dir, line.innerHTML]);
+    const bibliography = shown(open("refs.bib", [...entry, ""].join("\n"))).slice(0, 4);
+    view?.destroy();
+    const editor = open(
+      "visual.tex",
+      [String.raw`\begin{filecontents}{refs.bib}`, ...entry, String.raw`\end{filecontents}`, "کتاب"].join("\n"),
+    );
+    expect(directions(editor)).toEqual(["ltr", ...bibliography.map(([dir]) => dir || "ltr"), "ltr", "rtl"]);
+    const text = (html: string) => html.replaceAll(/<\/?span(?: class="ͼ[^"]*")?>/g, "");
+    expect(shown(editor).slice(1, 5).map(([, html]) => text(html))).toEqual(bibliography.map(([, html]) => text(html)));
   });
 
   it("nests the argument of a command inside right-to-left prose", () => {
@@ -238,5 +255,26 @@ describe("textDirection", () => {
     await vi.waitFor(() =>
       expect(editor.scrollDOM.style.getPropertyValue("--cm-visible-text-width")).toBe("440px"),
     );
+
+    setEditorEndRoom(editor, "32px");
+    await vi.waitFor(() =>
+      expect(editor.scrollDOM.style.getPropertyValue("--cm-visible-text-width")).toBe("408px"),
+    );
+  });
+
+  it("subtracts the minimap width from unwrapped right-to-left lines", async () => {
+    const editor = new EditorView({
+      parent: document.body,
+      state: EditorState.create({ doc: "سلام", extensions: [languageForPath("main.tex") ?? [], minimap] }),
+    });
+    view = editor;
+    Object.defineProperty(editor.scrollDOM, "clientWidth", { configurable: true, value: 600 });
+    Object.defineProperty(editor.contentDOM, "offsetLeft", { configurable: true, value: 40 });
+    editor.dispatch({ changes: { from: 0, insert: "" } });
+    await vi.waitFor(() => {
+      const width = Number.parseFloat(editor.scrollDOM.style.getPropertyValue("--cm-visible-text-width"));
+      expect(width).toBeGreaterThan(0);
+      expect(width).toBeLessThan(560);
+    });
   });
 });

@@ -15,7 +15,7 @@ import {
 } from "@oleafly/wysiwyg";
 import { readableLinkHref } from "@oleafly/wysiwyg/link-destination";
 import type { TextAlign } from "@oleafly/wysiwyg/text-align-values";
-import { minimalReplacement } from "@oleafly/editor/CodeMirrorEditor";
+import { minimalReplacement } from "@oleafly/editor/minimal-replacement";
 import { visualLinkHref } from "@/components/editor/markdown-commands";
 import { bareCaret, changesBetween, endOffset, parse, pendingMarks, reported, settledEnds, typingAfter } from "@/components/editor/markdown-typing";
 import {

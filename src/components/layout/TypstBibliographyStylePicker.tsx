@@ -10,12 +10,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { setTypstBibliographyStyle, typstBibliographyStyleValue } from "@/lib/citation/typst-bibliography-style";
+import { writeProjectText } from "@/lib/edit-project-file";
 import type { ProjectIntelligenceSnapshot } from "@/lib/project-intelligence/types";
 import { isReadOnlyLink } from "@/lib/project-paths";
 import { notifyError } from "@/lib/toast";
 import { readFileContent } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
-import { sharedBaseOption } from "@/lib/shared-document-writes";
 import { projectFolderIsReadOnly } from "@/store/folder-access";
 import { useIndexStore } from "@/store/project-index";
 
@@ -35,18 +35,6 @@ function currentSource(projectId: string, path: string): Promise<string> {
   const indexed = useIndexStore.getState().texts[path];
   if (indexed !== undefined) return Promise.resolve(indexed);
   return readFileContent(projectId, path);
-}
-
-async function writeSource(projectId: string, path: string, content: string, base: string): Promise<void> {
-  const files = useFilesStore.getState();
-  if (files.projectId === projectId && files.files[path] !== undefined) {
-    if (!files.setContent(path, content, { bumpVersion: files.activePath === path })) {
-      throw new Error(`${path} is read-only`);
-    }
-    await useFilesStore.getState().saveFile(path);
-    return;
-  }
-  await files.writeProjectFile(projectId, path, content, ...sharedBaseOption(projectId, base));
 }
 
 export function TypstBibliographyStylePicker({
@@ -78,7 +66,7 @@ export function TypstBibliographyStylePicker({
       const source = await currentSource(projectId, path);
       const next = setTypstBibliographyStyle(source, style);
       if (next === null || useFilesStore.getState().projectId !== projectId) return;
-      await writeSource(projectId, path, next, source);
+      if (!(await writeProjectText(projectId, path, next, source))) throw new Error(`${path} is read-only`);
     } catch (error) {
       notifyError("change Typst citation style", error, t(($) => $.references.bibliographyStyle.failed));
     } finally {

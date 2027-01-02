@@ -7,7 +7,7 @@ import { type EditorState as ModelState, TextSelection } from "@tiptap/pm/state"
 import { Transform } from "@tiptap/pm/transform";
 import { type MarkdownSourceSnapshot, parseMarkdownBody, serializeMarkdownBody } from "@oleafly/wysiwyg";
 import { reportEditorError } from "@oleafly/editor";
-import { minimalReplacement } from "@oleafly/editor/CodeMirrorEditor";
+import { minimalReplacement } from "@oleafly/editor/minimal-replacement";
 import { myersEditScript } from "@/lib/myers-diff";
 import { type PendingTyping, type TypedKey, heldAt, pendingAt, pendingTyping } from "@/components/editor/markdown-keymap";
 import { markdownMathRanges } from "@/components/editor/wysiwyg/markdown-source";

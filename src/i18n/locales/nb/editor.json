@@ -843,6 +843,14 @@
     "suggestInSource": "Endringene dine her ville blitt forslag, og visuell modus kan ikke vise dem. Bytt til kildevisning for å foreslå endringer."
   },
   "package": {
+    "fold": {
+      "foldLine": "Fold sammen linjen",
+      "unfoldLine": "Fold ut linjen"
+    },
+    "rail": {
+      "block": "{{name}} · linje {{range}}",
+      "unclosed": "{{name}} · linje {{line}} · ikke lukket"
+    },
     "search": {
       "panel": "Finn og erstatt",
       "toggleReplace": "Vis eller skjul Erstatt",

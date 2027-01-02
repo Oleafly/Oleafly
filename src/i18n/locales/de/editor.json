@@ -843,6 +843,14 @@
     "suggestInSource": "Ihre Änderungen hier wären Vorschläge, und der visuelle Modus kann sie nicht anzeigen. Wechseln Sie zur Quelltextansicht, um Änderungen vorzuschlagen."
   },
   "package": {
+    "fold": {
+      "foldLine": "Zeile einklappen",
+      "unfoldLine": "Zeile aufklappen"
+    },
+    "rail": {
+      "block": "{{name}} · Zeilen {{range}}",
+      "unclosed": "{{name}} · Zeile {{line}} · nicht geschlossen"
+    },
     "search": {
       "panel": "Suchen und ersetzen",
       "toggleReplace": "Ersetzen ein- oder ausblenden",

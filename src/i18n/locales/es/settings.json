@@ -998,6 +998,31 @@
         "description": "Mantiene arriba las secciones, los títulos y los entornos actuales mientras te desplazas.",
         "label": "Desplazamiento fijo"
       },
+      "blockRail": {
+        "description": "Dibuja una línea junto a los números de línea, del principio al final del bloque en el que está el cursor: un entorno de LaTeX, una entrada de BibTeX o un bloque de Typst. Haz clic en ella para saltar de un extremo al otro.",
+        "label": "Guía del bloque actual",
+        "options": {
+          "off": "Desactivado",
+          "block": "Bloque actual",
+          "blockAndParent": "Bloque actual y superior"
+        }
+      },
+      "changeMarks": {
+        "description": "Marca las líneas que has añadido, cambiado o eliminado desde que abriste el archivo. Las marcas se conservan al guardar, y al deshacer un cambio desaparece su marca.",
+        "label": "Marcas de líneas cambiadas"
+      },
+      "indentGuides": {
+        "description": "Dibuja una línea fina en cada nivel de sangría. Las líneas que se ajustan continúan con la sangría con la que empiezan.",
+        "label": "Guías de sangría"
+      },
+      "bracketColors": {
+        "description": "Colorea los corchetes, paréntesis y llaves emparejados según su nivel de anidamiento. Los colores salen del tema del editor.",
+        "label": "Colorear pares de corchetes"
+      },
+      "minimap": {
+        "description": "Muestra una imagen pequeña del archivo en el borde derecho. Haz clic o arrastra en ella para desplazarte. Se oculta en el modo Visual y en los paneles estrechos.",
+        "label": "Minimapa"
+      },
       "theme": {
         "description": "Elige un tema del editor para el modo claro y otro para el modo oscuro. El editor muestra el que coincide con la aplicación.",
         "label": "Tema del editor"

@@ -14,8 +14,10 @@ import {
   type NormalizedDiagnostic,
   type ProjectDocumentDiagnostics,
 } from "@/lib/analysis/project-snapshot";
+import { project } from "@/lib/project-intelligence/project-fixture";
 import { useFilesStore } from "@/store/files";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
+import { useIndexStore } from "@/store/project-index";
 
 type HoverSource = (view: EditorViewType, pos: number, side: -1 | 1) => Promise<Tooltip | null>;
 
@@ -128,6 +130,7 @@ afterEach(() => {
   deactivate?.();
   deactivate = null;
   useProjectAnalysisStore.getState().reset();
+  useIndexStore.getState().reset();
 });
 
 describe("language service hover", () => {
@@ -395,6 +398,109 @@ describe("language service diagnostics", () => {
     const view = editor(text, languageServiceDiagnostics());
     await settle(view);
     expect(found(view).map(({ message }) => message)).toEqual(["after"]);
+  });
+
+  describe("citations of entries the document keeps", () => {
+    const KEPT = [
+      String.raw`\begin{filecontents}{refs.bib}`,
+      "@misc{kept,}",
+      String.raw`\end{filecontents}`,
+      String.raw`\cite{kept,gone}`,
+      "",
+    ].join("\n");
+    const undefinedCitation = (from: number, to: number) =>
+      diagnostic({ message: "Undefined reference", code: 11, range: range(3, from, to) });
+
+    function indexed(text: string, projectId = PROJECT) {
+      const data = project({ "main.tex": text });
+      useIndexStore.setState(({ intelligenceState }) => ({
+        intelligenceState: {
+          ...intelligenceState,
+          data: { ...data, identity: { ...data.identity, projectId } },
+        } as typeof intelligenceState,
+      }));
+    }
+
+    const marked = (view: EditorView) => found(view).map(({ from, to }) => KEPT.slice(from, to));
+
+    it("are not undefined, although texlab does not know the entries", async () => {
+      activate(KEPT);
+      indexed(KEPT);
+      install([undefinedCitation(6, 10), undefinedCitation(11, 15)]);
+      const view = editor(KEPT, languageServiceDiagnostics());
+      await settle(view);
+      expect(marked(view)).toEqual(["gone"]);
+    });
+
+    it("keep every other mark texlab puts on them", async () => {
+      activate(KEPT);
+      indexed(KEPT);
+      install([diagnostic({ message: "other", code: 4, range: range(3, 6, 10) })]);
+      const view = editor(KEPT, languageServiceDiagnostics());
+      await settle(view);
+      expect(marked(view)).toEqual(["kept"]);
+    });
+
+    it("stay marked when another project keeps the entries", async () => {
+      activate(KEPT);
+      indexed(KEPT, "another");
+      install([undefinedCitation(6, 10)]);
+      const view = editor(KEPT, languageServiceDiagnostics());
+      await settle(view);
+      expect(marked(view)).toEqual(["kept"]);
+    });
+
+    it("stay marked when only another independent document keeps the entries", async () => {
+      const main = [
+        String.raw`\documentclass{article}`,
+        String.raw`\begin{document}`,
+        String.raw`\cite{kept}`,
+        String.raw`\end{document}`,
+        "",
+      ].join("\n");
+      const other = `${String.raw`\documentclass{article}`}\n${KEPT}${String.raw`\begin{document}\end{document}`}\n`;
+      activate(main);
+      const data = project({ "main.tex": main, "other.tex": other });
+      useIndexStore.setState(({ intelligenceState }) => ({
+        intelligenceState: {
+          ...intelligenceState,
+          data: { ...data, identity: { ...data.identity, projectId: PROJECT } },
+        } as typeof intelligenceState,
+      }));
+      install([diagnostic({ message: "Undefined reference", code: 11, range: range(2, 6, 10) })]);
+      const view = editor(main, languageServiceDiagnostics());
+      await settle(view);
+      expect(found(view).map(({ from, to }) => main.slice(from, to))).toEqual(["kept"]);
+    });
+
+    it("lose their mark once the index has read the entries", async () => {
+      vi.useFakeTimers();
+      activate(KEPT);
+      install([undefinedCitation(6, 10)]);
+      const view = editor(KEPT, languageServiceDiagnostics());
+      await vi.advanceTimersByTimeAsync(10);
+      expect(marked(view)).toEqual(["kept"]);
+
+      indexed(KEPT);
+      await vi.advanceTimersByTimeAsync(300);
+      expect(marked(view)).toEqual([]);
+
+      const dispatch = vi.spyOn(view, "dispatch");
+      indexed(`${KEPT}Words.\n`);
+      useIndexStore.setState({ texts: {} });
+      await vi.advanceTimersByTimeAsync(300);
+      expect(dispatch).not.toHaveBeenCalled();
+
+      indexed("");
+      await vi.advanceTimersByTimeAsync(300);
+      expect(marked(view)).toEqual(["kept"]);
+
+      view.destroy();
+      const files = vi.spyOn(useFilesStore, "getState");
+      indexed(KEPT);
+      expect(files).not.toHaveBeenCalled();
+      files.mockRestore();
+    });
   });
 
   it("keeps what texlab reports after a verbatim block that never closes", async () => {

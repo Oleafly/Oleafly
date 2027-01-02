@@ -138,8 +138,7 @@ describe("AddCitationDialog with Zotero", () => {
     await searchZotero(user, "cox");
     await user.click(await screen.findByRole("button", { name: /cox1972regression/u }));
     await waitFor(() => expect(useCitationStore.getState().open).toBe(false));
-    const [, options] = mocks.ensure.mock.calls[0];
-    await expect(options.chooseBibliography(["a.bib", "refs.bib"])).resolves.toBe("refs.bib");
+    expect(mocks.ensure).toHaveBeenCalledWith(expect.any(Array), { bibliography: "refs.bib" });
     expect(view.state.doc.toString()).toBe("@misc{x}");
     expect(mocks.success).toHaveBeenCalledWith(copy.added.replace("{{cite}}", "cox1972regression"));
   });

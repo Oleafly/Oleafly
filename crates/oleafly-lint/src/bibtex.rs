@@ -20,6 +20,7 @@ const CLOSE_BRACE: u16 = b'}' as u16;
 const OPEN_PAREN: u16 = b'(' as u16;
 const CLOSE_PAREN: u16 = b')' as u16;
 const QUOTE: u16 = b'"' as u16;
+const PERCENT: u16 = b'%' as u16;
 const COMMA: u16 = b',' as u16;
 const EQUALS: u16 = b'=' as u16;
 const NEWLINE: u16 = b'\n' as u16;
@@ -86,34 +87,141 @@ fn line_end_from(text: &[u16], cursor: usize) -> usize {
     index_of_units(text, &[NEWLINE], cursor).unwrap_or(text.len())
 }
 
-fn entry_start_matches(line: &[u16]) -> bool {
-    let mut index = 0;
-    while matches!(line.get(index), Some(&SPACE) | Some(&TAB)) {
-        index += 1;
-    }
-    if line.get(index) != Some(&AT) {
-        return false;
-    }
-    index += 1;
-    if !line.get(index).copied().is_some_and(is_ascii_letter) {
-        return false;
-    }
-    index += 1;
-    while line.get(index).copied().is_some_and(is_type_unit) {
-        index += 1;
-    }
-    while matches!(line.get(index), Some(&SPACE) | Some(&TAB)) {
-        index += 1;
-    }
-    matches!(line.get(index), Some(&OPEN_BRACE) | Some(&OPEN_PAREN))
+struct EntryHead {
+    at: usize,
+    type_to: usize,
+    body_from: usize,
+    close: u16,
 }
 
-fn starts_entry(text: &[u16], line_start: usize, line_end: usize) -> Option<usize> {
-    let line = slice(text, line_start, line_end);
-    if !entry_start_matches(line) {
+fn skip_inline_space(text: &[u16], cursor: usize) -> usize {
+    let mut index = cursor;
+    while matches!(text.get(index), Some(&SPACE) | Some(&TAB)) {
+        index += 1;
+    }
+    index
+}
+
+fn entry_head(text: &[u16], line_start: usize) -> Option<EntryHead> {
+    let at = skip_inline_space(text, line_start);
+    if text.get(at) != Some(&AT) || !text.get(at + 1).copied().is_some_and(is_ascii_letter) {
         return None;
     }
-    index_of_units(line, &[AT], 0).map(|at| line_start + at)
+    let mut type_to = at + 2;
+    while text.get(type_to).copied().is_some_and(is_type_unit) {
+        type_to += 1;
+    }
+    let opening = skip_inline_space(text, type_to);
+    let close = match text.get(opening) {
+        Some(&OPEN_BRACE) => CLOSE_BRACE,
+        Some(&OPEN_PAREN) => CLOSE_PAREN,
+        _ => return None,
+    };
+    Some(EntryHead {
+        at,
+        type_to,
+        body_from: opening + 1,
+        close,
+    })
+}
+
+fn entry_type(text: &[u16], head: &EntryHead) -> String {
+    lossy(&text[head.at + 1..head.type_to]).to_ascii_lowercase()
+}
+
+fn entry_end(text: &[u16], head: &EntryHead) -> (usize, bool) {
+    let free_text = entry_type(text, head) == "comment";
+    let paren_comment = free_text && head.close == CLOSE_PAREN;
+    let mut braces = 0usize;
+    let mut parens = 0usize;
+    let mut quoted = false;
+    let mut index = head.body_from;
+    while index < text.len() {
+        let unit = text[index];
+        if unit == NEWLINE {
+            if !free_text && entry_head(text, index + 1).is_some() {
+                return (index, false);
+            }
+        } else if unit == BACKSLASH {
+            if text.get(index + 1) != Some(&NEWLINE) {
+                index += 1;
+            }
+        } else if unit == OPEN_BRACE && !paren_comment {
+            braces += 1;
+        } else if braces > 0 && !paren_comment {
+            if unit == CLOSE_BRACE {
+                braces -= 1;
+            }
+        } else if unit == QUOTE && !free_text {
+            quoted = !quoted;
+        } else if unit == head.close && !quoted {
+            if parens == 0 {
+                return (index, true);
+            }
+            parens -= 1;
+        } else if unit == OPEN_PAREN && paren_comment {
+            parens += 1;
+        } else if unit == PERCENT && !quoted && !free_text {
+            index = line_end_from(text, index);
+            continue;
+        }
+        index += 1;
+    }
+    (text.len(), false)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct UnmatchedBrace {
+    pub at: usize,
+    pub opening: bool,
+}
+
+fn stray_closing_braces(text: &[u16], from: usize, to: usize) -> Vec<UnmatchedBrace> {
+    let between = slice(text, from, to);
+    let mut found = Vec::new();
+    let mut depth = 0usize;
+    let mut index = 0;
+    while index < between.len() {
+        match between[index] {
+            BACKSLASH if between.get(index + 1).is_some_and(|&next| next != NEWLINE) => index += 1,
+            PERCENT => index = line_end_from(between, index),
+            OPEN_BRACE => depth += 1,
+            CLOSE_BRACE if depth > 0 => depth -= 1,
+            CLOSE_BRACE => found.push(UnmatchedBrace {
+                at: from + index,
+                opening: false,
+            }),
+            _ => {}
+        }
+        index += 1;
+    }
+    found
+}
+
+pub fn unmatched_entry_braces(text: &[u16]) -> Vec<UnmatchedBrace> {
+    let mut found = Vec::new();
+    let mut between = 0;
+    let mut cursor = 0;
+    while cursor < text.len() {
+        if let Some(head) = entry_head(text, cursor) {
+            let (end, complete) = entry_end(text, &head);
+            found.extend(stray_closing_braces(text, between, head.at));
+            if !complete {
+                found.push(UnmatchedBrace {
+                    at: head.body_from - 1,
+                    opening: true,
+                });
+            }
+            between = if complete { end + 1 } else { end };
+            if complete && entry_head(text, between).is_some() {
+                cursor = between;
+                continue;
+            }
+        }
+        cursor = line_end_from(text, between.max(cursor)) + 1;
+    }
+    found.extend(stray_closing_braces(text, between, text.len()));
+    found
 }
 
 fn skip_blank(text: &[u16], cursor: usize, limit: usize) -> usize {
@@ -239,71 +347,9 @@ fn parse_fields(text: &[u16], from: usize, limit: usize) -> Vec<BibtexFieldSpan>
     fields
 }
 
-fn next_entry_follows(text: &[u16], newline: usize) -> bool {
-    let line_start = newline + 1;
-    starts_entry(text, line_start, line_end_from(text, line_start)).is_some()
-}
-
-fn entry_body_end(text: &[u16], body_from: usize, close: u16) -> (usize, bool) {
-    let open = if close == CLOSE_PAREN {
-        OPEN_PAREN
-    } else {
-        OPEN_BRACE
-    };
-    let mut depth = 1isize;
-    let mut index = body_from;
-    while index < text.len() {
-        let unit = text[index];
-        if unit == BACKSLASH {
-            index += 2;
-            continue;
-        }
-        if unit == OPEN_BRACE || unit == open {
-            depth += 1;
-        } else if unit == CLOSE_BRACE || unit == close {
-            depth -= 1;
-        } else if unit == NEWLINE && next_entry_follows(text, index) {
-            return (index, false);
-        }
-        if depth == 0 {
-            return (index, true);
-        }
-        index += 1;
-    }
-    (text.len(), false)
-}
-
-fn entry_head(text: &[u16], at: usize) -> Option<(usize, usize, u16)> {
-    let window = slice(text, at, at + HEAD_LOOKAHEAD);
-    if window.first() != Some(&AT) || !window.get(1).copied().is_some_and(is_ascii_letter) {
-        return None;
-    }
-    let mut index = 2;
-    while window.get(index).copied().is_some_and(is_type_unit) {
-        index += 1;
-    }
-    let type_length = index - 1;
-    while matches!(window.get(index), Some(&SPACE) | Some(&TAB)) {
-        index += 1;
-    }
-    match window.get(index).copied() {
-        Some(opening @ (OPEN_BRACE | OPEN_PAREN)) => Some((type_length, index + 1, opening)),
-        _ => None,
-    }
-}
-
-fn parse_entry(text: &[u16], at: usize) -> (Option<BibtexEntrySpan>, usize) {
-    let Some((type_length, head_length, opening)) = entry_head(text, at) else {
-        return (None, at + 1);
-    };
-    let body_from = at + head_length;
-    let close = if opening == OPEN_PAREN {
-        CLOSE_PAREN
-    } else {
-        CLOSE_BRACE
-    };
-    let (end, complete) = entry_body_end(text, body_from, close);
-    let key_from = skip_blank(text, body_from, end);
+fn parse_entry(text: &[u16], head: &EntryHead) -> (BibtexEntrySpan, usize) {
+    let (end, complete) = entry_end(text, head);
+    let key_from = skip_blank(text, head.body_from, end);
     let mut key_to = key_from;
     while key_to < end
         && text.get(key_to) != Some(&COMMA)
@@ -316,10 +362,10 @@ fn parse_entry(text: &[u16], at: usize) -> (Option<BibtexEntrySpan>, usize) {
         _ => end,
     };
     let entry = BibtexEntrySpan {
-        entry_type: lossy(&text[at + 1..at + 1 + type_length]).to_ascii_lowercase(),
+        entry_type: entry_type(text, head),
         type_range: BibtexRange {
-            from: at + 1,
-            to: at + 1 + type_length,
+            from: head.at + 1,
+            to: head.type_to,
         },
         key: lossy(slice(text, key_from, key_to)),
         key_range: BibtexRange {
@@ -329,7 +375,7 @@ fn parse_entry(text: &[u16], at: usize) -> (Option<BibtexEntrySpan>, usize) {
         fields: parse_fields(text, fields_from, end),
         complete,
     };
-    (Some(entry), if complete { end + 1 } else { end })
+    (entry, if complete { end + 1 } else { end })
 }
 
 pub fn scan_bibtex_entries(text: &[u16]) -> Vec<BibtexEntrySpan> {
@@ -347,17 +393,20 @@ pub fn scan_bibtex_entries(text: &[u16]) -> Vec<BibtexEntrySpan> {
             }
             None => {}
         }
-        let Some(at) = starts_entry(text, line_start, line_end) else {
+        let Some(head) = entry_head(text, line_start) else {
             line_start = line_end + 1;
             continue;
         };
-        let (entry, next) = parse_entry(text, at);
-        if let Some(entry) = entry {
-            if !suppressed {
-                entries.push(entry);
-            }
+        let (entry, next) = parse_entry(text, &head);
+        let complete = entry.complete;
+        if !suppressed {
+            entries.push(entry);
         }
-        line_start = next.max(line_end + 1);
+        if complete && entry_head(text, next).is_some() {
+            line_start = next;
+        } else {
+            line_start = line_end_from(text, next.max(line_start)) + 1;
+        }
     }
     entries
 }

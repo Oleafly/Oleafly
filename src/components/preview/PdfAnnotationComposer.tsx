@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Crosshair, Eraser, MessageSquarePlus, MessagesSquare, Replace, TextCursorInput } from "lucide-react";
 import { AnchoredPopover, type PopoverAnchor, type PopoverSide } from "@/components/ui/anchored-popover";
@@ -348,7 +348,6 @@ export function PdfAnnotationComposer({
   onInteractOutside?: (event: Event) => void;
 }>) {
   const { t } = useTranslation(["annotations"]);
-  const composing = useRef(false);
   const editing = !placing && draft.kind !== null;
   return (
     <AnchoredPopover
@@ -357,9 +356,6 @@ export function PdfAnnotationComposer({
         if (!open) onClose();
       }}
       onInteractOutside={onInteractOutside}
-      onEscapeKeyDown={(event) => {
-        if (event.isComposing || composing.current) event.preventDefault();
-      }}
       anchor={anchor}
       contextElement={contextElement}
       collisionBoundary={collisionBoundary}
@@ -374,24 +370,15 @@ export function PdfAnnotationComposer({
       onCloseAutoFocus={(event) => event.preventDefault()}
     >
       {editing && draft.kind ? (
-        <div
-          onCompositionStart={() => {
-            composing.current = true;
-          }}
-          onCompositionEnd={() => {
-            composing.current = false;
-          }}
-        >
-          <Editor
-            draft={{ ...draft, kind: draft.kind }}
-            location={location}
-            onKind={onPick}
-            onText={onText}
-            onIntent={onIntent}
-            onSave={onSave}
-            onDiscard={onClose}
-          />
-        </div>
+        <Editor
+          draft={{ ...draft, kind: draft.kind }}
+          location={location}
+          onKind={onPick}
+          onText={onText}
+          onIntent={onIntent}
+          onSave={onSave}
+          onDiscard={onClose}
+        />
       ) : placing ? (
         <Button type="button" size="xs" variant="ghost" className="gap-1" onMouseDown={hold} onClick={onPlace}>
           <Crosshair className="size-3.5" />

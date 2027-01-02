@@ -249,25 +249,9 @@ describe("SlashCommandMenu", () => {
   });
 
   it.each([
-    {
-      label: "IME composition",
-      event: {
-        key: "Enter",
-        shiftKey: false,
-        nativeEvent: { isComposing: true },
-        preventDefault: vi.fn(),
-      },
-    },
-    {
-      label: "Shift+Enter",
-      event: {
-        key: "Enter",
-        shiftKey: true,
-        nativeEvent: { isComposing: false },
-        preventDefault: vi.fn(),
-      },
-    },
-  ])("does not select a command during $label", ({ event }) => {
+    ["the Enter that confirms a word in an input method", { keyCode: 229 }],
+    ["Shift+Enter", { shiftKey: true }],
+  ])("does not select a command on %s", (_label, init) => {
     const action = vi.fn();
     const ref = createRef<SlashCommandMenuHandle>();
     render(
@@ -280,9 +264,10 @@ describe("SlashCommandMenu", () => {
       />,
     );
 
+    const event = new KeyboardEvent("keydown", { key: "Enter", cancelable: true, ...init });
     expect(ref.current?.handleKeyDown(event)).toBe(false);
     expect(action).not.toHaveBeenCalled();
-    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it("closes on Escape and selects a clicked command", () => {

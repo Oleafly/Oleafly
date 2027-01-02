@@ -2,6 +2,7 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useModalAccessibility } from "./use-modal-accessibility";
 
@@ -223,11 +224,61 @@ describe("modal focus handling", () => {
       </Dialog>,
     );
 
-    fireEvent.mouseDown(screen.getByRole("button", { name: "Inside" }));
+    const browserMovesFocus = fireEvent.mouseDown(screen.getByRole("button", { name: "Inside" }));
+    expect(browserMovesFocus).toBe(true);
     expect(onClose).not.toHaveBeenCalled();
 
     fireEvent.mouseDown(screen.getByTestId("backdrop"));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the focus it gave back, so the click that closed it can't take it away again", () => {
+    function Closing() {
+      const [open, setOpen] = useState(true);
+      return <Dialog open={open} onClose={() => setOpen(false)} />;
+    }
+    const editor = document.createElement("textarea");
+    document.body.append(editor);
+    editor.focus();
+    render(<Closing />);
+    runFrames();
+    expect(screen.getByRole("dialog")).toHaveFocus();
+
+    const browserMovesFocus = fireEvent.mouseDown(screen.getByTestId("backdrop"));
+
+    expect(browserMovesFocus).toBe(false);
+    expect(editor).toHaveFocus();
+    editor.remove();
+  });
+
+  it("keeps the key that closed it away from the text that gets the focus back", () => {
+    function Asking() {
+      const [open, setOpen] = useState(true);
+      return (
+        <Dialog open={open} onClose={vi.fn()}>
+          <input
+            aria-label={NAME_LABEL}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") flushSync(() => setOpen(false));
+            }}
+          />
+        </Dialog>
+      );
+    }
+    const editor = document.createElement("textarea");
+    document.body.append(editor);
+    editor.focus();
+    render(<Asking />);
+    runFrames();
+    const name = screen.getByLabelText(NAME_LABEL);
+    expect(name).toHaveFocus();
+
+    expect(fireEvent.keyDown(name, { key: "a" })).toBe(true);
+    expect(fireEvent.keyDown(name, { key: "Enter" })).toBe(false);
+
+    expect(editor).toHaveFocus();
+    expect(fireEvent.keyDown(editor, { key: "Enter" })).toBe(true);
+    editor.remove();
   });
 
   it("returns focus to the control that opened it", () => {
@@ -323,5 +374,33 @@ describe("modal focus handling", () => {
 
     expect(above).toHaveBeenCalledTimes(1);
     expect(below).not.toHaveBeenCalled();
+  });
+
+  it("does not cancel the top dialog's key event when a background dialog closes during it", () => {
+    function Stacked() {
+      const [showBelow, setShowBelow] = useState(true);
+      return (
+        <>
+          <Dialog open={showBelow} onClose={vi.fn()}>
+            <button type="button">{"Below"}</button>
+          </Dialog>
+          <Dialog open onClose={vi.fn()}>
+            <input
+              aria-label={NAME_LABEL}
+              onKeyDown={() => {
+                flushSync(() => setShowBelow(false));
+              }}
+            />
+          </Dialog>
+        </>
+      );
+    }
+
+    render(<Stacked />);
+    const input = screen.getByRole("textbox", { name: NAME_LABEL });
+    input.focus();
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    input.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
   });
 });

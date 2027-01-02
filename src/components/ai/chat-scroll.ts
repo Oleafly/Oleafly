@@ -403,9 +403,7 @@ export function attachConversationFollow(
   };
 
   const onPromptKey = (event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-      return;
-    }
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const up = event.key === "PageUp";
     if (!up && event.key !== "PageDown") return;
     const field = event.target;

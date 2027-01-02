@@ -126,11 +126,20 @@ export function editsOf(matches: readonly ReplaceMatch[]): FileEdit[] {
   return matches.map(({ file, from, to, insert }) => ({ file, from, to, newText: insert }));
 }
 
-export function undoEditsOf(matches: readonly ReplaceMatch[]): FileEdit[] {
-  const shift = new Map<string, number>();
-  return matches.map(({ file, from, insert, found }) => {
-    const moved = from + (shift.get(file) ?? 0);
-    shift.set(file, (shift.get(file) ?? 0) + insert.length - found.length);
-    return { file, from: moved, to: moved + insert.length, newText: found };
-  });
+export interface ReplaceUndo {
+  readonly edits: readonly FileEdit[];
+  readonly texts: Readonly<Record<string, string>>;
+}
+
+export function undoOf(matches: readonly ReplaceMatch[], texts: Readonly<Record<string, string>>): ReplaceUndo {
+  const edits: FileEdit[] = [];
+  const replaced: Record<string, string> = {};
+  for (const [index, { file, from, to, insert, found }] of matches.entries()) {
+    const previous = matches[index - 1];
+    const text = (replaced[file] ?? "") + texts[file].slice(previous?.file === file ? previous.to : 0, from);
+    edits.push({ file, from: text.length, to: text.length + insert.length, newText: found });
+    replaced[file] = text + insert;
+    if (matches[index + 1]?.file !== file) replaced[file] += texts[file].slice(to);
+  }
+  return { edits, texts: replaced };
 }

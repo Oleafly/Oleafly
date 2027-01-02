@@ -108,6 +108,27 @@ describe("syntax roles", () => {
     expect(at("doe")).toEqual(["reference"]);
   });
 
+  it("reads a web address as one link, percent signs and dollars included", () => {
+    const address = "https://oleafly.edu/a%20b$c$";
+    const at = roles(
+      "paper.tex",
+      [
+        String.raw`See \url{${address}} and more % note`,
+        String.raw`\href[pdf]{x%20y}{shown % aside`,
+        String.raw`} or \nolinkurl{z%20z}, \url{}. Done \textbf{bold}`,
+      ].join("\n"),
+    );
+    expect(at(address)).toEqual(["link"]);
+    expect(at("and more")).toEqual([]);
+    expect(at("% note")).toEqual(["comment"]);
+    expect(at("x%20y")).toEqual(["link"]);
+    expect(at("shown")).toEqual(["link"]);
+    expect(at("% aside")).toEqual(["comment"]);
+    expect(at("z%20z")).toEqual(["link"]);
+    expect(at("Done")).toEqual([]);
+    expect(at(String.raw`\textbf`)).toEqual(["formatting"]);
+  });
+
   it("maps Typst code and markup onto the same roles", () => {
     const at = roles(
       "paper.typ",

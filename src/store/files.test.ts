@@ -1505,6 +1505,27 @@ describe("applyProjectStateChanged", () => {
     expect(useFilesStore.getState().files["gone.tex"]).toMatchObject({ content: "mine\n" });
     expectNoToasts();
   });
+
+  it("counts as a reload of the open file only when that file's text changed", async () => {
+    useFilesStore.setState({
+      files: { "main.tex": { content: "main\n", dirty: false }, "notes.md": { content: "notes\n", dirty: false } },
+      openTabs: ["main.tex", "notes.md"],
+      activePath: "notes.md",
+    });
+    const onDisk: Record<string, string> = { "main.tex": "pulled\n", "notes.md": "notes\n" };
+    mocks.listFiles.mockResolvedValue([...MAIN_ONLY, { path: "notes.md", is_dir: false }]);
+    mocks.readFileContent.mockImplementation(async (_id: string, path: string) => onDisk[path]);
+    const { reloadVersion } = useFilesStore.getState();
+
+    await useFilesStore.getState().applyProjectStateChanged(event(Date.now() + 3));
+    expect(useFilesStore.getState().files["main.tex"].content).toBe("pulled\n");
+    expect(useFilesStore.getState().reloadVersion).toBe(reloadVersion);
+
+    onDisk["notes.md"] = "pulled notes\n";
+    await useFilesStore.getState().applyProjectStateChanged(event(Date.now() + 4));
+    expect(useFilesStore.getState().files["notes.md"].content).toBe("pulled notes\n");
+    expect(useFilesStore.getState().reloadVersion).toBe(reloadVersion + 1);
+  });
 });
 
 describe("a folder listing that stops before every open file", () => {

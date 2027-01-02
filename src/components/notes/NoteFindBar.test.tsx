@@ -4,6 +4,7 @@ import { TextSelection } from "@tiptap/pm/state";
 import { createRef } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import enEditor from "@/i18n/locales/en/editor.json" with { type: "json" };
+import { cancelWord } from "@/lib/test-utils";
 import { destroyKbEditors, kbEditor, kbMarkdown, placeCursor } from "./tests/kb-editor-fixtures";
 import { ACTIVE_MATCH_CLASS, MATCH_CLASS, NoteFind, noteFindState } from "./note-find";
 import { isFindKey, NoteFindBar } from "./NoteFindBar";
@@ -113,7 +114,7 @@ describe("NoteFindBar", () => {
     const { editor } = mount("word word");
     press(editor.view.dom, { key: "f", ctrlKey: true });
     fireEvent.change(findField(), { target: { value: "word" } });
-    fireEvent.keyDown(findField(), { key: "Escape", isComposing: true });
+    cancelWord(findField());
     expect(screen.getByRole("search")).toBeInTheDocument();
     const closing = press(findField(), { key: "Escape" });
     expect(closing.defaultPrevented).toBe(true);

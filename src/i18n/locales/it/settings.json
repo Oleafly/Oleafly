@@ -998,6 +998,31 @@
         "description": "Tieni in alto le sezioni, i titoli e gli ambienti correnti mentre scorri.",
         "label": "Scorrimento con intestazioni fisse"
       },
+      "blockRail": {
+        "description": "Disegna una linea accanto ai numeri di riga, dall'inizio alla fine del blocco in cui si trova il cursore: un ambiente LaTeX, una voce BibTeX o un blocco Typst. Fai clic sulla linea per passare da un'estremità all'altra.",
+        "label": "Guida del blocco corrente",
+        "options": {
+          "off": "Disattivato",
+          "block": "Blocco corrente",
+          "blockAndParent": "Blocco corrente e padre"
+        }
+      },
+      "changeMarks": {
+        "description": "Segna le righe aggiunte, modificate o eliminate da quando hai aperto il file. Il salvataggio mantiene i segni, e annullando una modifica il suo segno sparisce.",
+        "label": "Segni delle righe modificate"
+      },
+      "indentGuides": {
+        "description": "Disegna una linea sottile a ogni livello di rientro. Le righe mandate a capo continuano con il rientro con cui iniziano.",
+        "label": "Guide di rientro"
+      },
+      "bracketColors": {
+        "description": "Colora le parentesi accoppiate in base a quanto sono annidate. I colori vengono dal tema dell'editor.",
+        "label": "Colori delle coppie di parentesi"
+      },
+      "minimap": {
+        "description": "Mostra una piccola immagine del file sul bordo destro. Fai clic o trascina al suo interno per scorrere. È nascosta in modalità Visuale e nei pannelli stretti.",
+        "label": "Minimappa"
+      },
       "theme": {
         "description": "Scegli un tema dell'editor per la modalità chiara e uno per la modalità scura. L'editor mostra quello che corrisponde all'app.",
         "label": "Tema dell'editor"

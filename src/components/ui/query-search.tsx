@@ -34,7 +34,6 @@ import {
   type Segment,
   type SuggestContext,
 } from "@oleafly/search-query";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { INLINE_KEYWORD, INLINE_TOKEN_AMBER, INLINE_TOKEN_BLUE } from "@/components/ui/inline-token";
 import { SEARCH_INPUT } from "@/components/ui/input";
 import { POPOVER_CONTENT } from "@/components/ui/popover";
@@ -468,7 +467,6 @@ export function QuerySearch<T>({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (isImeEnter(event)) return;
     if (event.key === "Escape" && open) {
       event.preventDefault();
       event.stopPropagation();

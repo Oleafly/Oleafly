@@ -56,6 +56,7 @@ vi.mock("./project-note-actions", async (importOriginal) => ({
 
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";
 import { projectNoteKey } from "@/lib/project-notes";
+import { cancelWord } from "@/lib/test-utils";
 import { useFilesStore } from "@/store/files";
 import { useHomeViewStore } from "@/store/home-view";
 import { useNoteTabsStore } from "@/store/note-tabs";
@@ -347,8 +348,7 @@ describe("ProjectNotesPanel", () => {
     render(<ProjectNotesPanel />);
     fireEvent.click(screen.getByRole("button", { name: enNotes.projectNotes.newProjectNote }));
     const field = await screen.findByRole("textbox", { name: enNotes.projectNotes.titleLabel });
-    fireEvent.keyDown(field, { key: "Escape", keyCode: 229 });
-    fireEvent.keyDown(field, { key: "Escape", isComposing: true });
+    cancelWord(field);
     expect(screen.getByRole("textbox", { name: enNotes.projectNotes.titleLabel })).toBe(field);
     fireEvent.keyDown(field, { key: "Escape" });
     expect(screen.queryByRole("textbox", { name: enNotes.projectNotes.titleLabel })).toBeNull();

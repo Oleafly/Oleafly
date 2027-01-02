@@ -1,7 +1,7 @@
 export * from "./controller";
 export * from "./messages";
 export { reportEditorError, setEditorErrorReporter, type EditorErrorReporter } from "./error-report";
-export { editorTheme } from "./theme";
+export { editorTheme, opaqueGutter } from "./theme";
 export { EDITOR_CURSOR_BLINKING, type EditorCursorBlinking } from "./cursor-blink";
 export { EDITOR_CURSOR_HEIGHTS, type EditorCursorHeight } from "./cursor-height";
 export {
@@ -53,8 +53,10 @@ export {
 export { inSourceTable, sourceTableRange } from "./table-range";
 export { type BookmarkHost, bookmarksOf, setBookmarkHost, showBookmarkAgain } from "./bookmarks";
 export { displayMathAt, isNumberedDisplay } from "./display-math-switch";
-export { latexMaskedSlice } from "./latex-lexical";
+export { inLatexIgnoredRegion, latexMaskedSlice, mathContextAt } from "./latex-lexical";
 export { setEditorEndRoom } from "./scroll-surface";
+export type { LineChange } from "./gutter-rail";
+export { preloadVisualAids } from "./visual-aids";
 export { latexFolding } from "./latex-folding";
 export {
   applyEnvironmentName,
@@ -62,11 +64,6 @@ export {
   innermostOpenEnvironment,
   openArgumentCompletion,
 } from "./latex-environments";
-export {
-  inLatexIgnoredRegion,
-  latexIgnoredRangesField,
-  mathContextAt,
-} from "./latex-lexical";
 export type { SlashCommand, SnippetPort, SnippetSwitches } from "./snippets/port";
 export { loadedSnippetRuntime, loadSnippetRuntime, snippetFieldSelected } from "./snippets/loader";
 export { insertTemplate as insertSnippetTemplate, templateApply } from "./snippets/template";

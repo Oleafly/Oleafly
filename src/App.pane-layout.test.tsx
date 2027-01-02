@@ -60,6 +60,7 @@ vi.mock("@/store/files", async () => {
   }));
   return {
     useFilesStore,
+    onPathsMoved: () => () => {},
     useActiveContent: () =>
       useFilesStore((state) => (state.activePath ? state.files[state.activePath]?.content ?? "" : "")),
   };

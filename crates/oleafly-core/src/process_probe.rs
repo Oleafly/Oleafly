@@ -21,17 +21,33 @@ pub fn probe_output(
     timeout: Duration,
     max_bytes: u64,
 ) -> Option<ProbeOutput> {
+    probe_output_in(program, args, None, timeout, max_bytes)
+}
+
+pub fn probe_output_in(
+    program: &Path,
+    args: &[&str],
+    current_dir: Option<&Path>,
+    timeout: Duration,
+    max_bytes: u64,
+) -> Option<ProbeOutput> {
     let mut command = Command::new(program);
     command
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
+    if let Some(dir) = current_dir {
+        command.current_dir(dir);
+    }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         command.creation_flags(CREATE_NO_WINDOW);
+        command.env("NoDefaultCurrentDirectoryInExePath", "1");
     }
+    #[cfg(target_os = "linux")]
+    clear_appimage_library_env(&mut command);
     // Its own process group, so a launcher (a Scoop or Chocolatey shim, a
     // wrapper script) is stopped together with what it started.
     #[cfg(unix)]
@@ -111,6 +127,27 @@ fn kill_group(pid: u32) {
 
 #[cfg(not(unix))]
 fn kill_group(_pid: u32) {}
+
+#[cfg(target_os = "linux")]
+fn clear_appimage_library_env(command: &mut Command) {
+    let Some(appdir) = std::env::var_os("APPDIR").filter(|value| !value.is_empty()) else {
+        return;
+    };
+    let appdir = Path::new(&appdir);
+    for key in ["LD_LIBRARY_PATH", "LD_PRELOAD"] {
+        let Some(raw) = std::env::var_os(key) else {
+            continue;
+        };
+        let kept: Vec<_> = std::env::split_paths(&raw)
+            .filter(|entry| !entry.starts_with(appdir))
+            .collect();
+        if kept.is_empty() {
+            command.env_remove(key);
+        } else if let Ok(joined) = std::env::join_paths(&kept) {
+            command.env(key, joined);
+        }
+    }
+}
 
 #[cfg(test)]
 mod tests {

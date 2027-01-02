@@ -1,7 +1,12 @@
 use std::collections::HashMap;
 
+use super::bib::analyze_bibtex;
+use super::filecontents::{
+    closed_bibliography_end_span, embedded_bibliographies, embedded_bibliography_at_start,
+    mentions_filecontents, EmbeddedBibliography,
+};
 use super::text::{is_js_space, is_letter_mark, resolve_project_path, string_of, trim_js, Source};
-use super::{Def, DefKind, FileFacts, PackageUse, Use, UseKind};
+use super::{Def, DefKind, FileFacts, PackageUse, Use, UseKind, WrittenBibliography};
 
 const SECTION_LEVELS: [(&str, u32); 7] = [
     ("part", 0),
@@ -234,6 +239,21 @@ fn listing_span_end(chars: &[char], command_end: usize, minted: bool) -> Option<
     )
 }
 
+fn url_argument_end(chars: &[char], command: &str, command_end: usize) -> Option<usize> {
+    if !matches!(command, "url" | "nolinkurl" | "path" | "href") {
+        return None;
+    }
+    let line_end = (command_end..chars.len()).find(|index| chars[*index] == '\n');
+    let line = &chars[..line_end.unwrap_or(chars.len())];
+    let star = usize::from(line.get(command_end) == Some(&'*'));
+    let mut cursor = skip_inline_spaces(line, command_end + star);
+    if line.get(cursor) == Some(&'[') {
+        let close = (cursor..line.len()).find(|index| line[*index] == ']')?;
+        cursor = skip_inline_spaces(line, close + 1);
+    }
+    balanced_group_end(line, cursor, '{', '}')
+}
+
 fn opaque_environment_end(
     chars: &[char],
     from: usize,
@@ -259,8 +279,27 @@ fn opaque_environment_end(
     Some(end.map_or(chars.len(), |index| index + closing.len()))
 }
 
+fn filecontents_bibliography_body(chars: &[char], from: usize) -> Option<(usize, usize, usize)> {
+    let line_end = (from..chars.len())
+        .find(|index| chars[*index] == '\n')
+        .unwrap_or(chars.len());
+    let line = string_of(&chars[from..line_end]);
+    let (_, header_end_bytes) = embedded_bibliography_at_start(&line)?;
+    let header_end = from + line[..header_end_bytes].chars().count();
+    let rest = string_of(&chars[header_end..]);
+    let (rel_start, rel_end) = closed_bibliography_end_span(&rest)?;
+    let body_to = header_end + rest[..rel_start].chars().count();
+    let after_footer = header_end + rest[..rel_end].chars().count();
+    Some((header_end, body_to, after_footer))
+}
+
 pub(crate) fn mask_ignored(chars: &[char]) -> Vec<char> {
     mask_regions(chars, false)
+}
+
+pub fn mask_ignored_text(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    mask_ignored(&chars).into_iter().collect()
 }
 
 fn mask_regions(chars: &[char], closed_only: bool) -> Vec<char> {
@@ -296,10 +335,21 @@ fn mask_regions(chars: &[char], closed_only: bool) -> Vec<char> {
             cursor = end.max(cursor + 1);
             continue;
         }
+        if let Some(end) = url_argument_end(chars, &name, command_end) {
+            cursor = end;
+            continue;
+        }
         if name == "begin" {
             if let Some(end) = opaque_environment_end(chars, cursor, command_end, closed_only) {
                 blank_span(&mut out, cursor, end);
                 cursor = end;
+                continue;
+            }
+            if let Some((body_from, body_to, after_footer)) =
+                filecontents_bibliography_body(chars, cursor)
+            {
+                blank_span(&mut out, body_from, body_to);
+                cursor = after_footer;
                 continue;
             }
         }
@@ -1085,6 +1135,32 @@ fn package_uses(
     }
 }
 
+fn written_bibliographies(
+    file: &str,
+    source: &Source,
+    masked: &[char],
+) -> Vec<WrittenBibliography> {
+    let text = string_of(masked);
+    embedded_bibliographies(&text)
+        .into_iter()
+        .map(|EmbeddedBibliography { name, body }| {
+            let from = text[..body.start].chars().count();
+            let to = from + text[body].chars().count();
+            let lines_before = source.line_of(from) - 1;
+            let mut entries = analyze_bibtex(file, &string_of(&source.chars[from..to])).defs;
+            for entry in &mut entries {
+                entry.from += from;
+                entry.line += lines_before;
+            }
+            WrittenBibliography {
+                name,
+                file: file.to_string(),
+                entries,
+            }
+        })
+        .collect()
+}
+
 pub(crate) fn analyze(file: &str, text: &str) -> FileFacts {
     let source = Source::new(text);
     let chars = source.chars.clone();
@@ -1102,6 +1178,9 @@ pub(crate) fn analyze(file: &str, text: &str) -> FileFacts {
     add_macro_definitions(&mut facts, &masked);
     key_uses(&mut facts, &chars, &masked, &closing);
     edge_uses(&mut facts, &chars, &masked, &closing);
+    if mentions_filecontents(text) {
+        facts.facts.written = written_bibliographies(file, &source, &masked);
+    }
     facts.facts
 }
 

@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import {
   AddCustomProviderDialog,
   normalizeBaseURL,
@@ -410,6 +411,8 @@ describe("AddCustomProviderDialog validation", () => {
     fill("custom-provider-name", "Acme");
     fill("custom-provider-baseurl", "http://localhost:1234/v1");
     fill("custom-provider-key", "sk-local");
+    confirmWord(screen.getByTestId("custom-provider-baseurl"));
+    expect(onSubmit).not.toHaveBeenCalled();
     fireEvent.keyDown(screen.getByTestId("custom-provider-baseurl"), { key: "Enter" });
 
     await waitFor(() =>
@@ -443,6 +446,8 @@ describe("AddCustomProviderDialog validation", () => {
     render(<AddCustomProviderDialog open onOpenChange={onOpenChange} onSubmit={vi.fn()} />);
     fill("custom-provider-id", "draft");
 
+    cancelWord(screen.getByTestId("custom-provider-id"));
+    expect(onOpenChange).not.toHaveBeenCalled();
     fireEvent.keyDown(screen.getByTestId("custom-provider-id"), { key: "Escape" });
 
     expect(onOpenChange).toHaveBeenCalledWith(false);

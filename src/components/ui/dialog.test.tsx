@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { cancelWord } from "@/lib/test-utils";
 import { ConfirmationDialog } from "./confirmation-dialog";
 import { InfoHint } from "./info-hint";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog";
@@ -116,7 +117,9 @@ describe("Dialog inside another modal", () => {
     const closeOuter = vi.fn();
     render(<Nested onCloseOuter={closeOuter} />);
     await user.click(screen.getByRole("button", { name: "Create skill" }));
-    await screen.findByRole("dialog", { name: "New skill" });
+    const inner = await screen.findByRole("dialog", { name: "New skill" });
+    cancelWord(screen.getByRole("textbox", { name: "Skill name" }));
+    expect(inner).toBeInTheDocument();
 
     await user.keyboard("{Escape}");
 

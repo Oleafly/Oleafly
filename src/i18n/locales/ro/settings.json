@@ -998,6 +998,31 @@
         "description": "Păstrează în partea de sus secțiunile, titlurile și mediile curente în timp ce derulezi.",
         "label": "Derulare cu antet fix"
       },
+      "blockRail": {
+        "description": "Desenează o linie lângă numerele liniilor, de la începutul până la sfârșitul blocului în care se află cursorul: un mediu LaTeX, o intrare BibTeX sau un bloc Typst. Dă clic pe ea ca să sari de la un capăt la altul.",
+        "label": "Ghidajul blocului curent",
+        "options": {
+          "off": "Oprit",
+          "block": "Blocul curent",
+          "blockAndParent": "Blocul curent și părintele"
+        }
+      },
+      "changeMarks": {
+        "description": "Marchează liniile pe care le-ai adăugat, modificat sau șters de când ai deschis fișierul. Salvarea păstrează marcajele, iar anularea unei modificări îi șterge marcajul.",
+        "label": "Marcaje pentru liniile modificate"
+      },
+      "indentGuides": {
+        "description": "Desenează o linie subțire la fiecare nivel de indentare. Liniile rupte continuă cu indentarea cu care încep.",
+        "label": "Ghidaje de indentare"
+      },
+      "bracketColors": {
+        "description": "Colorează parantezele pereche după cât de adânc sunt imbricate. Culorile vin din tema editorului.",
+        "label": "Colorarea perechilor de paranteze"
+      },
+      "minimap": {
+        "description": "Arată o imagine mică a fișierului la marginea din dreapta. Dă clic sau trage în ea ca să derulezi. Se ascunde în modul Vizual și în panourile înguste.",
+        "label": "Minihartă"
+      },
       "theme": {
         "description": "Alege o temă pentru editor în modul luminos și una în modul întunecat. Editorul o afișează pe cea care se potrivește cu aplicația.",
         "label": "Tema editorului"

@@ -871,6 +871,14 @@
     "suggestInSource": "Twoje zmiany byłyby tu sugestiami, a tryb wizualny nie potrafi ich pokazać. Aby sugerować zmiany, przełącz na widok źródła."
   },
   "package": {
+    "fold": {
+      "foldLine": "Zwiń wiersz",
+      "unfoldLine": "Rozwiń wiersz"
+    },
+    "rail": {
+      "block": "{{name}} · wiersze {{range}}",
+      "unclosed": "{{name}} · wiersz {{line}} · niezamknięte"
+    },
     "search": {
       "panel": "Znajdź i zamień",
       "toggleReplace": "Przełącz zamianę",

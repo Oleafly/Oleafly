@@ -3,9 +3,9 @@ import type { EditorState } from "@codemirror/state";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadTypstParser } from "@oleafly/editor/typst";
 import { EMPTY_TYPST_FORM_CATALOG, staticTypstForms, type TypstFormCatalog } from "@oleafly/editor/typst-forms";
-import { typstFormsGolden } from "@oleafly/editor/typst-forms-test-support";
-import { buildTypstDecorations } from "@oleafly/editor/visual/typst/field";
-import { typstState } from "@oleafly/editor/visual/typst/test-support";
+import { typstFormsGolden } from "../../packages/editor/src/typst-forms-test-support";
+import { buildTypstDecorations } from "../../packages/editor/src/visual/typst/field";
+import { typstState } from "../../packages/editor/src/visual/typst/test-support";
 
 const WARMUP_RUNS = 5;
 const MEASURED_RUNS = 40;

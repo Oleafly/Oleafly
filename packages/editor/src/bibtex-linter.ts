@@ -4,6 +4,8 @@ import {
   isBibtexDirective,
   missingBibtexRequiredFields,
 } from "@oleafly/latex";
+import { afterBibtexEntry, bibtexEntryEnd, type BibtexEntryHead, bibtexEntryHead } from "./bibtex-entries";
+import { lineEnd } from "./latex-lexical";
 import { novalidateDirective } from "./latex-novalidate";
 import { editorMessage, type EditorMessageKey } from "./messages";
 
@@ -28,22 +30,9 @@ interface BibtexEntrySpan {
   readonly complete: boolean;
 }
 
-const ENTRY_HEAD = /^@([A-Za-z][A-Za-z0-9_-]*)[ \t]*([{(])/u;
 const FIELD_HEAD = /^([A-Za-z][A-Za-z0-9_+:-]*)[ \t\r\n]*=/u;
-const ENTRY_START = /^[ \t]*@[A-Za-z][A-Za-z0-9_-]*[ \t]*[{(]/u;
 const YEAR_VALUE = /^\d{4}[a-z]?$/u;
 const HEAD_LOOKAHEAD = 128;
-
-function lineEndFrom(text: string, cursor: number): number {
-  const newline = text.indexOf("\n", cursor);
-  return newline < 0 ? text.length : newline;
-}
-
-function startsEntry(text: string, lineStart: number, lineEnd: number): number {
-  const line = text.slice(lineStart, lineEnd);
-  if (!ENTRY_START.test(line)) return -1;
-  return lineStart + line.indexOf("@");
-}
 
 function skipBlank(text: string, cursor: number, limit: number): number {
   let index = cursor;
@@ -144,48 +133,10 @@ function skipToFieldBoundary(
   return index + 1;
 }
 
-function nextEntryFollows(text: string, newline: number): boolean {
-  const lineStart = newline + 1;
-  return startsEntry(text, lineStart, lineEndFrom(text, lineStart)) >= 0;
-}
-
-function entryBodyEnd(
-  text: string,
-  bodyFrom: number,
-  close: string,
-): { end: number; complete: boolean } {
-  const open = close === ")" ? "(" : "{";
-  let depth = 1;
-  let index = bodyFrom;
-  while (index < text.length) {
-    const char = text[index];
-    if (char === "\\") {
-      index += 2;
-      continue;
-    }
-    if (char === "{" || char === open) depth += 1;
-    else if (char === "}" || char === close) depth -= 1;
-    else if (char === "\n" && nextEntryFollows(text, index)) {
-      return { end: index, complete: false };
-    }
-    if (depth === 0) return { end: index, complete: true };
-    index += 1;
-  }
-  return { end: text.length, complete: false };
-}
-
-function parseEntry(
-  text: string,
-  at: number,
-): { entry: BibtexEntrySpan | null; next: number } {
-  const head = ENTRY_HEAD.exec(text.slice(at, at + HEAD_LOOKAHEAD));
-  if (!head) return { entry: null, next: at + 1 };
-  const bodyFrom = at + head[0].length;
-  const { end, complete } = entryBodyEnd(
-    text,
-    bodyFrom,
-    head[2] === "(" ? ")" : "}",
-  );
+function parseEntry(text: string, head: BibtexEntryHead): { entry: BibtexEntrySpan; next: number } {
+  const { type, at, bodyFrom } = head;
+  const read = bibtexEntryEnd(text, head);
+  const { end, complete } = read;
   const keyFrom = skipBlank(text, bodyFrom, end);
   let keyTo = keyFrom;
   while (keyTo < end && text[keyTo] !== "," && !/\s/u.test(text[keyTo])) {
@@ -195,14 +146,14 @@ function parseEntry(
   const fieldsFrom = comma >= 0 && comma < end ? comma + 1 : end;
   return {
     entry: {
-      type: head[1].toLowerCase(),
-      typeRange: { from: at + 1, to: at + 1 + head[1].length },
+      type,
+      typeRange: { from: at + 1, to: at + 1 + type.length },
       key: text.slice(keyFrom, keyTo),
       keyRange: { from: keyFrom, to: Math.max(keyFrom + 1, keyTo) },
       fields: parseFields(text, fieldsFrom, end),
       complete,
     },
-    next: complete ? end + 1 : end,
+    next: afterBibtexEntry(text, read),
   };
 }
 
@@ -211,22 +162,22 @@ export function scanBibtexEntries(text: string): BibtexEntrySpan[] {
   let suppressed = false;
   let lineStart = 0;
   while (lineStart < text.length) {
-    const lineEnd = lineEndFrom(text, lineStart);
-    const directive = novalidateDirective(text.slice(lineStart, lineEnd));
+    const end = lineEnd(text, lineStart);
+    const directive = novalidateDirective(text.slice(lineStart, end));
     if (directive === "file") return [];
     if (directive === "begin" || directive === "end") {
       suppressed = directive === "begin";
-      lineStart = lineEnd + 1;
+      lineStart = end + 1;
       continue;
     }
-    const at = startsEntry(text, lineStart, lineEnd);
-    if (at < 0) {
-      lineStart = lineEnd + 1;
+    const head = bibtexEntryHead(text, lineStart);
+    if (!head) {
+      lineStart = end + 1;
       continue;
     }
-    const parsed = parseEntry(text, at);
-    if (parsed.entry && !suppressed) entries.push(parsed.entry);
-    lineStart = Math.max(parsed.next, lineEnd + 1);
+    const { entry, next } = parseEntry(text, head);
+    if (!suppressed) entries.push(entry);
+    lineStart = next;
   }
   return entries;
 }

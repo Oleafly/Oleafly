@@ -14,6 +14,7 @@ import { LATEX_ENGINE, UNKNOWN_ENGINE } from "@/lib/document-engine";
 import type { LiteratureRecord, LiteratureSearchOptions, LiteratureSearchResponse } from "@/lib/literature-search";
 import type { OllamaModelInfo } from "@/lib/ollama";
 import type { AppConfig } from "@/lib/tauri";
+import { cancelWord } from "@/lib/test-utils";
 import { useFilesStore } from "@/store/files";
 import { useInlineEditStore, type Phase } from "@/store/inlineEdit";
 import { useIndexStore } from "@/store/project-index";
@@ -1073,6 +1074,7 @@ describe("InlineEditPanel", () => {
       openSession();
       await renderPanel();
       expect(key("Enter").defaultPrevented).toBe(false);
+      cancelWord(promptBox());
       expect(useInlineEditStore.getState().session).not.toBeNull();
       key("Escape");
       expect(useInlineEditStore.getState().session).toBeNull();

@@ -10,6 +10,7 @@ import type { NoteEditorBridge } from "./NoteAssistant";
 import { NoteDocument, type NoteSaveFailure, type SaveStatus } from "./NoteDocument";
 import { NOTE_COLOR_HEX } from "./note-icons";
 import { flushOpenNotes, noteEditorBusy, noteHistoryAt } from "@/lib/open-note-editors";
+import { cancelWord } from "@/lib/test-utils";
 import { useShortcutStore } from "@/store/shortcuts";
 import { addPendingBatch, pendingBatches, resetPendingSuggestionsForTest } from "./note-pending-suggestions";
 import {
@@ -1784,6 +1785,7 @@ describe("title and icon", () => {
     vi.spyOn(window, "scrollBy").mockImplementation(() => {});
     title.focus();
     fireEvent.change(title, { target: { value: "Mask ratio study" } });
+    expect(fireEvent.keyDown(title, { key: "Enter", keyCode: 229 })).toBe(true);
     const enter = fireEvent.keyDown(title, { key: "Enter" });
     expect(enter).toBe(false);
     expect(editor.state.selection.from).toBe(1);
@@ -1797,6 +1799,7 @@ describe("title and icon", () => {
     const { title } = await openNote(fake);
     fireEvent.change(title, { target: { value: "Something else" } });
     fireEvent.keyDown(title, { key: "a" });
+    cancelWord(title);
     expect(title.value).toBe("Something else");
     fireEvent.keyDown(title, { key: "Escape" });
     expect(title.value).toBe("Mask ratios");

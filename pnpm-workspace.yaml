@@ -89,6 +89,10 @@ overrides:
   # in the e2e chaos test (CI twice, locally not fully reproducible). The
   # override also guarantees a single copy — duplicate @codemirror/state
   # instances break Facet identity across the editor.
+  # It is patched as well: when one change replaces the text on both sides of
+  # a selection, SelectionRange.map returns a range that ends before it starts,
+  # and the next letter typed replaces everything in between. 6.7.6 still does
+  # this, so a newer version needs the patch too.
   "@codemirror/state": 6.7.0
   "@codemirror/view": 6.43.6
   # One @tiptap/pm instantiation only: split peer graphs produce
@@ -107,6 +111,7 @@ auditConfig:
 
 patchedDependencies:
   '@codemirror/commands@6.10.4': patches/@codemirror__commands@6.10.4.patch
+  '@codemirror/state@6.7.0': patches/@codemirror__state@6.7.0.patch
   '@replit/codemirror-emacs@6.1.0': patches/@replit__codemirror-emacs@6.1.0.patch
   '@terrastruct/d2@0.1.33': patches/@terrastruct__d2@0.1.33.patch
   emscripten-wasm-loader@3.0.3: patches/emscripten-wasm-loader@3.0.3.patch

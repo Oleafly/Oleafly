@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { loadNamespace } from "@/i18n";
 import enAnnotations from "@/i18n/locales/en/annotations.json" with { type: "json" };
+import { cancelWord } from "@/lib/test-utils";
 import { type ComposerDraft, type ComposerLocation, PdfAnnotationComposer, savable } from "./PdfAnnotationComposer";
 
 const strings = enAnnotations.composer;
@@ -107,10 +108,8 @@ describe("PdfAnnotationComposer", () => {
   it("stays open on Escape while an input method is composing", () => {
     const { onClose } = compose();
     const field = screen.getByRole("textbox");
-    fireEvent.compositionStart(field);
-    fireEvent.keyDown(field, { key: "Escape" });
+    cancelWord(field);
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.compositionEnd(field);
     fireEvent.keyDown(field, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
   });

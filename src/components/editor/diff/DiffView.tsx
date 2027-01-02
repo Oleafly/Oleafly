@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { minimalReplacement } from "@oleafly/editor/CodeMirrorEditor";
+import { minimalReplacement } from "@oleafly/editor/minimal-replacement";
 import { Lock } from "lucide-react";
 import { gitShow, readFileContent } from "@/lib/tauri";
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";

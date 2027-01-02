@@ -829,6 +829,14 @@
     "suggestInSource": "여기서 변경하면 제안이 되지만 비주얼 모드에서는 제안을 표시할 수 없습니다. 편집을 제안하려면 소스 보기로 전환하세요."
   },
   "package": {
+    "fold": {
+      "foldLine": "줄 접기",
+      "unfoldLine": "줄 펼치기"
+    },
+    "rail": {
+      "block": "{{name}} · {{range}}번째 줄",
+      "unclosed": "{{name}} · {{line}}번째 줄 · 닫히지 않음"
+    },
     "search": {
       "panel": "찾기 및 바꾸기",
       "toggleReplace": "바꾸기 전환",

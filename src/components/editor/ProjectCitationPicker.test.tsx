@@ -53,6 +53,7 @@ vi.mock("@/lib/toast", () => ({
 }));
 
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
+import { confirmWord } from "@/lib/test-utils";
 import { useCitationStore } from "@/store/citation";
 import { useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";
@@ -129,6 +130,8 @@ describe("ProjectCitationPicker", () => {
     const field = screen.getByLabelText(citations.filterLabel);
     fireEvent.change(field, { target: { value: "knuth" } });
 
+    confirmWord(field);
+    expect(mocks.insertCitationKey).not.toHaveBeenCalled();
     fireEvent.keyDown(field, { key: "Enter" });
     expect(mocks.insertCitationKey).toHaveBeenLastCalledWith("knuth1984");
 

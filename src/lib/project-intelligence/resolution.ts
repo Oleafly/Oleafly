@@ -96,10 +96,22 @@ export function definitionFile(definition: ProjectDefinition): string {
   return definition.location.file;
 }
 
+export function collidingDefinitions(
+  definition: ProjectDefinition,
+  pool: readonly ProjectDefinition[],
+  scope: LatexUnitScope,
+): readonly ProjectDefinition[] {
+  return scope.peers(definitionFile(definition), pool, definitionFile, definition.kind === "bibentry");
+}
+
 export type DefinitionLookup = Pick<
   ReadonlyMap<string, readonly ProjectDefinition[]>,
   "get"
 >;
+
+export function bibliographyDefinitions(byKey: DefinitionLookup, key: string): readonly ProjectDefinition[] {
+  return byKey.get(`citation:${key}`) ?? [];
+}
 
 function visibleFrom(
   use: ProjectUse,
@@ -149,7 +161,7 @@ function referenceCandidates(
     );
   }
   if (use.syntax === "typst-at") {
-    const citations = visibleFrom(use, byKey.get(`citation:${use.name}`) ?? [], scope, true);
+    const citations = visibleFrom(use, bibliographyDefinitions(byKey, use.name), scope, true);
     if (candidates.length === 0) return citations;
     if (citations.length > 0) return [...candidates, ...citations];
   }

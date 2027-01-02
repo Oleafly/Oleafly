@@ -1,3 +1,4 @@
+import { EditorState, type TransactionSpec } from "@codemirror/state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EntryRenamedEvent } from "@/store/files";
 import { useFileReferencesStore } from "@/store/file-references";
@@ -188,14 +189,19 @@ describe("answerReferenceUpdate", () => {
   });
 
   it("edits the active file through its editor so undo works", async () => {
-    const dispatch = vi.fn();
+    const view = {
+      state: EditorState.create({ doc: "\\includegraphics{figs/a}" }),
+      dispatch: (spec: TransactionSpec) => {
+        view.state = view.state.update(spec).state;
+      },
+    };
     filesState.activePath = "main.tex";
     filesState.files = { "main.tex": { content: "\\includegraphics{figs/a}", dirty: false } };
-    mocks.getEditorView.mockReturnValue({ dispatch, state: { doc: { toString: () => "\\includegraphics{figs/a}" } } });
+    mocks.getEditorView.mockReturnValue(view);
     mocks.getEditorDocumentPath.mockReturnValue("main.tex");
     await pendingFor({ "figs/a.png": "" }, ["main.tex", "figs/a.png"]);
     await answerReferenceUpdate(true, false);
-    expect(dispatch).toHaveBeenCalledWith({ changes: [{ from: 17, to: 23, insert: "figs/b" }] });
+    expect(view.state.doc.toString()).toBe("\\includegraphics{figs/b}");
     expect(mocks.setContent).not.toHaveBeenCalled();
     expect(mocks.writeProjectFile).not.toHaveBeenCalled();
   });

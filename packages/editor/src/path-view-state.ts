@@ -1,10 +1,11 @@
-import { history, historyField, isolateHistory } from "@codemirror/commands";
+import { historyField, isolateHistory } from "@codemirror/commands";
 import { foldedRanges } from "@codemirror/language";
 import { type Annotation, EditorSelection, EditorState, type StateEffect, Transaction } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { remoteChange, sessionLineBreaks } from "./collaboration";
 import type { BackgroundDocumentChange } from "./controller";
 import type { Utf16Edit } from "./document-session";
+import { editHistory } from "./undo-step";
 
 export interface PathViewState {
   state: EditorState;
@@ -34,7 +35,7 @@ export function capturePathViewState(view: EditorView, sessionBound: boolean): P
       extensions: [
         EditorState.allowMultipleSelections.of(true),
         sessionBound ? sessionLineBreaks : [],
-        saved ? [historyField.init(() => saved), history()] : history(),
+        saved ? [historyField.init(() => saved), editHistory()] : editHistory(),
       ],
     }),
     scroll: view.scrollSnapshot(),

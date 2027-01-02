@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
+import { confirmWord } from "@/lib/test-utils";
 import {
   filterModelGroups,
   ModelList,
@@ -72,8 +73,7 @@ describe("ModelList", () => {
     const onChoose = vi.fn();
     render(<Harness onChoose={onChoose} />);
     const search = screen.getByRole("textbox", { name: "Search" });
-    fireEvent.keyDown(search, { key: "Enter", keyCode: 229 });
-    fireEvent.keyDown(search, { key: "Enter", isComposing: true });
+    confirmWord(search);
     fireEvent.keyDown(search, { key: "ArrowDown", keyCode: 229 });
     expect(onChoose).not.toHaveBeenCalled();
     expect(screen.getByTestId("ai-model-option-openai-sol")).toHaveAttribute("aria-selected", "true");

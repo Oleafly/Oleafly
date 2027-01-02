@@ -86,7 +86,7 @@ describe("leaving Zen mode with Escape", () => {
   });
 
   it("does not count the Escape that ends an input method composition", () => {
-    press("Escape", { isComposing: true });
+    press("Escape", { keyCode: 229 });
     expect(zenIsOn()).toBe(true);
   });
 

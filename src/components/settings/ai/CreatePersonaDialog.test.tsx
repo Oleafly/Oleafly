@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { CreatePersonaDialog } from "./CreatePersonaDialog";
 
 const copy = enSettings.ai.personas;
@@ -31,7 +32,13 @@ describe("CreatePersonaDialog", () => {
     await user.type(screen.getByLabelText(copy.form.instructions), "Keep it short.");
     await user.click(screen.getByRole("combobox", { name: copy.form.color }));
     await user.click(await screen.findByRole("option", { name: copy.colors.ocean }));
-    await user.type(screen.getByLabelText(enCommon.labels.name), "Terse Editor{Enter}");
+    const name = screen.getByLabelText(enCommon.labels.name);
+    await user.type(name, "Terse Editor");
+    confirmWord(name);
+    cancelWord(name);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await user.type(name, "{Enter}");
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(onSubmit).toHaveBeenCalledWith({

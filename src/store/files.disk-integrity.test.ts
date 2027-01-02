@@ -174,6 +174,24 @@ describe("line endings", () => {
     expect(mocks.writeFileContent.mock.calls.at(-1)?.[2]).toBe("one\r\ntwo\r\nthree\r\n");
   });
 
+  it("keeps the line endings of a file that was never opened", async () => {
+    mocks.readFileContent.mockResolvedValue("one:\r\n  a: 1\r\n");
+    await useFilesStore.getState().writeProjectFile("project", "refs.yml", "one:\n  a: 1\ntwo:\n");
+    expect(mocks.writeFileContent.mock.calls.at(-1)?.[2]).toBe("one:\r\n  a: 1\r\ntwo:\r\n");
+    expect(mocks.readFileContent).toHaveBeenCalledWith("project", "refs.yml", true);
+    mocks.readFileContent.mockClear();
+    await useFilesStore.getState().writeProjectFile("project", "refs.yml", "two:\n");
+    expect(mocks.writeFileContent.mock.calls.at(-1)?.[2]).toBe("two:\r\n");
+    expect(mocks.readFileContent).not.toHaveBeenCalled();
+  });
+
+  it("still writes a file that can't be read first", async () => {
+    mocks.readFileContent.mockRejectedValue(ENCODING_ERROR);
+    await useFilesStore.getState().writeProjectFile("project", "refs.yml", "two:\n");
+    expect(mocks.writeFileContent.mock.calls.at(-1)?.[2]).toBe("two:\n");
+    expect(mocks.logError).toHaveBeenCalledWith("read line endings", ENCODING_ERROR);
+  });
+
   it("asks the backend to check the disk hash only when the caller gives one", async () => {
     mocks.readFileContent.mockResolvedValue("one\n");
     await useFilesStore.getState().openFile("main.tex");

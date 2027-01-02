@@ -2,7 +2,6 @@ import { pressedKey } from "@oleafly/editor/pressed-key";
 import type { Editor } from "@tiptap/core";
 import { type RefObject, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { FindBar } from "@/components/ui/find-bar";
 import { formatNumber } from "@/lib/intl";
 import { isMac } from "@/lib/utils";
@@ -65,7 +64,7 @@ export function NoteFindBar({ editor, scope }: Readonly<{ editor: Editor; scope:
     const element = scope.current;
     if (!element) return;
     const onKey = (event: KeyboardEvent) => {
-      if (!isFindKey(event) || isImeEnter(event)) return;
+      if (!isFindKey(event) || event.isComposing) return;
       event.preventDefault();
       event.stopPropagation();
       openBar();

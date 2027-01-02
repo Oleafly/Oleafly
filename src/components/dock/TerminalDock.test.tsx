@@ -19,6 +19,7 @@ import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { bindingKey, useShortcutStore } from "@/store/shortcuts";
 import { PANE_BAR_CLASS } from "@/components/layout/pane-reorder";
 import { installContextMenuKey } from "@/lib/context-menu-key";
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { handleTerminalTabShortcut } from "@/lib/dock-shortcuts";
 import { Announcer } from "@/components/ui/announcer";
 import { useFilesStore } from "@/store/files";
@@ -452,6 +453,9 @@ describe("TerminalDock", () => {
     const input = screen.getByLabelText("Terminal title");
     expect(input).toHaveAttribute("maxlength", "40");
     fireEvent.change(input, { target: { value: "Build" } });
+    confirmWord(input);
+    cancelWord(input);
+    expect(screen.getByLabelText("Terminal title")).toBe(input);
     fireEvent.keyDown(input, { key: "Enter" });
 
     expect(screen.queryByLabelText("Terminal title")).toBeNull();

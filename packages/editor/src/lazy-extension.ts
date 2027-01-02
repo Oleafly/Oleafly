@@ -3,7 +3,12 @@ import { ViewPlugin } from "@codemirror/view";
 
 export const lazyExtensionFilled = StateEffect.define<null>();
 
-export function lazyExtension(load: () => Promise<Extension>): () => Extension {
+export interface LazyExtension {
+  (): Extension;
+  preload(): Promise<Extension>;
+}
+
+export function lazyExtension(load: () => Promise<Extension>): LazyExtension {
   let loaded: Extension | null = null;
   let loading: Promise<Extension> | null = null;
   const slot = new Compartment();
@@ -34,5 +39,5 @@ export function lazyExtension(load: () => Promise<Extension>): () => Extension {
       },
     };
   });
-  return () => loaded ?? [slot.of([]), filler];
+  return Object.assign(() => loaded ?? [slot.of([]), filler], { preload: start });
 }

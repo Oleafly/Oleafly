@@ -64,6 +64,54 @@ describe("buildRefsContext", () => {
     expect(refs.duplicateDois).toEqual([{ doi: "10.1/x", keys: ["a", "b"] }]);
   });
 
+  describe("entries a document keeps in filecontents", () => {
+    const written = (name: string, key: string) =>
+      ["", String.raw`\begin{filecontents}{${name}}`, `@misc{${key},}`, String.raw`\end{filecontents}`, ""].join("\n");
+    const definitions = (texts: Record<string, string>, over?: Partial<PreflightContextInput>) =>
+      buildRefsContext(input(texts, over)).bibKeyDefinitions?.map(({ key, file, line }) => `${file}:${line} ${key}`);
+
+    it("stand in for the .bib file they are written to", () => {
+      const refs = buildRefsContext(
+        input({ "main.tex": String.raw`\cite{a}\bibliography{refs,gone}${written("refs.bib", "a")}` }),
+      );
+      expect(refs.bibKeys).toEqual(["a"]);
+      expect(refs.bibEntries?.map(({ key }) => key)).toEqual(["a"]);
+      expect(refs.bibLoaded).toBe(false);
+      expect(refs.unresolvedBibliographies).toEqual([{ file: "main.tex", name: "gone" }]);
+    });
+
+    it("give way to the file on disk, because LaTeX does not write over it", () => {
+      expect(
+        definitions({
+          "main.tex": String.raw`\bibliography{refs}${written("refs.bib", "a")}`,
+          "refs.bib": "@misc{b,}",
+        }),
+      ).toEqual(["refs.bib:1 b"]);
+    });
+
+    it("count without a bibliography command", () => {
+      expect(definitions({ "main.tex": written("refs.bib", "a"), "extra.bib": "@misc{b,}" })).toEqual([
+        "extra.bib:1 b",
+        "main.tex:3 a",
+      ]);
+    });
+
+    it("come from another file when the document only names them", () => {
+      expect(definitions({ "main.tex": String.raw`\bibliography{refs}`, "make.tex": written("refs.bib", "a") })).toEqual([
+        "make.tex:3 a",
+      ]);
+    });
+
+    it("are read from the text in the editor", () => {
+      expect(
+        definitions(
+          { "main.tex": String.raw`\bibliography{refs}` },
+          { openTexts: { "main.tex": String.raw`\bibliography{refs}${written("refs.bib", "typed")}` } },
+        ),
+      ).toEqual(["main.tex:3 typed"]);
+    });
+  });
+
   it("reports label facts for the main document's compilation unit", () => {
     const texts = {
       "main.tex": String.raw`\documentclass{article}

@@ -1008,6 +1008,31 @@
         "description": "Při posouvání držet aktuální sekce, nadpisy a prostředí nahoře.",
         "label": "Přilepený posuv"
       },
+      "blockRail": {
+        "description": "Vedle čísel řádků kreslit čáru od začátku do konce bloku, ve kterém je kurzor: prostředí LaTeX, záznam BibTeX nebo blok Typst. Kliknutím na ni přeskočíte z jednoho konce na druhý.",
+        "label": "Linka aktuálního bloku",
+        "options": {
+          "off": "Vypnuto",
+          "block": "Aktuální blok",
+          "blockAndParent": "Blok a nadřazený blok"
+        }
+      },
+      "changeMarks": {
+        "description": "Označit řádky, které jste od otevření souboru přidali, změnili nebo smazali. Po uložení značky zůstanou a po vrácení změny její značka zmizí.",
+        "label": "Značky změněných řádků"
+      },
+      "indentGuides": {
+        "description": "Na každé úrovni odsazení kreslit tenkou čáru. Zalomené řádky pokračují s odsazením, se kterým začaly.",
+        "label": "Vodítka odsazení"
+      },
+      "bracketColors": {
+        "description": "Obarvit párové závorky podle toho, jak hluboko jsou vnořené. Barvy vycházejí z motivu editoru.",
+        "label": "Obarvení párů závorek"
+      },
+      "minimap": {
+        "description": "Zobrazit u pravého okraje zmenšený obrázek souboru. Kliknutím nebo tažením v něm posouváte text. Ve vizuálním režimu a v úzkých panelech se skryje.",
+        "label": "Minimapa"
+      },
       "theme": {
         "description": "Vyberte motiv editoru pro světlý režim a jeden pro tmavý režim. Editor použije ten, který odpovídá aplikaci.",
         "label": "Motiv editoru"

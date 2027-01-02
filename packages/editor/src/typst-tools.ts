@@ -2,6 +2,7 @@ export { parseTypst, typstEditorParser, typstParser, typstPlainTitle } from "./t
 export { typstHeadingFold, typstHeadingFoldRange } from "./typst-folding";
 export {
   type TypstHeading,
+  typstBlocks,
   typstHeadingLevel,
   typstHeadings,
   typstPlainText,

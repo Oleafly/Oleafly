@@ -206,6 +206,20 @@ describe("typst references and citations", () => {
     );
   });
 
+  it("declares the bibliography in a main file open in another tab", async () => {
+    mount("See |.");
+    project({ "chapters/one.typ": "See .", "main.typ": "= Main\n" }, "chapters/one.typ", "main.typ");
+    await insertTypstCitation("k", "refs.bib");
+    const files = useFilesStore.getState();
+    expect(files.setContent).toHaveBeenCalledExactlyOnceWith(
+      "main.typ",
+      '= Main\n\n#bibliography("refs.bib")\n',
+      { bumpVersion: false },
+    );
+    expect(files.saveFile).toHaveBeenCalledWith("main.typ");
+    expect(files.writeProjectFile).not.toHaveBeenCalled();
+  });
+
   it("targets the main Typst file, or the active file in a LaTeX project", () => {
     expect(bibliographyTargetPath("main.typ", "chapters/a.typ")).toBe("main.typ");
     expect(bibliographyTargetPath("main.tex", "notes.typ")).toBe("notes.typ");

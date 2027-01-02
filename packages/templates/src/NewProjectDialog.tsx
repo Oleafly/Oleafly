@@ -967,6 +967,7 @@ export function NewProjectDialog({
           modalCoordinator.isTop(modalId) &&
           event.target === event.currentTarget
         ) {
+          event.preventDefault();
           onClose();
         }
       }}

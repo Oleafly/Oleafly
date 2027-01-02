@@ -35,6 +35,7 @@ import {
   APP_ICONS,
   APP_ZOOM_RANGE,
   EDITOR_CURSOR_BLINKING,
+  EDITOR_BLOCK_RAILS,
   EDITOR_CURSOR_HEIGHTS,
   EDITOR_CURSOR_WIDTH_RANGE,
   EDITOR_SURFACES,
@@ -49,6 +50,7 @@ import {
   EDITOR_MODE_SWITCH_STYLES,
   EDITOR_TAB_SIZE_RANGE,
   FILE_MOVE_REFERENCE_OPTIONS,
+  type EditorBlockRail,
   type EditorCursorBlinking,
   type EditorCursorHeight,
   type EditorModeSwitchStyle,
@@ -979,6 +981,7 @@ function EditorAppearanceTab() {
         checked={editorStickyScroll}
         onChange={setEditorStickyScroll}
       />
+      <EditorAidSettings />
       <SettingsToggleRow
         label={t(($) => $.settings.appearance.editor.mathPreview.label)}
         description={t(($) => $.settings.appearance.editor.mathPreview.description)}
@@ -1033,6 +1036,72 @@ function EditorAppearanceTab() {
       <LatexFormatterSettings />
       <TypstEditorSettings />
     </div>
+  );
+}
+
+function EditorAidSettings() {
+  const { t } = useTranslation(["settings"]);
+  const blockRail = useSettingsStore((state) => state.editorBlockRail);
+  const setBlockRail = useSettingsStore((state) => state.setEditorBlockRail);
+  const changeMarks = useSettingsStore((state) => state.editorChangeMarks);
+  const setChangeMarks = useSettingsStore((state) => state.setEditorChangeMarks);
+  const indentGuides = useSettingsStore((state) => state.editorIndentGuides);
+  const setIndentGuides = useSettingsStore((state) => state.setEditorIndentGuides);
+  const bracketColors = useSettingsStore((state) => state.editorBracketColors);
+  const setBracketColors = useSettingsStore((state) => state.setEditorBracketColors);
+  const minimap = useSettingsStore((state) => state.editorMinimap);
+  const setMinimap = useSettingsStore((state) => state.setEditorMinimap);
+  const railLabel = t(($) => $.settings.appearance.editor.blockRail.label);
+  return (
+    <>
+      <SettingsRow
+        testId="settings-row-editor-block-rail"
+        label={railLabel}
+        description={t(($) => $.settings.appearance.editor.blockRail.description)}
+        control={
+          <Select value={blockRail} onValueChange={(value) => setBlockRail(value as EditorBlockRail)}>
+            <SelectTrigger className="w-[220px]" aria-label={railLabel} data-testid="settings-editor-block-rail-trigger">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {EDITOR_BLOCK_RAILS.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {t(($) => $.settings.appearance.editor.blockRail.options[option])}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        }
+      />
+      <SettingsToggleRow
+        testId="settings-row-editor-change-marks"
+        label={t(($) => $.settings.appearance.editor.changeMarks.label)}
+        description={t(($) => $.settings.appearance.editor.changeMarks.description)}
+        checked={changeMarks}
+        onChange={setChangeMarks}
+      />
+      <SettingsToggleRow
+        testId="settings-row-editor-indent-guides"
+        label={t(($) => $.settings.appearance.editor.indentGuides.label)}
+        description={t(($) => $.settings.appearance.editor.indentGuides.description)}
+        checked={indentGuides}
+        onChange={setIndentGuides}
+      />
+      <SettingsToggleRow
+        testId="settings-row-editor-bracket-colors"
+        label={t(($) => $.settings.appearance.editor.bracketColors.label)}
+        description={t(($) => $.settings.appearance.editor.bracketColors.description)}
+        checked={bracketColors}
+        onChange={setBracketColors}
+      />
+      <SettingsToggleRow
+        testId="settings-row-editor-minimap"
+        label={t(($) => $.settings.appearance.editor.minimap.label)}
+        description={t(($) => $.settings.appearance.editor.minimap.description)}
+        checked={minimap}
+        onChange={setMinimap}
+      />
+    </>
   );
 }
 

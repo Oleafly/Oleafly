@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { BranchNameForm, BranchSwitcher, type BranchSwitcherProps } from "./BranchSwitcher";
 
 const text = enShell.sourceControl;
@@ -219,8 +220,10 @@ describe("BranchNameForm", () => {
     const onCancel = vi.fn();
     render(<BranchNameForm value="draft" onChange={vi.fn()} onSubmit={onSubmit} onCancel={onCancel} />);
     const field = screen.getByRole("textbox", { name: text.branchName });
-    fireEvent.keyDown(field, { key: "Enter", isComposing: true });
+    confirmWord(field);
     expect(onSubmit).not.toHaveBeenCalled();
+    cancelWord(field);
+    expect(onCancel).not.toHaveBeenCalled();
     fireEvent.keyDown(field, { key: "Enter" });
     expect(onSubmit).toHaveBeenCalledOnce();
     fireEvent.keyDown(field, { key: "Escape" });

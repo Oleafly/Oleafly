@@ -843,6 +843,14 @@
     "suggestInSource": "Je wijzigingen hier zouden suggesties worden, en de visuele modus kan die niet tonen. Ga naar de broncodeweergave om wijzigingen te suggereren."
   },
   "package": {
+    "fold": {
+      "foldLine": "Regel inklappen",
+      "unfoldLine": "Regel uitklappen"
+    },
+    "rail": {
+      "block": "{{name}} · regels {{range}}",
+      "unclosed": "{{name}} · regel {{line}} · niet gesloten"
+    },
     "search": {
       "panel": "Zoeken en vervangen",
       "toggleReplace": "Vervangen tonen of verbergen",

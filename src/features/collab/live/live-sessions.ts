@@ -6,7 +6,7 @@ export interface LiveSessionsOptions {
   readOnly: () => boolean;
   initialText(path: string): string | null;
   mirror(path: string, text: string): void;
-  coauthorEdited?(path: string, text: string): void;
+  coauthorEdited?(path: string, text: string, before: string): void;
   detached(path: string, text: string, edited: boolean, shared: string): void;
   discarded?(path: string, reason: DiscardReason): void;
   shown?(path: string): boolean;
@@ -57,16 +57,25 @@ export class LiveSessions {
     }
     const text = this.options.initialText(path);
     if (text === null) return null;
+    let lastText = text;
     const session: RemoteDocumentSession = new RemoteDocumentSession(path, text, {
       transport: this.options.transport,
       readOnly: this.options.readOnly,
-      onText: (next) => this.options.mirror(session.path, next),
+      onText: (next) => {
+        lastText = next;
+        this.options.mirror(session.path, next);
+      },
       onDiscarded: (reason) => this.options.discarded?.(session.path, reason),
     });
     session.subscribePhase((phase) => {
       if (phase === "detached") this.detach(session.path, session);
     });
-    session.subscribe(() => this.options.coauthorEdited?.(session.path, session.text()));
+    session.subscribe(() => {
+      const before = lastText;
+      const next = session.text();
+      lastText = next;
+      this.options.coauthorEdited?.(session.path, next, before);
+    });
     this.sessions.set(path, session);
     void session.open();
     return session;

@@ -1,7 +1,15 @@
 import { test, expect } from "../fixtures";
 import { openProject, openRailTab, type Page } from "../helpers";
 
-async function withoutAProvider(page: Page) {
+async function openWithoutAProvider(page: Page) {
+  await page.evaluate(`(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith("oleafly.assistant.layout.")) localStorage.removeItem(key);
+    }
+    return true;
+  })()`);
+  await openProject(page, "E2E Doc");
+  await expect(page.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   const cleared = await page.evaluate<boolean>(
     `import("/src/lib/tauri.ts").then(async ({ getConfig, setConfig }) => {
       const next = { ...(await getConfig()), ai_provider: "", ai_model: "", ai_keys: {} };
@@ -14,9 +22,7 @@ async function withoutAProvider(page: Page) {
 }
 
 test("connect-a-provider leads to Settings -> AI", async ({ tauriPage }) => {
-  await openProject(tauriPage, "E2E Doc");
-  await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
-  await withoutAProvider(tauriPage);
+  await openWithoutAProvider(tauriPage);
   await openRailTab(tauriPage, "Research Assistant");
   await expect(tauriPage.getByText("Connect an AI provider")).toBeVisible();
   await expect(tauriPage.locator('[data-panel][id="assistant"]')).toBeVisible();
@@ -27,9 +33,7 @@ test("connect-a-provider leads to Settings -> AI", async ({ tauriPage }) => {
 });
 
 test("keyless panel offers the Ollama path into settings", async ({ tauriPage }) => {
-  await openProject(tauriPage, "E2E Doc");
-  await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
-  await withoutAProvider(tauriPage);
+  await openWithoutAProvider(tauriPage);
   await openRailTab(tauriPage, "Research Assistant");
   await expect(tauriPage.getByText("Run a local model with Ollama")).toBeVisible();
   await tauriPage.getByText("Run a local model with Ollama").click();
@@ -40,9 +44,7 @@ test("keyless panel offers the Ollama path into settings", async ({ tauriPage })
 test("a stale provider preference does not recommend or expand that provider", async ({
   tauriPage,
 }) => {
-  await openProject(tauriPage, "E2E Doc");
-  await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
-  await withoutAProvider(tauriPage);
+  await openWithoutAProvider(tauriPage);
 
   const configured = await tauriPage.evaluate<boolean>(
     `window.__aiConnect?.("zai", "", "glm-4.5") ?? false`,

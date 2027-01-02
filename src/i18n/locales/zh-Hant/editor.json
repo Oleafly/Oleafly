@@ -829,6 +829,14 @@
     "suggestInSource": "你在這裡的變更會成為建議，而視覺化模式無法顯示建議。要提出編輯建議，請切換到原始碼檢視。"
   },
   "package": {
+    "fold": {
+      "foldLine": "收合此行",
+      "unfoldLine": "展開此行"
+    },
+    "rail": {
+      "block": "{{name}} · 第 {{range}} 行",
+      "unclosed": "{{name}} · 第 {{line}} 行 · 未閉合"
+    },
     "search": {
       "panel": "尋找與取代",
       "toggleReplace": "切換取代欄",

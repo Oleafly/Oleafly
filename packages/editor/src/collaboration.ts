@@ -7,11 +7,16 @@ import {
   type Transaction,
   type TransactionSpec,
 } from "@codemirror/state";
+import type { ViewUpdate } from "@codemirror/view";
 import type { LocalOrigin, Utf16Edit } from "./document-session";
 
 export const remoteChange = Annotation.define<boolean>();
 
 export const documentLoad = Annotation.define<boolean>();
+
+export function loadsDocument({ transactions }: ViewUpdate): boolean {
+  return transactions.some((transaction) => transaction.annotation(documentLoad));
+}
 
 // While a document session is bound, a carriage return in the shared text has
 // to count as one character in the editor too, or every offset after it is

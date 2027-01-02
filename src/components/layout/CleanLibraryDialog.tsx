@@ -14,7 +14,7 @@ import {
   type CleanAction,
   type CleanLibraryOutcome,
 } from "@/lib/tauri";
-import { selectCitationBibliography } from "@/features/citation";
+import { declaredBibliographyFiles } from "@/lib/citation/bibliography-choices";
 import { resolveEffectiveMainDoc } from "@/lib/tex-root";
 import { useFilesStore } from "@/store/files";
 import { describeError } from "@/lib/app-error";
@@ -137,9 +137,8 @@ export function CleanLibraryDialog({
 }) {
   const { t } = useTranslation(["references"]);
   const projectId = useFilesStore((s) => s.projectId);
-  const mainContent = useFilesStore((s) =>
-    open ? s.files[resolveEffectiveMainDoc().mainDoc]?.content ?? "" : "",
-  );
+  const file = useFilesStore(() => (open ? resolveEffectiveMainDoc().mainDoc : ""));
+  const content = useFilesStore((s) => s.files[file]?.content ?? "");
   const tree = useFilesStore((s) => s.tree);
   const engineProfile = useFilesStore((s) => s.engine.capabilities.formatting_profile);
   const [bibPath, setBibPath] = useState<string | null>(null);
@@ -154,12 +153,9 @@ export function CleanLibraryDialog({
   );
 
   const target =
-    (bibPath && bibFiles.includes(bibPath) ? bibPath : null)
-      ?? selectCitationBibliography(
-          engineProfile,
-          mainContent,
-          bibFiles,
-        );
+    bibPath && bibFiles.includes(bibPath)
+      ? bibPath
+      : (declaredBibliographyFiles(engineProfile, [{ file, content }], bibFiles)[0] ?? bibFiles[0] ?? null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a preview belongs to this open project and library
   useEffect(() => {

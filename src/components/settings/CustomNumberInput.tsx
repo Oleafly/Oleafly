@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Input } from "@/components/ui/input";
 
 export function CustomNumberInput({
@@ -53,7 +52,7 @@ export function CustomNumberInput({
       }}
       onBlur={commit}
       onKeyDown={(event) => {
-        if (event.key !== "Enter" || isImeEnter(event)) return;
+        if (event.key !== "Enter") return;
         event.preventDefault();
         commit();
       }}

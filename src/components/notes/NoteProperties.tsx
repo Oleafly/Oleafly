@@ -1,7 +1,6 @@
 import { Calendar, CheckSquare, Hash, Link2, List, Plus, Text, Trash2, X, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Button, DANGER_HOVER } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
@@ -105,7 +104,6 @@ function TextField({
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
       onKeyDown={(event) => {
-        if (isImeEnter(event)) return;
         if (event.key === "Enter") {
           event.preventDefault();
           if (problem === null) commit();
@@ -142,7 +140,6 @@ function ListField({
     if (next && !items.includes(next)) onCommit([...items, next]);
   };
   const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (isImeEnter(event)) return;
     if (event.key === "Enter") {
       event.preventDefault();
       add();
@@ -432,7 +429,6 @@ function NewProperty({ frontMatter, onAdd, onCancel }: Readonly<{ frontMatter: s
         onChange={(event) => setName(event.target.value)}
         onBlur={commit}
         onKeyDown={(event) => {
-          if (isImeEnter(event)) return;
           if (event.key === "Enter") {
             event.preventDefault();
             commit();

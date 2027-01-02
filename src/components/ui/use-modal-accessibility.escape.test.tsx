@@ -2,6 +2,7 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { cancelWord } from "@/lib/test-utils";
 import { useModalAccessibility } from "./use-modal-accessibility";
 
 function Dialog({ onClose }: { onClose: () => void }) {
@@ -22,6 +23,8 @@ describe("useModalAccessibility Escape handling", () => {
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Inner editor" }), { key: "Escape" });
     expect(onClose).not.toHaveBeenCalled();
 
+    cancelWord(screen.getByRole("button", { name: "Other" }));
+    expect(onClose).not.toHaveBeenCalled();
     fireEvent.keyDown(screen.getByRole("button", { name: "Other" }), { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
   });

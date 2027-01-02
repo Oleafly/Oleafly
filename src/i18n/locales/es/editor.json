@@ -857,6 +857,14 @@
     "suggestInSource": "Aquí tus cambios serían sugerencias, y el modo Visual no puede mostrarlas. Cambia a la vista de código para sugerir ediciones."
   },
   "package": {
+    "fold": {
+      "foldLine": "Contraer línea",
+      "unfoldLine": "Expandir línea"
+    },
+    "rail": {
+      "block": "{{name}} · líneas {{range}}",
+      "unclosed": "{{name}} · línea {{line}} · sin cerrar"
+    },
     "search": {
       "panel": "Buscar y reemplazar",
       "toggleReplace": "Mostrar u ocultar Reemplazar",

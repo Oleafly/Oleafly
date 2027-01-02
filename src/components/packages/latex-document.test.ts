@@ -101,7 +101,7 @@ describe("insertUsepackage", () => {
     files.state.activePath = "chapter.tex";
     files.state.files = { "main.tex": { content: MAIN, dirty: false } };
     expect(await insertUsepackage("main.tex", "booktabs", "")).toBe("file");
-    expect(files.state.setContent).toHaveBeenCalledWith("main.tex", WITH_BOOKTABS);
+    expect(files.state.setContent).toHaveBeenCalledWith("main.tex", WITH_BOOKTABS, { bumpVersion: false });
     expect(files.state.saveFile).toHaveBeenCalledWith("main.tex");
     expect(editor.view.state.doc.toString()).toBe(MAIN);
   });

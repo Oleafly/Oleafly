@@ -10,6 +10,8 @@ import { formsChangeNeedsRefresh, useTypstFormsStore } from "@/store/typst-forms
 import { collabHoldsDocument } from "@/lib/collab-live-bridge";
 import { existingProjectFiles, readFileContent } from "@/lib/tauri";
 import { isProjectIntelligencePath } from "@/lib/project-intelligence/source";
+import { keepOthersEdits } from "@/lib/opened-text";
+import { sharedDocumentLive } from "@/lib/shared-document-writes";
 
 export type ExternalFileChange =
   | { kind: "write"; path: string; content: string }
@@ -195,8 +197,10 @@ function refreshExternalFile(
       const latest = current.files[path];
       if (current.projectId !== projectId || latest?.dirty) return;
       if (latest?.content !== contentBeforeRead) return;
-      if (!current.applyExternalReload(projectId, path, content) || !isProjectIntelligencePath(path)) return;
+      if (!current.applyExternalReload(projectId, path, content)) return;
       const reloaded = useFilesStore.getState().files[path];
+      if (sharedDocumentLive(projectId)) keepOthersEdits(projectId, path, contentBeforeRead, reloaded.content);
+      if (!isProjectIntelligencePath(path)) return;
       const index = useIndexStore.getState();
       if (index.building) void index.rebuildFromDisk();
       else if (reloaded) index.updateFile(path, reloaded.content);

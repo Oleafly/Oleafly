@@ -21,6 +21,7 @@ vi.mock("@/lib/log", () => ({ logError: vi.fn() }));
 
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { LATEX_ENGINE } from "@/lib/document-engine";
+import { confirmWord } from "@/lib/test-utils";
 import type { MigrationReport } from "@/features/latex-to-typst-migration";
 import { useFilesStore } from "@/store/files";
 import { useTypstMigrationStore } from "@/store/typst-migration";
@@ -252,7 +253,10 @@ describe("TypstMigrationDialog progress and errors", () => {
     expect(mocks.run).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: copy.convert })).toBeDisabled();
 
-    await user.type(name, "Paper (Typst){Enter}");
+    await user.type(name, "Paper (Typst)");
+    confirmWord(name);
+    expect(useTypstMigrationStore.getState().phase.kind).toBe("idle");
+    await user.type(name, "{Enter}");
 
     await waitFor(() => expect(mocks.run).toHaveBeenCalledTimes(1));
     expect((mocks.run.mock.calls[0] as [Record<string, unknown>])[0]).toMatchObject({ name: "Paper (Typst)" });

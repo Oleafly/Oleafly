@@ -23,6 +23,7 @@ import { DEFAULT_PANE_LAYOUT, layoutKey, movePaneToEdge, usePaneLayoutStore } fr
 import { useSavedLayoutsStore } from "@/store/saved-layouts";
 import { useZenStore } from "@/store/zen";
 import { LATEX_ENGINE } from "@/lib/document-engine";
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { ThemeProvider } from "@/lib/theme";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 
@@ -103,7 +104,13 @@ describe("Saved layouts in the layout menu", () => {
     const moved = layoutKey(usePaneLayoutStore.getState().layout);
     const { user, menu } = await openLayoutMenu();
     await user.click(within(menu).getByRole("menuitem", { name: saved.save }));
-    await user.type(await screen.findByRole("textbox", { name: saved.name }), "Wide terminal{Enter}");
+    const name = await screen.findByRole("textbox", { name: saved.name });
+    await user.type(name, "Wide terminal");
+    confirmWord(name);
+    cancelWord(name);
+    expect(useSavedLayoutsStore.getState().layouts).toEqual([]);
+    expect(name).toBeInTheDocument();
+    await user.type(name, "{Enter}");
     await waitFor(() => expect(useSavedLayoutsStore.getState().layouts.map((layout) => layout.name)).toEqual(["Wide terminal"]));
     expect(screen.queryByRole("textbox", { name: saved.name })).toBeNull();
 

@@ -7,6 +7,7 @@ import { isMarkdownPath } from "@/lib/wysiwyg-mode";
 import { useEffect } from "react";
 import type { Extension } from "@codemirror/state";
 import type { KeyBinding } from "@codemirror/view";
+import { useShallow } from "zustand/react/shallow";
 import {
   CodeMirrorEditor as CodeMirrorEditorCore,
   type EditorHost,
@@ -29,6 +30,7 @@ import {
   closeEnvironmentOnEnter,
   latexListKeymap,
   latexStructureKeymap,
+  preloadVisualAids,
   type EditorTranslator,
 } from "@oleafly/editor";
 import { setWysiwygTranslator, type WysiwygTranslator } from "@oleafly/wysiwyg";
@@ -83,6 +85,7 @@ import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { useCompileStore } from "@/store/compile";
 import { useFileMode } from "@/store/visual-mode";
 import { useDictionary, isWordIgnored, ignoreWordForProject, ignoreWordGlobally } from "@/lib/dictionary";
+import { lineChangesSinceOpened } from "@/lib/opened-text";
 import { installAuxNumbers } from "@/lib/aux-numbers";
 import { installLatexCorpus } from "@/lib/latex-corpus";
 import { installTypstMathHost } from "./cm/typst-math-host";
@@ -230,6 +233,15 @@ setTypstCslStyleProvider(() =>
 
 setBibKeysProvider(projectBibKeys);
 
+const visualAids = (settings: ReturnType<typeof useSettingsStore.getState>) => ({
+  blockRail: settings.editorBlockRail,
+  changeMarks: settings.editorChangeMarks,
+  indentGuides: settings.editorIndentGuides,
+  bracketColors: settings.editorBracketColors,
+  minimap: settings.editorMinimap,
+});
+
+void preloadVisualAids(visualAids(useSettingsStore.getState()));
 installLatexCorpus();
 installAuxNumbers();
 installTypstMathHost();
@@ -280,6 +292,7 @@ export function saveActiveFromKeymap(): void {
 export const EDITOR_HOST: EditorHost = {
   t: packageMessage,
   stickyScroll: stickyScrollFor,
+  lineChanges: lineChangesSinceOpened,
   emacs: emacsModeExtension,
   useActivePath: () => useFilesStore((s) => s.activePath),
   getActivePath: () => useFilesStore.getState().activePath,
@@ -325,6 +338,7 @@ export const EDITOR_HOST: EditorHost = {
     cursorHeight: useSettingsStore((s) => s.editorCursorHeight),
     ghostCompletion: useSettingsStore((s) => s.editorGhostCompletion),
     stickyScroll: useSettingsStore((s) => s.editorStickyScroll),
+    ...useSettingsStore(useShallow(visualAids)),
     mathPreview: useSettingsStore((s) => s.editorMathPreview),
     };
   },

@@ -9,6 +9,7 @@ const { invoke, logError } = vi.hoisted(() => ({ invoke: vi.fn(), logError: vi.f
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke, Channel: class {} }));
 vi.mock("@/lib/log", () => ({ logError }));
 
+import { confirmWord } from "@/lib/test-utils";
 import { COMPILER_IDS } from "@/lib/tex-compilers";
 import { useCompilerOptionsStore } from "@/store/compiler-options";
 import { useEngineStore } from "@/store/engine";
@@ -117,6 +118,8 @@ describe("compiler options", () => {
 
   it("are saved with Enter and when Settings closes in the middle of a line", async () => {
     const view = await openSettings();
+    fireEvent.change(input("latexmk"), { target: { value: "-ti" } });
+    confirmWord(input("latexmk"));
     fireEvent.change(input("latexmk"), { target: { value: "-time" } });
     fireEvent.keyDown(input("latexmk"), { key: "Enter" });
     await waitFor(() => expect(saves()).toEqual([{ latexmk: "-time" }]));

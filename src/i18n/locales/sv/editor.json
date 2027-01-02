@@ -843,6 +843,14 @@
     "suggestInSource": "Dina ändringar här skulle bli förslag, och det visuella läget kan inte visa dem. Byt till källkodsvyn för att föreslå ändringar."
   },
   "package": {
+    "fold": {
+      "foldLine": "Fäll ihop raden",
+      "unfoldLine": "Fäll ut raden"
+    },
+    "rail": {
+      "block": "{{name}} · rad {{range}}",
+      "unclosed": "{{name}} · rad {{line}} · inte avslutat"
+    },
     "search": {
       "panel": "Sök och ersätt",
       "toggleReplace": "Visa eller dölj Ersätt",

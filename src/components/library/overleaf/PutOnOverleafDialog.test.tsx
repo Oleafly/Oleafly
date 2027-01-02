@@ -17,6 +17,7 @@ vi.mock("@/lib/log", () => log);
 vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => files } }));
 
 import type { ProjectInfo } from "@/lib/tauri";
+import { confirmWord } from "@/lib/test-utils";
 import { useOverleafImportStore } from "@/store/overleaf-import";
 import { useSettingsStore } from "@/store/settings";
 import { PutOnOverleafDialog } from "./PutOnOverleafDialog";
@@ -76,8 +77,7 @@ describe("PutOnOverleafDialog", () => {
     render(<PutOnOverleafDialog project={PROJECT} onClose={vi.fn()} onDone={onDone} />);
     const name = await screen.findByTestId("put-on-overleaf-name");
     fireEvent.change(name, { target: { value: "論文" } });
-    fireEvent.keyDown(name, { key: "Enter", keyCode: 229 });
-    fireEvent.keyDown(name, { key: "Enter", isComposing: true });
+    confirmWord(name);
     expect(api.overleafCreateFromLocal).not.toHaveBeenCalled();
     fireEvent.keyDown(name, { key: "Enter" });
     await waitFor(() => expect(onDone).toHaveBeenCalledWith("local-1"));

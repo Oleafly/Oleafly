@@ -12,6 +12,7 @@ export * from "./tex-text";
 export * from "./code-chunks";
 export * from "./bibliography-resolve";
 export * from "./bibtex-entry-types";
+export * from "./filecontents";
 export * from "./html-to-latex";
 export * from "./latex-color";
 export * from "./latex-definitions";

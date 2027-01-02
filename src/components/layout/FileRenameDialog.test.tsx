@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { useFileRenameStore } from "@/store/file-rename";
 
 const mocks = vi.hoisted(() => ({
@@ -51,10 +52,15 @@ describe("FileRenameDialog", () => {
     expect(screen.getByText(copy.titleFolder)).toBeInTheDocument();
   });
 
-  it("renames through the files store path and closes", async () => {
+  it("renames through the files store path and closes, but not while an input method uses the key", async () => {
     render(<FileRenameDialog />);
     await userEvent.clear(input());
-    await userEvent.type(input(), "images/plot.png{Enter}");
+    await userEvent.type(input(), "images/plot.png");
+    confirmWord(input());
+    cancelWord(input());
+    expect(mocks.renameFromPrompt).not.toHaveBeenCalled();
+    expect(useFileRenameStore.getState().target).not.toBeNull();
+    await userEvent.type(input(), "{Enter}");
     expect(mocks.renameFromPrompt).toHaveBeenCalledWith("figures/plot.png", "images/plot.png");
     expect(useFileRenameStore.getState().target).toBeNull();
   });

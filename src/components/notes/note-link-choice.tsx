@@ -6,7 +6,6 @@ import { useEditorState } from "@tiptap/react";
 import { AtSign, Globe, Link2, Play } from "lucide-react";
 import { type KeyboardEvent, useEffect, useId, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Button } from "@/components/ui/button";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { allowRemoteImage } from "@/lib/remote-image";
@@ -184,7 +183,7 @@ function BookmarkAddress({ editor, choice }: Readonly<{ editor: Editor; choice: 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") return;
     event.stopPropagation();
-    if (event.key !== "Enter" || isImeEnter(event)) return;
+    if (event.key !== "Enter") return;
     event.preventDefault();
     submit();
   };

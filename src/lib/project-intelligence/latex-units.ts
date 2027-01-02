@@ -1172,6 +1172,7 @@ export interface LatexUnitScope {
     file: string,
     pool: readonly T[],
     fileOf: (item: T) => string,
+    citation?: boolean,
   ): readonly T[];
   /** Whether two candidates of a use collide where the viewer can see them. */
   isAmbiguous<T>(
@@ -1487,8 +1488,9 @@ class UnitScope implements LatexUnitScope {
     file: string,
     pool: readonly T[],
     fileOf: (item: T) => string,
+    citation = false,
   ): readonly T[] {
-    const together = this.namedTogether.get(file);
+    const together = citation ? this.namedTogether.get(file) : undefined;
     if (together) return pool.filter((item) => together.has(fileOf(item)));
     const group = this.groupOf.get(file);
     return group === undefined

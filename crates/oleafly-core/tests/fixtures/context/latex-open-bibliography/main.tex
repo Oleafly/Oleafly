@@ -1,0 +1,21 @@
+\documentclass{article}
+\begin{document}
+\section{Usage}
+\begin{filecontents}{notes.bib}
+@misc{first, title = {A Title}}
+% \section{Commented out} \cite{gone}
+\section{Options}
+\begin{filecontents}{notes.bib} % the finished list
+@misc{second, title = {Another Title}}
+% @misc{old, note = {See \cite{gone} and \ref{gone}}}
+\end{filecontents}
+\section{Limits}\label{limits}
+\begin{filecontents}{refs.bib}
+% \section{Commented out} \label{gone} \input{gone}
+\section{Still being typed}\label{typed}
+See \ref{limits} and \cite{second}.
+\begin{verbatim}
+\label{shown} \cite{gone}
+\end{verbatim}
+\input{chapter}
+\end{document}

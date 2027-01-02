@@ -4,7 +4,6 @@ import { ChevronDown, ChevronUp, Circle } from "lucide-react";
 
 import { usePointerCloseFocus } from "@/components/ui/dropdown-menu";
 import { cn, FROSTED } from "@/lib/utils";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { SearchField } from "@/components/ui/search-field";
 
@@ -68,7 +67,7 @@ export interface SelectSearch {
   readonly onEnter?: () => void;
 }
 
-const SEARCH_EDIT_KEYS = new Set(["Backspace", "Delete", "Home", "End", "ArrowLeft", "ArrowRight", " "]);
+const SEARCH_EDIT_KEYS = new Set(["Backspace", "Delete", "Home", "End", "ArrowLeft", "ArrowRight", " ", "Process"]);
 
 function typedCharacter(event: React.KeyboardEvent): boolean {
   return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
@@ -85,7 +84,7 @@ function useSelectSearch(search: SelectSearch | undefined) {
       return;
     }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") typing.current = false;
-    if (event.key !== "Enter" || isImeEnter(event)) return;
+    if (event.key !== "Enter") return;
     event.preventDefault();
     search.onEnter?.();
   };

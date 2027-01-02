@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { ZoteroHit } from "@oleafly/backend-port";
+import { type UndoStep, undoStep } from "@oleafly/editor/undo-step";
 import { i18n } from "@/i18n";
 import { describeError } from "@/lib/app-error";
 import { countUse } from "@/lib/app-usage";
@@ -13,6 +14,7 @@ import { insertCitationKey } from "./cite-insert";
 import {
   citationKeyForHit,
   ensureZoteroEntries,
+  projectBibliography,
   requestZoteroUpdate,
   staleZoteroEntries,
   unresolvedCitationKeys,
@@ -122,9 +124,9 @@ export function openZoteroUpdates(): void {
 }
 
 export async function addZoteroEntry(hit: ZoteroHit, bibliography: string): Promise<string | null> {
-  const key = citationKeyForHit(hit);
+  const key = citationKeyForHit(hit, projectBibliography(bibliography));
   try {
-    const result = await ensureZoteroEntries([{ hit, key }], { chooseBibliography: () => Promise.resolve(bibliography) });
+    const result = await ensureZoteroEntries([{ hit, key }], { bibliography });
     if (!result.error) {
       countUse("doc.cite.zotero");
       return key;
@@ -139,13 +141,14 @@ export async function addZoteroEntry(hit: ZoteroHit, bibliography: string): Prom
 
 export function insertZoteroCitation(
   hit: ZoteroHit,
-  insert: (key: string) => string | null = insertCitationKey,
+  insert: (key: string, step: UndoStep) => string | null = insertCitationKey,
 ): string | null {
   const key = citationKeyForHit(hit);
-  const cite = insert(key);
+  const step = undoStep();
+  const cite = insert(key, step);
   if (!cite) return null;
   countUse("doc.cite.zotero");
-  void ensureZoteroEntries([{ hit, key }], { chooseBibliography })
+  void ensureZoteroEntries([{ hit, key }], { chooseBibliography, step })
     .then((result) => {
       if (result.error) toast.error(i18n.t(($) => $.references.zotero.completion.addFailed, { key, detail: result.error }));
     })

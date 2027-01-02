@@ -871,6 +871,14 @@
     "suggestInSource": "Vaše změny by tady byly návrhy a vizuální režim je neumí zobrazit. Pokud chcete navrhovat úpravy, přepněte na zobrazení zdroje."
   },
   "package": {
+    "fold": {
+      "foldLine": "Sbalit řádek",
+      "unfoldLine": "Rozbalit řádek"
+    },
+    "rail": {
+      "block": "{{name}} · řádky {{range}}",
+      "unclosed": "{{name}} · řádek {{line}} · neuzavřeno"
+    },
     "search": {
       "panel": "Najít a nahradit",
       "toggleReplace": "Přepnout nahrazování",

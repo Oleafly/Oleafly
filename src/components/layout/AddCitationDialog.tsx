@@ -2,7 +2,6 @@ import { AlertCircle, Braces, Circle, CircleCheck, Globe, Library, Quote, X } fr
 import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ZoteroHit } from "@oleafly/backend-port";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -165,8 +164,8 @@ function CitationDialog() {
   const [bibliographies, bibliography, setBibliography] = useBibliographies(target);
   const keyId = useId();
   const { hits: zoteroHits } = useZoteroSearch(source === "zotero" ? query : "", 8);
-  const doiFiles = useMemo(() => bibliographyFilesByDoi(), []);
-  const taken = useMemo(() => projectBibliography().keys, []);
+  const doiFiles = useMemo(() => bibliographyFilesByDoi(target), [target]);
+  const taken = useMemo(() => projectBibliography(target).keys, [target]);
   const entry = source === "bibtex" ? pasted : found;
   const parsed = useMemo(() => entry.trim() !== "" && suggestedCiteKey(entry, taken) !== null, [entry, taken]);
   const ready = parsed && validCiteKey(key) && adding === null;
@@ -271,7 +270,7 @@ function CitationDialog() {
             initialFocus
             className="flex-1"
             onKeyDown={(event) => {
-              if (event.key !== "Enter" || isImeEnter(event)) return;
+              if (event.key !== "Enter") return;
               event.preventDefault();
               void search();
             }}

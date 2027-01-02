@@ -192,13 +192,8 @@ describe("MentionMenu", () => {
     act(() => void ref.current?.handleKeyDown(keyEvent("Escape")));
     expect(onClose).toHaveBeenCalledOnce();
 
-    const composing = {
-      key: "Enter",
-      shiftKey: false,
-      nativeEvent: { isComposing: true },
-      preventDefault: vi.fn(),
-    };
-    expect(ref.current?.handleKeyDown(composing)).toBe(false);
+    const confirming = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229 });
+    expect(ref.current?.handleKeyDown(confirming)).toBe(false);
     expect(onSelect).not.toHaveBeenCalled();
   });
 });

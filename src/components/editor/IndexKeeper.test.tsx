@@ -76,7 +76,7 @@ describe("IndexKeeper compile folder", () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    expect(indexActions.setCompileFolder).toHaveBeenCalledWith(null);
+    expect(indexActions.setCompileFolder).toHaveBeenCalledWith("");
   });
 });
 

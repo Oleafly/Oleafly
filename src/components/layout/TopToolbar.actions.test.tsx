@@ -69,6 +69,7 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enLibrary from "@/i18n/locales/en/library.json" with { type: "json" };
 import { i18n } from "@/i18n";
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 
 const toolbar = enShell.toolbar;
 const forkDialog = enLibrary.projects.forkDialog;
@@ -133,7 +134,12 @@ describe("TopToolbar title", () => {
     await user.click(screen.getByTestId("project-title"));
     const field = await screen.findByLabelText(toolbar.projectName);
     await user.clear(field);
-    await user.type(field, "New name{Enter}");
+    await user.type(field, "New name");
+    confirmWord(field);
+    cancelWord(field);
+    expect(renameProject).not.toHaveBeenCalled();
+    expect(field).toBeInTheDocument();
+    await user.type(field, "{Enter}");
     await waitFor(() => expect(renameProject).toHaveBeenCalledWith("New name"));
     await waitFor(() =>
       expect(screen.getByTestId("project-title")).toHaveTextContent("New name"),

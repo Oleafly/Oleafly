@@ -26,7 +26,6 @@ function agentMentionKey(target: MentionAgent): string {
 interface MentionKeyEvent {
   key: string;
   shiftKey?: boolean;
-  nativeEvent?: { isComposing?: boolean };
   preventDefault: () => void;
 }
 
@@ -83,12 +82,7 @@ export const MentionMenu = forwardRef<MentionMenuHandle, MentionMenuProps>(
       () => ({
         handleKeyDown: (event) => {
           if (items.length === 0) return false;
-          if (
-            event.nativeEvent?.isComposing ||
-            (event.key === "Enter" && event.shiftKey)
-          ) {
-            return false;
-          }
+          if (event.key === "Enter" && event.shiftKey) return false;
           if (event.key === "Escape") {
             event.preventDefault();
             onClose();

@@ -191,9 +191,7 @@ describe("contractual source syntax highlighting", () => {
     const text = fixture("references.bib");
     const { spans } = highlightedState("REFERENCES.BIB", text);
     expect(tokenClasses(text, spans, "@book")).toContain("tok-keyword");
-    expect(tokenClasses(text, spans, "knuth1984")).toContain(
-      "tok-variableName",
-    );
+    expect(tokenClasses(text, spans, "knuth1984")).toEqual(["tok-labelName"]);
     expect(tokenClasses(text, spans, "author")).toContain(
       "tok-propertyName",
     );
@@ -250,9 +248,7 @@ describe("malformed highlighting recovery and revision correctness", () => {
     const { spans } = highlightedState("broken.bib", text);
     expect(tokenClasses(text, spans, "@article")).toContain("tok-keyword");
     expect(tokenClasses(text, spans, "@book")).toContain("tok-keyword");
-    expect(tokenClasses(text, spans, "recovered")).toContain(
-      "tok-variableName",
-    );
+    expect(tokenClasses(text, spans, "recovered")).toEqual(["tok-labelName"]);
     expect(tokenClasses(text, spans, "author")).toContain(
       "tok-propertyName",
     );

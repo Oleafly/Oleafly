@@ -203,7 +203,7 @@ function OptionsRow({
           onChange={(event) => onType(compiler, event.target.value)}
           onBlur={(event) => onCommit(compiler, event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing) onCommit(compiler, event.currentTarget.value);
+            if (event.key === "Enter") onCommit(compiler, event.currentTarget.value);
           }}
         />
         <OptionsMenu compiler={compiler} line={line} miktex={miktex} onOpen={() => onShow(compiler)} onChange={change} />

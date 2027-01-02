@@ -227,11 +227,12 @@ oleafly bib check [FILE] [--key KEY]... [--limit N]
 ```
 
 `cite` looks up a DOI, arXiv id, ISBN or PubMed id and prints its BibTeX.
-`--add` adds it to the project's bibliography (the `.bib` file the main
-document uses, unless you name one with `--bib`), with a citation key in the
-app's style. An entry whose DOI is already there isn't added twice. A `.bib`
-file that isn't UTF-8 is left alone, with the error `bib.not_utf8`. Words
-from a title list matching papers; `--pick N` takes one.
+`--add` adds it to the project's bibliography, with a citation key in the app's
+style. That's the `.bib` file the main document names, created if it isn't there
+yet, or the one you name with `--bib`. If the document keeps its entries in a
+`filecontents` block, the new one goes there. An entry whose DOI is already there
+isn't added twice. A `.bib` file that isn't UTF-8 is left alone, with the error
+`bib.not_utf8`. Words from a title list matching papers; `--pick N` takes one.
 
 `literature` searches OpenAlex, Semantic Scholar, Crossref, arXiv and PubMed
 at once, with the search keys you saved in the app.

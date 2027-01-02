@@ -13,7 +13,6 @@ const mocks = vi.hoisted(() => ({ clean: vi.fn(), notify: vi.fn(), success: vi.f
 vi.mock("@/lib/tauri", () => ({ cleanBibtexLibrary: mocks.clean }));
 vi.mock("@/lib/toast", () => ({ notifyError: mocks.notify, toast: { success: mocks.success } }));
 vi.mock("@/lib/log", () => ({ logError: mocks.log }));
-vi.mock("@/features/citation", () => ({ selectCitationBibliography: (_profile: string, _source: string, paths: string[]) => paths[0] }));
 vi.mock("@/lib/tex-root", () => ({ resolveEffectiveMainDoc: () => ({ mainDoc: "main.tex" }) }));
 vi.mock("@/store/files", () => ({ useFilesStore: Object.assign((select: (s: TestStore) => unknown) => select(mocks.state), { getState: () => mocks.state }) }));
 import { CleanLibraryDialog } from "./CleanLibraryDialog";
@@ -38,6 +37,19 @@ describe("CleanLibraryDialog", () => {
     await plan();
     expect(screen.getByTestId("clean-library-dry-run").className).not.toContain("bg-primary");
     expect(screen.getByTestId("clean-library-apply").className).toContain("bg-primary");
+  });
+
+  it("starts with the library the document names", async () => {
+    mocks.state.files["main.tex"] = { content: String.raw`\bibliography{other}`, dirty: false };
+    render(<CleanLibraryDialog open onClose={vi.fn()} />);
+    await plan();
+    expect(mocks.clean).toHaveBeenLastCalledWith("one", "other.bib", false);
+  });
+
+  it("offers nothing to preview without a library", () => {
+    mocks.state.tree = [{ path: "main.tex", is_dir: false }];
+    render(<CleanLibraryDialog open onClose={vi.fn()} />);
+    expect(screen.getByTestId("clean-library-dry-run")).toBeDisabled();
   });
 
   it("saves dirty buffers before previewing and stops when saving fails", async () => {

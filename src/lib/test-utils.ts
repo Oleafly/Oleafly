@@ -43,6 +43,20 @@ export function pickColor(trigger: HTMLElement, hex: string): void {
   fireEvent.keyDown(field, { key: "Enter" });
 }
 
+const INPUT_METHOD_EVENTS = [{ keyCode: 229 }, { keyCode: 229, isComposing: true }];
+
+function pressInInputMethod(field: Element, key: string): void {
+  for (const event of INPUT_METHOD_EVENTS) fireEvent.keyDown(field, { key, ...event });
+}
+
+export function confirmWord(field: Element): void {
+  pressInInputMethod(field, "Enter");
+}
+
+export function cancelWord(field: Element): void {
+  pressInInputMethod(field, "Escape");
+}
+
 export function slide(slider: HTMLElement, value: number): void {
   fireEvent.input(slider, { target: { value: String(value) } });
   act(() => {

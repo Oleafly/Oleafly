@@ -231,8 +231,11 @@ describe("stickyScroll", () => {
     expect(getComputedStyle(row).paddingBottom).toBe("0.25em");
   });
 
-  it("lines a pinned row up with the line numbers and the text", async () => {
-    const mounted = mount(3, [lineNumbers()]);
+  it.each([
+    ["plain lines", []],
+    ["lines with a hanging indent", EditorView.theme({ ".cm-line": { paddingLeft: "40px", textIndent: "-34px" } })],
+  ])("lines a pinned row up with the line numbers and the text of %s", async (_name, extension) => {
+    const mounted = mount(3, [lineNumbers(), extension]);
     const measure = HTMLElement.prototype.getBoundingClientRect;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
       this: HTMLElement,
@@ -248,7 +251,7 @@ describe("stickyScroll", () => {
     const padding = (selector: string, side: "paddingLeft" | "paddingRight") =>
       Number.parseFloat(getComputedStyle(mounted.dom.querySelector(selector) as HTMLElement)[side]) || 0;
     const digitsEnd = 40 - padding(".cm-lineNumbers .cm-gutterElement", "paddingRight");
-    const textStart = 60 + padding(".cm-content", "paddingLeft") + padding(".cm-line", "paddingLeft");
+    const textStart = 60 + padding(".cm-content", "paddingLeft") + 6;
 
     const number = mounted.dom.querySelector(".cm-stickyLineNo") as HTMLElement;
     const code = mounted.dom.querySelector(".cm-stickyCode") as HTMLElement;

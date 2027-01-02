@@ -5,11 +5,11 @@ import { useEffectiveMainDoc } from "@/lib/tex-root";
 import { filesystemTree, useActiveContent, useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";
 
-async function compileFolderOf(projectId: string, mainDocument: string): Promise<string | null> {
+async function compileFolderOf(projectId: string, mainDocument: string): Promise<string> {
   try {
-    return (await projectCompileFolder(projectId, mainDocument)) ?? null;
+    return (await projectCompileFolder(projectId, mainDocument)) ?? "";
   } catch {
-    return null;
+    return "";
   }
 }
 

@@ -563,6 +563,50 @@ test("tab size, line wrapping and line height follow their settings", async ({
   await setEditorSlider(tauriPage, "settings-editor-tab-size", 4);
 });
 
+const VISUAL_AIDS = [
+  ["Changed-line marks", ".cm-changeMark"],
+  ["Indentation guides", ".cm-guides"],
+  ["Bracket pair colorization", ".cm-bracket-1"],
+  ["Minimap", ".cm-minimap"],
+] as const;
+
+test("the editor's visual aids turn on and off in Settings without a reload", async ({ tauriPage }) => {
+  test.setTimeout(240_000);
+  await openPrefsProject(tauriPage);
+  const source = "\\begin{quote}\n  \\textbf{\n    bold}\n\\end{quote}\n";
+  await replaceEditorSource(tauriPage, source);
+  await caretAt(tauriPage, source.indexOf("bold"));
+  const drawn = (selector: string) =>
+    tauriPage.evaluate<boolean>(
+      `[...document.querySelectorAll('${selector}')].some((element) => getComputedStyle(element).display !== "none")`,
+    );
+  const expectDrawn = (selector: string, shown: boolean) =>
+    expect.poll(() => drawn(selector), { timeout: 10_000 }).toBe(shown);
+  try {
+    for (const [label, selector] of VISUAL_AIDS) {
+      await expectDrawn(selector, false);
+      await toggleSetting(tauriPage, label, true);
+      await expectDrawn(selector, true);
+      await toggleSetting(tauriPage, label, false);
+      await expectDrawn(selector, false);
+    }
+    await expectDrawn(".cm-railLine-current", false);
+    await chooseEditorSetting(tauriPage, "settings-editor-block-rail-trigger", "Current block");
+    await expectDrawn(".cm-railLine-current", true);
+    await chooseEditorSetting(tauriPage, "settings-editor-block-rail-trigger", "Off");
+    await expectDrawn(".cm-railLine-current", false);
+  } finally {
+    await setEditorLook(
+      tauriPage,
+      `s.setEditorBlockRail("off");
+      s.setEditorChangeMarks(false);
+      s.setEditorIndentGuides(false);
+      s.setEditorBracketColors(false);
+      s.setEditorMinimap(false);`,
+    );
+  }
+});
+
 interface CaretLook {
   lineRatio: number;
   width: string;

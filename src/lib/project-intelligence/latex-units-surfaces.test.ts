@@ -8,64 +8,11 @@ import { analyzeProjectFile } from "./analyze-file";
 import { assembleProjectIntelligence } from "./assemble";
 import { lazyLegacyIndex, legacyIndexFromProjectIntelligence } from "./legacy-index";
 import { mergeLanguageServiceIntelligence } from "./merge-language-service";
+import { codes, definitionFiles, editedFiles, END, paper, project, referencesIn, symbol } from "./project-fixture";
 import { definitionCandidatesForUse } from "./resolution";
 import { referencesFor } from "./selectors";
-import type { ProjectDefinition, ProjectIntelligenceSnapshot, ProjectUse } from "./types";
+import type { ProjectDefinition, ProjectIntelligenceSnapshot } from "./types";
 import { isProjectIntelligenceWorkerResponse } from "./worker-protocol";
-
-const DOC = "\\documentclass{article}\n\\begin{document}\n";
-const END = "\n\\end{document}\n";
-const paper = (body: string) => `${DOC}${body}${END}`;
-
-function project(
-  sources: Readonly<Record<string, string>>,
-  mainDocument: string | undefined = Object.keys(sources)[0],
-): ProjectIntelligenceSnapshot {
-  return assembleProjectIntelligence({
-    identity: { projectId: "project", projectRevision: 1, requestGeneration: 1 },
-    files: Object.fromEntries(
-      Object.entries(sources).map(([file, source]) => [
-        file,
-        analyzeProjectFile(file, source, 1),
-      ]),
-    ),
-    knownFiles: Object.keys(sources),
-    ...(mainDocument ? { mainDocument } : {}),
-    stats: {
-      fileCount: 0,
-      characterCount: 0,
-      parsedFileCount: 0,
-      reusedFileCount: 0,
-      durationMs: 0,
-    },
-  });
-}
-
-function codes(snapshot: ProjectIntelligenceSnapshot) {
-  return snapshot.diagnostics.map((diagnostic) => `${diagnostic.code} ${diagnostic.location.file}`).sort();
-}
-
-function referencesIn(snapshot: ProjectIntelligenceSnapshot, file: string): ProjectUse[] {
-  return snapshot.uses.filter((use) => use.kind === "reference" && use.location.file === file);
-}
-
-function definitionFiles(snapshot: ProjectIntelligenceSnapshot, use: ProjectUse): string[] {
-  return use.definitionIds.map(
-    (id) => snapshot.definitions.find((definition) => definition.id === id)?.location.file ?? "?",
-  );
-}
-
-function symbol(index: ProjectIndex, file: string, kind: Sym["kind"], name: string): Sym {
-  const found = [...index.uses, ...index.defs].find(
-    (sym) => sym.file === file && sym.kind === kind && sym.name === name,
-  );
-  if (!found) throw new Error(`no ${kind} ${name} in ${file}`);
-  return found;
-}
-
-function editedFiles(index: ProjectIndex, sym: Sym, name = "new") {
-  return index.renamePlan(sym, name).edits.map((edit) => edit.file).sort();
-}
 
 describe("side-by-side revisions", () => {
   const revisions = {
@@ -1129,13 +1076,16 @@ describe("text a document only shows", () => {
 
 describe("the folder a compile runs in", () => {
   const sources = {
-    "papers/a/main.tex": paper("\\input{intro}\\includegraphics{plot}"),
+    "papers/a/main.tex": paper("\\input{intro}\\includegraphics{plot}\\bibliography{refs}"),
     "intro.tex": "Root\n",
     "papers/intro.tex": "Chosen\n",
     "papers/a/intro.tex": "Local\n",
     "plot.png": "",
     "papers/plot.png": "",
     "papers/a/plot.png": "",
+    "refs.bib": "",
+    "papers/refs.bib": "",
+    "papers/a/refs.bib": "",
   };
   const compiled = (compileFolder?: string) =>
     assembleProjectIntelligence({
@@ -1161,6 +1111,11 @@ describe("the folder a compile runs in", () => {
   it("finds a figure in the same order", () => {
     expect(target(compiled(), "asset")).toBe("papers/a/plot.png");
     expect(target(compiled("papers"), "asset")).toBe("papers/plot.png");
+  });
+
+  it("reads a bibliography in the same order", () => {
+    expect(target(compiled(), "bibliography")).toBe("papers/a/refs.bib");
+    expect(target(compiled("papers"), "bibliography")).toBe("papers/refs.bib");
   });
 
   it("still opens a file only the main document's folder has", () => {

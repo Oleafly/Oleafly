@@ -18,7 +18,8 @@ vi.mock("@/features/citation", () => ({
   suggestedCiteKey: (text: string) => /@\w+\{([^,}\s]+)/u.exec(text)?.[1] ?? null,
   validCiteKey: (key: string) => key.length > 0,
 }));
-vi.mock("@/features/citation-bibliographies", () => ({
+vi.mock("@/features/citation-bibliographies", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/citation-bibliographies")>()),
   citationBibliographyChoices: mocks.choices,
 }));
 vi.mock("@/lib/toast", () => ({

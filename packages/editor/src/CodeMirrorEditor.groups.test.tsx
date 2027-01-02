@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 
 import { useState } from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
-import { undoDepth } from "@codemirror/commands";
+import { undo, undoDepth } from "@codemirror/commands";
 import { foldedRanges, foldEffect } from "@codemirror/language";
 import { Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { CodeMirrorEditor, createEditorStateCache, type EditorHost, type EditorStateCache } from "./CodeMirrorEditor";
-import { getEditorDocumentPath, getEditorView } from "./controller";
+import { editBackgroundDocument, getEditorDocumentPath, getEditorView } from "./controller";
 import { englishEditorMessage } from "./test-messages";
 import { stubRangeGeometry } from "./test-geometry";
 
@@ -118,6 +118,17 @@ describe("editors that share a state cache", () => {
     expect(viewIn("passive").state.doc.toString()).toBe("B\n");
   });
 
+  it.each([
+    ["a.tex", "\\begin{proof}\nBy cases.\n\\end{proof}\n"],
+    ["refs.bib", "@book{knuth,\n  title = {TeX}\n}\n"],
+    ["notes.typ", "= Heading\nSome text.\n"],
+  ])("shows the fold arrows of %s in the pane without the focus too", async (path, text) => {
+    await mount({ activePath: "b.tex", passivePath: path, docVersion: 0, files: { [path]: text, "b.tex": "B\n" } });
+
+    const arrow = '.cm-foldGutter .cm-fold-marker[data-fold-state="open"]';
+    await waitFor(() => expect(viewIn("passive").dom.querySelectorAll(arrow)).toHaveLength(1));
+  });
+
   it("never takes the app's editor slot, keeps the focus where it is, and follows outside changes to its file", async () => {
     const store = await mount({ activePath: "a.tex", passivePath: "b.tex", docVersion: 0, files: { "a.tex": "A\n", "b.tex": "B\n" } });
     const main = viewIn("main");
@@ -132,5 +143,33 @@ describe("editors that share a state cache", () => {
     await act(async () => store.setState({ passivePath: null }));
     expect(getEditorView()).toBe(main);
     expect(getEditorDocumentPath()).toBe("a.tex");
+  });
+
+  it("keeps an edit made to the file in the other pane as a step of its own that undo takes back", async () => {
+    const store = await mount({ activePath: "b.bib", passivePath: "a.tex", docVersion: 0, files: { "a.tex": "A\n", "b.bib": "@book{b}\n" } });
+    const main = viewIn("main");
+    await act(async () => main.dispatch({ changes: { from: 9, insert: "% mine\n" }, annotations: Transaction.userEvent.of("input.type") }));
+    await act(async () => store.setState({ activePath: "a.tex", passivePath: "b.bib" }));
+
+    const before = store.getState().files["b.bib"];
+    const entry = { from: before.length, to: before.length, insert: "@book{c}\n" };
+    expect(editBackgroundDocument("b.bib", "stale", [entry])).toBe(false);
+    await act(async () => {
+      store.setState((s) => ({ files: { ...s.files, "b.bib": `${before}@book{c}\n` }, docVersion: s.docVersion + 1 }));
+      expect(editBackgroundDocument("b.bib", before, [entry])).toBe(true);
+      expect(viewIn("passive").state.doc.toString()).toBe(`${before}@book{c}\n`);
+    });
+    expect(viewIn("passive").state.doc.toString()).toBe(`${before}@book{c}\n`);
+    expect(main.state.doc.toString()).toBe("A\n");
+
+    await act(async () => store.setState({ activePath: "b.bib", passivePath: "a.tex" }));
+    await act(async () => {
+      undo(main);
+    });
+    expect(store.getState().files["b.bib"]).toBe(before);
+    await act(async () => {
+      undo(main);
+    });
+    expect(store.getState().files["b.bib"]).toBe("@book{b}\n");
   });
 });

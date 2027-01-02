@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { cancelWord, confirmWord } from "@/lib/test-utils";
 import { RenameField } from "./rename-field";
 
 function open(props: Partial<Parameters<typeof RenameField>[0]> = {}) {
@@ -43,9 +44,10 @@ describe("RenameField", () => {
     added.mockRestore();
   });
 
-  it("leaves Enter to an input method that is still composing", () => {
+  it("leaves Enter and Escape to an input method that is still composing", () => {
     const { field, onDone } = open();
-    fireEvent.keyDown(field, { key: "Enter", isComposing: true });
+    confirmWord(field);
+    cancelWord(field);
     expect(onDone).not.toHaveBeenCalled();
   });
 

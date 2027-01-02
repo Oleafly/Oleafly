@@ -978,6 +978,31 @@
         "description": "捲動時把目前的章節、標題與環境固定在頂端。",
         "label": "固定捲動"
       },
+      "blockRail": {
+        "description": "在行號旁畫一條線，從游標所在區塊的開頭連到結尾，適用於 LaTeX 環境、BibTeX 條目與 Typst 區塊。按一下這條線可在兩端之間跳轉。",
+        "label": "目前區塊指示線",
+        "options": {
+          "off": "關閉",
+          "block": "目前區塊",
+          "blockAndParent": "目前區塊與上一層"
+        }
+      },
+      "changeMarks": {
+        "description": "標記開啟檔案後新增、修改或刪除的行。儲存後標記仍會保留，復原某項變更後，對應的標記會消失。",
+        "label": "變更行標記"
+      },
+      "indentGuides": {
+        "description": "在每一層縮排處畫一條細線。自動換行的內容會與該行的縮排對齊。",
+        "label": "縮排參考線"
+      },
+      "bracketColors": {
+        "description": "依巢狀深度為成對的括號著色，顏色取自編輯器主題。",
+        "label": "括號配對著色"
+      },
+      "minimap": {
+        "description": "在右側邊緣顯示檔案的縮圖，按一下或拖曳即可捲動。在視覺化模式與較窄的面板中會隱藏。",
+        "label": "縮圖"
+      },
       "theme": {
         "description": "為淺色模式和深色模式各選一個編輯器主題。編輯器顯示與應用程式相符的那一個。",
         "label": "編輯器主題"

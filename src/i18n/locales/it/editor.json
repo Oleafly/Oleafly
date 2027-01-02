@@ -857,6 +857,14 @@
     "suggestInSource": "Qui le tue modifiche sarebbero suggerimenti, e la modalità Visuale non può mostrarli. Passa alla vista sorgente per suggerire modifiche."
   },
   "package": {
+    "fold": {
+      "foldLine": "Comprimi riga",
+      "unfoldLine": "Espandi riga"
+    },
+    "rail": {
+      "block": "{{name}} · righe {{range}}",
+      "unclosed": "{{name}} · riga {{line}} · non chiuso"
+    },
     "search": {
       "panel": "Trova e sostituisci",
       "toggleReplace": "Mostra o nascondi Sostituisci",

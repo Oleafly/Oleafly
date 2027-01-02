@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 
-import { foldGutter } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
-import { afterEach, describe, expect, it } from "vitest";
-import { foldMarkerDOM, foldMarkerTheme } from "./fold-marker";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { foldArrows, foldMarkerDOM } from "./fold-marker";
+import { installEnglishEditorMessages } from "./test-messages";
 import { EDITOR_LINE_HEIGHT_CSS, editorTheme } from "./theme";
 
 let mounted: EditorView | null = null;
+
+beforeAll(installEnglishEditorMessages);
 
 function mountGutters(doc: string): EditorView {
   const parent = document.createElement("div");
@@ -17,8 +19,7 @@ function mountGutters(doc: string): EditorView {
       doc,
       extensions: [
         lineNumbers(),
-        foldGutter({ markerDOM: foldMarkerDOM }),
-        foldMarkerTheme,
+        foldArrows,
         editorTheme(),
       ],
     }),
@@ -80,6 +81,18 @@ describe("gutter width, from the cascade rather than layout", () => {
 
     expect(view.dom.querySelector(".cm-gutters")).not.toBeNull();
     expect(view.dom.querySelector(".cm-foldGutter")).not.toBeNull();
+  });
+});
+
+describe("a press on a fold arrow", () => {
+  it("puts the keyboard in the text and doesn't take it away again", () => {
+    const view = mountGutters("one\ntwo\nthree");
+    const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+
+    view.dom.querySelector(".cm-fold-marker")?.dispatchEvent(press);
+
+    expect(view.hasFocus).toBe(true);
+    expect(press.defaultPrevented).toBe(true);
   });
 });
 

@@ -356,6 +356,7 @@ describe("Typst rename through Tinymist", () => {
       expect(mocks.setContent).toHaveBeenCalledWith(
         "util.typ",
         "#let hello(name) = [Hello #name]\n",
+        { bumpVersion: false },
       );
       expect(background).toHaveBeenCalledWith("util.typ", UTIL, [
         { from: 5, to: 10, insert: "hello" },

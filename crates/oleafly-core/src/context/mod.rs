@@ -1,4 +1,5 @@
 mod bib;
+pub mod filecontents;
 pub(crate) mod latex;
 mod markdown;
 pub(crate) mod text;
@@ -12,7 +13,9 @@ use serde::Serialize;
 use serde_json::Value;
 use unicode_normalization::UnicodeNormalization;
 
-use self::text::{dirname, has_extension, normalize_project_path, resolve_project_path_from};
+pub use self::latex::mask_ignored_text;
+pub use self::text::resolve_project_path_from;
+use self::text::{dirname, has_extension, normalize_project_path};
 use self::units::{LatexUnits, UnitPool};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -145,6 +148,13 @@ pub(crate) struct Use {
     pub typst_at: bool,
 }
 
+#[derive(Clone, Debug)]
+pub(crate) struct WrittenBibliography {
+    pub name: String,
+    pub file: String,
+    pub entries: Vec<Def>,
+}
+
 #[derive(Clone, Debug, Default)]
 pub(crate) struct FileFacts {
     pub defs: Vec<Def>,
@@ -154,6 +164,7 @@ pub(crate) struct FileFacts {
     /// `\nocite{*}` or a Typst `#bibliography(..., full: true)`: every
     /// entry of the bibliography is cited.
     pub cites_all: bool,
+    pub written: Vec<WrittenBibliography>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -523,23 +534,74 @@ fn sections_in_document_order<'a>(
         .collect()
 }
 
-fn add_facts(
-    facts: FileFacts,
-    defs: &mut Vec<Def>,
-    uses: &mut Vec<Use>,
-    packages: &mut Vec<PackageUse>,
-    search_paths: &mut Vec<String>,
-    cites_all: &mut bool,
-) {
-    defs.extend(facts.defs);
-    uses.extend(facts.uses);
-    packages.extend(facts.packages);
+fn add_facts(all: &mut FileFacts, facts: FileFacts) {
+    all.defs.extend(facts.defs);
+    all.uses.extend(facts.uses);
+    all.packages.extend(facts.packages);
     for search_path in facts.search_paths {
-        if !search_paths.contains(&search_path) {
-            search_paths.push(search_path);
+        if !all.search_paths.contains(&search_path) {
+            all.search_paths.push(search_path);
         }
     }
-    *cites_all |= facts.cites_all;
+    all.cites_all |= facts.cites_all;
+    all.written.extend(facts.written);
+}
+
+fn entries_not_on_disk(
+    written: &[WrittenBibliography],
+    defs: &[Def],
+    compile_folder: &str,
+    main_document: &str,
+) -> Vec<Def> {
+    if written.is_empty() {
+        return Vec::new();
+    }
+    let on_disk: HashSet<(String, &str)> = defs
+        .iter()
+        .filter(|def| {
+            def.kind == DefKind::Bibentry && engine_for(&def.file) == Some(Engine::Bibtex)
+        })
+        .map(|def| (path_fold_key(&def.file), def.name.as_str()))
+        .collect();
+    let mut entries = Vec::new();
+    for bibliography in written {
+        let paths: Vec<String> =
+            latex_search_folders(compile_folder, main_document, &bibliography.file)
+                .iter()
+                .filter_map(|folder| resolve_project_path_from(folder, &bibliography.name, None))
+                .map(|path| path_fold_key(&path))
+                .collect();
+        let copied = |entry: &Def| {
+            paths
+                .iter()
+                .any(|path| on_disk.contains(&(path.clone(), entry.name.as_str())))
+        };
+        entries.extend(
+            bibliography
+                .entries
+                .iter()
+                .filter(|entry| !copied(entry))
+                .cloned(),
+        );
+    }
+    entries
+}
+
+fn written_by_a_document(missing: &MissingFile, written: &[WrittenBibliography]) -> bool {
+    let key = |name: &str| {
+        let mut s = text::unquoted(name);
+        while let Some(rest) = s.strip_prefix("./") {
+            s = rest;
+        }
+        s.to_lowercase()
+    };
+    let target = key(&missing.target);
+    missing.kind == "bibliography"
+        && engine_for(&missing.file) == Some(Engine::Latex)
+        && written.iter().any(|bibliography| {
+            let name = key(&bibliography.name);
+            name == target || name.strip_suffix(".bib") == Some(target.as_str())
+        })
 }
 
 pub fn scan_sources(
@@ -578,28 +640,17 @@ fn scan_sources_with(
 ) -> ContextScan {
     let main_document = normalize_project_path(main_document).unwrap_or_default();
     let main_document = main_document.as_str();
-    let mut defs: Vec<Def> = Vec::new();
-    let mut uses: Vec<Use> = Vec::new();
-    let mut packages: Vec<PackageUse> = Vec::new();
-    let mut search_paths: Vec<String> = Vec::new();
-    let mut cites_all = false;
+    let mut all = FileFacts::default();
     let mut yaml: Vec<(&String, &String)> = Vec::new();
     for (path, text) in sources {
         if engine_for(path).is_none() && is_hayagriva(path) {
             yaml.push((path, text));
             continue;
         }
-        let facts = analyze_file(path, text);
-        add_facts(
-            facts,
-            &mut defs,
-            &mut uses,
-            &mut packages,
-            &mut search_paths,
-            &mut cites_all,
-        );
+        add_facts(&mut all, analyze_file(path, text));
     }
-    let named_yaml: BTreeSet<String> = uses
+    let named_yaml: BTreeSet<String> = all
+        .uses
         .iter()
         .filter(|use_| {
             use_.kind == UseKind::Bibliography && engine_for(&use_.file) == Some(Engine::Typst)
@@ -607,23 +658,26 @@ fn scan_sources_with(
         .filter_map(|use_| use_.target.clone())
         .collect();
     let mut bibliography_yaml: BTreeSet<String> = BTreeSet::new();
-    let mut hayagriva_facts: Vec<FileFacts> = Vec::new();
     for (path, text) in yaml {
         if bib::accepts_bibliography_yaml(text, named_yaml.contains(path)) {
             bibliography_yaml.insert(path.clone());
-            hayagriva_facts.push(bib::analyze_hayagriva(path, text));
+            add_facts(&mut all, bib::analyze_hayagriva(path, text));
         }
     }
-    for facts in hayagriva_facts {
-        add_facts(
-            facts,
-            &mut defs,
-            &mut uses,
-            &mut packages,
-            &mut search_paths,
-            &mut cites_all,
-        );
-    }
+    let FileFacts {
+        mut defs,
+        mut uses,
+        mut packages,
+        search_paths,
+        cites_all,
+        written,
+    } = all;
+    defs.extend(entries_not_on_disk(
+        &written,
+        &defs,
+        compile_folder,
+        main_document,
+    ));
     defs.sort_by(|left, right| left.file.cmp(&right.file).then(left.from.cmp(&right.from)));
     uses.sort_by(|left, right| left.file.cmp(&right.file).then(left.from.cmp(&right.from)));
     let read: Vec<String> = sources
@@ -748,7 +802,7 @@ fn scan_sources_with(
         .into_iter()
         .collect();
 
-    let missing_files = missing_files(
+    let mut missing_files = missing_files(
         &uses,
         &resolved,
         all_files,
@@ -757,6 +811,7 @@ fn scan_sources_with(
         &search_paths,
         unlisted_file,
     );
+    missing_files.retain(|missing| !written_by_a_document(missing, &written));
     packages.sort_by(|left, right| left.file.cmp(&right.file).then(left.line.cmp(&right.line)));
 
     ContextScan {

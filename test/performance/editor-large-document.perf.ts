@@ -4,7 +4,6 @@ import { afterAll, describe, expect, it } from "vitest";
 import {
   continueListOnEnter,
   latexCommandCompletions,
-  latexIgnoredRangesField,
   latexPairChange,
   lintLatexText,
   maskToProse,
@@ -15,6 +14,7 @@ import {
 import { analyzeProjectFile } from "@/lib/project-intelligence/analyze-file";
 import { assembleProjectIntelligence } from "@/lib/project-intelligence/assemble";
 import { citationCompletions } from "@/lib/project-intelligence/selectors";
+import { latexIgnoredRangesField } from "../../packages/editor/src/latex-lexical";
 import {
   buildLargeLatexBook,
   buildReferenceProject,

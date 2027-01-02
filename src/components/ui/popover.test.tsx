@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { cancelWord } from "@/lib/test-utils";
 import { FROSTED } from "@/lib/utils";
 import { Popover, PopoverItem } from "./popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
@@ -195,6 +196,8 @@ describe("Popover", () => {
       </Popover>,
     );
     open("Status");
+    expect(screen.getByRole("dialog", { name: "Details" })).toBeInTheDocument();
+    cancelWord(document.activeElement ?? document.body);
     expect(screen.getByRole("dialog", { name: "Details" })).toBeInTheDocument();
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Details" })).toBeNull();

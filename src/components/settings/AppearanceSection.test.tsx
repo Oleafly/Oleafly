@@ -609,6 +609,44 @@ describe("Appearance settings tabs", () => {
     expect(useSettingsStore.getState().editorCursorHeight).toBe("line");
   });
 
+  it("turns each visual aid of the editor on by itself", async () => {
+    const user = userEvent.setup();
+    const off = {
+      editorBlockRail: "off" as const,
+      editorChangeMarks: false,
+      editorIndentGuides: false,
+      editorBracketColors: false,
+      editorMinimap: false,
+    };
+    useSettingsStore.setState(off);
+    render(<AppearanceSection />);
+    await user.click(screen.getByRole("tab", { name: appearance.tabs.editor }));
+
+    const chosen = () => {
+      const settings = useSettingsStore.getState();
+      return Object.fromEntries(Object.keys(off).map((key) => [key, settings[key as keyof typeof off]]));
+    };
+    for (const [key, strings] of [
+      ["editorChangeMarks", appearance.editor.changeMarks],
+      ["editorIndentGuides", appearance.editor.indentGuides],
+      ["editorBracketColors", appearance.editor.bracketColors],
+      ["editorMinimap", appearance.editor.minimap],
+    ] as const) {
+      const toggle = screen.getByRole("switch", { name: strings.label });
+      expect(toggle).not.toBeChecked();
+      await user.click(toggle);
+      expect(chosen()).toEqual({ ...off, [key]: true });
+      await user.click(toggle);
+    }
+
+    const { label, options } = appearance.editor.blockRail;
+    for (const rail of ["block", "blockAndParent", "off"] as const) {
+      await user.click(screen.getByRole("combobox", { name: label }));
+      await user.click(await screen.findByRole("option", { name: options[rail] }));
+      expect(chosen()).toEqual({ ...off, editorBlockRail: rail });
+    }
+  }, 15_000);
+
   it("chooses how the editor cursor blinks", async () => {
     const user = userEvent.setup();
     useSettingsStore.setState({ editorCursorBlinking: "blink" });

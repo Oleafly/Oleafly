@@ -43,6 +43,7 @@ import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enLibrary from "@/i18n/locales/en/library.json" with { type: "json" };
 import { TemplateGenerateModal } from "@/components/library/TemplateGenerateModal";
 import { templateDraftId } from "@/components/library/template-chat/template-session";
+import { confirmWord } from "@/lib/test-utils";
 import { useComposerDrafts } from "@/store/composer-drafts";
 import type { DraftedTemplate, TemplateKind } from "@/features/template-generate";
 
@@ -365,6 +366,8 @@ describe("TemplateGenerateModal review after sending", () => {
     const name = screen.getByRole("textbox", { name: lib.review.name });
     fireEvent.change(name, { target: { value: "Lab Paper" } });
     fireEvent.keyDown(name, { key: "a" });
+    confirmWord(name);
+    expect(name).toBeInTheDocument();
     fireEvent.keyDown(name, { key: "Enter" });
     expect(screen.getByRole("heading", { name: "Lab Paper" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: lib.review.rename }));

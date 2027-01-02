@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CloudUpload } from "lucide-react";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -112,7 +111,7 @@ export function PutOnOverleafDialog({
                 disabled={busy}
                 onChange={(event) => setName(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && !isImeEnter(event)) void submit();
+                  if (event.key === "Enter") void submit();
                 }}
               />
             </div>

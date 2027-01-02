@@ -240,6 +240,15 @@ describe("CodeMirrorEditor Vim integration", () => {
     expect(document.querySelector(".cm-vim-panel")).toHaveTextContent("NORMAL");
   });
 
+  it("keeps moving while a letter is held, whose repeats macOS reports as used by an input method", () => {
+    render(createElement(CodeMirrorEditor, { host: host() }));
+    const view = getEditorView();
+    fireEvent.keyDown(view!.contentDOM, { key: "l", code: "KeyL", keyCode: 76 });
+    fireEvent.keyDown(view!.contentDOM, { key: "l", code: "KeyL", keyCode: 229, repeat: true });
+    fireEvent.keyDown(view!.contentDOM, { key: "l", code: "KeyL", keyCode: 229, repeat: true });
+    expect(view!.state.selection.main.head).toBe(3);
+  });
+
   it("routes the platform undo and redo chords through Vim", () => {
     render(createElement(CodeMirrorEditor, { host: host() }));
     const view = getEditorView();

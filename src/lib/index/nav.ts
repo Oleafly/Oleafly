@@ -1,11 +1,15 @@
 import { i18n } from "@/i18n";
 import { eachInOrder } from "@/lib/each-in-order";
 import { formatList } from "@/lib/intl";
-import type { EditorView } from "@codemirror/view";
-import { editBackgroundDocument, type BackgroundDocumentChange } from "@oleafly/editor";
+import { isolateHistory } from "@codemirror/commands";
+import { EditorView } from "@codemirror/view";
+import { type BackgroundDocumentChange, getEditorDocumentPath } from "@oleafly/editor";
 import { useIndexStore } from "@/store/project-index";
 import { useFilesStore } from "@/store/files";
-import { sharedBaseOption, sharedDocumentLive } from "@/lib/shared-document-writes";
+import { isWysiwygActive } from "@/components/editor/wysiwyg/controller";
+import { editOpenFile } from "@/lib/edit-project-file";
+import { movedEdits } from "@/lib/line-changes";
+import { sharedBaseOption } from "@/lib/shared-document-writes";
 import { projectFolderIsReadOnly, readOnlyFolderMessage } from "@/store/folder-access";
 import { isReadOnlyProjectPath } from "@/lib/project-paths";
 import { type ReferenceLocation, type ReferenceQueryMode, useReferencesStore } from "@/store/references";
@@ -646,88 +650,130 @@ function groupEditsByFile(edits: readonly Edit[]): Map<string, Edit[]> {
   return byFile;
 }
 
-function applyEditsToText(base: string, edits: readonly Edit[]): string {
-  let text = base;
-  for (const e of [...edits].sort((a, b) => b.from - a.from)) {
-    text = text.slice(0, e.from) + e.newText + text.slice(e.to);
-  }
-  return text;
-}
-
 function ascendingChanges(edits: readonly Edit[]): BackgroundDocumentChange[] {
   return [...edits]
     .sort((a, b) => a.from - b.from)
     .map((e) => ({ from: e.from, to: e.to, insert: e.newText }));
 }
 
-async function writeRenamedFile(
-  files: ReturnType<typeof useFilesStore.getState>,
-  projectId: string | null,
-  file: string,
-  base: string,
-  edits: readonly Edit[],
-): Promise<"edited" | "ignored" | "failed"> {
-  const text = applyEditsToText(base, edits);
-  const open = useFilesStore.getState().files[file];
-  if (open !== undefined) {
-    if (open.content === base) {
-      if (!files.setContent(file, text)) return "failed";
-    } else if (!open.dirty && sharedDocumentLive(projectId)) {
-      if (!files.setContent(file, text, { base })) return "failed";
-    } else {
-      return "failed";
-    }
-    editBackgroundDocument(file, base, ascendingChanges(edits));
-    return "edited";
+function changedText(text: string, changes: readonly BackgroundDocumentChange[]): string {
+  let next = "";
+  let read = 0;
+  for (const { from, to, insert } of changes) {
+    next += text.slice(read, from) + insert;
+    read = to;
   }
-  if (!projectId) return "ignored";
-  try {
-    await useFilesStore.getState().writeProjectFile(projectId, file, text, ...sharedBaseOption(projectId, base));
-    return "edited";
-  } catch {
-    return "failed";
-  }
+  return next + text.slice(read);
 }
+
+interface AppliedFileEdits {
+  readonly count: number;
+  readonly afterText: string;
+  readonly undoEdits: readonly Edit[];
+}
+
+function invertChanges(
+  file: string,
+  text: string,
+  changes: readonly BackgroundDocumentChange[],
+): { afterText: string; undoEdits: Edit[] } {
+  let afterText = "";
+  let read = 0;
+  const undoEdits: Edit[] = [];
+  for (const { from, to, insert } of changes) {
+    afterText += text.slice(read, from);
+    undoEdits.push({
+      file,
+      from: afterText.length,
+      to: afterText.length + insert.length,
+      newText: text.slice(from, to),
+    });
+    afterText += insert;
+    read = to;
+  }
+  afterText += text.slice(read);
+  return { afterText, undoEdits };
+}
+
+type Texts = Readonly<Record<string, string>>;
 
 interface RenameWriteResult {
   editedFiles: number;
   editedCount: number;
   unwritten: string[];
+  undo?: { readonly edits: readonly Edit[]; readonly texts: Readonly<Record<string, string>> };
 }
-
-type RenameFileOutcome = "edited" | "ignored" | "failed";
 
 interface RenameWriteContext {
   readonly view: EditorView | null;
   readonly files: ReturnType<typeof useFilesStore.getState>;
-  readonly baseFor: (file: string) => string | undefined;
+  readonly plannedFor: Texts;
+  readonly skipChanged: boolean;
 }
 
-function writeRenameFile(
+async function writeChanges(
+  { files }: RenameWriteContext,
+  file: string,
+  text: string,
+  changes: readonly BackgroundDocumentChange[],
+): Promise<number | null> {
+  const next = changedText(text, changes);
+  if (useFilesStore.getState().files[file] !== undefined) {
+    return editOpenFile(file, next, { changes }) ? changes.length : null;
+  }
+  if (!files.projectId) return 0;
+  try {
+    await files.writeProjectFile(files.projectId, file, next, ...sharedBaseOption(files.projectId, text));
+    return changes.length;
+  } catch {
+    return null;
+  }
+}
+
+async function writeFileEdits(
   context: RenameWriteContext,
   file: string,
   edits: readonly Edit[],
-): Promise<RenameFileOutcome> {
-  const { view, files, baseFor } = context;
-  if (isReadOnlyProjectPath(file, files.manifestHome, files.tree)) return Promise.resolve("failed");
-  if (view && file === files.activePath) {
-    view.dispatch({ changes: ascendingChanges(edits) });
-    return Promise.resolve("edited");
+): Promise<AppliedFileEdits | null> {
+  const { files, plannedFor, skipChanged } = context;
+  if (isReadOnlyProjectPath(file, files.manifestHome, files.tree)) return null;
+  const editorPath = getEditorDocumentPath();
+  const shown =
+    file === files.activePath &&
+    !isWysiwygActive() &&
+    (editorPath === null || editorPath === file)
+      ? context.view
+      : null;
+  const planned = plannedFor[file];
+  const text = shown?.state.doc.toString() ?? appTextFor(file);
+  if (planned === undefined || text === undefined) return { count: 0, afterText: "", undoEdits: [] };
+  const moved = movedEdits(edits, planned, text);
+  if (moved.length < edits.length && !skipChanged) return null;
+  if (moved.length === 0) return { count: 0, afterText: text, undoEdits: [] };
+  const changes = ascendingChanges(moved);
+  const { afterText, undoEdits } = invertChanges(file, text, changes);
+  if (!shown) {
+    const count = await writeChanges(context, file, text, changes);
+    return count === null ? null : { count, afterText, undoEdits };
   }
-  const base = baseFor(file);
-  if (base === undefined) return Promise.resolve("ignored");
-  return writeRenamedFile(files, files.projectId, file, base, edits);
+  if (shown.state.readOnly) return null;
+  const before = shown.state.doc;
+  shown.dispatch({ changes, annotations: isolateHistory.of("full") });
+  const noop = changes.every(({ from, to, insert }) => text.slice(from, to) === insert);
+  if (shown instanceof EditorView && !noop && shown.state.doc === before) return null;
+  return { count: changes.length, afterText, undoEdits };
 }
 
 export async function applyProjectEdits(
   view: EditorView | null,
   edits: readonly Edit[],
+  plannedFor: Texts,
 ): Promise<RenameWriteResult> {
   if (projectFolderIsReadOnly(useFilesStore.getState().projectId)) {
     toast.error(readOnlyFolderMessage());
     return { editedFiles: 0, editedCount: 0, unwritten: [...new Set(edits.map((edit) => edit.file))] };
   }
-  const result = await writeRenameEdits(view, edits, appTextFor);
+  const result = await writeRenameEdits(view, edits, plannedFor, true);
   await useIndexStore.getState().rebuildFromDisk();
   return result;
 }
@@ -735,18 +781,27 @@ export async function applyProjectEdits(
 async function writeRenameEdits(
   view: EditorView | null,
   edits: readonly Edit[],
-  baseFor: (file: string) => string | undefined,
+  plannedFor: Texts,
+  skipChanged = false,
 ): Promise<RenameWriteResult> {
-  const context: RenameWriteContext = { view, files: useFilesStore.getState(), baseFor };
+  const files = useFilesStore.getState();
+  const context: RenameWriteContext = { view, files, plannedFor, skipChanged };
+  const undoEdits: Edit[] = [];
+  const undoTexts: Record<string, string> = {};
   const result: RenameWriteResult = { editedFiles: 0, editedCount: 0, unwritten: [] };
-  await eachInOrder([...groupEditsByFile(edits)], async ([file, fileEdits]) => {
-    const outcome = await writeRenameFile(context, file, fileEdits);
-    if (outcome === "failed") result.unwritten.push(file);
-    else if (outcome === "edited") {
+  const onScreen = ([file]: [string, Edit[]]) => Number(file === files.activePath);
+  const groups = [...groupEditsByFile(edits)].sort((a, b) => onScreen(b) - onScreen(a));
+  await eachInOrder(groups, async ([file, fileEdits]) => {
+    const written = await writeFileEdits(context, file, fileEdits);
+    if (written === null) result.unwritten.push(file);
+    else if (written.count > 0) {
       result.editedFiles++;
-      result.editedCount += fileEdits.length;
+      result.editedCount += written.count;
+      undoEdits.push(...written.undoEdits);
+      undoTexts[file] = written.afterText;
     }
   });
+  if (undoEdits.length > 0) result.undo = { edits: undoEdits, texts: undoTexts };
   return result;
 }
 
@@ -785,7 +840,7 @@ function appTextFor(path: string): string | undefined {
 
 interface LanguageServiceRenamePlan {
   edits: Edit[];
-  bases: Map<string, string>;
+  bases: Record<string, string>;
   moves: Array<{ from: string; to: string }>;
   skipped: string[];
 }
@@ -817,7 +872,7 @@ function planFileEdits(
     plan.skipped.push(path ?? operation.uri);
     return;
   }
-  plan.bases.set(path, base);
+  plan.bases[path] = base;
   for (const edit of converted) {
     plan.edits.push({ file: path, from: edit.from, to: edit.to, newText: edit.insert });
   }
@@ -832,7 +887,7 @@ function languageServiceRenamePlan(
   if (!parsed || parsed.unsupported || !root) return null;
   const plan: LanguageServiceRenamePlan = {
     edits: [],
-    bases: new Map(),
+    bases: {},
     moves: [],
     skipped: [],
   };
@@ -896,7 +951,7 @@ async function applyLanguageServiceRename(
     toast.info(i18n.t(($) => $.core.navigation.nothingToRename));
     return "unchanged";
   }
-  const result = await writeRenameEdits(view, plan.edits, (file) => plan.bases.get(file));
+  const result = await writeRenameEdits(view, plan.edits, plan.bases);
   result.unwritten.push(...plan.skipped);
   const moved = await moveRenamedFiles(plan.moves, result.unwritten);
   result.editedFiles += moved;
@@ -932,7 +987,7 @@ export async function applyRename(
     return "unchanged";
   }
 
-  const result = await writeRenameEdits(view, plan.edits, (file) => store.texts[file]);
+  const result = await writeRenameEdits(view, plan.edits, store.indexedTexts);
 
   await store.rebuildFromDisk();
   return reportRename(newName, result, plan.fileCount);

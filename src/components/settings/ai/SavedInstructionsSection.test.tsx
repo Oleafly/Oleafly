@@ -6,6 +6,7 @@ import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
 import { SAVED_INSTRUCTION_LIMITS } from "@/lib/saved-instructions";
 import type { AppConfig } from "@/lib/tauri";
+import { confirmWord } from "@/lib/test-utils";
 import { SavedInstructionsSection } from "./SavedInstructionsSection";
 
 const copy = enSettings.ai.instructions.savedInstructions;
@@ -65,8 +66,11 @@ describe("SavedInstructionsSection", () => {
   it("asks for both a name and some text", () => {
     const { persist } = renderSection();
     fireEvent.click(screen.getByRole("button", { name: copy.add }));
-    fireEvent.change(screen.getByRole("textbox", { name: copy.name }), { target: { value: "Only a name" } });
-    fireEvent.keyDown(screen.getByRole("textbox", { name: copy.name }), { key: "Enter" });
+    const name = screen.getByRole("textbox", { name: copy.name });
+    fireEvent.change(name, { target: { value: "Only a name" } });
+    confirmWord(name);
+    expect(screen.queryByText(copy.required)).not.toBeInTheDocument();
+    fireEvent.keyDown(name, { key: "Enter" });
     expect(screen.getByText(copy.required)).toBeInTheDocument();
     expect(persist).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: enCommon.actions.cancel }));

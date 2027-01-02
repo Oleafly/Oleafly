@@ -799,6 +799,8 @@ describe("DiagramComposer", () => {
     expect(screen.getByTestId("diagram-name-display")).toHaveTextContent("flow-chart.tikz");
 
     fireEvent.click(screen.getByTestId("diagram-name-display"));
+    fireEvent.keyDown(screen.getByLabelText("composer.nameLabel"), { key: "Enter", keyCode: 229 });
+    fireEvent.keyDown(screen.getByLabelText("composer.nameLabel"), { key: "Escape", keyCode: 229 });
     fireEvent.keyDown(screen.getByLabelText("composer.nameLabel"), { key: "Enter" });
     expect(screen.queryByLabelText("composer.nameLabel")).not.toBeInTheDocument();
 

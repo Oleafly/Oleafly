@@ -36,6 +36,8 @@ function useKind(use: ProjectUse): SymKind | null {
       return "ref";
     case "citation":
       return "cite";
+    case "bibentry":
+      return "bibcopy";
     case "macro":
       return "macrouse";
     case "environment":

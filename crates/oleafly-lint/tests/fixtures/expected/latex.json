@@ -372,6 +372,103 @@
     }
   ],
   "escaped-dollar-and-display": [],
+  "filecontents-body-skipped": [
+    {
+      "from": 206,
+      "key": "latex.lint.unmatchedClosingBrace",
+      "params": {},
+      "severity": "error",
+      "to": 207
+    }
+  ],
+  "filecontents-entry-unclosed": [
+    {
+      "from": 36,
+      "key": "latex.lint.unclosedOpeningBrace",
+      "params": {},
+      "severity": "error",
+      "to": 37
+    },
+    {
+      "from": 119,
+      "key": "latex.lint.unclosedOpeningBrace",
+      "params": {},
+      "severity": "error",
+      "to": 120
+    },
+    {
+      "from": 164,
+      "key": "latex.lint.unmatchedClosingBrace",
+      "params": {},
+      "severity": "error",
+      "to": 165
+    }
+  ],
+  "filecontents-other-files-are-latex": [
+    {
+      "from": 31,
+      "key": "latex.lint.unclosedEnvironment",
+      "params": {
+        "environment": "\\begin{itemize}"
+      },
+      "severity": "error",
+      "to": 46
+    },
+    {
+      "from": 47,
+      "key": "latex.lint.unclosedOpeningBrace",
+      "params": {},
+      "severity": "error",
+      "to": 48
+    },
+    {
+      "from": 48,
+      "key": "latex.lint.mismatchedEnvironment",
+      "params": {
+        "expected": "\\end{itemize}",
+        "found": "\\end{filecontents}"
+      },
+      "severity": "error",
+      "to": 66
+    },
+    {
+      "from": 103,
+      "key": "latex.lint.unclosedMathDelimiter",
+      "params": {
+        "delimiter": "$",
+        "expected": "$"
+      },
+      "severity": "error",
+      "to": 104
+    }
+  ],
+  "filecontents-stray-closing-brace": [
+    {
+      "from": 84,
+      "key": "latex.lint.unmatchedClosingBrace",
+      "params": {},
+      "severity": "error",
+      "to": 85
+    },
+    {
+      "from": 109,
+      "key": "latex.lint.unmatchedClosingBrace",
+      "params": {},
+      "severity": "error",
+      "to": 110
+    }
+  ],
+  "filecontents-unclosed": [
+    {
+      "from": 0,
+      "key": "latex.lint.unclosedEnvironment",
+      "params": {
+        "environment": "\\begin{filecontents*}"
+      },
+      "severity": "error",
+      "to": 21
+    }
+  ],
   "incomplete-documentcommand": [
     {
       "from": 30,
@@ -705,6 +802,22 @@
   "pandoc-template-literal-dollars": [],
   "pandoc-template-tags": [],
   "pandoc-template-variable-arguments": [],
+  "percent-in-a-web-address": [
+    {
+      "from": 45,
+      "key": "latex.lint.unmatchedClosingBrace",
+      "params": {},
+      "severity": "error",
+      "to": 46
+    },
+    {
+      "from": 96,
+      "key": "latex.lint.unmatchedClosingBrace",
+      "params": {},
+      "severity": "error",
+      "to": 97
+    }
+  ],
   "range-and-full-reference-keys": [],
   "replacement-body-missing": [
     {

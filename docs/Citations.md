@@ -116,6 +116,36 @@ project index.
 - `%%novalidate` on a line of its own turns the checks off for the file, and
   `%%begin novalidate` with `%%end novalidate` turns them off for a region.
 
+### Where a new entry goes
+
+**Add citation**, an import and Zotero write into the `.bib` file the document
+names, and create it if it isn't there yet. `oleafly cite --add` does the same for
+the main document. When a folder holds several documents, the entry goes to the
+library of the one you are writing in, and the libraries of the others stay as they
+are.
+
+Oleafly doesn't create a file that would hide a library outside the project. LaTeX
+finds those in a `texmf` folder or through `BIBINPUTS`, and some come with TeX, such
+as `IEEEabrv.bib`. If the document names no other file, the entry goes into
+`references.bib`, and you add that name to the document yourself.
+
+### Entries kept in the document
+
+A LaTeX document can carry its own bibliography in a `filecontents` or
+`filecontents*` block that writes the `.bib` file its `\bibliography` or
+`\addbibresource` names. Those entries count like the ones in a `.bib` file. Their
+keys complete in `\cite{`, hover help and the References panel show them, rename
+changes the entry together with its citations, and Preflight checks them. If the
+project also has a `.bib` file of that name, Oleafly goes by the file, because a
+plain block doesn't write over a file that is already there.
+
+A new citation goes into the block, from **Add citation**, an import, Zotero or
+`oleafly cite --add`. With your own TeX installation there is one catch: a plain
+`\begin{filecontents}` keeps the `.bib` file that an earlier build wrote, and the
+PDF then misses what you changed in the block. Write
+`\begin{filecontents}[overwrite]`, and every build uses the entries as they are
+now.
+
 ## OpenAlex contact email and Serper
 
 Optional OpenAlex polite-pool contact email is stored under Integrations as

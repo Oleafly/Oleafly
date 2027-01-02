@@ -1,6 +1,7 @@
-import { bibliographyTargetForProject } from "@/features/citation";
+import { bibliographyTargetForProject, linkedBibliographyMessage } from "@/features/citation";
+import { writeProjectText } from "@/lib/edit-project-file";
 import { isReadOnlyLink } from "@/lib/project-paths";
-import { appVersion } from "@/lib/tauri";
+import { appVersion, readFileContent } from "@/lib/tauri";
 import {
   bibtexHasOleaflyEntry,
   OLEAFLY_CITATION_KEY,
@@ -12,7 +13,7 @@ import { notifyError, toast } from "@/lib/toast";
 import { i18n } from "@/i18n";
 import { useCiteOleaflyStore } from "@/store/cite-oleafly";
 import { useFilesStore } from "@/store/files";
-import { SharedReadOnlyError, sharedBaseOption, sharedViewOnly, sharedWriteRefusal } from "@/lib/shared-document-writes";
+import { sharedWriteRefusal } from "@/lib/shared-document-writes";
 import { projectFolderIsReadOnly, readOnlyFolderMessage } from "@/store/folder-access";
 
 export type CiteOleaflyOutcome =
@@ -26,24 +27,10 @@ export type CiteOleaflyOutcome =
 
 let pendingRun: Promise<void> | null = null;
 
-function linkedBibliographyMessage(path: string): string {
-  const projectId = useFilesStore.getState().projectId;
-  if (sharedViewOnly(projectId)) return new SharedReadOnlyError().message;
-  return i18n.t(($) => $.core.citation.linkedBibliography, { path });
-}
-
 async function writeBibliography(projectId: string, path: string, content: string, base: string): Promise<void> {
   const refusal = sharedWriteRefusal(projectId);
   if (refusal) throw refusal;
-  const files = useFilesStore.getState();
-  if (files.projectId === projectId && files.files[path] !== undefined) {
-    if (!files.setContent(path, content, { bumpVersion: files.activePath === path })) {
-      throw new Error(linkedBibliographyMessage(path));
-    }
-    await useFilesStore.getState().saveFile(path);
-    return;
-  }
-  await files.writeProjectFile(projectId, path, content, ...sharedBaseOption(projectId, base));
+  if (!(await writeProjectText(projectId, path, content, base))) throw new Error(linkedBibliographyMessage(path));
 }
 
 function hasOleaflyEntry(path: string, content: string): boolean {
@@ -70,16 +57,17 @@ export async function citeOleafly(options: { path?: string } = {}): Promise<Cite
   const files = useFilesStore.getState();
   const projectId = files.projectId;
   if (!projectId) return { kind: "no-project" };
-  const acceptHayagriva = files.engine.capabilities.formatting_profile === "typst";
   let path: string;
   let content: string;
   let readOnly: boolean;
   if (options.path) {
     path = options.path;
-    content = files.files[path]?.content ?? (await bibliographyTargetForProject({ acceptHayagriva }))?.content ?? "";
+    content = files.files[path]?.content ?? (await readFileContent(projectId, path));
     readOnly = isReadOnlyLink(path, files.tree);
   } else {
-    const target = await bibliographyTargetForProject({ acceptHayagriva });
+    const target = await bibliographyTargetForProject({
+      acceptHayagriva: files.engine.capabilities.formatting_profile === "typst",
+    });
     if (!target?.exists) return { kind: "no-bibliography" };
     path = target.path;
     content = target.content;

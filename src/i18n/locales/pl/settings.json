@@ -1008,6 +1008,31 @@
         "description": "Utrzymuj bieżące sekcje, nagłówki i środowiska na górze podczas przewijania.",
         "label": "Przypięte przewijanie"
       },
+      "blockRail": {
+        "description": "Rysuj obok numerów wierszy linię od początku do końca bloku, w którym jest kursor: środowiska LaTeX, pozycji BibTeX lub bloku Typst. Kliknij ją, aby przejść z jednego końca na drugi.",
+        "label": "Linia bieżącego bloku",
+        "options": {
+          "off": "Wyłączone",
+          "block": "Bieżący blok",
+          "blockAndParent": "Bieżący blok i nadrzędny"
+        }
+      },
+      "changeMarks": {
+        "description": "Oznaczaj wiersze dodane, zmienione lub usunięte od otwarcia pliku. Zapisanie nie usuwa znaczników, a cofnięcie zmiany usuwa jej znacznik.",
+        "label": "Znaczniki zmienionych wierszy"
+      },
+      "indentGuides": {
+        "description": "Rysuj cienką linię na każdym poziomie wcięcia. Zawinięte wiersze zachowują wcięcie, od którego się zaczynają.",
+        "label": "Linie wcięć"
+      },
+      "bracketColors": {
+        "description": "Koloruj pasujące do siebie nawiasy według głębokości zagnieżdżenia. Kolory pochodzą z motywu edytora.",
+        "label": "Kolorowanie par nawiasów"
+      },
+      "minimap": {
+        "description": "Pokazuj przy prawej krawędzi mały obraz pliku. Kliknij go lub przeciągnij, aby przewinąć. Jest ukryty w trybie wizualnym i w wąskich panelach.",
+        "label": "Minimapa"
+      },
       "theme": {
         "description": "Wybierz motyw edytora dla trybu jasnego i drugi dla trybu ciemnego. Edytor pokazuje ten, który pasuje do aplikacji.",
         "label": "Motyw edytora"

@@ -54,6 +54,10 @@ describe("on/off preferences", () => {
     ["setEditorScriptOperators", "editorScriptOperators", "oleafly.editor.scriptOperators"],
     ["setEditorAutoCloseEnvironments", "editorAutoCloseEnvironments", "oleafly.editor.closeEnvironments"],
     ["setEditorStickyScroll", "editorStickyScroll", "oleafly.editor.stickyScroll"],
+    ["setEditorChangeMarks", "editorChangeMarks", "oleafly.editor.changeMarks"],
+    ["setEditorIndentGuides", "editorIndentGuides", "oleafly.editor.indentGuides"],
+    ["setEditorBracketColors", "editorBracketColors", "oleafly.editor.bracketColors"],
+    ["setEditorMinimap", "editorMinimap", "oleafly.editor.minimap"],
     ["setEditorMathPreview", "editorMathPreview", "oleafly.editor.mathPreview"],
     ["setTypstInlayHints", "typstInlayHints", "oleafly.typst.inlayHints"],
     ["setTypstLint", "typstLint", "oleafly.typst.lint"],
@@ -82,6 +86,26 @@ describe("on/off preferences", () => {
     expect((await reload({})).notes).toBe(false);
     expect((await reload({ "oleafly.notes": "1" })).notes).toBe(true);
     expect((await reload({ "oleafly.notes": "0" })).notes).toBe(false);
+  });
+
+  it("starts with every visual aid of the editor off and reads saved choices after a restart", async () => {
+    const aids = (settings: Settings) => [
+      settings.editorBlockRail,
+      settings.editorChangeMarks,
+      settings.editorIndentGuides,
+      settings.editorBracketColors,
+      settings.editorMinimap,
+    ];
+    expect(aids(await reload({}))).toEqual(["off", false, false, false, false]);
+    const saved = await reload({
+      "oleafly.editor.blockRail": "blockAndParent",
+      "oleafly.editor.changeMarks": "1",
+      "oleafly.editor.indentGuides": "1",
+      "oleafly.editor.bracketColors": "1",
+      "oleafly.editor.minimap": "1",
+    });
+    expect(aids(saved)).toEqual(["blockAndParent", true, true, true, true]);
+    expect((await reload({ "oleafly.editor.blockRail": "everything" })).editorBlockRail).toBe("off");
   });
 
   it("starts with PDF review on and reads a saved choice after a restart", async () => {

@@ -988,6 +988,31 @@
         "description": "Siz kaydırırken geçerli bölümleri, başlıkları ve ortamları üstte tutar.",
         "label": "Yapışkan kaydırma"
       },
+      "blockRail": {
+        "description": "Satır numaralarının yanına, imlecin bulunduğu bloğun başından sonuna kadar bir çizgi çizer: LaTeX ortamı, BibTeX kaydı veya Typst bloğu. Bir uçtan diğerine geçmek için çizgiye tıklayın.",
+        "label": "Geçerli blok çizgisi",
+        "options": {
+          "off": "Kapalı",
+          "block": "Geçerli blok",
+          "blockAndParent": "Geçerli ve üst blok"
+        }
+      },
+      "changeMarks": {
+        "description": "Dosyayı açtığınızdan beri eklediğiniz, değiştirdiğiniz veya sildiğiniz satırları işaretler. Kaydetmek işaretleri korur, bir değişikliği geri almak onun işaretini kaldırır.",
+        "label": "Değişen satır işaretleri"
+      },
+      "indentGuides": {
+        "description": "Her girinti düzeyine ince bir çizgi çizer. Alt satıra taşan satırlar, başladıkları girintiyle sürer.",
+        "label": "Girinti çizgileri"
+      },
+      "bracketColors": {
+        "description": "Eşleşen parantezleri iç içe geçme derinliğine göre renklendirir. Renkler düzenleyici temasından gelir.",
+        "label": "Parantez çiftlerini renklendir"
+      },
+      "minimap": {
+        "description": "Sağ kenarda dosyanın küçük bir görüntüsünü gösterir. Kaydırmak için üzerine tıklayın veya sürükleyin. Görsel kipte ve dar panellerde gizlenir.",
+        "label": "Mini harita"
+      },
       "theme": {
         "description": "Açık mod için bir düzenleyici teması, koyu mod için bir tema seçin. Düzenleyici, uygulamaya uyanı gösterir.",
         "label": "Düzenleyici teması"

@@ -82,6 +82,15 @@ pub fn normalize_bibliography_target(raw: &str) -> String {
     strip_quotes(js_trim(raw)).to_string()
 }
 
+fn without_dot_folder(target: &str) -> &str {
+    target.strip_prefix("./").unwrap_or(target)
+}
+
+pub fn names_bibliography_file(raw: &str, file_name: &str, engine: BibliographyEngine) -> bool {
+    let target = without_dot_folder(&normalize_bibliography_target(raw)).to_lowercase();
+    spellings_for(&target, engine).contains(&without_dot_folder(file_name).to_lowercase())
+}
+
 pub fn bibliography_engine_for_command(command: BibliographyCommand) -> BibliographyEngine {
     match command {
         BibliographyCommand::Addbibresource => BibliographyEngine::Biblatex,
@@ -136,7 +145,7 @@ pub fn bibliography_candidate_paths(
     {
         return Vec::new();
     }
-    let relative = raw.strip_prefix("./").unwrap_or(&raw);
+    let relative = without_dot_folder(&raw);
     let directory = directory_of(from_file);
     let root_first = matches!(
         engine,
@@ -1051,6 +1060,18 @@ mod tests {
         assert!(bibliography_candidate_paths("/abs.bib", "", BibliographyEngine::Latex).is_empty());
         assert!(bibliography_candidate_paths("C:/x.bib", "", BibliographyEngine::Latex).is_empty());
         assert!(bibliography_candidate_paths("../x", "", BibliographyEngine::Latex).is_empty());
+    }
+
+    #[test]
+    fn a_declaration_names_a_file_the_way_its_engine_spells_it() {
+        let latex = |raw| names_bibliography_file(raw, "Refs.bib", BibliographyEngine::Latex);
+        assert!(latex("refs") && latex("./refs.bib") && latex("\"REFS\""));
+        assert!(!latex("ref") && !latex("folder/refs"));
+        let biblatex =
+            |raw| names_bibliography_file(raw, "./refs.bib", BibliographyEngine::Biblatex);
+        assert!(biblatex("refs.bib") && !biblatex("refs"));
+        let main = |raw| names_bibliography_file(raw, "\\jobname.bib", BibliographyEngine::Latex);
+        assert!(main("\\jobname") && main("\\jobname.bib"));
     }
 
     #[test]

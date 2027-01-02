@@ -1,5 +1,6 @@
 import { type EditorView, ViewPlugin, WidgetType } from "@codemirror/view";
 import { paintTypstMath, type TypstMathOutcome, type TypstMathTheme, typstMathTheme } from "../../math-render";
+import { watchEditorTheme } from "../../theme-watcher";
 import { placeSelectionInsideBlock } from "../selection";
 
 const cancels = new WeakMap<HTMLElement, () => void>();
@@ -119,30 +120,6 @@ export function repaintTypstMath(view: EditorView): void {
   }
 }
 
-const THEME_ATTRIBUTES = ["class", "style", "data-theme", "data-editor-theme"];
-
-export const typstMathThemeWatcher = ViewPlugin.fromClass(
-  class {
-    private readonly observer: MutationObserver | null = null;
-    private destroyed = false;
-
-    constructor(view: EditorView) {
-      if (typeof MutationObserver === "undefined") return;
-      const observer = new MutationObserver(() => repaintTypstMath(view));
-      this.observer = observer;
-      observer.observe(view.dom.ownerDocument.documentElement, {
-        attributes: true,
-        attributeFilter: THEME_ATTRIBUTES,
-      });
-      queueMicrotask(() => {
-        const themed = view.dom.parentElement?.closest("[data-editor-theme]");
-        if (themed && !this.destroyed) observer.observe(themed, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
-      });
-    }
-
-    destroy(): void {
-      this.destroyed = true;
-      this.observer?.disconnect();
-    }
-  },
-);
+export const typstMathThemeWatcher = ViewPlugin.define((view) => ({
+  destroy: watchEditorTheme(view, () => repaintTypstMath(view)),
+}));

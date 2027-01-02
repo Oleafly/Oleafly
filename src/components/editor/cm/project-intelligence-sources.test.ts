@@ -417,11 +417,14 @@ describe("current-file reference fallback", () => {
   const MAIN = "\\section{Intro}\\label{sec:intro}\n\\ref{sec:intro}\n";
   const OTHER = "\\label{dup}\n\\label{fig:one}\n";
 
-  function runningState(overrides: Record<string, unknown> = {}) {
-    const value = snapshot({ "main.tex": MAIN, "other.tex": OTHER });
+  function runningState(
+    overrides: Record<string, unknown> = {},
+    texts: Readonly<Record<string, string>> = { "main.tex": MAIN, "other.tex": OTHER },
+  ) {
+    const value = snapshot(texts);
     useFilesStore.setState({ projectId: PROJECT, activePath: "main.tex" });
     useIndexStore.setState({
-      texts: { "main.tex": MAIN, "other.tex": OTHER },
+      texts,
       intelligenceState: {
         status: "running",
         identity: value.identity,
@@ -445,6 +448,26 @@ describe("current-file reference fallback", () => {
     ]);
     expect(found.every((item) => item.severity === "warning")).toBe(true);
     expect(found[0].source).toBe("live references · current file");
+  });
+
+  it("reads the entries the edited text keeps in filecontents", () => {
+    const written = (...keys: string[]) =>
+      [
+        String.raw`\begin{filecontents}{refs.bib}`,
+        ...keys.map((key) => `@misc{${key},}`),
+        String.raw`\end{filecontents}`,
+        String.raw`\cite{a,b}\bibliography{refs}`,
+      ].join("\n");
+    const missing = (text: string) => currentFileReferenceDiagnostics("main.tex", text).map(({ message }) => message);
+
+    runningState({}, { "main.tex": written("a") });
+    expect(missing(written("a", "b"))).toEqual([]);
+    expect(missing(written("a"))).toEqual([
+      en.diagnostics.unresolved.replace("{{noun}}", "citation").replace("{{name}}", "b"),
+    ]);
+
+    runningState({}, { "main.tex": written("a", "b"), "refs.bib": "@misc{a,}\n" });
+    expect(missing(`${written("a", "b")}\n`)).toEqual([]);
   });
 
   it("names a Typst at-reference as a label or citation", () => {

@@ -7,6 +7,7 @@ import { ErrorState, LoadingState } from "@/components/ui/empty";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getEditorView } from "@/components/editor/cm/controller";
+import { isWysiwygActive } from "@/components/editor/wysiwyg/controller";
 import { FontFamilyPicker, type FontFamilies } from "@/components/editor/FontFamilyPicker";
 import {
   documentSettingsProvider,
@@ -24,6 +25,7 @@ import {
   type DocumentSettingChanges,
   type DocumentSettingState,
 } from "@/features/document-settings";
+import { editOpenFile } from "@/lib/edit-project-file";
 import { logError } from "@/lib/log";
 import { readOnlyEditMessage } from "@/lib/read-only-files";
 import { readFileContent } from "@/lib/tauri";
@@ -71,13 +73,14 @@ async function writeMainText(
   const edits = await provider.edits(text, changes, context);
   if (edits.length === 0) return false;
   const view = getEditorView();
-  if (view && useFilesStore.getState().activePath === mainDoc && view.state.doc.toString() === text) {
+  const shown = useFilesStore.getState().activePath === mainDoc && !isWysiwygActive();
+  if (view && shown && view.state.doc.toString() === text) {
     view.dispatch({ changes: edits, annotations: isolateHistory.of("full") });
     return true;
   }
   const next = applySettingEdits(text, edits);
   const loaded = files.files[mainDoc]?.content;
-  if (loaded !== undefined && useFilesStore.getState().setContent(mainDoc, next)) {
+  if (loaded !== undefined && editOpenFile(mainDoc, next, { changes: edits })) {
     await useFilesStore.getState().saveFile(mainDoc);
   } else {
     await useFilesStore.getState().writeProjectFile(projectId, mainDoc, next, ...sharedBaseOption(projectId, text));

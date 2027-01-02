@@ -5,7 +5,7 @@ import { GroupFrame } from "@oleafly/workspace/GroupFrame";
 import { groupsOf } from "@oleafly/workspace/groups";
 import type { GroupNode } from "@oleafly/workspace/layout";
 import type { TabGroups } from "@oleafly/workspace/tab-groups";
-import { type PointerEvent, type ReactNode, Suspense } from "react";
+import { type PointerEvent, type ReactNode, Suspense, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { movedItem, type StripDock } from "@/components/layout/strip-reorder";
@@ -122,10 +122,91 @@ function GroupTab({ tabKey, cache }: Readonly<{ tabKey: string; cache: EditorSta
   return <GroupFile projectId={projectId} path={id} cache={cache} />;
 }
 
-function focusFromPointer(groupId: string, event: PointerEvent<HTMLElement>): void {
-  const target = event.target instanceof Element ? event.target : null;
-  if (target?.closest(".cm-content") || (target?.closest(".cm-editor") && !target.closest(".cm-gutters"))) return;
-  focusEditorGroup(groupId);
+const RELEASES = ["pointerup", "pointercancel", "dragend"];
+const GUTTER_CONTROLS = ".cm-railLine, .cm-foldGutter";
+
+const pressedIn = (target: EventTarget, selector: string): boolean =>
+  target instanceof Element && target.closest(selector) !== null;
+
+function useGroupFocus(groupId: string) {
+  const pressed = useRef(false);
+  const active = useRef<{
+    press: AbortController;
+    timer: ReturnType<typeof setTimeout> | null;
+    frame: number | null;
+  } | null>(null);
+
+  const cancel = useCallback(() => {
+    const current = active.current;
+    if (!current) return;
+    active.current = null;
+    current.press.abort();
+    if (current.timer !== null) clearTimeout(current.timer);
+    if (current.frame !== null) cancelAnimationFrame(current.frame);
+    pressed.current = false;
+  }, []);
+
+  useEffect(() => cancel, [cancel]);
+
+  const focusOnRelease = (takesFocus: () => boolean) => {
+    cancel();
+    const state = {
+      press: new AbortController(),
+      timer: null as ReturnType<typeof setTimeout> | null,
+      frame: null as number | null,
+    };
+    active.current = state;
+    const release = () => {
+      state.press.abort();
+      if (active.current !== state) return;
+      state.timer = setTimeout(() => {
+        state.timer = null;
+        if (active.current !== state) return;
+        state.frame = requestAnimationFrame(() => {
+          if (active.current !== state) return;
+          active.current = null;
+          pressed.current = false;
+          if (takesFocus()) focusEditorGroup(groupId);
+        });
+      });
+    };
+    pressed.current = true;
+    for (const type of RELEASES) window.addEventListener(type, release, { signal: state.press.signal });
+  };
+
+  return {
+    onPointerDownCapture: ({ target, currentTarget, button, ctrlKey }: PointerEvent<HTMLElement>) => {
+      const primary = button === 0 && !ctrlKey;
+      if (primary && pressedIn(target, GUTTER_CONTROLS)) focusOnRelease(() => true);
+      else if (!pressedIn(target, ".cm-editor") || pressedIn(target, ".cm-gutters")) focusEditorGroup(groupId);
+      else if (primary) focusOnRelease(() => currentTarget.contains(document.activeElement));
+    },
+    onFocusCapture: () => {
+      if (!pressed.current) focusEditorGroup(groupId);
+    },
+  };
+}
+
+function GroupLayer({ group, rect, cache }: Readonly<{ group: GroupNode; rect: Rect | undefined; cache: EditorStateCache }>) {
+  const groupFocus = useGroupFocus(group.id);
+  if (group.active === null) return null;
+  return (
+    <section
+      data-editor-group={group.id}
+      style={rect}
+      {...groupFocus}
+      className={cn(
+        "pointer-events-auto absolute flex min-h-0 min-w-0 flex-col overflow-hidden bg-background",
+        !rect && "hidden",
+      )}
+    >
+      <ErrorBoundary surface="editor" resetKey={group.active}>
+        <Suspense fallback={null}>
+          <GroupTab key={group.active} tabKey={group.active} cache={cache} />
+        </Suspense>
+      </ErrorBoundary>
+    </section>
+  );
 }
 
 export interface EditorGroupLayersProps {
@@ -135,27 +216,7 @@ export interface EditorGroupLayersProps {
 }
 
 export function EditorGroupLayers({ groups, rects, cache }: Readonly<EditorGroupLayersProps>) {
-  return groupsOf(groups.layout.root).map((group) => {
-    if (group.id === groups.focused || group.active === null) return null;
-    const rect = rects[group.id];
-    return (
-      <section
-        key={group.id}
-        data-editor-group={group.id}
-        style={rect}
-        onPointerDownCapture={(event) => focusFromPointer(group.id, event)}
-        onFocusCapture={() => focusEditorGroup(group.id)}
-        className={cn(
-          "pointer-events-auto absolute flex min-h-0 min-w-0 flex-col overflow-hidden bg-background",
-          !rect && "hidden",
-        )}
-      >
-        <ErrorBoundary surface="editor" resetKey={group.active}>
-          <Suspense fallback={null}>
-            <GroupTab key={group.active} tabKey={group.active} cache={cache} />
-          </Suspense>
-        </ErrorBoundary>
-      </section>
-    );
-  });
+  return groupsOf(groups.layout.root).map((group) =>
+    group.id === groups.focused ? null : <GroupLayer key={group.id} group={group} rect={rects[group.id]} cache={cache} />,
+  );
 }

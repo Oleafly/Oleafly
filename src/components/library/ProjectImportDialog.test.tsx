@@ -87,6 +87,7 @@ import {
 } from "@/features/project-import";
 import { allowRadixSelect, chooseOption } from "@/features/collab/tests/select";
 import { pickOpenPath } from "@/lib/native-file-dialog";
+import { confirmWord } from "@/lib/test-utils";
 import { notifyError, toast } from "@/lib/toast";
 import { openInSystemBrowser as openExternal } from "@/lib/system-browser";
 import { emit } from "@tauri-apps/api/event";
@@ -426,7 +427,9 @@ describe("ProjectImportDialog", () => {
     const address = await screen.findByTestId("project-import-clone-url");
     expect(screen.getByTestId("project-import-clone")).toBeDisabled();
     fireEvent.change(address, { target: { value: "git@gitlab.com:g/sub/paper.git" } });
-    fireEvent.click(screen.getByTestId("project-import-clone"));
+    confirmWord(address);
+    expect(tauriMocks.gitCloneProject).not.toHaveBeenCalled();
+    fireEvent.keyDown(address, { key: "Enter" });
 
     await waitFor(() =>
       expect(tauriMocks.gitCloneProject).toHaveBeenCalledWith("git@gitlab.com:g/sub/paper.git"),
@@ -624,6 +627,8 @@ describe("import recovery", () => {
     render(<ProjectImportDialog open initialView="arxiv" onClose={onClose} />);
     const input = screen.getByLabelText("arXiv id or paper link");
     fireEvent.change(input, { target: { value: "2301.01234" } });
+    confirmWord(input);
+    expect(importArxivPaper).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: "Enter" });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(importArxivPaper).toHaveBeenCalledOnce();

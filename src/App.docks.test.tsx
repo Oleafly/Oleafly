@@ -321,6 +321,7 @@ vi.mock("@/store/git-status", () => ({
   useGitStatusStore: selectorStore({ refresh: vi.fn() }),
 }));
 vi.mock("@/lib/open-compile", () => openCompileMocks);
+vi.mock("@/lib/opened-text", () => ({ startOpenedTexts: () => () => {} }));
 vi.mock("@/features/synctex", () => ({ forwardFromCursor: vi.fn() }));
 vi.mock("@/lib/updater", () => ({
   checkForUpdatesOnStartup: vi.fn(async () => {}),
