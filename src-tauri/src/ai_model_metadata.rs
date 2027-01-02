@@ -593,6 +593,32 @@ mod tests {
     }
 
     #[test]
+    fn the_bundled_snapshot_claims_pdf_input_only_where_a_pdf_can_be_sent() {
+        let snapshot = parse_snapshot(BUNDLED_METADATA).unwrap();
+        let mut readers = 0;
+        for (provider_id, models) in &snapshot.providers {
+            for model_id in models.keys() {
+                let resolved = oleafly_agent::Resolved {
+                    provider_id: provider_id.clone(),
+                    model_id: model_id.clone(),
+                    credential: String::new(),
+                    auth: None,
+                    wire: oleafly_agent::provider::wire_for(provider_id, "", None),
+                    caps: model_caps(&snapshot, None, provider_id, model_id),
+                };
+                if resolved.caps.pdf == Some(true) {
+                    readers += 1;
+                    assert!(
+                        oleafly_agent::caps::accepts_documents(&resolved),
+                        "{provider_id} {model_id} claims PDF input, but Oleafly can't send it a PDF"
+                    );
+                }
+            }
+        }
+        assert!(readers > 0);
+    }
+
+    #[test]
     fn a_metadata_entry_serializes_in_the_snapshot_shape() {
         let snapshot = parse_snapshot(&snapshot_json(
             "2026-01-01T00:00:00.000Z",

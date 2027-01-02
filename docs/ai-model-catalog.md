@@ -68,6 +68,11 @@ The script keeps only the providers the app supports, drops the upstream fields 
 sorts providers and models by id so a re-run produces a readable diff, and prints a model count per
 provider. Commit the result with whatever change prompted the refresh.
 
+PDF input is marked only for Anthropic, Google, OpenAI and OpenRouter. models.dev lists it for other
+providers too, but Oleafly can't send them the file, and a scanned PDF would then reach the model as
+nothing at all. Without the mark, the chat sends pictures of the first pages. `PDF_PROVIDERS` in the
+script has to match `accepts_documents` in `crates/oleafly-agent/src/caps.rs`.
+
 Ollama has no models.dev entry, so local models never carry metadata. Neither do ids the upstream
 data does not know, which is normal for dated snapshot aliases such as `gpt-5-2025-08-07`. Missing
 metadata is not an error. The picker just shows less.

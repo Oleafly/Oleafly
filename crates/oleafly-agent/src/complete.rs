@@ -216,15 +216,35 @@ pub(crate) fn google_output_tokens(meta: &Value) -> Option<u32> {
     }
 }
 
+fn joined_text(parts: &[Value]) -> String {
+    parts
+        .iter()
+        .filter_map(|part| part.get("text")?.as_str())
+        .collect()
+}
+
+/// Mistral sends a list of `thinking` and `text` parts while a model thinks,
+/// and a plain string otherwise.
+pub(crate) fn chat_content(content: Option<&Value>) -> (String, String) {
+    match content {
+        Some(Value::String(text)) => (String::new(), text.clone()),
+        Some(Value::Array(parts)) => {
+            let thinking = parts
+                .iter()
+                .filter_map(|part| part.get("thinking")?.as_array())
+                .map(|thought| joined_text(thought))
+                .collect();
+            (thinking, joined_text(parts))
+        }
+        _ => (String::new(), String::new()),
+    }
+}
+
 pub(crate) fn parse_openai(body: &Value) -> Result<(String, Usage)> {
     let message = body
         .pointer("/choices/0/message")
         .ok_or_else(|| AgentError::Decode("response carried no choices".into()))?;
-    let text = message
-        .get("content")
-        .and_then(|c| c.as_str())
-        .unwrap_or_default()
-        .to_string();
+    let (_, text) = chat_content(message.get("content"));
     let usage = Usage {
         input: as_u32(body.pointer("/usage/prompt_tokens")),
         output: as_u32(body.pointer("/usage/completion_tokens")),
@@ -886,6 +906,18 @@ mod tests {
             }}]
         });
         assert_eq!(parse_openai(&body).unwrap().0, "the answer");
+    }
+
+    #[test]
+    fn a_reply_in_thinking_and_text_parts_yields_its_text() {
+        let body = json!({
+            "choices": [{ "message": { "content": [
+                { "type": "thinking", "thinking": [{ "type": "text", "text": "17 times 20 is 340." }] },
+                { "type": "text", "text": "17 * 23" },
+                { "type": "text", "text": " = 391." }
+            ] } }]
+        });
+        assert_eq!(parse_openai(&body).unwrap().0, "17 * 23 = 391.");
     }
 
     #[test]
