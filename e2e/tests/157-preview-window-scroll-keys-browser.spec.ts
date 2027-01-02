@@ -129,6 +129,25 @@ async function expectSpot(frame: Frame, wanted: Spot, message: string) {
     .toBe(true);
 }
 
+function standsStill(frame: Frame): Promise<void> {
+  return frame.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const scroller = document.querySelector<HTMLElement>("[data-pdf-scroll-root]");
+        let before = "";
+        let frames = 0;
+        const look = () => {
+          const now = `${scroller?.scrollTop} ${scroller?.scrollHeight}`;
+          frames = now === before ? frames + 1 : 0;
+          before = now;
+          if (frames < 30) requestAnimationFrame(look);
+          else resolve();
+        };
+        look();
+      }),
+  );
+}
+
 function visibleControls(side: Side): Promise<string[]> {
   return side.root
     .locator("button[aria-label], input[aria-label]")
@@ -520,8 +539,10 @@ test("a PDF whose page sizes arrive late still fits both windows and ends at the
     });
   });
   const harness = await open(page, { parity: true });
-  await page.waitForTimeout(600);
-  for (const side of harness.sides) expect(await zoomOf(side), side.name).toBe("Zoom 100 percent");
+  for (const side of harness.sides) {
+    await standsStill(side.handle());
+    expect(await zoomOf(side), side.name).toBe("Zoom 100 percent");
+  }
   for (const side of harness.sides) {
     expect(await side.handle().evaluate(() => (window as unknown as { sendHeld: () => number }).sendHeld()), side.name).toBeGreaterThan(0);
   }
@@ -559,14 +580,14 @@ webkitTest("fit to width from a high zoom keeps the reader's page in WebKit, whi
   const width = await zoomOf(side);
   const zoomIn = side.root.getByRole("button", { name: "Zoom in" }).first();
   for (let step = 0; step < 6; step += 1) await zoomIn.click();
-  await page.waitForTimeout(500);
+  await standsStill(side.handle());
   const place = { page: 4, fraction: 0.3 };
   await scrollTo(side.handle(), place);
   await expectSpot(side.handle(), place, "zoomed in");
   await side.root.locator("[aria-label^='Zoom '][aria-label$=' percent']").first().click();
   await side.frame.getByRole("menuitem", { name: "Fit to width" }).click();
   await expect.poll(() => zoomOf(side)).toBe(width);
-  await page.waitForTimeout(500);
+  await standsStill(side.handle());
   await expectSpot(side.handle(), place, "fitted to the width");
 });
 

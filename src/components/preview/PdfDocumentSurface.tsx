@@ -157,6 +157,7 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
                 />
               </Suspense>
             ) : null}
+            <div className="relative flex min-h-0 flex-1 flex-col">
             {props.children}
             <div ref={setSlot} className="contents" />
             {searchOpen && (
@@ -209,6 +210,7 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
                 />
               </ErrorBoundary>
             </section>
+            </div>
             <div ref={setStrip} className="contents" />
             {pdfLoadState.documentIdentity === document.identity &&
               pdfLoadState.status !== "ready" &&

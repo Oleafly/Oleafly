@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Calendar, CalendarArrowUp, CalendarCheck, CalendarClock, CalendarDays, CalendarPlus, CalendarX } from "lucide-react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import { destroyKbEditors, kbEditor, kbMarkdown, kbNote, placeCursor, typeInto } from "./tests/kb-editor-fixtures";
 import { fieldDisplay, fieldKey, fieldKind, fieldSource, inlineFields, isoDate, newField, priorityOf, validFieldKey, validFieldValue } from "./note-field-values";
@@ -11,9 +11,17 @@ import { editableChanged } from "./note-editable";
 import { localDate } from "./note-templates";
 import "./tests/setup";
 
-afterEach(destroyKbEditors);
-
 const NOW = new Date(2026, 10, 11, 9, 30);
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+});
+
+afterEach(() => {
+  destroyKbEditors();
+  vi.useRealTimers();
+});
 
 function inDays(days: number): string {
   const now = new Date();

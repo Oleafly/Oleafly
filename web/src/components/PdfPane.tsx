@@ -164,7 +164,7 @@ export function PdfPane({ api, projectId }: Readonly<{ api: WebApi; projectId: s
   let body: ReactNode;
   if (data) {
     body = (
-      <section ref={scroller} aria-label={t(($) => $.web.pdf.title)} className="isolate min-h-0 flex-1 overflow-auto bg-sidebar">
+      <section ref={scroller} aria-label={t(($) => $.web.pdf.title)} className="isolate min-h-0 flex-1 overflow-auto bg-sidebar focus-visible:bg-sidebar-accent/40">
         <Suspense fallback={<LoadingState className="m-4" label={t(($) => $.web.pdf.loading)} />}>
           <PdfViewer
             ref={viewer}

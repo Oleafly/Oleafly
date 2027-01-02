@@ -41,6 +41,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 function RichList() {
@@ -98,6 +99,18 @@ describe("useDelegatedTooltips", () => {
     const tip = screen.getByRole("tooltip");
     expect(tip.textContent).toBe("Stage");
     expect(stage.getAttribute("aria-describedby")).toBe(tip.id);
+  });
+
+  it("shows the label above a control at the bottom of the window", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return this.getAttribute("role") === "tooltip" ? new DOMRect(0, 0, 100, 20) : new DOMRect(500, 740, 40, 20);
+    });
+    render(<List />);
+    act(() => over(screen.getByRole("button", { name: "Stage paper/main.tex" })));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.getByRole("tooltip")).toHaveStyle({ top: "714px", left: "470px" });
   });
 
   it("doesn't describe a control a second time with words it already has", () => {

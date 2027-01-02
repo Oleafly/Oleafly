@@ -772,6 +772,13 @@ function bootFrame(label: string): Router {
     router.invoke(label, cmd, args, options);
   if (query.get("theme") === "dark") document.documentElement.classList.add("dark");
   Object.assign(window, { confirm: async () => false });
+  // Chromium clears a frame's focused element when a sibling frame takes the keyboard. Each real window keeps its own.
+  let kept: Element | null = null;
+  document.addEventListener("focusout", (event) => { kept = event.target as Element; }, true);
+  const active = Object.getOwnPropertyDescriptor(Document.prototype, "activeElement");
+  Object.defineProperty(document, "activeElement", {
+    get: () => (kept?.isConnected && !document.hasFocus() ? kept : active?.get?.call(document)),
+  });
   return router;
 }
 

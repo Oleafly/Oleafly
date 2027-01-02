@@ -1427,6 +1427,7 @@ jobs:
         # cancelled, which failure() does not cover, so the three Windows shards
         # that time out every run currently upload nothing at all.
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-macos-shard-${{ matrix.shard }}
@@ -1593,6 +1594,7 @@ jobs:
         # cancelled, which failure() does not cover, so the three Windows shards
         # that time out every run currently upload nothing at all.
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-linux-shard-${{ matrix.shard }}
@@ -1690,6 +1692,7 @@ jobs:
 
       - name: Upload failure artifacts
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-linux-collab
@@ -1770,6 +1773,7 @@ jobs:
 
       - name: Upload failure artifacts
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-browser-harness
@@ -2126,6 +2130,7 @@ jobs:
         # cancelled, which failure() does not cover, so the three Windows shards
         # that time out every run currently upload nothing at all.
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-windows-shard-${{ matrix.shard }}

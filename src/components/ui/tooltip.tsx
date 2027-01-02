@@ -75,6 +75,28 @@ export const TOOLTIP_BUBBLE_CLASS =
   "pointer-events-none fixed z-[200] rounded-md border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md";
 
 const HOVER_GRACE_MS = 120;
+const GAP = 6;
+const MARGIN = 8;
+
+function inWindow(at: number, size: number, limit: number): number {
+  return Math.max(MARGIN, Math.min(at, limit - size - MARGIN));
+}
+
+export function placeTooltip(trigger: DOMRect, bubble: DOMRect, side: Side): { top: number; left: number } {
+  const beside = side === "left" || side === "right";
+  const [start, end, size, limit] = beside
+    ? [trigger.left, trigger.right, bubble.width, window.innerWidth]
+    : [trigger.top, trigger.bottom, bubble.height, window.innerHeight];
+  const before = start - size - GAP;
+  const after = end + GAP;
+  const fitsBefore = before >= MARGIN;
+  const fitsAfter = after + size + MARGIN <= limit;
+  const goesAfter = fitsBefore === fitsAfter ? side === "bottom" || side === "right" : fitsAfter;
+  const at = inWindow(goesAfter ? after : before, size, limit);
+  return beside
+    ? { top: inWindow(trigger.top + (trigger.height - bubble.height) / 2, bubble.height, window.innerHeight), left: at }
+    : { top: at, left: inWindow(trigger.left + (trigger.width - bubble.width) / 2, bubble.width, window.innerWidth) };
+}
 
 function describingIds(target: HTMLElement): string[] {
   return (target.getAttribute("aria-describedby") ?? "").split(/\s+/u).filter((id) => id !== "");
@@ -250,21 +272,7 @@ export function Tooltip({
     const place = () => {
       const trig = triggerRef.current?.getBoundingClientRect();
       const tip = tipRef.current?.getBoundingClientRect();
-      if (!trig || !tip) return;
-      const margin = 8;
-      let top: number;
-      let left: number;
-      if (side === "bottom") top = trig.bottom + 6;
-      else if (side === "top") top = trig.top - tip.height - 6;
-      else top = trig.top + trig.height / 2 - tip.height / 2;
-
-      if (side === "right") left = trig.right + 6;
-      else if (side === "left") left = trig.left - tip.width - 6;
-      else left = trig.left + trig.width / 2 - tip.width / 2;
-
-      top = Math.max(margin, Math.min(top, window.innerHeight - tip.height - margin));
-      left = Math.max(margin, Math.min(left, window.innerWidth - tip.width - margin));
-      setPos({ top, left });
+      if (trig && tip) setPos(placeTooltip(trig, tip, side));
     };
     place();
     const frame =

@@ -764,6 +764,16 @@ mod tests {
     }
 
     #[test]
+    fn a_style_nested_too_deep_to_read_is_dropped_and_the_page_kept() {
+        let width = format!("{}1px{}", "calc(".repeat(200), ")".repeat(200));
+        let cleaned = clean(&format!(
+            "<table><tbody><tr><td style=\"width:{width}\">1</td></tr></tbody></table>"
+        ));
+        assert!(cleaned.contains(">1</td>"));
+        assert!(!cleaned.contains("calc"));
+    }
+
+    #[test]
     fn images_keep_a_plain_width_and_nothing_else_from_their_style() {
         let cleaned = clean(concat!(
             "<img alt=a src=\"data:image/png;base64,AA\" style=\"width:40.0%; position:fixed\">",

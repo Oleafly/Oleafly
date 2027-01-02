@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
 import { createRef } from "react";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { testCatalogTranslator } from "@oleafly/i18n-contract/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PreviewMessageKey } from "./messages";
@@ -1954,5 +1955,80 @@ describe("PdfViewer annotations", () => {
     } finally {
       restore();
     }
+  });
+});
+
+describe("PdfViewer Tab order", () => {
+  async function read(pageInView: number, props: Partial<PdfViewerProps> = {}) {
+    harness.pages = [page("one"), page("two"), page("three")];
+    const ref = createRef<PdfViewerHandle>();
+    render(
+      <>
+        <button type="button" data-testid="before" />
+        <section>
+          <PdfViewer ref={ref} data={new Uint8Array([1])} scale={1} expectText={false} t={t} {...props} />
+        </section>
+        <button type="button" data-testid="after" />
+      </>,
+    );
+    await ready();
+    act(() => ref.current?.gotoPage(pageInView));
+    act(() => intersect([1, 2, 3], true));
+    await pageTextRendered(1);
+    await pageTextRendered(2);
+    await pageTextRendered(3);
+    return userEvent.setup();
+  }
+
+  const pageText = (pageNumber: number) => pageWrap(pageNumber).querySelector<HTMLElement>(".textLayer");
+
+  it("stops at the scroll box first, then at the page in view", async () => {
+    const user = await read(2);
+    screen.getByTestId("before").focus();
+    await user.tab();
+    expect(scroller()).toHaveFocus();
+    await user.tab();
+    expect(pageText(2)).toHaveFocus();
+    await user.tab();
+    expect(pageText(3)).toHaveFocus();
+  });
+
+  it("comes back in at the page in view from below", async () => {
+    const user = await read(2);
+    screen.getByTestId("after").focus();
+    await user.tab({ shift: true });
+    expect(pageText(2)).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(pageText(1)).toHaveFocus();
+  });
+
+  it("leaves the pages without a stop of its own", async () => {
+    const user = await read(2);
+    pageText(3)?.focus();
+    await user.tab();
+    expect(screen.getByTestId("after")).toHaveFocus();
+    pageText(1)?.focus();
+    await user.tab({ shift: true });
+    expect(scroller()).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(screen.getByTestId("before")).toHaveFocus();
+  });
+
+  it("keeps the pages first in the scroll box and leaves Ctrl and Command with Tab alone", async () => {
+    await read(2);
+    expect(scroller().firstElementChild).toBe(renderer());
+    scroller().focus();
+    expect(fireEvent.keyDown(scroller(), { key: "Tab", ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(scroller(), { key: "Tab", metaKey: true })).toBe(true);
+    expect(scroller()).toHaveFocus();
+  });
+
+  it("goes to the reading layer of the page in view", async () => {
+    const user = await read(3, { screenReaderMode: true });
+    await waitFor(() => expect(pageWrap(3).querySelector(".pdf-screen-reader-layer")).not.toBeNull());
+    screen.getByTestId("before").focus();
+    await user.tab();
+    await user.tab();
+    expect(pageWrap(3).querySelector(".pdf-screen-reader-layer")).toHaveFocus();
   });
 });
