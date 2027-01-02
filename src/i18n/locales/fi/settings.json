@@ -471,7 +471,7 @@
         "deepseek": "DeepSeek V4 -mallit.",
         "google": "Gemini-mallit Google AI Studiosta.",
         "groq": "Erittäin nopea avointen mallien päättely.",
-        "mistral": "Mistral- ja Codestral-mallit.",
+        "mistral": "Mistral-mallit.",
         "ollama": "Ajaa malleja omalla koneellasi. Avainta ei tarvita, asenna Ollama ja nouda malli.",
         "openai": "GPT-mallit.",
         "openrouter": "Yksi avain, pääsy monen tutkimusryhmän malleihin.",

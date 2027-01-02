@@ -466,7 +466,7 @@
         "deepseek": "DeepSeek V4 模型。",
         "google": "來自 Google AI Studio 的 Gemini 模型。",
         "groq": "速度極快的開放模型推論。",
-        "mistral": "Mistral 與 Codestral 模型。",
+        "mistral": "Mistral 模型。",
         "ollama": "在你的電腦上執行模型。不需要金鑰，只要安裝 Ollama 並拉取模型。",
         "openai": "GPT 模型。",
         "openrouter": "一組金鑰即可使用多家實驗室的模型。",

@@ -476,7 +476,7 @@
         "deepseek": "Modele DeepSeek V4.",
         "google": "Modele Gemini de la Google AI Studio.",
         "groq": "Inferență foarte rapidă pe modele deschise.",
-        "mistral": "Modele Mistral și Codestral.",
+        "mistral": "Modele Mistral.",
         "ollama": "Rulează modele pe computerul tău. Nu are nevoie de cheie: instalează Ollama și descarcă un model.",
         "openai": "Modele GPT.",
         "openrouter": "O singură cheie, acces la modele de la multe laboratoare.",

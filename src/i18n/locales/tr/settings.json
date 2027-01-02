@@ -471,7 +471,7 @@
         "deepseek": "DeepSeek V4 modelleri.",
         "google": "Google AI Studio'dan Gemini modelleri.",
         "groq": "Çok hızlı açık model çıkarımı.",
-        "mistral": "Mistral ve Codestral modelleri.",
+        "mistral": "Mistral modelleri.",
         "ollama": "Modelleri makinenizde çalıştırır. Anahtar gerekmez - Ollama'yı kurun ve bir model indirin.",
         "openai": "GPT modelleri.",
         "openrouter": "Tek anahtarla birçok laboratuvarın modellerine erişin.",

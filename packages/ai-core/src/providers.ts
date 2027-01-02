@@ -44,7 +44,7 @@ export const PROVIDERS: AIProvider[] = [
     signupUrl: "https://aistudio.google.com/app/api-keys",
     models: [
       { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" },
-      { id: "gemini-4-argon", name: "Gemini 4 Argon" },
+      { id: "gemini-4-carbon", name: "Gemini 4 Carbon" },
       { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite" },
     ],
   },
@@ -97,14 +97,13 @@ export const PROVIDERS: AIProvider[] = [
   {
     id: "mistral",
     name: "Mistral",
-    blurb: "Mistral & Codestral models.",
+    blurb: "Mistral models.",
     signupUrl: "https://console.mistral.ai/api-keys",
     baseURL: "https://api.mistral.ai/v1",
     models: [
       { id: "mistral-large-latest", name: "Mistral Large" },
       { id: "mistral-medium-latest", name: "Mistral Medium" },
       { id: "mistral-small-latest", name: "Mistral Small" },
-      { id: "codestral-latest", name: "Codestral" },
     ],
   },
   {
@@ -116,7 +115,6 @@ export const PROVIDERS: AIProvider[] = [
     models: [
       { id: "grok-4.7", name: "Grok 4.7" },
       { id: "grok-4.3", name: "Grok 4.3" },
-      { id: "grok-build-0.1", name: "Grok Build" },
     ],
   },
   {

@@ -96,6 +96,7 @@ for (const browserType of [chromium, webkit]) {
   });
 
   test(`Tab and Focus next part go into the PDF without losing the place in ${browserType.name()}`, async () => {
+    // Ignored on purpose in WebKit without Playwright's copy of it, because only CI's browser job always installs that.
     test.skip(browserType === webkit && !existsSync(webkit.executablePath()), "Playwright WebKit is not installed");
     const browser = await browserType.launch();
     try {
