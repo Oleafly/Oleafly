@@ -2,8 +2,9 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EditorState, StateEffect } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { EditorView, keymap } from "@codemirror/view";
 import { openSearchPanel } from "@codemirror/search";
+import { editorSearchKeymap } from "./editor-commands";
 import { vscodeSearch } from "./search-panel";
 import { englishEditorMessage } from "./test-messages";
 
@@ -55,6 +56,28 @@ function countText(): string {
 }
 
 describe("VS Code-style search panel", () => {
+  it("refocuses and selects the existing query when Mod-f is pressed from the editor with an empty selection", () => {
+    const editor = setup("alpha beta alpha");
+    fill("Find", "alpha");
+    const find = control<HTMLInputElement>("Find");
+    find.setSelectionRange(find.value.length, find.value.length);
+    editor.dispatch({
+      effects: StateEffect.appendConfig.of(keymap.of(editorSearchKeymap)),
+      selection: { anchor: 6 },
+    });
+    editor.focus();
+    expect(document.activeElement).toBe(editor.contentDOM);
+
+    const mac = /Mac/.test(navigator.platform);
+    editor.contentDOM.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "f", metaKey: mac, ctrlKey: !mac, bubbles: true, cancelable: true }),
+    );
+
+    expect(document.activeElement).toBe(find);
+    expect(find.value).toBe("alpha");
+    expect([find.selectionStart, find.selectionEnd]).toEqual([0, find.value.length]);
+  });
+
   it("takes focus back from another find field when Find is used again while it is open", () => {
     const editor = setup("alpha beta alpha");
     const pdfFind = document.createElement("input");
